@@ -70,3 +70,13 @@ public import Hexagon.PositiveFrame
 public import Hexagon.Tensor
 public import Hexagon.PeriodicTravel
 public import Hexagon.AtlasFlow
+public import Hexagon.AtlasHigherEquation
+public import Hexagon.KernelHeat
+public import Hexagon.DyadicBands
+public import Hexagon.PathAverage
+public import Hexagon.WeightedInverse
+public import Hexagon.CenterPlacement
+public import Hexagon.PeriodicEnergy
+public import Hexagon.RadialMass
+public import Hexagon.KernelTransfer
+public import Hexagon.DampedMaximum

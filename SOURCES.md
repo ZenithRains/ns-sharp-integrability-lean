@@ -11,3 +11,8 @@
 
 * [lean-dojo/PDEAtlas](https://github.com/lean-dojo/PDEAtlas/tree/c11d50e04cce483dad4da0d43d70e4bbec6150da) 的原版模块按需放在 [vendor/PDEAtlas](vendor/PDEAtlas)，与本仓库均使用 Lean 4.36.0 及 Mathlib v4.36.0。见 [逐文件版本清单](vendor/PDEAtlas/UPSTREAM.json)、[许可](vendor/PDEAtlas/LICENSE) 与 [署名及例外](vendor/PDEAtlas/NOTICE)。未采用 NOTICE 列出的 42 个另行授权模块。
 * [AtlasFlow.lean](Hexagon/AtlasFlow.lean) 以非自治特征流和一阶变分方程为输入，证明由 s 至 t 的流与格点平移交换，欧氏和环面流均保测。空间导数联合连续且有统一界，时间只用连续性。实际的频带漂移仍需满足这些条件。沿路径高阶导数估计应保留局部积分权重，不能直接代入全局 Lipschitz 常数。
+* [AtlasHigherEquation.lean](Hexagon/AtlasHigherEquation.lean) 摘取同一提交中 [HigherEstimates.lean 的第 55 至 214 行](https://github.com/lean-dojo/PDEAtlas/blob/c11d50e04cce483dad4da0d43d70e4bbec6150da/PDE/Analysis/ODE/Flow/HigherEstimates.lean#L55-L214)，调整导入并保留原署名。另加入六个同版本原版模块，包括 HigherVariation 与 IntegralEstimates。只用高阶变分方程与沿轨道系数的积分估计，避免引入 CAS 依赖。
+
+## TauCeti
+
+* [FrequencyLocalized.lean](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/PDE/HeatKernel/FrequencyLocalized.lean) 的频带热衰减结论为 [KernelHeat.lean](Hexagon/KernelHeat.lean) 的比较对象。使用 Mathlib 上的独立证明，允许复值符号。把时间 t 紧化到 u = (1+t)⁻¹，用光滑拼接得到紧参数 Schwartz 函数族，再用 Fourier 逆变换连续性。没有直接导入 TauCeti 模块或将其公理用作前提。
