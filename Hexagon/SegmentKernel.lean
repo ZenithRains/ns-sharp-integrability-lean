@@ -69,7 +69,7 @@ theorem traceCLM_apply (T : V →L[𝕜] V) :
 
 end Trace
 
-private lemma continuous_partial_fderiv {E P G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma continuous_partial_fderiv {E P G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup G] [NormedSpace ℝ G]
     {H : E × P → G} (hH : ContDiff ℝ ∞ H) (x : E) :
     Continuous (fun p : P ↦ fderiv ℝ (fun y ↦ H (y, p)) x) := by
