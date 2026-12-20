@@ -6173,3 +6173,260 @@ import Hexagon
 #print axioms Hexagon.Fourier.norm_dirs_compactVectorLift
 #print axioms Hexagon.Fourier.unitCurlAdj_jet_mass
 #print axioms Hexagon.Fourier.unitCurlAdj_jet_point
+
+#print axioms Hexagon.Fourier.cutoffMul_rule
+#print axioms Hexagon.Fourier.cutoffCross_rule
+#print axioms Hexagon.Fourier.CutRule.leibniz
+#print axioms Hexagon.Fourier.CutRule.point
+#print axioms Hexagon.Fourier.CutRule.mass
+
+#print axioms Hexagon.Fourier.AdjKernel.center
+#print axioms Hexagon.Fourier.AdjKernel.rate
+#print axioms Hexagon.Fourier.AdjKernel.deriv
+#print axioms Hexagon.Fourier.AdjKernel.compact
+#print axioms Hexagon.Fourier.AdjKernel.lifted_support
+#print axioms Hexagon.Fourier.AdjKernel.value
+#print axioms Hexagon.Fourier.AdjKernel.outside
+#print axioms Hexagon.Fourier.AdjKernel.output
+#print axioms Hexagon.Fourier.AdjKernel.mass_bound
+#print axioms Hexagon.Fourier.AdjKernel.mass_le
+#print axioms Hexagon.Fourier.unitCurlAdj_eq_adj
+#print axioms Hexagon.Fourier.unitCurlAdjRate_eq_adj
+#print axioms Hexagon.Fourier.dir_compactVectorLift
+#print axioms Hexagon.Fourier.AdjKernel.partial
+#print axioms Hexagon.Fourier.weighted_id_add
+#print axioms Hexagon.Fourier.AdjKernel.add
+
+#print axioms Hexagon.Fourier.localBoxMass_nonneg
+#print axioms Hexagon.Fourier.localBoxMass_mono
+#print axioms Hexagon.Fourier.localBoxMass_le
+#print axioms Hexagon.Fourier.localBoxMass_peak
+#print axioms Hexagon.Fourier.localBoxMass_smul
+#print axioms Hexagon.Fourier.localBoxMass_physicalPartial
+#print axioms Hexagon.Fourier.physicalL1_le_localBoxMass
+#print axioms Hexagon.Damped.physicalPartial_le_jetMass
+#print axioms Hexagon.Damped.VelocityBounds.physicalPartial_point
+#print axioms Hexagon.Damped.VelocityBounds.physicalPartial_mass
+#print axioms Hexagon.Damped.VelocityBounds.localBox_exact
+#print axioms Hexagon.Damped.VelocityBounds.localBox
+
+#print axioms Hexagon.Fourier.cutMotionCost_nonneg
+#print axioms Hexagon.Fourier.cutSingleCost_nonneg
+#print axioms Hexagon.Fourier.cutDoubleCost_nonneg
+#print axioms Hexagon.Fourier.AdjKernel.cross_bound
+#print axioms Hexagon.Fourier.CutJet.commutator_mass
+#print axioms Hexagon.Fourier.CutJet.double_mass
+
+#print axioms Hexagon.Fourier.partialSlice_cutoffCross
+#print axioms Hexagon.Fourier.partialSlice_cutoff_mul
+#print axioms Hexagon.Fourier.AdjKernel.partial_cross
+#print axioms Hexagon.Fourier.cutCommutator_smooth
+#print axioms Hexagon.Fourier.cutDouble_smooth
+#print axioms Hexagon.Fourier.diffusionInput_smooth
+#print axioms Hexagon.Fourier.cutCommutator_outside
+#print axioms Hexagon.Fourier.cutDouble_outside
+#print axioms Hexagon.Fourier.diffusionInput_outside
+#print axioms Hexagon.Fourier.cutCommutator_eq
+#print axioms Hexagon.Fourier.cutDouble_eq
+#print axioms Hexagon.Fourier.diffusion_force_form
+#print axioms Hexagon.Fourier.diffusion_stress_form
+#print axioms Hexagon.Fourier.diffusion_projected
+
+#print axioms Hexagon.Fourier.diffusion_mass_exact
+#print axioms Hexagon.Fourier.diffusion_stress_exact
+#print axioms Hexagon.Fourier.CutJet.smul
+#print axioms Hexagon.Fourier.CutJet.diffusion_mass
+#print axioms Hexagon.Fourier.CutJet.diffusion_stress
+
+#print axioms Hexagon.Damped.localBandBudget_le
+#print axioms Hexagon.Damped.localBoxMass_jet
+#print axioms Hexagon.Damped.VelocityBounds.localBox_jet
+#print axioms Hexagon.Damped.VelocityBounds.localBox_linear
+
+#print axioms Hexagon.Fourier.physicalL1_add
+#print axioms Hexagon.Fourier.physicalL1_sub
+#print axioms Hexagon.Fourier.physicalL1_cutoffCross
+#print axioms Hexagon.Fourier.AdjKernel.cross_mass
+#print axioms Hexagon.Fourier.physicalL1_unitLocal
+#print axioms Hexagon.Fourier.unitLocalMotion_outside
+#print axioms Hexagon.Fourier.unitLocalMotion_mass
+#print axioms Hexagon.Fourier.unitLocalMotion_ball
+
+#print axioms Hexagon.Damped.equivariant_of_derivative
+#print axioms Hexagon.Damped.TimeTrace.slope_equivariant
+#print axioms Hexagon.Damped.equivariant_physicalLaplace
+#print axioms Hexagon.Fourier.MovingCut.motion_equivariant
+#print axioms Hexagon.Fourier.diffusionInput_equivariant
+#print axioms Hexagon.Fourier.sliceResidual_equivariant
+#print axioms Hexagon.Fourier.forceNorm_sliceResidual
+#print axioms Hexagon.Fourier.boxPair_average_local
+#print axioms Hexagon.Fourier.stressNorm_sliceResidual
+#print axioms Hexagon.Fourier.boxPair_partialSlice
+#print axioms Hexagon.Fourier.boxPair_partial_average
+
+#print axioms Hexagon.Damped.TimeTrace.add
+#print axioms Hexagon.Damped.TimeTrace.zero
+#print axioms Hexagon.Damped.TimeTrace.sum
+#print axioms Hexagon.Damped.ae_from_intervals
+#print axioms Hexagon.Damped.GlobalTrace.smooth
+#print axioms Hexagon.Damped.GlobalTrace.slope
+#print axioms Hexagon.Damped.GlobalTrace.derivative
+#print axioms Hexagon.Damped.GlobalTrace.strong_derivative
+#print axioms Hexagon.Damped.GlobalTrace.lip
+#print axioms Hexagon.Damped.GlobalTrace.add
+#print axioms Hexagon.Damped.GlobalTrace.zero
+#print axioms Hexagon.Damped.GlobalTrace.sum
+#print axioms Hexagon.Damped.GlobalTrace.leray
+#print axioms Hexagon.Damped.GlobalTrace.pull
+#print axioms Hexagon.Damped.GlobalTrace.rescale
+
+#print axioms Hexagon.Fourier.layerCutCost_power
+#print axioms Hexagon.Fourier.cutSingleCost_layer
+#print axioms Hexagon.Fourier.cutDoubleCost_layer
+#print axioms Hexagon.Fourier.movingCostBase_nonneg
+#print axioms Hexagon.Fourier.movingCost_layer
+#print axioms Hexagon.Fourier.cutMotionBase_nonneg
+#print axioms Hexagon.Fourier.cutMotionCost_layer
+#print axioms Hexagon.Fourier.cutSingleCost_scale
+#print axioms Hexagon.Fourier.cutDoubleCost_scale
+#print axioms Hexagon.Fourier.cutMotionCost_scale
+
+#print axioms Hexagon.Radial.norm_gradientX_partials_period
+#print axioms Hexagon.Radial.cutoff_gradient_partials_scaled
+#print axioms Hexagon.Fourier.layerCut_jet
+
+#print axioms Hexagon.Fourier.layerFactor_ref
+#print axioms Hexagon.Fourier.layerFactor_ref_scale
+#print axioms Hexagon.Fourier.lerayDepth_ge_one
+#print axioms Hexagon.Fourier.lerayDepth_dyadic
+#print axioms Hexagon.Fourier.lerayJetBase_nonneg
+#print axioms Hexagon.Fourier.lerayJetLog_depth
+#print axioms Hexagon.Fourier.loczPeakBase_nonneg
+#print axioms Hexagon.Fourier.loczMassBase_nonneg
+#print axioms Hexagon.Fourier.rawPeakCost_depth
+#print axioms Hexagon.Fourier.rawMassCost_depth
+#print axioms Hexagon.Fourier.loczPeakCost_layer
+#print axioms Hexagon.Fourier.loczMassCost_layer
+#print axioms Hexagon.Fourier.lerayDepth_step
+#print axioms Hexagon.Fourier.loczPeakCost_scale
+#print axioms Hexagon.Fourier.loczMassCost_scale
+
+#print axioms Hexagon.Fourier.CutJet.nonneg
+#print axioms Hexagon.Fourier.CutJet.raw
+#print axioms Hexagon.Fourier.CutJet.raw_exact
+#print axioms Hexagon.Fourier.CutJet.raw_band
+#print axioms Hexagon.Fourier.loczPeakCost_nonneg
+#print axioms Hexagon.Fourier.loczMassCost_nonneg
+#print axioms Hexagon.Fourier.CutJet.loczd
+#print axioms Hexagon.Fourier.loczd_layer
+#print axioms Hexagon.Fourier.loczd_bands
+
+#print axioms Hexagon.Fourier.cutJetCost_rescale
+#print axioms Hexagon.Fourier.unitLocalCost_rescale
+#print axioms Hexagon.Fourier.norm_physicalPartial_eq
+#print axioms Hexagon.Fourier.mass_physicalPartial_eq
+#print axioms Hexagon.Fourier.CutJet.physical_point
+#print axioms Hexagon.Fourier.CutJet.physical_mass
+
+#print axioms Hexagon.Pulse.sliceResidual_apply
+#print axioms Hexagon.Pulse.source_minus_low_sum
+#print axioms Hexagon.Pulse.assemble
+
+#print axioms Hexagon.Pulse.pulse_extension
+#print axioms Hexagon.Pulse.window_lip_global
+#print axioms Hexagon.Pulse.overlap_modulus
+#print axioms Hexagon.Pulse.window_sum_lipschitz
+
+#print axioms Hexagon.Pulse.smoothTensor_finset
+#print axioms Hexagon.Pulse.physicalDiv_finset
+#print axioms Hexagon.Pulse.outer_sum_left
+#print axioms Hexagon.Pulse.outer_sum_right
+#print axioms Hexagon.Pulse.outer_square_add
+#print axioms Hexagon.Pulse.advective_finset
+#print axioms Hexagon.Pulse.crossStress_eq
+#print axioms Hexagon.Pulse.smooth_backgroundStress
+#print axioms Hexagon.Pulse.smooth_crossStress
+#print axioms Hexagon.Pulse.smooth_mixStress
+#print axioms Hexagon.Pulse.background_split
+#print axioms Hexagon.Pulse.mix_split
+#print axioms Hexagon.Pulse.momentum_split
+#print axioms Hexagon.Pulse.boxPair_finset
+#print axioms Hexagon.Pulse.smooth_rawMomentum
+#print axioms Hexagon.Pulse.momentum_pair_split
+#print axioms Hexagon.Pulse.pulse_momentum_pair
+
+#print axioms Hexagon.Pulse.stressWeight_add
+#print axioms Hexagon.Pulse.integral_norm_finset_le
+#print axioms Hexagon.Pulse.stressWeight_sum
+#print axioms Hexagon.Pulse.stressWeight_joint
+#print axioms Hexagon.Pulse.stressWeight_background
+#print axioms Hexagon.Pulse.stressWeight_cross
+#print axioms Hexagon.Pulse.stressWeight_mix
+#print axioms Hexagon.Pulse.mix_cost_uniform
+#print axioms Hexagon.Pulse.weighted_residual
+
+#print axioms Hexagon.Pulse.smooth_wave_family
+#print axioms Hexagon.Pulse.small_old_products
+#print axioms Hexagon.Pulse.mix_pulse_price
+#print axioms Hexagon.Pulse.old_budget_sum
+#print axioms Hexagon.Pulse.mixPulsePrice_le
+#print axioms Hexagon.Pulse.mixPulsePrice_bounds
+#print axioms Hexagon.Pulse.mix_residual_bounds
+#print axioms Hexagon.Pulse.actual_mix_price
+
+#print axioms Hexagon.Pulse.shifted_diff
+#print axioms Hexagon.Pulse.moving_lip
+#print axioms Hexagon.Pulse.smooth_movingInput
+#print axioms Hexagon.Pulse.movingInput_partials
+#print axioms Hexagon.Pulse.smooth_top
+#print axioms Hexagon.Pulse.movingInput_global
+#print axioms Hexagon.Pulse.movingInput_zero
+#print axioms Hexagon.Pulse.movingRate_zero
+#print axioms Hexagon.Pulse.movingInput_ae
+#print axioms Hexagon.Pulse.movingInput_trace
+
+#print axioms Hexagon.Pulse.shifted_smooth
+#print axioms Hexagon.Pulse.shifted_partial
+#print axioms Hexagon.Pulse.shifted_partials
+#print axioms Hexagon.Pulse.shifted_along
+#print axioms Hexagon.Pulse.along_smul_input
+#print axioms Hexagon.Pulse.fderiv_along
+#print axioms Hexagon.Pulse.shifted_hasDerivAt
+#print axioms Hexagon.Pulse.scaled_shift_hasDerivAt
+#print axioms Hexagon.Pulse.movingInput_derivative
+
+#print axioms Hexagon.Fourier.lerayJetLog_antitone
+#print axioms Hexagon.Fourier.rawPeakCost_antitone
+#print axioms Hexagon.Fourier.rawMassCost_antitone
+#print axioms Hexagon.Fourier.RawCut.project_minimum
+#print axioms Hexagon.Fourier.RawCut.project_minimum_smul
+
+#print axioms Hexagon.Fourier.cutJetCost_factor
+#print axioms Hexagon.Fourier.unitLocalCost_factor
+#print axioms Hexagon.Fourier.rawJetFactor_nonneg
+#print axioms Hexagon.Fourier.rawJetFactor_compare
+#print axioms Hexagon.Fourier.rawJetMax_nonneg
+#print axioms Hexagon.Fourier.rawJetFactor_le_max
+#print axioms Hexagon.Fourier.unitLocalCost_uniform
+#print axioms Hexagon.Fourier.rawJetMax_compare
+#print axioms Hexagon.Fourier.rawJetMax_layer
+
+#print axioms Hexagon.Fourier.dualSize_scaled
+#print axioms Hexagon.Fourier.stressTest_scale
+#print axioms Hexagon.Fourier.forceNorm_smul
+#print axioms Hexagon.Fourier.stressNorm_rescale
+#print axioms Hexagon.Fourier.stressNorm_restore
+
+#print axioms Hexagon.Damped.GlobalTrace.continuous_partials
+#print axioms Hexagon.Damped.GlobalTrace.continuous
+#print axioms Hexagon.Damped.GlobalTrace.continuous_laplace
+#print axioms Hexagon.Damped.GlobalTrace.continuous_advect
+#print axioms Hexagon.Damped.GlobalTrace.deriv_measurable
+#print axioms Hexagon.Damped.GlobalTrace.momentum_measurable
+#print axioms Hexagon.Damped.GlobalTrace.residual_measurable
+#print axioms Hexagon.Damped.GlobalTrace.grid_data
+#print axioms Hexagon.Positive.LocalSource.of_trace
+
+#print axioms Hexagon.Fourier.CutJet.smooth_local
+#print axioms Hexagon.Fourier.CutJet.point
+#print axioms Hexagon.Fourier.CutJet.mass
