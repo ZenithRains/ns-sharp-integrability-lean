@@ -130,4 +130,4 @@ flowchart TD
 2. LOCALEND 使用与 GAINS、LIMIT、CORE、REMAINDER 相同的分析推导，输入改由 LSTEP 和旋转组提供。不可引入 ROOT 对全局平方根的要求。GROUP 在有效窗内单独核对补能导数与名义能量。
 3. SLOW 需重跑 BUDGET、GAINS、LIMIT 和峰值推导。原参数的结论无法直接给出任意慢尺度。TAIL 的上界统一于时间，下界的序列在固定正能量时刻选取。
 4. REG 作为适用于任一满足相应空间条件的紧时间支撑解的推论，再分别用于 MAIN 和 LOCAL。PRESSURE 另外证明，避免对 UNIQUE 引入独立压力正则性。
-5. UNIQUE 不调用存在性构造。FOURIER、NEG、PRODUCT、ABSORB 的证明义务保留，即使找到更短的零迹唯一性证明也要核对原论证。
+5. UNIQUE 不调用存在性构造。若采取更短的零迹唯一性证明，标明被替代的步骤。PRODUCT 等具有独立内容的估计单列。

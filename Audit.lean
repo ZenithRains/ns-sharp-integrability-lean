@@ -33,3 +33,19 @@ import Hexagon
 #print axioms Hexagon.ChineseTheorem12
 #print axioms Hexagon.chinese_of_public
 #print axioms Hexagon.main_of_localized
+
+#print axioms Hexagon.error_chebyshev
+#print axioms Hexagon.peak_measure
+#print axioms Hexagon.half_survives
+#print axioms Hexagon.cubic_upper
+#print axioms Hexagon.not_weakThree_of_divergence
+#print axioms Hexagon.peak_scale
+#print axioms Hexagon.cubic_lower
+#print axioms Hexagon.cubic_diverges_of_peaks
+#print axioms Hexagon.cubic_upper_scale
+#print axioms Hexagon.dist_le_remaining
+#print axioms Hexagon.sqrt_ratio_half
+#print axioms Hexagon.dist_sq_tail
+#print axioms Hexagon.relative_tail
+#print axioms Hexagon.sqError_eq_dist_sq
+#print axioms Hexagon.relative_L2_tail
