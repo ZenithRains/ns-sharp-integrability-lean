@@ -684,3 +684,13 @@ public import Hexagon.SlowPrefix
 public import Hexagon.SlowSeries
 public import Hexagon.SlowUpper
 public import Hexagon.TailGrowth
+public import Hexagon.DampedIncrementMargin
+public import Hexagon.DampedSpatialTest
+public import Hexagon.DampedStageTest
+public import Hexagon.Existence
+public import Hexagon.ProfileTranslate
+public import Hexagon.RegularityBand
+public import Hexagon.RegularityProject
+public import Hexagon.TestStress
+public import Hexagon.WeakTimeEquation
+public import Hexagon.WeakTimeTest

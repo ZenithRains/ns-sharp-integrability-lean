@@ -7547,7 +7547,6 @@ import Hexagon
 #print axioms Hexagon.Positive.hasPeaks_of_steps
 #print axioms Hexagon.Positive.rough_of_steps
 
-#print axioms Hexagon.Positive.energy_window
 #print axioms Hexagon.Positive.construct
 #print axioms Hexagon.Positive.Iterates.peaks
 #print axioms Hexagon.Positive.Iterates.rough
@@ -7625,3 +7624,103 @@ import Hexagon
 #print axioms Hexagon.Tail.growth_summable
 #print axioms Hexagon.Tail.quartic_domain
 #print axioms Hexagon.Tail.quartic_summable
+
+#print axioms Hexagon.Positive.correction_exponent_exact
+#print axioms Hexagon.Positive.correction_gradient_sharp
+#print axioms Hexagon.Positive.gridGradientPrice_nonneg
+#print axioms Hexagon.Positive.eventual_correction_gradient_sharp
+
+#print axioms Hexagon.Positive.solenoidal_spatial_test
+#print axioms Hexagon.Positive.laplacianX_pair
+#print axioms Hexagon.Positive.tensorDiv_pair
+#print axioms Hexagon.Positive.diffusion_pair
+#print axioms Hexagon.Positive.spatial_test_integrable
+#print axioms Hexagon.Positive.StepEquation.spatial_test
+#print axioms Hexagon.Positive.project_solenoidal
+#print axioms Hexagon.Positive.spatialGradient_project_solenoidal
+#print axioms Hexagon.Positive.pair_project_solenoidal
+#print axioms Hexagon.Positive.StepEquation.solenoidal_test
+
+#print axioms Hexagon.Positive.Stage.localL2
+#print axioms Hexagon.Positive.Stage.div
+#print axioms Hexagon.Positive.compact_derivative_zero
+#print axioms Hexagon.Positive.compact_derivative_error
+
+#print axioms Hexagon.Positive.Iterates.localized
+#print axioms Hexagon.Positive.centered
+#print axioms Hexagon.theorem12
+#print axioms Hexagon.theorem11
+#print axioms Hexagon.theorem12_chinese
+
+#print axioms Hexagon.dx_translate
+#print axioms Hexagon.timeSpace_translate
+#print axioms Hexagon.Test.translate
+#print axioms Hexagon.SolenoidalTest.translate
+#print axioms Hexagon.LocalL2.translate
+#print axioms Hexagon.divPair_translate
+#print axioms Hexagon.momentumPair_translate
+#print axioms Hexagon.timeSpace_translate_pair
+#print axioms Hexagon.SolvesOn.translate
+#print axioms Hexagon.MeanZero.translate
+#print axioms Hexagon.energy_translate
+#print axioms Hexagon.atRest_translate_iff
+#print axioms Hexagon.timeSupport_translate
+#print axioms Hexagon.ContinuousLp.translate
+#print axioms Hexagon.WeakPartial.translate
+#print axioms Hexagon.ContinuousW1p.translate
+#print axioms Hexagon.superlevel_translate
+#print axioms Hexagon.weakThreeBound_translate_iff
+#print axioms Hexagon.WeakThree.translate
+#print axioms Hexagon.weakThree_translate_iff
+#print axioms Hexagon.Profile.translate
+#print axioms Hexagon.curlSupport_translate_subset
+#print axioms Hexagon.Profile.at_center
+#print axioms Hexagon.localized_of_centered
+
+#print axioms Hexagon.Regularity.integral_inner_le
+#print axioms Hexagon.Regularity.loss_nonneg
+#print axioms Hexagon.Regularity.factor_eq
+#print axioms Hexagon.Regularity.project_Lq
+#print axioms Hexagon.Regularity.project_Lp_L2
+#print axioms Hexagon.Regularity.project_Lp_Lq
+
+#print axioms Hexagon.Regularity.cube_finite
+#print axioms Hexagon.Regularity.smooth_project
+#print axioms Hexagon.Regularity.coeff_project
+#print axioms Hexagon.Regularity.scalar_sum
+#print axioms Hexagon.Regularity.scalar_inner
+#print axioms Hexagon.Regularity.scalar_point
+#print axioms Hexagon.Regularity.squareMass_nonneg
+#print axioms Hexagon.Regularity.mass_inner
+#print axioms Hexagon.Regularity.mass_project
+#print axioms Hexagon.Regularity.mass_point
+#print axioms Hexagon.Regularity.project_L2
+#print axioms Hexagon.Regularity.project_sup
+
+#print axioms Hexagon.Test.smoothScalar
+#print axioms Hexagon.Test.smoothSlice
+#print axioms Hexagon.SolenoidalTest.divergence
+#print axioms Hexagon.Test.gradient
+#print axioms Hexagon.Test.gradient_bound
+#print axioms Hexagon.Positive.stressNorm_of_budget
+#print axioms Hexagon.Positive.residual_test_bound
+#print axioms Hexagon.Positive.PhysicalBounds.test_bound
+#print axioms Hexagon.Test.residual_budget
+#print axioms Hexagon.Test.step_budget
+
+#print axioms Hexagon.Positive.equation_at
+#print axioms Hexagon.Positive.weakTime_int
+#print axioms Hexagon.Positive.Stage.deriv_eq
+#print axioms Hexagon.Positive.timePair_zero
+#print axioms Hexagon.Positive.weakTime_zero
+#print axioms Hexagon.Positive.stage_residual
+
+#print axioms Hexagon.Positive.time_section_diff
+#print axioms Hexagon.Positive.time_section_bound
+#print axioms Hexagon.Positive.time_section_lip
+#print axioms Hexagon.Positive.pairValue_deriv
+#print axioms Hexagon.Positive.pairValue_lip
+#print axioms Hexagon.Positive.pairValue_cont
+#print axioms Hexagon.Positive.pairRate_cont
+#print axioms Hexagon.Positive.timePair_ac
+#print axioms Hexagon.Positive.timePair_deriv

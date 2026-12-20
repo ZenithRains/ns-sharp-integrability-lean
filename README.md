@@ -1,6 +1,17 @@
 # Sharp Spatial Integrability for Navier-Stokes Nonuniqueness
 
-[Hexagon 2612.03896v1](https://hexagonmath.org/2612.03896v1) 的 Lean 4 形式化。三个主要结论仍待证明。
+[Hexagon 2612.03896v1](https://hexagonmath.org/2612.03896v1) 的 Lean 4 形式化。[定理 1.2 和 1.1 的证明](Hexagon/Existence.lean) 已通过编译和内核重放。命题 1.3、部分推论与独立结果仍待完成。
+
+```lean
+import Hexagon.Existence
+
+#check Hexagon.theorem12
+#check Hexagon.theorem11
+#print axioms Hexagon.theorem12
+#print axioms Hexagon.theorem11
+```
+
+两个证明分别以 `Hexagon.Theorem12`、`Hexagon.Theorem11` 为完整类型，传递公理仅有 `propext`、`Classical.choice` 和 `Quot.sound`。请将陈述与作者核对稿一并审阅。
 
 * [独立数学陈述](Hexagon/Statement.lean) 仅导入 Mathlib。[作者核对稿](REVIEW.md) 给出定义和量词对照。
 * [全文证明依赖图](DEPENDENCIES.md) 和 [公式索引](INDEX.md) 对应公开 v1。

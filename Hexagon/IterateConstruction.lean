@@ -20,14 +20,6 @@ open Scale Pulse Radial Hill Directions ChoiceSpace Prior
 open scoped NNReal ENNReal
 variable {n N : ℕ} {E : ℝ → ℝ} {c T p κ ρ₀ d Q : ℝ} {K : ℝ≥0}
 
-theorem energy_window (hE : LipEnergy E) :
-    ∃ T : ℝ, 0 ≤ T ∧ ∀ t, E t ≠ 0 → |t| ≤ T-1 := by
-  have hk : IsCompact (tsupport E) := hE.2.1
-  obtain ⟨R,hR⟩ := hk.exists_bound_of_continuousOn (continuous_id.continuousOn)
-  refine ⟨|R|+1,by positivity,fun t ht => ?_⟩
-  rw [add_sub_cancel_right,← Real.norm_eq_abs]
-  exact (hR t (subset_tsupport E ht)).trans (le_abs_self R)
-
 def Iterates (E : ℝ → ℝ) (c : ℝ) (N : ℕ) (w : ℕ → Velocity) :=
   let d := 1+supEnergy E
   (∀ n, ∃ s : Stage E c N n, approx w n = s.velocity) ∧
@@ -38,8 +30,8 @@ theorem construct (hE : LipEnergy E)
     (hc : 0 < c) (hsmall : c * √(1+supEnergy E) < 1/40) :
     ∀ᶠ N in atTop, ∃ w, Iterates E c N w := by
   obtain ⟨K,hK⟩ := hE.2.2
-  obtain ⟨T,hT,hbound⟩ := energy_window hE
-  filter_upwards [eventual_stage_step hE hK hc hsmall hT hbound
+  obtain ⟨T,hT,hbound⟩ := support_bound hE
+  filter_upwards [eventual_stage_step hE hK hc hsmall (zero_le_one.trans hT) hbound
     (by norm_num : (0:ℝ) < 1/32) (by norm_num : (2:ℝ)*(1/32) ≤ 1/8)
     (by norm_num) zero_lt_one] with N hs
   obtain ⟨w,hw,hstate⟩ := series_of_stage_step hE hs
