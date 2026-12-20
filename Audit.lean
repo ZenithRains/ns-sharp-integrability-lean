@@ -196,3 +196,39 @@ import Hexagon
 #print axioms Hexagon.Scale.absorb_laplacian
 #print axioms Hexagon.Scale.next_residual
 #print axioms Hexagon.Scale.budget_eventually
+
+#print axioms Hexagon.continuousLp_of_joint
+#print axioms Hexagon.lp_rpow_eq_integral
+#print axioms Hexagon.integral_norm_power
+#print axioms Hexagon.lp_interpolate
+#print axioms Hexagon.interpolate_powers
+#print axioms Hexagon.interpolate_slice
+#print axioms Hexagon.velocity_gain
+#print axioms Hexagon.derivative_gain
+#print axioms Hexagon.gradient_powers
+#print axioms Hexagon.gradient_split
+#print axioms Hexagon.summable_velocity
+#print axioms Hexagon.summable_derivative
+
+#print axioms Hexagon.haar_unit_eq_volume
+#print axioms Hexagon.flatDist_nonneg
+#print axioms Hexagon.flatDist_self
+#print axioms Hexagon.flatDist_comm
+#print axioms Hexagon.flatDist_sub
+#print axioms Hexagon.flatDist_sq
+#print axioms Hexagon.dist_le_flatDist
+#print axioms Hexagon.flatDist_triangle
+#print axioms Hexagon.coreCube_volume
+#print axioms Hexagon.coreCube_subset
+#print axioms Hexagon.flat_ball_lower
+
+#print axioms Hexagon.coreRadius_pos
+#print axioms Hexagon.coreRadius_zero
+#print axioms Hexagon.peakLevel_pos
+#print axioms Hexagon.peakLevel_ratio
+#print axioms Hexagon.peakLevel_growth
+#print axioms Hexagon.peakLevel_ratio_zero
+#print axioms Hexagon.old_velocity_bound
+#print axioms Hexagon.old_velocity_small
+#print axioms Hexagon.hasPeaks_of_core
+#print axioms Hexagon.rough_of_core

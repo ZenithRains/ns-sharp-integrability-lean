@@ -14,3 +14,6 @@ public import Hexagon.SpaceTime
 public import Hexagon.Closure
 public import Hexagon.Scales
 public import Hexagon.Budget
+public import Hexagon.Interpolation
+public import Hexagon.CoreGeometry
+public import Hexagon.OldVelocity
