@@ -7479,3 +7479,149 @@ import Hexagon
 #print axioms Hexagon.Slow.transition
 #print axioms Hexagon.Slow.transition_margin
 #print axioms Hexagon.Slow.transition_28
+
+#print axioms Hexagon.Positive.SavedWave.slopeLp_pos
+#print axioms Hexagon.Positive.SavedWave.slopeMax_pos
+#print axioms Hexagon.Positive.SavedWave.slopeLp_le
+#print axioms Hexagon.Positive.SavedWave.Valid.gradient_lp
+#print axioms Hexagon.Positive.SavedWave.Valid.increment_two
+#print axioms Hexagon.Positive.SavedWave.Valid.increment_top
+#print axioms Hexagon.Positive.normalized_correction_gradient
+#print axioms Hexagon.Positive.SavedWave.Valid.increment_gradient
+#print axioms Hexagon.Positive.incrementCost_pos
+#print axioms Hexagon.Positive.increment_powers
+#print axioms Hexagon.Positive.increment_unify
+#print axioms Hexagon.Positive.SavedWave.Valid.increment
+
+#print axioms Hexagon.Positive.IncrementBounds.continuous
+#print axioms Hexagon.Positive.IncrementBounds.continuous_partial
+#print axioms Hexagon.Positive.IncrementBounds.smooth
+#print axioms Hexagon.Positive.IncrementBounds.velocity
+#print axioms Hexagon.Positive.IncrementBounds.partial_bound
+#print axioms Hexagon.Positive.IncrementBounds.summable_velocity
+#print axioms Hexagon.Positive.IncrementBounds.summable_partial
+#print axioms Hexagon.Positive.IncrementBounds.weak_partial
+#print axioms Hexagon.Positive.IncrementBounds.localized
+
+#print axioms Hexagon.Positive.gridIncrementCost_pos
+#print axioms Hexagon.Positive.eventual_grid_increment
+
+#print axioms Hexagon.Positive.box_lp_scale
+#print axioms Hexagon.Positive.restored_velocity_lp
+#print axioms Hexagon.Positive.restored_two
+#print axioms Hexagon.Positive.restored_gradient
+#print axioms Hexagon.Positive.restored_gradient_lp
+#print axioms Hexagon.Positive.gradient_add
+#print axioms Hexagon.Positive.lp_add_real
+#print axioms Hexagon.Positive.normalized_interpolation
+#print axioms Hexagon.Positive.restored_velocity_top
+#print axioms Hexagon.Positive.restored_gradient_split
+#print axioms Hexagon.Positive.correction_gradient_energy
+
+#print axioms Hexagon.Positive.SavedWave.peakCost_pos
+#print axioms Hexagon.Positive.SavedWave.slopeCost_pos
+#print axioms Hexagon.Positive.SavedWave.Valid.top
+#print axioms Hexagon.Positive.SavedWave.Valid.restored_top
+#print axioms Hexagon.Positive.SavedWave.Valid.derivatives
+#print axioms Hexagon.Positive.SavedWave.Valid.smooth
+#print axioms Hexagon.Positive.SavedWave.energyCost_pos
+#print axioms Hexagon.Positive.SavedWave.profile_self_bound
+#print axioms Hexagon.Positive.SavedWave.Valid.energy_bound
+
+#print axioms Hexagon.Positive.LayerTrace.goodCorrection
+#print axioms Hexagon.Positive.eventual_grid_corrected
+
+#print axioms Hexagon.Positive.active_compensation
+#print axioms Hexagon.Positive.gridCopy_core
+#print axioms Hexagon.Positive.grid_far_radius
+#print axioms Hexagon.Positive.gridOtherCost_pos
+#print axioms Hexagon.Positive.gridCopy_far
+#print axioms Hexagon.Positive.grid_interference
+#print axioms Hexagon.Positive.grid_dominant_core
+#print axioms Hexagon.Positive.grid_peak_copy
+
+#print axioms Hexagon.Positive.peak_grid_time
+#print axioms Hexagon.Positive.restored_grid_peak
+#print axioms Hexagon.Positive.eventual_peak_threshold
+#print axioms Hexagon.Positive.eventual_grid_peak
+#print axioms Hexagon.Positive.hasPeaks_of_steps
+#print axioms Hexagon.Positive.rough_of_steps
+
+#print axioms Hexagon.Positive.energy_window
+#print axioms Hexagon.Positive.construct
+#print axioms Hexagon.Positive.Iterates.peaks
+#print axioms Hexagon.Positive.Iterates.rough
+
+#print axioms Hexagon.Positive.Stage.initial_velocity
+#print axioms Hexagon.Positive.Stage.top
+#print axioms Hexagon.Positive.window_order
+#print axioms Hexagon.Positive.grid_kernel
+
+#print axioms Hexagon.Positive.series_of_stage_step
+#print axioms Hexagon.Positive.Stage.gap_bound
+#print axioms Hexagon.Positive.Stage.mean_zero
+#print axioms Hexagon.Positive.Stage.localized
+
+#print axioms Hexagon.Positive.eventual_stage_step
+
+#print axioms Hexagon.Positive.Prior.rescale_restore
+#print axioms Hexagon.Positive.Prior.old_gradient
+#print axioms Hexagon.Positive.Prior.GoodCorrection.pull_bound
+#print axioms Hexagon.Positive.Prior.GoodCorrection.pull_ratio
+
+#print axioms Hexagon.Positive.Prior.correction_sum_bound
+#print axioms Hexagon.Positive.Prior.corrections_good
+#print axioms Hexagon.Positive.Prior.grad_add
+#print axioms Hexagon.Positive.Prior.drift_good
+
+#print axioms Hexagon.Positive.Prior.empty
+#print axioms Hexagon.Positive.Prior.History.next
+#print axioms Hexagon.Positive.Prior.History.split
+#print axioms Hexagon.Positive.Prior.velocityCost_pos
+#print axioms Hexagon.Positive.Prior.correction_peak
+#print axioms Hexagon.Positive.Prior.increment_top
+#print axioms Hexagon.Positive.Prior.History.top_precise
+#print axioms Hexagon.Positive.Prior.History.top
+
+#print axioms Hexagon.Positive.Prior.eventual_motion
+
+#print axioms Hexagon.Slow.tailCoefficient_pos
+#print axioms Hexagon.Slow.tails
+#print axioms Hexagon.Slow.distribution
+
+#print axioms Hexagon.SummableIn.uniform_sq_tail
+#print axioms Hexagon.Slow.lower_peak
+#print axioms Hexagon.Slow.lower_tail
+
+#print axioms Hexagon.Slow.loglog_limit
+#print axioms Hexagon.Slow.weight_limit
+#print axioms Hexagon.Slow.peak_pos
+#print axioms Hexagon.Slow.peak_log
+#print axioms Hexagon.Slow.peak_tendsto
+#print axioms Hexagon.Slow.peak_weight
+#print axioms Hexagon.Slow.cubic_log
+#print axioms Hexagon.Slow.cubic_log_succ
+#print axioms Hexagon.Slow.cubic_above
+#print axioms Hexagon.Slow.cubic_below_succ
+
+#print axioms Hexagon.Slow.eventual_between
+#print axioms Hexagon.Slow.weight_mono
+#print axioms Hexagon.Slow.prefixCost_pos
+#print axioms Hexagon.Slow.prefix_geometric
+#print axioms Hexagon.Slow.B_growth
+#print axioms Hexagon.Slow.peak_growth
+#print axioms Hexagon.Slow.peak_prefix
+
+#print axioms Hexagon.Slow.gain_summable
+#print axioms Hexagon.Slow.summable_velocity
+#print axioms Hexagon.Slow.summable_partial
+#print axioms Hexagon.Slow.localized
+
+#print axioms Hexagon.Slow.upper_tail
+#print axioms Hexagon.Slow.upper_sup
+
+#print axioms Hexagon.Tail.gain_log_limit
+#print axioms Hexagon.Tail.gain_decay
+#print axioms Hexagon.Tail.growth_summable
+#print axioms Hexagon.Tail.quartic_domain
+#print axioms Hexagon.Tail.quartic_summable
