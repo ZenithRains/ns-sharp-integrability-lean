@@ -12,3 +12,5 @@ public import Hexagon.Pairing
 public import Hexagon.WeakLimit
 public import Hexagon.SpaceTime
 public import Hexagon.Closure
+public import Hexagon.Scales
+public import Hexagon.Budget
