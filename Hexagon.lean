@@ -6,3 +6,8 @@ public import Hexagon.Statement
 public import Hexagon.Profile
 public import Hexagon.Peaks
 public import Hexagon.Rounding
+public import Hexagon.Tests
+public import Hexagon.Series
+public import Hexagon.Pairing
+public import Hexagon.WeakLimit
+public import Hexagon.SpaceTime

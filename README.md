@@ -11,11 +11,10 @@
 
 ```sh
 export PATH="$HOME/.elan/bin:$PATH"
-lake exe cache get Mathlib.Analysis.Fourier.AddCircleMulti Mathlib.Analysis.Calculus.ContDiff.Deriv Mathlib.Analysis.InnerProductSpace.PiL2 Mathlib.MeasureTheory.Integral.Prod Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity
+lake exe cache get $(awk '/^(public )?import Mathlib[.]/{print $NF}' Hexagon/*.lean | sort -u)
 lake build
-lake env lean Audit.lean
-lake env leanchecker -v Hexagon
+lake env python3 scripts/check.py
 python3 scripts/graph.py
 ```
 
-独立编译无需稿件。公理清单包含目标定义，检查定义所用公理不代表已经证明目标。
+第三个命令构建全部模块。检查脚本调用 `lean Audit.lean` 核对公理白名单，逐模块运行 `leanchecker -v`，限制同时加载的环境数。独立编译无需稿件。公理清单包含目标定义，检查定义所用公理不代表已经证明目标。
