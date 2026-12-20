@@ -88,7 +88,7 @@ theorem activeRate_le {F : ι → TensorField} {ρ : ℝ} (D : ℝ) (hv : ∀ b,
 variable [TopologicalSpace ι] [DiscreteTopology ι] [BorelSpace ι] {G : Residual}
 
 /-- 这里只要求实际占用率不超过一，无需将全部频带换成最坏上界。 -/
-theorem primaryBand_law (hD : 0 < D) (hv : ∀ b, 0 < v b) (hg : 0 < γ) (τ : ℝ)
+theorem primaryBand_law (hD : 0 < D) (hv : ∀ b, 0 < v b) (hg : 0 < γ)
     (hG : forceNorm G ≠ ⊤)
     (hr : activeRate D γ 2 v (fun b => bandStress (hv b) hD G) ≤ 1) :
     ∃ w : ι → Dir → Torus → ℝ,
@@ -98,7 +98,7 @@ theorem primaryBand_law (hD : 0 < D) (hv : ∀ b, 0 < v b) (hg : 0 < γ) (τ : �
       (∑ a, starts D γ 2 v w a univ) =
         ENNReal.ofReal (activeRate D γ 2 v (fun b => bandStress (hv b) hD G)) ∧
       IsProbabilityMeasure (primaryLaw D γ 2 v w) ∧
-      ∀ φ : SpatialTest, (∫ o, primarySource D γ 2 τ v o φ ∂primaryLaw D γ 2 v w) =
+      ∀ (τ : ℝ) (φ : SpatialTest), (∫ o, primarySource D γ 2 τ v o φ ∂primaryLaw D γ 2 v w) =
         -τ * ∑ b, ∫ x, ⟪φ.val x, residualBand (hv b) hD G x⟫ ∂boxVolume D⁻¹ := by
   have hQ : (0:ℝ) < 2 := by norm_num
   have h (b : ι) := lemma_2_5 hQ (hv b) hD (bandStress_mem (hv b) hD hG)
@@ -109,7 +109,7 @@ theorem primaryBand_law (hD : 0 < D) (hv : ∀ b, 0 < v b) (hg : 0 < γ) (τ : �
     hn (fun b => bandStress_trace (hv b) hD hG) ht
   have hμ : IsProbabilityMeasure (primaryLaw D γ 2 v w) :=
     law_probability (heq.le.trans ((ENNReal.ofReal_le_ofReal hr).trans_eq ENNReal.ofReal_one))
-  refine ⟨w, hw, hp, heq, hμ, fun φ => ?_⟩
+  refine ⟨w, hw, hp, heq, hμ, fun τ φ => ?_⟩
   rw [primarySource_mean hD hg 2 τ hv hw hn he (fun b => smooth_bandStress (hv b) hD hG)
     (fun b => (h b).2.1.1) φ]
   have hdiv (b : ι) (x : Torus) :
