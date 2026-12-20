@@ -5060,3 +5060,320 @@ import Hexagon
 #print axioms Hexagon.Damped.VelocityBounds.fine_price
 #print axioms Hexagon.Damped.PotentialBounds.stress
 #print axioms Hexagon.Damped.PotentialBounds.energy_pair
+
+#print axioms Hexagon.Damped.errorConstant_nonneg
+#print axioms Hexagon.Damped.variation_transfer
+#print axioms Hexagon.Damped.correction_of_cutoff
+#print axioms Hexagon.Damped.correction_uncut
+#print axioms Hexagon.Damped.correction_capped
+
+#print axioms Hexagon.Damped.TimeCorrection.of_prices
+#print axioms Hexagon.Damped.TimeCorrection.zall
+#print axioms Hexagon.Damped.TimeCorrection.residual_eq
+#print axioms Hexagon.Damped.TimeCorrection.zeq
+#print axioms Hexagon.Damped.TimeCorrection.zerr
+#print axioms Hexagon.Damped.TimeCorrection.zder
+
+#print axioms Hexagon.Scale.eventual_time_error
+#print axioms Hexagon.Scale.eventual_time_uncut
+#print axioms Hexagon.Scale.eventual_time_capped
+#print axioms Hexagon.Scale.eventual_time_coefficients
+
+#print axioms Hexagon.Scale.spacing_inverse
+#print axioms Hexagon.Scale.grid_selection_le
+#print axioms Hexagon.Scale.selectionScale_pos
+#print axioms Hexagon.Scale.log_selection
+#print axioms Hexagon.Scale.eventually_log_selection
+
+#print axioms Hexagon.Damped.log_ge_one
+#print axioms Hexagon.Damped.log_band_count
+#print axioms Hexagon.Damped.prefixTop_log
+#print axioms Hexagon.Damped.stepTop_log
+#print axioms Hexagon.Damped.prefixOne_log
+#print axioms Hexagon.Damped.topFactor_nonneg
+#print axioms Hexagon.Damped.oneFactor_nonneg
+#print axioms Hexagon.Damped.potentialTop_log
+#print axioms Hexagon.Damped.potentialOne_log
+#print axioms Hexagon.Damped.cutoffFactor_nonneg
+#print axioms Hexagon.Damped.cutoffHigh_log
+
+#print axioms Hexagon.Damped.mixed_log
+#print axioms Hexagon.Damped.balanced_log
+#print axioms Hexagon.Damped.curlPrice_log
+#print axioms Hexagon.Damped.dampingProductCost_one
+#print axioms Hexagon.Damped.longFactor_nonneg
+#print axioms Hexagon.Damped.longConstant_log
+
+#print axioms Hexagon.Damped.bandFactor_grow
+#print axioms Hexagon.Damped.quadraticFactor_nonneg
+#print axioms Hexagon.Damped.linearFactor_nonneg
+#print axioms Hexagon.Damped.errorBudget_polynomial
+#print axioms Hexagon.Damped.publicError_polynomial
+#print axioms Hexagon.Damped.two_polynomials_small
+#print axioms Hexagon.Scale.eventual_publicError
+
+#print axioms Hexagon.Damped.totalVelocity_pair
+#print axioms Hexagon.Damped.BandPrices.velocity
+#print axioms Hexagon.Damped.BandPrices.total
+#print axioms Hexagon.Damped.TotalBounds.zerr
+#print axioms Hexagon.Damped.TotalBounds.zder
+
+#print axioms Hexagon.Damped.shortErrorFactor_nonneg
+#print axioms Hexagon.Damped.errorFactor_nonneg
+#print axioms Hexagon.Damped.power_log_le
+#print axioms Hexagon.Damped.errorConstant_log
+#print axioms Hexagon.Damped.bandFactor_nonneg
+#print axioms Hexagon.Damped.publicBandConstant_log
+#print axioms Hexagon.Damped.squareFactor_nonneg
+#print axioms Hexagon.Damped.publicErrorConstant_log
+
+#print axioms Hexagon.Damped.squareMass_margin
+#print axioms Hexagon.Damped.squareForce_margin
+#print axioms Hexagon.Damped.bandPrice_public
+#print axioms Hexagon.Damped.totalErrorPrice_public
+#print axioms Hexagon.Damped.totalErrorPrice_margin
+#print axioms Hexagon.Damped.TimeCorrection.zerr_public
+
+#print axioms Hexagon.Scale.rescaledVelocity_transport
+#print axioms Hexagon.Scale.rescaledVelocity_transport_on
+#print axioms Hexagon.Scale.rescaledVelocity_mean
+#print axioms Hexagon.Scale.rescaledVelocity_partial
+#print axioms Hexagon.Scale.rescaledVelocity_laplace_eq
+#print axioms Hexagon.Scale.rescaledVelocity_laplace
+#print axioms Hexagon.Scale.rescaledVelocity_energy
+
+#print axioms Hexagon.Hill.defect_uniform
+#print axioms Hexagon.Hill.greenCost_nonneg
+#print axioms Hexagon.Hill.green_comparison
+#print axioms Hexagon.Hill.green_physical
+
+#print axioms Hexagon.Hill.norm_average_input
+#print axioms Hexagon.Hill.integral_norm_periodInput
+#print axioms Hexagon.Hill.periodVelocity_exterior
+#print axioms Hexagon.Hill.center_exterior
+#print axioms Hexagon.Hill.exteriorCost_nonneg
+#print axioms Hexagon.Hill.defect_exterior
+
+#print axioms Hexagon.Hill.inside_nhds
+#print axioms Hexagon.Hill.inside_cube_add
+#print axioms Hexagon.Hill.inside_of_small
+#print axioms Hexagon.Hill.near_wrap
+#print axioms Hexagon.Hill.periodInput_inside
+#print axioms Hexagon.Hill.defect_smooth
+#print axioms Hexagon.Hill.dirs_wrap
+#print axioms Hexagon.Hill.defect_dirs
+#print axioms Hexagon.Hill.defect_div
+#print axioms Hexagon.Hill.average_potential_dir
+#print axioms Hexagon.Hill.pressureGap_smooth
+#print axioms Hexagon.Hill.defect_gradient
+#print axioms Hexagon.Hill.defect_harmonic
+
+#print axioms Hexagon.Hill.velocityHessian_apply
+#print axioms Hexagon.Hill.norm_velocityHessian
+#print axioms Hexagon.Hill.integral_scaled_cube_le
+#print axioms Hexagon.Hill.hessianConstant_pos
+#print axioms Hexagon.Hill.centerSecond_integrable
+#print axioms Hexagon.Hill.centerSecond_mass
+#print axioms Hexagon.Hill.GreenComparison.hessian_le
+#print axioms Hexagon.Hill.GreenComparison.hessian_mass_unit
+#print axioms Hexagon.Hill.GreenComparison.hessian_mass_physical
+#print axioms Hexagon.Hill.GreenComparison.gradw_sharp
+#print axioms Hexagon.Hill.GreenComparison.gradw
+
+#print axioms Hexagon.Hill.profileLog_le
+#print axioms Hexagon.Hill.tail_integrable
+#print axioms Hexagon.Hill.integral_le_tail
+#print axioms Hexagon.Hill.GreenComparison.value_integral
+#print axioms Hexagon.Hill.GreenComparison.gradient_integral
+#print axioms Hexagon.Hill.GreenComparison.moment_integral
+#print axioms Hexagon.Hill.GreenComparison.value_cost_nonneg
+#print axioms Hexagon.Hill.GreenComparison.gradient_cost_nonneg
+#print axioms Hexagon.Hill.GreenComparison.massw_unit
+#print axioms Hexagon.Hill.GreenComparison.gradient_mass_unit
+#print axioms Hexagon.Hill.GreenComparison.massw
+#print axioms Hexagon.Hill.GreenComparison.gradient_mass
+
+#print axioms Hexagon.Hill.central_integrable
+#print axioms Hexagon.Hill.central_component_mass
+#print axioms Hexagon.Hill.central_partial_mass
+#print axioms Hexagon.Hill.GreenComparison.component_diff
+#print axioms Hexagon.Hill.GreenComparison.partial_diff
+#print axioms Hexagon.Hill.GreenComparison.component_mass
+#print axioms Hexagon.Hill.GreenComparison.square_value
+#print axioms Hexagon.Hill.GreenComparison.square_part
+#print axioms Hexagon.Hill.GreenComparison.square_first
+
+#print axioms Hexagon.Hill.scaled_dirs
+#print axioms Hexagon.Hill.GreenComparison.nonneg
+#print axioms Hexagon.Hill.GreenComparison.vector
+#print axioms Hexagon.Hill.average_decay_one_add
+#print axioms Hexagon.Hill.average_V_one_add
+#print axioms Hexagon.Hill.average_dV_one_add
+#print axioms Hexagon.Hill.scaled_value_bound
+#print axioms Hexagon.Hill.scaled_first_bound
+#print axioms Hexagon.Hill.GreenComparison.value_le
+#print axioms Hexagon.Hill.GreenComparison.first_le
+#print axioms Hexagon.Hill.norm_columns_le
+#print axioms Hexagon.Hill.GreenComparison.gradient_le
+#print axioms Hexagon.Hill.cube_tail_floor
+#print axioms Hexagon.Hill.small_cube_scale
+#print axioms Hexagon.Hill.GreenComparison.value_tail
+#print axioms Hexagon.Hill.GreenComparison.gradient_tail
+#print axioms Hexagon.Hill.GreenComparison.tail
+#print axioms Hexagon.Hill.gradient_unit_scale
+#print axioms Hexagon.Hill.GreenComparison.tail_physical
+
+#print axioms Hexagon.HarmonicMean.weight_top
+#print axioms Hexagon.HarmonicMean.weight_plateau
+#print axioms Hexagon.HarmonicMean.weight_zero
+#print axioms Hexagon.HarmonicMean.annulus_nonneg
+#print axioms Hexagon.HarmonicMean.annulus_region
+#print axioms Hexagon.HarmonicMean.integral_double
+#print axioms Hexagon.HarmonicMean.annulus_integrable
+#print axioms Hexagon.HarmonicMean.annulus_integral
+#print axioms Hexagon.HarmonicMean.annulus_bound
+#print axioms Hexagon.HarmonicMean.euclidean_annulus
+
+#print axioms Hexagon.HarmonicMean.integral_norm_profile
+#print axioms Hexagon.HarmonicMean.integral_norm_bump
+#print axioms Hexagon.HarmonicMean.laplacian_leray_vanish
+#print axioms Hexagon.HarmonicMean.bump_vanish
+#print axioms Hexagon.HarmonicMean.norm_leray_bump_far
+#print axioms Hexagon.HarmonicMean.decayCost_nonneg
+#print axioms Hexagon.HarmonicMean.norm_leray_bump_decay
+
+#print axioms Hexagon.HarmonicMean.laplacian_partials_vanish
+#print axioms Hexagon.HarmonicMean.dirs_last
+#print axioms Hexagon.HarmonicMean.mean_partials
+#print axioms Hexagon.HarmonicMean.jetMass_nonneg
+#print axioms Hexagon.HarmonicMean.mean_dirs_bound
+#print axioms Hexagon.HarmonicMean.harmonic_jets
+
+#print axioms Hexagon.HarmonicMean.cutPatch_support
+#print axioms Hexagon.HarmonicMean.patch_smooth
+#print axioms Hexagon.HarmonicMean.patch_eq
+#print axioms Hexagon.HarmonicMean.patch_partials
+#print axioms Hexagon.HarmonicMean.patch_laplacian
+#print axioms Hexagon.HarmonicMean.euclidean_jets
+#print axioms Hexagon.HarmonicMean.euclidean_mean
+#print axioms Hexagon.HarmonicMean.dir_symm_of_gradient
+#print axioms Hexagon.HarmonicMean.harmonic_of_symm_div
+
+#print axioms Hexagon.Fourier.innerSlope_nonneg
+#print axioms Hexagon.Fourier.innerRayCost_nonneg
+#print axioms Hexagon.Fourier.innerDecayCost_nonneg
+#print axioms Hexagon.Fourier.innerSlope_le
+#print axioms Hexagon.Fourier.innerRay_radius
+#print axioms Hexagon.Fourier.innerInput_mean
+#print axioms Hexagon.Fourier.innerdiff_decay_input
+#print axioms Hexagon.Fourier.innerdiff_decay
+
+#print axioms Hexagon.Fourier.innerWidth_pos
+#print axioms Hexagon.Fourier.innerFarCost_nonneg
+#print axioms Hexagon.Fourier.innerNearCost_nonneg
+#print axioms Hexagon.Fourier.innerDiffCost_nonneg
+#print axioms Hexagon.Fourier.innerWidth_small
+#print axioms Hexagon.Fourier.innerWidth_cover
+#print axioms Hexagon.Fourier.innerInput_physical_mass
+#print axioms Hexagon.Fourier.innerdiff_input
+#print axioms Hexagon.Fourier.leray_innerInput
+#print axioms Hexagon.Fourier.innerdiff_of_layer
+#print axioms Hexagon.Fourier.innerdiff
+#print axioms Hexagon.Fourier.innerdiff_of_mass
+
+#print axioms Hexagon.Fourier.innerRatio_pos
+#print axioms Hexagon.Fourier.innerGap_mem
+#print axioms Hexagon.Fourier.innerJetCost_nonneg
+#print axioms Hexagon.Fourier.innerGap_eq
+#print axioms Hexagon.Fourier.innerCross_gap
+#print axioms Hexagon.Fourier.dirs_innerInput
+#print axioms Hexagon.Fourier.partials_innerInput
+#print axioms Hexagon.Fourier.physical_dirs_innerInput
+#print axioms Hexagon.Fourier.innerInput_laplacian_bound
+
+#print axioms Hexagon.HarmonicMean.gradient_of_means
+#print axioms Hexagon.HarmonicMean.local_of_means
+#print axioms Hexagon.HarmonicMean.local_of_means_all
+
+#print axioms Hexagon.Hill.physical_profile_log
+#print axioms Hexagon.Hill.centerValueCost_le
+#print axioms Hexagon.Hill.centerFirstCost_le
+#print axioms Hexagon.Hill.GreenComparison.value_scale_le
+#print axioms Hexagon.Hill.GreenComparison.first_scale_le
+#print axioms Hexagon.Hill.GreenComparison.period_value_nonneg
+#print axioms Hexagon.Hill.GreenComparison.period_first_nonneg
+#print axioms Hexagon.Hill.GreenComparison.error_tensor
+#print axioms Hexagon.Hill.GreenComparison.error_tensor_gradient
+#print axioms Hexagon.Hill.smoothingErrorCost_pos
+#print axioms Hexagon.Hill.GreenComparison.periodic_error_nonneg
+#print axioms Hexagon.Hill.GreenComparison.errorw_sharp
+#print axioms Hexagon.Hill.GreenComparison.errorw
+#print axioms Hexagon.Hill.GreenComparison.errorw_linear
+
+#print axioms Hexagon.Hill.integral_three_term
+#print axioms Hexagon.Hill.scaled_center_integral
+#print axioms Hexagon.Hill.central_covariance_first
+#print axioms Hexagon.Hill.GreenComparison.error_value
+#print axioms Hexagon.Hill.GreenComparison.error_first
+
+#print axioms Hexagon.Hill.covariance_increment
+#print axioms Hexagon.Hill.covariance_integral_increment
+#print axioms Hexagon.Hill.V_translation_L1
+#print axioms Hexagon.Hill.component_oscillation_uniform
+#print axioms Hexagon.Hill.covarianceValueCost_nonneg
+#print axioms Hexagon.Hill.covarianceFirstCost_pos
+#print axioms Hexagon.Hill.covariance_V_quadratic
+#print axioms Hexagon.Hill.covariance_dV_quadratic
+#print axioms Hexagon.Hill.covariance_deriv_quadratic
+
+#print axioms Hexagon.Positive.mass_by_energy
+#print axioms Hexagon.Positive.box_ball
+#print axioms Hexagon.Positive.energy_radius_eq
+#print axioms Hexagon.Positive.physicalEnergy_eq
+#print axioms Hexagon.Positive.vradius
+#print axioms Hexagon.Positive.harmonic_weight_loss
+#print axioms Hexagon.Positive.outerConstant_le
+#print axioms Hexagon.Positive.radius_both
+
+#print axioms Hexagon.Segment.angleSpan_le
+#print axioms Hexagon.Segment.integral_line_decay
+#print axioms Hexagon.Segment.line_distance_le
+#print axioms Hexagon.Segment.norm_ray_decay
+#print axioms Hexagon.Segment.norm_rayIntegral_decay_exact
+#print axioms Hexagon.Segment.norm_curlLift_decay
+
+#print axioms Hexagon.Segment.gapCost_nonneg
+#print axioms Hexagon.Segment.gapCost_le
+#print axioms Hexagon.Segment.norm_product_nonneg
+#print axioms Hexagon.Segment.norm_dirs_scaledDensity_raw
+#print axioms Hexagon.Segment.scaled_gap_identity
+#print axioms Hexagon.Segment.norm_dirs_weighted_scaled_gap
+#print axioms Hexagon.Segment.norm_dirs_weighted_density_gap
+#print axioms Hexagon.Segment.norm_dirs_curlAdj_gap_pair
+#print axioms Hexagon.Segment.norm_dirs_curlAdj_gap
+
+#print axioms Hexagon.Segment.gapMoment_nonneg
+#print axioms Hexagon.Segment.invPow_continuous
+#print axioms Hexagon.Segment.invPow_integrable
+#print axioms Hexagon.Segment.invPow_integral
+#print axioms Hexagon.Segment.gapMoment_one
+#print axioms Hexagon.Segment.gapMoment_id
+#print axioms Hexagon.Segment.gapMoment_le
+#print axioms Hexagon.Segment.norm_integral_gap
+#print axioms Hexagon.Segment.norm_dirs_weighted_gap
+
+#print axioms Hexagon.Fourier.dirs_period_wrap
+#print axioms Hexagon.Fourier.dirs_axis_wrap
+#print axioms Hexagon.Fourier.product_axes
+#print axioms Hexagon.Fourier.compactVectorLift_gap
+#print axioms Hexagon.Fourier.compactVectorLift_mass
+#print axioms Hexagon.Fourier.dirs_unitCurlAdj_gap
+#print axioms Hexagon.Fourier.partials_unitCurlAdj_gap
+#print axioms Hexagon.Fourier.dirs_congr_germ
+#print axioms Hexagon.Fourier.dirs_congr_ball
+
+#print axioms Hexagon.HarmonicMean.rayCost_nonneg
+#print axioms Hexagon.HarmonicMean.norm_curlLift_projected_bump
+#print axioms Hexagon.HarmonicMean.norm_unitTest_sub_bump
+#print axioms Hexagon.HarmonicMean.paired_unitLocal_sub
+#print axioms Hexagon.HarmonicMean.norm_mean_leray_unitLocal_sub
