@@ -17,4 +17,4 @@ lake env python3 scripts/check.py
 python3 scripts/graph.py
 ```
 
-第三个命令构建全部模块。检查脚本调用 `lean Audit.lean` 核对公理白名单，逐模块运行 `leanchecker -v`，限制同时加载的环境数。独立编译无需稿件。公理清单包含目标定义，检查定义所用公理不代表已经证明目标。
+第三个命令构建全部模块。检查脚本用 `lean Audit.lean` 核对公理白名单，校验上游文件，按依赖顺序用 [Lean.Replay](scripts/Replay.lean) 在共享的外部库环境重放本地与纳入的上游模块，再检查所有安全声明的传递公理。仅编译器生成的 `_unsafe_rec` 辅助实现不作证明重放，逐项列名。需要逐模块的独立交叉重放时加用 `lake env python3 scripts/check.py --per-module`，会额外串行调用原生 `leanchecker -v`。独立编译无需稿件。公理清单包含目标定义，检查定义所用公理不代表已经证明目标。

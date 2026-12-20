@@ -16,3 +16,9 @@
 ## TauCeti
 
 * [FrequencyLocalized.lean](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/PDE/HeatKernel/FrequencyLocalized.lean) 的频带热衰减结论为 [KernelHeat.lean](Hexagon/KernelHeat.lean) 的比较对象。使用 Mathlib 上的独立证明，允许复值符号。把时间 t 紧化到 u = (1+t)⁻¹，用光滑拼接得到紧参数 Schwartz 函数族，再用 Fourier 逆变换连续性。没有直接导入 TauCeti 模块或将其公理用作前提。
+
+## 无奇异线段核
+
+* [SegmentKernel.lean](Hexagon/SegmentKernel.lean) 的线段参数、支撑与散度证明改自 The PaperLib contributors 的 [BogovskiiKernel.lean](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Analysis/EllipticBoundarySystems/BogovskiiKernel.lean)。对应 Git blob `4e082c4e09341b33d4725497c1182e4e7d95b7d8` 的 105 至 110、146 至 151、161 至 165、186 至 187、201 至 203、277 至 299、307 至 341、353 至 382、405 至 422、440 至 444、614 至 882 行。[Apache 2.0 许可](LICENSES/PaperLib.txt)。更换命名空间和导入，省去其余 Sobolev 理论，改用紧图和 Mathlib 的含参积分定理。
+* 两个迹声明改自 The Tau Ceti contributors 的 [Trace.lean 第 33 至 50 行](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Topology/Algebra/Module/Trace.lean#L33-L50)，Git blob `aac0bba71bd9c4e33c54766659b2691ce3f24bcb`。[Apache 2.0 许可](LICENSES/TauCeti.txt)。两处均为 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。
+* [SegmentUse.lean](Hexagon/SegmentUse.lean) 给出本稿所需的三维归一化、凸包支撑与非零均值形式。仅编译和重放改写后的局部声明及其传递依赖。没有调用含附加公理的 `megatheorem` 或其推论，未对原项目的其余部分作无公理依赖的断言。
