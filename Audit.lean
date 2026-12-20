@@ -6771,3 +6771,253 @@ import Hexagon
 #print axioms Hexagon.Positive.momentum_rescale
 #print axioms Hexagon.Positive.scaled_pair
 #print axioms Hexagon.Positive.StepEquation.rescale_iff
+
+#print axioms Hexagon.Scale.activeSlope_pos
+#print axioms Hexagon.Scale.active_radius_step
+#print axioms Hexagon.Scale.two_sqrt_le_active
+#print axioms Hexagon.Scale.eta_le_sqrt
+#print axioms Hexagon.Scale.wavelength_le_active
+#print axioms Hexagon.Scale.eventual_active_radius
+
+#print axioms Hexagon.Fourier.lerayDepth_antitone
+#print axioms Hexagon.Fourier.localVelocityCost_antitone
+#print axioms Hexagon.Fourier.loczPeakCost_antitone
+#print axioms Hexagon.Fourier.advLargeCost_floor
+#print axioms Hexagon.Fourier.energyLongCost_floor
+#print axioms Hexagon.Fourier.lerayDepth_eta
+
+#print axioms Hexagon.Scale.advection_margin
+#print axioms Hexagon.Scale.eventual_advection
+#print axioms Hexagon.Scale.eventual_advection_grid
+
+#print axioms Hexagon.Scale.advCost_mono
+#print axioms Hexagon.Scale.advCost_split
+#print axioms Hexagon.Scale.advectionBudget_nonneg
+#print axioms Hexagon.Scale.advection_polynomial
+
+#print axioms Hexagon.correction_interpolation
+#print axioms Hexagon.correction_margin
+#print axioms Hexagon.correctionExponent_le
+#print axioms Hexagon.correction_gradient
+
+#print axioms Hexagon.Fourier.EquivariantResidual.sub
+#print axioms Hexagon.Fourier.localDefect_sub
+#print axioms Hexagon.Damped.BandPrices.correction_sum
+#print axioms Hexagon.Damped.TimeCorrection.residual_sub_square
+#print axioms Hexagon.Damped.TimeCorrection.residual_sub_price
+#print axioms Hexagon.Damped.TimeCorrection.local_defect_cancel
+
+#print axioms Hexagon.Scale.eventually_defect_bound
+#print axioms Hexagon.Scale.eventual_defect
+#print axioms Hexagon.Positive.eventual_defect_uncut
+#print axioms Hexagon.Positive.eventual_defect_capped
+
+#print axioms Hexagon.Damped.squarePrices_nonneg
+#print axioms Hexagon.Damped.bandPrices_nonneg
+#print axioms Hexagon.Damped.bandForce_margin
+#print axioms Hexagon.Damped.bandStress_margin
+#print axioms Hexagon.Damped.TimeCorrection.local_defect_bound
+#print axioms Hexagon.Damped.band_count_polynomial
+
+#print axioms Hexagon.Scale.square_polynomial
+#print axioms Hexagon.Scale.gated_polynomial
+#print axioms Hexagon.Scale.gated_square_polynomial
+#print axioms Hexagon.Scale.gated_band_polynomial
+#print axioms Hexagon.Scale.gated_total_polynomial
+#print axioms Hexagon.Scale.projectedProduct_nonneg
+#print axioms Hexagon.Scale.projected_product_polynomial
+#print axioms Hexagon.Scale.projected_square_polynomial
+#print axioms Hexagon.Scale.defect_polynomial
+
+#print axioms Hexagon.Fourier.stressNorm_smul
+#print axioms Hexagon.Fourier.equivariant_square
+#print axioms Hexagon.Fourier.DualPrice.of_stress
+#print axioms Hexagon.Fourier.DualPrice.add
+#print axioms Hexagon.Fourier.DualPrice.sub
+#print axioms Hexagon.Fourier.DualPrice.mono
+#print axioms Hexagon.Fourier.DualPrice.budget
+#print axioms Hexagon.Fourier.DualPrice.smul
+#print axioms Hexagon.Fourier.DualPrice.gated
+#print axioms Hexagon.Fourier.DualPrice.gated_le
+#print axioms Hexagon.Fourier.DualPrice.square
+
+#print axioms Hexagon.Fourier.projected_active_sum
+#print axioms Hexagon.Fourier.DualPrice.localized_square
+#print axioms Hexagon.Fourier.DualPrice.projected_square
+#print axioms Hexagon.Fourier.localResidual_defect
+#print axioms Hexagon.Damped.TimeCorrection.residual_price
+#print axioms Hexagon.Damped.TimeCorrection.local_prices
+#print axioms Hexagon.Damped.TimeCorrection.local_defect_price
+
+#print axioms Hexagon.Fourier.localResidual_source
+#print axioms Hexagon.Fourier.DualPrice.zero
+#print axioms Hexagon.Fourier.LinearBounds.dual
+#print axioms Hexagon.Fourier.advectionCommutator_quiet
+#print axioms Hexagon.Fourier.activeAdvPrice_nonneg
+#print axioms Hexagon.Fourier.AdvectionBase.total
+
+#print axioms Hexagon.Scale.active_gate_radius
+#print axioms Hexagon.Damped.TimeCorrection.advection_price
+#print axioms Hexagon.Damped.TimeCorrection.local_remainder_price
+
+#print axioms Hexagon.Fourier.DualPrice.low
+#print axioms Hexagon.Fourier.DualPrice.high_of_force
+#print axioms Hexagon.Fourier.old_filter_split
+#print axioms Hexagon.Fourier.DualPrice.old_filtered
+#print axioms Hexagon.Fourier.DualPrice.old_gated
+#print axioms Hexagon.Fourier.DualPrice.impulse_gated
+
+#print axioms Hexagon.Positive.mem_activeOrbits
+#print axioms Hexagon.Positive.gridPrimary_exclusive
+#print axioms Hexagon.Positive.gridPrimary_open
+#print axioms Hexagon.Positive.activeOrbits_subset
+#print axioms Hexagon.Positive.sum_activeOrbits
+#print axioms Hexagon.Positive.activeOrbits_card
+#print axioms Hexagon.Positive.activeCopies_card
+#print axioms Hexagon.Positive.grid_supported_sum
+#print axioms Hexagon.Positive.sum_activeCopies
+#print axioms Hexagon.Positive.gridWave_active
+#print axioms Hexagon.Positive.gridDerivative_sum
+
+#print axioms Hexagon.Positive.window_clearance
+#print axioms Hexagon.Positive.grid_window_clearance
+#print axioms Hexagon.Positive.gridPoint_layer
+#print axioms Hexagon.Positive.gridInput_layer
+
+#print axioms Hexagon.Positive.switchWeight_nonneg
+#print axioms Hexagon.Positive.switchWeight_total
+#print axioms Hexagon.Positive.dualSize_copies
+#print axioms Hexagon.Positive.gridCopy_modulation
+#print axioms Hexagon.Positive.gridModulation_total
+#print axioms Hexagon.Positive.gridModulation_bounds
+#print axioms Hexagon.Positive.switchRadius_le
+#print axioms Hexagon.Positive.gridCenter_displacement
+#print axioms Hexagon.Positive.gridModulation_placement
+#print axioms Hexagon.Positive.switchBudget_nonneg
+#print axioms Hexagon.Positive.gridModulation_price
+
+#print axioms Hexagon.Scale.gridPairScale_nonneg
+#print axioms Hexagon.Scale.peak_le_localPair
+#print axioms Hexagon.Scale.gridPair_polynomial
+#print axioms Hexagon.Scale.eventual_grid_pair
+
+#print axioms Hexagon.Positive.orbit_energy_weight
+#print axioms Hexagon.Positive.gridSelfStress_weight
+#print axioms Hexagon.Positive.stressWeight_price
+#print axioms Hexagon.Positive.gridSelfStress_price
+#print axioms Hexagon.Positive.gridSelfStress_public
+#print axioms Hexagon.Positive.gridNominal_le_ten
+
+#print axioms Hexagon.Positive.gridAmplitude_uniform
+#print axioms Hexagon.Positive.grid_source_fixed
+#print axioms Hexagon.Positive.gridWaveInput_zero
+#print axioms Hexagon.Positive.grid_input_local
+
+#print axioms Hexagon.Positive.gridPointSource_force
+#print axioms Hexagon.Positive.grid_source_force
+#print axioms Hexagon.Positive.grid_source_equivariant
+#print axioms Hexagon.Positive.LocalSource.filter_price
+#print axioms Hexagon.Positive.grid_filtered_price
+
+#print axioms Hexagon.Positive.filterBase_scale
+#print axioms Hexagon.Positive.filterBase_mono
+#print axioms Hexagon.Positive.filterBase_nonneg
+#print axioms Hexagon.Positive.filtered_scale
+#print axioms Hexagon.Positive.switchForceBase_nonneg
+#print axioms Hexagon.Positive.switchStressBase_nonneg
+#print axioms Hexagon.Positive.eventual_filtered_grid
+#print axioms Hexagon.Positive.eventual_price_restore
+#print axioms Hexagon.Positive.filtered_and_local
+
+#print axioms Hexagon.Positive.physical_center_le
+#print axioms Hexagon.Positive.gridBase_radial
+#print axioms Hexagon.Positive.gridCenter_start_norm
+#print axioms Hexagon.Positive.gridCenter_travel
+#print axioms Hexagon.Positive.gridCenter_norm
+#print axioms Hexagon.Positive.gridPoint_travel
+#print axioms Hexagon.Positive.gridActual_travel
+
+#print axioms Hexagon.Positive.velocityTensor_smooth
+#print axioms Hexagon.Positive.velocityTensor_value
+#print axioms Hexagon.Positive.velocityTensor_div
+#print axioms Hexagon.Positive.viscosity_stress
+#print axioms Hexagon.Positive.viscosity_price
+#print axioms Hexagon.Positive.gridWave_active_sum
+#print axioms Hexagon.Positive.gridCopy_active_mem
+#print axioms Hexagon.Positive.gridCopy_active_smooth
+#print axioms Hexagon.Positive.gridGradientCost_pos
+#print axioms Hexagon.Positive.gridLaplaceCost_pos
+#print axioms Hexagon.Positive.active_integral_bound
+#print axioms Hexagon.Positive.gridWave_derivatives
+#print axioms Hexagon.Positive.gridWave_viscosity
+#print axioms Hexagon.Positive.gridProfileLog_ge
+#print axioms Hexagon.Positive.gridProfileLog_bound
+#print axioms Hexagon.Positive.gridWave_mass
+#print axioms Hexagon.Positive.gridAmplitude_over_radius
+#print axioms Hexagon.Positive.active_pointwise_bound
+#print axioms Hexagon.Positive.gridWave_top
+
+#print axioms Hexagon.Positive.gridCopyWave_smooth
+#print axioms Hexagon.Positive.gridCopySource_smooth
+#print axioms Hexagon.Positive.gridWaveRate_smooth
+#print axioms Hexagon.Positive.gridMixStress_smooth
+#print axioms Hexagon.Positive.gridSelfStress_smooth
+#print axioms Hexagon.Positive.gridModulation_eq
+#print axioms Hexagon.Positive.gridWave_assemble
+#print axioms Hexagon.Positive.gridWave_pulse_equation
+
+#print axioms Hexagon.Positive.SupportedOptions.low_amplitude
+#print axioms Hexagon.Positive.travelBudget_path
+#print axioms Hexagon.Positive.travelBudget_pos
+#print axioms Hexagon.Positive.travelBudget_bound
+#print axioms Hexagon.Positive.travelBudget_eventual
+
+#print axioms Hexagon.Positive.LocalResidualAt.fixed
+#print axioms Hexagon.Positive.LocalSource.fixed
+#print axioms Hexagon.Positive.filtered_sources
+#print axioms Hexagon.Positive.gridPointSource_zero
+#print axioms Hexagon.Positive.gridPointSource_local
+#print axioms Hexagon.Positive.impulseSum_fixed
+
+#print axioms Hexagon.norm_moment_interp
+#print axioms Hexagon.memLp_of_nonneg_moment
+#print axioms Hexagon.moment_interp
+#print axioms Hexagon.moment_root
+#print axioms Hexagon.moment_interp_root
+#print axioms Hexagon.moment_interp_one_two
+
+#print axioms Hexagon.Pulse.impulse_mass_error
+#print axioms Hexagon.Pulse.inputProfile_integral
+#print axioms Hexagon.Pulse.impulse_test_error
+#print axioms Hexagon.Pulse.impulse_force
+#print axioms Hexagon.Pulse.impulse_stress
+#print axioms Hexagon.Pulse.modulationRadius_nonneg
+#print axioms Hexagon.Pulse.inputProfile_modulationRadius
+#print axioms Hexagon.Pulse.profile_modulation
+
+#print axioms Hexagon.Tail.logGap_tendsto
+#print axioms Hexagon.Tail.logWeight_tendsto
+#print axioms Hexagon.Tail.logGap_pos
+#print axioms Hexagon.Tail.logGap_small
+#print axioms Hexagon.Tail.logGap_mul
+#print axioms Hexagon.Tail.logGap_price
+#print axioms Hexagon.Tail.logGap_price_le
+#print axioms Hexagon.Tail.logGap_optimized
+#print axioms Hexagon.Tail.eventual_absorb
+#print axioms Hexagon.Tail.logGap_tendsto_right
+
+#print axioms Hexagon.Tail.strict_level
+#print axioms Hexagon.Tail.level_moment
+#print axioms Hexagon.Tail.level_lp
+#print axioms Hexagon.Tail.level_velocity
+
+#print axioms Hexagon.Tail.eventual_log_tail
+#print axioms Hexagon.Tail.log_tail
+#print axioms Hexagon.Tail.velocity_tail
+
+#print axioms Hexagon.lp_interpolate_weighted
+#print axioms Hexagon.lp_interpolate_bound
+#print axioms Hexagon.lp_weights
+#print axioms Hexagon.lp_interpolate_finite
+#print axioms Hexagon.memLp_interpolate
+#print axioms Hexagon.lp_interpolate_one_two
