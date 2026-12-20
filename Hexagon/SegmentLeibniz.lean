@@ -47,15 +47,15 @@ theorem dirs_append (a b : List Vec) (g : Vec → F) :
   | cons v a ih => rw [List.cons_append, dirs_cons, dirs_cons, ih]
 
 /-- 只要求用到的阶数上的单项估计。M 可取 L¹ 质量或任一点的范数。 -/
-theorem dirs_weighted_le [CompleteSpace F] {K : Vec → F}
+theorem dirs_weighted_le_on (E : Set Vec) [CompleteSpace F] {K : Vec → F}
     (M : (Vec → F) → ℝ)
     (hplus : ∀ {g h : Vec → F}, Integrable g → Integrable h → M (g+h) ≤ M g + M h)
     (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
     (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
     (hK : ContDiff ℝ ∞ K) (hw : ContDiff ℝ ∞ w)
-    (C : ℕ → ℕ → ℝ) {l : List Vec} (hl : ∀ v ∈ l, ‖v‖ ≤ 1)
+    (C : ℕ → ℕ → ℝ) {l : List Vec} (hl : ∀ v ∈ l, v ∈ E)
     (hterm : ∀ (a b : List Vec), a.length + b.length = l.length →
-      (∀ v ∈ a, ‖v‖ ≤ 1) → (∀ v ∈ b, ‖v‖ ≤ 1) →
+      (∀ v ∈ a, v ∈ E) → (∀ v ∈ b, v ∈ E) →
         M (weighted w (dirs a ρ) (dirs b f) K) ≤ C a.length b.length) :
     M (dirs l (weighted w ρ f K)) ≤ leibnizSum l.length C := by
   induction l using List.reverseRec generalizing ρ f C with
@@ -64,7 +64,7 @@ theorem dirs_weighted_le [CompleteSpace F] {K : Vec → F}
     exact hterm [] [] rfl (by simp) (by simp)
   | append_singleton l v ih =>
     have hv := hl v (by simp)
-    have hl' : ∀ z ∈ l, ‖z‖ ≤ 1 := fun z hz => hl z (by simp [hz])
+    have hl' : ∀ z ∈ l, z ∈ E := fun z hz => hl z (by simp [hz])
     have hvs := (tsupport_dir v f).trans hsf
     have hvρ := (tsupport_dir v ρ).trans hsρ
     rw [dirs_append,dirs_cons,dirs_nil,dirs_dir_weighted hρ hf hsρ hsf hK hw,
@@ -82,5 +82,18 @@ theorem dirs_weighted_le [CompleteSpace F] {K : Vec → F}
       have h := hterm (a++[v]) b (by simp only [List.length_append,List.length_singleton]; omega)
         (by simp only [List.forall_mem_append,List.mem_singleton,forall_eq]; exact ⟨ha,hv⟩) hb
       rwa [dirs_append,dirs_cons,dirs_nil,List.length_append,List.length_singleton] at h
+
+theorem dirs_weighted_le [CompleteSpace F] {K : Vec → F}
+    (M : (Vec → F) → ℝ)
+    (hplus : ∀ {g h : Vec → F}, Integrable g → Integrable h → M (g+h) ≤ M g + M h)
+    (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
+    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
+    (hK : ContDiff ℝ ∞ K) (hw : ContDiff ℝ ∞ w)
+    (C : ℕ → ℕ → ℝ) {l : List Vec} (hl : ∀ v ∈ l, ‖v‖ ≤ 1)
+    (hterm : ∀ (a b : List Vec), a.length + b.length = l.length →
+      (∀ v ∈ a, ‖v‖ ≤ 1) → (∀ v ∈ b, ‖v‖ ≤ 1) →
+        M (weighted w (dirs a ρ) (dirs b f) K) ≤ C a.length b.length) :
+    M (dirs l (weighted w ρ f K)) ≤ leibnizSum l.length C :=
+  dirs_weighted_le_on {v | ‖v‖ ≤ 1} M hplus hρ hf hsρ hsf hK hw C hl hterm
 
 end Hexagon.Segment

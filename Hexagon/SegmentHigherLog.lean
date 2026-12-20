@@ -89,6 +89,34 @@ theorem mass_dir_dirs_profile (hR : 0 < R) (hd : ∀ v ∈ d, ‖v‖ ≤ 1)
     (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (densityMass_nonneg _)) (by positivity))
       (by positivity))
 
+/-- 所需的方向可限于 E，例如三个坐标轴。 -/
+theorem mass_higher_input_log_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
+    (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
+    (hw : ContDiff ℝ ∞ w) (hw₁ : ∀ t ∈ Icc (0:ℝ) 1, ‖w t‖ ≤ 1)
+    (hd : ∀ v ∈ d, ‖v‖ ≤ 1) (hl : ∀ v ∈ l, v ∈ E)
+    (hv : v ∈ E) (hs : 0 < s) (hsR : s ≤ R)
+    (N : ℕ → ℝ)
+    (hN : ∀ b : List Vec, b.length ≤ l.length+1 → (∀ v ∈ b, v ∈ E) → mass (dirs b f) ≤ N b.length) :
+    mass (dirs l (weighted w (scaledDensity hR d) (dir v f) id)) ≤
+      leibnizSum l.length (fun a b =>
+        (1+17/16) * ((R^a)⁻¹ * derivativeCost (a+d.length)) *
+          (Real.log (R/s) * N b + s * N (b+1))) := by
+  refine dirs_weighted_le_on E mass mass_add_le (contDiff_scaledDensity hR d) (contDiff_dir v hf)
+    (tsupport_scaledDensity hR d) ((tsupport_dir v f).trans hsf) contDiff_id hw _ hl ?_
+  intro a b hab ha hb
+  have ha₁ : ∀ v ∈ a, ‖v‖ ≤ 1 := fun v h => hE v (ha v h)
+  rw [dirs_dir_comm hf]
+  refine (mass_profile_input_log hR (contDiff_dirs (contDiff_scaledDensity hR d) a)
+    (contDiff_dirs hf b) ((tsupport_dirs _ a).trans (tsupport_scaledDensity hR d))
+    ((tsupport_dirs _ b).trans hsf) hw.continuous hw₁ (mass_dirs_profile hR hd ha₁)
+    (mass_dir_dirs_profile hR hd ha₁ (hE v hv)) (hE v hv) hs hsR).trans ?_
+  have h₀ := derivativeCost_nonneg (a.length+d.length)
+  have h₁ := hN b (by omega) hb
+  have h₂ := hN (v::b) (by rw [List.length_cons]; omega) (by simp [hv]; exact hb)
+  rw [dirs_cons,List.length_cons] at h₂
+  have hL := Real.log_nonneg ((one_le_div hs).2 hsR)
+  gcongr
+
 theorem mass_higher_input_log (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
     (hw : ContDiff ℝ ∞ w) (hw₁ : ∀ t ∈ Icc (0:ℝ) 1, ‖w t‖ ≤ 1)
     (hd : ∀ v ∈ d, ‖v‖ ≤ 1) (hl : ∀ v ∈ l, ‖v‖ ≤ 1)
@@ -98,21 +126,8 @@ theorem mass_higher_input_log (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsup
     mass (dirs l (weighted w (scaledDensity hR d) (dir v f) id)) ≤
       leibnizSum l.length (fun a b =>
         (1+17/16) * ((R^a)⁻¹ * derivativeCost (a+d.length)) *
-          (Real.log (R/s) * N b + s * N (b+1))) := by
-  refine dirs_weighted_le mass mass_add_le (contDiff_scaledDensity hR d) (contDiff_dir v hf)
-    (tsupport_scaledDensity hR d) ((tsupport_dir v f).trans hsf) contDiff_id hw _ hl ?_
-  intro a b hab ha hb
-  rw [dirs_dir_comm hf]
-  refine (mass_profile_input_log hR (contDiff_dirs (contDiff_scaledDensity hR d) a)
-    (contDiff_dirs hf b) ((tsupport_dirs _ a).trans (tsupport_scaledDensity hR d))
-    ((tsupport_dirs _ b).trans hsf) hw.continuous hw₁ (mass_dirs_profile hR hd ha)
-    (mass_dir_dirs_profile hR hd ha hv) hv hs hsR).trans ?_
-  have h₀ := derivativeCost_nonneg (a.length+d.length)
-  have h₁ := hN b (by omega) hb
-  have h₂ := hN (v::b) (by rw [List.length_cons]; omega) (by simp [hv]; exact hb)
-  rw [dirs_cons,List.length_cons] at h₂
-  have hL := Real.log_nonneg ((one_le_div hs).2 hsR)
-  gcongr
+          (Real.log (R/s) * N b + s * N (b+1))) :=
+  mass_higher_input_log_on (E := {v | ‖v‖ ≤ 1}) (fun _ h => h) hR hf hsf hw hw₁ hd hl hv hs hsR N hN
 
 theorem mass_dir_scaledDensity_log (hR : 0 < R) (hf : ContDiff ℝ ∞ f)
     (hsf : tsupport f ⊆ closedBall 0 R)

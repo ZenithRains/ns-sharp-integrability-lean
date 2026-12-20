@@ -62,18 +62,21 @@ theorem norm_dirs_scaledDensity (hR : 0 < R) (hd : ∀ v ∈ d, ‖v‖ ≤ 1)
   rw [List.length_append,pow_add] at h
   exact (mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ R^d.length)).trans_eq (by field_simp)
 
-theorem mass_higher (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
-    (hw : ContDiff ℝ ∞ w) (hd : ∀ v ∈ d, ‖v‖ ≤ 1) (hl : ∀ v ∈ l, ‖v‖ ≤ 1)
+/-- 所需的方向可限于 E，例如三个坐标轴。 -/
+theorem mass_higher_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
+    (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
+    (hw : ContDiff ℝ ∞ w) (hd : ∀ v ∈ d, ‖v‖ ≤ 1) (hl : ∀ v ∈ l, v ∈ E)
     (N : ℕ → ℝ)
-    (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, ‖v‖ ≤ 1) → mass (dirs b f) ≤ N b.length) :
+    (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, v ∈ E) → mass (dirs b f) ≤ N b.length) :
     mass (dirs l (weighted w (scaledDensity hR d) f id)) ≤
       leibnizSum l.length (fun a b =>
         (∫ t in (0:ℝ)..1, ‖w t‖) * (17/16) * R *
         ((R^a)⁻¹ * densityMass (a+d.length) * N b)) := by
-  refine dirs_weighted_le mass mass_add_le (contDiff_scaledDensity hR d) hf
+  refine dirs_weighted_le_on E mass mass_add_le (contDiff_scaledDensity hR d) hf
     (tsupport_scaledDensity hR d) hsf contDiff_id hw _ hl ?_
   intro a b hab ha hb
-  have hA := mass_dirs_scaledDensity hR hd ha
+  have ha₁ : ∀ v ∈ a, ‖v‖ ≤ 1 := fun v h => hE v (ha v h)
+  have hA := mass_dirs_scaledDensity hR hd ha₁
   have hB := hN b (by omega) hb
   have hC := integral_norm_weighted_id (contDiff_dirs (contDiff_scaledDensity hR d) a)
     (contDiff_dirs hf b) ((tsupport_dirs _ a).trans (tsupport_scaledDensity hR d))
@@ -89,6 +92,16 @@ theorem mass_higher (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆
       have hB₀ := mass_nonneg (dirs b f)
       gcongr
     _ = _ := by ring
+
+theorem mass_higher (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
+    (hw : ContDiff ℝ ∞ w) (hd : ∀ v ∈ d, ‖v‖ ≤ 1) (hl : ∀ v ∈ l, ‖v‖ ≤ 1)
+    (N : ℕ → ℝ)
+    (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, ‖v‖ ≤ 1) → mass (dirs b f) ≤ N b.length) :
+    mass (dirs l (weighted w (scaledDensity hR d) f id)) ≤
+      leibnizSum l.length (fun a b =>
+        (∫ t in (0:ℝ)..1, ‖w t‖) * (17/16) * R *
+        ((R^a)⁻¹ * densityMass (a+d.length) * N b)) :=
+  mass_higher_on (E := {v | ‖v‖ ≤ 1}) (fun _ h => h) hR hf hsf hw hd hl N hN
 
 theorem norm_higher (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
     (hw : ContDiff ℝ ∞ w) (hd : ∀ v ∈ d, ‖v‖ ≤ 1) (hl : ∀ v ∈ l, ‖v‖ ≤ 1)
