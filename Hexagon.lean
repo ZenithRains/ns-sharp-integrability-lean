@@ -47,3 +47,8 @@ public import Hexagon.FourierSynthesis
 public import Hexagon.CompensationCore
 public import Hexagon.Chart
 public import Hexagon.Period
+public import Hexagon.CurveVolume
+public import Hexagon.Projection
+public import Hexagon.InteractionScale
+public import Hexagon.Interaction
+public import Hexagon.OldInteraction
