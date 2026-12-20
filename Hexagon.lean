@@ -40,3 +40,10 @@ public import Hexagon.Units
 public import Hexagon.EnergyStep
 public import Hexagon.TorusFourier
 public import Hexagon.Rotations
+public import Hexagon.RotationAxis
+public import Hexagon.RotationVolume
+public import Hexagon.FourierDecay
+public import Hexagon.FourierSynthesis
+public import Hexagon.CompensationCore
+public import Hexagon.Chart
+public import Hexagon.Period
