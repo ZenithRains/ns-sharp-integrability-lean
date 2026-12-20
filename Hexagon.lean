@@ -80,3 +80,14 @@ public import Hexagon.PeriodicEnergy
 public import Hexagon.RadialMass
 public import Hexagon.KernelTransfer
 public import Hexagon.DampedMaximum
+public import Hexagon.BandPotential
+public import Hexagon.DampedBounds
+public import Hexagon.DampedFamily
+public import Hexagon.DampedJets
+public import Hexagon.ExteriorTail
+public import Hexagon.KernelYoung
+public import Hexagon.ListPartials
+public import Hexagon.LowKernel
+public import Hexagon.PulseImpulse
+public import Hexagon.SobolevLimit
+public import Hexagon.TorusTail
