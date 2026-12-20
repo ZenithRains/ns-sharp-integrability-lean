@@ -434,3 +434,37 @@ import Hexagon
 #print axioms Hexagon.Hill.smooth_covariance
 #print axioms Hexagon.Hill.covariance_L1
 #print axioms Hexagon.Hill.average_V_L1_error
+
+#print axioms Hexagon.Energy.sqrt_lip_above
+#print axioms Hexagon.Energy.sqrt_residual_eq
+#print axioms Hexagon.Energy.sq_sub_le
+#print axioms Hexagon.Energy.sqrt_residual_lip
+#print axioms Hexagon.Energy.cutoff_nonneg
+#print axioms Hexagon.Energy.cutoff_le_one
+#print axioms Hexagon.Energy.cutoff_zero
+#print axioms Hexagon.Energy.cutoff_one
+#print axioms Hexagon.Energy.target_nonneg
+#print axioms Hexagon.Energy.target_le
+#print axioms Hexagon.Energy.target_zero
+#print axioms Hexagon.Energy.target_sq
+#print axioms Hexagon.Energy.target_high
+#print axioms Hexagon.Energy.residual_lower
+#print axioms Hexagon.Energy.residual_clearance
+#print axioms Hexagon.Energy.fill_balance
+#print axioms Hexagon.Energy.fill_large
+#print axioms Hexagon.Energy.fill_le
+#print axioms Hexagon.Energy.fill_zero
+#print axioms Hexagon.Energy.remaining_gap
+#print axioms Hexagon.Energy.next_gap
+
+#print axioms Hexagon.Energy.transition_lip
+#print axioms Hexagon.Energy.cutoff_lip
+#print axioms Hexagon.Energy.target_split
+#print axioms Hexagon.Energy.highRoot_lip
+#print axioms Hexagon.Energy.lowRoot_lip
+#print axioms Hexagon.Energy.lowRoot_small
+#print axioms Hexagon.Energy.lowPart_lip_of_le
+#print axioms Hexagon.Energy.lowPart_lip
+#print axioms Hexagon.Energy.target_lip
+#print axioms Hexagon.Energy.fill_lip
+#print axioms Hexagon.Energy.fill_rate

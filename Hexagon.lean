@@ -29,3 +29,5 @@ public import Hexagon.HillAverage
 public import Hexagon.HillSmooth
 public import Hexagon.HillTranslation
 public import Hexagon.HillCommutator
+public import Hexagon.Amplitude
+public import Hexagon.AmplitudeRate
