@@ -34,3 +34,9 @@ public import Hexagon.AmplitudeRate
 public import Hexagon.Grid
 public import Hexagon.Window
 public import Hexagon.PulseEnergy
+public import Hexagon.PrimaryEnergy
+public import Hexagon.PulseCore
+public import Hexagon.Units
+public import Hexagon.EnergyStep
+public import Hexagon.TorusFourier
+public import Hexagon.Rotations
