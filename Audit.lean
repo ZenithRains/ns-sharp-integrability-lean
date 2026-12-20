@@ -49,3 +49,19 @@ import Hexagon
 #print axioms Hexagon.relative_tail
 #print axioms Hexagon.sqError_eq_dist_sq
 #print axioms Hexagon.relative_L2_tail
+
+#print axioms Hexagon.Rounding.mem_active
+#print axioms Hexagon.Rounding.Prob.le_one
+#print axioms Hexagon.Rounding.Prob.pair_le
+#print axioms Hexagon.Rounding.Prob.active_group_count
+#print axioms Hexagon.Rounding.protected_count
+#print axioms Hexagon.Rounding.positive_kernel
+#print axioms Hexagon.Rounding.direction
+#print axioms Hexagon.Rounding.move
+#print axioms Hexagon.Rounding.released
+#print axioms Hexagon.Rounding.round_weights
+#print axioms Hexagon.Rounding.group_sum
+#print axioms Hexagon.Rounding.choose_unit
+#print axioms Hexagon.Rounding.grouped_rounding
+#print axioms Hexagon.Rounding.grouped_rounding_nonempty
+#print axioms Hexagon.Rounding.scaled_selection
