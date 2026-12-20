@@ -151,7 +151,7 @@ theorem axes_sum (v : Vec) : (∑ i, v i • axis i) = v := by
   change ∑ j, (v j • axis j) i = v i
   simp [PiLp.smul_apply, axis_apply]
 
-private theorem coordinate_contraction {v : Vec → Vec} {D : Vec →L[ℝ] Vec}
+theorem coordinate_contraction {v : Vec → Vec} {D : Vec →L[ℝ] Vec}
     {x : Vec} (hv : HasFDerivAt v D x) (g : Vec → ℝ) (w : ℝ) (i : Axis) :
     w * fderiv ℝ g x (D (axis i)) =
       ∑ j, step 1 i (fun y => v y j) x * step w j g x := by
