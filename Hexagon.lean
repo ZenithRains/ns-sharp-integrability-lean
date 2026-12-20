@@ -24,3 +24,4 @@ public import Hexagon.HillTravel
 public import Hexagon.HillDecay
 public import Hexagon.HillLines
 public import Hexagon.HillDistribution
+public import Hexagon.HillMass
