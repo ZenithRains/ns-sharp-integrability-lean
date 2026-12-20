@@ -52,3 +52,11 @@ public import Hexagon.Projection
 public import Hexagon.InteractionScale
 public import Hexagon.Interaction
 public import Hexagon.OldInteraction
+public import Hexagon.Moments
+public import Hexagon.PeriodConvolution
+public import Hexagon.PlacementScale
+public import Hexagon.OrbitPlacement
+public import Hexagon.ProjectionSymmetry
+public import Hexagon.OrbitFlow
+public import Hexagon.FlowTorus
+public import Hexagon.ScaledAverage
