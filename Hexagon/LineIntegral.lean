@@ -3,7 +3,7 @@ module
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Group.Integral
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Abel
 
 /-! 连续函数沿平移路径分段微分的积分恒等式。允许每条路径有不同的有限例外集。 -/
 
@@ -14,7 +14,8 @@ namespace Hexagon
 open MeasureTheory Set Filter
 open scoped ENNReal Topology
 
-theorem integral_deriv_off_finite {f g : ℝ → ℝ} {a b : ℝ} {S : Set ℝ}
+theorem integral_deriv_off_finite {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [CompleteSpace E] {f g : ℝ → E} {a b : ℝ} {S : Set ℝ}
     (hS : S.Finite) (hf : Continuous f) (hab : a ≤ b)
     (hg : IntervalIntegrable g volume a b)
     (hd : ∀ t ∈ Ioo a b, t ∉ S → HasDerivAt f (g t) t) :
@@ -36,7 +37,7 @@ theorem integral_deriv_off_finite {f g : ℝ → ℝ} {a b : ℝ} {S : Set ℝ}
           (by simp [ht.2.ne, hn])),
         ih hc.2.le h2 (fun t ht hn => hd t ⟨hc.1.trans ht.1, ht.2⟩
           (by simp [ht.1.ne', hn]))]
-      ring
+      abel
     · apply ih hab hg
       intro t ht hn
       exact hd t ht (by simp [show t ≠ c from fun h => hc (h ▸ ht), hn])

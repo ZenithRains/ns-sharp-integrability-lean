@@ -373,3 +373,64 @@ import Hexagon
 #print axioms Hexagon.Hill.pot_weak_gradient
 #print axioms Hexagon.Hill.pot_decay
 #print axioms Hexagon.Hill.pot_memLp_two
+
+#print axioms Hexagon.Hill.norm_line_sq
+#print axioms Hexagon.Hill.unit_line_finite
+
+#print axioms Hexagon.Hill.average_integrable
+#print axioms Hexagon.Hill.average_smooth
+#print axioms Hexagon.Hill.average_eq
+#print axioms Hexagon.Hill.average_swap
+#print axioms Hexagon.Hill.smooth_V
+#print axioms Hexagon.Hill.smooth_input
+#print axioms Hexagon.Hill.average_core_direction
+#print axioms Hexagon.Hill.core_stable
+#print axioms Hexagon.Hill.average_bound
+#print axioms Hexagon.Hill.average_support
+#print axioms Hexagon.Hill.average_input_support
+#print axioms Hexagon.Hill.average_decay
+#print axioms Hexagon.Hill.average_V_decay
+
+#print axioms Hexagon.Hill.integral_average
+#print axioms Hexagon.Hill.average_isIntegrable
+#print axioms Hexagon.Hill.average_derivative
+#print axioms Hexagon.Hill.translated_kernel
+#print axioms Hexagon.Hill.translated_kernel_deriv
+#print axioms Hexagon.Hill.average_deriv_test
+#print axioms Hexagon.Hill.average_weak_partial
+#print axioms Hexagon.Hill.average_div_free
+#print axioms Hexagon.Hill.average_flux_div
+#print axioms Hexagon.Hill.average_coord
+#print axioms Hexagon.Hill.average_V_deriv
+#print axioms Hexagon.Hill.average_V_div
+#print axioms Hexagon.Hill.average_dV_decay
+#print axioms Hexagon.Hill.smooth_mass
+#print axioms Hexagon.Hill.smooth_tensor
+
+#print axioms Hexagon.Hill.line_formula
+#print axioms Hexagon.Hill.velocity_line_bound
+#print axioms Hexagon.Hill.segment_direction
+#print axioms Hexagon.Hill.V_lipschitz
+#print axioms Hexagon.Hill.R_shift
+#print axioms Hexagon.Hill.V_translate
+#print axioms Hexagon.Hill.average_V_error
+
+#print axioms Hexagon.Hill.average_mul_error
+#print axioms Hexagon.Hill.near_decay
+#print axioms Hexagon.Hill.component_continuous
+#print axioms Hexagon.Hill.partial_integrable
+#print axioms Hexagon.Hill.component_average
+#print axioms Hexagon.Hill.component_oscillation
+#print axioms Hexagon.Hill.covariance_V
+#print axioms Hexagon.Hill.covariance_dV
+#print axioms Hexagon.Hill.component_top
+#print axioms Hexagon.Hill.partial_measurable
+#print axioms Hexagon.Hill.tensor_weak_partial
+#print axioms Hexagon.Hill.average_add
+#print axioms Hexagon.Hill.covariance_deriv
+#print axioms Hexagon.Hill.covariance_deriv_decay
+#print axioms Hexagon.Hill.decay_integrable
+#print axioms Hexagon.Hill.integral_norm_decay
+#print axioms Hexagon.Hill.smooth_covariance
+#print axioms Hexagon.Hill.covariance_L1
+#print axioms Hexagon.Hill.average_V_L1_error

@@ -15,26 +15,33 @@ namespace Hexagon.Hill
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
 
-theorem norm_axis_line_sq (x : Vec) (j : Axis) (t : ℝ) :
-    ‖x + t • axis j‖ ^ 2 = ‖x‖ ^ 2 + 2 * t * x j + t ^ 2 := by
-  rw [norm_add_sq_real, real_inner_smul_right, inner_axis, norm_smul, axis_norm, mul_one,
+theorem norm_line_sq (x : Vec) {u : Vec} (hu : ‖u‖ = 1) (t : ℝ) :
+    ‖x + t • u‖ ^ 2 = ‖x‖ ^ 2 + 2 * t * ⟪x, u⟫ + t ^ 2 := by
+  rw [norm_add_sq_real, real_inner_smul_right, norm_smul, hu, mul_one,
     Real.norm_eq_abs, sq_abs]
   ring
 
-theorem sphere_finite (x : Vec) (j : Axis) :
-    {t : ℝ | ‖x + t • axis j‖ = 1}.Finite := by
-  let r := Real.sqrt (1 - ‖x‖ ^ 2 + (x j) ^ 2)
-  apply ((Set.finite_singleton (-x j - r)).insert (-x j + r)).subset
+theorem unit_line_finite (x : Vec) {u : Vec} (hu : ‖u‖ = 1) :
+    {t : ℝ | ‖x + t • u‖ = 1}.Finite := by
+  let r := Real.sqrt (1 - ‖x‖ ^ 2 + ⟪x, u⟫ ^ 2)
+  apply ((Set.finite_singleton (-⟪x, u⟫ - r)).insert (-⟪x, u⟫ + r)).subset
   intro t ht
-  change ‖x + t • axis j‖ = 1 at ht
-  have he : (t + x j) ^ 2 = 1 - ‖x‖ ^ 2 + (x j) ^ 2 := by
-    nlinarith [norm_axis_line_sq x j t]
-  have hr : r ^ 2 = (t + x j) ^ 2 := by
+  change ‖x + t • u‖ = 1 at ht
+  have he : (t + ⟪x, u⟫) ^ 2 = 1 - ‖x‖ ^ 2 + ⟪x, u⟫ ^ 2 := by
+    nlinarith [norm_line_sq x hu t]
+  have hr : r ^ 2 = (t + ⟪x, u⟫) ^ 2 := by
     unfold r
     rw [← he, Real.sq_sqrt (sq_nonneg _)]
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp hr with h | h
   · exact Or.inl (by linarith)
   · exact Or.inr (show t = _ by linarith)
+
+theorem norm_axis_line_sq (x : Vec) (j : Axis) (t : ℝ) :
+    ‖x + t • axis j‖ ^ 2 = ‖x‖ ^ 2 + 2 * t * x j + t ^ 2 := by
+  rw [norm_line_sq x (axis_norm j), inner_axis]
+
+theorem sphere_finite (x : Vec) (j : Axis) :
+    {t : ℝ | ‖x + t • axis j‖ = 1}.Finite := unit_line_finite x (axis_norm j)
 
 theorem line_deriv (x h : Vec) (t : ℝ) : HasDerivAt (fun r : ℝ => x + r • h) h t := by
   simpa using! ((hasDerivAt_id' t).smul_const h).const_add x

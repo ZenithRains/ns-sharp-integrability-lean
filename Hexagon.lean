@@ -25,3 +25,7 @@ public import Hexagon.HillDecay
 public import Hexagon.HillLines
 public import Hexagon.HillDistribution
 public import Hexagon.HillMass
+public import Hexagon.HillAverage
+public import Hexagon.HillSmooth
+public import Hexagon.HillTranslation
+public import Hexagon.HillCommutator
