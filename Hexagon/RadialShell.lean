@@ -6,8 +6,8 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-! 固定剖面的径向截断。在半径 a、宽度 b 的过渡带上逐阶提取 b⁻ᵏ。
-只用 a≥b>0，不要求 a/b 有上界。 -/
+/-! 固定剖面的径向截断。在半径 a、宽度 b 的过渡带上逐阶提取 s⁻ᵏ，
+其中 0 < s ≤ min a b。窄过渡带可直接取 s = b。 -/
 
 @[expose] public section
 noncomputable section
@@ -85,40 +85,58 @@ theorem cost_nonneg (n : ℕ) : 0 ≤ cost n := by
   unfold cost
   positivity
 
-theorem argument_bound (hb : 0 < b) {x : Vec} (hx : b ≤ ‖x‖)
+theorem argument_bound_scaled {s : ℝ} (hs : 0 < s) (hsb : s ≤ b) {x : Vec} (hx : s ≤ ‖x‖)
     {i n : ℕ} (hi : 1 ≤ i) (hn : i ≤ n) (a : ℝ) :
-    ‖iteratedFDeriv ℝ i (fun y : Vec => (‖y‖-a)/b) x‖ ≤ (jetCost n / b)^i := by
+    ‖iteratedFDeriv ℝ i (fun y : Vec => (‖y‖-a)/b) x‖ ≤ (s/b) * (jetCost n / s)^i := by
   cases i with
   | zero => omega
   | succ i =>
-    have hx' := norm_pos_iff.mp (hb.trans_le hx)
-    have hb' : ‖iteratedFDeriv ℝ (i+1) (fun y : Vec => ‖y‖) x‖ * b^i ≤ jetCost n :=
-      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hb.le hx _) (norm_nonneg _)).trans
+    have hb := hs.trans_le hsb
+    have hx' := norm_pos_iff.mp (hs.trans_le hx)
+    have hb' : ‖iteratedFDeriv ℝ (i+1) (fun y : Vec => ‖y‖) x‖ * s^i ≤ jetCost n :=
+      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hs.le hx _) (norm_nonneg _)).trans
         ((jet_bounds n).choose_spec.2.2 i hn x hx')
-    rw [affine_norm_jet _ _ _ hx',norm_smul,Real.norm_of_nonneg (inv_pos.mpr hb).le,div_pow,
-      le_div_iff₀ (by positivity)]
+    rw [affine_norm_jet _ _ _ hx',norm_smul,Real.norm_of_nonneg (inv_pos.mpr hb).le,
+      show b⁻¹ = s / b * s⁻¹ by field_simp,mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ (div_pos hs hb).le
+    rw [div_pow,le_div_iff₀ (by positivity)]
     refine le_trans ?_ (le_self_pow₀ (jetCost_ge n) (Nat.succ_ne_zero i))
     rw [pow_succ]
     convert hb' using 1
     field_simp
 
 
-theorem shell_bound (hb : 0 < b) (hba : b ≤ a) (x : Vec) (n : ℕ) :
-    ‖iteratedFDeriv ℝ n (shell a b) x‖ ≤ cost n / b^n := by
+theorem argument_bound_of_le {s : ℝ} (hs : 0 < s) (hsb : s ≤ b) {x : Vec} (hx : s ≤ ‖x‖)
+    {i n : ℕ} (hi : 1 ≤ i) (hn : i ≤ n) (a : ℝ) :
+    ‖iteratedFDeriv ℝ i (fun y : Vec => (‖y‖-a)/b) x‖ ≤ (jetCost n / s)^i := by
+  have h := jetCost_ge n
+  exact (argument_bound_scaled hs hsb hx hi hn a).trans
+    (mul_le_of_le_one_left (by positivity) ((div_le_one (hs.trans_le hsb)).mpr hsb))
+
+theorem argument_bound (hb : 0 < b) {x : Vec} (hx : b ≤ ‖x‖)
+    {i n : ℕ} (hi : 1 ≤ i) (hn : i ≤ n) (a : ℝ) :
+    ‖iteratedFDeriv ℝ i (fun y : Vec => (‖y‖-a)/b) x‖ ≤ (jetCost n / b)^i :=
+  argument_bound_of_le hb le_rfl hx hi hn a
+
+/-- t^n = s/b 使每个低阶内函数导数至少保留一个 s/b。 -/
+theorem shell_bound_scaled {s : ℝ} (hs₀ : 0 < s) (hsa : s ≤ a) (hsb : s ≤ b)
+    (x : Vec) {n : ℕ} (hn₀ : n ≠ 0) :
+    ‖iteratedFDeriv ℝ n (shell a b) x‖ ≤ (s/b) * (cost n / s^n) := by
+  have hb := hs₀.trans_le hsb
   rcases lt_or_ge ‖x‖ a with hx | hx
-  · cases n with
-    | zero =>
-      rw [norm_iteratedFDeriv_zero, shell_one hb hx.le, norm_one,pow_zero,div_one,cost,
-        Nat.factorial_zero,Nat.cast_one,one_mul,pow_zero,mul_one]
-      exact jetCost_ge _
-    | succ n =>
-      rw [((shell_germ hb hx).iteratedFDeriv (𝕜 := ℝ) (n+1)).eq_of_nhds, iteratedFDeriv_const_of_ne (Nat.succ_ne_zero n),
-        Pi.zero_apply,norm_zero]
-      exact div_nonneg (cost_nonneg _) (by positivity)
+  · rw [((shell_germ hb hx).iteratedFDeriv (𝕜 := ℝ) n).eq_of_nhds,
+      iteratedFDeriv_const_of_ne hn₀,Pi.zero_apply,norm_zero]
+    exact mul_nonneg (div_pos hs₀ hb).le (div_nonneg (cost_nonneg _) (by positivity))
+  have hq : s/b ∈ Icc ((0:ℝ)^n) (1^n) := by
+    rw [zero_pow hn₀,one_pow]
+    exact ⟨(div_pos hs₀ hb).le,(div_le_one hb).mpr hsb⟩
+  obtain ⟨t,ht,hp⟩ := intermediate_value_Icc zero_le_one
+    ((continuous_id'.pow n).continuousOn (s := Icc (0:ℝ) 1)) hq
+  change t^n = s/b at hp
   let S : Set Vec := {0}ᶜ
   let f := fun y : Vec => (‖y‖-a)/b
   have hs : IsOpen S := isOpen_compl_singleton
-  have hx' : x ∈ S := norm_pos_iff.mp ((hb.trans_le hba).trans_le hx)
+  have hx' : x ∈ S := norm_pos_iff.mp ((hs₀.trans_le hsa).trans_le hx)
   have hf : ContDiffOn ℝ ∞ f S := fun y hy =>
     (((contDiffAt_norm ℝ (show y ≠ 0 from hy)).sub contDiffAt_const).div_const b).contDiffWithinAt
   have hg (i : ℕ) (hi : i ≤ n) :
@@ -126,13 +144,34 @@ theorem shell_bound (hb : 0 < b) (hba : b ≤ a) (x : Vec) (n : ℕ) :
     rw [iteratedFDerivWithin_univ]
     exact (jet_bounds n).choose_spec.2.1 i hi _
   have hd (i : ℕ) (hi : 1 ≤ i) (hn : i ≤ n) :
-      ‖iteratedFDerivWithin ℝ i f S x‖ ≤ (jetCost n / b)^i := by
+      ‖iteratedFDerivWithin ℝ i f S x‖ ≤ (t*(jetCost n / s))^i := by
     rw [iteratedFDerivWithin_of_isOpen i hs hx']
-    exact argument_bound hb (hba.trans hx) hi hn a
+    rw [mul_pow]
+    have h := jetCost_ge n
+    refine (argument_bound_scaled hs₀ hsb (hsa.trans hx) hi hn a).trans ?_
+    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    rw [← hp]
+    exact pow_le_pow_of_le_one ht.1 ht.2 hn
   have h := norm_iteratedFDerivWithin_comp_le profile_smooth.contDiffOn hf
     (by simp : (n : ℕ∞ω) ≤ ∞) uniqueDiffOn_univ hs.uniqueDiffOn (mapsTo_univ _ _) hx' hg hd
-  rw [iteratedFDerivWithin_of_isOpen n hs hx',div_pow, ← mul_div_assoc] at h
-  exact h
+  rw [iteratedFDerivWithin_of_isOpen n hs hx',mul_pow,hp,div_pow] at h
+  refine h.trans_eq ?_
+  unfold cost
+  ring
 
+theorem shell_bound_of_le {s : ℝ} (hs₀ : 0 < s) (hsa : s ≤ a) (hsb : s ≤ b)
+    (x : Vec) (n : ℕ) :
+    ‖iteratedFDeriv ℝ n (shell a b) x‖ ≤ cost n / s^n := by
+  by_cases hn : n = 0
+  · subst n
+    rw [norm_iteratedFDeriv_zero,Real.norm_of_nonneg (shell_mem a b x).1,
+      pow_zero,div_one,cost,Nat.factorial_zero,Nat.cast_one,one_mul,pow_zero,mul_one]
+    exact (shell_mem a b x).2.trans (jetCost_ge _)
+  exact (shell_bound_scaled hs₀ hsa hsb x hn).trans
+    (mul_le_of_le_one_left (div_nonneg (cost_nonneg _) (by positivity))
+      ((div_le_one (hs₀.trans_le hsb)).mpr hsb))
 
+theorem shell_bound (hb : 0 < b) (hba : b ≤ a) (x : Vec) (n : ℕ) :
+    ‖iteratedFDeriv ℝ n (shell a b) x‖ ≤ cost n / b^n :=
+  shell_bound_of_le hb hba le_rfl x n
 end Hexagon.Radial
