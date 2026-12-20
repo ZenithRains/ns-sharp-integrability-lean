@@ -31,3 +31,6 @@ public import Hexagon.HillTranslation
 public import Hexagon.HillCommutator
 public import Hexagon.Amplitude
 public import Hexagon.AmplitudeRate
+public import Hexagon.Grid
+public import Hexagon.Window
+public import Hexagon.PulseEnergy
