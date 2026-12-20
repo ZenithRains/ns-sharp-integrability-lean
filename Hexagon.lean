@@ -209,3 +209,16 @@ public import Hexagon.ResidualDyadic
 public import Hexagon.TensorMultiplier
 public import Hexagon.TensorTranslation
 public import Hexagon.TimeAtoms
+public import Hexagon.ConvolutionTail
+public import Hexagon.DampedAge
+public import Hexagon.DampedAgeInput
+public import Hexagon.DampedColumn
+public import Hexagon.DyadicSampling
+public import Hexagon.KernelTail
+public import Hexagon.LocalPeriod
+public import Hexagon.PositionResidual
+public import Hexagon.ProductTail
+public import Hexagon.ResidualRotation
+public import Hexagon.SegmentMass
+public import Hexagon.SegmentShear
+public import Hexagon.TensorRotation
