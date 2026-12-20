@@ -7,11 +7,11 @@
 
 ## 本地检查
 
-使用仓库指定的 elan 工具链和固定的 Lake 依赖。
+使用仓库指定的 elan 工具链和固定的 Lake 依赖。直接复用的公开文件和改写来源见 [SOURCES.md](SOURCES.md)。
 
 ```sh
 export PATH="$HOME/.elan/bin:$PATH"
-lake exe cache get $(awk '/^(public )?import Mathlib[.]/{print $NF}' Hexagon/*.lean | sort -u)
+lake exe cache get $(awk '/^(public )?import Mathlib[.]/{print $NF}' Hexagon/*.lean $(find vendor -name '*.lean') | sort -u)
 lake build
 lake env python3 scripts/check.py
 python3 scripts/graph.py

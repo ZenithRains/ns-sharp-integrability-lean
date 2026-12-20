@@ -60,3 +60,13 @@ public import Hexagon.ProjectionSymmetry
 public import Hexagon.OrbitFlow
 public import Hexagon.FlowTorus
 public import Hexagon.ScaledAverage
+public import Hexagon.FlowVolume
+public import Hexagon.VectorPotential
+public import Hexagon.HillPeriodic
+public import Hexagon.RadialKernel
+public import Hexagon.OrbitHill
+public import Hexagon.FiniteMultiplier
+public import Hexagon.PositiveFrame
+public import Hexagon.Tensor
+public import Hexagon.PeriodicTravel
+public import Hexagon.AtlasFlow

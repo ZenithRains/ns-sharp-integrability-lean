@@ -1,13 +1,12 @@
 module
 
 public import Hexagon.HillMass
-public import Mathlib.Analysis.Calculus.BumpFunction.Normed
-public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+public import Hexagon.RadialKernel
 public import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
-/-! 统一处理紧支撑输入和无界区域上的速度。核为 Mathlib 的非负归一化光滑截断。 -/
+/-! 统一处理紧支撑输入和无界区域上的速度。允许任意满足条件的核，构造时取显式径向实例。 -/
 
 @[expose] public section
 noncomputable section
@@ -18,11 +17,6 @@ open scoped RealInnerProductSpace Topology ENNReal ContDiff
 
 open ContinuousLinearMap
 open scoped Convolution
-
-abbrev Kernel := ContDiffBump (0 : Vec)
-
-def bump {ε : ℝ} (hε : 0 < ε) : Kernel :=
-  ⟨ε / 2, ε, by positivity, by linarith⟩
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 variable {ξ x : Vec} {K : Kernel}
