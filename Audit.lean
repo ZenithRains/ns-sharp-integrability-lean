@@ -3550,3 +3550,233 @@ import Hexagon
 #print axioms Hexagon.Fourier.stressResidual_average
 #print axioms Hexagon.Fourier.stressResidual_average_eq
 #print axioms Hexagon.Fourier.tensorAverage_mass_gradient_le
+
+#print axioms Hexagon.Fourier.partialMass_nonneg
+#print axioms Hexagon.Fourier.partials_append
+#print axioms Hexagon.Fourier.partials_const_mul
+#print axioms Hexagon.Fourier.partials_add
+#print axioms Hexagon.Fourier.partials_sub
+#print axioms Hexagon.Fourier.partials_sum
+#print axioms Hexagon.Fourier.integrable_partialMass
+#print axioms Hexagon.Fourier.partialMass_const_mul
+#print axioms Hexagon.Fourier.partialMass_add_le
+#print axioms Hexagon.Fourier.partialMass_sub_le
+#print axioms Hexagon.Fourier.partialMass_sum_le
+#print axioms Hexagon.Fourier.partialMass_skewEntry
+#print axioms Hexagon.Fourier.partialMass_cyclicTensor
+#print axioms Hexagon.Fourier.partialMass_zero
+#print axioms Hexagon.Fourier.thirdDiv_erase
+#print axioms Hexagon.Fourier.partialMass_thirdDiv
+#print axioms Hexagon.Fourier.partialMass_correctedStress
+#print axioms Hexagon.Fourier.partialMass_cyclic_sum
+#print axioms Hexagon.Fourier.partialMass_correctedStress_le
+
+#print axioms Hexagon.Fourier.component_outside
+#print axioms Hexagon.Fourier.rowInverse_smooth
+#print axioms Hexagon.Fourier.compactRows_smooth
+#print axioms Hexagon.Fourier.compactRows_outside
+#print axioms Hexagon.Fourier.compactRows_equivariant
+#print axioms Hexagon.Fourier.compactRows_div
+#print axioms Hexagon.Fourier.compactSkew_smooth
+#print axioms Hexagon.Fourier.compactSkew_outside
+#print axioms Hexagon.Fourier.compactSkew_antisymmetric
+#print axioms Hexagon.Fourier.compactSkew_div
+#print axioms Hexagon.Fourier.compactCorrection_smooth
+#print axioms Hexagon.Fourier.compactCorrection_outside
+#print axioms Hexagon.Fourier.compactCorrection_symmetric
+#print axioms Hexagon.Fourier.compactCorrection_div
+#print axioms Hexagon.Fourier.compactCorrection_residual
+
+#print axioms Hexagon.Fourier.coordDerivs_eq_dirs
+#print axioms Hexagon.Fourier.localSegment_first_raw
+#print axioms Hexagon.Fourier.localSegment_first_log
+#print axioms Hexagon.Fourier.localSegment_second_raw
+#print axioms Hexagon.Fourier.localSegment_second_log
+#print axioms Hexagon.Fourier.compactRows_zero
+#print axioms Hexagon.Fourier.compactRows_first
+#print axioms Hexagon.Fourier.compactRows_second
+#print axioms Hexagon.Fourier.skewEntryMass_le
+#print axioms Hexagon.Fourier.compactCorrection_zero
+#print axioms Hexagon.Fourier.compactCorrection_first
+
+#print axioms Hexagon.Fourier.partialMass_append_singleton
+#print axioms Hexagon.Fourier.partialMass_sign
+#print axioms Hexagon.Fourier.partialMass_act_inv
+#print axioms Hexagon.Fourier.partialMass_pushTensor
+#print axioms Hexagon.Fourier.partialMass_tensorAverage
+#print axioms Hexagon.Fourier.partialMass_tensorAverage_le
+#print axioms Hexagon.Fourier.partialMass_component
+#print axioms Hexagon.Fourier.partialMass_compactRows
+#print axioms Hexagon.Fourier.partialMass_compactSkew
+#print axioms Hexagon.Fourier.partialMass_compactCorrection
+#print axioms Hexagon.Fourier.norm_three_le_sum
+#print axioms Hexagon.Fourier.norm_tensorValue_entries
+#print axioms Hexagon.Fourier.tensorMass_entries
+#print axioms Hexagon.Fourier.physicalTensorMass_entries
+#print axioms Hexagon.Fourier.tensorMass_of_entries
+#print axioms Hexagon.Fourier.tensorGradientMass_of_entries
+
+#print axioms Hexagon.Fourier.compactRows_scaled
+#print axioms Hexagon.Fourier.compactCorrection_cost
+#print axioms Hexagon.Fourier.compactCorrection_scale
+#print axioms Hexagon.Fourier.correctionCost_log
+#print axioms Hexagon.Fourier.compactConstant_pos
+#print axioms Hexagon.Fourier.correctionCost_uniform
+#print axioms Hexagon.Fourier.unit_mass_of_physical
+#print axioms Hexagon.Fourier.compactCorrection_physical
+#print axioms Hexagon.Fourier.compactCorrection_band
+
+#print axioms Hexagon.Damped.feature_sum
+#print axioms Hexagon.Damped.columnBudget_eq
+#print axioms Hexagon.Damped.chosenConstant_eq
+#print axioms Hexagon.Damped.selectionP_bounds
+#print axioms Hexagon.Damped.le_pow_selectionDepth
+#print axioms Hexagon.Damped.selectionDepth_add_one
+#print axioms Hexagon.Damped.selection_band_count
+#print axioms Hexagon.Damped.selection_grid_space
+#print axioms Hexagon.Damped.selection_grid_time
+#print axioms Hexagon.Damped.selection_samplingError
+#print axioms Hexagon.Damped.bandCountWeight_nonneg
+#print axioms Hexagon.Damped.bandCountWeight_dyadic
+#print axioms Hexagon.Damped.selection_band_weight
+#print axioms Hexagon.Damped.selection_grid_error_budget
+
+#print axioms Hexagon.Damped.abelMass_le_variation
+#print axioms Hexagon.Damped.selection_grid_covers
+#print axioms Hexagon.Damped.SelectedBlocks.chosen_log
+#print axioms Hexagon.Damped.ChosenIntervals.with_variation
+#print axioms Hexagon.Damped.ChosenIntervals.unweighted
+#print axioms Hexagon.Damped.ChosenIntervals.all_times
+
+#print axioms Hexagon.Damped.residualPotential_initial_zero
+#print axioms Hexagon.Damped.residualPotential_coeff
+#print axioms Hexagon.Damped.smooth_residualPotential
+#print axioms Hexagon.Damped.weighted_heat_of_band
+#print axioms Hexagon.Damped.coarseRadius_ge
+#print axioms Hexagon.Damped.lemma_3_3
+#print axioms Hexagon.Damped.lemma_3_3_tests
+
+#print axioms Hexagon.Damped.blockCoefficient_nonneg
+#print axioms Hexagon.Damped.intervalCoefficient_nonneg
+#print axioms Hexagon.Damped.chosenConstant_depth
+#print axioms Hexagon.Damped.chosenConstant_log
+#print axioms Hexagon.Damped.intervalCost_log
+#print axioms Hexagon.Damped.intervalCoefficient_log
+#print axioms Hexagon.Damped.columnBudget_log
+
+#print axioms Hexagon.Damped.selectedInput_apply
+#print axioms Hexagon.Damped.selectedInput_heat
+#print axioms Hexagon.Damped.TransportOn.control_featureColumn
+#print axioms Hexagon.Damped.featureColumn_center
+#print axioms Hexagon.Damped.chosenConstant_nonneg
+#print axioms Hexagon.Damped.TransportOn.select_blocks
+#print axioms Hexagon.Damped.TransportOn.select_residual_blocks
+
+#print axioms Hexagon.Damped.TransportOn.restrict
+#print axioms Hexagon.Damped.transportOn_of_global
+#print axioms Hexagon.Damped.flowOn_window
+#print axioms Hexagon.Damped.advect_window
+#print axioms Hexagon.Damped.solution_window
+#print axioms Hexagon.Damped.SelectedBlocks.window
+#print axioms Hexagon.Damped.SelectedBlocks.mono
+
+#print axioms Hexagon.Directions.sphere_probability
+#print axioms Hexagon.Directions.law_probability
+#print axioms Hexagon.Directions.direction_invariant
+#print axioms Hexagon.Directions.restrict_probability
+#print axioms Hexagon.Directions.sphereLaw_spec
+#print axioms Hexagon.Directions.sphereLaw_probability
+#print axioms Hexagon.Directions.vector_norm
+#print axioms Hexagon.Directions.integral_sphereLaw
+
+#print axioms Hexagon.Directions.direction_moment
+#print axioms Hexagon.Directions.complex_moment
+#print axioms Hexagon.Directions.transverse
+#print axioms Hexagon.Directions.character
+#print axioms Hexagon.Directions.mode_continuous
+#print axioms Hexagon.Directions.mode_zero
+#print axioms Hexagon.Directions.mode_sum
+#print axioms Hexagon.Directions.mode_dominated
+#print axioms Hexagon.Directions.dominated_series_zero
+#print axioms Hexagon.Directions.flux_zero
+
+#print axioms Hexagon.Positive.anchor_continuous
+#print axioms Hexagon.Positive.anchor_mem
+#print axioms Hexagon.Positive.option_support
+
+#print axioms Hexagon.Positive.windowImpulse_push
+#print axioms Hexagon.Positive.dual_add
+#print axioms Hexagon.Positive.dual_sub
+#print axioms Hexagon.Positive.dual_orbit
+#print axioms Hexagon.Positive.option_bounds
+
+#print axioms Hexagon.Positive.orbit_probability
+#print axioms Hexagon.Positive.continuous_orbit
+#print axioms Hexagon.Positive.orbit_integral
+#print axioms Hexagon.Positive.orbitLaw_mean
+#print axioms Hexagon.Positive.orbit_zero
+#print axioms Hexagon.Positive.attach_mean
+
+#print axioms Hexagon.Positive.kind_continuous
+#print axioms Hexagon.Positive.option_equivariant
+#print axioms Hexagon.Positive.compensation_continuous
+#print axioms Hexagon.Positive.option_continuous
+#print axioms Hexagon.Positive.option_probability
+#print axioms Hexagon.Positive.option_mean
+
+#print axioms Hexagon.Segment.dirs_nil
+#print axioms Hexagon.Segment.dirs_cons
+#print axioms Hexagon.Segment.contDiff_dirs
+#print axioms Hexagon.Segment.tsupport_dirs
+#print axioms Hexagon.Segment.norm_iterated_dirs
+#print axioms Hexagon.Segment.norm_dirs
+#print axioms Hexagon.Segment.norm_dirs_unit
+#print axioms Hexagon.Segment.densityMass_nonneg
+#print axioms Hexagon.Segment.densityMass_zero
+#print axioms Hexagon.Segment.norm_density_deriv
+#print axioms Hexagon.Segment.mass_density_deriv
+#print axioms Hexagon.Segment.mass_density_dirs
+#print axioms Hexagon.Segment.mass_density_dir
+#print axioms Hexagon.Segment.mass_density_dir_dir
+#print axioms Hexagon.Segment.le_densityTop
+#print axioms Hexagon.Segment.densityTop_nonneg
+#print axioms Hexagon.Segment.norm_density_dirs
+
+#print axioms Hexagon.Segment.one_le_profileCost
+#print axioms Hexagon.Segment.profileCost_pos
+#print axioms Hexagon.Segment.inverseCost_pos
+#print axioms Hexagon.Segment.weight_bounds
+#print axioms Hexagon.Segment.mass_profile_raw
+#print axioms Hexagon.Segment.mass_profile_log
+#print axioms Hexagon.Segment.mass_density_le
+#print axioms Hexagon.Segment.mass_density_dir_le
+#print axioms Hexagon.Segment.mass_density_dir_dir_le
+#print axioms Hexagon.Segment.mass_first_raw
+#print axioms Hexagon.Segment.mass_first_log
+
+#print axioms Hexagon.Segment.scaledDensity_nil
+#print axioms Hexagon.Segment.contDiff_scaledDensity
+#print axioms Hexagon.Segment.tsupport_scaledDensity
+#print axioms Hexagon.Segment.dirs_smul
+#print axioms Hexagon.Segment.dirs_scaledDensity
+#print axioms Hexagon.Segment.mass_dirs_scaledDensity
+#print axioms Hexagon.Segment.norm_dirs_scaledDensity
+#print axioms Hexagon.Segment.mass_higher
+#print axioms Hexagon.Segment.norm_higher
+
+#print axioms Hexagon.Segment.leibnizSum_zero
+#print axioms Hexagon.Segment.leibnizSum_succ
+#print axioms Hexagon.Segment.dirs_append
+#print axioms Hexagon.Segment.dirs_weighted_le
+
+#print axioms Hexagon.Segment.dirs_add
+#print axioms Hexagon.Segment.integrable_dirs_weighted
+#print axioms Hexagon.Segment.dirs_dir_weighted
+#print axioms Hexagon.Segment.mass_dirs_dir_weighted
+#print axioms Hexagon.Segment.mass_second_raw
+#print axioms Hexagon.Segment.mass_second_log
+
+#print axioms Hexagon.Directions.continuous_distance
+#print axioms Hexagon.Directions.flux_integral
+#print axioms Hexagon.Directions.radialImpulse_zero
+#print axioms Hexagon.Directions.radialImpulse_continuous
