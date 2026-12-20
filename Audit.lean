@@ -137,3 +137,16 @@ import Hexagon
 #print axioms Hexagon.LipEnergy.integrable
 #print axioms Hexagon.memLp_spaceTime
 #print axioms Hexagon.strongLimit_spaceTime
+
+#print axioms Hexagon.measurable_approx
+#print axioms Hexagon.summable_ratio_zero
+#print axioms Hexagon.tendsto_zero_of_small
+#print axioms Hexagon.energy_of_gap
+#print axioms Hexagon.SummableIn.strong_two
+#print axioms Hexagon.approx_dist
+#print axioms Hexagon.SummableIn.relative_tail
+#print axioms Hexagon.SummableIn.continuousW1p
+#print axioms Hexagon.SummableIn.solves
+#print axioms Hexagon.SummableIn.localized
+#print axioms Hexagon.SummableIn.rough
+#print axioms Hexagon.localized_of_increments
