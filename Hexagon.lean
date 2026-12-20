@@ -17,3 +17,10 @@ public import Hexagon.Budget
 public import Hexagon.Interpolation
 public import Hexagon.CoreGeometry
 public import Hexagon.OldVelocity
+public import Hexagon.LineIntegral
+public import Hexagon.Hill
+public import Hexagon.HillDerivative
+public import Hexagon.HillTravel
+public import Hexagon.HillDecay
+public import Hexagon.HillLines
+public import Hexagon.HillDistribution
