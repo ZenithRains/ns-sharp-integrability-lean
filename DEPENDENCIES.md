@@ -126,7 +126,11 @@ flowchart TD
 
 ## 已验证的替代路线
 
-原图保留 v1 的章节顺序。实际的 Lean 证明用 `IterateStep`、`IterateConstruction` 和 `Existence` 组成一套局域迭代。LOCAL 直接推出 MAIN。SLOW 在同一个局域迭代中改用慢频率并重做单格概率、预算和可和性，由 `Quantitative` 推出 TAIL。两条路径均绕开 STEP 的一般输入。STEP 仍是独立的证明义务。REG 由 `RegularityHs` 和 `RegularityHolder` 从最终解的性质得到，PRESSURE 由 `PressureEquation` 与 `PressureDistribution` 从无散测试恢复。
+原图保留 v1 的章节顺序。实际的 Lean 证明用 `IterateStep`、`IterateConstruction` 和 `Existence` 组成一套局域迭代。LOCAL 直接推出 MAIN。SLOW 在同一个局域迭代中改用慢频率并重做单格概率、预算和可和性，由 `Quantitative` 推出 TAIL。两条路径均绕开 STEP 的一般输入。STEP 已在 `DampedSingleIteration` 中独立完成，局域迭代和它共用脉冲、阻尼修正及物理恢复。`PlainDriftPrice` 中的 `lemma41` 对任意旧历史给出闭窗位移和分离。REG 由 `RegularityHs` 和 `RegularityHolder` 从最终解的性质得到，PRESSURE 由 `PressureEquation` 与 `PressureDistribution` 从无散测试恢复。
+
+引言的 SCALE 用 `EuclideanScale`、`EuclideanEquation`、`WeakInterpolation` 和 `WeakTime`，SMOOTH 由 `SmoothEnergyBalance`、`SmoothEnergyTrace` 直接从分布方程给出。CL 的一对连续路径及能量不等式失效见 `PeriodicApplication`。IDEA 的冲量和尺度分别见 `PulseImpulse`、`ImpulseBudget` 和 `TravelScale`。
+
+KERNEL 在 `HeatTensor` 允许任意有限变差的向量测度或张量测度，另见 `ResidualBands`、`ResidualCutoff` 和 `HighStress`。DUAL 的两种表述见 `ProjectedMeasure`。SEGMENT 和 COMPACT 的补充核验见 `SegmentAdjLog` 和 `ActualLayerStress`。
 
 ## 实例化时必须重查的边
 

@@ -795,3 +795,16 @@ public import Hexagon.SmoothEnergySpatial
 public import Hexagon.SmoothEnergyTime
 public import Hexagon.WeakClosed
 public import Hexagon.WeakTime
+public import Hexagon.CorrectionSupport
+public import Hexagon.FiniteCorrection
+public import Hexagon.HeatMeasure
+public import Hexagon.HeatTensor
+public import Hexagon.PlainDriftPrice
+public import Hexagon.PositiveRepresentative
+public import Hexagon.PositiveWindow
+public import Hexagon.ProjectedMeasure
+public import Hexagon.ResidualTime
+public import Hexagon.SmoothEnergyBalance
+public import Hexagon.SmoothEnergyTrace
+public import Hexagon.TravelScale
+public import Hexagon.VectorPolar

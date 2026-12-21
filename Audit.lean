@@ -8495,3 +8495,109 @@ import Hexagon
 #print axioms Hexagon.Distribution.strong_Icc
 #print axioms Hexagon.Distribution.strong_univ
 #print axioms Hexagon.Distribution.continuous_of_ae_weak
+
+#print axioms Hexagon.Damped.BandSource.short_zero_endpoints
+#print axioms Hexagon.Damped.BandSource.short_zero_of_quiet
+#print axioms Hexagon.Damped.residualInput_zero_of_quiet
+#print axioms Hexagon.Damped.timeWeights_zero_off_window
+#print axioms Hexagon.Damped.appliedPotential_zero_of_quiet
+#print axioms Hexagon.Damped.totalVelocity_zero_of_bands
+#print axioms Hexagon.Damped.totalVelocity_zero_of_quiet
+#print axioms Hexagon.Damped.shortRadius_pos
+#print axioms Hexagon.Damped.correctionWindow_width
+#print axioms Hexagon.Damped.totalVelocity_zero_capped
+#print axioms Hexagon.Damped.correctionWindow_capped_subset
+
+#print axioms Hexagon.Damped.lemma_3_3_positive
+#print axioms Hexagon.Damped.centered_action
+#print axioms Hexagon.Damped.proposition_3_4
+
+#print axioms Hexagon.Fourier.tensorValue_measureTensor
+#print axioms Hexagon.Fourier.measurePotential_estimates
+#print axioms Hexagon.Fourier.measureStress_estimates
+
+#print axioms Hexagon.Fourier.count_axes
+#print axioms Hexagon.Fourier.physicalJet_le_sum
+#print axioms Hexagon.Fourier.physicalJet_top
+#print axioms Hexagon.Fourier.physicalJet_mass
+#print axioms Hexagon.Fourier.physicalJet_bounds
+#print axioms Hexagon.Fourier.heat_vector_measure
+#print axioms Hexagon.Fourier.heat_stress_measure
+
+#print axioms Hexagon.Positive.Plain.History.speed_fine
+#print axioms Hexagon.Positive.Plain.driftDistance_eq
+#print axioms Hexagon.Positive.Plain.driftDistance_relative
+#print axioms Hexagon.Positive.Plain.lemma41
+
+#print axioms Hexagon.Positive.ae_eq_of_coeff
+#print axioms Hexagon.Positive.finite_of_spectrum
+#print axioms Hexagon.Positive.band_representative
+#print axioms Hexagon.Positive.continuous_mem_band
+#print axioms Hexagon.Positive.spectral_matrix
+#print axioms Hexagon.Positive.spectral_congruence
+#print axioms Hexagon.Positive.spectrum_radius
+#print axioms Hexagon.Positive.physical_mem_band
+
+#print axioms Hexagon.Positive.window_primitive_deriv
+#print axioms Hexagon.Positive.window_primitive_range
+#print axioms Hexagon.Positive.window_shift_bound
+#print axioms Hexagon.Positive.lemma_2_5_window
+#print axioms Hexagon.Positive.travelLength_short
+#print axioms Hexagon.Positive.primary_windowMean
+
+#print axioms Hexagon.Fourier.projected_forall_iff
+#print axioms Hexagon.Fourier.force_all_tests
+#print axioms Hexagon.Fourier.stress_all_tests
+#print axioms Hexagon.Fourier.forceNorm_minimum_all
+#print axioms Hexagon.Fourier.stressNorm_minimum_all
+#print axioms Hexagon.Fourier.forceNorm_le_variation_all
+#print axioms Hexagon.Fourier.stressNorm_le_variation_all
+#print axioms Hexagon.Fourier.variation_density
+#print axioms Hexagon.Fourier.vectorPairing_density
+#print axioms Hexagon.Fourier.vectorPairing_density_continuous
+
+#print axioms Hexagon.Fourier.dualSize_pair_iff
+#print axioms Hexagon.Fourier.dualSize_lowerSemicontinuous
+#print axioms Hexagon.Positive.cellMean_dual_pair_integral
+#print axioms Hexagon.Positive.cellMean_force_stress
+
+#print axioms Hexagon.SmoothEnergy.weight_solenoidal
+#print axioms Hexagon.SmoothEnergy.weighted_momentum
+#print axioms Hexagon.SmoothEnergy.rate_eq
+#print axioms Hexagon.SmoothEnergy.SmoothOn.hasDerivAt
+#print axioms Hexagon.SmoothEnergy.SmoothOn.continuous_dissipation
+#print axioms Hexagon.SmoothEnergy.SmoothOn.balance
+#print axioms Hexagon.SmoothEnergy.SmoothOn.energy_identity
+#print axioms Hexagon.SmoothEnergy.SmoothOn.energy_antitone
+
+#print axioms Hexagon.SmoothEnergy.energy_trace
+#print axioms Hexagon.SmoothEnergy.rest_of_energy_antitone
+#print axioms Hexagon.SmoothEnergy.SmoothOn.zero_of_trace
+#print axioms Hexagon.SolvesOn.smooth_positive_energy
+#print axioms Hexagon.SolvesOn.smooth_positive_zero
+#print axioms Hexagon.SolvesOn.smooth_interval_zero
+#print axioms Hexagon.ContinuousLp.strong_zero_trace
+#print axioms Hexagon.Profile.not_smooth_after_rest
+#print axioms Hexagon.weakThree_of_memLp_three
+#print axioms Hexagon.Profile.not_memLp_at_positive
+#print axioms Hexagon.Profile.no_continuous_version
+
+#print axioms Hexagon.Scale.physical_window
+#print axioms Hexagon.Scale.full_pulse_scales
+#print axioms Hexagon.Scale.physical_multipliers
+#print axioms Hexagon.Scale.quartic_n
+#print axioms Hexagon.Scale.cubic_log_ratio
+#print axioms Hexagon.Scale.slow_log_ratio
+#print axioms Hexagon.Scale.lower_order
+#print axioms Hexagon.Scale.little_order
+#print axioms Hexagon.Scale.cubic_order
+#print axioms Hexagon.Scale.slow_order
+
+#print axioms Hexagon.Fourier.variationFunctional_norm
+#print axioms Hexagon.Fourier.polarField_bound
+#print axioms Hexagon.Fourier.polarField_integrable
+#print axioms Hexagon.Fourier.polarField_pair
+#print axioms Hexagon.Fourier.polarField_recovers
+#print axioms Hexagon.Fourier.polarField_mass
+#print axioms Hexagon.Fourier.polarField_unit
+#print axioms Hexagon.Fourier.vectorPairing_polarField
