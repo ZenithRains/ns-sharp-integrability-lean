@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RatePeaks
 public import Hexagon.DampedCorrectedStep
 public import Hexagon.DampedGridSources
 public import Hexagon.DampedSourceBudget
@@ -17,6 +18,8 @@ import Mathlib.Tactic.Positivity
 noncomputable section
 namespace Hexagon.Positive
 
+variable (pace : Pace)
+
 open Damped Hexagon.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set Filter ChoiceSpace
 open scoped Real NNReal ENNReal
 
@@ -28,24 +31,24 @@ theorem eventual_corrected_step (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
     (hC : 0 ≤ C) (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) (hρ : 0 < ρ₀) :
     ∀ᶠ N in atTop, ∀ n k j : ℕ, ∀ d₀ α β : ℝ,
       let d := 1+supEnergy E
-      let b := B N n
-      let a := δ d γ₁ N n
-      let l := L d γ₁ N n
+      let b := pace.B N n
+      let a := pace.δ d γ₁ N n
+      let l := pace.L d γ₁ N n
       let D := 1/l
-      let hD := one_div_pos.mpr (L_pos (start_pos hE) γ₁ N n)
+      let hD := one_div_pos.mpr (pace.L_pos (start_pos hE) γ₁ N n)
       let ℓ := wavelength D k
       let hh := div_pos (wavelength_pos hD k) hD
       let I := timeCells (T/spacing b a)
       let S := selectionP I.card b D ℓ
       let U := amplitudePrice C
-      let r := ρ N n
-      let P := cellPrice d N n
+      let r := pace.ρ N n
+      let P := pace.cellPrice d N n
       let A₀ := 2*orbitBudget U
       let R₀ := r+P+rawBudget U
       let P₀ := potentialTop S A₀ p hκ none R₀
       let Q₀ := potentialOne b γ₂ A₀ hκ R₀
       let J := errorConstant R₀ 0 0 (longConstant b S A₀ p hκ none ρ₀)
-      let M := moving_cut_step hE hc hsmall N n α β
+      let M := moving_cut_step (pace := pace) hE hc hsmall N n α β
       η b γ₂ ≤ ℓ → ℓ < 2*η b γ₂ → 0 < d₀ → α ≤ β →
       ∀ {W H : Velocity} {A F : ℝ → Residual} {z : ↥I → OptionSpace (Fin (j+1))},
         let v := rescaledVelocity b l (projectVelocity W)
@@ -56,7 +59,7 @@ theorem eventual_corrected_step (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
         let μ := impulseSum (fun i : ↥I => rawCell D b 2 (η b γ₁) (gridBand d₀ j) e gap₀ i) z
         LocatedInput n E c a W H →
         PhysicalBounds E b a r (projectVelocity W) (projectVelocity H) A →
-        (∀ t x, ‖projectVelocity W t x‖ ≤ C * peakLevel d γ₁ N n) →
+        (∀ t x, ‖projectVelocity W t x‖ ≤ C * pace.peakLevel d γ₁ N n) →
         SupportedOptions e z →
         (∀ i, D * flatDist (anchor (z i).1) 0 ≤ layer n (shellRadius E c b a (midpoint b i)) 7) →
         (∀ᵐ t, EquivariantResidual (F t)) →
@@ -73,29 +76,29 @@ theorem eventual_corrected_step (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
             CorrectedStep D (√b)⁻¹ hh (v t) (M.projected u t) (v' t + M.projectedSlope u u' t)
               (μ t) ((switchForceBase U+1)*m N n ^ 2) ((switchStressBase U+1)*m N n ^ 4*η b γ₂) := by
   have hd := start_pos hE
-  filter_upwards [eventual_step_prices hE hc K.coe_nonneg hT hC hp hκ₀ hκ hρ,
-    eventual_remainder_geometry hE hc,eventually_η_small γ₁_pos,
-    eventually_scaled_lip hK hd γ₁_pos.le (by norm_num [γ₁]),
-    travelBudget_eventual hE.1 K hc hd 2] with N hpr hgeo hη he hw
+  filter_upwards [eventual_step_prices (pace := pace) hE hc K.coe_nonneg hT hC hp hκ₀ hκ hρ,
+    eventual_remainder_geometry (pace := pace) hE hc,pace.eventually_η_small γ₁_pos,
+    pace.eventually_scaled_lip hK hd γ₁_pos.le (by norm_num [γ₁]),
+    travelBudget_eventual (pace := pace) hE.1 K hc hd 2] with N hpr hgeo hη he hw
   intro n k j d₀ α β d b a l D hD ℓ hh I S U r P A₀ R₀ P₀ Q₀ J M hℓ hℓ' hd₀ hab
     W H A F z v v' F₀ e gap₀ μ h g htop hz hbase heF hf hs V X Y Z hX heV heT u u'
-  have hb := B_pos N n
-  have ha := δ_pos hd γ₁ N n
-  have hl := L_pos hd γ₁ N n
-  have heq := B_mul_L d γ₁ N n
+  have hb := pace.B_pos N n
+  have ha := pace.δ_pos hd γ₁ N n
+  have hl := pace.L_pos hd γ₁ N n
+  have heq := pace.B_mul_L d γ₁ N n
   have hU := amplitudePrice_nonneg hC
-  have hr := (ρ_pos N n).le
-  have hP := cellPrice_nonneg d N n
+  have hr := (pace.ρ_pos N n).le
+  have hP := pace.cellPrice_nonneg d N n
   have hm := add_nonneg (add_nonneg hr hP) (rawBudget_nonneg hU)
   have hA := mul_nonneg zero_le_two (orbitBudget_nonneg hU)
   have hP₀ := potentialTop_nonneg S hA hp hκ none hm
   have hQ₀ := potentialOne_nonneg hb γ₂ hA hκ₀ hκ hm
   have hJ := errorConstant_nonneg hm (le_refl 0)
-    (longConstant_nonneg (B_ge_one N n) hA hp hκ₀ hκ hρ S none) 0
+    (longConstant_nonneg (pace.B_ge_one N n) hA hp hκ₀ hκ hρ S none) 0
   obtain ⟨hq,hδ,hR,hℓR,hx⟩ := hgeo n
   have hfilter := h.filtered_price g hz hE.1 hK hbound hc hb ha hl heq (wavelength_pos hD k)
-    (hη n) hr (ρ_le_one N n) hP hC (hw n).1 (gridBand_pos hd₀ j) (he n) htop hbase (hw n).2 heF hf hs
-  have hres := h.corrected_price g hE hK hc hsmall (B_ge_one N n) hl heq ha (η_pos hb γ₁)
+    (hη n) hr (pace.ρ_le_one N n) hP hC (hw n).1 (gridBand_pos hd₀ j) (he n) htop hbase (hw n).2 heF hf hs
+  have hres := h.corrected_price g hE hK hc hsmall (pace.B_ge_one N n) hl heq ha (η_pos hb γ₁)
     hq hδ hℓ hR (hℓR _ hℓ'.le) hx hρ hP₀ hQ₀ hJ Z hX hab heV heT hfilter
   filter_upwards [hres] with t ht
   obtain ⟨h₀,h₁⟩ := hpr n k t hℓ hℓ'

@@ -92,9 +92,9 @@ theorem eventual_grid_defect (hd : 0 < d) (Q : ℝ) :
   have hc := gridDefectBase_nonneg hd Q
   have hr := gridRadiusLower_pos Q
   filter_upwards [eventually_ge_atTop 2,
-    eventually_polynomial_decay (by norm_num : (0:ℝ) < 499/100)
+    eventually_polynomial_decay Pace.cubic (by norm_num : (0:ℝ) < 499/100)
       (div_nonneg hc hr.le) zero_lt_one 4,
-    eventually_polynomial_decay (by norm_num [γ₂] : γ₂ < 599/100) hc zero_lt_one 4]
+    eventually_polynomial_decay Pace.cubic (by norm_num [γ₂] : γ₂ < 599/100) hc zero_lt_one 4]
     with N hN h₀ h₁
   intro n M hM b c
   have hb := B_pos N n
@@ -103,7 +103,7 @@ theorem eventual_grid_defect (hd : 0 < d) (Q : ℝ) :
   · refine (mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right h hr.le)
       (Real.rpow_pos_of_pos hb _).le).trans ?_
     rw [mul_div_right_comm]
-    simpa using (h₀ n).le
+    simpa [Pace.B,Pace.cubic,Pace.slow] using (h₀ n).le
   · exact (mul_le_mul_of_nonneg_right h (Real.rpow_pos_of_pos hb _).le).trans
       ((h₁ n).le.trans_eq (one_mul _))
 

@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateBudget
 public import Hexagon.GridResidualScale
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Positivity
@@ -11,6 +12,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open MeasureTheory Set Filter Chart Rotations Hexagon.Fourier Damped Pulse Scale Hill
 open scoped Real Topology ENNReal
@@ -90,7 +93,7 @@ theorem gridMix_scale (hd : 0 < d) (hN : 2 ≤ N) (hR : 0 ≤ R)
     (hK : ∀ j ∈ I, 0 ≤ J' j ∧ J' j ≤ gridProfileLogBase d γ₁ Q * m N n ^ 4) :
     let P := gridMass
     let C := gridMass / gridRadiusLower Q
-    let J := gridProfileLog (L d γ₁ N n) (B N n) Q
+    let J := gridProfileLog (pace.L d γ₁ N n) (pace.B N n) Q
     let T := ∑ j ∈ I, oldPairCoefficient (S j) (J' j) P C J
     mixCoefficient 48 P C J T R ≤ gridMixBase d Q Z R * m N n ^ 4 := by
   intro P C J T
@@ -98,7 +101,7 @@ theorem gridMix_scale (hd : 0 < d) (hN : 2 ≤ N) (hR : 0 ≤ R)
   have hC : 0 ≤ C := div_nonneg hP (gridRadiusLower_pos Q).le
   have hJ : 0 ≤ J := zero_le_one.trans (gridProfileLog_ge _ _ _)
   have hm := adv_m_ge_one hN n
-  have hj := gridProfileLog_scale hd γ₁_pos.le hm Q
+  have hj := pace.gridProfileLog_scale hd γ₁_pos.le hm Q
   have ht := oldPairCoefficient_sum_le hP hC hJ hj hS hs hK
   exact (mixCoefficient_le C hP hR hj ht).trans
     (fixedMix_scale hP hC ((Finset.sum_nonneg hS).trans hs) hR (one_le_pow₀ hm))
@@ -106,10 +109,10 @@ theorem gridMix_scale (hd : 0 < d) (hN : 2 ≤ N) (hR : 0 ≤ R)
 theorem eventual_grid_mix (hd : 0 < d) (Q : ℝ)
     (hZ : 0 ≤ Z) (hF : 0 ≤ F) (hH : 0 ≤ H) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ {κ : Type*}, ∀ I : Finset κ, ∀ S J' : κ → ℝ,
-      let b := B N n
+      let b := pace.B N n
       let P := gridMass
       let C := gridMass / gridRadiusLower Q
-      let J := gridProfileLog (L d γ₁ N n) b Q
+      let J := gridProfileLog (pace.L d γ₁ N n) b Q
       let T := ∑ j ∈ I, oldPairCoefficient (S j) (J' j) P C J
       (∀ j ∈ I, 0 ≤ S j) → (∑ j ∈ I, S j ≤ Z) →
       (∀ j ∈ I, 0 ≤ J' j ∧ J' j ≤ gridProfileLogBase d γ₁ Q * m N n ^ 4) →
@@ -117,17 +120,17 @@ theorem eventual_grid_mix (hd : 0 < d) (Q : ℝ)
       mixCoefficient 48 P C J T (3*F) * b^(-(1/2:ℝ)) ≤ η b γ₂ := by
   have hF' : 0 ≤ 3*F := by positivity
   filter_upwards [eventually_ge_atTop 2,
-    eventually_polynomial_decay (by norm_num : (0:ℝ) < 1/10)
+    eventually_polynomial_decay (pace := pace) (by norm_num : (0:ℝ) < 1/10)
       (gridMixBase_nonneg d Q hZ hH) zero_lt_one 4,
-    eventually_polynomial_decay (by norm_num [γ₂] : γ₂ < 1/2)
+    eventually_polynomial_decay (pace := pace) (by norm_num [γ₂] : γ₂ < 1/2)
       (gridMixBase_nonneg d Q hZ hF') zero_lt_one 4] with N hN hf hs
   intro n κ I S J' b P C J T hS hz hK
   constructor
-  · refine (mul_le_mul_of_nonneg_right (gridMix_scale hd hN hH hS hz hK)
-      (Real.rpow_pos_of_pos (B_pos N n) _).le).trans ?_
+  · refine (mul_le_mul_of_nonneg_right (gridMix_scale (pace := pace) hd hN hH hS hz hK)
+      (Real.rpow_pos_of_pos (pace.B_pos N n) _).le).trans ?_
     simpa using (hf n).le
-  · refine (mul_le_mul_of_nonneg_right (gridMix_scale hd hN hF' hS hz hK)
-      (Real.rpow_pos_of_pos (B_pos N n) _).le).trans ?_
+  · refine (mul_le_mul_of_nonneg_right (gridMix_scale (pace := pace) hd hN hF' hS hz hK)
+      (Real.rpow_pos_of_pos (pace.B_pos N n) _).le).trans ?_
     simpa [η] using (hs n).le
 
 end Hexagon.Positive

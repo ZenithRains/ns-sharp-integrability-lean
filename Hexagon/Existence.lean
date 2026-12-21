@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateSeries
 public import Hexagon.IterateConstruction
 public import Hexagon.WeakTimeEquation
 public import Hexagon.ProfileTranslate
@@ -17,12 +18,12 @@ namespace Positive
 open Scale
 variable {E : ℝ → ℝ} {c : ℝ} {N : ℕ} {w : ℕ → Velocity}
 
-theorem Iterates.localized (h : Iterates E c N w) (hE : LipEnergy E) (hc : 0 < c) :
+theorem Iterates.localized {pace : Pace} (h : Iterates pace E c N w) (hE : LipEnergy E) (hc : 0 < c) :
     Profile E (limitField w) ∧
       ∀ t, curlSupport (limitField w t) ⊆ closure {x | flatDist x 0 < c * √(E t)} := by
   obtain ⟨C,hC,hi⟩ := h.2.2
   have hd := start_pos hE
-  refine IncrementBounds.localized (G := 10) hi hd γ₁_pos hC hE hc ?_ ?_ ?_ ?_
+  refine pace.localized (G := 10) hi hd γ₁_pos hC hE hc ?_ ?_ ?_ ?_
     (fun _ ht => h.peaks hE ht) ?_
   · intro n t
     obtain ⟨s,hs⟩ := h.1 n
@@ -37,12 +38,12 @@ theorem Iterates.localized (h : Iterates E c N w) (hE : LipEnergy E) (hc : 0 < c
     rw [hs]
     exact s.div hψ
   · intro φ hφ hdiv
-    obtain ⟨D,hD,hr⟩ := stage_residual (c := c) hE hφ hdiv
+    obtain ⟨D,hD,hr⟩ := stage_residual (pace := pace) (c := c) hE hφ hdiv
     refine ⟨D,Eventually.of_forall fun n => ?_⟩
     obtain ⟨s,hs⟩ := h.1 n
     rw [hs]
     exact (hr N n s).trans (mul_le_of_le_one_right
-      (mul_nonneg hD (δ_pos hd γ₁ N n).le) (ρ_le_one N n))
+      (mul_nonneg hD (pace.δ_pos hd γ₁ N n).le) (pace.ρ_le_one N n))
   · intro t _
     refine Eventually.of_forall fun n => ?_
     obtain ⟨s,hs⟩ := h.1 n
@@ -53,7 +54,7 @@ theorem centered (E : ℝ → ℝ) (hE : LipEnergy E) (c : ℝ)
     (hc : 0 < c) (hsmall : c * √(1+supEnergy E) < 1/40) :
     ∃ u : Velocity, Profile E u ∧
       ∀ t, curlSupport (u t) ⊆ closure {x | flatDist x 0 < c * √(E t)} := by
-  obtain ⟨N,w,hw⟩ := (construct hE hc hsmall).exists
+  obtain ⟨N,w,hw⟩ := (construct Pace.cubic hE hc hsmall).exists
   exact ⟨limitField w,hw.localized hE hc⟩
 
 end Positive

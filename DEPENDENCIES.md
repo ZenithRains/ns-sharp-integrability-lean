@@ -124,6 +124,10 @@ flowchart TD
 |LSTEP|3223:3313|5684:5782|新局域残差，滤波顺序，等变源项，过渡区与新能量缺口|ADVECT LINEAR CROSS GROUP|
 |LOCALEND|3314:3336|5783:5827|保留紧输入及时间正则性，局域迭代重用极限和峰值估计，逐时涡量及平移|LSTEP ROTATE SURVIVE REST|
 
+## 已验证的替代路线
+
+原图保留 v1 的章节顺序。实际的 Lean 证明用 `IterateStep`、`IterateConstruction` 和 `Existence` 组成一套局域迭代。LOCAL 直接推出 MAIN。SLOW 在同一个局域迭代中改用慢频率并重做单格概率、预算和可和性，由 `Quantitative` 推出 TAIL。两条路径均绕开 STEP 的一般输入。STEP 仍是独立的证明义务。REG 由 `RegularityHs` 和 `RegularityHolder` 从最终解的性质得到，PRESSURE 由 `PressureEquation` 与 `PressureDistribution` 从无散测试恢复。
+
 ## 实例化时必须重查的边
 
 1. STEP 的上界不能推出 CORE。保留补能涡的振幅、位置和旧场估计。先固定正能量时刻，再选起始步。

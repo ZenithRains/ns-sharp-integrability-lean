@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RatePeaks
 public import Hexagon.PriorSeparation
 public import Hexagon.RestoreTrace
 public import Hexagon.OldScale
@@ -13,6 +14,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open MeasureTheory Set Filter Hexagon.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -33,55 +36,55 @@ structure GoodCorrection (D : ℝ) (Z : Velocity) : Prop where
   grad : ∀ t x, ‖spatialGradient D (Z t) x‖ ≤ 1
 
 def pullOld (d g : ℝ) (N n j : ℕ) :=
-  pullVelocity (ratio d g N n j) (factor d g N n j)
+  pullVelocity (ratio pace d g N n j) (factor pace d g N n j)
 
 theorem rescale_restore (d g : ℝ) (N n j : ℕ) (Z : Velocity) :
-    rescaledVelocity (B N n) (L d g N n)
-      (restoreVelocity (B N j) (L d g N j) Z) = pullOld d g N n j Z := by
+    rescaledVelocity (pace.B N n) (pace.L d g N n)
+      (restoreVelocity (pace.B N j) (pace.L d g N j) Z) = pullOld pace d g N n j Z := by
   funext t
   simp only [rescaledVelocity,restoreVelocity,pullOld,pullVelocity,ratio,clockRatio,
     factor,div_eq_mul_inv,smul_smul]
-  rw [mul_comm _ (U (B N j) _),← mul_assoc,mul_comm _ (timeUnit (B N n) _)]
+  rw [mul_comm _ (U (pace.B N j) _),← mul_assoc,mul_comm _ (timeUnit (pace.B N n) _)]
 
-theorem old_gradient (h : SmoothSlice (Z (ratio d g N n j*t))) (hd : 0 < d)
+theorem old_gradient (h : SmoothSlice (Z (ratio pace d g N n j*t))) (hd : 0 < d)
     (x : Torus) :
-    spatialGradient (1/L d g N n) (pullOld d g N n j Z t) x =
-      (factor d g N n j / (L d g N j / L d g N n)) •
-        spatialGradient (1/L d g N j) (Z (ratio d g N n j*t)) x := by
+    spatialGradient (1/pace.L d g N n) (pullOld pace d g N n j Z t) x =
+      (factor pace d g N n j / (pace.L d g N j / pace.L d g N n)) •
+        spatialGradient (1/pace.L d g N j) (Z (ratio pace d g N n j*t)) x := by
   rw [pullOld,pullVelocity,spatialGradient_smul h]
   simp only [spatialGradient,one_div,inv_inv,smul_smul]
   congr 1
-  have hj := L_pos hd g N j
-  have hn := L_pos hd g N n
+  have hj := pace.L_pos hd g N j
+  have hn := pace.L_pos hd g N n
   field_simp
 
 end Prior
 namespace Prior
 variable {w : Fin n → SavedWave} {Z : Velocity} {D : ℝ} {j : ℕ}
 
-theorem GoodCorrection.pull_bound (h : GoodCorrection (1/L d g N j) Z)
+theorem GoodCorrection.pull_bound {pace : Pace} (h : GoodCorrection (1/pace.L d g N j) Z)
     (hd : 0 < d) (n : ℕ) (t : ℝ) (x : Torus) :
-    ‖pullOld d g N n j Z t x‖ ≤ factor d g N n j ∧
-    ‖spatialGradient (1/L d g N n) (pullOld d g N n j Z t) x‖ ≤
-      factor d g N n j / (L d g N j / L d g N n) := by
-  have hj := L_pos hd g N j
-  have hn := L_pos hd g N n
-  have ha : 0 < factor d g N n j :=
-    div_pos (U_pos (B_pos N j) hj) (U_pos (B_pos N n) hn)
+    ‖pullOld pace d g N n j Z t x‖ ≤ factor pace d g N n j ∧
+    ‖spatialGradient (1/pace.L d g N n) (pullOld pace d g N n j Z t) x‖ ≤
+      factor pace d g N n j / (pace.L d g N j / pace.L d g N n) := by
+  have hj := pace.L_pos hd g N j
+  have hn := pace.L_pos hd g N n
+  have ha : 0 < factor pace d g N n j :=
+    div_pos (U_pos (pace.B_pos N j) hj) (U_pos (pace.B_pos N n) hn)
   constructor
   · rw [pullOld,pullVelocity,Pi.smul_apply,norm_smul,Real.norm_eq_abs,abs_of_pos ha]
     exact mul_le_of_le_one_right ha.le (h.top _ x)
-  · rw [old_gradient (h.smooth _) hd,norm_smul,Real.norm_eq_abs,
+  · rw [old_gradient (pace := pace) (h.smooth _) hd,norm_smul,Real.norm_eq_abs,
       abs_of_pos (div_pos ha (div_pos hj hn))]
     exact mul_le_of_le_one_right (by positivity) (h.grad _ x)
 
-theorem GoodCorrection.pull_ratio (h : GoodCorrection (1/L d g N j) Z)
+theorem GoodCorrection.pull_ratio {pace : Pace} (h : GoodCorrection (1/pace.L d g N j) Z)
     (hd : 0 < d) (hg : 0 ≤ g) (hj : j ≤ n) (t : ℝ) (x : Torus) :
-    ‖pullOld d g N n j Z t x‖ ≤ B N j / B N n ∧
-    ‖spatialGradient (1/L d g N n) (pullOld d g N n j Z t) x‖ ≤ B N j / B N n := by
+    ‖pullOld pace d g N n j Z t x‖ ≤ pace.B N j / pace.B N n ∧
+    ‖spatialGradient (1/pace.L d g N n) (pullOld pace d g N n j Z t) x‖ ≤ pace.B N j / pace.B N n := by
   obtain ⟨h₀,h₁⟩ := h.pull_bound hd n t x
-  have h₀' := earlier_jet (N := N) hd hg hj 0
-  have h₁' := earlier_jet (N := N) hd hg hj 1
+  have h₀' := pace.earlier_jet (N := N) hd hg hj 0
+  have h₁' := pace.earlier_jet (N := N) hd hg hj 1
   refine ⟨h₀.trans ?_, h₁.trans ?_⟩
   · simpa only [factor,pow_zero,div_one] using h₀'.2.1.trans h₀'.2.2
   · simpa only [factor,pow_one] using h₁'.2.1.trans h₁'.2.2

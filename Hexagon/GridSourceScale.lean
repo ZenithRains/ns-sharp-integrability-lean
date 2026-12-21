@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateCell
 public import Hexagon.GridSourcePrice
 public import Hexagon.AdvectionFactors
 public import Hexagon.UniformCellLaw
@@ -15,6 +16,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open MeasureTheory Set Filter Hexagon.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -75,22 +78,22 @@ theorem switchStressBase_nonneg (hU : 0 ≤ U) : 0 ≤ switchStressBase U :=
     zero_le_one zero_le_one (switchBudget_nonneg hU))
 
 theorem eventual_filtered_grid (d : ℝ) (hU : 0 ≤ U) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ {ℓ : ℝ}, 0 < ℓ → ℓ < 2*η (B N n) γ₂ →
-      filteredForce n (ρ N n) (cellPrice d N n) (switchBudget U) ≤
+    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ {ℓ : ℝ}, 0 < ℓ → ℓ < 2*η (pace.B N n) γ₂ →
+      filteredForce n (pace.ρ N n) (pace.cellPrice d N n) (switchBudget U) ≤
         switchForceBase U * m N n ^ 2 ∧
-      filteredStress n (ρ N n) (cellPrice d N n) (switchBudget U) * ℓ ≤
-        switchStressBase U * m N n ^ 4 * η (B N n) γ₂ := by
-  filter_upwards [eventually_ge_atTop 2, eventually_cellPrice_small d zero_lt_one] with N hN hP
+      filteredStress n (pace.ρ N n) (pace.cellPrice d N n) (switchBudget U) * ℓ ≤
+        switchStressBase U * m N n ^ 4 * η (pace.B N n) γ₂ := by
+  filter_upwards [eventually_ge_atTop 2, pace.eventually_cellPrice_small d zero_lt_one] with N hN hP
   intro n ℓ hℓ hr
   have hu := switchBudget_nonneg hU
-  obtain ⟨hf,hs⟩ := filtered_scale hN n (ρ_pos N n).le (cellPrice_nonneg d N n) hu
+  obtain ⟨hf,hs⟩ := filtered_scale hN n (pace.ρ_pos N n).le (pace.cellPrice_nonneg d N n) hu
   have h := m_nonneg N n
   have hK := add_nonneg zero_le_one lowMass_pos.le
   refine ⟨hf.trans (mul_le_mul_of_nonneg_right (filterBase_mono activeForceBase_nonneg hK
-    (ρ_le_one N n) (hP n).le _) (by positivity)), ?_⟩
-  have hs' : oldStressBase (ρ N n) (cellPrice d N n) (switchBudget U) ≤
+    (pace.ρ_le_one N n) (hP n).le _) (by positivity)), ?_⟩
+  have hs' : oldStressBase (pace.ρ N n) (pace.cellPrice d N n) (switchBudget U) ≤
       oldStressBase 1 1 (switchBudget U) :=
-    filterBase_mono activeStressBase_nonneg lowMoment_pos.le (ρ_le_one N n) (hP n).le _
+    filterBase_mono activeStressBase_nonneg lowMoment_pos.le (pace.ρ_le_one N n) (hP n).le _
   have hb : 0 ≤ oldStressBase 1 1 (switchBudget U) :=
     filterBase_nonneg activeStressBase_nonneg lowMoment_pos.le zero_le_one zero_le_one hu
   refine (mul_le_mul (hs.trans (mul_le_mul_of_nonneg_right hs' (by positivity)))

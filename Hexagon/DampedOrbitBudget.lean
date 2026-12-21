@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.DampedEventual
 public import Hexagon.CellEvolution
 import Mathlib.Tactic.Positivity
@@ -16,6 +17,8 @@ import Mathlib.Tactic.Linarith
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open Hexagon.Damped Hexagon.Scale Set Filter
 open scoped Real
@@ -72,16 +75,16 @@ theorem eventual_orbit_uncut (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
     (hε : 0 < ε) (hρ : 0 < ρ₀) (hu : 0 ≤ U₀) (hm : 0 ≤ M₀)
     (hp : 0 < p) (hc₀ : 0 < c) (hc : c < 1/4) (i j : ℕ) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ U M : ℝ,
-      let b := B N n
-      let D := gridSelection T d g N n ℓ
+      let b := pace.B N n
+      let D := gridSelection pace T d g N n ℓ
       let A := 2 * orbitBudget U
       let R := M + rawBudget U
       let P₀ := potentialTop D A p hc none R
       let Q₀ := potentialOne b γ₂ A hc R
       let K := errorConstant R 0 0 (longConstant b D A p hc none ρ₀)
       b ^ (-γ₂) ≤ ℓ → 0 ≤ U → 0 ≤ M → U ≤ U₀ * m N n ^ i → M ≤ M₀ * m N n ^ j →
-      totalErrorPrice (1/L d g N n) ℓ b ρ₀ P₀ Q₀ K ≤ ε * b^(-(7/100 : ℝ)) := by
-  filter_upwards [eventual_time_uncut hT hd hg hε hρ (timeInputCost_nonneg hu hm) hp hc₀ hc
+      totalErrorPrice (1/pace.L d g N n) ℓ b ρ₀ P₀ Q₀ K ≤ ε * b^(-(7/100 : ℝ)) := by
+  filter_upwards [eventual_time_uncut (pace := pace) hT hd hg hε hρ (timeInputCost_nonneg hu hm) hp hc₀ hc
     (max i j),eventually_m (eventually_ge_atTop (1:ℝ))] with N h hx
   intro n ℓ U M b D A R P₀ Q₀ K hℓ hU hM h₁ h₂
   exact h n ℓ A R hℓ (mul_nonneg zero_le_two (orbitBudget_nonneg hU))
@@ -91,8 +94,8 @@ theorem eventual_orbit_capped {C : ℝ} (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ 
     (hε : 0 < ε) (hρ : 0 < ρ₀) (hu : 0 ≤ U₀) (hm : 0 ≤ M₀)
     (hp : 0 < p) (hc₀ : 0 < c) (hc : c < 1/4) (hC : 0 ≤ C) (cE : ℝ) (i j : ℕ) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ U M : ℝ,
-      let b := B N n
-      let D := gridSelection T d g N n ℓ
+      let b := pace.B N n
+      let D := gridSelection pace T d g N n ℓ
       let A := 2 * orbitBudget U
       let R := M + rawBudget U
       let P₀ := potentialTop D A p hc (some 1) R
@@ -101,8 +104,8 @@ theorem eventual_orbit_capped {C : ℝ} (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ 
       let J₀ := cutoffHigh b D A p hc C cE
       let K := errorConstant R H₀ J₀ (longConstant b D A p hc (some 1) ρ₀)
       b ^ (-γ₂) ≤ ℓ → 0 ≤ U → 0 ≤ M → U ≤ U₀ * m N n ^ i → M ≤ M₀ * m N n ^ j →
-      totalErrorPrice (1/L d g N n) ℓ b ρ₀ P₀ Q₀ K ≤ ε * b^(-(7/100 : ℝ)) := by
-  filter_upwards [eventual_time_capped hT hd hg hε hρ (timeInputCost_nonneg hu hm) hp hc₀ hc
+      totalErrorPrice (1/pace.L d g N n) ℓ b ρ₀ P₀ Q₀ K ≤ ε * b^(-(7/100 : ℝ)) := by
+  filter_upwards [eventual_time_capped (pace := pace) hT hd hg hε hρ (timeInputCost_nonneg hu hm) hp hc₀ hc
     hC cE (max i j),eventually_m (eventually_ge_atTop (1:ℝ))] with N h hx
   intro n ℓ U M b D A R P₀ Q₀ H₀ J₀ K hℓ hU hM h₁ h₂
   exact h n ℓ A R hℓ (mul_nonneg zero_le_two (orbitBudget_nonneg hU))

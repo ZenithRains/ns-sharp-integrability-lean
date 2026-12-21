@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.DampedProjectedBands
 public import Hexagon.DampedRemainderGrid
 public import Hexagon.GridPair
@@ -19,19 +20,21 @@ import Mathlib.Tactic.Ring
 noncomputable section
 namespace Hexagon.Scale
 
+variable (pace : Pace)
+
 open Damped Hexagon.Fourier Hexagon.Positive Chart Radial Filter
 open scoped Real
 
 variable {N n k : ℕ} {T d U p κ ℓ b P A X Y : ℝ}
 
 def gridTopInput (T d U p : ℝ) (hκ : κ < 1/4) (N n k : ℕ) :=
-  let ℓ := wavelength (1/L d γ₁ N n) k
-  potentialTop (gridSelection T d γ₁ N n ℓ) (2*orbitBudget U) p hκ none
-    (ρ N n + cellPrice d N n + rawBudget U)
+  let ℓ := wavelength (1/pace.L d γ₁ N n) k
+  potentialTop (gridSelection pace T d γ₁ N n ℓ) (2*orbitBudget U) p hκ none
+    (pace.ρ N n + pace.cellPrice d N n + rawBudget U)
 
 def gridMassInput (d U : ℝ) (hκ : κ < 1/4) (N n : ℕ) :=
-  potentialOne (B N n) γ₂ (2*orbitBudget U) hκ
-    (ρ N n + cellPrice d N n + rawBudget U)
+  potentialOne (pace.B N n) γ₂ (2*orbitBudget U) hκ
+    (pace.ρ N n + pace.cellPrice d N n + rawBudget U)
 
 def projectedPeakScale (A X : ℝ) := loczPeakBase*A*20^3*X
 def projectedMassScale (A Y : ℝ) := loczMassBase*A*20^3*Y
@@ -49,34 +52,34 @@ theorem projectedMassScale_nonneg (ha : 0 ≤ A) (hy : 0 ≤ Y) : 0 ≤ projecte
 theorem eventual_projected_prices (hT : 0 ≤ T) (hd : 0 < d) (hU : 0 ≤ U)
     (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) :
     ∀ᶠ N in atTop, ∀ n k : ℕ,
-      let b := B N n
-      let D := 1/L d γ₁ N n
+      let b := pace.B N n
+      let D := 1/pace.L d γ₁ N n
       let ℓ := wavelength D k
       let W := timeInputCost U 2
       let A := depthCost d γ₁ γ₂
       let X := topScale T d γ₁ W p hκ
       let Y := gridPairScale T d γ₁ W p hκ
-      let P₀ := gridTopInput T d U p hκ N n k
-      let Q₀ := gridMassInput d U hκ N n
+      let P₀ := gridTopInput pace T d U p hκ N n k
+      let Q₀ := gridMassInput pace d U hκ N n
       let K := layerCutCost n 13 17
       η b γ₂ ≤ ℓ →
       0 ≤ P₀ ∧ 0 ≤ Q₀ ∧ P₀ ≤ X * m N n^44 ∧ Q₀ ≤ oneScale W hκ ∧
       max Q₀ (π*4/3*P₀) ≤ Y * m N n^44 ∧
       loczPeakCost D ℓ P₀ K ≤ projectedPeakScale A X * m N n^54 ∧
       loczMassCost D ℓ P₀ Q₀ K ≤ projectedMassScale A Y * m N n^54 := by
-  filter_upwards [eventual_grid_pair hT hd γ₁_pos.le hU zero_le_two hp hκ₀ hκ 0 0,
-    eventually_cellPrice_small d zero_lt_one,eventually_ge_atTop (2:ℕ)] with N h hc hN
+  filter_upwards [eventual_grid_pair (pace := pace) hT hd γ₁_pos.le hU zero_le_two hp hκ₀ hκ 0 0,
+    pace.eventually_cellPrice_small d zero_lt_one,eventually_ge_atTop (2:ℕ)] with N h hc hN
   intro n k b D ℓ W A X Y P₀ Q₀ K hℓ
-  have hD := one_div_pos.mpr (L_pos hd γ₁ N n)
+  have hD := one_div_pos.mpr (pace.L_pos hd γ₁ N n)
   have h₀ := wavelength_pos hD k
   have h₁ := wavelength_le hD.le k
-  have hM := add_nonneg (ρ_pos N n).le (cellPrice_nonneg d N n)
-  have hm : ρ N n + cellPrice d N n ≤ 2 := by linarith [ρ_le_one N n,hc n]
-  have hi := h n ℓ U (ρ N n + cellPrice d N n) none hℓ hU hM (by simp)
+  have hM := add_nonneg (pace.ρ_pos N n).le (pace.cellPrice_nonneg d N n)
+  have hm : pace.ρ N n + pace.cellPrice d N n ≤ 2 := by linarith [pace.ρ_le_one N n,hc n]
+  have hi := h n ℓ U (pace.ρ N n + pace.cellPrice d N n) none hℓ hU hM (by simp)
     (by simpa only [pow_zero,mul_one] using hm)
   have hγ := (γ₁_pos.trans γ₁_lt_γ₂).le
   have ha := depthCost_pos d γ₁_pos.le hγ
-  have hdepth := lerayDepth_step hd γ₁_pos.le hγ (adv_m_ge_one hN n) hℓ
+  have hdepth := lerayDepth_step (pace := pace) hd γ₁_pos.le hγ (adv_m_ge_one hN n) hℓ
   obtain ⟨hp₀,hq₀,hY,hX,hQ,_⟩ := hi
   have hf := loczPeakBase_nonneg
   have hg := loczMassBase_nonneg

@@ -100,16 +100,16 @@ theorem eventual_mix (hd : 0 < d) (hc : 0 < c) (C : ℝ) (k : ℕ) (Q : ℝ)
   have hB {R : ℝ} (hR : 0 ≤ R) := mixBase_nonneg k hP hV (logBudget_pos d c Q).le
     (mul_nonneg (by norm_num : 0 ≤ (96:ℝ)) (ampFactor_nonneg c C)) hR
   filter_upwards [eventually_ge_atTop 2,
-    eventually_polynomial_decay (by norm_num : (0:ℝ) < 1/10) (hB hH) zero_lt_one 4,
-    eventually_polynomial_decay (by norm_num [γ₂] : γ₂ < 1/2) (hB hF') zero_lt_one 4]
+    eventually_polynomial_decay Pace.cubic (by norm_num : (0:ℝ) < 1/10) (hB hH) zero_lt_one 4,
+    eventually_polynomial_decay Pace.cubic (by norm_num [γ₂] : γ₂ < 1/2) (hB hF') zero_lt_one 4]
     with N hN hf hs
   intro n κ I level r A K ξ b J T h
   constructor
   · refine (mul_le_mul_of_nonneg_right (h.mix hd hc hN k Q hP hV hH)
       (Real.rpow_pos_of_pos (B_pos N n) _).le).trans ?_
-    simpa using (hf n).le
+    simpa [Pace.B,Pace.cubic,Pace.slow] using (hf n).le
   · refine (mul_le_mul_of_nonneg_right (h.mix hd hc hN k Q hP hV hF')
       (Real.rpow_pos_of_pos (B_pos N n) _).le).trans ?_
-    simpa [η] using (hs n).le
+    simpa [η,Pace.B,Pace.cubic,Pace.slow] using (hs n).le
 
 end Hexagon.Positive.Plain

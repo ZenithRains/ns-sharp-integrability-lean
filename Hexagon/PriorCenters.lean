@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RatePeaks
 public import Hexagon.PriorAnchor
 public import Hexagon.GridModulation
 import Mathlib.Tactic.Positivity
@@ -12,6 +13,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open MeasureTheory Set Filter Hexagon.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -34,31 +37,31 @@ theorem lift_gradient_lipschitz {v : Slice} {C : ℝ} (hl : 0 < l) (hs : SmoothS
 def Prior.Motion (w : Fin n → SavedWave) (d g : ℝ) (N : ℕ)
     (Q : ℝ) (u : ι → ℝ) (M : ℝ) (e G : ℝ → ℝ) (z : ↥J → OptionSpace ι)
     (V : Velocity) (ℓ : ℝ) (X : GridIndex J → ℝ → Vec) :=
-  let b := B N n
-  let l := L d g N n
+  let b := pace.B N n
+  let l := pace.L d g N n
   ∃ y : GridIndex J → Vec, (∀ i ∈ selectedOrbits z, ‖y i‖ ≤ ℓ) ∧
     (∀ i ∈ selectedOrbits z,
       X i (gridStart b i) = gridCenter l⁻¹ Q u b M e G z i (gridStart b i) + y i ∧
       CenterMotion l (gridWindow b i) V (gridAmplitude Q u b M e G z i) (gridDir z i) (X i)) ∧
-    Prior.Cleared w d g N (selectedOrbits z) (separation b) X
+    Prior.Cleared pace w d g N (selectedOrbits z) (separation b) X
 
 namespace Prior
 
 variable {X : GridIndex J → ℝ → Vec} {F H : ℝ}
 
-theorem CanPlace.flow (hd : 0 < d)
-    (h : CanPlace w d g N (selectedOrbits z) ℓ (3*separation (B N n))
-      (gridCenter (L d g N n)⁻¹ Q u (B N n) M e G z))
-    (hA : ∀ i, ContinuousOn (gridAmplitude Q u (B N n) M e G z i) (gridWindow (B N n) i))
+theorem CanPlace.flow {pace : Pace} (hd : 0 < d)
+    (h : CanPlace pace w d g N (selectedOrbits z) ℓ (3*separation (pace.B N n))
+      (gridCenter (pace.L d g N n)⁻¹ Q u (pace.B N n) M e G z))
+    (hA : ∀ i, ContinuousOn (gridAmplitude Q u (pace.B N n) M e G z i) (gridWindow (pace.B N n) i))
     (hV : ∀ p, Continuous (fun t => V t p)) (hs : ∀ t, SmoothSlice (V t))
     (hF : ∀ t x, ‖V t x‖ ≤ F)
-    (hH : ∀ t x, ‖spatialGradient (1/L d g N n) (V t) x‖ ≤ H)
-    (herr : 4*τ (B N n)/3*F ≤ separation (B N n)) :
-    ∃ X, Motion w d g N Q u M e G z V ℓ X := by
-  let b := B N n
-  let l := L d g N n
-  have hb : 0 < b := B_pos N n
-  have hl : 0 < l := L_pos hd g N n
+    (hH : ∀ t x, ‖spatialGradient (1/pace.L d g N n) (V t) x‖ ≤ H)
+    (herr : 4*τ (pace.B N n)/3*F ≤ separation (pace.B N n)) :
+    ∃ X, Motion pace w d g N Q u M e G z V ℓ X := by
+  let b := pace.B N n
+  let l := pace.L d g N n
+  have hb : 0 < b := pace.B_pos N n
+  have hl : 0 < l := pace.L_pos hd g N n
   have hp := separation_pos hb
   obtain ⟨y,hy,hclear⟩ := h
   unfold Cleared at hclear
@@ -70,7 +73,7 @@ theorem CanPlace.flow (hd : 0 < d)
     (Dnew := 3*separation b) (Dold := 3*separation b)
     (dnew := separation b) (dold := separation b) (e := separation b)
     hclear hl (fun i _ => gridEdge_order hb i)
-    (fun _ _ _ _ _ ht => (mem_meeting.mp ht).1)
+    (fun _ _ _ _ _ ht => ((mem_meeting pace).mp ht).1)
     (fun i _ => gridCenter_motion (hA i) l⁻¹) (fun i _ => hA i)
     (fun _ _ p => (hV p).continuousOn) (fun _ _ t _ => hF t)
     (fun _ _ t _ => lift_gradient_lipschitz hl (hs t) (hH t))
@@ -78,16 +81,16 @@ theorem CanPlace.flow (hd : 0 < d)
     (by linarith) (by linarith)
   exact ⟨X,y,hy,hX,ha⟩
 
-theorem Motion.separated (h : Motion w d g N Q u M e G z V ℓ X) (t : ℝ) :
-    GridSeparated (L d g N n) (B N n) z X t := by
+theorem Motion.separated {pace : Pace} (h : Motion pace w d g N Q u M e G z V ℓ X) (t : ℝ) :
+    GridSeparated (pace.L d g N n) (pace.B N n) z X t := by
   obtain ⟨_,_,_,hc⟩ := h
   exact gridSeparated_of_placement hc t
 
-theorem Motion.displacement (h : Motion w d g N Q u M e G z V ℓ X)
-    (hA : ∀ i, ContinuousOn (gridAmplitude Q u (B N n) M e G z i) (gridWindow (B N n) i))
-    (hF : ∀ t x, ‖V t x‖ ≤ F) {i : GridIndex J} (hi : i ∈ openOrbits (B N n) z t) :
-    dist (gridCenter (1/L d g N n) Q u (B N n) M e G z i t) (X i t) ≤
-      ℓ + 4*τ (B N n)/3*F := by
+theorem Motion.displacement {pace : Pace} (h : Motion pace w d g N Q u M e G z V ℓ X)
+    (hA : ∀ i, ContinuousOn (gridAmplitude Q u (pace.B N n) M e G z i) (gridWindow (pace.B N n) i))
+    (hF : ∀ t x, ‖V t x‖ ≤ F) {i : GridIndex J} (hi : i ∈ openOrbits (pace.B N n) z t) :
+    dist (gridCenter (1/pace.L d g N n) Q u (pace.B N n) M e G z i t) (X i t) ≤
+      ℓ + 4*τ (pace.B N n)/3*F := by
   obtain ⟨y,hy,hX,_⟩ := h
   obtain ⟨hi',ht⟩ := mem_openOrbits.mp hi
   obtain ⟨h₀,hx⟩ := hX i hi'

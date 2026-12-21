@@ -1,7 +1,8 @@
 module
 
 public import Hexagon.RateUnits
-public import Hexagon.OldVelocity
+public import Hexagon.Interpolation
+public import Hexagon.CoreGeometry
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

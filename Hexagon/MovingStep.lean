@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.LayerMotion
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -12,6 +13,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Scale
+
+variable (pace : Pace)
 
 open Set Filter
 open scoped Topology NNReal
@@ -46,15 +49,15 @@ theorem moving_cut (n : ℕ) (hE : LipEnergy E) (hc : 0 < c)
 
 theorem moving_cut_step (hE : LipEnergy E) (hc : 0 < c)
     (hsmall : c * √(1+supEnergy E) < 1/40) (N n : ℕ) (u v : ℝ) :
-    let b := B N n
-    let a := δ (1+supEnergy E) γ₁ N n
+    let b := pace.B N n
+    let a := pace.δ (1+supEnergy E) γ₁ N n
     let q := η b γ₁
     let r := relativeRadius (b/a) (extendedRadius E c b a q)
     MovingCut u v (1/40) r (deriv r) (movingGate n E c b a q) (movingSlope n E c b a q) := by
-  refine moving_cut n hE hc hsmall (B_pos N n) (δ_pos (start_pos hE) _ _ _)
-    (η_pos (B_pos _ _) _) ?_ u v
-  rw [η,← δ_succ]
-  exact δ_le_start (start_pos hE) γ₁_pos.le N (n+1)
+  refine moving_cut n hE hc hsmall (pace.B_pos N n) (pace.δ_pos (start_pos hE) _ _ _)
+    (η_pos (pace.B_pos _ _) _) ?_ u v
+  rw [η,← pace.δ_succ]
+  exact pace.δ_le_start (start_pos hE) γ₁_pos.le N (n+1)
 
 theorem moving_off (n : ℕ) (hq : 0 < q) (ht : energyTime E b a t ≤ 2*q) (c : ℝ) :
     movingGate n E c b a q t = 0 ∧ movingSlope n E c b a q t = 0 := by

@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.GridAdvance
 public import Hexagon.DampedCorrectedGrid
 public import Hexagon.DampedDerivativeGrid
@@ -12,6 +13,8 @@ import Mathlib.Tactic.Positivity
 noncomputable section
 namespace Hexagon.Positive
 
+variable (pace : Pace)
+
 open MeasureTheory Set Filter Chart Rotations Hexagon.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
 open scoped Real Topology ENNReal NNReal
 
@@ -21,27 +24,27 @@ variable {N n k : ℕ} {E : ℝ → ℝ} {c T κ D α β ρ₀ P Q J U : ℝ}
 theorem correction_trace (hE : LipEnergy E) (hc : 0 < c)
     (hsmall : c * √(1+supEnergy E) < 1/40)
     (hbound : ∀ t, E t ≠ 0 → |t| ≤ T-1)
-    (hwin : let b := B N n
-      let a := δ (1+supEnergy E) γ₁ N n
+    (hwin : let b := pace.B N n
+      let a := pace.δ (1+supEnergy E) γ₁ N n
       let u := gridEnd b (T/spacing b a)
       Icc (-u) u ⊆ Icc α β) (hab : α ≤ β)
-    (h : TimeCorrection hD k (B N n) ρ₀ P Q J α β v F G V X Y)
+    (h : TimeCorrection hD k (pace.B N n) ρ₀ P Q J α β v F G V X Y)
     (hX : ∀ i, BoundedPartialsOn (X i) α β)
     (he : ∀ t ∈ Icc α β, ∀ i, Equivariant (physicalCurl D (V i t))) :
     let d := 1+supEnergy E
-    let b := B N n
-    let a := δ d γ₁ N n
-    let M := moving_cut_step hE hc hsmall N n α β
+    let b := pace.B N n
+    let a := pace.δ d γ₁ N n
+    let M := moving_cut_step (pace := pace) hE hc hsmall N n α β
     let z := totalVelocity D V
     let z' := totalVelocity D X
-    LayerTrace n E c b a (1/L d γ₁ N n) 17 (2*η b γ₁)
+    LayerTrace n E c b a (1/pace.L d γ₁ N n) 17 (2*η b γ₁)
       (M.localInput z) (extendZero α β (M.slope z z')) := by
   intro d b a M z z'
-  have hb := B_pos N n
-  have ha := δ_pos (start_pos hE) γ₁ N n
+  have hb := pace.B_pos N n
+  have ha := pace.δ_pos (start_pos hE) γ₁ N n
   have hq := η_pos hb γ₁
-  obtain ⟨h₀,h₁⟩ := extendedRadius_step hE hc hsmall γ₁_pos.le N n
-  rw [step_domain]
+  obtain ⟨h₀,h₁⟩ := extendedRadius_step (pace := pace) hE hc hsmall γ₁_pos.le N n
+  rw [step_domain (pace := pace)]
   exact localInput_trace (D := b/a) (n := n) M hb ha hq (fun t => h₀.trans_le (h₁ t).1)
     (fun t => (h₁ t).2.1.trans (h₁ t).2.2.le) hbound hwin hab (h.trace_total hX)
     (fun t ht => equivariant_sum (he t ht))

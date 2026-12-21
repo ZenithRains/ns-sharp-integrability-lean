@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RatePeaks
 public import Hexagon.OldWindow
 public import Hexagon.OrbitFlow
 public import Hexagon.PlacementScale
@@ -13,6 +14,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open MeasureTheory Set Filter Hexagon.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -48,53 +51,53 @@ abbrev Copy := Σ j : Fin n, GridCopy (w j).cells
 def all : Finset (Rep w) := Finset.univ.sigma (fun j => (w j).reps)
 
 def space (d g : ℝ) (N n j : ℕ) :=
-  oldSpacing (B N j) (B N n) (L d g N j) (L d g N n)
+  oldSpacing (pace.B N j) (pace.B N n) (pace.L d g N j) (pace.L d g N n)
 
 def centers (d g : ℝ) (N : ℕ) (j : Rep w) :=
-  (w j.1).position (B N j.1) (B N n) (L d g N j.1) (L d g N n) j.2
+  (w j.1).position (pace.B N j.1) (pace.B N n) (pace.L d g N j.1) (pace.L d g N n) j.2
 
 def start (d g : ℝ) (N : ℕ) (j : Rep w) :=
-  space d g N n j.1 * j.2.1.val - 2*space d g N n j.1 / 3
+  space pace d g N n j.1 * j.2.1.val - 2*space pace d g N n j.1 / 3
 
 def stop (d g : ℝ) (N : ℕ) (j : Rep w) :=
-  space d g N n j.1 * j.2.1.val + 2*space d g N n j.1 / 3
+  space pace d g N n j.1 * j.2.1.val + 2*space pace d g N n j.1 / 3
 
 def lower (d g : ℝ) (N : ℕ) (i : GridIndex J) (j : Rep w) :=
-  max (gridStart (B N n) i) (start w d g N j)
+  max (gridStart (pace.B N n) i) (start pace w d g N j)
 
 def upper (d g : ℝ) (N : ℕ) (i : GridIndex J) (j : Rep w) :=
-  min (gridStop (B N n) i) (stop w d g N j)
+  min (gridStop (pace.B N n) i) (stop pace w d g N j)
 
 def meetings (d g : ℝ) (N : ℕ) (i : GridIndex J) :=
-  (all w).filter (fun j => lower w d g N i j ≤ upper w d g N i j)
+  (all w).filter (fun j => lower pace w d g N i j ≤ upper pace w d g N i j)
 
 def Valid (Q d g : ℝ) (N : ℕ) : Prop :=
-  ∀ j, (w j).Valid Q (B N j) (L d g N j)
+  ∀ j, (w j).Valid Q (pace.B N j) (pace.L d g N j)
 
 variable {w} {i : GridIndex J} {j : Rep w}
 
 theorem mem_all : j ∈ all w ↔ j.2 ∈ (w j.1).reps := by simp [all]
 
 theorem space_ge (hd : 0 < d) (hg : 0 ≤ g) {j : ℕ} (hj : j ≤ n) :
-    τ (B N n) ≤ space d g N n j :=
-  (oldSpacing_exact (B_pos N j) (B_monotone N hj) (L_pos hd g N n)
-    (L_antitone hd hg N hj)).2
+    τ (pace.B N n) ≤ space pace d g N n j :=
+  (oldSpacing_exact (pace.B_pos N j) (pace.B_monotone N hj) (pace.L_pos hd g N n)
+    (pace.L_antitone hd hg N hj)).2
 
-theorem meeting_edges (hj : j ∈ meetings w d g N i) :
-    lower w d g N i j ≤ upper w d g N i j := (Finset.mem_filter.mp hj).2
+theorem meeting_edges (hj : j ∈ meetings pace w d g N i) :
+    lower pace w d g N i j ≤ upper pace w d g N i j := (Finset.mem_filter.mp hj).2
 
 theorem mem_meeting :
-    t ∈ Icc (lower w d g N i j) (upper w d g N i j) ↔
-      t ∈ gridWindow (B N n) i ∧ t ∈ tickWindow (space d g N n j.1) j.2.1.val := by
-  change t ∈ Icc (max _ (start w d g N j)) (min _ (stop w d g N j)) ↔
-    _ ∧ t ∈ Icc (start w d g N j) (stop w d g N j)
+    t ∈ Icc (lower pace w d g N i j) (upper pace w d g N i j) ↔
+      t ∈ gridWindow (pace.B N n) i ∧ t ∈ tickWindow (space pace d g N n j.1) j.2.1.val := by
+  change t ∈ Icc (max _ (start pace w d g N j)) (min _ (stop pace w d g N j)) ↔
+    _ ∧ t ∈ Icc (start pace w d g N j) (stop pace w d g N j)
   rw [← Icc_inter_Icc]
   rfl
 
-theorem mem_meetings (hj : j ∈ all w) (hi : t ∈ gridWindow (B N n) i)
-    (ht : t ∈ tickWindow (space d g N n j.1) j.2.1.val) :
-    j ∈ meetings w d g N i ∧ t ∈ Icc (lower w d g N i j) (upper w d g N i j) := by
-  have hm := (mem_meeting (j := j) (i := i)).mpr ⟨hi,ht⟩
+theorem mem_meetings (hj : j ∈ all w) (hi : t ∈ gridWindow (pace.B N n) i)
+    (ht : t ∈ tickWindow (space pace d g N n j.1) j.2.1.val) :
+    j ∈ meetings pace w d g N i ∧ t ∈ Icc (lower pace w d g N i j) (upper pace w d g N i j) := by
+  have hm := (mem_meeting (pace := pace) (j := j) (i := i)).mpr ⟨hi,ht⟩
   exact ⟨Finset.mem_filter.mpr ⟨hj,hm.1.trans hm.2⟩,hm⟩
 
 end Prior
@@ -120,24 +123,24 @@ theorem level_cell_card (A : Finset (Rep w)) (k : ℕ) (v : ℤ) :
   rw [hij]
 
 theorem meetings_card (hd : 0 < d) (hg : 0 ≤ g) (w : Fin n → SavedWave) (N : ℕ)
-    (i : GridIndex J) : (meetings w d g N i).card ≤ 6*n := by
+    (i : GridIndex J) : (meetings pace w d g N i).card ≤ 6*n := by
   refine old_neighbors_card_le (fun j => j.1.val) (fun j => j.2.1.val)
-    (fun _ => 0) (space d g N n) (p := τ (B N n)*i.1.val) (τ_pos (B_pos N n))
-    (fun k hk => space_ge hd hg hk.le) (fun j _ => j.1.isLt)
+    (fun _ => 0) (space pace d g N n) (p := τ (pace.B N n)*i.1.val) (τ_pos (pace.B_pos N n))
+    (fun k hk => space_ge (pace := pace) hd hg hk.le) (fun j _ => j.1.isLt)
     (fun k _ => level_cell_card _ k) ?_
   intro j hj
-  obtain ⟨hn,ho⟩ := mem_meeting.mp (left_mem_Icc.mpr (meeting_edges hj))
+  obtain ⟨hn,ho⟩ := (mem_meeting pace).mp (left_mem_Icc.mpr (meeting_edges (pace := pace) hj))
   rw [zero_add]
   exact ⟨_,mem_tickWindow.mp hn,mem_tickWindow.mp ho⟩
 
-theorem Valid.moving (h : Valid w Q d g N) (hd : 0 < d) (hg : 0 ≤ g)
-    (hj : j ∈ meetings w d g N i) :
-    TorusLipschitzOn (L d g N n) ((gridHeight Q+1)/τ (B N n))
-      (Icc (lower w d g N i j) (upper w d g N i j)) (centers w d g N j) := by
+theorem Valid.moving {pace : Pace} (h : Valid pace w Q d g N) (hd : 0 < d) (hg : 0 ≤ g)
+    (hj : j ∈ meetings pace w d g N i) :
+    TorusLipschitzOn (pace.L d g N n) ((gridHeight Q+1)/τ (pace.B N n))
+      (Icc (lower pace w d g N i j) (upper pace w d g N i j)) (centers pace w d g N j) := by
   have h' := (h j.1).moving (mem_all.mp (Finset.mem_filter.mp hj).1)
-    (B_pos N j.1) (B_monotone N j.1.isLt.le) (L_pos hd g N n)
-    (L_antitone hd hg N j.1.isLt.le)
-  exact fun s hs t ht => h' s (mem_meeting.mp hs).2 t (mem_meeting.mp ht).2
+    (pace.B_pos N j.1) (pace.B_monotone N j.1.isLt.le) (pace.L_pos hd g N n)
+    (pace.L_antitone hd hg N j.1.isLt.le)
+  exact fun s hs t ht => h' s ((mem_meeting pace).mp hs).2 t ((mem_meeting pace).mp ht).2
 
 end Prior
 

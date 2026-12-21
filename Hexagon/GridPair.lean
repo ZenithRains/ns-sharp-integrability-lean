@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.DampedLinearScale
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
@@ -9,6 +10,8 @@ import Mathlib.Tactic.Linarith
 @[expose] public section
 noncomputable section
 namespace Hexagon.Scale
+
+variable (pace : Pace)
 
 open Damped Hexagon.Fourier Hexagon.Positive Filter
 open scoped Real
@@ -40,8 +43,8 @@ theorem gridPair_polynomial {x P Q : ℝ} {j : ℕ} (hx : 1 ≤ x) (hW : 0 ≤ W
 theorem eventual_grid_pair {U₀ M₀ : ℝ} (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
     (hu : 0 ≤ U₀) (hm : 0 ≤ M₀) (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) (i j : ℕ) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ U M : ℝ, ∀ H : Option ℝ,
-      let b := B N n
-      let S := gridSelection T d g N n ℓ
+      let b := pace.B N n
+      let S := gridSelection pace T d g N n ℓ
       let P₀ := potentialTop S (2*orbitBudget U) p hκ H (M+rawBudget U)
       let Q₀ := potentialOne b γ₂ (2*orbitBudget U) hκ (M+rawBudget U)
       let W := timeInputCost U₀ M₀
@@ -50,17 +53,17 @@ theorem eventual_grid_pair {U₀ M₀ : ℝ} (hT : 0 ≤ T) (hd : 0 < d) (hg : 0
       max Q₀ (π*4/3*P₀) ≤ gridPairScale T d g W p hκ * m N n ^ (max i j + 44) ∧
       P₀ ≤ topScale T d g W p hκ * m N n ^ (max i j + 44) ∧
       Q₀ ≤ oneScale W hκ * m N n ^ max i j ∧
-      Fintype.card (Bands (1/L d g N n) ℓ) * Q₀ ≤
+      Fintype.card (Bands (1/pace.L d g N n) ℓ) * Q₀ ≤
         derivativeScale T d g W hκ * m N n ^ (max i j + 4) := by
   have hw := timeInputCost_nonneg hu hm
-  filter_upwards [eventual_time_coefficients hT hd hg hw hp hκ₀ hκ (max i j),
+  filter_upwards [eventual_time_coefficients (pace := pace) hT hd hg hw hp hκ₀ hκ (max i j),
     eventually_m (eventually_ge_atTop (1:ℝ))] with N hprice hN
   intro n ℓ U M H b S P₀ Q₀ _ hℓ hU hM h₁ h₂
   have hA := mul_nonneg zero_le_two (orbitBudget_nonneg hU)
   have hB := add_nonneg hM (rawBudget_nonneg hU)
   have hh := hprice n ℓ _ _ H hℓ hA hB (timeInput_polynomial (hN n) hU hu hm h₁ h₂)
   exact ⟨potentialTop_nonneg S hA hp hκ H hB,
-    potentialOne_nonneg (B_pos N n) _ hA hκ₀ hκ hB,
+    potentialOne_nonneg (pace.B_pos N n) _ hA hκ₀ hκ hB,
     gridPair_polynomial (hN n) hw hh.1 hh.2.1, hh⟩
 
 end Hexagon.Scale

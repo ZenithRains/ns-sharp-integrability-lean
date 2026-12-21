@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateGrowth
 public import Hexagon.OldInteraction
 public import Hexagon.OrbitPlacement
 import Mathlib.Tactic.Linarith
@@ -12,6 +13,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Pulse
+
+variable (pace : Pace)
 
 open Set Filter
 open scoped Topology ContDiff
@@ -68,44 +71,29 @@ theorem placementCost_fine (hb : 0 < b) (hℓ : b^(-γ₂) ≤ ℓ)
   exact le_trans (le_of_eq (by unfold commonDistanceCost Rotations.uniformCost; ring)) h
 
 /-- 大于零的幂次余量都可以一致吸收 m 的任意固定实次幂。 -/
-theorem polynomial_rpow_lt {ε : ℝ} (hθ : 0 < θ) (hc : 0 ≤ C) (k : ℝ) (hε : 0 < ε) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * B N n ^ (-θ) < ε := by
-  filter_upwards [absorb_ratios hθ (C/ε) k] with N hN
-  intro n
-  have hl := hN n
-  rw [add_zero] at hl
-  have ht : ρ N (n+1) < 1 := by
-    rw [ρ, m_succ, Real.exp_lt_one_iff]
-    linarith [m_nonneg N n]
-  have hm := m_nonneg N n
-  have hlt := lt_of_le_of_lt (mul_le_mul_of_nonneg_left
-    (le_add_of_nonneg_left (div_nonneg (B_pos N n).le (B_pos N (n+1)).le)) (by positivity))
-      (hl.trans_lt ht)
-  rwa [div_mul_eq_mul_div, div_mul_eq_mul_div, div_lt_one hε] at hlt
-
 theorem placement_small (hH : 0 ≤ H) (hC : 0 ≤ C) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (k : ℝ) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ p q : ℝ,
-      (B N n)^(-γ₂) ≤ ℓ → 0 ≤ p → p ≤ P → 0 ≤ q → q ≤ Q * m N n ^ k →
-      commonDistanceCost ℓ (3*separation (B N n)) H C p q < 1 := by
-  have h₁ := polynomial_rpow_lt (by norm_num : (0:ℝ) < 17/100)
+      (pace.B N n)^(-γ₂) ≤ ℓ → 0 ≤ p → p ≤ P → 0 ≤ q → q ≤ Q * m N n ^ k →
+      commonDistanceCost ℓ (3*separation (pace.B N n)) H C p q < 1 := by
+  have h₁ := pace.polynomial_rpow_lt (by norm_num : (0:ℝ) < 17/100)
     (by positivity : 0 ≤ 729*Q*H) k (by norm_num : (0:ℝ) < 1/3)
-  have h₂ := polynomial_rpow_lt (by norm_num : (0:ℝ) < 27/100)
+  have h₂ := pace.polynomial_rpow_lt (by norm_num : (0:ℝ) < 27/100)
     (by positivity : 0 ≤ 2187*Q) k (by norm_num : (0:ℝ) < 1/3)
-  have h₃ := polynomial_rpow_lt (by norm_num : (0:ℝ) < 9/100)
+  have h₃ := pace.polynomial_rpow_lt (by norm_num : (0:ℝ) < 9/100)
     (by positivity : 0 ≤ 3*(C+384*P)) 0 (by norm_num : (0:ℝ) < 1/3)
   filter_upwards [h₁,h₂,h₃] with N h₁ h₂ h₃
   intro n ℓ p q hℓ hp hp' hq hq'
-  have hb := B_pos N n
+  have hb := pace.B_pos N n
   apply lt_of_le_of_lt (placementCost_fine hb hℓ hH hC hp hq)
-  have u : 729*q*H*(B N n)^(-(17/100:ℝ)) < 1/3 := by
+  have u : 729*q*H*(pace.B N n)^(-(17/100:ℝ)) < 1/3 := by
     refine lt_of_le_of_lt (mul_le_mul_of_nonneg_right ?_ (by positivity)) (h₁ n)
     exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hq' (by norm_num : (0:ℝ) ≤ 729))
       hH).trans (le_of_eq (by ring))
-  have v : 2187*q*(B N n)^(-(27/100:ℝ)) < 1/3 := by
+  have v : 2187*q*(pace.B N n)^(-(27/100:ℝ)) < 1/3 := by
     refine lt_of_le_of_lt (mul_le_mul_of_nonneg_right ?_ (by positivity)) (h₂ n)
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left hq' (by norm_num)
-  have w : 3*(C+384*p)*(B N n)^(-(9/100:ℝ)) < 1/3 := by
+  have w : 3*(C+384*p)*(pace.B N n)^(-(9/100:ℝ)) < 1/3 := by
     have hh := h₃ n
     rw [Real.rpow_zero, mul_one] at hh
     exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right (by linarith) (by positivity)) hh
@@ -113,30 +101,30 @@ theorem placement_small (hH : 0 ≤ H) (hC : 0 ≤ C) (hP : 0 ≤ P) (hQ : 0 ≤
 
 theorem drift_small (hC : 0 ≤ C) (k : ℝ) :
     ∀ᶠ N in atTop, ∀ n : ℕ,
-      C * m N n ^ k * (B N n)^((19/20:ℝ)) * τ (B N n) < separation (B N n) := by
-  filter_upwards [polynomial_rpow_lt (by norm_num : (0:ℝ) < 9/20) hC k zero_lt_one] with N hN
+      C * m N n ^ k * (pace.B N n)^((19/20:ℝ)) * τ (pace.B N n) < separation (pace.B N n) := by
+  filter_upwards [pace.polynomial_rpow_lt (by norm_num : (0:ℝ) < 9/20) hC k zero_lt_one] with N hN
   intro n
-  rw [mul_assoc, ← div_lt_one (separation_pos (B_pos N n)), mul_div_assoc,
-    (drift_exponents (B_pos N n)).2.2]
+  rw [mul_assoc, ← div_lt_one (separation_pos (pace.B_pos N n)), mul_div_assoc,
+    (drift_exponents (pace.B_pos N n)).2.2]
   exact hN n
 /-- 以每窗五条新邻居和至多 6n 条旧邻居计数。
 H 对应归一化时间内两速度和乘 τ。 -/
 theorem window_cost_small (hC : 0 ≤ C) (hH : 0 ≤ H) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ : ℝ, (B N n)^(-γ₂) ≤ ℓ →
+    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ : ℝ, (pace.B N n)^(-γ₂) ≤ ℓ →
       Rotations.uniformCost C 5 (6*n) (4*H/3) ℓ
-        (3*separation (B N n)) (3*separation (B N n)) < 1 := by
-  filter_upwards [placement_small (by positivity : 0 ≤ 4*H/3) hC
+        (3*separation (pace.B N n)) (3*separation (pace.B N n)) < 1 := by
+  filter_upwards [placement_small (pace := pace) (by positivity : 0 ≤ 4*H/3) hC
     (by norm_num : (0:ℝ) ≤ 5) (by norm_num : (0:ℝ) ≤ 6) 1] with N hN
   intro n ℓ hℓ
   exact hN n ℓ 5 (6*n) hℓ (by norm_num) le_rfl (by positivity)
     (by rw [Real.rpow_one, m]; linarith [(Nat.cast_nonneg (α := ℝ) N)])
 
 theorem placement_parameters (hC : 0 ≤ C) (hH : 0 ≤ H) (hD : 0 ≤ D) (k : ℝ) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ : ℝ, (B N n)^(-γ₂) ≤ ℓ →
+    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ : ℝ, (pace.B N n)^(-γ₂) ≤ ℓ →
       Rotations.uniformCost C 5 (6*n) (4*H/3) ℓ
-        (3*separation (B N n)) (3*separation (B N n)) < 1 ∧
-      4 * τ (B N n) / 3 * (D * m N n ^ k * (B N n)^((19/20:ℝ))) < separation (B N n) := by
-  filter_upwards [window_cost_small hC hH, drift_small (by positivity : 0 ≤ 4*D/3) k] with N hN hd
+        (3*separation (pace.B N n)) (3*separation (pace.B N n)) < 1 ∧
+      4 * τ (pace.B N n) / 3 * (D * m N n ^ k * (pace.B N n)^((19/20:ℝ))) < separation (pace.B N n) := by
+  filter_upwards [window_cost_small (pace := pace) hC hH, drift_small (pace := pace) (by positivity : 0 ≤ 4*D/3) k] with N hN hd
   exact fun n ℓ hℓ => ⟨hN n ℓ hℓ, by linarith [hd n]⟩
 
 

@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateDepth
 public import Hexagon.DampedLinearStep
 public import Hexagon.LayerCommutatorPrice
 public import Hexagon.BandDepth
@@ -18,6 +19,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Scale
+
+variable (pace : Pace)
 
 open Damped Hexagon.Fourier Chart Radial MeasureTheory Set Filter
 open scoped Real ENNReal NNReal
@@ -41,13 +44,13 @@ theorem extended_power (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) (had : a ≤ d)
 
 theorem extended_power_step (hE : LipEnergy E) (hc : 0 < c) (N n : ℕ) (t : ℝ) :
     let d := 1+supEnergy E
-    let b := B N n
-    let a := δ d γ₁ N n
+    let b := pace.B N n
+    let a := pace.δ d γ₁ N n
     c / √d * b^(1999/2000:ℝ) ≤ extendedRadius E c b a (η b γ₁) t := by
   intro d b a
   rw [← shellRadius_margin.1]
-  exact extended_power hc (B_pos N n) (δ_pos (start_pos hE) γ₁ N n)
-    (δ_le_start (start_pos hE) γ₁_pos.le N n) E t γ₁
+  exact extended_power hc (pace.B_pos N n) (pace.δ_pos (start_pos hE) γ₁ N n)
+    (pace.δ_le_start (start_pos hE) γ₁_pos.le N n) E t γ₁
 
 theorem linear_decay (hb : 0 < b) (hc : 0 < C) (hr : C*b^p ≤ R) :
     (√b)⁻¹ * R^(-(1/4:ℝ)) ≤ C^(-(1/4:ℝ)) * b^(-(1/2+p/4)) := by
@@ -155,22 +158,22 @@ def linearForceBudget (c K A C d : ℝ) :=
   linearBudget c K A * ((22/7 * C^(-(1/4:ℝ)) + depthCost d γ₁ γ₂) / C)
 
 theorem linear_polynomial (hN : 2 ≤ N) (hm : 1 ≤ m N n)
-    (hd : 0 < d) (hc : 0 < C) (hR : C * B N n^(1999/2000:ℝ) ≤ R)
-    (hℓ : η (B N n) γ₂ ≤ (1/L d γ₁ N n)/2^k)
+    (hd : 0 < d) (hc : 0 < C) (hR : C * pace.B N n^(1999/2000:ℝ) ≤ R)
+    (hℓ : η (pace.B N n) γ₂ ≤ (1/pace.L d γ₁ N n)/2^k)
     (c : ℝ) (hK : 0 ≤ K) (hW : 0 ≤ W) (hA₀ : 0 ≤ A)
     (hA : max W (π*4/3*V) ≤ A * m N n ^ j) :
-    linearForceFactor n c K V W * linearForceSeries (B N n) R k ≤
-      linearForceBudget c K A C d * m N n ^ (j+10) * B N n^(-(1999/2000:ℝ)) ∧
-    linearStressFactor n c K V W * linearStressSeries (B N n) R ≤
-      linearStressBudget c K A C * m N n ^ (j+6) * B N n^(-(5999/8000:ℝ)) := by
-  have hb := B_pos N n
+    linearForceFactor n c K V W * linearForceSeries (pace.B N n) R k ≤
+      linearForceBudget c K A C d * m N n ^ (j+10) * pace.B N n^(-(1999/2000:ℝ)) ∧
+    linearStressFactor n c K V W * linearStressSeries (pace.B N n) R ≤
+      linearStressBudget c K A C * m N n ^ (j+6) * pace.B N n^(-(5999/8000:ℝ)) := by
+  have hb := pace.B_pos N n
   have hR₀ : 0 < R := lt_of_lt_of_le (by positivity) hR
   have hm₀ := m_nonneg N n
   have hL := linearBudget_nonneg c hK hA₀
   obtain ⟨hF,hS⟩ := linearFactor_polynomial hN hm c hK hW hA
   constructor
-  · have h₁ := linearForceSeries_count (B_ge_one N n) hc (by norm_num) hR k
-    have h₂ := depth_le hd γ₁_pos.le (γ₁_pos.trans γ₁_lt_γ₂).le hm hℓ
+  · have h₁ := linearForceSeries_count (pace.B_ge_one N n) hc (by norm_num) hR k
+    have h₂ := pace.depth_le hd γ₁_pos.le (γ₁_pos.trans γ₁_lt_γ₂).le hm hℓ
     have h₃ : 22/7*C^(-(1/4:ℝ)) ≤ 22/7*C^(-(1/4:ℝ)) * m N n ^ 4 :=
       le_mul_of_one_le_right (by positivity) (one_le_pow₀ hm)
     have h₄ := h₁.trans (mul_le_mul_of_nonneg_right
@@ -185,24 +188,24 @@ theorem linear_polynomial (hN : 2 ≤ N) (hm : 1 ≤ m N n)
 
 theorem eventually_polynomial_decay {θ ε C p : ℝ} (hθ : θ < p)
     (hC : 0 ≤ C) (hε : 0 < ε) (j : ℕ) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ j * B N n^(-p) < ε * B N n^(-θ) := by
-  filter_upwards [Pulse.polynomial_rpow_lt (sub_pos.mpr hθ) hC (j : ℝ) hε] with N h
+    ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ j * pace.B N n^(-p) < ε * pace.B N n^(-θ) := by
+  filter_upwards [pace.polynomial_rpow_lt (sub_pos.mpr hθ) hC (j : ℝ) hε] with N h
   intro n
-  have hb := B_pos N n
+  have hb := pace.B_pos N n
   have hh := h n
   rw [Real.rpow_natCast] at hh
   refine lt_of_eq_of_lt ?_ (mul_lt_mul_of_pos_right hh (Real.rpow_pos_of_pos hb (-θ)))
-  rw [mul_assoc _ (B N n ^ (-(p-θ))),← Real.rpow_add hb,show -(p-θ) + -θ = -p by ring]
+  rw [mul_assoc _ (pace.B N n ^ (-(p-θ))),← Real.rpow_add hb,show -(p-θ) + -θ = -p by ring]
 
 theorem eventual_linear {θ η₀ ε : ℝ} (hE : LipEnergy E) (hc : 0 < c)
     (hK : 0 ≤ K) (hA : 0 ≤ A) (j : ℕ)
     (hθ : θ < 1999/2000) (hη : η₀ < 5999/8000) (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ V W t : ℝ,
       let d := 1+supEnergy E
-      let b := B N n
-      let a := δ d γ₁ N n
+      let b := pace.B N n
+      let a := pace.δ d γ₁ N n
       let R := extendedRadius E c b a (η b γ₁) t
-      η b γ₂ ≤ (1/L d γ₁ N n)/2^k → 0 ≤ W → max W (π*4/3*V) ≤ A*m N n^j →
+      η b γ₂ ≤ (1/pace.L d γ₁ N n)/2^k → 0 ≤ W → max W (π*4/3*V) ≤ A*m N n^j →
       linearForceFactor n c K V W * linearForceSeries b R k < ε * b^(-θ) ∧
       linearStressFactor n c K V W * linearStressSeries b R < ε * b^(-η₀) := by
   let d := 1+supEnergy E
@@ -213,12 +216,12 @@ theorem eventual_linear {θ η₀ ε : ℝ} (hE : LipEnergy E) (hc : 0 < c)
   have hdepth := depthCost_pos d γ₁_pos.le (γ₁_pos.trans γ₁_lt_γ₂).le
   have hF : 0 ≤ linearForceBudget c K A C d := by unfold linearForceBudget; positivity
   have hS : 0 ≤ linearStressBudget c K A C := by unfold linearStressBudget; positivity
-  filter_upwards [eventually_polynomial_decay hθ hF hε (j+10),
-    eventually_polynomial_decay hη hS hε (j+6),eventually_ge_atTop (2:ℕ),
+  filter_upwards [eventually_polynomial_decay (pace := pace) hθ hF hε (j+10),
+    eventually_polynomial_decay (pace := pace) hη hS hε (j+6),eventually_ge_atTop (2:ℕ),
     eventually_m (eventually_ge_atTop (1:ℝ))] with N h₁ h₂ hN hm
   intro n k V W t _ _ _ _ hℓ hW hh
-  obtain ⟨hf,hs⟩ := linear_polynomial hN (hm n) hd hC
-    (extended_power_step hE hc N n t) hℓ c hK hW hA hh
+  obtain ⟨hf,hs⟩ := linear_polynomial (pace := pace) hN (hm n) hd hC
+    (extended_power_step (pace := pace) hE hc N n t) hℓ c hK hW hA hh
   exact ⟨hf.trans_lt (h₁ n),hs.trans_lt (h₂ n)⟩
 
 open Hexagon.Positive
@@ -229,11 +232,11 @@ theorem eventual_linear_grid {T U₀ M₀ κ θ η₀ ε : ℝ} (hE : LipEnergy 
     (hθ : θ < 1999/2000) (hη : η₀ < 5999/8000) (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ U M t : ℝ, ∀ H : Option ℝ,
       let d := 1+supEnergy E
-      let b := B N n
-      let a := δ d γ₁ N n
-      let ℓ := (1/L d γ₁ N n)/2^k
+      let b := pace.B N n
+      let a := pace.δ d γ₁ N n
+      let ℓ := (1/pace.L d γ₁ N n)/2^k
       let R := extendedRadius E c b a (η b γ₁) t
-      let S := gridSelection T d γ₁ N n ℓ
+      let S := gridSelection pace T d γ₁ N n ℓ
       let P₀ := potentialTop S (2*orbitBudget U) p hκ H (M+rawBudget U)
       let Q₀ := potentialOne b γ₂ (2*orbitBudget U) hκ (M+rawBudget U)
       η b γ₂ ≤ ℓ → 0 ≤ U → 0 ≤ M → U ≤ U₀ * m N n ^ i → M ≤ M₀ * m N n ^ j →
@@ -245,14 +248,14 @@ theorem eventual_linear_grid {T U₀ M₀ κ θ η₀ ε : ℝ} (hE : LipEnergy 
   have hw : 0 ≤ W := timeInputCost_nonneg hu hm
   have ho : 0 ≤ oneScale W hκ := mul_nonneg (oneFactor_nonneg hκ) hw
   have hA : 0 ≤ A := le_max_of_le_left ho
-  filter_upwards [eventual_linear hE hc hK hA (max i j + 44) hθ hη hε,
-    eventual_time_coefficients hT (start_pos hE) γ₁_pos.le hw hp hκ₀ hκ (max i j),
+  filter_upwards [eventual_linear (pace := pace) hE hc hK hA (max i j + 44) hθ hη hε,
+    eventual_time_coefficients (pace := pace) hT (start_pos hE) γ₁_pos.le hw hp hκ₀ hκ (max i j),
     eventually_m (eventually_ge_atTop (1:ℝ))] with N h hprice hN
   intro n k U M t H _ b _ ℓ _ _ P₀ Q₀ hℓ hU hM h₁ h₂
   have hA₀ := mul_nonneg zero_le_two (orbitBudget_nonneg hU)
   have hB₀ := add_nonneg hM (rawBudget_nonneg hU)
   have hh := hprice n ℓ _ _ H hℓ hA₀ hB₀ (timeInput_polynomial (hN n) hU hu hm h₁ h₂)
-  have hQ₀ : 0 ≤ Q₀ := potentialOne_nonneg (B_pos N n) _ hA₀ hκ₀ hκ hB₀
+  have hQ₀ : 0 ≤ Q₀ := potentialOne_nonneg (pace.B_pos N n) _ hA₀ hκ₀ hκ hB₀
   refine h n k P₀ Q₀ t hℓ hQ₀ (max_le ?_ ?_)
   · exact hh.2.1.trans (mul_le_mul (le_max_left _ _) (pow_le_pow_right₀ (hN n)
       (Nat.le_add_right _ _)) (pow_nonneg (m_nonneg N n) _) hA)

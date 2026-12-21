@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.GridLayer
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
@@ -11,6 +12,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open MeasureTheory Set Filter Hexagon.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -73,13 +76,13 @@ theorem travelBudget_bound {y : Vec} {M ℓ : ℝ} (hb : 1 ≤ b)
 theorem travelBudget_eventual {d₀ : ℝ} (he : ∀ t, 0 ≤ E t) (H : ℝ≥0)
     (hc : 0 < c) (hd : 0 < d₀) (Q : ℝ) :
     ∀ᶠ N in atTop, ∀ n : ℕ,
-      let b := B N n
-      let a := δ d₀ γ₁ N n
+      let b := pace.B N n
+      let a := pace.δ d₀ γ₁ N n
       windowRate H b a γ₁ < zeta n/20 ∧
       ∀ t, 2 * η b γ₁ ≤ energyTime E b a t →
         travelBudget Q ≤ 117/40 * (zeta n * shellRadius E c b a t) := by
-  filter_upwards [eventually_window_rate H hd γ₁_pos.le (by norm_num [γ₁]),
-    eventually_radius_gain he hc hd γ₁_pos.le (by norm_num [γ₁] : (0:ℝ) < 1-γ₁/2)
+  filter_upwards [eventually_window_rate (pace := pace) H hd γ₁_pos.le (by norm_num [γ₁]),
+    eventually_radius_gain (pace := pace) he hc hd γ₁_pos.le (by norm_num [γ₁] : (0:ℝ) < 1-γ₁/2)
       (travelBudget_pos Q).le] with N hw hr
   intro n b a
   refine ⟨hw n,fun t ht => ?_⟩

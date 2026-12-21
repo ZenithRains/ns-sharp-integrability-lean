@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.DampedPrefixNorm
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -16,6 +17,8 @@ L 表示放大后的物理周期。截断使用较短的窗口。
 @[expose] public section
 noncomputable section
 namespace Hexagon.Damped
+
+variable (pace : Pace)
 
 open Hexagon.Fourier
 
@@ -124,11 +127,11 @@ theorem timeFraction_lower (hB : 1 ≤ B) (hL : 1 ≤ L) (hγ : γ ≤ 1) (hδ :
 
 /-- 时间截断的尺度关系由原始迭代公式直接推出。 -/
 theorem period_mul_next {e : ℝ} (he : 0 < e) (γ : ℝ) (N n : ℕ) :
-    (Scale.L e γ N n)⁻¹ * Scale.δ e γ N (n+1) =
-      Scale.B N n ^ (1-γ) := by
-  have hL := Scale.L_pos he γ N n
-  have hB := Scale.B_pos N n
-  rw [Scale.δ_succ, ← Scale.B_mul_L, sub_eq_add_neg, Real.rpow_add hB, Real.rpow_one]
+    (pace.L e γ N n)⁻¹ * pace.δ e γ N (n+1) =
+      pace.B N n ^ (1-γ) := by
+  have hL := pace.L_pos he γ N n
+  have hB := pace.B_pos N n
+  rw [pace.δ_succ, ← pace.B_mul_L, sub_eq_add_neg, Real.rpow_add hB, Real.rpow_one]
   field_simp
 
 theorem domainCap_factor_public (hB : 1 < B) (hL : 1 ≤ L) (hd : 0 < d)

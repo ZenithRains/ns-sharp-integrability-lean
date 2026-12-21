@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.RadiusRate
 public import Hexagon.PlacementScale
 import Mathlib.Tactic.Linarith
@@ -13,6 +14,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Scale
+
+variable (pace : Pace)
 
 open Set Filter
 open scoped Topology NNReal
@@ -92,28 +95,28 @@ theorem inv_zeta_le {N : ℕ} (hN : 1 ≤ N) (n : ℕ) : (zeta n)⁻¹ ≤ 160 *
     _ = _ := by ring
 
 theorem eventually_shell_power {C p ε : ℝ} (hC : 0 ≤ C) (hp : 0 < p) (hε : 0 < ε) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, C * B N n ^ (-p) < ε * zeta n := by
+    ∀ᶠ N in atTop, ∀ n : ℕ, C * pace.B N n ^ (-p) < ε * zeta n := by
   filter_upwards [eventually_ge_atTop 1,
-    Pulse.polynomial_rpow_lt hp (show 0 ≤ 160*C by positivity) 2 hε] with N hN h
+    pace.polynomial_rpow_lt hp (show 0 ≤ 160*C by positivity) 2 hε] with N hN h
   intro n
   rw [← div_lt_iff₀ (zeta_pos n), div_eq_mul_inv]
   refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left (inv_zeta_le hN n)
-    (mul_nonneg hC (Real.rpow_pos_of_pos (B_pos N n) _).le)) ?_
+    (mul_nonneg hC (Real.rpow_pos_of_pos (pace.B_pos N n) _).le)) ?_
   have hh := h n
   rw [Real.rpow_two] at hh
   convert hh using 1
   ring
 
 theorem eventually_window_rate (K : ℝ≥0) (hd : 0 < d) (hg : 0 ≤ g) (h4 : g < 4) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, windowRate K (B N n) (δ d g N n) g < zeta n / 20 := by
-  filter_upwards [eventually_shell_power (show 0 ≤ (K:ℝ)*d by positivity)
+    ∀ᶠ N in atTop, ∀ n : ℕ, windowRate K (pace.B N n) (pace.δ d g N n) g < zeta n / 20 := by
+  filter_upwards [eventually_shell_power (pace := pace) (show 0 ≤ (K:ℝ)*d by positivity)
     (sub_pos.mpr h4) (by norm_num : (0:ℝ) < 1/20)] with N hN
   intro n
   have h := hN n
   rw [windowRate, show zeta n / 20 = 1/20 * zeta n by ring]
   exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left (δ_le_start hd hg N n) K.coe_nonneg)
-      (Real.rpow_pos_of_pos (B_pos N n) _).le) h
+    (mul_le_mul_of_nonneg_left (pace.δ_le_start hd hg N n) K.coe_nonneg)
+      (Real.rpow_pos_of_pos (pace.B_pos N n) _).le) h
 
 
 theorem active_window (he : ∀ t, 0 ≤ E t) (hK : LipschitzWith K E)
@@ -136,29 +139,29 @@ theorem active_window (he : ∀ t, 0 ≤ E t) (hK : LipschitzWith K E)
 theorem eventually_radius_gain (he : ∀ t, 0 ≤ E t) (hc : 0 < c) (hd : 0 < d)
     (hg : 0 ≤ g) {p A : ℝ} (hp : p < 1 - g/2) (hA : 0 ≤ A) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ t,
-      2 * η (B N n) g ≤ energyTime E (B N n) (δ d g N n) t →
-      A * B N n ^ p < zeta n * shellRadius E c (B N n) (δ d g N n) t := by
-  filter_upwards [eventually_shell_power hA (sub_pos.mpr hp)
+      2 * η (pace.B N n) g ≤ energyTime E (pace.B N n) (pace.δ d g N n) t →
+      A * pace.B N n ^ p < zeta n * shellRadius E c (pace.B N n) (pace.δ d g N n) t := by
+  filter_upwards [eventually_shell_power (pace := pace) hA (sub_pos.mpr hp)
     (by positivity : 0 < √(2*c^2/d))] with N hN
   intro n t ht
-  have hb := B_pos N n
+  have hb := pace.B_pos N n
   refine lt_of_lt_of_le ?_ (mul_le_mul_of_nonneg_left
-    (shellRadius_floor he hc hb (δ_pos hd g N n) (δ_le_start hd hg N n) ht) (zeta_pos n).le)
+    (shellRadius_floor he hc hb (pace.δ_pos hd g N n) (pace.δ_le_start hd hg N n) ht) (zeta_pos n).le)
   rw [← mul_assoc,← div_lt_iff₀ (Real.rpow_pos_of_pos hb (1-g/2)),mul_div_assoc,
     ← Real.rpow_sub hb,show p - (1-g/2) = -(1-g/2-p) by ring, mul_comm (zeta n)]
   exact hN n
 
 theorem eventually_radius_min (he : ∀ t, 0 ≤ E t) (hc : 0 < c) (hd : 0 < d) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ t,
-      2 * η (B N n) γ₁ ≤ energyTime E (B N n) (δ d γ₁ N n) t →
-      B N n ^ (19/20:ℝ) ≤ shellRadius E c (B N n) (δ d γ₁ N n) t := by
-  filter_upwards [eventually_radius_gain he hc hd γ₁_pos.le
+      2 * η (pace.B N n) γ₁ ≤ energyTime E (pace.B N n) (pace.δ d γ₁ N n) t →
+      pace.B N n ^ (19/20:ℝ) ≤ shellRadius E c (pace.B N n) (pace.δ d γ₁ N n) t := by
+  filter_upwards [eventually_radius_gain (pace := pace) he hc hd γ₁_pos.le
     (by norm_num [γ₁] : (19/20:ℝ) < 1 - γ₁/2) zero_le_one] with N hN
   intro n t ht
   have h := hN n t ht
   rw [one_mul] at h
-  exact h.le.trans (mul_le_of_le_one_left (shellRadius_nonneg hc.le (B_pos N n)
-    (δ_pos hd γ₁ N n) E t) ((zeta_small n).trans (by norm_num)))
+  exact h.le.trans (mul_le_of_le_one_left (shellRadius_nonneg hc.le (pace.B_pos N n)
+    (pace.δ_pos hd γ₁ N n) E t) ((zeta_small n).trans (by norm_num)))
 
 
 end Hexagon.Scale

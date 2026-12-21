@@ -745,3 +745,9 @@ public import Hexagon.SingleSelfStress
 public import Hexagon.SingleViscosity
 public import Hexagon.SingleWaveEnergy
 public import Hexagon.SingleWaveInput
+public import Hexagon.DampedSingleInput
+public import Hexagon.PlainHistory
+public import Hexagon.PlainRecord
+public import Hexagon.Quantitative
+public import Hexagon.SingleModulation
+public import Hexagon.SingleResidual

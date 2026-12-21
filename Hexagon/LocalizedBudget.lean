@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateDepth
 public import Hexagon.LocalizedCut
 public import Hexagon.BandDepth
 import Mathlib.Tactic.FieldSimp
@@ -11,6 +12,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Fourier
+
+variable (pace : Pace)
 
 open Scale Segment Radial
 open scoped Real
@@ -100,10 +103,10 @@ theorem loczMassCost_layer (n : ℕ) (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20
   ring
 
 theorem lerayDepth_step {d g q : ℝ} {k : ℕ} (hd : 0 < d) (hg : 0 ≤ g) (hq : 0 ≤ q)
-    (hm : 1 ≤ m N n) (hlo : η (Scale.B N n) q ≤ (1/L d g N n)/2^k) :
-    lerayDepth (1/L d g N n) ((1/L d g N n)/2^k) ≤ depthCost d g q * m N n ^ 4 := by
-  rw [lerayDepth_dyadic (one_div_pos.mpr (L_pos hd _ _ _))]
-  exact depth_le hd hg hq hm hlo
+    (hm : 1 ≤ m N n) (hlo : η (pace.B N n) q ≤ (1/pace.L d g N n)/2^k) :
+    lerayDepth (1/pace.L d g N n) ((1/pace.L d g N n)/2^k) ≤ depthCost d g q * m N n ^ 4 := by
+  rw [lerayDepth_dyadic (one_div_pos.mpr (pace.L_pos hd _ _ _))]
+  exact pace.depth_le hd hg hq hm hlo
 
 theorem loczPeakCost_scale {A : ℝ} (hN : 2 ≤ N) (hℓ : 0 < ℓ) (hℓD : ℓ ≤ D)
     (hA : lerayDepth D ℓ ≤ A * m N n ^ 4) (hP : 0 ≤ P) :

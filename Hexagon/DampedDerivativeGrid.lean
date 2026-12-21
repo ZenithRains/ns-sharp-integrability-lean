@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.DampedDerivativeScale
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
@@ -16,39 +17,41 @@ import Mathlib.Tactic.Ring
 noncomputable section
 namespace Hexagon.Scale
 
+variable (pace : Pace)
+
 open Damped Hexagon.Fourier Hexagon.Positive Chart Radial MeasureTheory Set Filter
 open scoped Real
 
 variable {N n : ℕ} {E : ℝ → ℝ} {d g T U p c κ A C R b x ε : ℝ}
 
 theorem step_domain (d g : ℝ) (N n : ℕ) :
-    1/L d g N n = B N n / δ d g N n := by
-  rw [L,one_div,inv_div]
+    1/pace.L d g N n = pace.B N n / pace.δ d g N n := by
+  rw [Pace.L,one_div,inv_div]
 
 theorem extendedRadius_box (hE : LipEnergy E) (hc : 0 < c)
     (hsmall : c * √(1+supEnergy E) < 1/40) (N n : ℕ) (t : ℝ) :
     let d := 1+supEnergy E
-    let b := B N n
-    let a := δ d γ₁ N n
-    let D := 1/L d γ₁ N n
+    let b := pace.B N n
+    let a := pace.δ d γ₁ N n
+    let D := 1/pace.L d γ₁ N n
     let R := extendedRadius E c b a (η b γ₁) t
     0 < R ∧ R ≤ D/40 ∧ R ≤ D := by
   intro d b a D R
-  obtain ⟨h₀,h₁⟩ := extendedRadius_step hE hc hsmall γ₁_pos.le N n
+  obtain ⟨h₀,h₁⟩ := extendedRadius_step (pace := pace) hE hc hsmall γ₁_pos.le N n
   obtain ⟨h₂,h₃,h₄⟩ := h₁ t
-  have hr : R ≤ D/40 := (h₃.trans h₄.le).trans_eq (by rw [show D = b/a from step_domain d _ _ _])
+  have hr : R ≤ D/40 := (h₃.trans h₄.le).trans_eq (by rw [show D = b/a from step_domain (pace := pace) d _ _ _])
   exact ⟨h₀.trans_le h₂,hr,hr.trans (div_le_self (one_div_pos.mpr
-    (L_pos (start_pos hE) γ₁ N n)).le (by norm_num))⟩
+    (pace.L_pos (start_pos hE) γ₁ N n)).le (by norm_num))⟩
 
 theorem eventual_tail_sqrt (hC : 0 ≤ C) (hε : 0 < ε) (j : ℕ) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n^j * τ (B N n) ≤ ε * √(B N n) := by
-  filter_upwards [eventually_polynomial_decay (by norm_num : (0:ℝ) < 2) hC hε j] with N h
+    ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n^j * τ (pace.B N n) ≤ ε * √(pace.B N n) := by
+  filter_upwards [eventually_polynomial_decay (pace := pace) (by norm_num : (0:ℝ) < 2) hC hε j] with N h
   intro n
-  have hb := B_pos N n
+  have hb := pace.B_pos N n
   have hh := h n
   rw [neg_zero,Real.rpow_zero,mul_one] at hh
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right hh.le (Real.sqrt_nonneg _))
-  rw [mul_assoc _ (B N n ^ (-(2:ℝ))),Real.sqrt_eq_rpow,← Real.rpow_add hb,τ_rpow hb]
+  rw [mul_assoc _ (pace.B N n ^ (-(2:ℝ))),Real.sqrt_eq_rpow,← Real.rpow_add hb,τ_rpow hb]
   norm_num
 
 theorem derivative_absorb {B F : ℝ} {i : ℕ} (hx : 1 ≤ x) (hb : 0 < b) (hR : 1 ≤ R)
@@ -68,15 +71,15 @@ theorem eventual_projected_derivatives (hE : LipEnergy E) (hc : 0 < c)
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ α β : ℝ,
       let d := 1+supEnergy E
-      let b := B N n
-      let a := δ d γ₁ N n
-      let D := 1/L d γ₁ N n
-      let hD := one_div_pos.mpr (L_pos (start_pos hE) γ₁ N n)
+      let b := pace.B N n
+      let a := pace.δ d γ₁ N n
+      let D := 1/pace.L d γ₁ N n
+      let hD := one_div_pos.mpr (pace.L_pos (start_pos hE) γ₁ N n)
       let ℓ := wavelength D k
-      let P₀ := gridTopInput T d U p hκ N n k
-      let Q₀ := gridMassInput d U hκ N n
+      let P₀ := gridTopInput pace T d U p hκ N n k
+      let Q₀ := gridMassInput pace d U hκ N n
       let R := gridEnd b (T/spacing b a)
-      let M := moving_cut_step hE hc hsmall N n α β
+      let M := moving_cut_step (pace := pace) hE hc hsmall N n α β
       let A := depthCost d γ₁ γ₂
       let Y₀ := oneScale (timeInputCost U 2) hκ
       η b γ₂ ≤ ℓ → ℓ ≤ 2*η b γ₂ → Icc (-R) R ⊆ Icc α β →
@@ -98,19 +101,19 @@ theorem eventual_projected_derivatives (hE : LipEnergy E) (hc : 0 < c)
     mul_nonneg (mul_nonneg (mul_nonneg loczMassBase_nonneg hA) (by norm_num)) (volumeTail_nonneg hZ)
   have hl : 0 ≤ laplaceTail Z :=
     mul_nonneg (mul_nonneg (by norm_num) massJetBase_nonneg) (volumeTail_nonneg hZ)
-  filter_upwards [eventual_projected_prices hT hd hU hp hκ₀ hκ,eventual_remainder_geometry hE hc,
-    eventually_ge_atTop (2:ℕ),eventual_tail_sqrt hg hε 54,eventual_tail_sqrt hl hε 50]
+  filter_upwards [eventual_projected_prices (pace := pace) hT hd hU hp hκ₀ hκ,eventual_remainder_geometry (pace := pace) hE hc,
+    eventually_ge_atTop (2:ℕ),eventual_tail_sqrt (pace := pace) hg hε 54,eventual_tail_sqrt (pace := pace) hl hε 50]
     with N hpr hgeo hN hg' hl'
   intro n k α β _ b a D hD ℓ P₀ Q₀ R M _ Y₀ hℓ hℓ' hwin ρ J v F G V X Y h u t
   obtain ⟨hP,hQ,hX,hY,_⟩ := hpr n k hℓ
   have hm := adv_m_ge_one hN n
-  have hb := B_pos N n
+  have hb := pace.B_pos N n
   obtain ⟨_,hδ,hR,hℓR,_⟩ := hgeo n
-  have hr := (extendedRadius_box hE hc hsmall N n t).2.2
-  have hdepth := lerayDepth_eta hd γ₁_pos.le hγ hm
-  obtain ⟨h₁,h₂⟩ := h.projected_derivatives n hE hc hsmall hb (δ_pos hd γ₁ N n)
-    (η_pos hb γ₁) hδ (step_domain d γ₁ N n) hbound hwin hP hQ t (hℓR ℓ hℓ' t)
-  obtain ⟨h₃,h₄⟩ := projected_derivatives_scale hN (hR t) hr hℓ (hℓR ℓ hℓ' t)
+  have hr := (extendedRadius_box (pace := pace) hE hc hsmall N n t).2.2
+  have hdepth := lerayDepth_eta (pace := pace) hd γ₁_pos.le hγ hm
+  obtain ⟨h₁,h₂⟩ := h.projected_derivatives n hE hc hsmall hb (pace.δ_pos hd γ₁ N n)
+    (η_pos hb γ₁) hδ (step_domain (pace := pace) d γ₁ N n) hbound hwin hP hQ t (hℓR ℓ hℓ' t)
+  obtain ⟨h₃,h₄⟩ := projected_derivatives_scale (pace := pace) hN (hR t) hr hℓ (hℓR ℓ hℓ' t)
     hdepth hA hP hQ hX hY
   exact ⟨derivative_absorb hm hb (hR t) hε.le (hg' n) (h₁.trans h₃),
     derivative_absorb hm hb (one_le_pow₀ (hR t)) hε.le (hl' n) (h₂.trans h₄)⟩

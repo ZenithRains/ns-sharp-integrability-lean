@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RatePeaks
 public import Hexagon.PriorCenters
 public import Hexagon.OldGridInteraction
 import Mathlib.Tactic.Positivity
@@ -12,6 +13,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open MeasureTheory Set Filter Hexagon.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -26,16 +29,16 @@ variable {w : Fin n → SavedWave} {p : Copy w}
 def repOf (p : Copy w) : Rep w := ⟨p.1,p.2.1⟩
 
 def ratio (d g : ℝ) (N n j : ℕ) :=
-  clockRatio (B N j) (B N n) (L d g N j) (L d g N n)
+  clockRatio (pace.B N j) (pace.B N n) (pace.L d g N j) (pace.L d g N n)
 
 def factor (d g : ℝ) (N n j : ℕ) :=
-  U (B N j) (L d g N j) / U (B N n) (L d g N n)
+  U (pace.B N j) (pace.L d g N j) / U (pace.B N n) (pace.L d g N n)
 
 def currentRadius (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (p : Copy w) :=
-  L d g N p.1 / L d g N n * (w p.1).radius Q (B N p.1) p.2.1
+  pace.L d g N p.1 / pace.L d g N n * (w p.1).radius Q (pace.B N p.1) p.2.1
 
 def currentAmplitude (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) (p : Copy w) :=
-  factor d g N n p.1 * (w p.1).amp Q (B N p.1) p.2.1 (ratio d g N n p.1*t)
+  factor pace d g N n p.1 * (w p.1).amp Q (pace.B N p.1) p.2.1 (ratio pace d g N n p.1*t)
 
 def currentAxis (w : Fin n → SavedWave) (p : Copy w) :=
   gridCopyDir (w p.1).z p.2
@@ -43,37 +46,37 @@ def currentAxis (w : Fin n → SavedWave) (p : Copy w) :=
 def currentKernel (w : Fin n → SavedWave) (p : Copy w) := (w p.1).K
 
 def currentCenter (w : Fin n → SavedWave) (d g : ℝ) (N : ℕ) (t : ℝ) (p : Copy w) :=
-  act p.2.2 (centers w d g N (repOf p) t)
+  act p.2.2 (centers pace w d g N (repOf p) t)
 
 def contribution (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) (p : Copy w) :=
-  currentAmplitude w Q d g N t p • profile (L d g N n) (currentRadius w Q d g N p)
-    (currentKernel w p) (currentAxis w p) (currentCenter w d g N t p)
+  currentAmplitude pace w Q d g N t p • profile (pace.L d g N n) (currentRadius pace w Q d g N p)
+    (currentKernel w p) (currentAxis w p) (currentCenter pace w d g N t p)
 
 def live (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) (j : Fin n) :=
   let v := w j
-  copies (activeOrbits Q v.d (B N j) v.m₀ v.e v.G v.z (ratio d g N n j*t))
+  copies (activeOrbits Q v.d (pace.B N j) v.m₀ v.e v.G v.z (ratio pace d g N n j*t))
 
 def active (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) :=
-  Finset.univ.sigma (live w Q d g N t)
+  Finset.univ.sigma (live pace w Q d g N t)
 
 def narrow (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) :=
-  (active w Q d g N t).filter (fun p => currentRadius w Q d g N p < B N n ^ (-(9/20:ℝ)))
+  (active pace w Q d g N t).filter (fun p => currentRadius pace w Q d g N p < pace.B N n ^ (-(9/20:ℝ)))
 
 def wide (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) :=
-  (active w Q d g N t).filter (fun p => B N n ^ (-(9/20:ℝ)) ≤ currentRadius w Q d g N p)
+  (active pace w Q d g N t).filter (fun p => pace.B N n ^ (-(9/20:ℝ)) ≤ currentRadius pace w Q d g N p)
 
 def smallField (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) : Slice :=
-  ∑ p ∈ narrow w Q d g N t, contribution w Q d g N t p
+  ∑ p ∈ narrow pace w Q d g N t, contribution pace w Q d g N t p
 
 def broadField (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) : Slice :=
-  ∑ p ∈ wide w Q d g N t, contribution w Q d g N t p
+  ∑ p ∈ wide pace w Q d g N t, contribution pace w Q d g N t p
 
-theorem mem_active : p ∈ active w Q d g N t ↔ p.2 ∈ live w Q d g N t p.1 :=
+theorem mem_active : p ∈ active pace w Q d g N t ↔ p.2 ∈ live pace w Q d g N t p.1 :=
   Finset.mem_sigma.trans (and_iff_right (Finset.mem_univ _))
 
-theorem active_mem (hp : p ∈ active w Q d g N t) :
-    p.2.1 ∈ (w p.1).reps ∧ ratio d g N n p.1*t ∈ gridWindow (B N p.1) p.2.1 :=
-  mem_openOrbits.mp (mem_activeOrbits.mp (copies_mem.mp (mem_active.mp hp))).1
+theorem active_mem (hp : p ∈ active pace w Q d g N t) :
+    p.2.1 ∈ (w p.1).reps ∧ ratio pace d g N n p.1*t ∈ gridWindow (pace.B N p.1) p.2.1 :=
+  mem_openOrbits.mp (mem_activeOrbits.mp (copies_mem.mp ((mem_active pace).mp hp))).1
 
 theorem sigma_fiber_bound {ι : Type} [DecidableEq ι] [Fintype ι] {κ : ι → Type} {v : ∀ j, Finset (κ j)}
     {I : Finset (Sigma κ)} (h : I ⊆ Finset.univ.sigma v) (j : ι) :
@@ -87,21 +90,21 @@ theorem sigma_fiber_bound {ι : Type} [DecidableEq ι] [Fintype ι] {κ : ι →
     exact Finset.mem_map.mpr ⟨p,(Finset.mem_sigma.mp (h hp)).2,rfl⟩
   exact (Finset.card_le_card hs).trans_eq (Finset.card_map _)
 
-theorem active_level_card {I : Finset (Copy w)} (h : I ⊆ active w Q d g N t) (j : Fin n) :
+theorem active_level_card {I : Finset (Copy w)} (h : I ⊆ active pace w Q d g N t) (j : Fin n) :
     (I.filter (fun p => p.1 = j)).card ≤ 48 :=
-  (sigma_fiber_bound (v := live w Q d g N t) h j).trans (activeCopies_card (B_pos N j))
+  (sigma_fiber_bound (v := live pace w Q d g N t) h j).trans (activeCopies_card (pace.B_pos N j))
 
 theorem wave_split (w : Fin n → SavedWave) (Q : ℝ) (hd : 0 < d) (g : ℝ) (N : ℕ) (t : ℝ) :
-    (∑ j : Fin n, factor d g N n j • (w j).wave Q (B N j) (L d g N j)
-      (ratio d g N n j*t)) = broadField w Q d g N t + smallField w Q d g N t := by
-  have hs : (∑ p ∈ active w Q d g N t, contribution w Q d g N t p) =
-      broadField w Q d g N t + smallField w Q d g N t := by
+    (∑ j : Fin n, factor pace d g N n j • (w j).wave Q (pace.B N j) (pace.L d g N j)
+      (ratio pace d g N n j*t)) = broadField pace w Q d g N t + smallField pace w Q d g N t := by
+  have hs : (∑ p ∈ active pace w Q d g N t, contribution pace w Q d g N t p) =
+      broadField pace w Q d g N t + smallField pace w Q d g N t := by
     rw [broadField,smallField,wide,narrow,← Finset.sum_filter_add_sum_filter_not
-      (active w Q d g N t) (fun p => B N n ^ (-(9/20:ℝ)) ≤ currentRadius w Q d g N p)
-      (contribution w Q d g N t)]
+      (active pace w Q d g N t) (fun p => pace.B N n ^ (-(9/20:ℝ)) ≤ currentRadius pace w Q d g N p)
+      (contribution pace w Q d g N t)]
     simp only [not_le]
   rw [← hs,active,Finset.sum_sigma]
-  exact Finset.sum_congr rfl (fun j _ => old_gridWave (L_pos hd g N n) (B_pos N j) _)
+  exact Finset.sum_congr rfl (fun j _ => old_gridWave (pace.L_pos hd g N n) (pace.B_pos N j) _)
 
 end Prior
 

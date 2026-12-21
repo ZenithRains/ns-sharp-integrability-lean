@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RatePeaks
 public import Hexagon.GridAdvance
 public import Hexagon.PriorCenters
 public import Hexagon.GridWaveTrace
@@ -11,6 +12,8 @@ import Mathlib.Tactic.Linarith
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open MeasureTheory Set Filter Chart Rotations Hexagon.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
 open scoped Real Topology ENNReal NNReal
@@ -32,9 +35,9 @@ theorem eventual_grid_layer (hE : LipEnergy E) (hK : LipschitzWith K E) (hc : 0 
     (hC : 0 ≤ C) (hF : 0 ≤ F) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ {ℓ : ℝ} {W Y V : Velocity} {G : ℝ → Residual}
       {old : Fin n → SavedWave} {w : Fin (k+1) → ℝ} {K₀ : Hill.Kernel},
-      let l := L d γ₁ N n
-      let a := δ d γ₁ N n
-      let b := B N n
+      let l := pace.L d γ₁ N n
+      let a := pace.δ d γ₁ N n
+      let b := pace.B N n
       let D := 1/l
       let J := timeCells (T/spacing b a)
       let q := η b γ₁
@@ -45,39 +48,39 @@ theorem eventual_grid_layer (hE : LipEnergy E) (hK : LipschitzWith K E) (hc : 0 
       let M' := gridWaveRate l Q w b q e g z K₀ X V
       let wave : SavedWave := ⟨J,k,w,z,q,e,g,K₀,X⟩
       LocatedInput n E c a W Y →
-      PhysicalBounds E b a (ρ N n) (projectVelocity W) (projectVelocity Y) G →
-      (∀ t x, ‖projectVelocity W t x‖ ≤ C * peakLevel d γ₁ N n) →
+      PhysicalBounds E b a (pace.ρ N n) (projectVelocity W) (projectVelocity Y) G →
+      (∀ t x, ‖projectVelocity W t x‖ ≤ C * pace.peakLevel d γ₁ N n) →
       SupportedOptions e z → (∀ i, η b γ₂ ≤ w i) → K₀.rOut ≤ 1 →
       (∀ g y, K₀.normed volume (rotate g y) = K₀.normed volume y) →
       (∀ i, D * flatDist (anchor (z i).1) 0 ≤ layer n (shellRadius E c b a (midpoint b i)) 7) →
       (∀ t, Equivariant (V t)) → (∀ t x, ‖V t x‖ ≤ F * b^((19/20:ℝ))) →
-      ℓ ≤ 2*η b γ₂ → Prior.Motion old d γ₁ N Q w q e g z V ℓ X →
+      ℓ ≤ 2*η b γ₂ → Prior.Motion pace old d γ₁ N Q w q e g z V ℓ X →
       LayerTrace n E c b a D 10 (6*q) M M' ∧ wave.Valid Q b l ∧
       ∀ t, ∀ i ∈ openOrbits b z t,
         dist (gridCenter D Q w b q e g z i t) (X i t) ≤ ℓ + 4*τ b/3*(F * b^((19/20:ℝ))) := by
-  filter_upwards [eventual_grid_geometry d Q, eventual_grid_drift hF,
-    travelBudget_eventual hE.1 K hc hd Q, eventually_η_small γ₁_pos,
-    eventually_scaled_lip hK hd γ₁_pos.le (by norm_num [γ₁])]
+  filter_upwards [eventual_grid_geometry (pace := pace) d Q, eventual_grid_drift (pace := pace) hF,
+    travelBudget_eventual (pace := pace) hE.1 K hc hd Q, pace.eventually_η_small γ₁_pos,
+    pace.eventually_scaled_lip hK hd γ₁_pos.le (by norm_num [γ₁])]
     with N hgeo hdrift ht hη he
   intro n k ℓ W Y V G old w K₀ l a b D J q e g z X M M' wave
     h hphys hpeak hz hw hk hrot hbase heV hV hℓ hmotion
-  have hb := B_pos N n
-  have hb' := B_ge_one N n
-  have ha := δ_pos hd γ₁ N n
-  have hl := L_pos hd γ₁ N n
+  have hb := pace.B_pos N n
+  have hb' := pace.B_ge_one N n
+  have ha := pace.δ_pos hd γ₁ N n
+  have hl := pace.L_pos hd γ₁ N n
   have hw₀ (i) := (η_pos hb γ₂).trans_le (hw i)
   have hg (s) : g s ≤ 10 := (gapAt_mem ha hphys.energy_gap s).2.1
   have he₀ (s t : ℝ) :=
     (he n s t).trans (mul_le_mul_of_nonneg_right (small_sqrt (hη n)) (abs_nonneg _))
-  have hg₀ := h.gap_rate hphys hb hl (B_mul_L d γ₁ N n) hC (hη n) (ρ_pos N n).le
-    (ρ_le_one N n) hK.continuous (he n) hpeak
+  have hg₀ := h.gap_rate hphys hb hl (pace.B_mul_L d γ₁ N n) hC (hη n) (pace.ρ_pos N n).le
+    (pace.ρ_le_one N n) hK.continuous (he n) hpeak
   have hamp := gridAmplitude_uniform hb ha hw₀ (hη n) hphys.energy_gap (he n) hg₀ Q z
   have hA (i : GridIndex J) : ContinuousOn (gridAmplitude Q w b q e g z i) (gridWindow b i) :=
     (hamp i).continuous.continuousOn
   have hdist := fun t i hi => hmotion.displacement (t := t) hA hV (i := i) hi
   obtain ⟨y,hy,hx,_⟩ := hmotion
   have hvalid : wave.Valid Q b l := SavedWave.valid_of_motion (w := wave) hb hw₀ (η_pos hb γ₁)
-    hg hk hrot (grid_radius_uniform hd hw (hgeo n).1)
+    hg hk hrot (grid_radius_uniform (pace := pace) hd hw (hgeo n).1)
     (fun i _ => (hamp i).continuous) (fun i hi => (hx i hi).2)
     (fun t x => (hV t x).trans (grid_drift_speed hb' (hdrift n)))
   refine ⟨⟨?_,?_⟩,hvalid,hdist⟩

@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.DampedRemainderGrid
 public import Hexagon.GridSourceScale
 import Mathlib.Tactic.Linarith
@@ -16,6 +17,8 @@ import Mathlib.Tactic.Positivity
 noncomputable section
 namespace Hexagon.Positive
 
+variable (pace : Pace)
+
 open Damped Hexagon.Fourier Chart Scale Filter
 open scoped Real
 
@@ -26,14 +29,14 @@ theorem eventual_source_prices (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤ K)
     (hρ : 0 < ρ₀) (hθ : θ < 2/25) (hη : η₀ < 9/100) (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ t : ℝ,
       let d := 1+supEnergy E
-      let b := B N n
-      let a := δ d γ₁ N n
-      let D := 1/L d γ₁ N n
+      let b := pace.B N n
+      let a := pace.δ d γ₁ N n
+      let D := 1/pace.L d γ₁ N n
       let ℓ := wavelength D k
-      let I := gridSelection T d γ₁ N n ℓ
+      let I := gridSelection pace T d γ₁ N n ℓ
       let U := amplitudePrice C
-      let r := ρ N n
-      let P := cellPrice d N n
+      let r := pace.ρ N n
+      let P := pace.cellPrice d N n
       let A := 2*orbitBudget U
       let Z := r+P+rawBudget U
       let P₀ := potentialTop I A p hκ none Z
@@ -47,13 +50,13 @@ theorem eventual_source_prices (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤ K)
         switchStressBase U * m N n ^ 4 * η b γ₂ + ε * b^(-η₀) := by
   let d := 1+supEnergy E
   have hu := amplitudePrice_nonneg hC
-  filter_upwards [eventual_remainder_uncut hE hc hK hT hu (by norm_num : (0:ℝ) ≤ 2)
+  filter_upwards [eventual_remainder_uncut (pace := pace) hE hc hK hT hu (by norm_num : (0:ℝ) ≤ 2)
       hp hκ₀ hκ hρ 0 0 hθ hη hε,
-    eventually_cellPrice_small d zero_lt_one,eventual_filtered_grid d hu] with N h hP hf
+    pace.eventually_cellPrice_small d zero_lt_one,eventual_filtered_grid (pace := pace) d hu] with N h hP hf
   intro n k t _ b a D ℓ I U r P A Z P₀ Q₀ J hℓ hℓ'
-  have h₀ : 0 ≤ r + P := add_nonneg (ρ_pos N n).le (cellPrice_nonneg d N n)
-  have h₁ : r+P ≤ 2 := by linarith [show r ≤ 1 from ρ_le_one N n,show P < 1 from hP n]
-  obtain ⟨hf₀,hs₀⟩ := hf n ((η_pos (B_pos N n) _).trans_le hℓ) hℓ'
+  have h₀ : 0 ≤ r + P := add_nonneg (pace.ρ_pos N n).le (pace.cellPrice_nonneg d N n)
+  have h₁ : r+P ≤ 2 := by linarith [show r ≤ 1 from pace.ρ_le_one N n,show P < 1 from hP n]
+  obtain ⟨hf₀,hs₀⟩ := hf n ((η_pos (pace.B_pos N n) _).trans_le hℓ) hℓ'
   obtain ⟨hf₁,hs₁⟩ := h n k U (r+P) t hℓ hu h₀ (by simp [U]) (by simpa only [pow_zero,mul_one] using h₁)
   exact ⟨add_lt_add_of_le_of_lt hf₀ hf₁,add_lt_add_of_le_of_lt hs₀ hs₁⟩
 
@@ -61,14 +64,14 @@ theorem eventual_step_prices (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤ K)
     (hT : 0 ≤ T) (hC : 0 ≤ C) (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) (hρ : 0 < ρ₀) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ t : ℝ,
       let d := 1+supEnergy E
-      let b := B N n
-      let a := δ d γ₁ N n
-      let D := 1/L d γ₁ N n
+      let b := pace.B N n
+      let a := pace.δ d γ₁ N n
+      let D := 1/pace.L d γ₁ N n
       let ℓ := wavelength D k
-      let I := gridSelection T d γ₁ N n ℓ
+      let I := gridSelection pace T d γ₁ N n ℓ
       let U := amplitudePrice C
-      let r := ρ N n
-      let P := cellPrice d N n
+      let r := pace.ρ N n
+      let P := pace.cellPrice d N n
       let A := 2*orbitBudget U
       let Z := r+P+rawBudget U
       let P₀ := potentialTop I A p hκ none Z
@@ -80,7 +83,7 @@ theorem eventual_step_prices (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤ K)
       filteredStress n r P (switchBudget U) * ℓ +
           remainderStress n k E c b a D (η b γ₁) K ρ₀ P₀ Q₀ J t ≤
         (switchStressBase U + 1) * m N n ^ 4 * η b γ₂ := by
-  filter_upwards [eventual_source_prices hE hc hK hT hC hp hκ₀ hκ hρ
+  filter_upwards [eventual_source_prices (pace := pace) hE hc hK hT hC hp hκ₀ hκ hρ
     (by norm_num : (0:ℝ) < 2/25) (by norm_num [γ₂] : γ₂ < 9/100) zero_lt_one,
     eventually_ge_atTop (2:ℕ)] with N h hN
   intro n k t _ b a D ℓ I U r P A Z P₀ Q₀ J hℓ hℓ'
@@ -90,6 +93,6 @@ theorem eventual_step_prices (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤ K)
   · rw [add_mul,one_mul,neg_zero,Real.rpow_zero,one_mul]
     exact add_le_add le_rfl (one_le_pow₀ hx)
   rw [add_mul,add_mul,one_mul,one_mul]
-  exact add_le_add le_rfl (le_mul_of_one_le_left (η_pos (B_pos N n) γ₂).le (one_le_pow₀ hx))
+  exact add_le_add le_rfl (le_mul_of_one_le_left (η_pos (pace.B_pos N n) γ₂).le (one_le_pow₀ hx))
 
 end Hexagon.Positive

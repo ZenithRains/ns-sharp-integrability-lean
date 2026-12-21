@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.ActiveRadius
 public import Hexagon.AdvectionPolynomial
 
@@ -8,6 +9,8 @@ public import Hexagon.AdvectionPolynomial
 @[expose] public section
 noncomputable section
 namespace Hexagon.Scale
+
+variable (pace : Pace)
 
 open Damped Hexagon.Fourier Hexagon.Positive Filter
 open scoped Real
@@ -20,9 +23,9 @@ theorem eventual_advection (hE : LipEnergy E) (hc : 0 < c) (hW : 0 ≤ W) (j : �
     (hθ : θ < 1/2) (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ P Q t : ℝ,
       let d := 1+supEnergy E
-      let b := B N n
-      let a := δ d γ₁ N n
-      let D := 1/L d γ₁ N n
+      let b := pace.B N n
+      let a := pace.δ d γ₁ N n
+      let D := 1/pace.L d γ₁ N n
       let R := shellRadius E c b a t
       let C := √(supEnergy E) / c
       let K := layerCutCost n 13 17
@@ -39,12 +42,12 @@ theorem eventual_advection (hE : LipEnergy E) (hc : 0 < c) (hW : 0 ≤ W) (j : �
   have hA := (depthCost_pos d γ₁_pos.le hq).le
   have hκ := activeSlope_pos hE hc
   have hF := advectionBudget_nonneg hA C hW hκ
-  filter_upwards [eventual_active_radius hE hc, eventually_ge_atTop (2:ℕ),
-    eventually_polynomial_decay hθ hF hε (j+15)] with N hr hN hprice
+  filter_upwards [eventual_active_radius (pace := pace) hE hc, eventually_ge_atTop (2:ℕ),
+    eventually_polynomial_decay (pace := pace) hθ hF hε (j+15)] with N hr hN hprice
   intro n ℓ P Q t _ b _ _ _ _ _ _ _ ht hℓ hD hP hQ hPQ
   obtain ⟨hR,_,h₀⟩ := hr n t ht
-  have hb := B_pos N n
-  have hdepth := lerayDepth_eta hd γ₁_pos.le hq (adv_m_ge_one hN n)
+  have hb := pace.B_pos N n
+  have hdepth := lerayDepth_eta (pace := pace) hd γ₁_pos.le hq (adv_m_ge_one hN n)
   exact (advection_polynomial hN hb hκ hR (η_pos hb _) hℓ hD h₀ hdepth hA C hP hQ hPQ).trans_lt
     (hprice n)
 
@@ -54,13 +57,13 @@ theorem eventual_advection_grid {T U₀ M₀ κ : ℝ} (hE : LipEnergy E) (hc : 
     (hθ : θ < 1/2) (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ U M t : ℝ, ∀ H : Option ℝ,
       let d := 1+supEnergy E
-      let b := B N n
-      let a := δ d γ₁ N n
-      let D := 1/L d γ₁ N n
+      let b := pace.B N n
+      let a := pace.δ d γ₁ N n
+      let D := 1/pace.L d γ₁ N n
       let ℓ := D/2^k
       let R := shellRadius E c b a t
       let C := √(supEnergy E) / c
-      let S := gridSelection T d γ₁ N n ℓ
+      let S := gridSelection pace T d γ₁ N n ℓ
       let P₀ := potentialTop S (2*orbitBudget U) p hκ H (M+rawBudget U)
       let Q₀ := potentialOne b γ₂ (2*orbitBudget U) hκ (M+rawBudget U)
       let K := layerCutCost n 13 17
@@ -73,10 +76,10 @@ theorem eventual_advection_grid {T U₀ M₀ κ : ℝ} (hE : LipEnergy E) (hc : 
   let d := 1+supEnergy E
   have hd := start_pos hE
   have hW := gridPairScale_nonneg T d γ₁ (timeInputCost_nonneg hu hm) p hκ
-  filter_upwards [eventual_advection hE hc hW (max i j + 44) hθ hε,
-    eventual_grid_pair hT hd γ₁_pos.le hu hm hp hκ₀ hκ i j] with N hcost hgrid
+  filter_upwards [eventual_advection (pace := pace) hE hc hW (max i j + 44) hθ hε,
+    eventual_grid_pair (pace := pace) hT hd γ₁_pos.le hu hm hp hκ₀ hκ i j] with N hcost hgrid
   intro n k U M t H _ _ _ D ℓ _ _ _ P₀ Q₀ _ _ _ ht hℓ hU hM h₁ h₂
-  have hD : 0 < D := one_div_pos.mpr (L_pos hd _ _ _)
+  have hD : 0 < D := one_div_pos.mpr (pace.L_pos hd _ _ _)
   have hℓD : ℓ ≤ D := div_le_self hD.le (one_le_pow₀ (by norm_num))
   obtain ⟨hP,hQ,hPQ,_⟩ := hgrid n ℓ U M H hℓ hU hM h₁ h₂
   exact hcost n ℓ P₀ Q₀ t ht hℓ hℓD hP hQ hPQ

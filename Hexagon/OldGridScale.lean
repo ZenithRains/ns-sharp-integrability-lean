@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateBudget
 public import Hexagon.GridMixScale
 public import Hexagon.OldScale
 import Mathlib.Tactic.Positivity
@@ -12,6 +13,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open MeasureTheory Set Filter Chart Rotations Hexagon.Fourier Damped Pulse Scale Hill Directions ChoiceSpace
 open scoped Real Topology ENNReal
@@ -76,8 +79,8 @@ theorem old_gridCopy (hl : 0 < l) (hl₀ : 0 < l₀) (hb : 0 < b) (hβ : 0 < β)
     old_profileLog_bound hl hl₀ hr hc hs⟩
 
 theorem old_gridProfileLog (hN : 2 ≤ N) (hd : 0 < d) (hi : i ≤ n) (Q : ℝ) :
-    gridProfileLog (L d γ₁ N i) (B N i) Q ≤ gridProfileLogBase d γ₁ Q * m N n ^ 4 := by
-  refine (gridProfileLog_scale hd γ₁_pos.le (adv_m_ge_one hN i) Q).trans ?_
+    gridProfileLog (pace.L d γ₁ N i) (pace.B N i) Q ≤ gridProfileLogBase d γ₁ Q * m N n ^ 4 := by
+  refine (pace.gridProfileLog_scale hd γ₁_pos.le (adv_m_ge_one hN i) Q).trans ?_
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (m_nonneg N i)
     (add_le_add_right (Nat.cast_le.mpr hi) _) 4) (gridProfileLogBase_pos d Q γ₁_pos.le).le
 
@@ -85,44 +88,45 @@ variable {κ : Type*} {I : Finset κ} {level : κ → Fin n}
 
 theorem old_grid_weighted {H : ℕ → ℝ} (hH : ∀ i, 0 ≤ H i)
     (hI : ∀ i : Fin n, (I.filter (fun j => level j = i)).card ≤ 48) (N : ℕ) :
-    (∑ j ∈ I, H (level j) * (B N (level j) / B N n)) ≤
-      48 * ∑ i ∈ Finset.range n, H i * (B N i / B N n) := by
-  rw [← Finset.sum_fiberwise' I level (fun i => H i * (B N i / B N n)),
-    ← Fin.sum_univ_eq_sum_range (fun i => H i * (B N i / B N n)), Finset.mul_sum]
+    (∑ j ∈ I, H (level j) * (pace.B N (level j) / pace.B N n)) ≤
+      48 * ∑ i ∈ Finset.range n, H i * (pace.B N i / pace.B N n) := by
+  rw [← Finset.sum_fiberwise' I level (fun i => H i * (pace.B N i / pace.B N n)),
+    ← Fin.sum_univ_eq_sum_range (fun i => H i * (pace.B N i / pace.B N n)), Finset.mul_sum]
   refine Finset.sum_le_sum (fun i _ => ?_)
   rw [Finset.sum_const,nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hI i)
-    (mul_nonneg (hH i) (div_pos (B_pos N i) (B_pos N n)).le)
+    (mul_nonneg (hH i) (div_pos (pace.B_pos N i) (pace.B_pos N n)).le)
 
 theorem old_grid_weight_precise
     (hI : ∀ i : Fin n, (I.filter (fun j => level j = i)).card ≤ 48) (Q : ℝ) (N : ℕ) :
-    (∑ j ∈ I, oldPulseFactor Q * (B N (level j) / B N n)) ≤
-      48 * oldPulseFactor Q * (1 - B N 0 / B N n) := by
-  refine (old_grid_weighted (H := fun _ => oldPulseFactor Q)
+    (∑ j ∈ I, oldPulseFactor Q * (pace.B N (level j) / pace.B N n)) ≤
+      48 * oldPulseFactor Q * (1 - pace.B N 0 / pace.B N n) := by
+  refine (old_grid_weighted (pace := pace) (H := fun _ => oldPulseFactor Q)
     (fun _ => (oldPulseFactor_pos Q).le) hI N).trans ?_
   rw [← Finset.mul_sum, ← mul_assoc]
-  exact mul_le_mul_of_nonneg_left (earlier_ratio_precise N n)
+  exact mul_le_mul_of_nonneg_left (pace.earlier_ratio_precise N n)
     (mul_nonneg (by norm_num) (oldPulseFactor_pos Q).le)
 
 theorem old_grid_weight
     (hI : ∀ i : Fin n, (I.filter (fun j => level j = i)).card ≤ 48) (Q : ℝ) (N : ℕ) :
-    (∑ j ∈ I, oldPulseFactor Q * (B N (level j) / B N n)) ≤ 48 * oldPulseFactor Q :=
-  (old_grid_weight_precise hI Q N).trans (mul_le_of_le_one_right
+    (∑ j ∈ I, oldPulseFactor Q * (pace.B N (level j) / pace.B N n)) ≤ 48 * oldPulseFactor Q :=
+  (old_grid_weight_precise (pace := pace) hI Q N).trans (mul_le_of_le_one_right
     (mul_nonneg (by norm_num) (oldPulseFactor_pos Q).le)
-    (sub_le_self _ (div_pos (B_pos N 0) (B_pos N n)).le))
+    (sub_le_self _ (div_pos (pace.B_pos N 0) (pace.B_pos N n)).le))
 
 theorem old_grid_weighted_succ {k : ℕ} {stepIndex : κ → Fin (k+1)}
     {H : ℕ → ℝ} (hH : ∀ i, 0 ≤ H i) (hm : Monotone H)
     (hI : ∀ i : Fin (k+1), (I.filter (fun j => stepIndex j = i)).card ≤ 48) (N : ℕ) :
-    (∑ j ∈ I, H (stepIndex j) * (B N (stepIndex j) / B N (k+1))) ≤
-      48 * (H k * (2 * Real.exp (-Scale.step (m N k)))) :=
-  (old_grid_weighted hH hI N).trans (mul_le_mul_of_nonneg_left
-    (earlier_weighted hH hm N k) (by norm_num))
+    (∑ j ∈ I, H (stepIndex j) * (pace.B N (stepIndex j) / pace.B N (k+1))) ≤
+      48 * (H k * ((2 * pace.B N k - pace.B N 0) / pace.B N (k+1))) := by
+  refine (old_grid_weighted (pace := pace) hH hI N).trans (mul_le_mul_of_nonneg_left ?_ (by norm_num))
+  simpa only [show (2:ℝ)-1 = 1 by norm_num, one_mul] using weighted_earlier (pace.B_pos N) hH hm (by norm_num) (pace.B_pos N (k+1))
+    (pace.B_double N) k
 
 theorem old_grid_subfamily {I' : Finset κ} (h : I' ⊆ I)
     (hI : ∀ i : Fin n, (I.filter (fun j => level j = i)).card ≤ 48) (Q : ℝ) (N : ℕ) :
-    (∑ j ∈ I', oldPulseFactor Q * (B N (level j) / B N n)) ≤ 48 * oldPulseFactor Q :=
-  old_grid_weight (fun i =>
+    (∑ j ∈ I', oldPulseFactor Q * (pace.B N (level j) / pace.B N n)) ≤ 48 * oldPulseFactor Q :=
+  old_grid_weight (pace := pace) (fun i =>
     (Finset.card_le_card (Finset.filter_subset_filter (fun j => level j = i) h)).trans (hI i)) Q N
 
 end Hexagon.Positive

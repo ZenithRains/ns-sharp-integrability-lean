@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.DampedIncrement
 public import Hexagon.DampedProjectedEnergy
 public import Hexagon.DampedKeep
@@ -16,6 +17,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open Hexagon.Fourier Damped Chart Pulse Radial Scale MeasureTheory Filter Set
 open scoped Real ENNReal
@@ -36,16 +39,16 @@ theorem eventual_grid_increment (hE : LipEnergy E) (hc : 0 < c)
     (hU : 0 ≤ U) (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ α β : ℝ,
       let d := 1+supEnergy E
-      let b := B N n
-      let a := δ d γ₁ N n
-      let l := L d γ₁ N n
+      let b := pace.B N n
+      let a := pace.δ d γ₁ N n
+      let l := pace.L d γ₁ N n
       let D := 1/l
-      let hD := one_div_pos.mpr (L_pos (start_pos hE) γ₁ N n)
+      let hD := one_div_pos.mpr (pace.L_pos (start_pos hE) γ₁ N n)
       let ℓ := wavelength D k
-      let P₀ := gridTopInput T d U p hκ N n k
-      let Q₀ := gridMassInput d U hκ N n
+      let P₀ := gridTopInput pace T d U p hκ N n k
+      let Q₀ := gridMassInput pace d U hκ N n
       let R := gridEnd b (T/spacing b a)
-      let M := moving_cut_step hE hc hsmall N n α β
+      let M := moving_cut_step (pace := pace) hE hc hsmall N n α β
       η b γ₂ ≤ ℓ → ℓ ≤ 2*η b γ₂ → Icc (-R) R ⊆ Icc α β →
       ∀ {ρ J : ℝ} {v : Velocity} {F G : ℝ → Residual} {V X Y : Bands D ℓ → Velocity},
         TimeCorrection hD k b ρ P₀ Q₀ J α β v F G V X Y →
@@ -57,10 +60,10 @@ theorem eventual_grid_increment (hE : LipEnergy E) (hc : 0 < c)
             (restoreVelocity b l (projectVelocity y + projectVelocity W)) := by
   have hC := mul_nonneg (projectedEnergyScale_nonneg T (1+supEnergy E) hU p hκ)
     (sq_nonneg (sqrtBandFactor 0))
-  filter_upwards [eventual_projected_top hE hc hsmall hT hbound hU hp hκ₀ hκ,
-    eventual_projected_derivatives hE hc hsmall hT hbound hU hp hκ₀ hκ zero_lt_one,
-    eventual_projected_energy hE hc hsmall hT hbound hU hp hκ₀ hκ,
-    eventually_polynomial_decay (by norm_num : (0:ℝ) < 99/100) hC zero_lt_one 108,
+  filter_upwards [eventual_projected_top (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ,
+    eventual_projected_derivatives (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ zero_lt_one,
+    eventual_projected_energy (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ,
+    eventually_polynomial_decay (pace := pace) (by norm_num : (0:ℝ) < 99/100) hC zero_lt_one 108,
     eventually_ge_atTop (2:ℕ)] with N htop hder henergy hsmallE hN
   intro n k α β d b a l D hD ℓ P₀ Q₀ R M hℓ hℓ' hwin ρ J v F G V X Y Z y Q w W W' y'
     hw hproj hW hy
@@ -70,7 +73,7 @@ theorem eventual_grid_increment (hE : LipEnergy E) (hc : 0 < c)
   have htrace : GlobalTrace (projectVelocity y + w.wave Q b l) (projectVelocity y' + projectVelocity W') :=
     by rw [← hproj]; exact hy.leray.add hW.leray
   rw [hproj]
-  refine hw.increment (B_ge_one N n) (L_pos (start_pos hE) γ₁ N n) (adv_m_ge_one hN n)
+  refine hw.increment (pace.B_ge_one N n) (pace.L_pos (start_pos hE) γ₁ N n) (adv_m_ge_one hN n)
     htrace hy.leray.smooth ?_ ?_ ?_
   · intro t
     have hh := hsmallE n

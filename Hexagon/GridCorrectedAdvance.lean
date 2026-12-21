@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RatePeaks
 public import Hexagon.GridCorrectionTrace
 public import Hexagon.DampedEnergyGrid
 public import Hexagon.GridWaveLayer
@@ -12,6 +13,8 @@ import Mathlib.Tactic.Positivity
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open MeasureTheory Set Filter Chart Rotations Hexagon.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
 open scoped Real Topology ENNReal NNReal
@@ -36,22 +39,22 @@ theorem eventual_grid_corrected (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
     (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) (hρ : 0 < ρ₀) :
     ∀ᶠ N in atTop, ∀ n k j : ℕ, ∀ d₀ α β : ℝ,
       let d := 1+supEnergy E
-      let b := B N n
-      let a := δ d γ₁ N n
-      let l := L d γ₁ N n
+      let b := pace.B N n
+      let a := pace.δ d γ₁ N n
+      let l := pace.L d γ₁ N n
       let D := 1/l
-      let hD := one_div_pos.mpr (L_pos (start_pos hE) γ₁ N n)
+      let hD := one_div_pos.mpr (pace.L_pos (start_pos hE) γ₁ N n)
       let ℓ := wavelength D k
       let I := timeCells (T/spacing b a)
       let U := amplitudePrice C
       let q := η b γ₁
-      let P := cellPrice d N n
-      let P₀ := gridTopInput T d U p hκ N n k
-      let Q₀ := gridMassInput d U hκ N n
-      let R₀ := ρ N n + P + rawBudget U
+      let P := pace.cellPrice d N n
+      let P₀ := gridTopInput pace T d U p hκ N n k
+      let Q₀ := gridMassInput pace d U hκ N n
+      let R₀ := pace.ρ N n + P + rawBudget U
       let J := errorConstant R₀ 0 0
-        (longConstant b (gridSelection T d γ₁ N n ℓ) (2*orbitBudget U) p hκ none ρ₀)
-      let M := moving_cut_step hE hc hsmall N n α β
+        (longConstant b (gridSelection pace T d γ₁ N n ℓ) (2*orbitBudget U) p hκ none ρ₀)
+      let M := moving_cut_step (pace := pace) hE hc hsmall N n α β
       let w := gridBand d₀ j
       η b γ₂ ≤ ℓ → ℓ < 2*η b γ₂ → 0 < d₀ → η b γ₂ ≤ wavelength d₀ j → α ≤ β →
       Icc (-gridEnd b (T/spacing b a)) (gridEnd b (T/spacing b a)) ⊆ Icc α β →
@@ -66,8 +69,8 @@ theorem eventual_grid_corrected (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
         let M₁ := gridWaveRate l 2 w b q e g z K₀ X V
         let wave : SavedWave := ⟨I,j,w,z,q,e,g,K₀,X⟩
         LocatedInput n E c a W Y →
-        PhysicalBounds E b a (ρ N n) (projectVelocity W) (projectVelocity Y) A →
-        (∀ t x, ‖projectVelocity W t x‖ ≤ C * peakLevel d γ₁ N n) →
+        PhysicalBounds E b a (pace.ρ N n) (projectVelocity W) (projectVelocity Y) A →
+        (∀ t x, ‖projectVelocity W t x‖ ≤ C * pace.peakLevel d γ₁ N n) →
         SupportedOptions e z →
         (∀ i, D * flatDist (anchor (z i).1) 0 ≤ layer n (shellRadius E c b a (midpoint b i)) 7) →
         (∀ᵐ t, EquivariantResidual (F' t)) →
@@ -77,9 +80,9 @@ theorem eventual_grid_corrected (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
         (∀ t, SmoothSlice (V t) ∧ divergenceX (V t) = 0) → (∀ t, Equivariant (V t)) →
         (∀ t x, ‖V t x‖ ≤ F * b^((19/20:ℝ))) →
         (∀ t x, ‖spatialGradient D (V t) x‖ ≤ H * b^((7/5:ℝ))) →
-        Prior.Valid old 2 d γ₁ N →
-        (∀ t, v t = V t + Prior.smallField old 2 d γ₁ N t) →
-        Prior.Motion old d γ₁ N 2 w q e g z V ℓ X →
+        Prior.Valid pace old 2 d γ₁ N →
+        (∀ t, v t = V t + Prior.smallField pace old 2 d γ₁ N t) →
+        Prior.Motion pace old d γ₁ N 2 w q e g z V ℓ X →
         ∀ {R S B₀ : Bands D ℓ → Velocity}
           (Z : TimeCorrection hD k b ρ₀ P₀ Q₀ J α β v F' μ R S B₀),
           (∀ i, BoundedPartialsOn (S i) α β) →
@@ -94,8 +97,8 @@ theorem eventual_grid_corrected (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
           let W' := restoreVelocity b l I'
           let Y' := restoreSlope b l J'
           let G' := restoreResidual b l (traceResidual D (√b)⁻¹ I' J')
-          LocatedInput (n+1) E c (δ d γ₁ N (n+1)) W' Y' ∧
-            PhysicalBounds E (B N (n+1)) (δ d γ₁ N (n+1)) (ρ N (n+1))
+          LocatedInput (n+1) E c (pace.δ d γ₁ N (n+1)) W' Y' ∧
+            PhysicalBounds E (pace.B N (n+1)) (pace.δ d γ₁ N (n+1)) (pace.ρ N (n+1))
               (projectVelocity W') (projectVelocity Y') G' ∧
             projectVelocity W' =
               projectVelocity W + restoreVelocity b l (projectVelocity y + projectVelocity M₀) ∧
@@ -105,13 +108,13 @@ theorem eventual_grid_corrected (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
             Prior.GoodCorrection D (projectVelocity y) := by
   have hd := start_pos hE
   have hU := amplitudePrice_nonneg hC
-  filter_upwards [eventual_grid_advance hd 2 hK hbound hc.le hC hF hH
-      (correction_laplace_nonneg hU hκ) 9 zero_le_one (by norm_num [γ₁] : γ₁ < 2/25),
-    eventual_grid_layer hE hK hc hbound hd 2 hC hF,
-    eventual_corrected_step hE hK hc hsmall hT hbound hC hp hκ₀ hκ hρ,
-    eventual_projected_top hE hc hsmall hT hbound hU hp hκ₀ hκ,
-    eventual_projected_derivatives hE hc hsmall hT hbound hU hp hκ₀ hκ zero_lt_one,
-    eventual_correction_energy hE hc hsmall hT hbound hU hp hκ₀ hκ hρ
+  filter_upwards [eventual_grid_advance (pace := pace) hd 2 hK hbound hc.le hC hF hH
+      (correction_laplace_nonneg hU hκ) 9 (by norm_num) zero_le_one (by norm_num [γ₁] : γ₁ < 2/25),
+    eventual_grid_layer (pace := pace) hE hK hc hbound hd 2 hC hF,
+    eventual_corrected_step (pace := pace) hE hK hc hsmall hT hbound hC hp hκ₀ hκ hρ,
+    eventual_projected_top (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ,
+    eventual_projected_derivatives (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ zero_lt_one,
+    eventual_correction_energy (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ hρ
       (by norm_num : (2/25:ℝ) < 9/100) zero_lt_one]
     with N hnext hlayer hcorrect htop hlap hcost
   intro n k j d₀ α β d b a l D hD ℓ I U q P P₀ Q₀ R₀ J M w hℓ hℓ' hd₀ hw hab hwin
@@ -119,13 +122,13 @@ theorem eventual_grid_corrected (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
     hV heV h₀ h₁ hold hsplit hmotion R S B₀ Z hS heR heZ u u' y y'
   have hw' := gridBand_lower hd₀ (γ := γ₂) (b := b) hw
   obtain ⟨hM,hvalid,hmove⟩ := hlayer n j h hphys hpeak hz hw'
-    (kernel_radius_le_one (B_ge_one N n) hk) hrot hbase heV h₀ hℓ'.le hmotion
+    (kernel_radius_le_one (pace.B_ge_one N n) hk) hrot hbase heV h₀ hℓ'.le hmotion
   have hproj : projectVelocity M₀ = wave.wave 2 b l := by
     funext t
-    exact gridWaveInput_project (B_pos N n) (L_pos hd γ₁ N n) (gridBand_pos hd₀ j)
-      (fun i hi => hvalid.support (B_pos N n) (L_pos hd γ₁ N n) hi)
+    exact gridWaveInput_project (pace.B_pos N n) (pace.L_pos hd γ₁ N n) (gridBand_pos hd₀ j)
+      (fun i hi => hvalid.support (pace.B_pos N n) (pace.L_pos hd γ₁ N n) hi)
   have henergy := hcost n k α β hℓ hℓ'.le hwin h hphys Z
-  have hZ := correction_trace hE hc hsmall hbound hwin hab Z hS heR
+  have hZ := correction_trace (pace := pace) hE hc hsmall hbound hwin hab Z hS heR
   have ht := htop n k α β hℓ hℓ'.le hwin Z
   have hΔ := hlap n k α β hℓ hℓ'.le hwin Z
   have hstep := hcorrect n k j d₀ α β hℓ hℓ' hd₀ hab h hphys hpeak hz hbase

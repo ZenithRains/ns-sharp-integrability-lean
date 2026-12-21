@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.DampedInputResidual
 public import Hexagon.MovingTrace
 public import Hexagon.LocalizedCut
@@ -17,6 +18,8 @@ import Mathlib.Tactic.FieldSimp
 @[expose] public section
 noncomputable section
 namespace Hexagon
+
+variable (pace : Pace)
 
 open Damped Hexagon.Fourier Chart Radial Pulse Rotations Scale Hexagon.Positive MeasureTheory Set
 open scoped Real
@@ -118,32 +121,32 @@ theorem projected_bands (h : TimeCorrection hD k b ρ P Q J α β v F G V X Y)
   exact LocalizedBounds.zero (lt_min hd hR) (mul_nonneg
     (loczPeakCost_nonneg hℓ (wavelength_le hD.le k) hp hK) (bandPeak_pos hb hd).le)
     (mul_nonneg (loczMassCost_nonneg D ℓ P hh hK) (localMass_pos hb hR hd).le) D
-theorem projected_bands_step {N : ℕ} (h : TimeCorrection hD k (B N n) ρ P Q J α β v F G V X Y)
+theorem projected_bands_step {N : ℕ} (h : TimeCorrection hD k (pace.B N n) ρ P Q J α β v F G V X Y)
     (hE : LipEnergy E) (hc : 0 < c) (hsmall : c * √(1+supEnergy E) < 1/40)
-    (heq : D = 1/L (1+supEnergy E) γ₁ N n)
+    (heq : D = 1/pace.L (1+supEnergy E) γ₁ N n)
     (hT : ∀ s, E s ≠ 0 → |s| ≤ T-1)
-    (hwin : let b := B N n
-      let a := δ (1+supEnergy E) γ₁ N n
+    (hwin : let b := pace.B N n
+      let a := pace.δ (1+supEnergy E) γ₁ N n
       let u := gridEnd b (T/spacing b a)
       Icc (-u) u ⊆ Icc α β) (hp : 0 ≤ P) (hh : 0 ≤ Q) (t : ℝ)
-    (hℓR : wavelength D k ≤ extendedRadius E c (B N n) (δ (1+supEnergy E) γ₁ N n)
-      (η (B N n) γ₁) t) :
-    let b := B N n
+    (hℓR : wavelength D k ≤ extendedRadius E c (pace.B N n) (pace.δ (1+supEnergy E) γ₁ N n)
+      (η (pace.B N n) γ₁) t) :
+    let b := pace.B N n
     let ℓ := wavelength D k
-    let R := extendedRadius E c b (δ (1+supEnergy E) γ₁ N n) (η b γ₁) t
+    let R := extendedRadius E c b (pace.δ (1+supEnergy E) γ₁ N n) (η b γ₁) t
     let p := loczPeakCost D ℓ P (layerCutCost n 13 17)
     let q' := loczMassCost D ℓ P Q (layerCutCost n 13 17)
-    let M := moving_cut_step hE hc hsmall N n α β
+    let M := moving_cut_step (pace := pace) hE hc hsmall N n α β
     let W := fun i => M.projected (fun s => physicalCurl D (V i s)) t
     M.projected (totalVelocity D V) t = ∑ i, W i ∧
       ∀ i : Bands D ℓ, LocalizedBand D R b (wavelength D i) p q' (W i) := by
   have hd := start_pos hE
-  have hb := B_pos N n
-  have hl := L_pos hd γ₁ N n
-  have ha := δ_pos hd γ₁ N n
-  have hδ := (δ_succ _ γ₁ N n).symm.trans_le (δ_le_start hd γ₁_pos.le N (n+1))
-  have hD' : D = B N n / δ (1+supEnergy E) γ₁ N n := by
-    rw [heq,← B_mul_L]
+  have hb := pace.B_pos N n
+  have hl := pace.L_pos hd γ₁ N n
+  have ha := pace.δ_pos hd γ₁ N n
+  have hδ := (pace.δ_succ _ γ₁ N n).symm.trans_le (pace.δ_le_start hd γ₁_pos.le N (n+1))
+  have hD' : D = pace.B N n / pace.δ (1+supEnergy E) γ₁ N n := by
+    rw [heq,← pace.B_mul_L]
     field_simp
   exact h.projected_bands n hE hc hsmall hb ha (η_pos hb γ₁) hδ hD' hT hwin hp hh t hℓR
 

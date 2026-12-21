@@ -16,6 +16,8 @@ L¹ 和 L² 插值的修正指数在 p > 1 时严格小于 1/(2p)。
 noncomputable section
 namespace Hexagon.Positive
 
+variable (pace : Pace)
+
 open Hexagon.Fourier Damped Chart Pulse Radial Scale MeasureTheory Filter Set
 open scoped Real ENNReal
 
@@ -57,16 +59,16 @@ theorem eventual_correction_gradient_sharp (hE : LipEnergy E) (hc : 0 < c)
     (hU : 0 ≤ U) (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ α β : ℝ,
       let d := 1+supEnergy E
-      let b := B N n
-      let a := δ d γ₁ N n
-      let l := L d γ₁ N n
+      let b := pace.B N n
+      let a := pace.δ d γ₁ N n
+      let l := pace.L d γ₁ N n
       let D := 1/l
-      let hD := one_div_pos.mpr (L_pos (start_pos hE) γ₁ N n)
+      let hD := one_div_pos.mpr (pace.L_pos (start_pos hE) γ₁ N n)
       let ℓ := wavelength D k
-      let P₀ := gridTopInput T d U p hκ N n k
-      let Q₀ := gridMassInput d U hκ N n
+      let P₀ := gridTopInput pace T d U p hκ N n k
+      let Q₀ := gridMassInput pace d U hκ N n
       let R := gridEnd b (T/spacing b a)
-      let M := moving_cut_step hE hc hsmall N n α β
+      let M := moving_cut_step (pace := pace) hE hc hsmall N n α β
       let A := gridGradientPrice d U hκ
       let H := projectedEnergyScale T d U p hκ * (sqrtBandFactor 1)^2
       η b γ₂ ≤ ℓ → ℓ ≤ 2*η b γ₂ → Icc (-R) R ⊆ Icc α β →
@@ -78,13 +80,13 @@ theorem eventual_correction_gradient_sharp (hE : LipEnergy E) (hc : 0 < c)
         (eLpNorm (spatialGradient D (y t)) (ENNReal.ofReal q) (boxVolume l)).toReal ≤
           (A*m N n^14)^r * (√H*m N n^54)^(1-r) *
             b^(1/(2*q) - 147/100*(1-1/q)) := by
-  filter_upwards [eventual_projected_derivatives hE hc hsmall hT hbound hU hp hκ₀ hκ zero_lt_one,
-    eventual_projected_energy hE hc hsmall hT hbound hU hp hκ₀ hκ,
-    eventual_projected_prices hT (start_pos hE) hU hp hκ₀ hκ,eventual_remainder_geometry hE hc]
+  filter_upwards [eventual_projected_derivatives (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ zero_lt_one,
+    eventual_projected_energy (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ,
+    eventual_projected_prices (pace := pace) hT (start_pos hE) hU hp hκ₀ hκ,eventual_remainder_geometry (pace := pace) hE hc]
     with N hder henergy hpr hgeo
   intro n k α β d b a l D hD ℓ P₀ Q₀ R M A H hℓ hℓ' hwin ρ J v F G V X Y Z y t q hq hq'
   obtain ⟨hP,hQ,_⟩ := hpr n k hℓ
-  obtain ⟨he,hW⟩ := Z.projected_bands_step hE hc hsmall rfl hbound hwin hP hQ t
+  obtain ⟨he,hW⟩ := Z.projected_bands_step pace hE hc hsmall rfl hbound hwin hP hQ t
     ((hgeo n).2.2.2.1 ℓ hℓ' t)
   have hs : SmoothSlice (y t) := by
     unfold y
@@ -99,7 +101,7 @@ theorem eventual_correction_gradient_sharp (hE : LipEnergy E) (hc : 0 < c)
   have hd : D = l⁻¹ := one_div _
   have hbox : D⁻¹ = l := by rw [hd,inv_inv]
   rw [hbox] at hi
-  refine correction_gradient_sharp hs' (B_pos _ _) (gridGradientPrice_nonneg d hU hκ) hh hq hq' hi ?_
+  refine correction_gradient_sharp hs' (pace.B_pos _ _) (gridGradientPrice_nonneg d hU hκ) hh hq hq' hi ?_
   exact (congrArg (fun D' => physicalEnergy D' (spatialGradient D (y t))) hd.symm).le.trans hj
 
 end Hexagon.Positive

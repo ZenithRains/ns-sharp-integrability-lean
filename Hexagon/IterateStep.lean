@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RatePeaks
 public import Hexagon.IterateData
 public import Hexagon.GridPeakStep
 public import Hexagon.DampedIncrementGrid
@@ -14,6 +15,8 @@ import Mathlib.Tactic.Ring
 noncomputable section
 namespace Hexagon.Positive
 
+variable (pace : Pace)
+
 open MeasureTheory Set Filter Hexagon.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -25,30 +28,30 @@ theorem eventual_stage_step (hE : LipEnergy E) (hK : LipschitzWith K E)
     (hc : 0 < c) (hsmall : c * √(1+supEnergy E) < 1/40)
     (hT : 0 ≤ T) (hbound : ∀ t, E t ≠ 0 → |t| ≤ T-1)
     (hp : 0 < p) (hκ : 2*p ≤ κ) (hκ' : κ < 1/4) (hρ : 0 < ρ₀) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ s : Stage E c N n,
-      ∃ (s' : Stage E c N (n+1)) (u : Velocity), s'.velocity = s.velocity + u ∧
-        StepPeak (1+supEnergy E) N n E u ∧
+    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ s : Stage pace E c N n,
+      ∃ (s' : Stage pace E c N (n+1)) (u : Velocity), s'.velocity = s.velocity + u ∧
+        StepPeak pace (1+supEnergy E) N n E u ∧
         IncrementBounds (gridIncrementCost 2 (1+supEnergy E)
-          (amplitudePrice (velocityCost 2)) hκ') (B N n) (L (1+supEnergy E) γ₁ N n) (m N n) u := by
+          (amplitudePrice (velocityCost 2)) hκ') (pace.B N n) (pace.L (1+supEnergy E) γ₁ N n) (m N n) u := by
   let d := 1+supEnergy E
   have hd := start_pos hE
   have hC := (velocityCost_pos 2).le
   have hF := (add_pos one_pos (wideValue_pos 2)).le
   have hH := (add_pos one_pos (wideGradient_pos 2)).le
   have hκ₀ : 0 < κ := (by positivity : 0 < 2*p).trans_le hκ
-  filter_upwards [eventual_input_grid hE hd hc hsmall hT hbound hC hp hκ hκ' hρ,
-    eventual_grid_increment hE hc hsmall hT hbound (amplitudePrice_nonneg hC) hp hκ₀ hκ',
-    eventual_grid_peak hd 2 hbound,eventual_motion hE hK hc hsmall hd 2,
-    eventual_grid_corrected hE hK hc hsmall hT hbound hC hF hH hp hκ₀ hκ' hρ]
+  filter_upwards [eventual_input_grid (pace := pace) hE hd hc hsmall hT hbound hC hp hκ hκ' hρ,
+    eventual_grid_increment (pace := pace) hE hc hsmall hT hbound (amplitudePrice_nonneg hC) hp hκ₀ hκ',
+    eventual_grid_peak (pace := pace) hd 2 hbound,eventual_motion (pace := pace) hE hK hc hsmall hd 2,
+    eventual_grid_corrected (pace := pace) hE hK hc hsmall hT hbound hC hF hH hp hκ₀ hκ' hρ]
     with N hgrid hinc hpeak hflow hstep
   intro n s
-  let b := B N n
-  let l := L d γ₁ N n
-  let a := δ d γ₁ N n
+  let b := pace.B N n
+  let l := pace.L d γ₁ N n
+  let a := pace.δ d γ₁ N n
   let D := 1/l
   let r := gridEnd b (T/spacing b a)
-  have hb := B_pos N n
-  have ha := δ_pos hd γ₁ N n
+  have hb := pace.B_pos N n
+  have ha := pace.δ_pos hd γ₁ N n
   have hab : -r ≤ r := window_order hT hb ha
   have hwin : Icc (-r) r ⊆ Icc (-r) r := Subset.rfl
   obtain ⟨k,j,hj,hk,hℓ,hℓ',h₁,h₂,h₃,hoptions⟩ := hgrid n
@@ -60,7 +63,7 @@ theorem eventual_stage_step (hE : LipEnergy E) (hK : LipschitzWith K E)
   obtain ⟨X,hX⟩ := hflow n s.located s.physical s.history (gridBand_pos hd₀ (k-j))
     hbase hℓ hℓ'.le
   obtain ⟨K₀,hk₀,hrot⟩ := grid_kernel hb
-  obtain ⟨_,hV,h₀,h₁',h₂'⟩ := drift_good s.history.valid s.history.good hd γ₁_pos.le
+  obtain ⟨_,hV,h₀,h₁',h₂'⟩ := drift_good (pace := pace) s.history.valid s.history.good hd γ₁_pos.le
   obtain ⟨h',g',hu,hvalid,hproj,hM,hZ,hgood⟩ :=
     hstep n k (k-j) d₀ (-r) r hℓ hℓ' hd₀ hw hab hwin s.located s.physical
       (s.top hE) hz hbase heF hf hs hk₀ hrot hV h₀ h₁' h₂' s.history.valid

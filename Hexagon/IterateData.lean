@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RatePeaks
 public import Hexagon.PriorMotion
 public import Hexagon.InputGrid
 public import Hexagon.GridCorrectedAdvance
@@ -14,6 +15,8 @@ import Mathlib.Tactic.Ring
 noncomputable section
 namespace Hexagon.Positive
 
+variable (pace : Pace)
+
 open MeasureTheory Set Filter Hexagon.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -27,31 +30,31 @@ structure Stage (E : ℝ → ℝ) (c : ℝ) (N n : ℕ) where
   A : ℝ → Residual
   waves : Fin n → SavedWave
   corr : Fin n → Velocity
-  located : LocatedInput n E c (δ (1+supEnergy E) γ₁ N n) W Y
-  physical : PhysicalBounds E (B N n) (δ (1+supEnergy E) γ₁ N n) (ρ N n)
+  located : LocatedInput n E c (pace.δ (1+supEnergy E) γ₁ N n) W Y
+  physical : PhysicalBounds E (pace.B N n) (pace.δ (1+supEnergy E) γ₁ N n) (pace.ρ N n)
     (projectVelocity W) (projectVelocity Y) A
-  history : History waves corr 2 (1+supEnergy E) γ₁ N (projectVelocity W)
+  history : History pace waves corr 2 (1+supEnergy E) γ₁ N (projectVelocity W)
 
-def Stage.velocity (s : Stage E c N n) := projectVelocity s.W
+def Stage.velocity {pace : Pace} (s : Stage pace E c N n) := projectVelocity s.W
 
-def Stage.initial (hE : LipEnergy E) (c : ℝ) (N : ℕ) : Stage E c N 0 where
+def Stage.initial (hE : LipEnergy E) (c : ℝ) (N : ℕ) : Stage pace E c N 0 where
   W := 0
   Y := 0
   A := 0
   waves := Fin.elim0
   corr := Fin.elim0
   located := LocatedInput.zero _ _ _ _
-  physical := by rw [δ_zero]; exact PhysicalBounds.initial hE (B_pos _ _) _
+  physical := by rw [pace.δ_zero]; exact PhysicalBounds.initial hE (pace.B_pos _ _) _
   history := by
     rw [show projectVelocity 0 = 0 from funext fun _ => leray_null]
-    exact Prior.empty _ _ _ _
+    exact Prior.empty pace _ _ _ _
 
 theorem Stage.initial_velocity (hE : LipEnergy E) (c : ℝ) (N : ℕ) :
-    (initial hE c N).velocity = 0 :=
+    (initial pace hE c N).velocity = 0 :=
   funext fun _ => leray_null
 
-theorem Stage.top (hE : LipEnergy E) (s : Stage E c N n) (t : ℝ) (x : Torus) :
-    ‖s.velocity t x‖ ≤ velocityCost 2 * peakLevel (1+supEnergy E) γ₁ N n :=
+theorem Stage.top {pace : Pace} (hE : LipEnergy E) (s : Stage pace E c N n) (t : ℝ) (x : Torus) :
+    ‖s.velocity t x‖ ≤ velocityCost 2 * pace.peakLevel (1+supEnergy E) γ₁ N n :=
   s.history.top (start_pos hE) γ₁_pos.le t x
 
 theorem window_order {b a : ℝ} (hT : 0 ≤ T) (hb : 0 < b) (ha : 0 < a) :

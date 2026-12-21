@@ -5048,8 +5048,6 @@ import Hexagon
 #print axioms Hexagon.Fourier.integral_torusTaylor_le
 #print axioms Hexagon.Fourier.integral_torusTaylor_hessian
 
-#print axioms Hexagon.Positive.cellPrice_nonneg
-#print axioms Hexagon.Positive.eventually_cellPrice_small
 #print axioms Hexagon.Positive.eventual_actual_cells
 
 #print axioms Hexagon.Damped.StressPrice.add
@@ -8151,3 +8149,41 @@ import Hexagon
 #print axioms Hexagon.Positive.Plain.singleSelfStress_smooth
 #print axioms Hexagon.Positive.Plain.singleWaveInput_project
 #print axioms Hexagon.Positive.Plain.singleWaveInput_trace
+
+#print axioms Hexagon.Damped.GlobalTrace.slope_zero
+#print axioms Hexagon.Damped.GlobalTrace.zero_source
+#print axioms Hexagon.Positive.Plain.Input.rescaled_div
+#print axioms Hexagon.Positive.Plain.Input.rescaled_mean
+#print axioms Hexagon.Positive.Plain.Input.rescaled_quiet
+#print axioms Hexagon.Positive.Plain.Input.rescaled_eqn
+#print axioms Hexagon.Positive.Plain.Input.rescaled_budget
+#print axioms Hexagon.Positive.Plain.Input.quiet_source
+#print axioms Hexagon.Positive.Plain.Input.gap_rate
+
+#print axioms Hexagon.Positive.Plain.empty
+#print axioms Hexagon.Positive.Plain.History.next
+#print axioms Hexagon.Positive.Plain.eventual_short
+#print axioms Hexagon.Positive.Plain.peakCost_pos
+#print axioms Hexagon.Positive.Plain.SavedWave.Valid.top
+#print axioms Hexagon.Positive.Plain.increment_top
+#print axioms Hexagon.Positive.Plain.History.top_precise
+#print axioms Hexagon.Positive.Plain.History.top
+
+#print axioms Hexagon.Positive.Plain.exists_recordBounds
+#print axioms Hexagon.Positive.Plain.record_window
+#print axioms Hexagon.Positive.Plain.record_wave
+#print axioms Hexagon.Positive.Plain.record_valid
+
+#print axioms Hexagon.DistributionRate.translate
+#print axioms Hexagon.DistributionRate.bounds
+#print axioms Hexagon.Positive.Iterates.distribution
+#print axioms Hexagon.localized_with_distribution
+#print axioms Hexagon.proposition42
+
+#print axioms Hexagon.Positive.Plain.singleSwitchRadius_le
+#print axioms Hexagon.Positive.Plain.singleItem_modulation
+#print axioms Hexagon.Positive.Plain.singleModulation_bounds
+#print axioms Hexagon.Positive.Plain.singleModulation_placement
+
+#print axioms Hexagon.Positive.Plain.singleWave_after_correction
+#print axioms Hexagon.Positive.Plain.singleWave_step

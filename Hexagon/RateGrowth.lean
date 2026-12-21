@@ -2,7 +2,7 @@ module
 
 public import Hexagon.RateScale
 public import Hexagon.OldScale
-public import Hexagon.PlacementScale
+public import Hexagon.Budget
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -12,6 +12,26 @@ import Mathlib.Tactic.FieldSimp
 
 @[expose] public section
 noncomputable section
+namespace Hexagon.Pulse
+open Scale Filter
+
+theorem polynomial_rpow_lt {θ C ε : ℝ} (hθ : 0 < θ) (hc : 0 ≤ C) (k : ℝ) (hε : 0 < ε) :
+    ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * B N n ^ (-θ) < ε := by
+  filter_upwards [absorb_ratios hθ (C/ε) k] with N hN
+  intro n
+  have hl := hN n
+  rw [add_zero] at hl
+  have ht : ρ N (n+1) < 1 := by
+    rw [ρ, m_succ, Real.exp_lt_one_iff]
+    linarith [m_nonneg N n]
+  have hm := m_nonneg N n
+  have hlt := lt_of_le_of_lt (mul_le_mul_of_nonneg_left
+    (le_add_of_nonneg_left (div_nonneg (B_pos N n).le (B_pos N (n+1)).le)) (by positivity))
+      (hl.trans_lt ht)
+  rwa [div_mul_eq_mul_div, div_mul_eq_mul_div, div_lt_one hε] at hlt
+
+end Hexagon.Pulse
+
 namespace Hexagon.Pace
 
 open Scale Filter

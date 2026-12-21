@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.EnergySwitch
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -12,6 +13,8 @@ Lipschitz 常数。下截断对时间开关无影响，故在零能量附近也�
 @[expose] public section
 noncomputable section
 namespace Hexagon.Scale
+
+variable (pace : Pace)
 
 open Set Filter
 open scoped Topology NNReal
@@ -108,19 +111,19 @@ theorem gateTime_lipschitz (he : ∀ u, 0 ≤ E u) (hK : LipschitzWith K E)
 theorem extendedRadius_step (hE : LipEnergy E) (hc : 0 < c)
     (hsmall : c * √(1+supEnergy E) < 1/40) {g : ℝ} (hg : 0 ≤ g) (N n : ℕ) :
     let d := 1+supEnergy E
-    let b := B N n
-    let a := δ d g N n
+    let b := pace.B N n
+    let a := pace.δ d g N n
     let D := b/a
-    let r := c*D*√(δ d g N (n+1))
+    let r := c*D*√(pace.δ d g N (n+1))
     0 < r ∧ ∀ t, r ≤ extendedRadius E c b a (η b g) t ∧
       extendedRadius E c b a (η b g) t ≤ c*D*√d ∧ c*D*√d < D/40 := by
   intro d b a D r
   have hd := start_pos hE
-  have hb : 0 < b := B_pos N n
-  have ha : 0 < a := δ_pos hd g N n
+  have hb : 0 < b := pace.B_pos N n
+  have ha : 0 < a := pace.δ_pos hd g N n
   have hq := η_pos hb g
-  have he : δ d g N (n+1) = a*η b g := δ_succ d g N n
-  have hh : a*η b g ≤ d := he ▸ δ_le_start hd hg N (n+1)
+  have he : pace.δ d g N (n+1) = a*η b g := pace.δ_succ d g N n
+  have hh : a*η b g ≤ d := he ▸ pace.δ_le_start hd hg N (n+1)
   unfold r
   rw [he]
   exact ⟨by unfold D; positivity, fun t => ⟨(extendedRadius_floor hc hb ha hq E t).2,

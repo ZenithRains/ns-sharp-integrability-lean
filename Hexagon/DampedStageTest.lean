@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.DampedSpatialTest
 public import Hexagon.IterateSeries
 import Mathlib.Tactic.Linarith
@@ -15,19 +16,21 @@ import Mathlib.Tactic.Linarith
 noncomputable section
 namespace Hexagon.Positive
 
+variable (pace : Pace)
+
 open Hexagon.Fourier Damped MeasureTheory Set Filter
 open scoped Topology ContDiff
 
 variable {E : ℝ → ℝ} {c : ℝ} {N n : ℕ} {K : Set ℝ} {f g : ℝ → ℝ} {D : ℝ}
 
-theorem Stage.localL2 (s : Stage E c N n) : LocalL2 univ s.velocity := by
+theorem Stage.localL2 {pace : Pace} (s : Stage pace E c N n) : LocalL2 univ s.velocity := by
   have hc : Continuous (Function.uncurry s.velocity) := s.located.trace.leray.continuous
   refine ⟨hc.aestronglyMeasurable,fun K hK _ => ?_⟩
   rw [timeSpace,Measure.restrict_prod_eq_prod_univ]
   exact (memLp_two_iff_integrable_sq_norm hc.aestronglyMeasurable).mpr
     (ContinuousOn.integrableOn_compact (hK.prod isCompact_univ) (hc.norm.pow 2).continuousOn)
 
-theorem Stage.div (s : Stage E c N n) {ψ : ℝ → Torus → ℝ} (hψ : Test univ ψ) :
+theorem Stage.div {pace : Pace} (s : Stage pace E c N n) {ψ : ℝ → Torus → ℝ} (hψ : Test univ ψ) :
     (∫ z, divPair s.velocity ψ z ∂timeSpace univ) = 0 := by
   rw [timeSpace,integral_prod _ (s.localL2.integrable_divPair hψ)]
   refine integral_eq_zero_of_ae (ae_of_all _ fun t => ?_)

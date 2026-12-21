@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.GridWaveEnergy
 public import Hexagon.DampedPublic
 public import Hexagon.PlacementScale
@@ -12,6 +13,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open MeasureTheory Set Filter Chart Rotations Hexagon.Fourier Damped Pulse Scale Hill
 open scoped Real RealInnerProductSpace Topology
@@ -105,22 +108,22 @@ theorem correctionEnergyPrice_applied (hb : 1 ≤ b) (hℓ : b^(-γ₂) ≤ ℓ)
 
 theorem eventual_grid_energy_budget {p q : ℝ} (hC : 0 ≤ C) (hF : 0 ≤ F)
     (hp : g < p) (hq : g < q) (k k' : ℝ) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * B N n ^ (-p) +
-      2 * (F * m N n ^ k' * B N n ^ (-q)) ≤ η (B N n) g / 10 := by
-  filter_upwards [polynomial_rpow_lt (sub_pos.mpr hp) hC k (by norm_num : (0:ℝ) < 1/20),
-    polynomial_rpow_lt (sub_pos.mpr hq) hF k' (by norm_num : (0:ℝ) < 1/40)] with N hN hN'
+    ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * pace.B N n ^ (-p) +
+      2 * (F * m N n ^ k' * pace.B N n ^ (-q)) ≤ η (pace.B N n) g / 10 := by
+  filter_upwards [pace.polynomial_rpow_lt (sub_pos.mpr hp) hC k (by norm_num : (0:ℝ) < 1/20),
+    pace.polynomial_rpow_lt (sub_pos.mpr hq) hF k' (by norm_num : (0:ℝ) < 1/40)] with N hN hN'
   intro n
-  have h := mul_lt_mul_of_pos_right (hN n) (η_pos (B_pos N n) g)
-  have h' := mul_lt_mul_of_pos_right (hN' n) (η_pos (B_pos N n) g)
-  rw [mul_assoc,η,← Real.rpow_add (B_pos N n),show -(p-g)+ -g = -p by ring] at h
-  rw [mul_assoc,η,← Real.rpow_add (B_pos N n),show -(q-g)+ -g = -q by ring] at h'
+  have h := mul_lt_mul_of_pos_right (hN n) (η_pos (pace.B_pos N n) g)
+  have h' := mul_lt_mul_of_pos_right (hN' n) (η_pos (pace.B_pos N n) g)
+  rw [mul_assoc,η,← Real.rpow_add (pace.B_pos N n),show -(p-g)+ -g = -p by ring] at h
+  rw [mul_assoc,η,← Real.rpow_add (pace.B_pos N n),show -(q-g)+ -g = -q by ring] at h'
   unfold η
   linarith
 
 theorem eventual_grid_energy_public (hC : 0 ≤ C) (hF : 0 ≤ F) (k k' : ℝ) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * B N n ^ (-(2/25:ℝ)) +
-      2 * (F * m N n ^ k' * B N n ^ (-(11/20:ℝ))) ≤ η (B N n) γ₁ / 10 :=
-  eventual_grid_energy_budget hC hF (by norm_num [γ₁]) (by norm_num [γ₁]) k k'
+    ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * pace.B N n ^ (-(2/25:ℝ)) +
+      2 * (F * m N n ^ k' * pace.B N n ^ (-(11/20:ℝ))) ≤ η (pace.B N n) γ₁ / 10 :=
+  eventual_grid_energy_budget (pace := pace) hC hF (by norm_num [γ₁]) (by norm_num [γ₁]) k k'
 
 theorem restored_energy_slice (hb : 0 < b) (hl : 0 < l) (u : Slice) :
     (∫ x, ‖(Scale.U b l • u) x‖^2 ∂dx) / (b*l) = physicalEnergy l⁻¹ u := by

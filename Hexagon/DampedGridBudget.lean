@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateDepth
 public import Hexagon.DampedLogBudget
 public import Hexagon.CellGrid
 import Mathlib.Tactic.Positivity
@@ -17,6 +18,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Scale
+
+variable (pace : Pace)
 
 open Hexagon.Damped Hexagon.Positive Set Filter
 
@@ -53,24 +56,25 @@ theorem selectionScale_pos (T d : ℝ) (hg : 0 ≤ g) : 0 < selectionScale T d g
   positivity
 
 def gridSelection (T d g : ℝ) (N n : ℕ) (ℓ : ℝ) :=
-  selectionP (timeCells (T / spacing (B N n) (δ d g N n))).card
-    (B N n) (1/L d g N n) ℓ
+  selectionP (timeCells (T / spacing (pace.B N n) (pace.δ d g N n))).card
+    (pace.B N n) (1/pace.L d g N n) ℓ
 
 theorem log_selection (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
-    (hm : 1 ≤ m N n) (hl : L d g N n ≤ 1)
-    (hℓ : (B N n) ^ (-γ₂) ≤ ℓ) :
-    Real.log (gridSelection T d g N n ℓ) ≤ selectionScale T d g * m N n ^ 4 := by
-  have hb := B_pos N n
-  have ha := spacing_pos hb (δ_pos hd g N n)
-  have hl' := L_pos hd g N n
+    (hm : 1 ≤ m N n) (hl : pace.L d g N n ≤ 1)
+    (hℓ : (pace.B N n) ^ (-γ₂) ≤ ℓ) :
+    Real.log (gridSelection pace T d g N n ℓ) ≤ selectionScale T d g * m N n ^ 4 := by
+  have hb := pace.B_pos N n
+  have ha := spacing_pos hb (pace.δ_pos hd g N n)
+  have hl' := pace.L_pos hd g N n
   have hℓ' := (Real.rpow_pos_of_pos hb _).trans_le hℓ
-  have hi := grid_selection_le (B_ge_one N n) hl' hl hT hℓ
-  rw [B_mul_L] at hi
-  have hp : 0 < gridSelection T d g N n ℓ := by
+  have hi := grid_selection_le (pace.B_ge_one N n) hl' hl hT hℓ
+  rw [pace.B_mul_L] at hi
+  have hp : 0 < gridSelection pace T d g N n ℓ := by
     unfold gridSelection selectionP
     positivity
   have he := Real.log_le_log hp hi
-  rw [Real.log_div (by positivity) ha.ne',log_spacing hd] at he
+  rw [Real.log_div (by positivity) ha.ne'] at he
+  replace he := he.trans (sub_le_sub_left (pace.log_spacing_lower hd hg N n) _)
   have h1 := one_le_pow₀ hm (n := 4)
   have h3 : m N n ^ 3 ≤ m N n ^ 4 := pow_le_pow_right₀ hm (by decide)
   have hP : P (m N n) - P N ≤ m N n ^ 4 :=
@@ -81,12 +85,12 @@ theorem log_selection (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
     mul_le_mul_of_nonneg_left hP hg,mul_le_mul_of_nonneg_left h1 hC]
 
 theorem eventually_log_selection (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ : ℝ, (B N n) ^ (-γ₂) ≤ ℓ →
-      Real.log (gridSelection T d g N n ℓ) ≤ selectionScale T d g * m N n ^ 4 := by
-  filter_upwards [eventually_m (eventually_ge_atTop (1:ℝ)),eventually_B (eventually_ge_atTop d)]
+    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ : ℝ, (pace.B N n) ^ (-γ₂) ≤ ℓ →
+      Real.log (gridSelection pace T d g N n ℓ) ≤ selectionScale T d g * m N n ^ 4 := by
+  filter_upwards [eventually_m (eventually_ge_atTop (1:ℝ)),pace.eventually_B (eventually_ge_atTop d)]
     with N hm hb
   intro n ℓ hℓ
-  have hl : L d g N n ≤ 1 := (div_le_one (B_pos N n)).mpr ((δ_le_start hd hg N n).trans (hb n))
-  exact log_selection hT hd hg (hm n) hl hℓ
+  have hl : pace.L d g N n ≤ 1 := (div_le_one (pace.B_pos N n)).mpr ((pace.δ_le_start hd hg N n).trans (hb n))
+  exact log_selection (pace := pace) hT hd hg (hm n) hl hℓ
 
 end Hexagon.Scale

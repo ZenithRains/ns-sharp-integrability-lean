@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.DampedLinearScale
 public import Hexagon.LocalAdvection
 import Mathlib.Tactic.Positivity
@@ -9,6 +10,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Scale
+
+variable (pace : Pace)
 
 open Set Filter
 open scoped Real
@@ -22,15 +25,15 @@ theorem activeSlope_pos (hE : LipEnergy E) (hc : 0 < c) : 0 < activeSlope E c :=
 
 theorem active_radius_step (hE : LipEnergy E) (hc : 0 < c) (N n : ℕ) (t : ℝ) :
     let d := 1+supEnergy E
-    let b := B N n
-    let a := δ d γ₁ N n
+    let b := pace.B N n
+    let a := pace.δ d γ₁ N n
     2 ≤ energyTime E b a t → activeSlope E c * b ≤ shellRadius E c b a t := by
   intro d b a ht
   have hd := start_pos hE
-  have hb := B_pos N n
-  have ha := δ_pos hd γ₁ N n
+  have hb := pace.B_pos N n
+  have ha := pace.δ_pos hd γ₁ N n
   exact (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt (div_le_div_of_nonneg_left
-    (by positivity : 0 ≤ 2*c^2) ha (δ_le_start hd γ₁_pos.le N n))) hb.le).trans
+    (by positivity : 0 ≤ 2*c^2) ha (pace.δ_le_start hd γ₁_pos.le N n))) hb.le).trans
     (radius_active hE.1 hc hb ha ht)
 
 theorem two_sqrt_le_active (hb : 0 < b) (hκ : 0 < κ) (hk : (2/κ)^2 ≤ b)
@@ -51,17 +54,17 @@ theorem wavelength_le_active (hb : 1 ≤ b) (hℓ : ℓ ≤ 2*η b γ₂)
 theorem eventual_active_radius (hE : LipEnergy E) (hc : 0 < c) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ t : ℝ,
       let d := 1+supEnergy E
-      let b := B N n
-      let a := δ d γ₁ N n
+      let b := pace.B N n
+      let a := pace.δ d γ₁ N n
       let R := shellRadius E c b a t
       2 ≤ energyTime E b a t → activeSlope E c*b ≤ R ∧ 2*√b ≤ R ∧ η b γ₂ ≤ R := by
   have hk := activeSlope_pos hE hc
-  filter_upwards [eventually_B (eventually_ge_atTop ((2 / activeSlope E c)^2))]
+  filter_upwards [pace.eventually_B (eventually_ge_atTop ((2 / activeSlope E c)^2))]
     with N hN
   intro n t _ b _ R ht
-  have h := active_radius_step hE hc N n t ht
-  have hr := two_sqrt_le_active (B_pos N n) hk (hN n) h
-  exact ⟨h,hr,(eta_le_sqrt (B_ge_one N n)).trans ((le_mul_of_one_le_left
+  have h := active_radius_step (pace := pace) hE hc N n t ht
+  have hr := two_sqrt_le_active (pace.B_pos N n) hk (hN n) h
+  exact ⟨h,hr,(eta_le_sqrt (pace.B_ge_one N n)).trans ((le_mul_of_one_le_left
     (Real.sqrt_nonneg b) (by norm_num : (1:ℝ) ≤ 2)).trans hr)⟩
 
 end Hexagon.Scale

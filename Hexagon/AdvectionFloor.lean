@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.AdvectionScale
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
@@ -10,6 +11,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Fourier
+
+variable (pace : Pace)
 
 open Scale Segment Radial
 open scoped Real
@@ -64,7 +67,7 @@ theorem energyLongCost_floor (hN : 2 ≤ N) (hh : 0 < h) (hℓ : h ≤ ℓ) (hD 
 
 theorem lerayDepth_eta {d g q : ℝ} (hd : 0 < d) (hg : 0 ≤ g) (hq : 0 ≤ q)
     (hm : 1 ≤ m N n) :
-    lerayDepth (1/L d g N n) (η (Scale.B N n) q) ≤ depthCost d g q * m N n ^ 4 := by
+    lerayDepth (1/pace.L d g N n) (η (pace.B N n) q) ≤ depthCost d g q * m N n ^ 4 := by
   have hp : Scale.P (m N n) - Scale.P N ≤ m N n ^ 4 :=
     (sub_le_self _ (sq_nonneg _)).trans (P_bound hm)
   have h3 : m N n ^ 3 ≤ m N n ^ 4 := pow_le_pow_right₀ hm (by decide)
@@ -72,7 +75,13 @@ theorem lerayDepth_eta {d g q : ℝ} (hd : 0 < d) (hg : 0 ≤ g) (hq : 0 ≤ q)
   have hz : -Real.log d ≤ |Real.log d| * m N n ^ 4 :=
     (neg_le_abs _).trans (le_mul_of_one_le_right (abs_nonneg _) h1)
   have h2 := Real.log_pos (by norm_num : (1:ℝ) < 2)
-  rw [depthCost, add_mul, one_mul, div_mul_eq_mul_div, lerayDepth, depth_log hd]
+  have he := Real.log_le_log (div_pos (one_div_pos.mpr (pace.L_pos hd g N n))
+    (η_pos (pace.B_pos N n) q)) (div_le_div₀ (one_div_pos.mpr (Scale.L_pos hd g N n)).le
+      (one_div_le_one_div_of_le (Scale.L_pos hd g N n) (pace.L_ge hd hg N n))
+      (η_pos (Scale.B_pos N n) q)
+      (Real.rpow_le_rpow_of_nonpos (pace.B_pos N n) (pace.B_le N n) (neg_nonpos.mpr hq)))
+  rw [depth_log hd] at he
+  rw [depthCost, add_mul, one_mul, div_mul_eq_mul_div, lerayDepth]
   refine add_le_add h1 ?_
   rw [div_le_div_iff_of_pos_right h2]
   linarith [mul_le_mul_of_nonneg_left hp hg,

@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.WeakTimeTest
 public import Hexagon.DampedStageTest
 public import Hexagon.TestStress
@@ -13,6 +14,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open MeasureTheory Set Filter Hexagon.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -50,7 +53,7 @@ theorem weakTime_int (h : LocalL2 univ V) (hφ : Test univ φ) :
   rw [timeSpace,Measure.restrict_univ] at hi ⊢
   exact ⟨hi.integral_prod_left,integral_prod _ hi⟩
 
-theorem Stage.deriv_eq (s : Stage E c N n) (hE : LipEnergy E)
+theorem Stage.deriv_eq {pace : Pace} (s : Stage pace E c N n) (hE : LipEnergy E)
     (hφ : Test univ φ) (hd : SolenoidalTest φ) :
     ∀ᵐ t, deriv (timePair s.velocity φ) t - weakTime s.velocity φ t =
       s.A t (projectTest (φ t) (hφ.smoothSlice t)) := by
@@ -77,20 +80,21 @@ theorem weakTime_zero {J : Set ℝ} (hJ : IsCompact J)
   simp [weakTime,momentumPair,hder,hz t ht,laplacianX,partialX]
 
 theorem stage_residual (hE : LipEnergy E) (hφ : Test univ φ) (hd : SolenoidalTest φ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (N n : ℕ) (s : Stage E c N n),
-      let a := δ (1+supEnergy E) γ₁ N n
-      |∫ z, momentumPair s.velocity φ z ∂timeSpace univ| ≤ C * a * ρ N n := by
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (N n : ℕ) (s : Stage pace E c N n),
+      let a := pace.δ (1+supEnergy E) γ₁ N n
+      |∫ z, momentumPair s.velocity φ z ∂timeSpace univ| ≤ C * a * pace.ρ N n := by
   obtain ⟨J,hJ,_,hz⟩ := hφ.2
-  obtain ⟨C,hC,hr⟩ := hφ.step_budget hd hE
+  obtain ⟨C,hC,hr⟩ := hφ.residual_budget hd
   refine ⟨volume.real J*C,by positivity,?_⟩
   intro N n s a
   obtain ⟨hi,hf⟩ := weakTime_int s.localL2 hφ
   rw [hf,mul_assoc,mul_assoc]
   have hbd : ∀ᵐ t, |deriv (timePair s.velocity φ) t - weakTime s.velocity φ t| ≤
-      C * (a * ρ N n) := by
-    filter_upwards [s.deriv_eq hE hφ hd,hr N n s.physical] with t ht hrt
+      C * (a * pace.ρ N n) := by
+    filter_upwards [s.deriv_eq hE hφ hd,hr s.physical
+      (pace.δ_pos (start_pos hE) γ₁ N n) (pace.ρ_pos N n).le] with t ht hrt
     rw [ht,← mul_assoc]
-    exact hrt.1
+    exact hrt
   exact compact_derivative_error (timePair_ac s.located.trace.leray hφ (s.top hE))
     hi hJ (timePair_zero hz _) (weakTime_zero hJ hz _) hbd
 

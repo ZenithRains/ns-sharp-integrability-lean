@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.DampedDerivativeGrid
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -14,6 +15,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Scale
+
+variable (pace : Pace)
 
 open Damped Hexagon.Fourier Hexagon.Positive Chart Radial Set Filter
 open scoped Real
@@ -74,15 +77,15 @@ theorem eventual_projected_energy (hE : LipEnergy E) (hc : 0 < c)
     (hU : 0 ≤ U) (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ α β : ℝ,
       let d := 1+supEnergy E
-      let b := B N n
-      let a := δ d γ₁ N n
-      let D := 1/L d γ₁ N n
-      let hD := one_div_pos.mpr (L_pos (start_pos hE) γ₁ N n)
+      let b := pace.B N n
+      let a := pace.δ d γ₁ N n
+      let D := 1/pace.L d γ₁ N n
+      let hD := one_div_pos.mpr (pace.L_pos (start_pos hE) γ₁ N n)
       let ℓ := wavelength D k
-      let P₀ := gridTopInput T d U p hκ N n k
-      let Q₀ := gridMassInput d U hκ N n
+      let P₀ := gridTopInput pace T d U p hκ N n k
+      let Q₀ := gridMassInput pace d U hκ N n
       let R := gridEnd b (T/spacing b a)
-      let M := moving_cut_step hE hc hsmall N n α β
+      let M := moving_cut_step (pace := pace) hE hc hsmall N n α β
       let A := projectedEnergyScale T d U p hκ
       η b γ₂ ≤ ℓ → ℓ ≤ 2*η b γ₂ → Icc (-R) R ⊆ Icc α β →
       ∀ {ρ J : ℝ} {v : Velocity} {F G : ℝ → Residual} {V X Y : Bands D ℓ → Velocity},
@@ -92,16 +95,16 @@ theorem eventual_projected_energy (hE : LipEnergy E) (hc : 0 < c)
           physicalEnergy D (spatialGradient D (u t)) ≤
             A * (sqrtBandFactor 1)^2 * m N n^108 * b^(-(97/100:ℝ)) := by
   have hd := start_pos hE
-  filter_upwards [eventual_projected_prices hT hd hU hp hκ₀ hκ,
-    eventual_remainder_geometry hE hc] with N hpr hgeo
+  filter_upwards [eventual_projected_prices (pace := pace) hT hd hU hp hκ₀ hκ,
+    eventual_remainder_geometry (pace := pace) hE hc] with N hpr hgeo
   intro n k α β d b a D hD ℓ P₀ Q₀ R M A hℓ hℓ' hwin ρ J v F G V X Y h u t
   obtain ⟨hP,hQ,_,_,_,hc₀,hc₁⟩ := hpr n k hℓ
   obtain ⟨_,_,hR,hℓR,_⟩ := hgeo n
-  obtain ⟨he,hW⟩ := h.projected_bands_step hE hc hsmall rfl hbound hwin hP hQ t (hℓR ℓ hℓ' t)
+  obtain ⟨he,hW⟩ := h.projected_bands_step pace hE hc hsmall rfl hbound hwin hP hQ t (hℓR ℓ hℓ' t)
   have hK := layerCutCost_nonneg n (by norm_num : (13:ℝ) < 17)
   have hP' := loczPeakCost_nonneg (wavelength_pos hD k) (wavelength_le hD.le k) hP hK
   have hQ' := loczMassCost_nonneg D ℓ P₀ hQ hK
-  refine projected_energy_polynomial hD (B_ge_one N n) hℓ (hR t) hP' hQ' ?_ he hW
+  refine projected_energy_polynomial hD (pace.B_ge_one N n) hℓ (hR t) hP' hQ' ?_ he hW
   refine (mul_le_mul hc₀ hc₁ hQ' (hP'.trans hc₀)).trans_eq ?_
   unfold A projectedEnergyScale
   dsimp only

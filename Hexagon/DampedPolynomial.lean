@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.DampedPriceBudget
 public import Hexagon.DampedGridBudget
 import Mathlib.Tactic.Positivity
@@ -16,6 +17,8 @@ import Mathlib.Tactic.Linarith
 @[expose] public section
 noncomputable section
 namespace Hexagon.Damped
+
+variable (pace : Pace)
 
 open Hexagon.Fourier Hexagon.Positive Chart MeasureTheory Set Filter
 open scoped ENNReal Real
@@ -106,11 +109,11 @@ theorem publicError_polynomial {L ℓ : ℝ} (hℓ : 0 < ℓ) (hr : L / ℓ ≤ 
 theorem two_polynomials_small {θ ε C₁ C₂ : ℝ} (hθ : 0 < θ) (hε : 0 < ε) (h₁ : 0 ≤ C₁)
     (h₂ : 0 ≤ C₂) (i j : ℕ) :
     ∀ᶠ N in atTop, ∀ n : ℕ,
-      C₁ * Scale.m N n ^ i + C₂ * Scale.m N n ^ j ≤ ε * Scale.B N n ^ θ := by
-  filter_upwards [Pulse.polynomial_rpow_lt hθ h₁ (i : ℝ) (half_pos hε),
-    Pulse.polynomial_rpow_lt hθ h₂ (j : ℝ) (half_pos hε)] with N hi hj
+      C₁ * Scale.m N n ^ i + C₂ * Scale.m N n ^ j ≤ ε * pace.B N n ^ θ := by
+  filter_upwards [pace.polynomial_rpow_lt hθ h₁ (i : ℝ) (half_pos hε),
+    pace.polynomial_rpow_lt hθ h₂ (j : ℝ) (half_pos hε)] with N hi hj
   intro n
-  have hb := Scale.B_pos N n
+  have hb := pace.B_pos N n
   have he := add_lt_add (hi n) (hj n)
   rw [Real.rpow_natCast,Real.rpow_natCast,← add_mul,add_halves,Real.rpow_neg hb.le,
     ← div_eq_mul_inv,div_lt_iff₀ (Real.rpow_pos_of_pos hb θ)] at he
@@ -128,26 +131,26 @@ theorem eventual_publicError (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
     (hθ : 0 < θ) (hε : 0 < ε) (hρ : 0 ≤ ρ₀) (hW : 0 ≤ W)
     (hp : 0 < p) (hc₀ : 0 < c) (hc : c < 1/4) (hH : 0 ≤ H) (hJ : 0 ≤ J) (k r : ℕ) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ A U M₀ N₀ : ℝ, ∀ T₀ : Option ℝ,
-      let b := B N n
-      let D := gridSelection T d g N n ℓ
+      let b := pace.B N n
+      let D := gridSelection pace T d g N n ℓ
       let P₀ := potentialTop D A p hc T₀ U
       let Q₀ := potentialOne b γ₂ A hc U
       let K := errorConstant U M₀ N₀ (longConstant b D A p hc T₀ ρ₀)
       b ^ (-γ₂) ≤ ℓ → 0 ≤ A → 0 ≤ U → A+U ≤ W * m N n ^ k →
       M₀ ≤ H*A → N₀ ≤ J * m N n ^ r * A * Real.log D ^ 11 →
-      publicErrorConstant (1/L d g N n) ℓ ρ₀ P₀ Q₀ K ≤ ε * b^θ := by
+      publicErrorConstant (1/pace.L d g N n) ℓ ρ₀ P₀ Q₀ K ≤ ε * b^θ := by
   have hS := selectionScale_pos T d hg
   have h₁ := quadraticFactor_nonneg hS.le W p hc
   have h₂ := linearFactor_nonneg (selectionScale T d g) hW hp hc₀ hc hρ hH J
-  filter_upwards [eventually_log_selection hT hd hg,eventually_m (eventually_ge_atTop (1:ℝ)),
-    two_polynomials_small hθ hε h₁ h₂ (2*k+44) (r+k+48)] with N hlog hm hsmall
+  filter_upwards [eventually_log_selection (pace := pace) hT hd hg,eventually_m (eventually_ge_atTop (1:ℝ)),
+    two_polynomials_small (pace := pace) hθ hε h₁ h₂ (2*k+44) (r+k+48)] with N hlog hm hsmall
   intro n ℓ A U M₀ N₀ T₀ b D P₀ Q₀ K hℓ hA hU hWU hM hN
-  have hb := B_pos N n
-  have hL := L_pos hd g N n
+  have hb := pace.B_pos N n
+  have hL := pace.L_pos hd g N n
   have hℓ' := (Real.rpow_pos_of_pos hb _).trans_le hℓ
   have hD := selectionP_bounds hb.le (one_div_pos.mpr hL) hℓ'
-    (timeCells (T/spacing (B N n) (δ d g N n))).card
-  exact (publicError_polynomial hℓ' hD.2.2 hD.1 (hm n) (B_ge_one N n) hρ hA hU hW hp hc₀ hc hH
+    (timeCells (T/spacing (pace.B N n) (pace.δ d g N n))).card
+  exact (publicError_polynomial hℓ' hD.2.2 hD.1 (hm n) (pace.B_ge_one N n) hρ hA hU hW hp hc₀ hc hH
     hJ (hlog n ℓ hℓ) hWU hM hN T₀).trans (hsmall n)
 
 end Hexagon.Scale

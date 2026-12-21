@@ -128,6 +128,6 @@ theorem eventual_single_gap_budget {θ : ℝ} (Q : ℝ) (hD : 0 ≤ D) (hF : 0 �
       C * B N n^(-θ) + 2*(singleEnergyConstant Q D F H R * B N n^(-(11/20:ℝ))) ≤
         η (B N n) γ₁ / 10 := by
   have hc := singleEnergyConstant_nonneg Q hD hF hH hR
-  simpa using eventual_grid_energy_budget hC hc hθ (by norm_num [γ₁] : γ₁ < 11/20) 0 0
+  simpa [Pace.B,Pace.cubic,Pace.slow] using eventual_grid_energy_budget Pace.cubic hC hc hθ (by norm_num [γ₁] : γ₁ < 11/20) 0 0
 
 end Hexagon.Positive.Plain

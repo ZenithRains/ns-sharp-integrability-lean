@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RatePeaks
 public import Hexagon.PriorPlacement
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
@@ -12,6 +13,8 @@ import Mathlib.Tactic.Ring
 noncomputable section
 namespace Hexagon.Positive
 
+variable (pace : Pace)
+
 open MeasureTheory Set Filter Hexagon.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -22,16 +25,16 @@ variable {ι : Type} {z : ↥J → OptionSpace ι} {e G E : ℝ → ℝ}
     {D a c ℓ M : ℝ} {u : ι → ℝ} {V : Velocity} {w : Fin n → SavedWave}
 
 theorem length_domain (hd : 0 < d) (hg : 0 ≤ g) (N n : ℕ) :
-    L d g N n ≤ d / B N n := by
-  apply div_le_div_of_nonneg_right _ (B_pos N n).le
-  exact (δ_antitone hd hg N (Nat.zero_le n)).trans_eq (δ_zero d g N)
+    pace.L d g N n ≤ d / pace.B N n := by
+  apply div_le_div_of_nonneg_right _ (pace.B_pos N n).le
+  exact (pace.δ_antitone hd hg N (Nat.zero_le n)).trans_eq (pace.δ_zero d g N)
 
 theorem eventual_length (hd : 0 < d) (hg : 0 ≤ g) {C ε : ℝ} (hC : 0 < C) (hε : 0 < ε) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, L d g N n * C < ε := by
-  filter_upwards [eventually_B (eventually_gt_atTop (d*C/ε))] with N hN
+    ∀ᶠ N in atTop, ∀ n : ℕ, pace.L d g N n * C < ε := by
+  filter_upwards [pace.eventually_B (eventually_gt_atTop (d*C/ε))] with N hN
   intro n
-  refine lt_of_le_of_lt (mul_le_mul_of_nonneg_right (length_domain hd hg N n) hC.le) ?_
-  rw [div_mul_eq_mul_div,div_lt_iff₀ (B_pos N n)]
+  refine lt_of_le_of_lt (mul_le_mul_of_nonneg_right (length_domain (pace := pace) hd hg N n) hC.le) ?_
+  rw [div_mul_eq_mul_div,div_lt_iff₀ (pace.B_pos N n)]
   exact (div_lt_iff₀' hε).mp (hN n)
 
 theorem anchor_bound (hE : LipEnergy E) (hc : 0 < c)
@@ -67,26 +70,26 @@ theorem grid_ideal_position (hb : 0 < b) (hl : 0 < l) (hu : ∀ k, 0 < u k)
 
 
 theorem eventual_ideal_grid (hd : 0 < d) (hg : 0 ≤ g) (Q : ℝ) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ w : Fin n → SavedWave, Prior.Valid w Q d g N →
+    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ w : Fin n → SavedWave, Prior.Valid pace w Q d g N →
       ∀ {ι : Type} {J : Finset ℤ} (z : ↥J → OptionSpace ι) {u : ι → ℝ} {M ℓ : ℝ}
         {e G : ℝ → ℝ},
-      let l := L d g N n
-      let b := B N n
+      let l := pace.L d g N n
+      let b := pace.B N n
       (∀ k, 0 < u k) → 0 < M → (∀ s, G s ≤ 10) →
       (∀ i, ContinuousOn (gridAmplitude Q u b M e G z i) (gridWindow b i)) →
       (∀ j : ↥J, l * (l⁻¹ * flatDist (anchor (z j).1) 0) ≤ 1/40) →
       η b γ₂ ≤ ℓ → ℓ ≤ 2*η b γ₂ →
-      Prior.CanPlace w d g N (selectedOrbits z) ℓ (3*separation b)
+      Prior.CanPlace pace w d g N (selectedOrbits z) ℓ (3*separation b)
         (gridCenter l⁻¹ Q u b M e G z) := by
   have hQ := gridHeight_pos Q
-  filter_upwards [Prior.eventual_place hd hg Q,
-    eventual_length hd hg (show 0 < 4*gridHeight Q/3+2 by positivity)
+  filter_upwards [Prior.eventual_place (pace := pace) hd hg Q,
+    eventual_length (pace := pace) hd hg (show 0 < 4*gridHeight Q/3+2 by positivity)
       (by norm_num : (0:ℝ) < 1/5)] with N hP hL
   intro n w hw ι J z u M ℓ e G l b hu hm hG hA hbase hℓ hℓ'
-  have hl : 0 < l := L_pos hd g N n
-  have hb : 0 < b := B_pos N n
+  have hl : 0 < l := pace.L_pos hd g N n
+  have hb : 0 < b := pace.B_pos N n
   have hr : ℓ ≤ 2 := by
-    have h : η b γ₂ ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (B_ge_one N n)
+    have h : η b γ₂ ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (pace.B_ge_one N n)
       (by norm_num [γ₂])
     linarith
   have hs : l * ℓ < 1/2 := by

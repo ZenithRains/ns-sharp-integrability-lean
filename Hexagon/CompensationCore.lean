@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.PulseCore
 public import Hexagon.Rotations
 import Mathlib.Tactic.Linarith
@@ -12,6 +13,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Pulse
+
+variable (pace : Pace)
 
 open Set Filter
 open scoped Topology ContDiff
@@ -68,14 +71,14 @@ theorem core_from_comparison {ξ y : Vec} {K : Hill.Kernel} {x z : Torus} {V : V
 
 theorem core_parameters {d g : ℝ} (hd : 0 < d) (hg : 0 ≤ g) (C : ℝ) :
     ∀ᶠ N in atTop, ∀ n : ℕ,
-      4 ≤ B N n ∧ L d g N n ≤ 1 ∧ 4*C ≤ B N n ∧ 2*loss C/coreFactor ≤ B N n := by
+      4 ≤ pace.B N n ∧ pace.L d g N n ≤ 1 ∧ 4*C ≤ pace.B N n ∧ 2*loss C/coreFactor ≤ pace.B N n := by
   have h : ∀ᶠ b : ℝ in atTop, 4 ≤ b ∧ d ≤ b ∧ 4*C ≤ b ∧ 2*loss C/coreFactor ≤ b :=
     (eventually_ge_atTop _).and ((eventually_ge_atTop _).and
       ((eventually_ge_atTop _).and (eventually_ge_atTop _)))
-  filter_upwards [eventually_B h] with N hN
+  filter_upwards [pace.eventually_B h] with N hN
   intro n
   obtain ⟨h₁,h₂,h₃,h₄⟩ := hN n
-  exact ⟨h₁, (div_le_one (B_pos _ _)).mpr ((δ_le_start hd hg _ _).trans h₂), h₃, h₄⟩
+  exact ⟨h₁, (div_le_one (pace.B_pos _ _)).mpr ((pace.δ_le_start hd hg _ _).trans h₂), h₃, h₄⟩
 
 /-- 每个非零补偿窗口中，任取一个旋转副本即可。其余副本也计入分离估计。 -/
 theorem compensation_core {ι : Type*} [DecidableEq ι] {I : Finset ι}

@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateBudget
 public import Hexagon.GridStepEquation
 public import Hexagon.GridLaplace
 import Mathlib.Tactic.Positivity
@@ -10,6 +11,8 @@ import Mathlib.Tactic.Linarith
 @[expose] public section
 noncomputable section
 namespace Hexagon.Positive
+
+variable (pace : Pace)
 
 open MeasureTheory Set Filter Chart Rotations Hexagon.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
 open scoped Real Topology ENNReal NNReal
@@ -35,10 +38,10 @@ theorem gridEnergyConstant_nonneg (Q : ℝ) (hd : 0 ≤ d)
 theorem eventual_gap_budget (Q : ℝ) (hd : 0 ≤ d) (hF : 0 ≤ F)
     (hC : 0 ≤ C) (hθ : γ₁ < θ) :
     ∀ᶠ N in atTop, ∀ n : ℕ,
-      C * B N n^(-θ) + 2*(gridEnergyConstant Q d F (oldCoreCost Q) 1 *
-        B N n^(-(11/20:ℝ))) ≤ η (B N n) γ₁ / 10 := by
+      C * pace.B N n^(-θ) + 2*(gridEnergyConstant Q d F (oldCoreCost Q) 1 *
+        pace.B N n^(-(11/20:ℝ))) ≤ η (pace.B N n) γ₁ / 10 := by
   have hc := gridEnergyConstant_nonneg Q hd hF (oldCoreCost_pos Q).le zero_le_one
-  simpa using eventual_grid_energy_budget hC hc hθ (by norm_num [γ₁] : γ₁ < 11/20) 0 0
+  simpa using eventual_grid_energy_budget (pace := pace) hC hc hθ (by norm_num [γ₁] : γ₁ < 11/20) 0 0
 
 theorem SupportedOptions.gap_at
     {z : ↥(timeCells (T/spacing b a)) → OptionSpace (Fin (k+1))}
@@ -87,14 +90,14 @@ theorem SupportedOptions.gap_at
 
 theorem eventual_grid_gap {P : ℝ} {A : ℝ≥0}
     (hd : 0 < d) (Q : ℝ) (hE : LipschitzWith A E) (hT : ∀ t, E t ≠ 0 → |t| ≤ T-1)
-    (hF : 0 ≤ F) (hP : 0 ≤ P) (j : ℕ) (hC : 0 ≤ C) (hθ : γ₁ < θ) :
+    (hF : 0 ≤ F) (hP : 0 ≤ P) (j : ℕ) (hj : (j:ℝ) < 28) (hC : 0 ≤ C) (hθ : γ₁ < θ) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ {κ : Type} {I : Finset κ} {level : κ → Fin n}
       {A r : κ → ℝ} {K : κ → Hill.Kernel} {ξ : κ → Vec} {Y : κ → Torus}
       {c t r₀ : ℝ} {W H Z H₀ : Velocity} {V : Slice} {G : ℝ → Residual}
       {w : Fin (k+1) → ℝ} {k₀ : Hill.Kernel},
-      let l := L d γ₁ N n
-      let a := δ d γ₁ N n
-      let b := B N n
+      let l := pace.L d γ₁ N n
+      let a := pace.δ d γ₁ N n
+      let b := pace.B N n
       let D := 1/l
       let J := timeCells (T/spacing b a)
       let q := η b γ₁
@@ -107,7 +110,7 @@ theorem eventual_grid_gap {P : ℝ} {A : ℝ≥0}
       PhysicalBounds E b a r₀ (projectVelocity W) (projectVelocity H) G →
       SupportedOptions (energyAt E b a) z →
       LayerTrace n E c b a D 17 (2*q) Z H₀ →
-      OldSmallAt d Q N n I level r A K ξ → u = V + v →
+      OldSmallAt pace d Q N n I level r A K ξ → u = V + v →
       (∀ i, η b γ₂ ≤ w i) → k₀.rOut ≤ 1/b^4 →
       GridSeparated l b z X t →
       (∀ p ∈ copies (openOrbits b z t), ∀ i ∈ I,
@@ -116,23 +119,23 @@ theorem eventual_grid_gap {P : ℝ} {A : ℝ≥0}
       physicalL1 D (physicalLaplace D y) ≤ P*m N n^j*√b →
       2*|energyPair l u y| + physicalEnergy l⁻¹ y ≤ C * b^(-θ) →
       let u' := u + y + projectVelocity M t
-      √b * physicalL1 D (physicalLaplace D u') ≤ B N (n+1) ∧
+      √b * physicalL1 D (physicalLaplace D u') ≤ pace.B N (n+1) ∧
       gap (E (timeUnit b l * t)) (a*q) (∫ x, ‖(U b l • u') x‖^2 ∂dx) := by
-  filter_upwards [eventual_grid_geometry d Q, eventual_gap_budget Q hd.le hF hC hθ,
-    eventual_laplace_factor Q hP j, eventually_η_small γ₁_pos,
-    eventually_scaled_lip hE hd γ₁_pos.le (by norm_num [γ₁])] with N hgeo hbudget hLap hη he
+  filter_upwards [eventual_grid_geometry (pace := pace) d Q, eventual_gap_budget (pace := pace) Q hd.le hF hC hθ,
+    pace.eventual_laplace_factor Q hP j hj, pace.eventually_η_small γ₁_pos,
+    pace.eventually_scaled_lip hE hd γ₁_pos.le (by norm_num [γ₁])] with N hgeo hbudget hLap hη he
   intro n k κ I level A r K ξ Y c t r₀ W H Z H₀ V G w k₀ l a b D J q v u y z X M
     h g hz hZ ho hsplit hw hk hsep hxy hV hy h₁ h₂
-  have hb := B_pos N n
-  have hb' := B_ge_one N n
-  have hl := L_pos hd γ₁ N n
-  have ha := δ_pos hd γ₁ N n
-  have heq := B_mul_L d γ₁ N n
-  have hl' : l ≤ d/b := div_le_div_of_nonneg_right (δ_le_start hd γ₁_pos.le N n) hb.le
+  have hb := pace.B_pos N n
+  have hb' := pace.B_ge_one N n
+  have hl := pace.L_pos hd γ₁ N n
+  have ha := pace.δ_pos hd γ₁ N n
+  have heq := pace.B_mul_L d γ₁ N n
+  have hl' : l ≤ d/b := div_le_div_of_nonneg_right (pace.δ_le_start hd γ₁_pos.le N n) hb.le
   have hw' (i) := (η_pos hb γ₂).trans_le (hw i)
   have hk' := kernel_radius_le_one hb' hk
   obtain ⟨hs,hgap⟩ := hgeo n
-  have hr := grid_radius_uniform (z := z) hd hw hs
+  have hr := grid_radius_uniform (pace := pace) (z := z) hd hw hs
   have hsy : SmoothSlice y := smooth_leray (hZ.trace.smooth t)
   constructor
   · have hp (i) (hi : i ∈ selectedOrbits z) : l * gridRadius Q w b z i * k₀.rOut < 1/2 :=

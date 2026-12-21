@@ -1,5 +1,6 @@
 module
 
+public import Hexagon.RateUnits
 public import Hexagon.DampedProjectedPair
 public import Hexagon.DampedProjectedEnergy
 import Mathlib.Tactic.Positivity
@@ -16,6 +17,8 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 noncomputable section
 namespace Hexagon.Scale
+
+variable (pace : Pace)
 
 open Damped Hexagon.Fourier Hexagon.Positive Chart Pulse Radial Filter
 open scoped Real
@@ -68,28 +71,28 @@ theorem originalPairScale_nonneg (T d : ℝ) (hU : 0 ≤ U)
 theorem eventual_original_pair (hT : 0 ≤ T) (hd : 0 < d) (hU : 0 ≤ U)
     (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) (hρ : 0 < ρ₀) :
     ∀ᶠ N in atTop, ∀ n k : ℕ,
-      let b := B N n
-      let D := 1/L d γ₁ N n
+      let b := pace.B N n
+      let D := 1/pace.L d γ₁ N n
       let ℓ := wavelength D k
-      let P₀ := gridTopInput T d U p hκ N n k
-      let Q₀ := gridMassInput d U hκ N n
+      let P₀ := gridTopInput pace T d U p hκ N n k
+      let Q₀ := gridMassInput pace d U hκ N n
       η b γ₂ ≤ ℓ →
       2 * totalPairPrice D ℓ b ρ₀ P₀ Q₀ ≤
         originalPairScale T d U p hκ ρ₀ * m N n^48 * b^(-(9/100:ℝ)) := by
-  filter_upwards [eventual_projected_prices hT hd hU hp hκ₀ hκ,
-    eventually_log_selection hT hd γ₁_pos.le,eventually_cellPrice_small d zero_lt_one,
+  filter_upwards [eventual_projected_prices (pace := pace) hT hd hU hp hκ₀ hκ,
+    eventually_log_selection (pace := pace) hT hd γ₁_pos.le,pace.eventually_cellPrice_small d zero_lt_one,
     eventually_ge_atTop (2:ℕ)] with N hpr hlog hc hN
   intro n k b D ℓ P₀ Q₀ hℓ
-  have hD := one_div_pos.mpr (L_pos hd γ₁ N n)
-  have hb := B_pos N n
+  have hD := one_div_pos.mpr (pace.L_pos hd γ₁ N n)
+  have hb := pace.B_pos N n
   have hm := adv_m_ge_one hN n
   have h₀ := wavelength_pos hD k
-  have h₁ := B_ge_one N n
-  have h₂ := selectionP_bounds hb.le hD h₀ (timeCells (T / spacing b (δ d γ₁ N n))).card
-  let I := gridSelection T d γ₁ N n ℓ
-  let M := ρ N n + cellPrice d N n
-  have hM : 0 ≤ M := add_nonneg (ρ_pos N n).le (cellPrice_nonneg d N n)
-  have hM' : M ≤ 2 := by unfold M; linarith [ρ_le_one N n,hc n]
+  have h₁ := pace.B_ge_one N n
+  have h₂ := selectionP_bounds hb.le hD h₀ (timeCells (T / spacing b (pace.δ d γ₁ N n))).card
+  let I := gridSelection pace T d γ₁ N n ℓ
+  let M := pace.ρ N n + pace.cellPrice d N n
+  have hM : 0 ≤ M := add_nonneg (pace.ρ_pos N n).le (pace.cellPrice_nonneg d N n)
+  have hM' : M ≤ 2 := by unfold M; linarith [pace.ρ_le_one N n,hc n]
   have hA := mul_nonneg zero_le_two (orbitBudget_nonneg hU)
   have hB := add_nonneg hM (rawBudget_nonneg hU)
   have hW := timeInputCost_nonneg hU zero_le_two
@@ -132,13 +135,13 @@ theorem eventual_active_pair (hE : LipEnergy E) (hc : 0 < c)
     (hT : 0 ≤ T) (hU : 0 ≤ U) (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ t : ℝ,
       let d := 1+supEnergy E
-      let b := B N n
-      let a := δ d γ₁ N n
-      let D := 1/L d γ₁ N n
+      let b := pace.B N n
+      let a := pace.δ d γ₁ N n
+      let D := 1/pace.L d γ₁ N n
       let ℓ := wavelength D k
       let R := extendedRadius E c b a (η b γ₁) t
-      let P₀ := gridTopInput T d U p hκ N n k
-      let Q₀ := gridMassInput d U hκ N n
+      let P₀ := gridTopInput pace T d U p hκ N n k
+      let Q₀ := gridMassInput pace d U hκ N n
       η b γ₂ ≤ ℓ → ℓ ≤ 2*η b γ₂ → 2 ≤ energyTime E b a t →
       activePairPrice n D ℓ b R (√(supEnergy E)/c) P₀ Q₀ ≤
         localPairScale E c T U p hκ * m N n^((235:ℝ)/4) * b^(-(1/2:ℝ)) := by
@@ -150,19 +153,19 @@ theorem eventual_active_pair (hE : LipEnergy E) (hc : 0 < c)
   have hx := mul_nonneg (mul_nonneg (topFactor_nonneg p hκ) hW)
     (pow_nonneg (selectionScale_pos T d γ₁_pos.le).le 11)
   have hy := gridPairScale_nonneg T d γ₁ hW p hκ
-  filter_upwards [eventual_projected_prices hT hd hU hp hκ₀ hκ,
-    eventual_remainder_geometry hE hc,eventually_ge_atTop (2:ℕ)] with N hpr hgeo hN
+  filter_upwards [eventual_projected_prices (pace := pace) hT hd hU hp hκ₀ hκ,
+    eventual_remainder_geometry (pace := pace) hE hc,eventually_ge_atTop (2:ℕ)] with N hpr hgeo hN
   intro n k t _ b a D ℓ R P₀ Q₀ hℓ hℓ' ht
   obtain ⟨hp₀,hq₀,hX,_,hY,_⟩ := hpr n k hℓ
-  have hb := B_pos N n
-  have ha := δ_pos hd γ₁ N n
-  have hl := wavelength_pos (one_div_pos.mpr (L_pos hd γ₁ N n)) k
+  have hb := pace.B_pos N n
+  have ha := pace.δ_pos hd γ₁ N n
+  have hl := wavelength_pos (one_div_pos.mpr (pace.L_pos hd γ₁ N n)) k
   obtain ⟨hq,_,_,hℓR,_⟩ := hgeo n
   have hs := (active_gate_radius ha (η_pos hb γ₁) hq ht c).2
-  have hr := (active_radius_step hE hc N n t ht).trans_eq hs.symm
-  have hdepth := lerayDepth_step hd γ₁_pos.le hγ (adv_m_ge_one hN n) hℓ
+  have hr := (active_radius_step (pace := pace) hE hc N n t ht).trans_eq hs.symm
+  have hdepth := lerayDepth_step (pace := pace) hd γ₁_pos.le hγ (adv_m_ge_one hN n) hℓ
   exact active_pair_polynomial hN hb (activeSlope_pos hE hc) hr
-    (extendedRadius_box hE hc hsmall N n t).2.2 hl (hℓR _ hℓ' t)
+    (extendedRadius_box (pace := pace) hE hc hsmall N n t).2.2 hl (hℓR _ hℓ' t)
     hA hdepth hp₀ hq₀ hx hy hX hY _
 
 end Hexagon.Scale
