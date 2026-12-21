@@ -1,4 +1,6 @@
-import Lean.Replay
+module
+
+public import Lean.Replay
 
 /-!
 Replay every local and vendored module through the Lean kernel in topological
@@ -6,6 +8,8 @@ dependency order inside a single shared external environment. Only external
 libraries (`Init`, `Std`, `Lean`, `Mathlib`) are imported as precompiled base
 modules; every declaration in `Hexagon.*` and `PDE.*` is re-checked from scratch.
 -/
+
+@[expose] public section
 
 open Lean
 

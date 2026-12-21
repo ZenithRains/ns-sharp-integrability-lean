@@ -44,8 +44,9 @@ The definitions of the three Section 1 target propositions (`Theorem11`, `Theore
 
 ## Quick Referee Audit
 
-1. **Read the 160-line standalone problem statements**: Inspect [`Hexagon/Statement.lean`](Hexagon/Statement.lean) together with the definition and quantifier checklist in [`REVIEW.md`](REVIEW.md). Because `Statement.lean` imports only four standard Mathlib modules, verifying statement fidelity requires no familiarity with the 800+ internal proof files.
-2. **Inspect types and transitive axioms interactively**:
+1. **Read the standalone Mathlib-only problem statements**: Inspect [`Challenge.lean`](Challenge.lean) (or [`Hexagon/Statement.lean`](Hexagon/Statement.lean)) together with the definition and quantifier checklist in [`REVIEW.md`](REVIEW.md). Both `Challenge.lean` and `Hexagon/Statement.lean` import **only four standard Mathlib modules**, so verifying statement fidelity requires no familiarity with the 800+ internal proof files.
+2. **Verify with `lake comparator` (Palomar Registry layout)**: [`comparator.json`](comparator.json) compares `Hexagon.theorem11`, `Hexagon.theorem12`, `Hexagon.proposition13`, and `Hexagon.proposition42` between [`Challenge.lean`](Challenge.lean) and [`Solution.lean`](Solution.lean) under Lean's kernel and independent external kernels (`con-ron`, `nanoda`), permitting only `{propext, Quot.sound, Classical.choice}`; project metadata is recorded in [`formalization.yaml`](formalization.yaml).
+3. **Inspect types and transitive axioms interactively**:
    ```lean
    import Hexagon.Quantitative
    import Hexagon.DampedSingleIteration
@@ -106,6 +107,7 @@ lake env python3 scripts/check.py --per-module
 
 ## Repository Guide
 
+* [`Challenge.lean`](Challenge.lean), [`Solution.lean`](Solution.lean), [`comparator.json`](comparator.json), [`formalization.yaml`](formalization.yaml) — Palomar Registry / `lake comparator` challenge-solution pair and v0.4 project metadata.
 * [`Hexagon/Statement.lean`](Hexagon/Statement.lean) — Standalone Mathlib-only mathematical definitions and Section 1 theorem statements (`Theorem11`, `Theorem12`, `Proposition13`).
 * [`Hexagon/`](Hexagon/) — All 849 Lean 4 proof modules.
 * [`Audit.lean`](Audit.lean) — Automated `#print axioms` audit target covering 8,095 declarations.

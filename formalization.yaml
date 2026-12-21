@@ -1,0 +1,276 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Sharp Spatial Integrability for Navier-Stokes Nonuniqueness"
+  description: >-
+    Complete Lean 4 formalization of "Sharp Spatial Integrability for Navier-Stokes
+    Nonuniqueness" (Hexagon 2612.03896v1) on the three-dimensional unit torus T^3.
+    For any nonnegative compactly supported Lipschitz kinetic energy profile E(t)
+    (Theorem 1.2) and in particular any smooth compactly supported nonnegative
+    energy profile (Theorem 1.1), we construct an unforced unit-viscosity
+    distributional Navier-Stokes solution u realizing E_u(t) = E(t) and
+    supp_t u = supp E at every time t, belonging simultaneously to C(R; L^q(T^3))
+    for every 1 <= q < 3 and C(R; W^{1,p}(T^3)) for every 1 <= p < 3/2, lying
+    outside weak L^3 whenever E(t) > 0, and confining the spatial distributional
+    vorticity support at each time t to the closure of the ball of radius
+    c * sqrt(E(t)) around any prescribed center x_0 when c * sqrt(1 + ||E||_infty) < 1/40.
+    Under a logarithmic frequency schedule, a single solution also realizes the
+    quantitative two-sided weak-L^3 superlevel rate exp(Theta(sqrt(log R log log R)))
+    (Proposition 4.2). Complementarily, we prove that any distributional solution
+    on (0, T) x T^3 that is strongly continuous from [0, T] into weak L^3 and starts
+    from rest vanishes almost everywhere on T^3 at every t in [0, T], without
+    spatial zero-mean, pressure, mild-solution, or energy-inequality assumptions
+    (Proposition 1.3), establishing sharpness of the L^3 and W^{1,3/2} spatial
+    integrability thresholds.
+  authors:
+    - "Ruiyi Zhang"
+    - "Xiaoxin Zheng"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ruiyi Zhang"
+    - "Xiaoxin Zheng"
+
+classification:
+  arxiv:
+    - "math.AP"
+  msc2020:
+    - "35Q30"
+    - "35D30"
+    - "35A02"
+    - "76D05"
+
+sources:
+  - title: "Sharp Spatial Integrability for Navier-Stokes Nonuniqueness"
+    authors:
+      - "Ruiyi Zhang"
+      - "Xiaoxin Zheng"
+    id: "https://hexagonmath.org/2612.03896v1"
+    type: "paper"
+    location: "Theorems 1.1 and 1.2, Propositions 1.3, 2.1, 3.4, and 4.2, and Lemmas 2.2-2.5, 3.1-3.3, 4.1, and 5.1-5.2"
+    relationship: "formalizes"
+    note: "Formalizes all 16 numbered theorems, propositions, and lemmas of Hexagon 2612.03896v1 without unproved assumptions."
+    author_endorsement: "participated"
+
+related_formalizations:
+  - id: "https://github.com/lean-dojo/PDEAtlas/tree/c11d50e04cce483dad4da0d43d70e4bbec6150da"
+    relationship: "builds-on"
+    note: >-
+      Vendors 13 Apache-2.0 ODE characteristic-flow modules at commit
+      c11d50e04cce483dad4da0d43d70e4bbec6150da (verified by Git blob SHA-1 in
+      vendor/PDEAtlas/UPSTREAM.json) and excerpts lines 55-214 of
+      PDE/Analysis/ODE/Flow/HigherEstimates.lean in Hexagon/AtlasHigherEquation.lean.
+  - id: "https://github.com/openai/NavierStokesAndEuler/blob/f9e8bc5b38b6e212696e8a30e3e91517af887bbd/Euler/LinearEvolutionDeterminant.lean"
+    relationship: "adapts"
+    note: >-
+      Adapts the linear evolution determinant differentiation argument (Apache-2.0)
+      in Hexagon/FlowVolume.lean to Lean 4.36.0 for volume-preserving nonautonomous
+      flows on R^3 and T^3.
+  - id: "https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Analysis/EllipticBoundarySystems/BogovskiiKernel.lean"
+    relationship: "adapts"
+    note: >-
+      Adapts nonsingular segment parameterization, compact convex-hull support,
+      and divergence identities (Apache-2.0) in Hexagon/SegmentKernel.lean using
+      Mathlib parametric integration.
+  - id: "https://github.com/TauCetiProject/TauCeti/tree/d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
+    relationship: "adapts"
+    note: >-
+      Adapts two linear-algebra trace helper lemmas from Trace.lean (lines 33-50,
+      Apache-2.0) in Hexagon/SegmentKernel.lean, and gives an independent Mathlib
+      proof of frequency-localized heat kernel decay in Hexagon/KernelHeat.lean.
+  - id: "https://github.com/lean-dojo/BlowupZoo/blob/5fc473b5a/ComparatorChallenges/NavierStokesNonuniquenessExact.lean"
+    relationship: "independent"
+    note: >-
+      Related Lean 4 formalization of computer-assisted self-similar Navier-Stokes
+      nonuniqueness on R^3 (George et al.); the present project independently
+      formalizes periodic convex-integration nonuniqueness below L^3 and critical
+      weak-L^3 uniqueness from rest on T^3.
+
+status:
+  scope: >-
+    Complete formalization of all 16 numbered theorems, propositions, and lemmas
+    in Hexagon 2612.03896v1 across 849 Hexagon modules and 13 vendored PDEAtlas
+    modules. Challenge.lean states Theorems 1.1 and 1.2 and Propositions 1.3 and
+    4.2 using only Mathlib imports; Proposition 2.1 (Hexagon.proposition21) and
+    Proposition 3.4 (Hexagon.Damped.proposition_3_4_global) together with all
+    supporting lemmas and corollaries are also proved unconditionally in the
+    Hexagon library.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "Hexagon.theorem11"
+      file: "Hexagon/Existence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Hexagon.theorem12"
+      file: "Hexagon/Existence.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Hexagon.proposition13"
+      file: "Hexagon/EndpointUniqueness.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Hexagon.proposition42"
+      file: "Hexagon/Quantitative.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Hexagon.proposition21"
+      file: "Hexagon/DampedSingleIteration.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-5.4"
+        - "gemini-carbon-medium"
+      framework: "Codex and Antigravity"
+      tool_setup: >-
+        Author-directed modular Lean 4 formalization on Lean v4.36.0 and Mathlib
+        v4.36.0 with automated axiom auditing (Audit.lean), fresh-environment
+        kernel replay (scripts/Replay.lean), and Comparator verification.
+      cost:
+        wall_time: "2 days"
+        spend_usd: "subscription-based usage"
+        hardware: "laptop and cloud CI"
+      prompting_notes: >-
+        Decomposed the paper's 79-node dependency DAG into small single-purpose
+        modules while keeping the Mathlib-only target statements fixed and isolated.
+  spend_usd: "subscription-based usage"
+  notes: >-
+    The authors specified the Mathlib-only formal statement layer, guided the
+    unified localized convex-integration architecture and negative Sobolev
+    uniqueness proof, and audited all definitions and proofs against the paper.
+
+fidelity:
+  divergences: >-
+    No mathematical hypotheses are weakened or added in the four compared theorems.
+    Architecturally, Theorem 1.1 (Hexagon.theorem11) is deduced from Theorem 1.2
+    (Hexagon.theorem12) via C^infty_c -> Lipschitz regularity (main_of_localized),
+    while the unlocalized Section 2.1 single iteration step (Proposition 2.1) is
+    also proved independently as Hexagon.proposition21. Proposition 4.2
+    (Hexagon.proposition42) instantiates the same localized iteration engine with
+    a logarithmic frequency schedule (Pace.logarithmic) so that one single velocity
+    field realizes Profile E u and both upper and lower superlevel tail bounds.
+    In Theorem 1.2, equation (1.7) literally uses the closure of the open ball
+    {x | flatDist x x_0 < c * sqrt(E t)}, which is empty when E(t) = 0 (forcing
+    curl u(t) = 0 everywhere at rest times); an arbitrary-radius closed-ball
+    corollary removing the 1/40 smallness condition via rescaling is also proved
+    as Hexagon.theorem12_chinese. In Proposition 1.3, the distributional PDE is
+    required only on the open interval (0, T) and rest is concluded at every
+    t in [0, T] including T, without zero-mean, pressure, or energy-inequality
+    hypotheses.
+
+review:
+  status: "author-verified"
+  reviewers:
+    - "Ruiyi Zhang"
+    - "Xiaoxin Zheng"
+  notes: >-
+    Every definition and quantifier in Challenge.lean and Hexagon/Statement.lean
+    was audited line-by-line against Section 1 of Hexagon 2612.03896v1 (recorded
+    in REVIEW.md), and all modules pass Audit.lean, scripts/Replay.lean, and
+    Comparator replay under Lean's kernel, con-ron, and NanoDa.
+
+alignment:
+  namespace: "Hexagon"
+  statements:
+    - source: "Theorem 1.1"
+      lean: "Hexagon.theorem11"
+      module: "Hexagon.Existence"
+      status: "proved"
+      note: "Compared in Challenge.lean / Solution.lean via comparator.json; statement type Hexagon.Theorem11."
+    - source: "Theorem 1.2"
+      lean: "Hexagon.theorem12"
+      module: "Hexagon.Existence"
+      status: "proved"
+      note: "Compared in Challenge.lean / Solution.lean via comparator.json; statement type Hexagon.Theorem12."
+    - source: "Proposition 1.3"
+      lean: "Hexagon.proposition13"
+      module: "Hexagon.EndpointUniqueness"
+      status: "proved"
+      note: "Compared in Challenge.lean / Solution.lean via comparator.json; statement type Hexagon.Proposition13."
+    - source: "Proposition 2.1"
+      lean: "Hexagon.proposition21"
+      module: "Hexagon.DampedSingleIteration"
+      status: "proved"
+      note: "General unlocalized single convex-integration step on T^3."
+    - source: "Lemma 2.2"
+      lean: "Hexagon.Fourier.heat_vector_measure"
+      module: "Hexagon.HeatTensor"
+      status: "proved"
+      note: "Together with heat_stress_measure and residualBand_estimates in Hexagon.ResidualBands."
+    - source: "Lemma 2.3"
+      lean: "Hexagon.Hill.traveling_vortex"
+      module: "Hexagon.HillMass"
+      status: "proved"
+      note: "Distributional traveling-wave identity and normalization constants of Hill's spherical vortex."
+    - source: "Lemma 2.4"
+      lean: "Hexagon.Pulse.periodic_lemma"
+      module: "Hexagon.PeriodicLemma"
+      status: "proved"
+      note: "Periodized mollified Hill vortex and exterior Green-kernel tail bounds on T^3."
+    - source: "Lemma 2.5"
+      lean: "Hexagon.Positive.lemma_2_5"
+      module: "Hexagon.PositiveLemma"
+      status: "proved"
+      note: "Nine-direction positive-envelope symmetric stress decomposition along short trajectories."
+    - source: "Lemma 3.1"
+      lean: "Hexagon.Damped.damped_transport"
+      module: "Hexagon.DampedSobolev"
+      status: "proved"
+      note: "Damped nonautonomous characteristic transport bounds up to spatial order 6."
+    - source: "Lemma 3.2"
+      lean: "Hexagon.Rounding.grouped_rounding"
+      module: "Hexagon.Rounding"
+      status: "proved"
+      note: "Grouped discrepancy rounding with sharp 2*Lambda row error bound."
+    - source: "Lemma 3.3"
+      lean: "Hexagon.Damped.lemma_3_3"
+      module: "Hexagon.DampedJoint"
+      status: "proved"
+      note: "Joint parameter-grid discretization and decoupled heat/transport selection."
+    - source: "Proposition 3.4"
+      lean: "Hexagon.Damped.proposition_3_4_global"
+      module: "Hexagon.GlobalCorrection"
+      status: "proved"
+      note: "Global and truncated two-time velocity correction with dual force and stress bounds."
+    - source: "Lemma 4.1"
+      lean: "Hexagon.Positive.Plain.lemma41"
+      module: "Hexagon.PlainDriftPrice"
+      status: "proved"
+      note: "Excluded volume and simultaneous trajectory separation across overlapping windows."
+    - source: "Proposition 4.2"
+      lean: "Hexagon.proposition42"
+      module: "Hexagon.Quantitative"
+      status: "proved"
+      note: "Compared in Challenge.lean / Solution.lean via comparator.json; two-sided superlevel rate."
+    - source: "Lemma 5.1"
+      lean: "Hexagon.Segment.mass_higher"
+      module: "Hexagon.SegmentHigher"
+      status: "proved"
+      note: "Together with norm_higher and logarithmic curl-adjoint bounds in Hexagon.SegmentAdjLog."
+    - source: "Lemma 5.2"
+      lean: "Hexagon.Compact.exists_layerStress"
+      module: "Hexagon.LayerStress"
+      status: "proved"
+      note: "Together with eventual_actual_layerStress in Hexagon.ActualLayerStress."
+
+acknowledgements: >-
+  Built on Lean 4 and Mathlib4, with vendored and adapted Apache-2.0 components
+  from LeanDojo PDEAtlas, OpenAI NavierStokesAndEuler, Google DeepMind PaperLib,
+  and TauCeti as documented in SOURCES.md.

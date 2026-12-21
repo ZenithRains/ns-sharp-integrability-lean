@@ -1,6 +1,6 @@
 name = "hexagon"
 version = "0.1.0"
-defaultTargets = ["Hexagon"]
+defaultTargets = ["Hexagon", "Challenge", "Solution"]
 
 [[lean_lib]]
 name = "Hexagon"
@@ -8,6 +8,14 @@ name = "Hexagon"
 [[lean_lib]]
 name = "PDE"
 srcDir = "vendor/PDEAtlas"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
 
 [[require]]
 name = "mathlib"
