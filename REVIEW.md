@@ -1,31 +1,54 @@
-# 首轮作者核对稿
+# Statement and Definition Audit Guide
 
-以公开 PDF 第 1 至 3 页和随附英文 TeX 为准。中文候选稿第 113 至 201 行用于对照。三个目标都在 [独立陈述](Hexagon/Statement.lean)，其末尾定义的是命题。
+This guide compares the standalone formal definitions in [`Hexagon/Statement.lean`](Hexagon/Statement.lean) line-by-line against Section 1 (pages 1–3) of [Hexagon 2612.03896v1](https://hexagonmath.org/2612.03896v1).
 
-## 量词顺序
+`Hexagon/Statement.lean` imports **only four Mathlib modules** (`AddCircleMulti`, `ContDiff.Deriv`, `PiL2`, `Integral.Prod`) and defines `Theorem11`, `Theorem12`, and `Proposition13` as pure `Prop` targets at the bottom of the file.
 
-* 第 2 页定理 1.1，英文 115 至 131 行。给定全实线上非负、光滑、紧支撑的 E，取一个 u。对每个 t 有指定能量，时间支撑相同。对全部实数 1 ≤ q < 3 与 1 ≤ p < 3/2 有两个强连续性结论。每个正能量时刻都排除弱三。选取满足最后条件的解一并见证前述存在量词。
-* 第 3 页定理 1.2，英文 150 至 161 行。给定非负、紧支撑的 Lipschitz 函数 E，再给定 x₀、c > 0 和 c√(1 + ‖E‖∞) < 1/40，取一个 u 满足上述全部结论。对每个 t 有 (1.7)。没有对 √E 加 Lipschitz 假设。中文 157 至 169 行允许所有正 c，另列 `ChineseTheorem12`，由 `chinese_of_public` 归约到公开目标。
-* 第 3 页命题 1.3，英文 164 至 175 行。任给 T > 0 和速度 u，方程只在 (0,T) 上检验。假设在 [0,T] 内弱三拟范数下强连续且初迹为零。结论按每个 t ∈ [0,T] 的空间等价类给出，包括 T。未加空间零均值、零外延、能量不等式、温和解或压力假设。u 在区间外的值无约束且不参与检验。
+---
 
-## 定义核对
+## Quantifier Order and Scope
 
-|公开版位置|Lean 定义|核对点|
+* **Theorem 1.1** (page 2, TeX lines 115–131; `Hexagon.Theorem11`):
+  Given any nonnegative $E \in C^\infty_c(\mathbb{R})$, there exists **a single** distributional velocity field $u : \mathbb{R} \to \mathbb{T}^3 \to \mathbb{R}^3$ satisfying `Profile E u`:
+  1. $u$ solves the unforced unit-viscosity incompressible Navier-Stokes equations on $\mathbb{R} \times \mathbb{T}^3$ (`SolvesOn univ u`) and has spatial mean zero at every time (`MeanZero u`);
+  2. for every $t \in \mathbb{R}$, $\int_{\mathbb{T}^3} |u(t, x)|^2 \, \mathrm{d}x = E(t)$, and $\operatorname{supp}_t u = \operatorname{supp} E$;
+  3. for every $1 \le q < 3$, $u \in C(\mathbb{R}; L^q(\mathbb{T}^3))$ (`ContinuousLp q u`), and for every $1 \le p < 3/2$, $u \in C(\mathbb{R}; W^{1,p}(\mathbb{T}^3))$ (`ContinuousW1p p u`);
+  4. at every time $t$ with $E(t) > 0$, $u(t) \notin L^{3,\infty}(\mathbb{T}^3)$ (`¬ WeakThree (u t)`).
+  One single velocity witness $u$ simultaneously discharges all time and exponent quantifiers.
+
+* **Theorem 1.2** (page 3, TeX lines 150–161; `Hexagon.Theorem12`):
+  Given any nonnegative compactly supported Lipschitz profile $E$ (`LipEnergy E`), any center $x_0 \in \mathbb{T}^3$, and any $c > 0$ satisfying the smallness condition $c \sqrt{1 + \|E\|_\infty} < 1/40$, there exists a velocity field $u$ satisfying `Profile E u` together with equation `(1.7)` at every time $t$:
+  $$\operatorname{supp} \operatorname{curl} u(t, \cdot) \subseteq \overline{\{x \in \mathbb{T}^3 : \operatorname{dist}(x, x_0) < c \sqrt{E(t)}\}}.$$
+  No Lipschitz assumption is imposed on $\sqrt{E}$. When $E(t) = 0$, the open ball $\{x : \operatorname{dist}(x, x_0) < 0\}$ and its closure are empty, forcing the distributional curl of $u(t)$ to vanish everywhere (`curlSupport_empty_of_rest`). An arbitrary-radius corollary removing the $1/40$ smallness hypothesis via rescaling is also proved as `Hexagon.theorem12_chinese` in [`Hexagon/Existence.lean`](Hexagon/Existence.lean).
+
+* **Proposition 1.3** (page 3, TeX lines 164–175; `Hexagon.Proposition13`):
+  For every $T > 0$ and every velocity field $u$, assuming:
+  1. the distributional Navier-Stokes equations hold **only on the open interval $(0, T)$** (`SolvesOn (Ioo 0 T) u`),
+  2. $u$ is strongly continuous into weak $L^3$ on the closed interval $[0, T]$ (`ContinuousWeakThreeOn (Icc 0 T) u`), and
+  3. the initial slice vanishes almost everywhere (`AtRest (u 0)`),
+  it follows that `AtRest (u t)` ($u(t, \cdot) = 0$ a.e. on $\mathbb{T}^3$) holds for **every $t \in [0, T]$**, including the right endpoint $T$. No spatial zero-mean hypothesis, pressure hypothesis, mild-solution assumption, energy inequality, or extension outside $[0, T]$ is assumed.
+
+---
+
+## Definition-by-Definition Checklist
+
+| Paper Reference | Lean Definition (`Statement.lean`) | Audit Details |
 |---|---|---|
-|第 1 页 (1.1)|`Torus`、`Vec`、`dx`、`flatDist`|周期一，归一化 Haar 乘积，速度是欧氏向量。球用各圆周距离平方和的平方根。|
-|第 2 页 (1.2)|`Test`、`partialX`、`laplacianX`|沿坐标圆取导，光滑性用周期提升，时间支撑含于区间内某紧集。|
-|第 2 页第一段|`LocalL2`、`SolvesOn`|产品测度下强可测，任意紧时间段上平方可积。标量测试检测分布散度，向量测试无散，压力被消去。积分显式记录可积性。|
-|第 2 页梯度约定|`momentumPair`|正号时间导数、正号拉普拉斯、正号双和 uᵢuⱼ∂ⱼφᵢ。黏性为一。|
-|第 2 页归一化及 (1.3)|`MeanZero`、`energy`、`AtRest`、`timeSupport`|所有构造速度逐时零均值。能量没有 1/2。每个时刻都要有空间代表元，静止指该时刻空间几乎处处为零。时间支撑为非静止时间集合的闭包。|
-|(1.4) 与 (1.5)|`ContinuousLp`、`WeakPartial`、`ContinuousW1p`|每一时刻的 MemLp 和差范数趋零。每个方向的分布弱导数有关于时间连续的 Lᵖ 代表，分部积分含负号。|
-|(1.6) 和第 3 页拟范数|`WeakThreeBound`、`WeakThree`、`ContinuousWeakThreeOn`|严格超水平集。拟范数三次方由所有正阈值的上界表达。对每个 ε > 0，同一相对邻域适于所有阈值。避免无界实数上确界的默认值。|
-|(1.7)|`curlSupport`|固定 t，局部消失按全部反对称分量对光滑标量测试配对。公开版用开球闭包。零半径时此集合为空，`curlSupport_empty_of_rest` 处理该情形。中文稿使用距离不等式。|
+| Page 1, `(1.1)` | `Torus`, `Vec`, `dx`, `flatDist` | Unit period $\mathbb{T}^3 = (\mathbb{R}/\mathbb{Z})^3$ (`UnitAddTorus (Fin 3)`), product of normalized Haar measures (total volume $1$), Euclidean vector codomain $\mathbb{R}^3$, and flat quotient metric $\sqrt{\sum_{j=1}^3 \operatorname{dist}(x_j, y_j)^2}$. |
+| Page 2, `(1.2)` | `project`, `partialX`, `laplacianX`, `Test`, `SolenoidalTest` | Directional derivatives along coordinate circles; $C^\infty$ smoothness defined via the periodic lift on $\mathbb{R} \times \mathbb{R}^3$; time support contained in a compact subset $K \subseteq I$. |
+| Page 2, §1 para. 2 | `timeSpace`, `LocalL2`, `SolvesOn` | Strong measurability on $I \times \mathbb{T}^3$ and $L^2(K \times \mathbb{T}^3)$ integrability on every compact $K \subseteq I$. Distributional solenoidality tested against smooth scalar fields; momentum equation tested against smooth solenoidal vector fields (eliminating pressure). Both integrals explicitly assert `Integrable` so Lean's default value `0` for non-integrable functions can never vacuously satisfy an equation. |
+| Page 2, tensor conventions | `divPair`, `momentumPair` | Unit viscosity $\nu = 1$, zero external force, positive $(\partial_t + \Delta)\phi$, and convective pairing $\sum_{i,j} u_i u_j \partial_j \phi_i$. |
+| Page 2, normalizations & `(1.3)` | `MeanZero`, `energy`, `AtRest`, `timeSupport` | Spatial mean zero at every time $t$ for constructed solutions (`Profile`). Energy normalized as $E_u(t) = \int_{\mathbb{T}^3} |u(t, x)|^2 \, \mathrm{d}x$ (without a factor of $1/2$). `AtRest (u t)` means $u(t) = 0$ a.e. wrt `dx`; `timeSupport u` is the closure in $\mathbb{R}$ of $\{t : \neg \text{AtRest}(u(t))\}$. |
+| `(1.4)` and `(1.5)` | `ContinuousLp`, `WeakPartial`, `ContinuousW1p` | Pointwise-in-time `MemLp` membership and $\lim_{s \to t} \|u(s) - u(t)\|_{L^p} = 0$. Each weak spatial derivative $g_j = \partial_j u$ satisfies integration by parts against every smooth periodic scalar test $\psi$ (with minus sign) and itself belongs to `ContinuousLp p`. |
+| `(1.6)` & page 3 quasinorm | `superlevel`, `WeakThreeBound`, `WeakThree`, `ContinuousWeakThreeOn` | Strict superlevel measure $\mu(\{x : r < |f(x)|\})$. The cube of the weak-$L^3$ quasinorm is bounded by $C$ via $\forall r > 0,\; r^3 \mu(\{|f| > r\}) \le C$ (avoiding defaulted unbounded `sSup` on $\mathbb{R}$). Relative-neighborhood continuity on $J = [0, T]$ requires a single relative neighborhood of $t$ in $J$ to control all thresholds $r > 0$ uniformly by $\varepsilon$. |
+| `(1.7)` | `curlSupport` | Complement of the open union of neighborhoods $U \subseteq \mathbb{T}^3$ on which all antisymmetric pairings $\int_{\mathbb{T}^3} (f_j \partial_i \psi - f_i \partial_j \psi)\, \mathrm{d}x = 0$ vanish for every smooth scalar test $\psi$ with $\operatorname{supp}\psi \subseteq U$. |
 
-## 建议作者重点确认
+---
 
-1. 第 2 页的构造约定使空间零均值逐时进入 `Profile`。命题 1.3 中的均值守恒另证。
-2. 公开 (1.7) 保留开球闭包记号，中文 (1.5) 的几何条件按距离写出。若使用闭球记号，建议单说能量为零时涡量支撑为空。
-3. 公开命题 2.1 是迭代命题。建议单列其构造中保留的补能核信息。输出 (2.21) 至 (2.24) 中的上界本身不提供 (4.26) 的下界。中文稿核对位置为 4795 至 4835 行。
-4. 建议在分布解定义后说明局部 L² 与测试函数紧支撑保证两项配对绝对可积。[solvesOn_iff](Hexagon/WeakLimit.lean) 已证明这条自动推论。压力恢复 (4.25) 独立核对。
+## Companion Consistency Lemmas Verified in the Proof Library
 
-未改动 PDF、英文 TeX 和中文稿。此核对稿等待作者意见。
+To prevent vacuous or degenerate interpretations of the definitions in `Statement.lean`, the library also proves the following sanity checks:
+
+* **Non-vacuity and normalization** ([`Hexagon/Profile.lean`](Hexagon/Profile.lean)): `volume_one` ($\operatorname{vol}(\mathbb{T}^3) = 1$), `solvesOn_zero`, `profile_zero`, `energy_const` (nonzero constant fields have positive energy and fail `MeanZero`), and `energy_eq_zero_iff` ($E_u(t) = 0 \iff \text{AtRest}(u(t))$ for $L^2$ slices).
+* **Automatic integrability** ([`Hexagon/WeakLimit.lean`](Hexagon/WeakLimit.lean)): `solvesOn_iff` confirms that `LocalL2 I u` combined with compact test support automatically implies absolute integrability of both `divPair` and `momentumPair`.
+* **Pressure recovery** ([`Hexagon/PressureEquation.lean`](Hexagon/PressureEquation.lean), [`Hexagon/PressureDistribution.lean`](Hexagon/PressureDistribution.lean)): Recovers the zero-mean distributional pressure $\pi$ of `(4.25)` from the solenoidal-test formulation `SolvesOn`.

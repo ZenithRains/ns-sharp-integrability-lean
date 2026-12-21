@@ -1,8 +1,10 @@
 import Lean.Replay
 
 /-!
-在同一数学依赖环境中按依赖顺序逐模块调用 Lean 内核的 replay。
-仅外部库允许直接导入，项目和本地上游的所有声明都要重新加入。
+Replay every local and vendored module through the Lean kernel in topological
+dependency order inside a single shared external environment. Only external
+libraries (`Init`, `Std`, `Lean`, `Mathlib`) are imported as precompiled base
+modules; every declaration in `Hexagon.*` and `PDE.*` is re-checked from scratch.
 -/
 
 open Lean

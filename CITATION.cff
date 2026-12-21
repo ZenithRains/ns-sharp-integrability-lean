@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, please cite the accompanying paper and software below."
+title: "Lean 4 Formalization of Sharp Spatial Integrability for Navier-Stokes Nonuniqueness"
+type: software
+authors:
+  - given-names: Ruiyi
+    family-names: Zhang
+    affiliation: "School of Mathematical Sciences, Beihang University"
+    email: ruiyizhang@buaa.edu.cn
+  - given-names: Xiaoxin
+    family-names: Zheng
+    affiliation: "School of Mathematical Sciences, Beihang University"
+    email: xiaoxinzheng@buaa.edu.cn
+license: Apache-2.0
+repository-code: "https://github.com/ZenithRains/ns-sharp-integrability-lean"
+url: "https://hexagonmath.org/2612.03896v1"
+keywords:
+  - Lean 4
+  - Mathlib
+  - Navier-Stokes equations
+  - nonuniqueness
+  - convex integration
+  - Hill's spherical vortex
+  - formalized mathematics
+preferred-citation:
+  type: article
+  title: "Sharp Spatial Integrability for Navier-Stokes Nonuniqueness"
+  authors:
+    - given-names: Ruiyi
+      family-names: Zhang
+      affiliation: "School of Mathematical Sciences, Beihang University"
+      email: ruiyizhang@buaa.edu.cn
+    - given-names: Xiaoxin
+      family-names: Zheng
+      affiliation: "School of Mathematical Sciences, Beihang University"
+      email: xiaoxinzheng@buaa.edu.cn
+  year: 2026
+  url: "https://hexagonmath.org/2612.03896v1"
+  notes: "Hexagon 2612.03896v1"

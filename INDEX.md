@@ -1,226 +1,226 @@
-# 公开 v1 源码索引
+# Hexagon 2612.03896v1 Source Index
 
-由 `python3 scripts/graph.py --write` 生成。编号按固定版本英文 TeX 的节内标签顺序，位置是标签行。节点对应 [证明依赖图](DEPENDENCIES.md)。覆盖检查不判断数学正误。
+Generated from the pinned `2612.03896v1` TeX source (`python3 scripts/graph.py --tex <path> --write`). Items are numbered in section order by their TeX label line and mapped to nodes in the [Dependency Graph](DEPENDENCIES.md).
 
-|种类|编号|标签|英文行|节点|
+| Kind | Number | Label | TeX Line | Nodes |
 |---|---|---|---|---|
-|公式|1.1|`eq:NS`|88|D|
-|公式|1.2|`eq:weak`|95|D|
-|定理|1.1|`thm:main`|115|MAIN|
-|公式|1.3|`eq:profile`|117|MAIN|
-|公式|1.4|`eq:spaces-u`|123|MAIN|
-|公式|1.5|`eq:spaces-grad`|125|MAIN|
-|公式|1.6|`eq:rough`|128|MAIN|
-|定理|1.2|`thm:local`|150|LOCAL ANY|
-|公式|1.7|`eq:curl-supp`|156|LOCAL ANY|
-|命题|1.3|`prop:endpoint`|171|UNIQUE|
-|公式|1.8|`eq:other1`|177|END|
-|公式|1.9|`eq:other2`|179|END|
-|公式|1.10|`eq:idea`|265|IDEA|
-|公式|2.1|`eq:DefF`|322|DUAL|
-|公式|2.2|`eq:norms`|327|DUAL|
-|公式|2.3|`eq:dualraw`|333|DUAL|
-|公式|2.4|`eq:basic`|351|PARAM|
-|公式|2.5|`eq:delta`|355|PARAM|
-|公式|2.6|`eq:units`|358|PARAM|
-|公式|2.7|`eq:logD`|373|PARAM|
-|公式|2.8|`eq:ratio`|374|PARAM|
-|公式|2.9|`eq:zero`|380|IND|
-|公式|2.10|`eq:gap`|381|IND|
-|公式|2.11|`eq:budget`|385|IND|
-|公式|2.12|`eq:rescale`|393|IND|
-|公式|2.13|`eq:edef`|396|IND|
-|公式|2.14|`eq:oldF`|420|IND|
-|公式|2.15|`eq:oldgap`|423|IND|
-|公式|2.16|`eq:oldzero`|424|IND|
-|公式|2.17|`eq:keepz`|428|IND|
-|公式|2.18|`eq:tau`|432|IND|
-|公式|2.19|`eq:wave`|438|IND|
-|公式|2.20|`eq:keepw`|442|IND|
-|命题|2.1|`prop:step`|456|STEP|
-|公式|2.21|`eq:newgap`|461|STEP|
-|公式|2.22|`eq:newres`|466|STEP|
-|公式|2.23|`eq:newinc`|471|STEP|
-|公式|2.24|`eq:newgrad`|474|STEP|
-|公式|2.25|`eq:h`|506|KERNEL|
-|公式|2.26|`eq:kd`|521|KERNEL|
-|引理|2.2|`lem:kernel`|535|KERNEL|
-|公式|2.27|`eq:heat`|537|KERNEL|
-|公式|2.28|`eq:bandF`|545|KERNEL|
-|公式|2.29|`eq:low`|547|KERNEL|
-|公式|2.30|`eq:high`|552|KERNEL|
-|公式|2.31|`eq:hill`|597|HILL|
-|引理|2.3|`lem:hill`|606|HILL|
-|公式|2.32|`eq:travel`|608|HILL|
-|公式|2.33|`eq:J`|618|HILL|
-|公式|2.34|`eq:CV`|623|HILL|
-|公式|2.35|`eq:periodic`|689|PERIOD|
-|公式|2.36|`eq:periodicQ`|695|PERIOD|
-|公式|2.37|`eq:periodic-travel`|698|PERIOD|
-|引理|2.4|`lem:periodic`|709|PERIOD|
-|公式|2.38|`eq:tail`|713|PERIOD|
-|公式|2.39|`eq:massw`|715|PERIOD|
-|公式|2.40|`eq:gradw`|717|PERIOD|
-|公式|2.41|`eq:errorw`|719|PERIOD|
-|公式|2.42|`eq:energyw`|721|PERIOD|
-|公式|2.43|`eq:greencomp`|727|PERIOD|
-|公式|2.44|`eq:twoX`|780|PULSE|
-|公式|2.45|`eq:pulse`|786|PULSE|
-|公式|2.46|`eq:impulsetensor`|795|PULSE|
-|公式|2.47|`eq:impulse`|811|PULSE|
-|公式|2.48|`eq:M`|820|STRESS|
-|公式|2.49|`eq:Hd`|828|STRESS|
-|公式|2.50|`eq:Hd-bound`|834|STRESS|
-|公式|2.51|`eq:avg`|851|POS|
-|引理|2.5|`lem:positive`|862|POS|
-|公式|2.52|`eq:positive`|866|POS|
-|公式|2.53|`eq:positive-mass`|870|POS|
-|公式|2.54|`eq:ktail`|873|POS|
-|公式|2.55|`eq:slow`|901|POS|
-|公式|2.56|`eq:main-pulse`|941|PRIMARY|
-|公式|2.57|`eq:chosen-mass`|954|PRIMARY|
-|公式|2.58|`eq:prob`|963|PRIMARY|
-|公式|2.59|`eq:meanpr`|973|PRIMARY|
-|公式|2.60|`eq:oldsize`|995|FILL|
-|公式|2.61|`eq:gaprate`|1007|FILL|
-|公式|2.62|`eq:H01`|1018|FILL|
-|公式|2.63|`eq:Hbound`|1029|FILL|
-|公式|2.64|`eq:fill`|1043|FILL|
-|公式|2.65|`eq:nominal`|1054|FILL|
-|公式|2.66|`eq:mean`|1071|OPTIONS|
-|公式|2.67|`eq:fdata`|1076|OPTIONS|
-|公式|2.68|`eq:mudata`|1079|OPTIONS|
-|公式|2.69|`eq:Gdata`|1084|OPTIONS|
-|公式|2.70|`eq:options`|1087|OPTIONS|
-|公式|3.1|`eq:grid-support`|1116|GRID|
-|公式|3.2|`eq:R01`|1124|DRIFT|
-|公式|3.3|`eq:oldbands`|1128|DRIFT|
-|公式|3.4|`eq:fine`|1143|DRIFT|
-|公式|3.5|`eq:maj`|1153|DRIFT|
-|公式|3.6|`eq:maj-norms`|1166|DRIFT|
-|公式|3.7|`eq:transport`|1175|DRIFT|
-|引理|3.1|`lem:damped`|1185|DAMP|
-|公式|3.8|`eq:damped`|1187|DAMP|
-|公式|3.9|`eq:pair-hyp`|1221|PAIR|
-|公式|3.10|`eq:pair`|1231|PAIR|
-|引理|3.2|`lem:round`|1245|ROUND|
-|公式|3.11|`eq:round`|1247|ROUND|
-|引理|3.3|`lem:choose`|1271|CHOOSE|
-|公式|3.12|`eq:chosen`|1279|CHOOSE|
-|公式|3.13|`eq:columns`|1293|CHOOSE|
-|公式|3.14|`eq:column-norms`|1321|CHOOSE|
-|公式|3.15|`eq:mixed`|1324|CHOOSE|
-|公式|3.16|`eq:columncount`|1346|CHOOSE|
-|公式|3.17|`eq:timecap`|1401|JUMP|
-|公式|3.18|`eq:short`|1418|JUMP|
-|公式|3.19|`eq:Zbounds`|1421|JUMP|
-|公式|3.20|`eq:pot`|1440|JUMP|
-|公式|3.21|`eq:jump`|1443|JUMP|
-|公式|3.22|`eq:Ainf`|1458|TWOTIME|
-|公式|3.23|`eq:Aone`|1461|TWOTIME|
-|公式|3.24|`eq:Yall`|1482|TWOTIME|
-|公式|3.25|`eq:zall`|1485|TWOTIME|
-|公式|3.26|`eq:Aeq`|1510|COMM|
-|公式|3.27|`eq:cutdef`|1519|COMM|
-|公式|3.28|`eq:comm`|1523|COMM|
-|公式|3.29|`eq:comestimate`|1555|COMM|
-|公式|3.30|`eq:cutestimate`|1580|COMM|
-|公式|3.31|`eq:poterr`|1603|POT|
-|公式|3.32|`eq:Yeq`|1609|POT|
-|公式|3.33|`eq:shortbound`|1625|POT|
-|公式|3.34|`eq:poterrsum`|1628|POT|
-|公式|3.35|`eq:curlexp`|1646|CURL|
-|公式|3.36|`eq:curlstress`|1651|CURL|
-|公式|3.37|`eq:curlest`|1663|CURL|
-|公式|3.38|`eq:curlpair`|1667|CURL|
-|公式|3.39|`eq:fineprod`|1682|CURL|
-|公式|3.40|`eq:zz`|1703|CURL|
-|命题|3.4|`prop:time`|1707|CORRECTION|
-|公式|3.41|`eq:zeq`|1717|CORRECTION FIRST|
-|公式|3.42|`eq:zerr`|1720|CORRECTION FIRST|
-|公式|3.43|`eq:zder`|1723|CORRECTION FIRST|
-|公式|4.1|`eq:older`|1772|PATH|
-|公式|4.2|`eq:oldermass`|1774|PATH|
-|公式|4.3|`eq:oldtime`|1783|PATH|
-|公式|4.4|`eq:V01`|1790|PATH|
-|公式|4.5|`eq:center`|1801|PATH|
-|公式|4.6|`eq:drift`|1806|PATH|
-|引理|4.1|`lem:placement`|1817|PLACE|
-|公式|4.7|`eq:w-norms`|1837|CROSS|
-|公式|4.8|`eq:prod0`|1855|CROSS|
-|公式|4.9|`eq:V1near`|1869|CROSS|
-|公式|4.10|`eq:wfar`|1874|CROSS|
-|公式|4.11|`eq:prod1`|1891|CROSS|
-|公式|4.12|`eq:energycross`|1912|CROSS|
-|公式|4.13|`eq:mixdef`|1941|ASSEMBLE|
-|公式|4.14|`eq:assemble`|1951|ASSEMBLE|
-|公式|4.15|`eq:remainingF`|1977|ASSEMBLE|
-|公式|4.16|`eq:viscprofile`|1986|ASSEMBLE|
-|公式|4.17|`eq:mod`|1996|ASSEMBLE|
-|公式|4.18|`eq:mod-bound`|2029|ASSEMBLE|
-|公式|4.19|`eq:energy-final`|2061|GAP|
-|公式|4.20|`eq:clearance`|2088|GAP|
-|公式|4.21|`eq:stepclose`|2119|BUDGET|
-|公式|4.22|`eq:lapclose`|2122|BUDGET|
-|公式|4.23|`eq:qgain`|2147|GAINS|
-|公式|4.24|`eq:pgain`|2149|GAINS|
-|公式|4.25|`eq:pressure`|2176|LIMIT PRESSURE|
-|公式|4.26|`eq:peak`|2194|CORE|
-|公式|4.27|`eq:lower-tail`|2217|PEAK|
-|公式|4.28|`eq:negative`|2240|NEG|
-|公式|4.29|`eq:weakprod`|2251|PRODUCT|
-|命题|4.2|`prop:tail`|2318|SLOW|
-|公式|4.30|`eq:tailupper`|2320|SLOW|
-|公式|4.31|`eq:slower`|2385|SLOW|
-|公式|5.1|`eq:frac`|2432|INPUT|
-|公式|5.2|`eq:ing`|2439|INPUT|
-|公式|5.3|`eq:SLip`|2454|INPUT|
-|公式|5.4|`eq:Smin`|2459|INPUT|
-|公式|5.5|`eq:rawF`|2469|INPUT|
-|公式|5.6|`eq:Lcut`|2485|CUTOFF|
-|公式|5.7|`eq:Hcut`|2497|CUTOFF|
-|公式|5.8|`eq:identityC`|2511|CUTOFF|
-|公式|5.9|`eq:Cdual`|2520|CUTOFF|
-|公式|5.10|`eq:Bseg`|2542|SEGMENT|
-|公式|5.11|`eq:Bdiv`|2548|SEGMENT|
-|引理|5.1|`lem:segment`|2553|SEGMENT|
-|公式|5.12|`eq:seg1`|2557|SEGMENT|
-|公式|5.13|`eq:seg2`|2559|SEGMENT|
-|公式|5.14|`eq:segkernel`|2579|SEGMENT|
-|公式|5.15|`eq:Hnorm`|2604|COST|
-|公式|5.16|`eq:HSder`|2606|COST|
-|公式|5.17|`eq:DeltaC`|2636|COST|
-|公式|5.18|`eq:Cbar`|2648|COMPACT|
-|引理|5.2|`lem:compact`|2653|COMPACT|
-|公式|5.19|`eq:compact`|2655|COMPACT|
-|公式|5.20|`eq:compactHd`|2663|COMPACT|
-|公式|5.21|`eq:Jcompact`|2673|COMPACT|
-|公式|5.22|`eq:Jnorm`|2676|COMPACT|
-|公式|5.23|`eq:sym`|2717|COMPACT|
-|公式|5.24|`eq:newbands`|2776|TRUNC|
-|公式|5.25|`eq:truncated`|2802|TRUNC|
-|公式|5.26|`eq:beforegroup`|2834|TRUNC|
-|公式|5.27|`eq:misfit`|2865|GROUP|
-|公式|5.28|`eq:Dj`|2869|GROUP|
-|公式|5.29|`eq:floc`|2877|GROUP|
-|公式|5.30|`eq:inputpos`|2899|ROTATE|
-|公式|5.31|`eq:Ctime`|2934|LCOST|
-|公式|5.32|`eq:theta-der`|2942|LCOST|
-|公式|5.33|`eq:localnumbers`|2970|LCOST|
-|公式|5.34|`eq:rawcut`|2982|LCOST|
-|公式|5.35|`eq:Pcost`|2988|LCOST|
-|公式|5.36|`eq:loczd`|3001|LCOST|
-|公式|5.37|`eq:locz`|3018|LCOST|
-|公式|5.38|`eq:linearC`|3051|LINEAR|
-|公式|5.39|`eq:smallC`|3062|LINEAR|
-|公式|5.40|`eq:vlocalone`|3067|OUTER|
-|公式|5.41|`eq:vradius`|3098|OUTER|
-|公式|5.42|`eq:vouter`|3101|OUTER|
-|公式|5.43|`eq:innerdiff`|3108|INNER|
-|公式|5.44|`eq:advC`|3149|ADVECT|
-|公式|5.45|`eq:smalladvC`|3209|ADVECT|
-|公式|5.46|`eq:locen`|3215|ADVECT|
-|公式|5.47|`eq:localres`|3240|LSTEP|
-|公式|5.48|`eq:identityS`|3257|LSTEP|
-|公式|5.49|`eq:filteredC`|3267|LSTEP|
-|公式|5.50|`eq:gplus`|3314|LOCALEND|
+| Equation | 1.1 | `eq:NS` | 88 | D |
+| Equation | 1.2 | `eq:weak` | 95 | D |
+| Theorem | 1.1 | `thm:main` | 115 | MAIN |
+| Equation | 1.3 | `eq:profile` | 117 | MAIN |
+| Equation | 1.4 | `eq:spaces-u` | 123 | MAIN |
+| Equation | 1.5 | `eq:spaces-grad` | 125 | MAIN |
+| Equation | 1.6 | `eq:rough` | 128 | MAIN |
+| Theorem | 1.2 | `thm:local` | 150 | LOCAL ANY |
+| Equation | 1.7 | `eq:curl-supp` | 156 | LOCAL ANY |
+| Proposition | 1.3 | `prop:endpoint` | 171 | UNIQUE |
+| Equation | 1.8 | `eq:other1` | 177 | END |
+| Equation | 1.9 | `eq:other2` | 179 | END |
+| Equation | 1.10 | `eq:idea` | 265 | IDEA |
+| Equation | 2.1 | `eq:DefF` | 322 | DUAL |
+| Equation | 2.2 | `eq:norms` | 327 | DUAL |
+| Equation | 2.3 | `eq:dualraw` | 333 | DUAL |
+| Equation | 2.4 | `eq:basic` | 351 | PARAM |
+| Equation | 2.5 | `eq:delta` | 355 | PARAM |
+| Equation | 2.6 | `eq:units` | 358 | PARAM |
+| Equation | 2.7 | `eq:logD` | 373 | PARAM |
+| Equation | 2.8 | `eq:ratio` | 374 | PARAM |
+| Equation | 2.9 | `eq:zero` | 380 | IND |
+| Equation | 2.10 | `eq:gap` | 381 | IND |
+| Equation | 2.11 | `eq:budget` | 385 | IND |
+| Equation | 2.12 | `eq:rescale` | 393 | IND |
+| Equation | 2.13 | `eq:edef` | 396 | IND |
+| Equation | 2.14 | `eq:oldF` | 420 | IND |
+| Equation | 2.15 | `eq:oldgap` | 423 | IND |
+| Equation | 2.16 | `eq:oldzero` | 424 | IND |
+| Equation | 2.17 | `eq:keepz` | 428 | IND |
+| Equation | 2.18 | `eq:tau` | 432 | IND |
+| Equation | 2.19 | `eq:wave` | 438 | IND |
+| Equation | 2.20 | `eq:keepw` | 442 | IND |
+| Proposition | 2.1 | `prop:step` | 456 | STEP |
+| Equation | 2.21 | `eq:newgap` | 461 | STEP |
+| Equation | 2.22 | `eq:newres` | 466 | STEP |
+| Equation | 2.23 | `eq:newinc` | 471 | STEP |
+| Equation | 2.24 | `eq:newgrad` | 474 | STEP |
+| Equation | 2.25 | `eq:h` | 506 | KERNEL |
+| Equation | 2.26 | `eq:kd` | 521 | KERNEL |
+| Lemma | 2.2 | `lem:kernel` | 535 | KERNEL |
+| Equation | 2.27 | `eq:heat` | 537 | KERNEL |
+| Equation | 2.28 | `eq:bandF` | 545 | KERNEL |
+| Equation | 2.29 | `eq:low` | 547 | KERNEL |
+| Equation | 2.30 | `eq:high` | 552 | KERNEL |
+| Equation | 2.31 | `eq:hill` | 597 | HILL |
+| Lemma | 2.3 | `lem:hill` | 606 | HILL |
+| Equation | 2.32 | `eq:travel` | 608 | HILL |
+| Equation | 2.33 | `eq:J` | 618 | HILL |
+| Equation | 2.34 | `eq:CV` | 623 | HILL |
+| Equation | 2.35 | `eq:periodic` | 689 | PERIOD |
+| Equation | 2.36 | `eq:periodicQ` | 695 | PERIOD |
+| Equation | 2.37 | `eq:periodic-travel` | 698 | PERIOD |
+| Lemma | 2.4 | `lem:periodic` | 709 | PERIOD |
+| Equation | 2.38 | `eq:tail` | 713 | PERIOD |
+| Equation | 2.39 | `eq:massw` | 715 | PERIOD |
+| Equation | 2.40 | `eq:gradw` | 717 | PERIOD |
+| Equation | 2.41 | `eq:errorw` | 719 | PERIOD |
+| Equation | 2.42 | `eq:energyw` | 721 | PERIOD |
+| Equation | 2.43 | `eq:greencomp` | 727 | PERIOD |
+| Equation | 2.44 | `eq:twoX` | 780 | PULSE |
+| Equation | 2.45 | `eq:pulse` | 786 | PULSE |
+| Equation | 2.46 | `eq:impulsetensor` | 795 | PULSE |
+| Equation | 2.47 | `eq:impulse` | 811 | PULSE |
+| Equation | 2.48 | `eq:M` | 820 | STRESS |
+| Equation | 2.49 | `eq:Hd` | 828 | STRESS |
+| Equation | 2.50 | `eq:Hd-bound` | 834 | STRESS |
+| Equation | 2.51 | `eq:avg` | 851 | POS |
+| Lemma | 2.5 | `lem:positive` | 862 | POS |
+| Equation | 2.52 | `eq:positive` | 866 | POS |
+| Equation | 2.53 | `eq:positive-mass` | 870 | POS |
+| Equation | 2.54 | `eq:ktail` | 873 | POS |
+| Equation | 2.55 | `eq:slow` | 901 | POS |
+| Equation | 2.56 | `eq:main-pulse` | 941 | PRIMARY |
+| Equation | 2.57 | `eq:chosen-mass` | 954 | PRIMARY |
+| Equation | 2.58 | `eq:prob` | 963 | PRIMARY |
+| Equation | 2.59 | `eq:meanpr` | 973 | PRIMARY |
+| Equation | 2.60 | `eq:oldsize` | 995 | FILL |
+| Equation | 2.61 | `eq:gaprate` | 1007 | FILL |
+| Equation | 2.62 | `eq:H01` | 1018 | FILL |
+| Equation | 2.63 | `eq:Hbound` | 1029 | FILL |
+| Equation | 2.64 | `eq:fill` | 1043 | FILL |
+| Equation | 2.65 | `eq:nominal` | 1054 | FILL |
+| Equation | 2.66 | `eq:mean` | 1071 | OPTIONS |
+| Equation | 2.67 | `eq:fdata` | 1076 | OPTIONS |
+| Equation | 2.68 | `eq:mudata` | 1079 | OPTIONS |
+| Equation | 2.69 | `eq:Gdata` | 1084 | OPTIONS |
+| Equation | 2.70 | `eq:options` | 1087 | OPTIONS |
+| Equation | 3.1 | `eq:grid-support` | 1116 | GRID |
+| Equation | 3.2 | `eq:R01` | 1124 | DRIFT |
+| Equation | 3.3 | `eq:oldbands` | 1128 | DRIFT |
+| Equation | 3.4 | `eq:fine` | 1143 | DRIFT |
+| Equation | 3.5 | `eq:maj` | 1153 | DRIFT |
+| Equation | 3.6 | `eq:maj-norms` | 1166 | DRIFT |
+| Equation | 3.7 | `eq:transport` | 1175 | DRIFT |
+| Lemma | 3.1 | `lem:damped` | 1185 | DAMP |
+| Equation | 3.8 | `eq:damped` | 1187 | DAMP |
+| Equation | 3.9 | `eq:pair-hyp` | 1221 | PAIR |
+| Equation | 3.10 | `eq:pair` | 1231 | PAIR |
+| Lemma | 3.2 | `lem:round` | 1245 | ROUND |
+| Equation | 3.11 | `eq:round` | 1247 | ROUND |
+| Lemma | 3.3 | `lem:choose` | 1271 | CHOOSE |
+| Equation | 3.12 | `eq:chosen` | 1279 | CHOOSE |
+| Equation | 3.13 | `eq:columns` | 1293 | CHOOSE |
+| Equation | 3.14 | `eq:column-norms` | 1321 | CHOOSE |
+| Equation | 3.15 | `eq:mixed` | 1324 | CHOOSE |
+| Equation | 3.16 | `eq:columncount` | 1346 | CHOOSE |
+| Equation | 3.17 | `eq:timecap` | 1401 | JUMP |
+| Equation | 3.18 | `eq:short` | 1418 | JUMP |
+| Equation | 3.19 | `eq:Zbounds` | 1421 | JUMP |
+| Equation | 3.20 | `eq:pot` | 1440 | JUMP |
+| Equation | 3.21 | `eq:jump` | 1443 | JUMP |
+| Equation | 3.22 | `eq:Ainf` | 1458 | TWOTIME |
+| Equation | 3.23 | `eq:Aone` | 1461 | TWOTIME |
+| Equation | 3.24 | `eq:Yall` | 1482 | TWOTIME |
+| Equation | 3.25 | `eq:zall` | 1485 | TWOTIME |
+| Equation | 3.26 | `eq:Aeq` | 1510 | COMM |
+| Equation | 3.27 | `eq:cutdef` | 1519 | COMM |
+| Equation | 3.28 | `eq:comm` | 1523 | COMM |
+| Equation | 3.29 | `eq:comestimate` | 1555 | COMM |
+| Equation | 3.30 | `eq:cutestimate` | 1580 | COMM |
+| Equation | 3.31 | `eq:poterr` | 1603 | POT |
+| Equation | 3.32 | `eq:Yeq` | 1609 | POT |
+| Equation | 3.33 | `eq:shortbound` | 1625 | POT |
+| Equation | 3.34 | `eq:poterrsum` | 1628 | POT |
+| Equation | 3.35 | `eq:curlexp` | 1646 | CURL |
+| Equation | 3.36 | `eq:curlstress` | 1651 | CURL |
+| Equation | 3.37 | `eq:curlest` | 1663 | CURL |
+| Equation | 3.38 | `eq:curlpair` | 1667 | CURL |
+| Equation | 3.39 | `eq:fineprod` | 1682 | CURL |
+| Equation | 3.40 | `eq:zz` | 1703 | CURL |
+| Proposition | 3.4 | `prop:time` | 1707 | CORRECTION |
+| Equation | 3.41 | `eq:zeq` | 1717 | CORRECTION FIRST |
+| Equation | 3.42 | `eq:zerr` | 1720 | CORRECTION FIRST |
+| Equation | 3.43 | `eq:zder` | 1723 | CORRECTION FIRST |
+| Equation | 4.1 | `eq:older` | 1772 | PATH |
+| Equation | 4.2 | `eq:oldermass` | 1774 | PATH |
+| Equation | 4.3 | `eq:oldtime` | 1783 | PATH |
+| Equation | 4.4 | `eq:V01` | 1790 | PATH |
+| Equation | 4.5 | `eq:center` | 1801 | PATH |
+| Equation | 4.6 | `eq:drift` | 1806 | PATH |
+| Lemma | 4.1 | `lem:placement` | 1817 | PLACE |
+| Equation | 4.7 | `eq:w-norms` | 1837 | CROSS |
+| Equation | 4.8 | `eq:prod0` | 1855 | CROSS |
+| Equation | 4.9 | `eq:V1near` | 1869 | CROSS |
+| Equation | 4.10 | `eq:wfar` | 1874 | CROSS |
+| Equation | 4.11 | `eq:prod1` | 1891 | CROSS |
+| Equation | 4.12 | `eq:energycross` | 1912 | CROSS |
+| Equation | 4.13 | `eq:mixdef` | 1941 | ASSEMBLE |
+| Equation | 4.14 | `eq:assemble` | 1951 | ASSEMBLE |
+| Equation | 4.15 | `eq:remainingF` | 1977 | ASSEMBLE |
+| Equation | 4.16 | `eq:viscprofile` | 1986 | ASSEMBLE |
+| Equation | 4.17 | `eq:mod` | 1996 | ASSEMBLE |
+| Equation | 4.18 | `eq:mod-bound` | 2029 | ASSEMBLE |
+| Equation | 4.19 | `eq:energy-final` | 2061 | GAP |
+| Equation | 4.20 | `eq:clearance` | 2088 | GAP |
+| Equation | 4.21 | `eq:stepclose` | 2119 | BUDGET |
+| Equation | 4.22 | `eq:lapclose` | 2122 | BUDGET |
+| Equation | 4.23 | `eq:qgain` | 2147 | GAINS |
+| Equation | 4.24 | `eq:pgain` | 2149 | GAINS |
+| Equation | 4.25 | `eq:pressure` | 2176 | LIMIT PRESSURE |
+| Equation | 4.26 | `eq:peak` | 2194 | CORE |
+| Equation | 4.27 | `eq:lower-tail` | 2217 | PEAK |
+| Equation | 4.28 | `eq:negative` | 2240 | NEG |
+| Equation | 4.29 | `eq:weakprod` | 2251 | PRODUCT |
+| Proposition | 4.2 | `prop:tail` | 2318 | SLOW |
+| Equation | 4.30 | `eq:tailupper` | 2320 | SLOW |
+| Equation | 4.31 | `eq:slower` | 2385 | SLOW |
+| Equation | 5.1 | `eq:frac` | 2432 | INPUT |
+| Equation | 5.2 | `eq:ing` | 2439 | INPUT |
+| Equation | 5.3 | `eq:SLip` | 2454 | INPUT |
+| Equation | 5.4 | `eq:Smin` | 2459 | INPUT |
+| Equation | 5.5 | `eq:rawF` | 2469 | INPUT |
+| Equation | 5.6 | `eq:Lcut` | 2485 | CUTOFF |
+| Equation | 5.7 | `eq:Hcut` | 2497 | CUTOFF |
+| Equation | 5.8 | `eq:identityC` | 2511 | CUTOFF |
+| Equation | 5.9 | `eq:Cdual` | 2520 | CUTOFF |
+| Equation | 5.10 | `eq:Bseg` | 2542 | SEGMENT |
+| Equation | 5.11 | `eq:Bdiv` | 2548 | SEGMENT |
+| Lemma | 5.1 | `lem:segment` | 2553 | SEGMENT |
+| Equation | 5.12 | `eq:seg1` | 2557 | SEGMENT |
+| Equation | 5.13 | `eq:seg2` | 2559 | SEGMENT |
+| Equation | 5.14 | `eq:segkernel` | 2579 | SEGMENT |
+| Equation | 5.15 | `eq:Hnorm` | 2604 | COST |
+| Equation | 5.16 | `eq:HSder` | 2606 | COST |
+| Equation | 5.17 | `eq:DeltaC` | 2636 | COST |
+| Equation | 5.18 | `eq:Cbar` | 2648 | COMPACT |
+| Lemma | 5.2 | `lem:compact` | 2653 | COMPACT |
+| Equation | 5.19 | `eq:compact` | 2655 | COMPACT |
+| Equation | 5.20 | `eq:compactHd` | 2663 | COMPACT |
+| Equation | 5.21 | `eq:Jcompact` | 2673 | COMPACT |
+| Equation | 5.22 | `eq:Jnorm` | 2676 | COMPACT |
+| Equation | 5.23 | `eq:sym` | 2717 | COMPACT |
+| Equation | 5.24 | `eq:newbands` | 2776 | TRUNC |
+| Equation | 5.25 | `eq:truncated` | 2802 | TRUNC |
+| Equation | 5.26 | `eq:beforegroup` | 2834 | TRUNC |
+| Equation | 5.27 | `eq:misfit` | 2865 | GROUP |
+| Equation | 5.28 | `eq:Dj` | 2869 | GROUP |
+| Equation | 5.29 | `eq:floc` | 2877 | GROUP |
+| Equation | 5.30 | `eq:inputpos` | 2899 | ROTATE |
+| Equation | 5.31 | `eq:Ctime` | 2934 | LCOST |
+| Equation | 5.32 | `eq:theta-der` | 2942 | LCOST |
+| Equation | 5.33 | `eq:localnumbers` | 2970 | LCOST |
+| Equation | 5.34 | `eq:rawcut` | 2982 | LCOST |
+| Equation | 5.35 | `eq:Pcost` | 2988 | LCOST |
+| Equation | 5.36 | `eq:loczd` | 3001 | LCOST |
+| Equation | 5.37 | `eq:locz` | 3018 | LCOST |
+| Equation | 5.38 | `eq:linearC` | 3051 | LINEAR |
+| Equation | 5.39 | `eq:smallC` | 3062 | LINEAR |
+| Equation | 5.40 | `eq:vlocalone` | 3067 | OUTER |
+| Equation | 5.41 | `eq:vradius` | 3098 | OUTER |
+| Equation | 5.42 | `eq:vouter` | 3101 | OUTER |
+| Equation | 5.43 | `eq:innerdiff` | 3108 | INNER |
+| Equation | 5.44 | `eq:advC` | 3149 | ADVECT |
+| Equation | 5.45 | `eq:smalladvC` | 3209 | ADVECT |
+| Equation | 5.46 | `eq:locen` | 3215 | ADVECT |
+| Equation | 5.47 | `eq:localres` | 3240 | LSTEP |
+| Equation | 5.48 | `eq:identityS` | 3257 | LSTEP |
+| Equation | 5.49 | `eq:filteredC` | 3267 | LSTEP |
+| Equation | 5.50 | `eq:gplus` | 3314 | LOCALEND |
