@@ -8383,3 +8383,37 @@ import Hexagon
 #print axioms Hexagon.Positive.Plain.singleWave_trace
 #print axioms Hexagon.Positive.Plain.update_trace
 #print axioms Hexagon.Positive.Plain.History.update
+
+#print axioms Hexagon.Segment.mass_curlAdj_scaled_on
+#print axioms Hexagon.Segment.norm_curlAdj_scaled_on
+
+#print axioms Hexagon.Positive.Plain.SavedWave.Valid.smooth
+#print axioms Hexagon.Positive.Plain.GoodCorrection.of_increment
+#print axioms Hexagon.Positive.Plain.History.of_sequence
+#print axioms Hexagon.Positive.Plain.history_iff_sequence
+
+#print axioms Hexagon.Positive.Plain.StepConclusion.advance
+#print axioms Hexagon.Positive.Plain.eventual_step
+#print axioms Hexagon.Positive.Plain.StepConclusion.price
+#print axioms Hexagon.proposition21
+
+#print axioms Hexagon.Segment.sum_mass_coord_le
+#print axioms Hexagon.Segment.mass_dirs_curlAdj_le
+#print axioms Hexagon.Segment.mass_scaled_input_log
+#print axioms Hexagon.Segment.mass_curlAdj_input_log
+#print axioms Hexagon.Segment.mass_dir_curlAdj_scaled
+#print axioms Hexagon.Segment.mass_scaled_both_log
+#print axioms Hexagon.Segment.mass_curlAdj_both_log
+
+#print axioms Hexagon.Distribution.balance_low
+#print axioms Hexagon.Distribution.balance_high
+#print axioms Hexagon.Distribution.balanced_power
+#print axioms Hexagon.Distribution.weak_power
+
+#print axioms Hexagon.Distribution.cube_nonneg
+#print axioms Hexagon.Distribution.cubic_bound
+#print axioms Hexagon.Distribution.finite_volume_power
+#print axioms Hexagon.Distribution.weak_memLp
+#print axioms Hexagon.Distribution.interpolation_power
+#print axioms Hexagon.Distribution.interpolation
+#print axioms Hexagon.Distribution.cubic_interpolation

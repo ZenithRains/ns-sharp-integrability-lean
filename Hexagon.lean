@@ -781,3 +781,8 @@ public import Hexagon.PlainTubeScale
 public import Hexagon.SingleAdvance
 public import Hexagon.SingleIncrement
 public import Hexagon.SingleUpdateTrace
+public import Hexagon.DampedSingleHistory
+public import Hexagon.DampedSingleIteration
+public import Hexagon.SegmentAdjLog
+public import Hexagon.WeakBalance
+public import Hexagon.WeakInterpolation

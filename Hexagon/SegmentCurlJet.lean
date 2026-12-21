@@ -7,7 +7,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
 
-/-! 向量线段算子在两端的有序方向导数。保留线段权重的 1/2 和位移球的一阶矩。 -/
+/-! 向量线段算子在两端的有序方向导数。允许在中心密度上先作任意阶归一化有序导数。保留线段权重的 1/2 和位移球的一阶矩。 -/
 @[expose] public section
 noncomputable section
 namespace Hexagon.Segment
@@ -15,7 +15,7 @@ namespace Hexagon.Segment
 open Set Metric MeasureTheory Filter Hexagon.Fourier
 open scoped ContDiff Real
 
-variable {A B R U V : ℝ} {ρ : Vec → ℝ} {f : Vec → Vec} {l : List Vec}
+variable {A B R U V : ℝ} {ρ : Vec → ℝ} {f : Vec → Vec} {l d : List Vec}
 
 theorem norm_curlSlab (hsρ : tsupport ρ ⊆ closedBall 0 A)
     (hsf : tsupport f ⊆ closedBall 0 B) (hAB : 0 ≤ A+B)
@@ -124,24 +124,51 @@ theorem curlTopFactor_nonneg (k : ℕ) : 0 ≤ curlTopFactor k :=
 def curlJetCost (R : ℝ) (C N : ℕ → ℝ) (k : ℕ) :=
   leibnizSum k fun a b => R * (C a / R^a * N b)
 
+theorem mass_curlAdj_scaled_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
+    (hR : 0 < R) (hd : ∀ v ∈ d, ‖v‖ ≤ 1) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
+    (hl : ∀ v ∈ l, v ∈ E) (N : ℕ → ℝ)
+    (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, v ∈ E) →
+      mass (dirs b f) ≤ N b.length) :
+    mass (dirs l (curlAdj (scaledDensity hR d) f)) ≤ curlJetCost R (fun k => curlMassFactor (k+d.length)) N l.length := by
+  have hsρ := tsupport_scaledDensity hR d
+  refine dirs_curlAdj_le_on E mass mass_add_le (contDiff_scaledDensity hR d) hf hsρ hsf _ hl ?_
+  intro a b hab ha hb
+  have hA := mass_dirs_scaledDensity (l := a) hR hd (fun v h => hE v (ha v h))
+  have hB := hN b (by omega) hb
+  refine (mass_curlAdj (contDiff_dirs (contDiff_scaledDensity hR d) a) (contDiff_dirs hf b)
+    ((tsupport_dirs _ a).trans hsρ) ((tsupport_dirs _ b).trans hsf) (by positivity)).trans ?_
+  have hA₀ := (mass_nonneg _).trans hA
+  have hB₀ := mass_nonneg (dirs b f)
+  calc
+    _ ≤ (1/2) * (R/16 + R) * ((R^a.length)⁻¹ * densityMass (a.length+d.length)) * N b.length := by gcongr
+    _ = _ := by unfold curlMassFactor; rw [div_eq_mul_inv]; ring
+
+theorem norm_curlAdj_scaled_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
+    (hR : 0 < R) (hd : ∀ v ∈ d, ‖v‖ ≤ 1) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
+    (hl : ∀ v ∈ l, v ∈ E) (N : ℕ → ℝ)
+    (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, v ∈ E) →
+      ∀ x, ‖dirs b f x‖ ≤ N b.length) (x : Vec) :
+    ‖dirs l (curlAdj (scaledDensity hR d) f) x‖ ≤ curlJetCost R (fun k => curlTopFactor (k+d.length)) N l.length := by
+  have hsρ := tsupport_scaledDensity hR d
+  refine dirs_curlAdj_le_on E (fun g => ‖g x‖) (fun _ _ => norm_add_le _ _)
+    (contDiff_scaledDensity hR d) hf hsρ hsf _ hl ?_
+  intro a b hab ha hb
+  refine (norm_curlAdj (contDiff_dirs (contDiff_scaledDensity hR d) a) (contDiff_dirs hf b)
+    ((tsupport_dirs _ a).trans hsρ) ((tsupport_dirs _ b).trans hsf) (by positivity)
+    (norm_dirs_scaledDensity (l := a) hR hd (fun v h => hE v (ha v h)))
+    (hN b (by omega) hb) x).trans_eq ?_
+  unfold curlTopFactor
+  field_simp
+  ring
+
 theorem mass_curlAdj_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
     (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
     (hl : ∀ v ∈ l, v ∈ E) (N : ℕ → ℝ)
     (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, v ∈ E) →
       mass (dirs b f) ≤ N b.length) :
     mass (dirs l (curlAdj (density hR) f)) ≤ curlJetCost R curlMassFactor N l.length := by
-  have hsρ := (density_tsupport hR).subset
-  refine dirs_curlAdj_le_on E mass mass_add_le (density_smooth hR) hf hsρ hsf _ hl ?_
-  intro a b hab ha hb
-  have hA := mass_density_dirs (l := a) hR (fun v h => hE v (ha v h))
-  have hB := hN b (by omega) hb
-  refine (mass_curlAdj (contDiff_dirs (density_smooth hR) a) (contDiff_dirs hf b)
-    ((tsupport_dirs _ a).trans hsρ) ((tsupport_dirs _ b).trans hsf) (by positivity)).trans ?_
-  have hA₀ := (mass_nonneg _).trans hA
-  have hB₀ := mass_nonneg (dirs b f)
-  calc
-    _ ≤ (1/2) * (R/16 + R) * ((R^a.length)⁻¹ * densityMass a.length) * N b.length := by gcongr
-    _ = _ := by unfold curlMassFactor; rw [div_eq_mul_inv]; ring
+  simpa only [scaledDensity_nil,List.length_nil,Nat.add_zero] using
+    mass_curlAdj_scaled_on (d := []) hE hR (by simp) hf hsf hl N hN
 
 theorem norm_curlAdj_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
     (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
@@ -149,16 +176,7 @@ theorem norm_curlAdj_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
     (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, v ∈ E) →
       ∀ x, ‖dirs b f x‖ ≤ N b.length) (x : Vec) :
     ‖dirs l (curlAdj (density hR) f) x‖ ≤ curlJetCost R curlTopFactor N l.length := by
-  have hsρ := (density_tsupport hR).subset
-  refine dirs_curlAdj_le_on E (fun g => ‖g x‖) (fun _ _ => norm_add_le _ _)
-    (density_smooth hR) hf hsρ hsf _ hl ?_
-  intro a b hab ha hb
-  refine (norm_curlAdj (contDiff_dirs (density_smooth hR) a) (contDiff_dirs hf b)
-    ((tsupport_dirs _ a).trans hsρ) ((tsupport_dirs _ b).trans hsf) (by positivity)
-    (norm_density_dirs (l := a) hR (fun v h => hE v (ha v h)))
-    (hN b (by omega) hb) x).trans_eq ?_
-  unfold curlTopFactor
-  field_simp
-  ring
+  simpa only [scaledDensity_nil,List.length_nil,Nat.add_zero] using
+    norm_curlAdj_scaled_on (d := []) hE hR (by simp) hf hsf hl N hN x
 
 end Hexagon.Segment
