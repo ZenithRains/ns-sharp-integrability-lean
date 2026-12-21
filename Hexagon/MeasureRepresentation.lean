@@ -14,14 +14,15 @@ noncomputable section
 namespace Hexagon.Fourier
 open MeasureTheory Set
 open scoped ENNReal RealInnerProductSpace
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
-  {μ : Measure Torus} {σ : VectorMeasure Torus H} {w : Torus → H}
+section Pairing
+variable {X : Type*} [MeasurableSpace X] {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+  {μ : Measure X} {σ : VectorMeasure X H} {w : X → H}
 
-def vectorPairing (σ : VectorMeasure Torus H) (f : Torus → H) : ℝ :=
+def vectorPairing (σ : VectorMeasure X H) (f : X → H) : ℝ :=
   σ.integral f (innerSL ℝ)
 
 theorem integrable_inner_unit (hw : Integrable w μ) (hp : ∀ᵐ x ∂μ, ‖w x‖ = 1)
-    {f : Torus → H} (hf : Integrable f μ) :
+    {f : X → H} (hf : Integrable f μ) :
     Integrable (fun x => ⟪f x, w x⟫) μ := by
   refine hf.norm.mono' (hf.aestronglyMeasurable.inner hw.aestronglyMeasurable) ?_
   filter_upwards [hp] with x hx
@@ -56,11 +57,11 @@ theorem variation_polar (hw : Integrable w μ) (hp : ∀ᵐ x ∂μ, ‖w x‖ =
   rw [← ofReal_norm, hx, ENNReal.ofReal_one, Pi.one_apply]
 
 theorem vectorPairing_polar (hw : Integrable w μ) (hp : ∀ᵐ x ∂μ, ‖w x‖ = 1)
-    {f : Torus → H} (hf : Integrable f μ) :
+    {f : X → H} (hf : Integrable f μ) :
     vectorPairing (μ.withDensityᵥ w) f = ∫ x, ⟪f x, w x⟫ ∂μ := by
   let σ := μ.withDensityᵥ w
   have he : σ.variation = μ := variation_polar hw hp
-  have hi {g : Torus → H} (hg : Integrable g μ) : σ.Integrable g := by
+  have hi {g : X → H} (hg : Integrable g μ) : σ.Integrable g := by
     change Integrable g σ.variation
     rwa [he]
   apply hf.induction (P := fun f => vectorPairing σ f = ∫ x, ⟪f x, w x⟫ ∂μ)
@@ -88,7 +89,10 @@ theorem vectorPairing_polar (hw : Integrable w μ) (hp : ∀ᵐ x ∂μ, ‖w x�
     exact (VectorMeasure.integral_congr_ae heq.symm).trans (hg.trans (integral_congr_ae
       (hgk.mono (fun x hx => congrArg (fun y => ⟪y, w x⟫) hx))))
 
+end Pairing
 
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+  {μ : Measure Torus} {σ : VectorMeasure Torus H}
 
 section Minimum
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]

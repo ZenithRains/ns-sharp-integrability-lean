@@ -8601,3 +8601,66 @@ import Hexagon
 #print axioms Hexagon.Fourier.polarField_mass
 #print axioms Hexagon.Fourier.polarField_unit
 #print axioms Hexagon.Fourier.vectorPairing_polarField
+
+#print axioms Hexagon.Damped.JointBound.window
+#print axioms Hexagon.Damped.BandSource.integral_same_on_support
+#print axioms Hexagon.Damped.BandSource.short_window
+#print axioms Hexagon.Damped.applied_window
+#print axioms Hexagon.Damped.BandEvolution.congr
+#print axioms Hexagon.Damped.BoundedPartialsOn.congr
+#print axioms Hexagon.Damped.TimeTrace.mono
+#print axioms Hexagon.Damped.TimeCorrection.congr
+#print axioms Hexagon.Damped.WholeCorrection.trace
+#print axioms Hexagon.Damped.WholeCorrection.total
+#print axioms Hexagon.Damped.WholeCorrection.zeq
+#print axioms Hexagon.Damped.WholeCorrection.zall
+#print axioms Hexagon.Damped.WholeCorrection.zerr
+#print axioms Hexagon.Damped.WholeCorrection.zder
+#print axioms Hexagon.Damped.WholeCorrection.trace_potential
+#print axioms Hexagon.Damped.wholeApplied_of_windows
+
+#print axioms Hexagon.Damped.proposition_3_4_global
+#print axioms Hexagon.Damped.selectedVelocity_quiet
+#print axioms Hexagon.Damped.selectedVelocity_support
+#print axioms Hexagon.Damped.selectedVelocity_compact
+#print axioms Hexagon.Damped.selectedVelocity_clearance
+
+#print axioms Hexagon.Fourier.convolve_polarField
+#print axioms Hexagon.Fourier.measurePotential_density
+#print axioms Hexagon.Fourier.projected_convolution
+#print axioms Hexagon.Fourier.measureStressPotential_density
+
+#print axioms Hexagon.Positive.lemma_2_5_general
+
+#print axioms Hexagon.Damped.EuclideanEnvelope.mass_pos
+#print axioms Hexagon.Damped.EuclideanEnvelope.lattice_compare
+#print axioms Hexagon.Damped.EuclideanEnvelope.lattice_summable
+#print axioms Hexagon.Damped.EuclideanEnvelope.period_slow
+#print axioms Hexagon.Damped.EuclideanEnvelope.period_continuous
+#print axioms Hexagon.Damped.EuclideanEnvelope.period_test
+#print axioms Hexagon.Damped.EuclideanEnvelope.period_kernel
+#print axioms Hexagon.Positive.physicalKernel_eq
+#print axioms Hexagon.Positive.physicalKernel_lattice
+#print axioms Hexagon.Positive.physicalKernel_summable
+#print axioms Hexagon.Positive.physicalKernel_nonneg
+#print axioms Hexagon.Positive.physicalKernel_mass
+#print axioms Hexagon.Positive.physical_positiveAverage
+
+#print axioms Hexagon.Sobolev.interval_repr
+#print axioms Hexagon.Sobolev.line_bound
+#print axioms Hexagon.Sobolev.grid_bound
+#print axioms Hexagon.Sobolev.first_order
+#print axioms Hexagon.Sobolev.smooth_scalar
+
+#print axioms Hexagon.Fourier.realMode_mul
+#print axioms Hexagon.Fourier.measurable_realMode
+#print axioms Hexagon.Fourier.measurable_of_mFourier
+#print axioms Hexagon.Fourier.norm_vectorPairing_le
+#print axioms Hexagon.Fourier.vectorFunctional_apply
+#print axioms Hexagon.Fourier.norm_vectorFunctional
+#print axioms Hexagon.Fourier.exists_integral_measure
+#print axioms Hexagon.Fourier.MeasurableModes.pair
+#print axioms Hexagon.Fourier.MeasurableModes.integral
+#print axioms Hexagon.Fourier.MeasurableModes.setIntegral
+
+#print axioms Hexagon.Damped.totalVelocity_patch

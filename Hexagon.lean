@@ -808,3 +808,10 @@ public import Hexagon.SmoothEnergyBalance
 public import Hexagon.SmoothEnergyTrace
 public import Hexagon.TravelScale
 public import Hexagon.VectorPolar
+public import Hexagon.CorrectionPatching
+public import Hexagon.GlobalCorrection
+public import Hexagon.HeatMeasureDensity
+public import Hexagon.PositiveGeneral
+public import Hexagon.PositivePeriod
+public import Hexagon.SobolevGrid
+public import Hexagon.TimeModes

@@ -56,14 +56,15 @@ theorem stressNorm_le_variation_all {σ : VectorMeasure Torus StressSpace}
   dualSize_le_variation (J := stressTest D) ((stress_all_tests σ D G).mp h)
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
-    {μ : Measure Torus} {w : Torus → H}
+section
+variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {w : X → H}
 
 theorem variation_density (hw : Integrable w μ) :
     (μ.withDensityᵥ w).variation univ = ENNReal.ofReal (∫ x, ‖w x‖ ∂μ) := by
   rw [Measure.variation_withDensityᵥ hw,withDensity_apply _ MeasurableSet.univ,
     Measure.restrict_univ,ofReal_integral_norm_eq_lintegral_eNorm hw]
 
-theorem vectorPairing_density (hw : Integrable w μ) {f : Torus → H}
+theorem vectorPairing_density (hw : Integrable w μ) {f : X → H}
     (hf : Integrable f (μ.withDensityᵥ w).variation) :
     vectorPairing (μ.withDensityᵥ w) f = ∫ x, ⟪f x, w x⟫ ∂μ := by
   let g := fun x => ‖w x‖ₑ
@@ -91,6 +92,10 @@ theorem vectorPairing_density (hw : Integrable w μ) {f : Torus → H}
   change (g x).toReal * ⟪f x,v x⟫ = ⟪f x,w x⟫
   rw [← real_inner_smul_right]
   exact congrArg (fun y => ⟪f x,y⟫) (congrFun he x)
+
+end
+
+variable {μ : Measure Torus} {w : Torus → H}
 
 theorem vectorPairing_density_continuous (hw : Integrable w μ) {f : Torus → H}
     (hf : Continuous f) :

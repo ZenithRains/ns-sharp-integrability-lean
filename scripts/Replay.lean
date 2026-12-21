@@ -81,7 +81,12 @@ def main (args : List String) : IO Unit := do
             throw <| IO.userError s!"duplicate declaration {ci.name} in {n}"
           constants := constants.insert ci.name ci
         IO.println s!"replaying {n}"
+        (← IO.getStdout).flush
+        let start ← IO.monoMsNow
         env ← env.replay constants
+        let elapsed := (← IO.monoMsNow) - start
+        if elapsed > 2000 then
+          IO.println s!"kernel replay {n} took {elapsed} ms"
         for ci in d.constants do
           if !ci.isUnsafe && !ci.isPartial && (env.find? ci.name).isNone then
             throw <| IO.userError s!"missing checked declaration {ci.name}"

@@ -132,6 +132,8 @@ flowchart TD
 
 KERNEL 在 `HeatTensor` 允许任意有限变差的向量测度或张量测度，另见 `ResidualBands`、`ResidualCutoff` 和 `HighStress`。DUAL 的两种表述见 `ProjectedMeasure`。SEGMENT 和 COMPACT 的补充核验见 `SegmentAdjLog` 和 `ActualLayerStress`。
 
+POS 的一般 L¹ 输入见 [PositiveGeneral](Hexagon/PositiveGeneral.lean)，逐点式取频带连续代表，给定输入保留几乎处处式。CORRECTION 见 [GlobalCorrection](Hexagon/GlobalCorrection.lean)。先由同一组离散选择得到全部有限环境窗上的结果，再用 [CorrectionPatching](Hexagon/CorrectionPatching.lean) 的窗口一致性拼接，故全过去和各组截断共享选择。实际步骤验证漂移和源项条件，独立命题将这些作为输入。
+
 ## 实例化时必须重查的边
 
 1. STEP 的上界不能推出 CORE。保留补能涡的振幅、位置和旧场估计。先固定正能量时刻，再选起始步。
