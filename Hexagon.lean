@@ -786,3 +786,12 @@ public import Hexagon.DampedSingleIteration
 public import Hexagon.SegmentAdjLog
 public import Hexagon.WeakBalance
 public import Hexagon.WeakInterpolation
+public import Hexagon.ActualLayerStress
+public import Hexagon.HighStress
+public import Hexagon.PeriodicApplication
+public import Hexagon.PlainSpeed
+public import Hexagon.SmoothEnergyLocal
+public import Hexagon.SmoothEnergySpatial
+public import Hexagon.SmoothEnergyTime
+public import Hexagon.WeakClosed
+public import Hexagon.WeakTime

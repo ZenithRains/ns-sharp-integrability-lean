@@ -16,7 +16,8 @@ namespace Hexagon.Distribution
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology Real
 
-variable {F : Type*} [NormedAddCommGroup F] {f : Torus → F} {p q s A B : ℝ}
+variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
+    {μ : Measure X} {f : X → F} {p q s A B : ℝ}
 
 theorem balance_low (hp : p < s) (hA : 0 < A) (hB : 0 < B) :
     A * ((B/A)^((s-p)⁻¹))^(q-p) = A^((s-q)/(s-p))*B^((q-p)/(s-p)) := by
@@ -36,15 +37,15 @@ theorem balance_high (hp : p < s) (hA : 0 < A) (hB : 0 < B) :
     Real.rpow_sub hB,Real.rpow_one, inv_div]
   ring
 
-theorem balanced_power (hf : AEStronglyMeasurable f dx) (hq : 0 < q)
+theorem balanced_power (hμ : FiniteLevels μ f) (hf : AEStronglyMeasurable f μ) (hq : 0 < q)
     (hp : p < q) (hs : q < s) (hA : 0 < A) (hB : 0 < B)
-    (ha : ∀ r : ℝ, 0 < r → r^p * dx.real {x | r < ‖f x‖} ≤ A)
-    (hb : ∀ r : ℝ, 0 < r → r^s * dx.real {x | r < ‖f x‖} ≤ B) :
-    MemLp f (ENNReal.ofReal q) dx ∧
-      (eLpNorm f (ENNReal.ofReal q) dx).toReal ^ q ≤
+    (ha : ∀ r : ℝ, 0 < r → r^p * μ.real {x | r < ‖f x‖} ≤ A)
+    (hb : ∀ r : ℝ, 0 < r → r^s * μ.real {x | r < ‖f x‖} ≤ B) :
+    MemLp f (ENNReal.ofReal q) μ ∧
+      (eLpNorm f (ENNReal.ofReal q) μ).toReal ^ q ≤
         (q/(q-p)+q/(s-q))*A^((s-q)/(s-p))*B^((q-p)/(s-p)) := by
   let R := (B/A)^((s-p)⁻¹)
-  obtain ⟨hm,hh⟩ := split_power hf hq hp hs (R := R) (by unfold R; positivity) hA.le hB.le ha hb
+  obtain ⟨hm,hh⟩ := split_power hμ hf hq hp hs (R := R) (by unfold R; positivity) hA.le hB.le ha hb
   refine ⟨hm,hh.trans_eq ?_⟩
   calc
     _ = q/(q-p)*(A*R^(q-p)) + q/(s-q)*(B*R^(q-s)) := by ring
@@ -53,14 +54,14 @@ theorem balanced_power (hf : AEStronglyMeasurable f dx) (hq : 0 < q)
       rw [balance_low (hp.trans hs) hA hB, balance_high (hp.trans hs) hA hB]
       ring
 
-theorem weak_power (hf : AEStronglyMeasurable f dx) (hq : 0 < q)
+theorem weak_power (hμ : FiniteLevels μ f) (hf : AEStronglyMeasurable f μ) (hq : 0 < q)
     (hp : p < q) (hs : q < s) (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (ha : ∀ r : ℝ, 0 < r → r^p * dx.real {x | r < ‖f x‖} ≤ A)
-    (hb : ∀ r : ℝ, 0 < r → r^s * dx.real {x | r < ‖f x‖} ≤ B) :
-    MemLp f (ENNReal.ofReal q) dx ∧
-      (eLpNorm f (ENNReal.ofReal q) dx).toReal ^ q ≤
+    (ha : ∀ r : ℝ, 0 < r → r^p * μ.real {x | r < ‖f x‖} ≤ A)
+    (hb : ∀ r : ℝ, 0 < r → r^s * μ.real {x | r < ‖f x‖} ≤ B) :
+    MemLp f (ENNReal.ofReal q) μ ∧
+      (eLpNorm f (ENNReal.ofReal q) μ).toReal ^ q ≤
         (q/(q-p)+q/(s-q))*A^((s-q)/(s-p))*B^((q-p)/(s-p)) := by
-  refine ⟨(split_power hf hq hp hs zero_lt_one hA hB ha hb).1,?_⟩
+  refine ⟨(split_power hμ hf hq hp hs zero_lt_one hA hB ha hb).1,?_⟩
   have h₁ := (div_pos (sub_pos.mpr hs) (sub_pos.mpr (hp.trans hs))).le
   have h₂ := (div_pos (sub_pos.mpr hp) (sub_pos.mpr (hp.trans hs))).le
   have ht : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
@@ -70,7 +71,7 @@ theorem weak_power (hf : AEStronglyMeasurable f dx) (hq : 0 < q)
   apply ge_of_tendsto hlim
   filter_upwards [self_mem_nhdsWithin] with t ht'
   have ht₀ : 0 < t := ht'
-  exact (balanced_power hf hq hp hs (add_pos_of_nonneg_of_pos hA ht₀)
+  exact (balanced_power hμ hf hq hp hs (add_pos_of_nonneg_of_pos hA ht₀)
     (add_pos_of_nonneg_of_pos hB ht₀)
     (fun r hr => (ha r hr).trans (le_add_of_nonneg_right ht₀.le))
     (fun r hr => (hb r hr).trans (le_add_of_nonneg_right ht₀.le))).2

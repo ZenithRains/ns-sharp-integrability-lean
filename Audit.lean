@@ -8417,3 +8417,81 @@ import Hexagon
 #print axioms Hexagon.Distribution.interpolation_power
 #print axioms Hexagon.Distribution.interpolation
 #print axioms Hexagon.Distribution.cubic_interpolation
+
+#print axioms Hexagon.Distribution.finiteLevels_of_memLp
+
+#print axioms Hexagon.Distribution.torus_cubic
+
+#print axioms Hexagon.Pace.layerPatchCost_le_price
+#print axioms Hexagon.Pace.eventually_layerPrice_small
+#print axioms Hexagon.Positive.eventual_actual_layerStress
+
+#print axioms Hexagon.Fourier.tensorValue_series
+#print axioms Hexagon.Fourier.tensorSeries_L1
+#print axioms Hexagon.Fourier.tensorSeries_symmetric_trace
+#print axioms Hexagon.Fourier.tensorSeries_action
+#print axioms Hexagon.Fourier.vectorMultiplier_symbol_sub
+#print axioms Hexagon.Fourier.bandTest_sub
+#print axioms Hexagon.Fourier.highStressCost_pos
+#print axioms Hexagon.Fourier.highPiece_integrable
+#print axioms Hexagon.Fourier.highPiece_mass
+#print axioms Hexagon.Fourier.hasSum_wavelength
+#print axioms Hexagon.Fourier.highPiece_mass_series
+#print axioms Hexagon.Fourier.highStress_symmetric_trace
+#print axioms Hexagon.Fourier.highStress_integrable
+#print axioms Hexagon.Fourier.highStress_mass
+#print axioms Hexagon.Fourier.highPiece_action
+#print axioms Hexagon.Fourier.highResidual_bound
+#print axioms Hexagon.Fourier.lowResidual_tendsto
+#print axioms Hexagon.Fourier.highStress_action
+#print axioms Hexagon.Fourier.highPiece_shift
+#print axioms Hexagon.Fourier.highStress_tail
+
+#print axioms Hexagon.ContinuousLp.as_path
+#print axioms Hexagon.bump_positive_on
+#print axioms Hexagon.bump_violates_trace
+#print axioms Hexagon.periodic_zero_trace_pair
+
+#print axioms Hexagon.Positive.Plain.closed_speed
+#print axioms Hexagon.Positive.Plain.closed_torus_speed
+#print axioms Hexagon.Positive.Plain.lip_window_zero
+#print axioms Hexagon.Positive.Plain.lip_full_of_window
+
+#print axioms Hexagon.SmoothEnergy.SmoothOn.test_at
+#print axioms Hexagon.SmoothEnergy.SmoothOn.slice
+#print axioms Hexagon.SmoothEnergy.continuous_spatialIntegral
+#print axioms Hexagon.SmoothEnergy.detect
+#print axioms Hexagon.SmoothEnergy.gradient_pair
+#print axioms Hexagon.SmoothEnergy.solenoidal
+#print axioms Hexagon.SmoothEnergy.SmoothOn.solenoidal
+
+#print axioms Hexagon.SmoothEnergy.dissipation_nonneg
+#print axioms Hexagon.SmoothEnergy.ltwo_sq
+#print axioms Hexagon.SmoothEnergy.dissipation_eq
+#print axioms Hexagon.SmoothEnergy.flux_zero
+#print axioms Hexagon.SmoothEnergy.diffusion_energy
+#print axioms Hexagon.SmoothEnergy.spatial_energy
+
+#print axioms Hexagon.SmoothEnergy.continuous_rateValue
+#print axioms Hexagon.SmoothEnergy.continuous_rate
+#print axioms Hexagon.SmoothEnergy.continuous_dissipation
+#print axioms Hexagon.SmoothEnergy.norm_sq_deriv
+#print axioms Hexagon.SmoothEnergy.energy_deriv
+#print axioms Hexagon.SmoothEnergy.energy_c1
+#print axioms Hexagon.SmoothEnergy.weighted_rate
+#print axioms Hexagon.SmoothEnergy.test_weight
+#print axioms Hexagon.SmoothEnergy.momentum_weight
+#print axioms Hexagon.SmoothEnergy.momentum_integral
+
+#print axioms Hexagon.Distribution.superlevel_sub
+#print axioms Hexagon.Distribution.sub_bound
+#print axioms Hexagon.Distribution.approx_bound
+#print axioms Hexagon.Distribution.closed_bound
+
+#print axioms Hexagon.Distribution.frequent_of_ae
+#print axioms Hexagon.Distribution.bound_each_time
+#print axioms Hexagon.Distribution.tendsto_interpolation
+#print axioms Hexagon.Distribution.strong_intermediate
+#print axioms Hexagon.Distribution.strong_Icc
+#print axioms Hexagon.Distribution.strong_univ
+#print axioms Hexagon.Distribution.continuous_of_ae_weak
