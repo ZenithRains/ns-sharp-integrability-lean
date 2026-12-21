@@ -136,6 +136,8 @@ POS 的一般 L¹ 输入见 [PositiveGeneral](Hexagon/PositiveGeneral.lean)，�
 
 IDEA 的实际向量测度见 [PathIdentity](Hexagon/PathIdentity.lean) 和 [HillPathTest](Hexagon/HillPathTest.lean)，主脉冲与填充脉冲的单项预算见 PathPrimary 和 PathCell。REG 另有同一组梯度代表 CommonGradient。PRESSURE 另见逐时分布 PressureAt 和 PressurePath。引言的平移轨道由 TranslationOrbit 处理。整个区间的强连续嵌入见 SobolevContinuity，弱三拟范数对照见 WeakSize。
 
+SCALE 的欧氏弱三缩放不变性与有限区间无穷端点控制另见 [EuclideanWeak](Hexagon/EuclideanWeak.lean)。FOURIER 与 NEG 由 [NegativeOperator](Hexagon/NegativeOperator.lean)、[IntervalEvolution](Hexagon/IntervalEvolution.lean) 和 [NegativeBalance](Hexagon/NegativeBalance.lean) 完成，PRODUCT 由 [WeakProduct](Hexagon/WeakProduct.lean) 的光滑二进跃迁层和低通逼近给出，ABSORB、CONTINUE、UNIQUE 与 END 的端点零迹唯一性推论汇集于 [EndpointUniqueness](Hexagon/EndpointUniqueness.lean)。
+
 ## 实例化时必须重查的边
 
 1. STEP 的上界不能推出 CORE。保留补能涡的振幅、位置和旧场估计。先固定正能量时刻，再选起始步。

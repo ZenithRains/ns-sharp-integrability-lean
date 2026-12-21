@@ -843,3 +843,9 @@ public import Hexagon.SobolevTorus
 public import Hexagon.SobolevVector
 public import Hexagon.TranslationOrbit
 public import Hexagon.WeakSize
+public import Hexagon.EndpointUniqueness
+public import Hexagon.EuclideanWeak
+public import Hexagon.IntervalEvolution
+public import Hexagon.NegativeBalance
+public import Hexagon.NegativeOperator
+public import Hexagon.WeakProduct
