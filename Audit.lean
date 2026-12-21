@@ -8316,3 +8316,70 @@ import Hexagon
 #print axioms Hexagon.Tube.log_inv_tendsto
 #print axioms Hexagon.Tube.rate_tendsto
 #print axioms Hexagon.Tube.normalized_tendsto
+
+#print axioms Hexagon.Positive.Plain.residual_unique
+#print axioms Hexagon.Positive.Plain.StageConditions.input
+#print axioms Hexagon.Positive.Plain.StageConditions.physical
+#print axioms Hexagon.Positive.Plain.StageConditions.of_input
+#print axioms Hexagon.Positive.Plain.stageConditions_iff
+#print axioms Hexagon.Positive.Plain.StageConditions.initial
+
+#print axioms Hexagon.Positive.Plain.eventual_ready
+
+#print axioms Hexagon.Positive.Plain.profileKernel_radius
+#print axioms Hexagon.Positive.Plain.profileKernel_radial
+#print axioms Hexagon.Positive.Plain.record_two
+#print axioms Hexagon.Positive.Plain.record_new
+
+#print axioms Hexagon.Euclidean.partial_rescale
+#print axioms Hexagon.Euclidean.velocity_apply
+#print axioms Hexagon.Euclidean.velocity_gradient
+#print axioms Hexagon.Euclidean.divergence_scale
+#print axioms Hexagon.Euclidean.equation_scale
+#print axioms Hexagon.Euclidean.scaled_equations
+
+#print axioms Hexagon.Distribution.integral_power
+#print axioms Hexagon.Distribution.layers
+#print axioms Hexagon.Distribution.layer_le
+#print axioms Hexagon.Distribution.low_layers
+#print axioms Hexagon.Distribution.high_layers
+#print axioms Hexagon.Distribution.norm_of_power_le
+#print axioms Hexagon.Distribution.split_power
+#print axioms Hexagon.Distribution.quadratic_bound
+
+#print axioms Hexagon.Positive.Plain.gap_ge
+#print axioms Hexagon.Positive.Plain.old_tick
+#print axioms Hexagon.Positive.Plain.meetings_card
+#print axioms Hexagon.Positive.Plain.mem_meetings
+#print axioms Hexagon.Positive.Plain.frozen_center
+#print axioms Hexagon.Positive.Plain.Valid.moving
+
+#print axioms Hexagon.Positive.Plain.Cleared.flow
+#print axioms Hexagon.Positive.Plain.Motion.motion
+#print axioms Hexagon.Positive.Plain.Motion.speed
+#print axioms Hexagon.Positive.Plain.Motion.separated
+#print axioms Hexagon.Positive.Plain.Motion.old_gap
+#print axioms Hexagon.Positive.Plain.Motion.old_separated
+#print axioms Hexagon.Positive.Plain.Motion.displacement
+#print axioms Hexagon.Positive.Plain.eventual_motion
+
+#print axioms Hexagon.Positive.Plain.Cleared.perturb
+#print axioms Hexagon.Positive.Plain.relative_height
+#print axioms Hexagon.Positive.Plain.eventual_place
+
+#print axioms Hexagon.Positive.Plain.tubeCost_fine
+#print axioms Hexagon.Positive.Plain.tube_small
+#print axioms Hexagon.Positive.Plain.placement_budget
+
+#print axioms Hexagon.Positive.Plain.eventual_single_advance
+
+#print axioms Hexagon.Positive.Plain.increment_two
+#print axioms Hexagon.Positive.Plain.increment_two_uniform
+#print axioms Hexagon.Positive.Plain.single_energy_upper
+#print axioms Hexagon.Positive.Plain.single_increment
+#print axioms Hexagon.Positive.Plain.single_gap_scaled
+
+#print axioms Hexagon.Positive.Plain.singleWave_project
+#print axioms Hexagon.Positive.Plain.singleWave_trace
+#print axioms Hexagon.Positive.Plain.update_trace
+#print axioms Hexagon.Positive.Plain.History.update

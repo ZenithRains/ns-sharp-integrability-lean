@@ -769,3 +769,15 @@ public import Hexagon.SinglePrice
 public import Hexagon.SingleRestore
 public import Hexagon.Tube
 public import Hexagon.TubeGrowth
+public import Hexagon.DampedSingleHypotheses
+public import Hexagon.DampedSingleReady
+public import Hexagon.DampedSingleRecord
+public import Hexagon.EuclideanEquation
+public import Hexagon.LayerPower
+public import Hexagon.PlainMeet
+public import Hexagon.PlainMotion
+public import Hexagon.PlainPlacement
+public import Hexagon.PlainTubeScale
+public import Hexagon.SingleAdvance
+public import Hexagon.SingleIncrement
+public import Hexagon.SingleUpdateTrace
