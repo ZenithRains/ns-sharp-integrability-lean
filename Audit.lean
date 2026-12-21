@@ -8187,3 +8187,132 @@ import Hexagon
 
 #print axioms Hexagon.Positive.Plain.singleWave_after_correction
 #print axioms Hexagon.Positive.Plain.singleWave_step
+
+#print axioms Hexagon.Damped.smul_gradient_laplace
+#print axioms Hexagon.Damped.smul_pair_energy
+#print axioms Hexagon.Damped.TotalBounds.smul_energy
+#print axioms Hexagon.Damped.TimeCorrection.product_bounds
+
+#print axioms Hexagon.Positive.Plain.sourceBound_pos
+#print axioms Hexagon.Positive.Plain.sourceForce_pos
+#print axioms Hexagon.Positive.Plain.sourceStress_pos
+#print axioms Hexagon.Positive.Plain.off_grid
+#print axioms Hexagon.Positive.Plain.source_price
+#print axioms Hexagon.Positive.Plain.Input.grid
+
+#print axioms Hexagon.Positive.Plain.gate_power
+#print axioms Hexagon.Positive.Plain.sqrt_weighted_power
+#print axioms Hexagon.Positive.Plain.gateForceFactor_nonneg
+#print axioms Hexagon.Positive.Plain.gateStressFactor_nonneg
+#print axioms Hexagon.Positive.Plain.gate_force_margin
+#print axioms Hexagon.Positive.Plain.gate_stress_margin
+#print axioms Hexagon.Positive.Plain.single_top_margin
+#print axioms Hexagon.Positive.Plain.total_margins
+
+#print axioms Hexagon.Positive.Plain.correctionSlopeCost_nonneg
+#print axioms Hexagon.Positive.Plain.eventual_single_prices
+
+#print axioms Hexagon.Damped.coeff_of_bound
+#print axioms Hexagon.Damped.partials_replicate
+#print axioms Hexagon.Damped.coeff_moment_of_bound
+#print axioms Hexagon.Damped.TimeLipschitzOn.coeff_increment
+#print axioms Hexagon.Damped.TimeLipschitzOn.coeff_deriv_ae
+#print axioms Hexagon.Damped.TimeLipschitzOn.coeff_slope_bound
+#print axioms Hexagon.Damped.TimeLipschitzOn.deriv_moments
+#print axioms Hexagon.Damped.temporalCoeff_slope
+#print axioms Hexagon.Damped.TimeLipschitzOn.slope_limit_coord
+#print axioms Hexagon.Damped.TimeLipschitzOn.slope_limit
+#print axioms Hexagon.Damped.TimeLipschitzOn.trace
+#print axioms Hexagon.Damped.globalTrace_of_lipschitz
+#print axioms Hexagon.Damped.temporal_deriv_conj
+#print axioms Hexagon.Damped.temporalSlope_partial
+#print axioms Hexagon.Damped.GlobalTrace.partial
+#print axioms Hexagon.Damped.GlobalTrace.partials
+#print axioms Hexagon.Damped.GlobalTrace.strong_partials
+#print axioms Hexagon.Damped.GlobalTrace.simultaneous
+
+#print axioms Hexagon.sqrt_increment
+#print axioms Hexagon.sqrt_lipschitz
+#print axioms Hexagon.compact_sqrt_lipschitz
+#print axioms Hexagon.sqrt_not_lipschitz_at_endpoint
+
+#print axioms Hexagon.Euclidean.norm_dilate
+#print axioms Hexagon.Euclidean.space_norm
+#print axioms Hexagon.Euclidean.mixed_norm
+#print axioms Hexagon.Euclidean.critical
+
+#print axioms Hexagon.Positive.Plain.clip_mem
+#print axioms Hexagon.Positive.Plain.clip_self
+#print axioms Hexagon.Positive.Plain.clip_lip
+#print axioms Hexagon.Positive.Plain.clip_torus
+#print axioms Hexagon.Positive.Plain.tubeCost_nonneg
+#print axioms Hexagon.Positive.Plain.tube_bound
+#print axioms Hexagon.Positive.Plain.tube_avoid
+#print axioms Hexagon.Positive.Plain.simultaneous
+
+#print axioms Hexagon.Positive.Plain.Valid.packet
+#print axioms Hexagon.Positive.Plain.Valid.small
+#print axioms Hexagon.Positive.Plain.Valid.narrow
+#print axioms Hexagon.Positive.Plain.wideValue_pos
+#print axioms Hexagon.Positive.Plain.wideGradient_pos
+#print axioms Hexagon.Positive.Plain.Valid.broad
+
+#print axioms Hexagon.Positive.Plain.mem_active
+#print axioms Hexagon.Positive.Plain.level_card
+#print axioms Hexagon.Positive.Plain.contribution_eq
+#print axioms Hexagon.Positive.Plain.wave_split
+#print axioms Hexagon.Positive.Plain.Valid.small_continuous
+
+#print axioms Hexagon.Positive.Plain.GoodCorrection.pull_joint
+#print axioms Hexagon.Positive.Plain.History.correction_smooth
+#print axioms Hexagon.Positive.Plain.History.correction_joint
+#print axioms Hexagon.Positive.Plain.History.correction_tail
+#print axioms Hexagon.Positive.Plain.History.split
+#print axioms Hexagon.Positive.Plain.History.drift_eq
+#print axioms Hexagon.Positive.Plain.History.drift_joint
+#print axioms Hexagon.Positive.Plain.History.drift_good
+
+#print axioms Hexagon.limsup_log_of_bounds
+#print axioms Hexagon.DistributionRate.limsup_at
+#print axioms Hexagon.DistributionRate.limsup_uniform
+#print axioms Hexagon.localized_distribution_limsup
+
+#print axioms Hexagon.Positive.Plain.eventual_single_geometry
+#print axioms Hexagon.Positive.Plain.single_radius_uniform
+#print axioms Hexagon.Positive.Plain.eventual_single_equation_price
+#print axioms Hexagon.Positive.Plain.eventual_single_equation
+
+#print axioms Hexagon.Positive.Plain.single_gap_at
+#print axioms Hexagon.Positive.Plain.eventual_single_laplace
+#print axioms Hexagon.Positive.Plain.eventual_single_gap
+
+#print axioms Hexagon.Positive.Plain.singleDefect_scale
+#print axioms Hexagon.Positive.Plain.eventual_single_defect
+#print axioms Hexagon.Positive.Plain.singleStepForce_pos
+#print axioms Hexagon.Positive.Plain.singleStepStress_pos
+#print axioms Hexagon.Positive.Plain.eventual_single_price
+#print axioms Hexagon.Positive.Plain.eventual_single_price_restore
+
+#print axioms Hexagon.Positive.Plain.stepResidual_equation
+#print axioms Hexagon.Positive.Plain.stepResidual_transfer
+#print axioms Hexagon.Positive.Plain.restore_input
+#print axioms Hexagon.Positive.Plain.restore_bounds
+#print axioms Hexagon.Positive.Plain.restore_step
+
+#print axioms Hexagon.Tube.rescale
+#print axioms Hexagon.Tube.continuous_profile
+#print axioms Hexagon.Tube.profile_nonneg
+#print axioms Hexagon.Tube.unit_mass_pos
+#print axioms Hexagon.Tube.mass_split
+#print axioms Hexagon.Tube.profile_tail
+#print axioms Hexagon.Tube.mass_above_two
+#print axioms Hexagon.Tube.mass_two
+#print axioms Hexagon.Tube.cost_two
+#print axioms Hexagon.Tube.cost_two_bounds
+#print axioms Hexagon.Tube.cost_above_two
+
+#print axioms Hexagon.Tube.normalization_factor
+#print axioms Hexagon.Tube.normalized_bounds
+#print axioms Hexagon.Tube.log_inv_tendsto
+#print axioms Hexagon.Tube.rate_tendsto
+#print axioms Hexagon.Tube.normalized_tendsto
