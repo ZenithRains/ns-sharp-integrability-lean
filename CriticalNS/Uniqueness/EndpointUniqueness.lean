@@ -20,6 +20,9 @@ Monograph chapter `CriticalNS.Uniqueness.EndpointUniqueness` consolidating 2 top
 public section
 noncomputable section
 
+open MeasureTheory Filter Set
+open scoped Real ENNReal Topology RealInnerProductSpace
+
 open scoped CriticalNS
 
 namespace CriticalNS
@@ -33,11 +36,6 @@ Uniform `L²` projection convergence over compact time images together with the 
 torus Sobolev embedding transfers time continuity and interval integrals of the trilinear
 convective flux pairing.
 -/
-
-section
-
-open MeasureTheory Filter Set
-open scoped Real ENNReal Topology RealInnerProductSpace
 
 theorem continuousOn_of_tendstoUniformlyOn_seq {K : Set ℝ} {F : ℕ → ℝ → ℝ} {f : ℝ → ℝ}
     (hF : ∀ n, ContinuousOn (F n) K) (hu : TendstoUniformlyOn F f atTop K) :
@@ -476,8 +474,6 @@ theorem negative_energy_balance {T : ℝ} (hT : 0 < T) {u : Velocity}
   exact tendsto_nhds_unique (hEt.add hD₁) ((hEs.add hD₂).congr'
     (.of_forall fun n => (truncated_negative_energy_identity hT hu hw h0 n hs0 hst htT).symm))
 
-end
-
 /-!
 ## Endpoint Uniqueness
 
@@ -487,11 +483,6 @@ weak-`L³ × H¹` product estimate (4.29) absorbs the dissipation on a right nei
 resting time; a continuity argument over the supremum of resting times extends vanishing to
 `[0, T]` and yields forward uniqueness from any resting time.
 -/
-
-section
-
-open MeasureTheory Filter Set
-open scoped Real ENNReal Topology RealInnerProductSpace
 
 /-- Absorption constant for the trilinear convective term in the negative-order energy balance. -/
 @[expose] def absorbConst : ℝ :=
@@ -757,7 +748,5 @@ theorem unique_of_continuousW1p_three_halves {T : ℝ} (hT : 0 < T) {u : Velocit
     (hu : SolvesOn (Ioo 0 T) u) (hc : ContinuousW1p (3 / 2) u)
     (h0 : AtRest (u 0)) : ∀ t ∈ Icc 0 T, AtRest (u t) :=
   unique_of_continuousLp_three hT hu (Sobolev.continuous_three hc) h0
-
-end
 
 end CriticalNS

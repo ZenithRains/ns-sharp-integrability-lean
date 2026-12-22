@@ -29,6 +29,9 @@ Monograph chapter `CriticalNS.Transport.HillAveraging` consolidating 10 topologi
 public section
 noncomputable section
 
+open MeasureTheory Set Filter ContinuousLinearMap
+open scoped RealInnerProductSpace Topology ContDiff Real Convolution
+
 namespace CriticalNS.Hill
 
 /-!
@@ -37,8 +40,7 @@ namespace CriticalNS.Hill
 Smoothing estimates use only local properties of the kernel; the construction explicitly selects dilations of a single radial function.
 -/
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
+open scoped ENNReal
 
 open Function Metric
 
@@ -167,9 +169,6 @@ namespace CriticalNS
 Row divergence of a tensor; directional derivatives and projection commute on all smooth vector fields.
 -/
 
-open MeasureTheory Set Filter
-open scoped ContDiff
-
 open CriticalNS.Fourier
 
 abbrev TensorField := Axis → Axis → Torus → ℝ
@@ -267,8 +266,8 @@ namespace CriticalNS.Fourier
 Pointwise comparison of finite-spectrum kernels at two scales by testing against continuous nonnegative functions.
 -/
 
-open MeasureTheory UnitAddTorus Rotations Chart Set Filter
-open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
+open UnitAddTorus Rotations Chart
+open scoped FourierTransform ComplexConjugate
 
 private theorem le_of_continuous_tests {u v : Torus → ℝ} (hu : Continuous u) (hv : Continuous v)
     (h : ∀ w : Torus → ℝ, Continuous w → (∀ x, 0 ≤ w x) →
@@ -392,11 +391,7 @@ Unified treatment of compactly supported inputs and velocities on unbounded doma
 
 section
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
-
-open ContinuousLinearMap
-open scoped Convolution
+open scoped ENNReal
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 variable {ξ x : Vec} {K : Kernel}
@@ -519,11 +514,7 @@ Smooths the velocity, input, and flux using the same normalized kernel.
 
 section
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
-
-open ContinuousLinearMap
-open scoped Convolution
+open scoped ENNReal
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
@@ -643,9 +634,6 @@ namespace CriticalNS.Pulse
 Single pulse kernel at a positive-energy time; separation is used only to control the remaining new pulses.
 -/
 
-open Set Filter
-open scoped Topology ContDiff
-
 open Scale
 
 section
@@ -700,11 +688,9 @@ namespace CriticalNS.Chart
 Rescaling, smoothing, and periodization, preserving exact derivatives of convolutions on arbitrary integrable inputs.
 -/
 
-open Set Filter MeasureTheory
-open scoped Topology ENNReal ContDiff RealInnerProductSpace
+open scoped ENNReal
 
-open ContinuousLinearMap Hill
-open scoped Convolution
+open Hill
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {f : Vec → F} {a : ℝ} {K : Kernel}
@@ -876,6 +862,8 @@ end CriticalNS.Chart
 
 namespace CriticalNS.Pulse
 
+open Scale
+
 /-!
 ## Interaction Scale
 
@@ -883,11 +871,6 @@ Interaction between new pulses: the exponents of the three quantities are tracke
 -/
 
 section
-
-open Set Filter
-open scoped Topology ContDiff
-
-open Scale
 
 /-! Here β is the time exponent and h is the exponent of the minimal separation between centers. -/
 private theorem pulse_power {b : ℝ} (hb : 0 < b) (β h : ℝ) (k j : ℕ) :
@@ -981,11 +964,6 @@ Estimates for products of two separated pulses and their first-order partial der
 -/
 
 section
-
-open Set Filter
-open scoped Topology ContDiff
-
-open MeasureTheory Scale
 
 variable {μ : Measure Torus} [IsFiniteMeasure μ] {f g : Torus → ℝ}
     {i : Axis} {x y : Torus} {a b d l F G M N : ℝ}
@@ -1129,10 +1107,8 @@ namespace CriticalNS.Chart
 Recovers normalized region mass and first-derivative integrals from pointwise envelopes on the physical unit torus.
 -/
 
-open Set Filter MeasureTheory
-open scoped Topology ENNReal ContDiff RealInnerProductSpace
+open scoped ENNReal
 
-open scoped Real
 open Pulse
 
 variable {a r l A F : ℝ} {f : Torus → ℝ} {c : Torus}

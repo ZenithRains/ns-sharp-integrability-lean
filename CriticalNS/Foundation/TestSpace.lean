@@ -28,6 +28,9 @@ Monograph chapter `CriticalNS.Foundation.TestSpace` consolidating 10 topological
 public section
 noncomputable section
 
+open MeasureTheory Set Filter
+open scoped Topology ENNReal NNReal RealInnerProductSpace
+
 namespace CriticalNS
 
 /-!
@@ -38,8 +41,7 @@ between kinetic-energy vanishing and almost-everywhere rest, internal localizati
 scaling (`small_coefficient`), and `L^p`–`L^∞` norm interpolation.
 -/
 
-open MeasureTheory Set Filter
-open scoped Topology ContDiff ENNReal NNReal
+open scoped ContDiff
 
 /-! Torus fundamental-cube radial shell collar margin (`1 / 40`), ensuring six nested
 localization collars around any center fit inside the fundamental domain `[-1/2, 1/2)³`. -/
@@ -176,8 +178,7 @@ on Euclidean vectors, integer frequencies, and torus points. Orbit sums range ov
 directly so multiplicities are preserved even when distinct nominal orbits coincide.
 -/
 
-open MeasureTheory Module
-open scoped RealInnerProductSpace
+open Module
 
 /-! The unique nonzero entry in row `i` lies in column `perm i` and equals `ε i`. -/
 @[ext]
@@ -536,9 +537,6 @@ section
 
 namespace CriticalNS
 
-open MeasureTheory Set Filter
-open scoped ENNReal NNReal Topology
-
 theorem superlevel_nonneg (f : Slice) (r : ℝ) : 0 ≤ superlevel f r :=
   measureReal_nonneg
 
@@ -642,9 +640,6 @@ namespace CriticalNS
 
 Series limits shared by Sections 4.3 and 5.3, with representatives independent of `p`.
 -/
-
-open MeasureTheory Set Filter
-open scoped Topology ENNReal
 
 /-! Partial-sum velocity entering stage `n`, starting from zero. -/
 @[expose] def approx (w : ℕ → Velocity) (n : ℕ) : Velocity :=
@@ -765,8 +760,7 @@ namespace CriticalNS.Tail
 Strict superlevel sets on finite-measure spaces, keeping arbitrary moments and exponent gaps before optimizing near the endpoint.
 -/
 
-open MeasureTheory Filter
-open scoped ENNReal Real Topology
+open scoped Real
 
 variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
     {μ : Measure X} [IsFiniteMeasure μ] {f : X → F} {p s ε C G R : ℝ}
@@ -793,8 +787,7 @@ Continuous test functions and spatial derivatives on the torus induced via perio
 
 section
 
-open MeasureTheory Set Filter
-open scoped Topology ContDiff ENNReal
+open scoped ContDiff
 
 theorem project_add (x y : Axis → ℝ) : project (x + y) = project x + project y := by
   ext i
@@ -936,9 +929,6 @@ Strong-limit stability for linear and quadratic test pairings, shared between sp
 -/
 
 section
-
-open MeasureTheory Filter Set
-open scoped ENNReal Topology
 
 section
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {p q : ℝ≥0∞}
@@ -1096,11 +1086,6 @@ end
 Flat torus distance and small-ball volume estimates with respect to the normalized Haar measure `dx`.
 -/
 
-section
-
-open MeasureTheory Set Filter
-open scoped ENNReal Topology
-
 theorem haar_unit_eq_volume :
     (AddCircle.haarAddCircle : Measure UnitAddCircle) = volume := by
   simpa using (AddCircle.volume_eq_smul_haarAddCircle (T := 1)).symm
@@ -1166,8 +1151,6 @@ theorem flat_ball_lower (y : Torus) {r : ℝ} (hr : 0 ≤ r) (hr' : r ≤ 1) :
     r ^ 3 ≤ dx.real {x | flatDist x y ≤ r} :=
   (coreCube_volume y hr hr').symm.le.trans (measureReal_mono (coreCube_subset y hr))
 
-end
-
 /-!
 ## Weak Limit
 
@@ -1175,9 +1158,6 @@ Closure of the weak momentum equation and divergence-free condition under strong
 -/
 
 section
-
-open MeasureTheory Filter Set
-open scoped ENNReal Topology
 
 section
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
@@ -1328,8 +1308,7 @@ section
 
 namespace CriticalNS.Chart
 
-open Set Filter MeasureTheory
-open scoped Topology ENNReal ContDiff RealInnerProductSpace
+open scoped ContDiff
 
 @[expose] def lower (_ : Axis) : ℝ := -(1/2)
 @[expose] def cube : Set Vec := {x | ∀ i, x i ∈ Ioc (lower i) (lower i + 1)}

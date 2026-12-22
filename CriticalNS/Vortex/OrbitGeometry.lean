@@ -21,6 +21,9 @@ Monograph chapter `CriticalNS.Vortex.OrbitGeometry` consolidating 7 topological 
 public section
 noncomputable section
 
+open MeasureTheory Metric Set Filter CriticalNS.Fourier
+open scoped RealInnerProductSpace Topology
+
 namespace CriticalNS.Rotations
 
 /-!
@@ -32,7 +35,7 @@ velocity bound and overlap-window length, while new orbits are separated by the
 rectilinear slab estimate.
 -/
 
-open Chart MeasureTheory Metric Set
+open Chart
 open scoped ENNReal
 
 @[expose] def scaledWrap (l : ℝ) (x : Vec) : Torus := wrap (l • x)
@@ -418,10 +421,9 @@ namespace CriticalNS.Hill
 Smoothed Hill input of physical period 1 and its mean-zero projection, where a is the physical radius Lr.
 -/
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
+open scoped ENNReal ContDiff
 
-open Chart CriticalNS.Fourier
+open Chart
 
 @[expose] def periodInput (a : ℝ) (K : Kernel) (ξ : Vec) : Slice := averaged a K (input ξ)
 @[expose] def periodVelocity (a : ℝ) (K : Kernel) (ξ : Vec) : Slice := leray (periodInput a K ξ)
@@ -502,7 +504,6 @@ each old orbit, yielding a sufficient condition depending only on local counts
 and length upper bounds.
 -/
 
-open Metric Set
 open scoped Classical
 
 variable {ι κ : Type*}
@@ -797,8 +798,7 @@ Lattice sums are reindexed on an arbitrary lift before projecting to the torus,
 avoiding representative choices on the boundary of the half-open cube.
 -/
 
-open Rotations MeasureTheory
-open scoped RealInnerProductSpace
+open Rotations
 
 namespace Hill
 
@@ -879,8 +879,6 @@ end Chart
 
 namespace Rotations
 
-open CriticalNS.Fourier
-
 theorem push_eq_of_rotate {u v : Slice} (g : Gamma)
     (h : ∀ x, v (act g x) = rotate g (u x)) : push g u = v := by
   funext x
@@ -924,7 +922,7 @@ end Rotations
 
 namespace Hill
 
-open Chart CriticalNS.Fourier
+open Chart
 
 variable {a : ℝ} {K : Kernel}
 
@@ -952,6 +950,8 @@ end CriticalNS
 
 namespace CriticalNS.Hill
 
+open Chart
+
 /-!
 ## Periodic Travel
 
@@ -960,10 +960,7 @@ Traveling-wave identity under periodic projection and the actual error tensor, p
 
 section
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
-
-open CriticalNS.Fourier Chart
+open scoped ENNReal ContDiff
 
 variable {a : ℝ} {K : Kernel} {ξ : Vec}
 
@@ -1013,20 +1010,12 @@ theorem periodic_travel_error (ha : 0 < a) (hK : a*K.rOut < 1/2) (hξ : ‖ξ‖
   change _ = leray (tensorDiv (squareTensor (periodVelocity a K ξ) - periodTensor a K ξ))
   rw [tensorDiv_sub hs hm, leray_sub hs.div hm.div, periodic_travel ha hK hξ]
 
-end
-
 /-!
 ## Tensor Copies
 
 Error from other copies in the periodic tensor: with physical radius a = Lr, both the zeroth-order a⁶ term and weighted first-order a⁷ term are retained.
 -/
 
-section
-
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
-
-open Chart
 open scoped Real
 
 variable {ξ : Vec} {K : Kernel} {a : ℝ}
@@ -1110,7 +1099,6 @@ logarithmic bounds, respectively; when the first directional derivative falls on
 the density, the derivative mass still loses only one power of R⁻¹.
 -/
 
-open Set Metric MeasureTheory
 open scoped ContDiff
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]

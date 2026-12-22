@@ -28,6 +28,9 @@ Monograph chapter `CriticalNS.Transport.HillVortex` consolidating 10 topological
 public section
 noncomputable section
 
+open Set Filter MeasureTheory
+open scoped Topology ENNReal ContDiff RealInnerProductSpace
+
 namespace CriticalNS.Chart
 
 /-!
@@ -35,9 +38,6 @@ namespace CriticalNS.Chart
 
 Defines periodization via lattice sums of integrable functions, changing variables cell by cell while preserving exact integral constants.
 -/
-
-open Set Filter MeasureTheory
-open scoped Topology ENNReal ContDiff RealInnerProductSpace
 
 @[expose] def latticeEquiv : Index ≃ lattice.range := Equiv.ofInjective lattice lattice_injective
 
@@ -132,9 +132,6 @@ Directional derivatives of the Hill vortex; the coefficients dk and db yield the
 -/
 
 section
-
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
 
 @[expose] def dk (x : Vec) : ℝ := if ‖x‖ ≤ 1 then -(15 / 2) else 0
 @[expose] def db (x : Vec) : ℝ := if ‖x‖ ≤ 1 then 0 else -(15 / (2 * R x ^ 7))
@@ -259,18 +256,11 @@ private theorem deriv_flux (hu : HasDerivAt u h t) (hx : ‖u t‖ ≠ 1) (ξ : 
   exact (((deriv_coord hv i).mul (deriv_coord hv j)).sub (hi.mul_const (ξ j))).sub
     ((deriv_q hu hx ξ).mul_const (axis i j))
 
-end
-
 /-!
 ## Hill Lines
 
 Sphere intersections along lines and integration by parts.
 -/
-
-section
-
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
 
 private theorem norm_line_sq (x : Vec) {u : Vec} (hu : ‖u‖ = 1) (t : ℝ) :
     ‖x + t • u‖ ^ 2 = ‖x‖ ^ 2 + 2 * t * ⟪x, u⟫ + t ^ 2 := by
@@ -326,8 +316,6 @@ requiring the map to send the central cube to itself.
 
 section
 
-open MeasureTheory Set
-
 variable {F : Vec → Vec}
 
 theorem wrap_map_rep (hF : ∀ x k, F (x + lattice k) = F x + lattice k) (x : Vec) :
@@ -374,9 +362,6 @@ Periodization commutes with convolution when the kernel is compactly supported w
 -/
 
 section
-
-open Set Filter MeasureTheory
-open scoped Topology ENNReal ContDiff RealInnerProductSpace
 
 open ContinuousLinearMap Metric
 open scoped Convolution
@@ -511,9 +496,6 @@ Pointwise cancellation in Lemma 2.3, treating the interior and exterior of the s
 
 section
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
-
 variable {ξ : Vec}
 
 private theorem radial_div (x : Vec) :
@@ -599,18 +581,11 @@ private theorem div_flux (hξ : ‖ξ‖ = 1) (x : Vec) (i : Axis) :
     dV_contract, ← Finset.mul_sum, div_V, hs, hq, mul_zero, add_zero]
   exact sub_eq_zero.mpr (by simpa only [inner_axis, axis_inner] using travel_direction hξ x (axis i))
 
-end
-
 /-!
 ## Hill Decay
 
 Pointwise decay at infinity in Lemma 2.3; the explicit constant C below is used solely to establish integrability.
 -/
-
-section
-
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
 
 variable {x h ξ : Vec}
 
@@ -881,18 +856,11 @@ private theorem dflux_integrable (hξ : ‖ξ‖ = 1) (hh : ‖h‖ = 1) (i j : 
   integrable_decay (n := 7) (by decide) (by norm_num : (0 : ℝ) ≤ 448)
     (dflux_measurable ξ h i j).aestronglyMeasurable (fun x => dflux_decay hξ i j x hh)
 
-end
-
 /-!
 ## Hill Distribution
 
 Distributional identity and tensor integrals of Lemma 2.3, integrating by parts along coordinate lines and allowing linear-moment test functions.
 -/
-
-section
-
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
 
 variable {ξ : Vec} {f g ψ : Vec → ℝ}
 
@@ -1010,18 +978,11 @@ private theorem integral_flux (hξ : ‖ξ‖ = 1) (i l : Axis) : (∫ x, flux �
   simp_rw [integral_mul_const] at hz
   simpa [mul_ite] using hz
 
-end
-
 /-!
 ## Hill Mass
 
 Input mass and radial moments of the Hill vortex.
 -/
-
-section
-
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
 
 open Real
 
@@ -1191,8 +1152,6 @@ theorem integral_cut_s {ξ : Vec} (hξ : ‖ξ‖ = 1) :
     integral_const_mul, integral_const_mul, integral_cut_sq] at he
   linarith
 
-variable {ξ : Vec}
-
 private theorem q_from_energy (hξ : ‖ξ‖ = 1) :
     (∫ x, q ξ x) = (∫ x, ‖V ξ x‖ ^ 2) / 2 - 8 * π / 7 := by
   have he (x : Vec) : q ξ x =
@@ -1287,9 +1246,6 @@ namespace CriticalNS.Chart
 
 Radial integrals of the three-dimensional velocity and its first derivatives, retaining the exact logarithmic term and finite-radius corrections.
 -/
-
-open Set Filter MeasureTheory
-open scoped Topology ENNReal ContDiff RealInnerProductSpace
 
 open scoped Real
 

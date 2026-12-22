@@ -29,6 +29,9 @@ Monograph chapter `CriticalNS.Foundation.TorusFourier` consolidating 6 topologic
 public section
 noncomputable section
 
+open MeasureTheory Set UnitAddTorus
+open scoped Real ComplexConjugate
+
 namespace CriticalNS
 
 /-!
@@ -37,7 +40,7 @@ namespace CriticalNS
 Integral identity for continuous functions piecewise differentiable along translation paths, allowing a path-dependent finite exceptional set.
 -/
 
-open MeasureTheory Set Filter
+open Filter
 open scoped ENNReal Topology
 
 theorem integral_deriv_off_finite {E : Type*} [NormedAddCommGroup E]
@@ -127,8 +130,7 @@ real-valued test-function formulation of weak derivatives.
 
 section
 
-open MeasureTheory UnitAddTorus Set
-open scoped Real ContDiff
+open scoped ContDiff
 
 theorem mFourier_translation (k : Axis → ℤ) (x y : Torus) :
     mFourier k (x + y) = mFourier k x * mFourier k y := by
@@ -328,11 +330,6 @@ Fourier inversion on the unit 3-torus using the supremum norm on `Axis → ℤ`.
 points on concentric cubic shells and applying Parseval's identity controls `p`-th frequency
 weights using only pure partial derivatives of order `p + 2`.
 -/
-
-section
-
-open MeasureTheory UnitAddTorus
-open scoped Real
 
 /-! Closed frequency cube `[-n, n]³` in `Axis → ℤ`. -/
 @[expose] def frequencyCube (n : ℕ) : Finset (Axis → ℤ) :=
@@ -541,8 +538,6 @@ theorem hasSum_mFourier_apply {f : Torus → ℝ} (hf : SmoothScalar f) (x : Tor
     (f := ⟨fun y => (f y : ℂ), Complex.continuous_ofReal.comp hf.continuous⟩)
     (summable_mFourierCoeff hf) x
 
-end
-
 end CriticalNS.Fourier
 
 namespace CriticalNS.Damped
@@ -553,7 +548,7 @@ namespace CriticalNS.Damped
 One-dimensional coordinate slices on the torus, translation identities, and directional derivatives.
 -/
 
-open CriticalNS.Fourier Set MeasureTheory
+open CriticalNS.Fourier
 open scoped ContDiff
 
 variable {f : Torus → ℝ} {i j : Axis}
@@ -620,8 +615,7 @@ moments of all orders ensure smoothness of the periodic lift, and conjugate symm
 
 section
 
-open MeasureTheory UnitAddTorus
-open scoped Real ContDiff ComplexConjugate
+open scoped ContDiff
 
 /-! Summability of all polynomial frequency moments in the supremum norm; order `0` is absolute summability. -/
 @[expose] def SummableMoments (a : (Axis → ℤ) → ℂ) : Prop :=
@@ -830,8 +824,6 @@ theorem SummableMoments.sum {ι : Type*} {b : ι → (Axis → ℤ) → ℂ}
   rw [← Finset.mul_sum]
   exact mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)
 
-end
-
 /-!
 ## Projection
 
@@ -841,10 +833,7 @@ the zero frequency mode; the Leray projector subtracts both the irrotational gra
 and the spatial mean.
 -/
 
-section
-
-open MeasureTheory UnitAddTorus
-open scoped Real ContDiff ComplexConjugate RealInnerProductSpace
+open scoped ContDiff RealInnerProductSpace
 
 @[expose] def frequencySquare (k : Axis → ℤ) : ℝ := ∑ j, (2 * π * (k j : ℝ)) ^ 2
 

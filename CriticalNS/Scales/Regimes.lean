@@ -18,6 +18,9 @@ Monograph chapter `CriticalNS.Scales.Regimes` consolidating 4 topological layer 
 public section
 noncomputable section
 
+open Filter
+open scoped Real Topology
+
 /-!
 ## Axiomatic Stage-Scale Regimes (`ScaleRegime`) and Unified Growth Mode (`Pace`)
 
@@ -33,8 +36,7 @@ section
 
 namespace CriticalNS
 
-open Scale Filter
-open scoped Real Topology
+open Scale
 
 /-! Abstract stage-scale regime at base threshold `N : ℕ`, unifying cubic exponential and slow
 logarithmic convex-integration schedules behind a single axiomatic interface. -/
@@ -411,7 +413,7 @@ from the abstract `ScaleRegime` axioms, then specializes to `Pace` in one line p
 section
 
 namespace CriticalNS.Pulse
-open Scale Filter
+open Scale
 
 theorem polynomial_rpow_lt {θ C ε : ℝ} (hθ : 0 < θ) (hc : 0 ≤ C) (k : ℝ) (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * B N n ^ (-θ) < ε := by
@@ -430,8 +432,7 @@ end CriticalNS.Pulse
 
 namespace CriticalNS.ScaleRegime
 
-open Scale Filter
-open scoped Real Topology
+open Scale
 
 variable {N : ℕ} (R : ScaleRegime N) {d g : ℝ}
 
@@ -463,8 +464,7 @@ end CriticalNS.ScaleRegime
 
 namespace CriticalNS.Pace
 
-open Scale Filter
-open scoped Real Topology
+open Scale
 
 variable {N n : ℕ} {d g : ℝ}
 variable [CriticalNS.Scale.Exponents]
@@ -521,6 +521,8 @@ end
 
 namespace CriticalNS.Pace
 
+open Scale
+
 /-!
 ## Rate Units
 
@@ -530,8 +532,7 @@ Negative power rates couple to frequency scales solely through asymptotic diverg
 
 section
 
-open Scale Filter
-open scoped Real Topology NNReal
+open scoped NNReal
 
 section
 variable {N n : ℕ} {d g : ℝ}
@@ -670,9 +671,6 @@ Shared peak-comparison estimates for both frequency regimes, using exact adjacen
 -/
 
 section
-
-open Scale Filter
-open scoped Real Topology
 
 variable {N n : ℕ} {d g : ℝ} {C : ℝ} {w : ℕ → Velocity}
 variable [CriticalNS.Scale.Exponents]

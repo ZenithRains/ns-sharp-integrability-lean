@@ -22,6 +22,9 @@ Monograph chapter `CriticalNS.Uniqueness.NegativeEvolution` consolidating 2 topo
 public section
 noncomputable section
 
+open MeasureTheory Filter Set UnitAddTorus
+open scoped Real ENNReal Topology RealInnerProductSpace ComplexConjugate
+
 open scoped CriticalNS
 
 namespace CriticalNS
@@ -36,9 +39,6 @@ over compact time images.
 -/
 
 section
-
-open MeasureTheory Filter Set UnitAddTorus
-open scoped Real ENNReal Topology RealInnerProductSpace ComplexConjugate
 
 /-! ### 1. Truncated Inverse-Laplacian Multiplier and `Ḣ⁻¹` Seminorm -/
 
@@ -790,8 +790,7 @@ with continuous weak-`L³` trajectories:
 
 section
 
-open MeasureTheory Filter Set UnitAddTorus
-open scoped Real ENNReal NNReal Topology ContDiff Convolution RealInnerProductSpace ComplexConjugate
+open scoped NNReal ContDiff Convolution
 
 /-! ### 1. Subcritical `L^q` Strong Continuity and Uniform Bounds on `[0, T]` -/
 

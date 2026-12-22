@@ -29,6 +29,9 @@ Monograph chapter `CriticalNS.Uniqueness.WeakRegularity` consolidating 10 topolo
 public section
 noncomputable section
 
+open MeasureTheory Set Filter CriticalNS.Fourier
+open scoped Topology Real RealInnerProductSpace
+
 open scoped CriticalNS
 
 namespace CriticalNS.Regularity
@@ -42,8 +45,8 @@ into pointwise-in-time bounds without introducing auxiliary distributional repre
 
 section
 
-open MeasureTheory ContinuousLinearMap Set Filter
-open scoped Topology ContDiff Convolution
+open ContinuousLinearMap
+open scoped ContDiff Convolution
 
 variable {A : ℝ → ℝ} {M : ℝ}
 
@@ -96,8 +99,8 @@ real `L¹` inputs avoids presupposing `L²` integrability of the weak gradient.
 
 section
 
-open CriticalNS.Fourier MeasureTheory UnitAddTorus
-open scoped Real RealInnerProductSpace ComplexConjugate
+open UnitAddTorus
+open scoped ComplexConjugate
 
 variable {f : Torus → ℝ} {u : Slice}
 
@@ -209,8 +212,7 @@ and the `Lᵖ`-to-`L²` Bernstein loss is precisely `(2n + 1)³` to the power `1
 
 section
 
-open CriticalNS.Fourier MeasureTheory Filter
-open scoped Real RealInnerProductSpace ENNReal Topology
+open scoped ENNReal
 
 variable {u v : Slice} {p q : ℝ}
 
@@ -276,18 +278,11 @@ private theorem project_Lp_L2 (n : ℕ) (hp : 1 < p) (hp' : p ≤ 2)
   rw [← sq, Real.sq_sqrt hm, mul_assoc, mul_left_comm]
   exact hh.trans (mul_le_mul_of_nonneg_left (project_Lq n hq hp' u) ENNReal.toReal_nonneg)
 
-end
-
 /-!
 ## Regularity Modes
 
 Projected energy and high-frequency bounds for weak gradients assuming only a uniform `Lᵖ` ball bound.
 -/
-
-section
-
-open CriticalNS.Fourier MeasureTheory Filter
-open scoped Real RealInnerProductSpace ENNReal
 
 variable {u v : Slice} {p q s M : ℝ} {n : ℕ} {k : Axis → ℤ}
 
@@ -386,8 +381,7 @@ global bound, and weak derivatives may be chosen to vanish whenever the velocity
 
 section
 
-open MeasureTheory Filter CriticalNS.Fourier
-open scoped ENNReal Topology Real
+open scoped ENNReal
 
 variable {u : Velocity} {f g v w : Slice} {p M C : ℝ} {j : Axis}
 
@@ -470,9 +464,6 @@ Exact geometric tail bound for nonnegative frequency sums outside a cube, yieldi
 -/
 
 section
-
-open CriticalNS.Fourier Filter MeasureTheory
-open scoped Real Topology
 
 variable {f : (Axis → ℤ) → ℝ} {n : ℕ} {a C : ℝ}
 
@@ -610,8 +601,7 @@ Tensor-product spacetime testing, recovering the pointwise-in-time divergence-fr
 
 section
 
-open MeasureTheory Filter CriticalNS.Fourier Set
-open scoped ENNReal Topology Real RealInnerProductSpace ContDiff
+open scoped ENNReal ContDiff
 
 variable {u : Velocity} {f g w : Slice} {ψ : ℝ → ℝ} {a : Torus → ℝ}
 
@@ -673,8 +663,8 @@ namespace CriticalNS.Sobolev
 Time continuity in Sobolev embeddings and exclusion of critical regularity at positive-energy times, using limits in the subspace topology of arbitrary time sets.
 -/
 
-open CriticalNS.Distribution MeasureTheory Set Filter
-open scoped Real ENNReal RealInnerProductSpace Topology
+open CriticalNS.Distribution
+open scoped ENNReal
 
 variable {J : Set ℝ} {u : Velocity} {p : ℝ}
 
@@ -763,8 +753,7 @@ Combining the viscous and convective terms along a single spatial direction, wit
 
 section
 
-open MeasureTheory Filter CriticalNS.Fourier Set
-open scoped ENNReal Topology Real RealInnerProductSpace ContDiff
+open scoped ENNReal ContDiff
 
 variable {f g w : Slice} {p q M U N : ℝ} {j : Axis}
 
@@ -793,8 +782,6 @@ theorem flux_norm (hp : 0 < p) (hf : MemLp f (ENNReal.ofReal (2 * p)) dx) (j : A
 @[expose] def directionalPair (f w : Slice) (j : Axis) : ℝ :=
   pair f (partialSlice j (partialSlice j w)) + pair (flux f j) (partialSlice j w)
 
-end
-
 /-!
 ## Regularity Momentum
 
@@ -802,11 +789,6 @@ Tensor-product spacetime testing directly from the weak Navier–Stokes equation
 integration the resulting time function is integrable, avoiding joint measurability assumptions on
 slice-wise weak gradients.
 -/
-
-section
-
-open MeasureTheory Filter CriticalNS.Fourier Set
-open scoped ENNReal Topology Real RealInnerProductSpace ContDiff
 
 variable {u : Velocity} {w : Slice} {p q M U N : ℝ} {ψ : ℝ → ℝ}
 

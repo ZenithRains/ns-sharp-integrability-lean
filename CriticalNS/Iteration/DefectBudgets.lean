@@ -28,6 +28,9 @@ Monograph chapter `CriticalNS.Iteration.DefectBudgets` consolidating 13 topologi
 public section
 noncomputable section
 
+open CriticalNS.Fourier CriticalNS.Scheme MeasureTheory Set Filter
+open scoped Real NNReal
+
 namespace CriticalNS
 
 /-!
@@ -38,8 +41,7 @@ The advection term enters bilinearly, and the quadratic term uses the tensor squ
 -/
 
 variable [CriticalNS.Scale.Exponents]
-open Damped CriticalNS.Fourier Chart Radial Pulse Rotations CriticalNS.Scheme MeasureTheory Set
-open scoped Real
+open Damped Chart Radial Pulse Rotations
 
 variable {D R ℓ ν g : ℝ} {u v z w X Z W y : Slice} {A F G T : Residual}
 
@@ -172,8 +174,8 @@ Record force and stress separately. The absolute value of the gate function ente
 The quadratic term requires only the square integrals of velocity and physical gradient.
 -/
 
-open Damped Rotations CriticalNS.Scheme
-open scoped ENNReal Real
+open Damped Rotations
+open scoped ENNReal
 
 variable {D R A S A' S' b ℓ P Q g : ℝ} {F G : Residual} {T : TensorField} {z : Slice}
 
@@ -277,6 +279,8 @@ end CriticalNS.Fourier
 
 namespace CriticalNS
 
+open Damped Chart Radial Pulse Rotations
+
 /-!
 ## Localized Equation for One Step
 
@@ -286,8 +290,8 @@ Both the total-field identity and the bandwise commutator identity use the same 
 
 section
 
-open Damped CriticalNS.Fourier Chart Radial Pulse Rotations CriticalNS.Scheme Scale MeasureTheory Set Filter
-open scoped Real ENNReal NNReal
+open Scale
+open scoped ENNReal
 
 variable {D b a c q α β P Q : ℝ} {k n : ℕ} {E : ℝ → ℝ} {K : ℝ≥0}
   {ρ J : ℝ} {v : Velocity} {F G : ℝ → Residual}
@@ -361,9 +365,6 @@ The time switch enters quadratically in the new square and linearly in the old s
 -/
 
 section
-
-open Damped CriticalNS.Fourier Chart Radial Rotations Set Pulse
-open scoped Real
 
 variable {D R b ℓ g P Q : ℝ} {w z : Slice}
 
@@ -468,16 +469,18 @@ end CriticalNS
 
 namespace CriticalNS.Scheme
 
+open Pulse Scale Directions ChoiceSpace
+
 /-!
 ## Layer Sources
 
 Identities for the two source types under moving localization. First use the raw support and zeros of the amplitude, then decompose the filtered residual.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped FourierTransform Topology ContDiff
 
-open Pulse Scale Radial Directions ChoiceSpace
+open Radial
 open scoped ENNReal
 variable {n : ℕ} {E : ℝ → ℝ} {D b a q c R r t g s : ℝ} {F : ℝ → Residual}
 
@@ -516,8 +519,7 @@ theorem filtered_sources {F F₀ G : Residual} {ℓ : ℝ} (hℓ : 0 < ℓ)
   rw [map_sub,hf,highResidual_eq,map_sub,hg]
   exact ⟨rfl,by abel⟩
 
-open Hill Pulse Scale Directions ChoiceSpace
-open scoped NNReal
+open Hill
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q m l : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec} {V : Velocity}
@@ -569,8 +571,7 @@ The old square inside the projection error cancels identically against the old s
 The remaining stress is estimated separately on each retained band; only these terms pay the band count.
 -/
 
-open Damped CriticalNS.Fourier Chart Radial Rotations Set MeasureTheory
-open scoped Real
+open Damped Chart Radial Rotations
 
 variable {D R b ℓ g P Q ρ J t : ℝ} {w z : Slice} {v : Velocity}
 
@@ -685,8 +686,7 @@ The worst force exponent −2/25 comes from complementary drift against the corr
 Bands above the final wavelength contribute a single logarithm to the linear price.
 -/
 
-open CriticalNS.Fourier Chart Radial Rotations Set MeasureTheory
-open scoped Real
+open Chart Radial Rotations
 
 variable {D R b ℓ g ρ P Q J : ℝ}
 
@@ -822,8 +822,7 @@ The old square, bandwise remainder, and new square are recorded separately.
 -/
 
 variable [CriticalNS.Scale.Exponents]
-open Damped CriticalNS.Fourier Radial
-open scoped Real
+open Damped Radial
 
 variable {N n i j r : ℕ} {D ℓ b ρ P Q J A X Y C : ℝ}
 
@@ -953,8 +952,8 @@ Low-pass filtering always remains inside the gate. The full prior source A may d
 The advection commutator is summed over bands first and vanishes in quiet regions without taking an advection price at small radii.
 -/
 
-open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set
-open scoped Real ENNReal
+open Damped Chart Radial Pulse Rotations Scale
+open scoped ENNReal
 
 variable {D R b ℓ C g P Q : ℝ} {z w y : Slice}
 
@@ -1061,8 +1060,7 @@ namespace CriticalNS.Scale
 
 variable (pace : Pace)
 
-open CriticalNS.Fourier Damped CriticalNS.Scheme Set Filter
-open scoped Real
+open Damped
 
 variable {A X Y C θ η₀ ε : ℝ}
 
@@ -1142,8 +1140,7 @@ private theorem eventual_defect (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
 end CriticalNS.Scale
 namespace CriticalNS.Scheme
 
-open CriticalNS.Fourier Damped Scale Set Filter
-open scoped Real
+open Damped Scale
 
 variable {T d g U₀ M₀ p c ρ C θ η₀ ε : ℝ}
 
@@ -1177,6 +1174,8 @@ end
 
 namespace CriticalNS
 
+open Damped Chart Radial Rotations Scale
+
 /-!
 ## Pointwise-in-Time Bounds for Remainders of the Localized Equation
 
@@ -1186,9 +1185,6 @@ while the linear term retains derivatives of the gate.
 -/
 
 section
-
-open Damped CriticalNS.Fourier Chart Radial Rotations Scale MeasureTheory Set
-open scoped Real
 
 variable {D b a c q P Q K ρ J α β t : ℝ} {E : ℝ → ℝ} {n k : ℕ}
 
@@ -1303,8 +1299,7 @@ The time derivative, localized equation, and both error bounds share a single fu
 
 section
 
-open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set Filter
-open scoped Real NNReal
+open Pulse
 
 variable {D l b a c q α β t : ℝ} {n k : ℕ} {E : ℝ → ℝ}
 
@@ -1472,9 +1467,6 @@ section
 
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
-
-open Damped CriticalNS.Fourier CriticalNS.Scheme Scale Filter
-open scoped Real
 
 variable {E : ℝ → ℝ} {c K T U₀ M₀ p κ ρ θ η₀ ε : ℝ}
 

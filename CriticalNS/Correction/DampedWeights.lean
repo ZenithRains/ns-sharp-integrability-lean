@@ -22,6 +22,8 @@ Monograph chapter `CriticalNS.Correction.DampedWeights` consolidating 8 topologi
 public section
 noncomputable section
 
+open CriticalNS.Fourier MeasureTheory
+
 namespace CriticalNS.Damped
 
 /-!
@@ -33,7 +35,7 @@ with zero cost on an empty prefix; norms are taken solely on merged prefixes thr
 
 section
 
-open CriticalNS.Fourier Finset
+open Finset
 open scoped ENNReal
 
 variable {p q : ℤ} {ω : ℤ → ℝ}
@@ -129,7 +131,7 @@ and the denominator derivative term, requiring precisely the decay margin 2p ≤
 
 section
 
-open CriticalNS.Fourier Set MeasureTheory
+open Set
 
 variable {L d C D A p c T u x y z : ℝ} {f g : Slice} {F G : ℝ → Slice}
 
@@ -344,8 +346,6 @@ retaining the long-wave factor and the cost per additional spatial derivative; o
 -/
 
 section
-
-open CriticalNS.Fourier MeasureTheory
 
 variable {B d L r₀ t P Q s γ z : ℝ} {v : Velocity}
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Y : Torus → E}
@@ -745,7 +745,7 @@ The spatial order remains k throughout, without introducing order-(k+2) transpor
 
 section
 
-open CriticalNS.Fourier Set MeasureTheory
+open Set
 open scoped ENNReal
 
 variable {L d ν c p s t u R x y : ℝ} {μ η : Measure Torus} {G : Slice} {M : TensorField}
@@ -924,8 +924,6 @@ namespace CriticalNS.DyadicIntervals
 The total cost over all blocks along one axis is (n+1) times the uniaxial variation, and recovering a prefix requires only n+1 blocks.
 Multiplying the spatial axis by a linear coordinate kills the left-face contribution while retaining lower-order terms in integral bounds.
 -/
-
-open MeasureTheory
 
 variable {n : ℕ} {z : Index} {a x C : ℝ} {i : ℤ}
 
@@ -1116,7 +1114,7 @@ Multiplying the function by the shifted coordinate automatically kills the left 
 is converted via Haar translation averaging into an integral over the whole torus, yielding an exact factor of 2.
 -/
 
-open CriticalNS.Fourier CriticalNS.DyadicIntervals Set MeasureTheory
+open CriticalNS.DyadicIntervals Set
 open scoped ContDiff
 
 variable {n : ℕ} {f g : Torus → ℝ} {i j : Axis} {t : ℝ}

@@ -19,7 +19,12 @@ Monograph chapter `CriticalNS.Foundation.BandMultipliers` consolidating 4 topolo
 public section
 noncomputable section
 
+open MeasureTheory UnitAddTorus Set
+open scoped Real ComplexConjugate
+
 namespace CriticalNS.Fourier
+
+open Rotations
 
 /-!
 ## Finite Multiplier
@@ -30,9 +35,6 @@ Haar measure `dx`, and spatial derivatives act in unit-torus coordinates.
 -/
 
 section
-
-open MeasureTheory UnitAddTorus Rotations
-open scoped Real ComplexConjugate
 
 @[expose] def FiniteSymbol (m : (Axis → ℤ) → ℂ) : Prop :=
   (Function.support m).Finite ∧ ∀ k, m (-k) = conj (m k)
@@ -331,8 +333,6 @@ theorem FiniteSymbol.modeEnergy_vector (hm : FiniteSymbol m) (u : Slice) (k : Ax
     modeEnergy (vectorMultiplier m u) k = ‖m k‖ ^ 2 * modeEnergy u k := by
   simp only [modeEnergy, hm.coeff_vector, Pi.smul_apply, norm_smul, mul_pow, Finset.mul_sum]
 
-end
-
 /-!
 ## Dyadic Bands
 
@@ -341,10 +341,7 @@ corresponds to `d / D`. `lowSymbol` retains the zero mode so it reproduces band-
 whereas `lowPassSymbol` removes the mean as in the paper's low-pass filter.
 -/
 
-section
-
-open MeasureTheory UnitAddTorus Rotations Set
-open scoped Real ContDiff ComplexConjugate
+open scoped ContDiff
 
 @[expose] def cutoff (x : Vec) : ℝ := (ContDiffBumpBase.ofInnerProductSpace Vec).toFun 2 x
 
@@ -617,8 +614,8 @@ Euclidean kernel. Weights pull back along the quotient map with constant `1`.
 
 section
 
-open MeasureTheory UnitAddTorus Rotations Chart Set
-open scoped Real FourierTransform RealInnerProductSpace
+open Chart
+open scoped FourierTransform RealInnerProductSpace
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {K : α → ℂ}
   {p : α → Torus} {m : (Axis → ℤ) → ℂ}
@@ -763,9 +760,6 @@ potential carries a factor `D`; applying the band multiplier first allows arbitr
 -/
 
 section
-
-open MeasureTheory UnitAddTorus Rotations
-open scoped Real ComplexConjugate
 
 @[expose] def greenSymbol (m : (Axis → ℤ) → ℂ) (k : Axis → ℤ) : ℂ :=
   m k / (frequencySquare k : ℂ)

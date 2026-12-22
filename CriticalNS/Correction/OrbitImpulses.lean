@@ -22,6 +22,9 @@ Monograph chapter `CriticalNS.Correction.OrbitImpulses` consolidating 11 topolog
 public section
 noncomputable section
 
+open MeasureTheory Set Filter CriticalNS.Fourier CriticalNS.DyadicIntervals
+open scoped Real RealInnerProductSpace Topology NNReal FourierTransform
+
 namespace CriticalNS.Fourier
 
 /-!
@@ -31,8 +34,8 @@ Action of rotations on arbitrary integrable force and tensor densities: push for
 then group-average against an invariant base measure. Point forces may directly use Dirac measures without absolute continuity.
 -/
 
-open MeasureTheory Rotations Chart
-open scoped Real ENNReal RealInnerProductSpace
+open Rotations Chart
+open scoped ENNReal
 
 variable {μ : Measure Torus} {F : TensorField} {u : Slice} {D : ℝ}
 
@@ -90,8 +93,7 @@ retaining the contributions from both the window function and the energy gap.
 
 section
 
-open Set Filter
-open scoped Topology ContDiff
+open scoped ContDiff
 
 private theorem window_lip {ψ u : ℝ → ℝ} {H K M τ c j : ℝ} {S : Set ℝ}
     (ht : 0 < τ) (hk : 0 ≤ K) (hh : 0 ≤ H) (hm : 0 ≤ M) (hc : 0 ≤ c)
@@ -154,8 +156,6 @@ private theorem window_lip {ψ u : ℝ → ℝ} {H K M τ c j : ℝ} {S : Set �
       simp only [zero_mul, sub_self, abs_zero]
       positivity
 
-open MeasureTheory
-open scoped NNReal
 theorem scaled_window_integrals {A : ℝ → ℝ} {r a b τ H : ℝ} {K : ℝ≥0}
     (ht : 0 < τ) (hab : a ≤ b) (hwidth : b-a ≤ 4*τ/3) (hr : r^3 = τ^2)
     (hA : LipschitzWith K A) (hb : ∀ t ∈ Ioc a b, |A t| ≤ H/τ) :
@@ -206,11 +206,9 @@ and inside the window disjointness recovers the actual energy of the whole impul
 
 section
 
-open Set Filter
-open scoped Topology ContDiff
+open scoped ContDiff
 
 open Energy
-open scoped NNReal
 variable {e d : ℝ → ℝ} {η W K Lₑ L₀ C τ : ℝ} {L T : ℝ≥0} {M : ℕ} {j : ℤ}
 
 @[expose] def localFill (η : ℝ) (e d : ℝ → ℝ) (j : ℤ) (W s : ℝ) :=
@@ -321,11 +319,11 @@ namespace CriticalNS.Scheme
 Rotations act simultaneously on the initial position, orientation, and entire ideal orbit; the two dual costs add separately.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 open Pulse Directions
-open scoped ENNReal RealInnerProductSpace
+open scoped ENNReal
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {J : SpatialTest →ₗ[ℝ] E} {F G : Residual} {x y : ℝ}
@@ -397,8 +395,6 @@ in heat age, take the difference of the two endpoints directly. Each row is a fi
 -/
 
 section
-
-open CriticalNS.Fourier CriticalNS.DyadicIntervals Set MeasureTheory
 
 variable {n m : ℕ} {f : Torus → ℝ} {A B C D r : ℝ} {F : ℝ → Torus → ℝ}
 
@@ -508,8 +504,6 @@ private theorem ColumnControl.box_mass (h : ColumnControl r C F) (hr : 0 < r) (h
       (by positivity)) (by positivity)).trans_eq ?_
   unfold boxCost; ring
 
-end
-
 /-!
 ## Reconstructing True Dyadic Blocks from Normalized Columns
 
@@ -517,9 +511,6 @@ The heat age w may be any nonnegative real number. Spatial components are summed
 then converted back to the physical weighted L∞ norm, with each order using its own d/L weight.
 -/
 
-section
-
-open CriticalNS.Fourier CriticalNS.DyadicIntervals Set
 open scoped ENNReal
 
 variable {L d r₀ ν τ p a b u C : ℝ} {o : ℤ} {h : ℕ} {v : Velocity}
@@ -616,8 +607,6 @@ The compressed time coordinate is floored, vanishing on the zero face; the atom 
 -/
 
 section
-
-open CriticalNS.Fourier CriticalNS.DyadicIntervals Set MeasureTheory
 
 variable {n m : ℕ} {f : Torus → ℝ} {A B C r z : ℝ} {F : ℝ → Torus → ℝ}
 
@@ -767,8 +756,6 @@ The number of rows does not enter the error constant; column mass counts only dy
 -/
 
 section
-
-open CriticalNS.DyadicIntervals Set
 
 variable {I : Finset ℤ} {X : ↥I → Type}
   {E : Type} [Fintype E] {r : E → ℝ} {p : ∀ j, X j → ℝ}
@@ -923,8 +910,6 @@ while the selection cannot depend on band, position, partial derivative, transpo
 
 section
 
-open CriticalNS.Fourier CriticalNS.DyadicIntervals Set
-
 variable {I : Finset ℤ} {X : ↥I → Type} {W : Type}
   {P : ∀ j, X j → ℝ} {Y : ∀ j, X j → W → ℝ → Slice}
   {L ν τ p c a b A : ℝ} {d r₀ : W → ℝ} {v : Velocity} {s : ℤ → ℝ}
@@ -1040,8 +1025,6 @@ and compressed heat age uses 4H levels; the former accommodates all true cells, 
 -/
 
 section
-
-open CriticalNS.Fourier Set
 
 variable {W : Type} [Fintype W] {d : W → ℝ} {L ℓ P C B r : ℝ} {h n m N : ℕ}
 
@@ -1196,8 +1179,8 @@ namespace CriticalNS.Scheme
 After finitization, the initial position of every nonempty primary orbit remains in the closed support; the empty primary option uses the origin as its position marker.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 open Directions ChoiceSpace
 open scoped ENNReal

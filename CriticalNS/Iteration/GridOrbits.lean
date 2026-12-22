@@ -23,7 +23,12 @@ Monograph chapter `CriticalNS.Iteration.GridOrbits` consolidating 9 topological 
 public section
 noncomputable section
 
+open MeasureTheory CriticalNS.Fourier CriticalNS.Scheme Set Filter
+open scoped Real FourierTransform Topology NNReal
+
 namespace CriticalNS.Pulse
+
+open Chart Hill Damped
 
 /-!
 ## Pulse Mix
@@ -33,8 +38,6 @@ Each self-interaction tensor includes the constant vector moving with its center
 -/
 
 section
-
-open MeasureTheory Chart CriticalNS.Fourier Hill Damped CriticalNS.Scheme
 
 variable {ι : Type*} {I : Finset ι} {w : ι → Slice} {R : ι → TensorField}
   {u v z : Slice}
@@ -246,8 +249,6 @@ The difference between ideal and realized-amplitude sources is kept separate, wi
 
 section
 
-open MeasureTheory Chart CriticalNS.Fourier Hill Damped CriticalNS.Scheme
-
 variable {ι : Type*} {I : Finset ι} {u v z X Z : Slice} {D ν l ℓ : ℝ}
   {F F₀ G Rz : Residual}
 
@@ -315,7 +316,7 @@ while cross terms use the same componentwise estimate without double-counting wh
 
 section
 
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
+open Scale
 
 variable {ι : Type*} {I : Finset ι} {u v z : Slice} {w : ι → Slice} {p : ι → Torus}
     {l a c : ℝ} {F H : TensorField} {M : ι → TensorField}
@@ -447,8 +448,8 @@ namespace CriticalNS.Scheme
 Compute nominal energies of both main and compensating pulses on the selected realized orbits, and locate a large compensating amplitude at each high-energy instant.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 open Pulse Scale Energy Directions ChoiceSpace
 variable {ι : Type} {J : Finset ℤ} {T b a γ Q : ℝ} {E G : ℝ → ℝ} {d : ι → ℝ}
@@ -545,6 +546,8 @@ end CriticalNS.Scheme
 
 namespace CriticalNS.Pulse
 
+open Chart Damped Scale Hill
+
 /-!
 ## Pulse Modulation
 
@@ -554,8 +557,8 @@ and the displacement cost uses only the Lipschitz constant of the original test 
 
 section
 
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Scale Hill
-open scoped Real RealInnerProductSpace ENNReal
+open Rotations
+open scoped RealInnerProductSpace ENNReal
 
 variable {μ : Measure Torus} {u : Slice} {ξ : Vec} {l D r A h R : ℝ}
     {K : Hill.Kernel} {p y : Torus}
@@ -680,9 +683,6 @@ Interactions among broad drift, prior small pulses, corrections, and new pulses 
 -/
 
 section
-
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
-open scoped Real
 
 variable {ι κ : Type*} {I : Finset ι} {J : Finset κ}
   {u v z : Slice} {K : ι → Hill.Kernel} {ξ : ι → Vec} {X : ι → Torus} {r A : ι → ℝ}
@@ -873,6 +873,8 @@ end CriticalNS.Pulse
 
 namespace CriticalNS.Scheme
 
+open Chart Rotations Damped Pulse Scale
+
 /-!
 ## Grid Orbits
 
@@ -882,8 +884,8 @@ all paths and amplitudes are differentiated with respect to t. Cells with an emp
 
 section
 
-open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
-open scoped Real ContDiff NNReal
+open Directions ChoiceSpace
+open scoped ContDiff
 
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
@@ -1098,11 +1100,7 @@ Compute the realized energy difference quotient in the time variable of unit gri
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
-
-open Scale Pulse
-open scoped NNReal
+open scoped ContDiff
 
 variable {D b a l γ C r : ℝ} {E : ℝ → ℝ} {v u : Velocity}
 
@@ -1188,8 +1186,7 @@ namespace CriticalNS.Pulse
 Classify prior pulses by the radius over the entire orbit: large kernels control drift and its derivatives, while small kernels control physical masses via their individual logarithms.
 -/
 
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
-open scoped Real
+open Chart Hill Scale Damped
 
 variable {κ : Type} {I : Finset κ} {v : κ → Slice}
   {K : κ → Hill.Kernel} {ξ : κ → Vec} {X : κ → Torus} {r A S J : κ → ℝ}

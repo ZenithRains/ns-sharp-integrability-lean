@@ -21,7 +21,12 @@ Monograph chapter `CriticalNS.Correction.LocalizedCorrection` consolidating 15 t
 public section
 noncomputable section
 
+open CriticalNS.Fourier MeasureTheory Filter Set CriticalNS.Scheme
+open scoped RealInnerProductSpace Real FourierTransform Topology NNReal
+
 namespace CriticalNS.Damped
+
+open Chart
 
 /-!
 ## Energy of the Correction Velocity and Physical Gradient
@@ -32,8 +37,7 @@ without assuming that transport preserves the original band.
 
 section
 
-open CriticalNS.Fourier Chart MeasureTheory Filter
-open scoped ENNReal RealInnerProductSpace
+open scoped ENNReal
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
   {L d ℓ B P Q : ℝ} {f : Slice}
@@ -208,8 +212,6 @@ First- and second-order masses enter only once in the same second-derivative sum
 
 section
 
-open CriticalNS.Fourier Chart MeasureTheory
-
 variable {L ℓ B P Q : ℝ} {U : Bands L ℓ → Slice}
 
 private theorem VelocityBounds.sum_top (hL : 0 < L) (hℓ : 0 < ℓ) (hB : 0 < B) (hP : 0 ≤ P)
@@ -274,8 +276,7 @@ Bounds required for a single localized band, with physical scale h, peak P, and 
 without assuming that localization preserves spectral localization.
 -/
 
-open MeasureTheory Damped Chart
-open scoped Real
+open Damped Chart
 
 structure LocalizedBounds (D h P M : ℝ) (u : Slice) : Prop where
   smooth : SmoothSlice u
@@ -370,8 +371,8 @@ namespace CriticalNS.Scheme
 Interior-ball mass of the old velocity: retain the true volume of an arbitrary set before substituting the three-dimensional ball volume and instantaneous energy.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 open Scale Metric
 open scoped ENNReal
@@ -446,8 +447,8 @@ without assuming orthogonality across evolved bands; pairing bounds use only the
 -/
 
 variable [CriticalNS.Scale.Exponents]
-open CriticalNS.Fourier Chart MeasureTheory
-open scoped RealInnerProductSpace ENNReal
+open Chart
+open scoped ENNReal
 
 variable {L ℓ B ρ P Q K t : ℝ} {v : Velocity} {V E : Bands L ℓ → Velocity}
 
@@ -548,8 +549,8 @@ Bandwise estimates and totals for the localized correction. Interpolate on each 
 summation requires no orthogonality, and the L² and pointwise bounds carry no extra band-count factor.
 -/
 
-open MeasureTheory UnitAddTorus Rotations Chart Set Filter
-open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
+open UnitAddTorus Rotations Chart
+open scoped ContDiff ComplexConjugate
 
 open Scale Damped
 variable {D ℓ R b d P M : ℝ} {u : Slice} {U : Bands D ℓ → Slice}
@@ -619,8 +620,8 @@ Here r is the unit-torus radius; setting r = R/D gives ball volume (4π/3) R³.
 Local estimates first retain the minimum of global mass and peak-times-volume before passing to a uniform constant.
 -/
 
-open Damped CriticalNS.Fourier Chart MeasureTheory Set Filter Scale
-open scoped Real ENNReal
+open Damped Chart Scale
+open scoped ENNReal
 
 variable {D R d B P Q r s : ℝ} {u v : Slice}
 
@@ -737,8 +738,7 @@ Second-order cutoff bounds at physical scale h transferred to projection and amp
 the second-order input enters only the post-projection first-order bound and the logarithm-free Laplacian bound.
 -/
 
-open MeasureTheory Damped Chart
-open scoped Real
+open Damped Chart
 
 structure RawCut (D h P M : ℝ) (u : Slice) : Prop where
   smooth : SmoothSlice u
@@ -829,8 +829,8 @@ and pointwise bounds include both endpoints.
 -/
 
 variable [CriticalNS.Scale.Exponents]
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
-open scoped ENNReal RealInnerProductSpace
+open Chart
+open scoped ENNReal
 
 variable {L ℓ B ρ P Q K a b : ℝ} {v : Velocity} {F G : ℝ → Residual} {n : ℕ}
   {V H E : Bands L (wavelength L n) → Velocity}
@@ -909,7 +909,7 @@ while mass rescaling retains the physical volume D³.
 
 section
 
-open MeasureTheory Damped Bogovskii Chart
+open Damped Bogovskii Chart
 
 variable {χ : Torus → ℝ} {u : Slice} {D R : ℝ} {K : ℕ → ℝ}
 
@@ -982,8 +982,6 @@ The projection cost may be deferred and uniformized to the lowest wavelength, wh
 
 section
 
-open scoped Real
-
 variable {D h ℓ P M : ℝ} {u : Slice}
 
 private theorem lerayJetLog_antitone (hD : 0 < D) (hℓ : 0 < ℓ) (hℓh : ℓ ≤ h) (c : ℝ) :
@@ -1022,6 +1020,8 @@ end CriticalNS.Fourier
 
 namespace CriticalNS.Damped
 
+open Chart
+
 /-!
 ## From Joint Selection to Temporal Correction
 
@@ -1031,8 +1031,7 @@ the only parameters entering constants are the variation factor and the two cuto
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
-open scoped ENNReal RealInnerProductSpace
+open scoped ENNReal
 
 variable {o q : ℤ} {L ℓ B A U ρ p c a b M N : ℝ} {v : Velocity}
   {s : ℤ → ℝ} {F G : ℝ → Residual} {n : ℕ}
@@ -1175,8 +1174,8 @@ and switching in the finite sum is controlled by the sum of norms of all atomic 
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter PDE.Analysis PDE.Analysis.ODE
-open scoped ENNReal NNReal
+open PDE.Analysis PDE.Analysis.ODE
+open scoped ENNReal
 
 variable {a b s L r₀ d ν R A : ℝ} {v Y : Velocity}
 
@@ -1296,8 +1295,7 @@ namespace CriticalNS.Fourier
 From local input partial derivatives to bandwise projection bounds, retaining all three sources: peak, total mass, and closed-ball mass.
 -/
 
-open MeasureTheory Damped Bogovskii Chart Scale Radial
-open scoped Real
+open Damped Bogovskii Chart Scale Radial
 
 variable {χ : Torus → ℝ} {u : Slice} {D R d B P Q ℓ a : ℝ} {K : ℕ → ℝ}
 
@@ -1409,8 +1407,8 @@ All ordered partial derivatives up to a given spatial order and all spatial poin
 The slope is bounded only almost everywhere in time, while the primitive bound covers the entire closed interval and all switching times.
 -/
 
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
-open scoped ENNReal NNReal
+open Chart
+open scoped ENNReal
 
 variable {a b L : ℝ} {V H : Velocity}
 

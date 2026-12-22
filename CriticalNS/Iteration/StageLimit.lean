@@ -24,7 +24,12 @@ Monograph chapter `CriticalNS.Iteration.StageLimit` consolidating 9 topological 
 public section
 noncomputable section
 
+open MeasureTheory Set Filter CriticalNS.Fourier
+open scoped Real FourierTransform Topology NNReal RealInnerProductSpace
+
 namespace CriticalNS.Scheme
+
+open Chart Rotations Damped Scale Pulse Radial Hill Directions ChoiceSpace Prior
 
 /-!
 ## Prior History
@@ -37,11 +42,9 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 
 namespace Prior
@@ -154,11 +157,9 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 variable {ι : Type} {z : ↥J → OptionSpace ι} {e G E : ℝ → ℝ}
     {D a c ℓ M : ℝ} {u : ι → ℝ} {V : Velocity} {w : Fin n → SavedWave}
@@ -214,11 +215,9 @@ Inductive state records only the preimage, remainder, and generation history act
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace Prior
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {E : ℝ → ℝ} {c T p κ ρ₀ d Q : ℝ} {K : ℝ≥0}
 
 private theorem window_order {b a : ℝ} (hT : 0 ≤ T) (hb : 0 < b) (ha : 0 < a) :
@@ -283,11 +282,9 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace Prior
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {E : ℝ → ℝ} {c T p κ ρ₀ d Q : ℝ} {K : ℝ≥0}
 
 theorem series_of_stage_step (hE : LipEnergy E) {P : ℕ → Velocity → Prop}
@@ -324,8 +321,6 @@ theorem Stage.localized {pace : Pace} (s : Stage pace E c N n) (hc : 0 < c) (t :
   exact (mul_le_mul_of_nonneg_right (beta_mem n).2.le (by positivity)).trans_lt
     (lt_of_not_ge hx)
 
-end
-
 /-!
 ## Iterate Step
 
@@ -333,18 +328,6 @@ Uniform base-frequency selection across all stages: each inductive step construc
 the velocity perturbation, transported orbits, energy profile, and next-stage state
 from a single synchronized grid choice.
 -/
-
-section
-
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
-
-open Scale Pulse Radial Hill Directions ChoiceSpace Prior
-open scoped NNReal ENNReal
-variable {n N : ℕ} {E : ℝ → ℝ} {c T p κ ρ₀ d Q : ℝ} {K : ℝ≥0}
 
 theorem eventual_stage_step (hE : LipEnergy E) (hK : LipschitzWith K E)
     (hc : 0 < c) (hsmall : c * √(1+supEnergy E) < 1/40)
@@ -403,8 +386,7 @@ to absolutely continuous time pairings, allowing `K` to be empty.
 
 section
 
-open CriticalNS.Fourier Damped MeasureTheory Set Filter
-open scoped Topology ContDiff
+open scoped ContDiff
 
 variable {E : ℝ → ℝ} {c : ℝ} {N n : ℕ} {K : Set ℝ} {f g : ℝ → ℝ} {D : ℝ}
 
@@ -482,11 +464,9 @@ time Lipschitz continuity and the first time derivative of test fields.
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal RealInnerProductSpace
+open scoped ENNReal
 variable {V H φ : Velocity} {a b t M : ℝ} {ψ : ℝ → Torus → ℝ}
     {E : ℝ → ℝ} {c : ℝ} {N n : ℕ}
 
@@ -605,11 +585,9 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace Prior
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {E : ℝ → ℝ} {c T p κ ρ₀ d Q : ℝ} {K : ℝ≥0}
 
 /-! Complete inductive stage-increment realization at base threshold `N`:
@@ -652,11 +630,9 @@ the space-time weak momentum pairing against arbitrary solenoidal test fields.
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal RealInnerProductSpace
+open scoped ENNReal
 variable {V H φ : Velocity} {a b t M : ℝ} {ψ : ℝ → Torus → ℝ}
     {E : ℝ → ℝ} {c : ℝ} {N n : ℕ}
 

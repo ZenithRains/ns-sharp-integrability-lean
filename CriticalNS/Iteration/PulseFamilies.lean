@@ -24,6 +24,9 @@ Monograph chapter `CriticalNS.Iteration.PulseFamilies` consolidating 13 topologi
 public section
 noncomputable section
 
+open MeasureTheory CriticalNS.Fourier Set Filter
+open scoped Real RealInnerProductSpace Topology
+
 namespace CriticalNS.Pulse
 
 /-!
@@ -33,8 +36,7 @@ Scalar components of realized pulses. Coordinate errors are retained up to the c
 without inflating to the full Frobenius norm of the gradient.
 -/
 
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale
-open scoped Real
+open Chart Hill Scale
 
 variable {a l r b d A H : ℝ} {K : Hill.Kernel} {ξ : Vec}
 
@@ -231,8 +233,8 @@ namespace CriticalNS.Fourier
 Dual triangle inequality on finite sums of error distributions, without requiring each distribution to have finite norm.
 -/
 
-open MeasureTheory UnitAddTorus Rotations Chart Set Filter
-open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
+open UnitAddTorus Rotations Chart
+open scoped FourierTransform ContDiff ComplexConjugate
 
 open scoped ENNReal
 variable {ι V E : Type*} [AddCommGroup V] [Module ℝ V] [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -270,6 +272,8 @@ end CriticalNS.Fourier
 
 namespace CriticalNS.Pulse
 
+open Chart Hill Scale Damped
+
 /-!
 ## Pulse Pairs
 
@@ -278,9 +282,6 @@ and L appears only where velocity mass is needed. Both pulses may have distinct 
 -/
 
 section
-
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale
-open scoped Real
 
 variable {l r s b d A B P Q S L J : ℝ} {K K' : Hill.Kernel} {ξ η : Vec} {x y : Torus}
 
@@ -461,9 +462,6 @@ avoiding norm losses on the full third-order tensor.
 
 section
 
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
-open scoped Real
-
 variable {l r a A B : ℝ} {K : Hill.Kernel} {ξ : Vec} {M : TensorField}
 
 private theorem tensor_mass_entries (hM : SmoothTensor M) (l : ℝ) :
@@ -584,19 +582,12 @@ private theorem shifted_error {L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤
   field_simp
   ring
 
-end
-
 /-!
 ## Pulse Scale
 
 Single-pulse scalings from Section 4. Derive amplitude, velocity, derivative, and viscous prices termwise from a single third-moment bound and radius lower bound.
 Only velocity mass and first moment incur logarithms.
 -/
-
-section
-
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
-open scoped Real
 
 variable {l r b c A P : ℝ} {K : Hill.Kernel} {ξ : Vec}
 
@@ -651,9 +642,6 @@ Each tensor component requires only the matching partial derivative in its diver
 -/
 
 section
-
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
-open scoped Real RealInnerProductSpace
 
 variable {l r s b d A B P Q S L J T : ℝ} {K K' : Hill.Kernel}
   {ξ η : Vec} {x y : Torus} {u v : Slice}
@@ -801,9 +789,6 @@ and period ratio yields b^(-6+γ); only the error tensor retains a logarithm. Ex
 
 section
 
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
-open scoped Real
-
 variable {l r b γ c A C D L M : ℝ} {K : Hill.Kernel} {ξ : Vec}
 
 private theorem profile_ratio_cube (hl : 0 < l) (hr : 0 < r) (hb : 0 < b)
@@ -901,9 +886,6 @@ so the mass of the divergence is governed precisely by velocity mass and the cen
 -/
 
 section
-
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
-open scoped Real RealInnerProductSpace
 
 variable {l r b A P F G : ℝ} {K : Hill.Kernel} {ξ : Vec} {u w : Slice}
 
@@ -1072,9 +1054,6 @@ eliminating logarithms from long velocity tails. Kernel radii, amplitudes, and d
 
 section
 
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale
-open scoped Real RealInnerProductSpace
-
 variable {l r s b d A B F : ℝ} {K K' : Hill.Kernel} {ξ η : Vec} {u : Slice} {x y : Torus}
 
 @[expose] def inputProfile (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (x t : Torus) :=
@@ -1221,8 +1200,6 @@ l is the reciprocal physical period.
 
 section
 
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale
-
 @[expose] def inputSlope (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (p : Torus)
     (A A' : ℝ) (V : Slice) :=
   A' • inputProfile l r K ξ p - l • along (A • ξ + V p) (A • inputProfile l r K ξ p)
@@ -1244,8 +1221,6 @@ private theorem leray_inputSlope (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/
     leray_smul hi, leray_smul (smooth_along (hi.smul A) _), leray_along (hi.smul A),
     leray_smul hi, inputProfile_leray hl hr hk]
 
-end
-
 /-!
 ## Pulse Equation
 
@@ -1253,9 +1228,7 @@ Instantaneous equation of a single pulse. The constant vector in the translation
 The periodic travel formula cancels the self-directional derivative, leaving the input amplitude derivative and the divergence of the profile error.
 -/
 
-section
-
-open MeasureTheory Chart CriticalNS.Fourier Hill Damped CriticalNS.Scheme
+open CriticalNS.Scheme
 
 variable {l r A A' : ℝ} {K : Hill.Kernel} {ξ : Vec} {M : TensorField} {u : Slice}
 
@@ -1396,10 +1369,9 @@ then substitute the Euclidean center equation. The length factor l of translated
 
 section
 
-open Set Filter
-open scoped Topology ContDiff
+open scoped ContDiff
 
-open Chart CriticalNS.Fourier Rotations Hill
+open Rotations
 variable {l r a b t d : ℝ} {u : Slice} {X : ℝ → Vec} {A : ℝ → ℝ}
     {K : Hill.Kernel} {V : Velocity} {ξ : Vec}
 
@@ -1482,8 +1454,7 @@ without summing active sets at both endpoints.
 
 section
 
-open Set Filter
-open scoped Topology ContDiff
+open scoped ContDiff
 
 open scoped NNReal
 

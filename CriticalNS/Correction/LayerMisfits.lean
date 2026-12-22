@@ -26,7 +26,12 @@ Monograph chapter `CriticalNS.Correction.LayerMisfits` consolidating 12 topologi
 public section
 noncomputable section
 
+open Set MeasureTheory CriticalNS.Fourier
+open scoped Real
+
 namespace CriticalNS.Fourier
+
+open Chart
 
 /-!
 ## Cut Leibniz
@@ -37,7 +42,7 @@ charging input mass only on the designated closed ball.
 
 section
 
-open Set MeasureTheory Bogovskii Chart
+open Bogovskii
 
 variable {χ : Torus → ℝ} {u : Slice} {r : ℝ}
 variable {F : (Torus → ℝ) → Slice → Slice} {G : (Torus → ℝ) → Torus → ℝ}
@@ -159,8 +164,8 @@ First establish the unprojected divergence identity, then obtain the exact minus
 
 section
 
-open MeasureTheory Chart Rotations Damped
-open scoped Real RealInnerProductSpace ENNReal
+open Rotations Damped
+open scoped RealInnerProductSpace ENNReal
 
 variable {χ : Torus → ℝ} {D R b ρ M L T : ℝ} {K K' : ℕ → ℝ} {G : Residual}
 
@@ -327,7 +332,7 @@ any window containing its start time and the new transport endpoint, leaving opt
 
 section
 
-open CriticalNS.Fourier CriticalNS.DyadicIntervals Chart Flow PDE.Analysis.ODE Set
+open CriticalNS.DyadicIntervals Chart Flow PDE.Analysis.ODE
 open scoped NNReal
 
 variable {a b a' b' t s L r₀ d C rate : ℝ} {K K' : ℝ≥0}
@@ -417,8 +422,6 @@ and assembling an arbitrary contiguous interval from dyadic blocks uses one more
 -/
 
 section
-
-open CriticalNS.Fourier Set
 
 variable {L ℓ P A C B p c : ℝ} {h N : ℕ}
 
@@ -515,6 +518,8 @@ end CriticalNS.Damped
 
 namespace CriticalNS.Fourier
 
+open Radial
+
 /-!
 ## Layer Stress
 
@@ -524,8 +529,8 @@ the cutoff gradient costs one inverse width, while the common error cost is the 
 
 section
 
-open MeasureTheory Chart Rotations Damped Radial
-open scoped Real ENNReal
+open Chart Rotations Damped
+open scoped ENNReal
 
 variable [CriticalNS.Scale.Exponents] {D R i j ρ : ℝ} {G : Residual}
 
@@ -655,8 +660,8 @@ Substituting X ≤ C m⁴ and z ≤ 80m² gives costs m²⁰ and m²⁴, respect
 
 section
 
-open Filter Radial CriticalNS.Scheme
-open scoped Real Topology
+open Filter CriticalNS.Scheme
+open scoped Topology
 
 variable {x z L T d g q γ R i j A : ℝ} {N n k l : ℕ}
 
@@ -791,8 +796,8 @@ namespace CriticalNS
 The full vector gradient of a radial cutoff is bounded by the dual norm of ordered directional derivatives, avoiding a componentwise √3.
 -/
 
-open Set Metric MeasureTheory Chart Bogovskii CriticalNS.Fourier
-open scoped Real ContDiff
+open Metric Chart Bogovskii
+open scoped ContDiff
 
 namespace Radial
 
@@ -864,6 +869,8 @@ end CriticalNS
 
 namespace CriticalNS.Fourier
 
+open Radial Bogovskii Chart
+
 /-!
 ## Layer Dual
 
@@ -872,7 +879,7 @@ Test fields and residuals on actual iteration layers: the inner ball allows a sm
 
 section
 
-open MeasureTheory Set Rotations Radial
+open Rotations
 open scoped ENNReal
 
 variable [CriticalNS.Scale.Exponents] {D R i j M N : ℝ} {F : Residual}
@@ -973,8 +980,6 @@ Endpoint estimates for the localization operator, retaining the respective diffe
 
 section
 
-open Set MeasureTheory Bogovskii Chart
-
 variable {χ : Torus → ℝ} {u : Slice} {r : ℝ} {K : ℕ → ℝ}
 
 /-! Here m = 0 corresponds to cutoff multiplication and m = 1 to gradient cross product. -/
@@ -1033,17 +1038,11 @@ theorem CutJet.mass (H : CutJet r K χ) (hr : 0 < r) (hr' : r < 1/2)
     exact cutoffCross_rule.mass H.smooth H.outside hu b (fun a => K (a+1) / r^(a+1)) N
       (fun a _ => H.grad a) (fun c hc => hN c (hc.trans hb))
 
-end
-
 /-!
 ## Layer Cost
 
 Layer-width factor q = ((j−i)ζ)⁻¹: at most linear in the force constant and at most quadratic in the stress constant.
 -/
-
-section
-
-open Radial
 
 variable {i j : ℝ}
 
@@ -1110,8 +1109,8 @@ Both error terms use the raw force norm, with the stress norm gaining an extra p
 
 section
 
-open MeasureTheory Chart Damped Radial
-open scoped Real ENNReal
+open Damped
+open scoped ENNReal
 
 variable [CriticalNS.Scale.Exponents] {D R d i j s ρ : ℝ} {G J : Residual}
 
@@ -1222,8 +1221,6 @@ and y = h/d counts each input derivative, so the total exponent in each term equ
 -/
 
 section
-
-open Bogovskii
 
 variable {h R d z y M : ℝ} {K K' C : ℕ → ℝ}
 

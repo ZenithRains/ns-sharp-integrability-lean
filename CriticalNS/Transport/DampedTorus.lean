@@ -23,6 +23,9 @@ Monograph chapter `CriticalNS.Transport.DampedTorus` consolidating 14 topologica
 public section
 noncomputable section
 
+open Set MeasureTheory PDE.Analysis.ODE PDE.Analysis CriticalNS.Fourier UnitAddTorus
+open scoped NNReal Real FourierTransform ComplexConjugate
+
 namespace CriticalNS.Flow
 
 /-!
@@ -32,9 +35,6 @@ Here flowOn v a b t s maps from time s to time t. The vector field is assumed
 merely continuous in time, with jointly continuous and uniformly bounded
 first-order spatial derivatives; both times may lie at the endpoints.
 -/
-
-open Set MeasureTheory PDE.Analysis.ODE
-open scoped NNReal
 
 variable {a b s t r : ℝ} {K : ℝ≥0}
 
@@ -104,6 +104,8 @@ end CriticalNS.Flow
 
 namespace CriticalNS.Damped
 
+open Hill Chart Flow Rotations
+
 /-!
 ## Characteristic Formula and Full-Order Commutation for Damped Transport
 
@@ -115,8 +117,7 @@ differentiability of the drift or damping coefficient.
 
 section
 
-open Hill Set PDE.Analysis PDE.Analysis.ODE
-open scoped ContDiff NNReal
+open scoped ContDiff
 
 /-! Every spatial partial derivative is jointly continuous in time and space. -/
 @[expose] def SpatiallySmooth {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -363,8 +364,7 @@ to every toroidal partial derivative.
 
 section
 
-open Chart Flow CriticalNS.Fourier Set PDE.Analysis PDE.Analysis.ODE
-open scoped ContDiff NNReal
+open scoped ContDiff
 
 variable {a b s t c d θ : ℝ} {K : ℝ≥0} {k : ℕ} {S V : ℕ → ℝ}
   {u : ℝ → Vec → Vec} {Du : ℝ → Vec → Vec →L[ℝ] Vec}
@@ -542,8 +542,7 @@ for the sum over all ordered derivatives.
 
 section
 
-open Chart Flow CriticalNS.Fourier Set MeasureTheory PDE.Analysis.ODE
-open scoped ENNReal NNReal
+open scoped ENNReal
 
 variable {a b s t c d θ : ℝ} {K : ℝ≥0} {k : ℕ} {S V : ℕ → ℝ}
   {u : ℝ → Vec → Vec} {Du : ℝ → Vec → Vec →L[ℝ] Vec}
@@ -663,8 +662,7 @@ constant needed for flow existence.
 
 section
 
-open Chart Hill CriticalNS.Fourier Set PDE.Analysis PDE.Analysis.ODE
-open scoped NNReal ContDiff
+open scoped ContDiff
 
 variable {a b : ℝ} {I : Set ℝ} {u : ℝ → Vec → Vec}
 
@@ -776,8 +774,7 @@ derivatives of length at most k with weighted-sum constant ∑_{j=0}^k (3/θ)^j.
 
 section
 
-open Chart Flow Set MeasureTheory PDE.Analysis.ODE
-open scoped ENNReal NNReal
+open scoped ENNReal
 
 variable {a b s t c d θ : ℝ} {K : ℝ≥0} {k : ℕ} {S V : ℕ → ℝ}
   {u : ℝ → Vec → Vec} {Du : ℝ → Vec → Vec →L[ℝ] Vec}
@@ -823,7 +820,6 @@ j-th order drift derivatives.
 
 section
 
-open Chart CriticalNS.Fourier Set
 open scoped ContDiff
 
 variable {L d r : ℝ} {k : ℕ} {S V : ℕ → ℝ} {x : Vec}
@@ -1036,7 +1032,6 @@ divergence, including when the zero frequency is retained.
 
 section
 
-open Chart Hill CriticalNS.Fourier Set MeasureTheory UnitAddTorus PDE.Analysis
 open scoped ContDiff
 
 variable {I : Set ℝ} {a b : ℝ} {m : (Axis → ℤ) → ℂ}
@@ -1190,8 +1185,6 @@ the degree p, the domination constant C, and moments of the fixed low-pass kerne
 
 section
 
-open Chart CriticalNS.Fourier UnitAddTorus
-
 /-! Maximum of kernel moments over all directions of a given order. -/
 @[expose] def momentMax (p n : ℕ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun v : Fin n → Axis =>
@@ -1295,8 +1288,6 @@ private theorem majorized_of_envelopes {ι : Type} {J : Finset ι} {R : ι → �
     hM (fun j hj => bounds_of_envelope hL (hd.trans_le (hR j hj)) hQ hA hC (hM j hj)
       (hn j hj) (hband j hj) (hslow j hj) (hdom j hj) _ _)
 
-end
-
 /-!
 ## Single-Band Envelope from a Positive Convolution Kernel
 
@@ -1305,11 +1296,6 @@ of the nonnegative convolution, while pointwise domination by the reproducing
 kernel bounds the velocity band. Absolute values enter only the convolution
 input, avoiding spatial differentiation of |v|.
 -/
-
-section
-
-open Chart CriticalNS.Fourier Set MeasureTheory UnitAddTorus Rotations
-open scoped Real FourierTransform
 
 variable {L r h A B C Q a b : ℝ} {p : ℕ} {σ : (Axis → ℤ) → ℂ}
   {v : Slice} {f : Torus → ℝ}
@@ -1448,9 +1434,6 @@ Mathlib's Fourier convention, kernel moments use scaledFrequency including the
 
 section
 
-open Chart CriticalNS.Fourier Set MeasureTheory UnitAddTorus Rotations
-open scoped Real FourierTransform ComplexConjugate
-
 /-! Properties of the Euclidean positive kernel required in applications; W is not assumed differentiable. -/
 structure EuclideanEnvelope (W : Vec → ℝ) (p : ℕ) (c R : ℝ) : Prop where
   pos : 0 < c
@@ -1569,8 +1552,7 @@ d/L on the unit torus and volume factor L³ in L¹.
 
 section
 
-open Chart CriticalNS.Fourier Set MeasureTheory PDE.Analysis.ODE
-open scoped ENNReal NNReal
+open scoped ENNReal
 
 @[expose] def envelopeCosts (p : ℕ) (R : ℝ) : ℕ → ℝ :=
   bernsteinCosts p (envelopeRadius R) 1
@@ -1673,8 +1655,8 @@ namespace CriticalNS.Scheme
 Convolves the squared modulus of the low-pass kernel with the three-dimensional product weight, serving both positive weights and damped transport.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier
-open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate Convolution SchwartzMap
+open Filter
+open scoped RealInnerProductSpace Topology ContDiff Convolution SchwartzMap
 
 @[expose] def positiveKernel (x : Vec) := ∫ y, seed y * decayWeight (x-y) 6
 
@@ -1744,8 +1726,8 @@ namespace CriticalNS.Damped
 Public reformulation of Lemma 3.1: the old velocity lives on a torus of physical side length L and is given in unit coordinates.
 -/
 
-open Set MeasureTheory Chart CriticalNS.Scheme CriticalNS.Fourier
-open scoped ENNReal NNReal
+open Chart CriticalNS.Scheme
+open scoped ENNReal
 
 variable {ι : Type} {L d a b s t : ℝ} {k : ℕ}
   {v : Velocity} {J : Finset ι} {ρ : ι → ℝ}

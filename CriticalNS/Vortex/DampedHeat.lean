@@ -21,6 +21,9 @@ Monograph chapter `CriticalNS.Vortex.DampedHeat` consolidating 9 topological lay
 public section
 noncomputable section
 
+open MeasureTheory CriticalNS.Fourier Set CriticalNS.Scheme
+open scoped Real ENNReal NNReal
+
 namespace CriticalNS.Fourier
 
 /-!
@@ -31,9 +34,6 @@ the physical period and r is the physical wavelength. The physical L¹ norm of
 the input Δ is L times its integral over the unit torus, retaining exact
 kernel moments and band radii at all orders.
 -/
-
-open MeasureTheory
-open scoped Real
 
 variable {m : (Axis → ℤ) → ℂ} {L r B : ℝ} {v : Slice}
 
@@ -138,6 +138,8 @@ end CriticalNS.Fourier
 
 namespace CriticalNS.Damped
 
+open Chart
+
 /-!
 ## Intermediate and Far Ranges of the Envelope
 
@@ -148,8 +150,6 @@ geometric constants.
 -/
 
 section
-
-open Chart CriticalNS.Fourier Set MeasureTheory
 
 variable {L r r₀ r₁ c R A D t : ℝ} {p : ℕ} {W : Vec → ℝ} {v : Velocity}
   {J : Finset ℕ}
@@ -234,9 +234,6 @@ private theorem retained_sup_le (hw : EuclideanEnvelope W p c R)
 
 end EuclideanEnvelope
 
-open CriticalNS.Scheme
-open scoped Real
-
 /-- Intermediate-range mass constant for the fixed kernel. -/
 @[expose] def midConstant : ℝ :=
   2 * (∫ z, positiveKernel z) * kernelMoment (greenProfile bandProfile) 0
@@ -304,8 +301,8 @@ of the infinite band expansion.
 
 section
 
-open Chart CriticalNS.Fourier Set MeasureTheory Filter
-open scoped Real Topology
+open Filter
+open scoped Topology
 
 variable {L r B : ℝ} {v : Slice}
 
@@ -541,9 +538,6 @@ or envelope.
 
 section
 
-open Chart CriticalNS.Fourier CriticalNS.Scheme Set MeasureTheory
-open scoped ENNReal
-
 variable {L r r₀ r₁ A U B t : ℝ} {v : Velocity}
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Y : Torus → E}
 
@@ -681,8 +675,6 @@ section
 
 namespace CriticalNS.Damped
 
-open CriticalNS.Fourier MeasureTheory
-
 variable {B d L r₀ t : ℝ} {v : Velocity}
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Y : Torus → E}
 
@@ -724,6 +716,8 @@ end
 
 namespace CriticalNS.Damped
 
+open Chart
+
 /-!
 ## Physical Pairing
 
@@ -733,9 +727,6 @@ without multiplying by the number of derivatives.
 -/
 
 section
-
-open Set MeasureTheory CriticalNS.Fourier
-open scoped ENNReal NNReal
 
 variable {g : List Axis → Slice} {L d r₀ r₁ z t U A B : ℝ} {k : ℕ} {v : Velocity}
 
@@ -821,18 +812,14 @@ theorem physicalNorm_interpolation (hz : 0 < z) (hL : 0 < L) (hd : 0 ≤ d) (h�
   physicalNorm_pair_of_estimate hL hd ((majorant_smooth hL r₀ v t).memLp ∞)
     hg hU hA htop hone fun _ => pairing_interpolation hz hL h₀ hv hΔ
 
-end
-
 /-!
 ## Physical Commutator
 
 Section 3: actual low-frequency drift, fixed envelope, and physical diffusion commutator.
 -/
 
-section
-
-open Set MeasureTheory Chart PDE.Analysis CriticalNS.Fourier CriticalNS.Scheme
-open scoped ENNReal NNReal ContDiff
+open PDE.Analysis
+open scoped ContDiff
 
 variable {L d r₀ z t U A B a b s : ℝ} {k : ℕ} {v : Velocity} {f : Slice}
 
@@ -1006,9 +993,6 @@ while preserving cancellation within each block.
 
 section
 
-open Chart CriticalNS.Fourier Set MeasureTheory
-open scoped ENNReal NNReal
-
 variable {ι : Type} {J : Finset ι} {L d : ℝ} {k : ℕ} {q : ℝ≥0∞} {f : Slice}
 
 /-! Uses the actual partial derivatives for smooth slices. -/
@@ -1116,8 +1100,6 @@ theorem sliceNorm_solution (hL : 0 < L) (hd : 0 < d) (hr : d ≤ r₀)
   solution_smooth_bound hL hd (fun _ hj => hr.trans ((mem_retained (hd.trans_le hr)).mp hj))
     hv hvsm hdiv hs ht hst hk hq hf
 
-end
-
 /-!
 ## Physical Norms of Heat-Evolved Pulses
 
@@ -1125,11 +1107,6 @@ Force and stress may be represented by different controlling measures. Taking th
 smaller of the two estimates retains the heat-derivative factor and original
 exponential decay without borrowing extra spatial derivatives from transport.
 -/
-
-section
-
-open Chart CriticalNS.Fourier Set MeasureTheory
-open scoped ENNReal
 
 variable {L d ν t c : ℝ} {μ η : Measure Torus} {G : Slice} {M : TensorField}
 

@@ -25,6 +25,9 @@ Monograph chapter `CriticalNS.Vortex.DirectionEnvelope` consolidating 11 topolog
 public section
 noncomputable section
 
+open Set Filter MeasureTheory Metric
+open scoped Topology ContDiff RealInnerProductSpace Real NNReal
+
 namespace CriticalNS.Chart
 
 /-!
@@ -33,10 +36,7 @@ namespace CriticalNS.Chart
 Exact exterior integrals of homogeneous kernels for derivatives of various orders of the exterior velocity and tensor.
 -/
 
-open Set Filter MeasureTheory
-open scoped Topology ENNReal ContDiff RealInnerProductSpace
-
-open scoped Real
+open scoped ENNReal
 
 private theorem exterior_radial_mass {R : ℝ} (hR : 0 < R) (n : ℕ) :
     IntegrableOn (fun r : ℝ => r^2 * (1 / r^(n+4))) (Ioi R) ∧
@@ -105,8 +105,7 @@ namespace CriticalNS.Hill
 Global and far-field velocity translation bounds obtained via line integration.
 -/
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
+open scoped ENNReal
 
 variable {ξ x y h : Vec}
 
@@ -167,9 +166,6 @@ namespace CriticalNS.Chart
 
 When the support stays away from the boundary of the fundamental cell, each local representation of the lattice sum requires only a single fixed translation.
 -/
-
-open Set Filter MeasureTheory Metric
-open scoped Topology ContDiff
 
 variable {F : Type*} [NormedAddCommGroup F] {f : Vec → F} {r : ℝ}
 
@@ -294,7 +290,6 @@ all retained moments are placed in a single finite-dimensional vector space whil
 selected points remain in the original feasible set.
 -/
 
-open MeasureTheory Set
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
 private theorem positive_combination {s : Set E} {y : E} (hy : y ∈ convexHull ℝ s) :
@@ -361,7 +356,6 @@ axis, with inverse norm uniformly bounded over the finite group.
 -/
 
 open Module Submodule
-open scoped RealInnerProductSpace
 
 @[expose] def displacement (g : Gamma) : Vec →ₗ[ℝ] Vec :=
   LinearMap.id - (rotate g).toLinearEquiv.toLinearMap
@@ -497,10 +491,7 @@ namespace CriticalNS.Chart
 Subtracts the central term from the period sum; contributions of all other lattice points to the L¹ error are controlled by the mass outside the Euclidean fundamental domain.
 -/
 
-open Set Filter MeasureTheory
-open scoped Topology ENNReal ContDiff RealInnerProductSpace
-
-open scoped Real
+open scoped ENNReal
 
 variable {F : Type*} [NormedAddCommGroup F] {f : Vec → F}
 
@@ -594,8 +585,7 @@ Unit-scale convolution commutator, keeping derivatives on one factor and estimat
 
 section
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
+open scoped ENNReal
 
 variable {ξ x : Vec} {K : Kernel}
 
@@ -699,21 +689,11 @@ private theorem integral_norm_decay {F : Type*} [NormedAddCommGroup F] {f : Vec 
 
 /-! Zeroth- and first-order components of N at unit scale are controlled simultaneously, with constants independent of the axis and kernel shape. -/
 
-end
-
 /-!
 ## Hill Shell
 
 Spherical shell possibly crossed by the translation segment and its exact volume.
 -/
-
-section
-
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
-
-open Metric
-open scoped Real NNReal
 
 private theorem unit_shell_volume {h : ℝ} (h0 : 0 ≤ h) (h1 : h ≤ 1) :
     volume.real (closedBall (0 : Vec) (1+h) \ ball 0 (1-h)) =
@@ -801,20 +781,11 @@ private theorem dV_inside_diff {x y : Vec} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ �
     PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul]
   ring
 
-end
-
 /-!
 ## Hill Second
 
 Linear L¹ modulus of translation for the gradient: affine inside the ball, homogeneous of degree −4 outside, with interface crossings incurring only a single shell.
 -/
-
-section
-
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
-
-open scoped Real NNReal
 
 private theorem radial_direction_dist {x y : Vec} (hx : 0 < ‖x‖) (hy : 0 < ‖y‖) :
     ‖‖y‖⁻¹ • y - ‖x‖⁻¹ • x‖ ≤ 2 * ‖y - x‖ / ‖x‖ := by
@@ -926,21 +897,11 @@ private theorem exists_dV_no_crossing :
     (mul_le_mul_of_nonneg_left hl (by positivity))).trans_eq ?_
   field_simp
 
-end
-
 /-!
 ## Gradient L¹
 
 Bounds the total mass of the gradient jump across the interface, with constants uniform in the direction and displacement.
 -/
-
-section
-
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
-
-open scoped Real
-open Metric
 
 private theorem dV_bound {ξ h : Vec} (hξ : ‖ξ‖ = 1) (hh : ‖h‖ = 1) (x : Vec) :
     ‖dV ξ x h‖ ≤ 22 :=
@@ -995,9 +956,6 @@ velocity itself need not be globally integrable.
 -/
 
 section
-
-open MeasureTheory
-open scoped Real ContDiff
 
 variable {K : Kernel} {f g : Vec → ℝ} {ξ : Vec}
 

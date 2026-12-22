@@ -22,7 +22,12 @@ Monograph chapter `CriticalNS.Iteration.GridViscosity` consolidating 17 topologi
 public section
 noncomputable section
 
+open MeasureTheory Set CriticalNS.Fourier Filter
+open scoped Real NNReal FourierTransform Topology
+
 namespace CriticalNS.Scheme
+
+open Chart Rotations Damped Pulse Scale Directions ChoiceSpace Hill Radial
 
 /-!
 ## Grid Viscosity
@@ -32,16 +37,13 @@ Viscous force estimated via the velocity Laplacian mass; the (−1)-norm uses th
 
 section
 
-open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
-open scoped Real ContDiff NNReal
+open scoped ContDiff
 
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
 
     {i : GridIndex J} {l γ a T : ℝ} {E : ℝ → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec}
-
-open Hill
 
 variable {u : Slice} {P S ν : ℝ}
 
@@ -240,16 +242,13 @@ Mixed stress on the current grid. Spatial costs are computed only over nonzero c
 
 section
 
-open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
-open scoped Real ContDiff NNReal
+open scoped ContDiff
 
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
 
     {i : GridIndex J} {l γ a T : ℝ} {E : ℝ → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec}
-
-open Hill
 
 variable {κ : Type*} {I : Finset κ} {u v y : Slice}
     {K' : κ → Hill.Kernel} {ξ : κ → Vec} {Y : κ → Torus} {r A S L' : κ → ℝ}
@@ -457,16 +456,13 @@ Profile errors priced by the nominal energy of each orbit. Total mass and diverg
 
 section
 
-open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
-open scoped Real ContDiff NNReal
+open scoped ContDiff
 
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
 
     {i : GridIndex J} {l γ a T : ℝ} {E : ℝ → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec}
-
-open Hill
 
 variable {M C σ L : ℝ}
 
@@ -573,21 +569,12 @@ private theorem gridSelfStress_price (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/
     rw [sub_eq_add_neg,Real.rpow_add hb',Real.rpow_one]; ring]
   exact stressWeight_price hl hb' (gridRadiusLower_pos _) hT h
 
-end
-
 /-!
 ## Grid Travel
 
 From the cell anchor of the realized time grid to the ideal pulse path, retaining the product of full-window length 4τ/3 and the amplitude upper bound.
 -/
 
-section
-
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
-
-open Hill Pulse Scale Directions ChoiceSpace
-open scoped NNReal
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s l : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec} {V : Velocity}
@@ -675,8 +662,7 @@ Since the kernels under consideration have radius at most one quarter of the sep
 
 section
 
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace
-open scoped Real Topology ENNReal
+open scoped ENNReal
 
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m l t s γ r a : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
@@ -851,16 +837,13 @@ Advance in one step from the post-time-correction equation by adding the full gr
 
 section
 
-open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
-open scoped Real ContDiff NNReal
+open scoped ContDiff
 
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
 
     {i : GridIndex J} {l γ a T : ℝ} {E : ℝ → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec}
-
-open Hill
 
 variable {V : Velocity} {v y U w : Slice} {F H M : Residual} {ℓ ν : ℝ}
     {R T : TensorField} {A₀ S₀ A₁ S₁ A₂ S₂ A₃ S₃ A₄ S₄ : ℝ}
@@ -993,16 +976,12 @@ Radius variation from the active-window midpoint to the current instant consumes
 section
 
 variable [CriticalNS.Scale.Exponents]
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Hill Pulse Scale Directions ChoiceSpace
-open scoped NNReal
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s l : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec} {V : Velocity}
 
-open Radial
 variable {i : GridIndex J} {n : ℕ} {E : ℝ → ℝ} {a c : ℝ} {H : ℝ≥0}
 
 private theorem window_clearance {R S : ℝ} (hs : 0 < S)
@@ -1068,16 +1047,12 @@ Deduce vanishing of all amplitudes at low-energy times from the realized nominal
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Hill Pulse Scale Directions ChoiceSpace
-open scoped NNReal
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s l : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec} {V : Velocity}
 
-open Radial
 variable {i : GridIndex J} {n : ℕ} {E : ℝ → ℝ} {a c : ℝ} {H : ℝ≥0}
 variable {k : ℕ} {T : ℝ} {v : Velocity}
 
@@ -1158,16 +1133,12 @@ Connect realized amplitudes and support control to the point-force identity. All
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Hill Pulse Scale Directions ChoiceSpace
-open scoped NNReal
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s l : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec} {V : Velocity}
 
-open Radial
 variable {i : GridIndex J} {n : ℕ} {E : ℝ → ℝ} {a c : ℝ} {H : ℝ≥0}
 
 variable {C : ℝ} {v : Velocity}
@@ -1263,11 +1234,8 @@ Extend the localized preimage of the correction field from the selection interva
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial
-open scoped NNReal
 variable {n : ℕ} {E : ℝ → ℝ} {b a c D q t α β σ T : ℝ}
     {W Y Z H : Velocity} {R' : ℝ → ℝ} {ψ : ℝ → Torus → ℝ}
 
@@ -1381,11 +1349,9 @@ Layerwise support of the inductive preimage. Radii are used only on the preimage
 section
 
 variable [CriticalNS.Scale.Exponents]
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial
-open scoped ENNReal NNReal
+open scoped ENNReal
 variable {n : ℕ} {E : ℝ → ℝ} {b a c l D q r t k j : ℝ}
     {W Y Z H V : Velocity} {F : ℝ → Residual}
 
@@ -1447,11 +1413,9 @@ Equations on the selection interval yield the full-time equation. Set the residu
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial
-open scoped ENNReal NNReal
+open scoped ENNReal
 variable {n : ℕ} {E : ℝ → ℝ} {b a c l D q r t k j : ℝ}
     {W Y Z H V : Velocity} {F : ℝ → Residual}
 
@@ -1537,11 +1501,9 @@ Return from normalized single-step coordinates to physical coordinates; the time
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial
-open scoped ENNReal NNReal
+open scoped ENNReal
 variable {n : ℕ} {E : ℝ → ℝ} {b a c l D q r t k j : ℝ}
     {W Y Z H V : Velocity} {F : ℝ → Residual}
 
@@ -1610,11 +1572,9 @@ Inverse rescaling of the physical equation and exact conversion of energy and La
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial
-open scoped ENNReal NNReal
+open scoped ENNReal
 variable {n : ℕ} {E : ℝ → ℝ} {b a c l D q r t k j : ℝ}
     {W Y Z H V : Velocity} {F : ℝ → Residual}
 
@@ -1650,11 +1610,9 @@ Estimate momentum, energy, and Laplacian only on the selection interval. Outside
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial
-open scoped ENNReal NNReal
+open scoped ENNReal
 variable {n : ℕ} {E : ℝ → ℝ} {b a c l D q r t k j : ℝ}
     {W Y Z H V : Velocity} {F : ℝ → Residual}
 
@@ -1722,11 +1680,9 @@ Combine the prior field, localized correction, and realized pulses. Velocity pro
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial
-open scoped ENNReal NNReal
+open scoped ENNReal
 variable {n : ℕ} {E : ℝ → ℝ} {b a c l D q r t k j : ℝ}
     {W Y Z H V : Velocity} {F : ℝ → Residual}
 
@@ -1808,11 +1764,9 @@ Recover the Laplacian mass budget. Retain the three coefficients for the prior s
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial
-open scoped ENNReal NNReal
+open scoped ENNReal
 variable {n : ℕ} {E : ℝ → ℝ} {b a c l D q r t k j : ℝ}
     {W Y Z H V : Velocity} {F : ℝ → Residual}
 
@@ -1861,7 +1815,6 @@ theorem eventual_laplace_factor (Q : ℝ) (hX : 0 ≤ X) (j : ℕ) :
     (absorb_laplacian (by positivity) h)
   nlinarith [mul_nonneg hc.le (sub_nonneg.mpr hx)]
 
-open Directions ChoiceSpace
 theorem LocatedInput.grid_laplace {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {d : ι → ℝ} {e G : ℝ → ℝ} {m₀ : ℝ} {K : Hill.Kernel} {Z : GridIndex J → ℝ → Vec}
     (h : LocatedInput n E c a W H)

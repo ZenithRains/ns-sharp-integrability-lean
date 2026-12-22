@@ -23,6 +23,9 @@ Monograph chapter `CriticalNS.Transport.ResidualRiesz` consolidating 4 topologic
 public section
 noncomputable section
 
+open MeasureTheory Set
+open scoped Real RealInnerProductSpace ENNReal
+
 namespace CriticalNS.Fourier
 
 /-!
@@ -36,9 +39,6 @@ of the test map preserves the minimal norm.
 -/
 
 section
-
-open MeasureTheory
-open scoped Real RealInnerProductSpace ENNReal
 
 section Dual
 variable {V E : Type*} [AddCommGroup V] [Module ℝ V] [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -255,9 +255,6 @@ coordinate decomposition.
 
 section
 
-open MeasureTheory Set
-open scoped ENNReal
-
 variable {E : Type*} [NormedAddCommGroup E]
 
 @[expose] def upperGraph (z : C(Torus, ℝ) × C(Torus, E)) : ℝ :=
@@ -355,7 +352,6 @@ private theorem exists_dominating_measure (L : C(Torus, E) →L[ℝ] ℝ) :
     exact (hdom v).trans_eq (he ⟨fun x => ‖v x‖, v.continuous.norm⟩).symm
 
 section Hilbert
-open scoped RealInnerProductSpace
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
   {μ : Measure Torus} [IsFiniteMeasure μ]
 
@@ -416,7 +412,6 @@ private theorem density_of_domination (L : C(Torus, H) →L[ℝ] ℝ)
 end Hilbert
 
 section Polar
-open scoped RealInnerProductSpace
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   {μ : Measure Torus} {w : Torus → H}
 
@@ -509,8 +504,6 @@ simultaneously to both test maps.
 
 section
 
-open MeasureTheory Set
-open scoped ENNReal RealInnerProductSpace
 section Pairing
 variable {X : Type*} [MeasurableSpace X] {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   {μ : Measure X} {σ : VectorMeasure X H} {w : X → H}
@@ -578,8 +571,8 @@ chosen independently and need not be measurable in time.
 
 section
 
-open MeasureTheory UnitAddTorus
-open scoped Real RealInnerProductSpace ENNReal ComplexConjugate
+open UnitAddTorus
+open scoped ComplexConjugate
 
 variable {m : (Axis → ℤ) → ℂ} {μ : Measure Torus} {u : Slice} {R : TensorField}
   {G : Residual} {D : ℝ}

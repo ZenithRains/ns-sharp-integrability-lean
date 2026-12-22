@@ -25,6 +25,9 @@ Monograph chapter `CriticalNS.Iteration.ProjectedPairs` consolidating 13 topolog
 public section
 noncomputable section
 
+open CriticalNS.Fourier MeasureTheory Set Filter CriticalNS.Scheme
+open scoped Real
+
 namespace CriticalNS.Scheme
 
 /-!
@@ -34,8 +37,8 @@ The box measure is l⁻³ dx. Scaling factors for amplitude, measure, and spatia
 so any power margin of the normalized gradient passes unchanged in front of the length factor.
 -/
 
-open CriticalNS.Fourier Damped Chart Pulse Scale MeasureTheory
-open scoped Real ENNReal
+open Damped Chart Pulse Scale
+open scoped ENNReal
 
 variable {b l p A H a h : ℝ} {u v : Slice}
 
@@ -136,10 +139,10 @@ namespace CriticalNS.Fourier
 Moving localization and the two source classes. Decompose the first via high frequencies of the prior residual and low frequencies of cell errors; apply the cutoff to the second only for full equivariant point sources.
 -/
 
-open MeasureTheory UnitAddTorus Rotations Chart Set Filter
-open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
+open UnitAddTorus Rotations Chart
+open scoped FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
 
-open Damped CriticalNS.Scheme
+open Damped
 open scoped ENNReal
 variable {D r R g P S A : ℝ} {F F₀ G : Residual}
 
@@ -211,8 +214,7 @@ Even without regularity of the potential outside the selection interval, the swi
 Decomposing bandwise via the realized moving operator allows spatial estimates to be applied directly at every instant.
 -/
 
-open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale CriticalNS.Scheme MeasureTheory Set
-open scoped Real
+open Damped Chart Radial Pulse Rotations Scale
 
 variable {D R d b ℓ P Q c a q α β T t : ℝ} {n k : ℕ} {E : ℝ → ℝ}
 
@@ -359,8 +361,7 @@ The gradient uses wavelength times σ, whereas the Laplacian uses only σ. Restr
 1 through R and shortest wavelength through 1, respectively; wavelengths ≥ R yield a geometric tail of volume times peak.
 -/
 
-open CriticalNS.Fourier Scale Set
-open scoped Real
+open Scale
 
 variable {D ℓ R d b P Q r : ℝ} {J : Finset ℕ}
 
@@ -513,8 +514,7 @@ Bandwise projection incurs degree 10, while velocity and physical gradient retai
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Radial Filter
-open scoped Real
+open Damped Chart Radial
 
 variable {N n k : ℕ} {T d U p κ ℓ b P A X Y : ℝ}
 
@@ -627,6 +627,8 @@ end CriticalNS.Scale
 
 namespace CriticalNS
 
+open Damped Chart Radial Rotations Scale
+
 /-!
 ## Post-Projection Gradient and Laplacian Masses
 
@@ -636,8 +638,7 @@ directly as a second-order differential operator avoids the logarithmic factor o
 
 section
 
-open Damped CriticalNS.Fourier Chart Radial Bogovskii Rotations Scale CriticalNS.Scheme MeasureTheory Set
-open scoped Real
+open Bogovskii
 
 variable {D R d b ℓ P Q c a q α β T t g : ℝ} {n k : ℕ} {E : ℝ → ℝ}
 
@@ -745,9 +746,6 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Radial Rotations Scale MeasureTheory Set Filter
-open scoped Real
-
 variable {E : ℝ → ℝ} {T d c U p κ : ℝ}
 
 namespace Scale
@@ -820,6 +818,8 @@ end CriticalNS
 
 namespace CriticalNS.Scale
 
+open Damped Chart Radial
+
 /-!
 ## Mass Prices for the Two Physical Derivatives
 
@@ -830,8 +830,7 @@ Both long-wavelength tails retain an extra inverse radius.
 
 section
 
-open Damped CriticalNS.Fourier Chart Radial Bogovskii Filter
-open scoped Real
+open Bogovskii
 
 variable {N n : ℕ} {D ℓ R P Q A X Y : ℝ}
 
@@ -971,9 +970,6 @@ without incurring an extra wavelength count.
 
 section
 
-open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Radial MeasureTheory Set Filter
-open scoped Real
-
 variable {N n : ℕ} {E : ℝ → ℝ} {d g T U p c κ A C R b x ε : ℝ}
 
 private theorem derivative_absorb {B F : ℝ} {i : ℕ} (hx : 1 ≤ x) (hb : 0 < b) (hR : 1 ≤ R)
@@ -1088,9 +1084,6 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Radial Set Filter
-open scoped Real
-
 variable {N n k : ℕ} {E : ℝ → ℝ} {d T U c p κ b ℓ D R X P Q : ℝ}
 
 private theorem inverse_energy_power (hb : 0 < b) (hℓ : η b γ₂ ≤ ℓ) (j : ℕ) :
@@ -1196,8 +1189,7 @@ in the quiet region, the inner product vanishes directly. Holds pointwise in tim
 -/
 
 variable [CriticalNS.Scale.Exponents]
-open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Pulse Radial Scale MeasureTheory Set
-open scoped Real
+open Damped Chart Pulse Radial Scale
 
 variable {n k : ℕ} {b D R ℓ c P Q C : ℝ}
 
@@ -1325,8 +1317,7 @@ in a 3:1 ratio first, preserving a fractional exponent of 1/4.
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Pulse Radial Filter
-open scoped Real
+open Damped Chart Pulse Radial
 
 variable {N n : ℕ} {b D R ℓ C A P Q X Y c T d U p κ ρ₀ : ℝ}
 
@@ -1487,8 +1478,7 @@ and exponents may be any real number strictly less than 9/100.
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Pulse Radial Scale MeasureTheory Set Filter
-open scoped Real
+open Damped Chart Pulse Radial Scale
 
 variable {E : ℝ → ℝ} {T U c p κ ρ₀ θ ε : ℝ}
 

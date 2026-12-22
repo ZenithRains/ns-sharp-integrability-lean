@@ -27,6 +27,9 @@ Monograph chapter `CriticalNS.Vortex.TransportCommutator` consolidating 10 topol
 public section
 noncomputable section
 
+open Set MeasureTheory Filter CriticalNS.Fourier PDE.Analysis PDE.Analysis.ODE
+open scoped Topology NNReal
+
 namespace CriticalNS.Damped
 
 /-!
@@ -36,8 +39,6 @@ Impulses need not be indexed by consecutive integers; distinct starting times
 need only be separated by at least τ. Absolute summation retains the full heat
 decay rate and is used solely for the L¹ endpoint and time-cutoff tails.
 -/
-
-open Set
 
 variable {ι : Type*} {I : Finset ι} {s : ι → ℝ} {τ a t σ c T : ℝ}
 
@@ -153,8 +154,7 @@ namespace CriticalNS
 Pushforward of a finite nonnegative density, preserving total mass first and normalizing to a probability measure when the mass is positive.
 -/
 
-open MeasureTheory Set Filter
-open scoped ENNReal Topology
+open scoped ENNReal
 
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
   {μ : Measure X} {w : X → ℝ} {S : X → Y} {F : Type*}
@@ -207,8 +207,8 @@ namespace CriticalNS.Directions
 Radial projection of normalized volume on the three-dimensional unit ball onto the sphere, proving invariance under all orthogonal transformations in the ambient space before passing to the compact option space.
 -/
 
-open MeasureTheory Set Filter Metric CriticalNS.Fourier Chart Rotations
-open scoped Real RealInnerProductSpace Topology ContDiff ENNReal
+open Metric Chart Rotations
+open scoped Real RealInnerProductSpace ContDiff ENNReal
 
 @[expose] def unitDirection (x : Vec) : Vec := ‖x‖⁻¹ • x
 
@@ -303,8 +303,7 @@ namespace CriticalNS.Damped
 Section 3: two-time derivatives of damped transport on closed time intervals retaining both endpoints.
 -/
 
-open Set Filter PDE.Analysis PDE.Analysis.ODE
-open scoped ContDiff NNReal Topology
+open scoped ContDiff
 
 variable {I : Set ℝ} {a b r s t : ℝ} {K : ℝ≥0}
   {u : ℝ → Vec → Vec} {Du : ℝ → Vec → Vec →L[ℝ] Vec} {κ : ℝ → Vec → ℝ}
@@ -499,10 +498,7 @@ namespace CriticalNS.Pulse
 The squared mass of the primary pulse is computed exactly from the complementary identity, with the primitive integrated from −∞.
 -/
 
-open Set Filter
-open scoped Topology ContDiff
-
-open MeasureTheory
+open scoped ContDiff
 
 private theorem window_mass : (∫ t, window t ^ 2) = 1 := by
   let f (t : ℝ) := window t ^ 2
@@ -588,6 +584,8 @@ end CriticalNS.Pulse
 
 namespace CriticalNS.Damped
 
+open Chart
+
 /-!
 ## Transport Commutator
 
@@ -596,8 +594,7 @@ Section 3: Duhamel formula and diffusion commutator under arbitrary weighted spa
 
 section
 
-open Set Filter PDE.Analysis PDE.Analysis.ODE
-open scoped ContDiff NNReal Topology
+open scoped ContDiff
 
 variable {a b r s t : ℝ} {K : ℝ≥0}
   {u : ℝ → Vec → Vec} {Du : ℝ → Vec → Vec →L[ℝ] Vec}
@@ -681,18 +678,13 @@ private theorem transport_laplace_commutator (hv : IsC1FieldOn u Du a b K)
   have he := transport_duhamel hv hu hκ ht hs hZ.laplace (hn hH.laplace) hd w l x
   simpa only [Z, H, transport_self hv.isLipschitzFieldOn κ hs, sub_eq_add_neg] using he
 
-end
-
 /-!
 ## Transport Torus
 
 Section 3: returns the two-time derivatives of U and the diffusion commutator to the unit torus.
 -/
 
-section
-
-open Chart Flow CriticalNS.Fourier Set PDE.Analysis PDE.Analysis.ODE
-open scoped NNReal ContDiff
+open Flow
 
 variable {a b r s t : ℝ} {K : ℝ≥0}
   {u : ℝ → Vec → Vec} {Du : ℝ → Vec → Vec →L[ℝ] Vec}
@@ -858,7 +850,7 @@ heat-evolution inputs. Signs and finite summation precede any norm estimates.
 
 section
 
-open Chart CriticalNS.Fourier CriticalNS.Scheme Set PDE.Analysis.ODE
+open CriticalNS.Scheme
 
 variable {ι δ : Type}
 
@@ -948,8 +940,8 @@ Section 3: controls [Δ, B] via the same ordered-derivative commutation remainde
 
 section
 
-open Set Chart CriticalNS.Fourier Hill ContinuousLinearMap
-open scoped ContDiff NNReal
+open Hill ContinuousLinearMap
+open scoped ContDiff
 
 variable {u : ℝ → Vec → Vec} {κ : ℝ → Vec → ℝ} {t : ℝ} {f : Vec → ℝ}
 
@@ -1100,8 +1092,7 @@ Section 3: diffusion commutator bound for individual ordered partial derivatives
 
 section
 
-open Set MeasureTheory Chart CriticalNS.Fourier
-open scoped ContDiff ENNReal NNReal
+open scoped ContDiff ENNReal
 
 variable {u : ℝ → Vec → Vec} {M : ℝ → Vec → ℝ} {a b t d c : ℝ}
   {f : Slice} {S V : ℕ → ℝ} {k : ℕ} {p : ℝ≥0∞}

@@ -21,7 +21,12 @@ Monograph chapter `CriticalNS.Vortex.CompactInverse` consolidating 10 topologica
 public section
 noncomputable section
 
+open MeasureTheory Set Metric
+open scoped Real ContDiff
+
 namespace CriticalNS.Fourier
+
+open Rotations Chart Bogovskii
 
 /-!
 ## Compact Moments
@@ -35,8 +40,6 @@ integrations by parts.
 -/
 
 section
-
-open MeasureTheory Rotations Chart
 
 variable {u : Slice} {M : TensorField} {D b : ℝ} {T : (Torus → ℝ) → Slice}
 
@@ -119,8 +122,6 @@ private theorem averagedRows_outside (D : ℝ)
   exact congrArg (fun A : StressSpace => A j i)
     (tensorAverage_zero_of_radius hr (show b < 1 * flatDist x 0 by rwa [one_mul]))
 
-end
-
 /-!
 ## Compact Symmetry
 
@@ -130,10 +131,6 @@ two indices ensures that the iterated divergence vanishes. Since the second
 right inverse uses unit coordinates, its preceding physical period factor cancels
 the subsequent physical derivative factor.
 -/
-
-section
-
-open MeasureTheory Rotations Chart Set
 
 abbrev Tensor3 := Axis → Axis → Axis → Torus → ℝ
 
@@ -283,8 +280,8 @@ mass of ordered coordinate derivatives at every order.
 
 section
 
-open MeasureTheory Chart Bogovskii Set Metric Filter
-open scoped Real ContDiff Topology
+open Filter
+open scoped Topology
 
 variable {b : ℝ} {f : Torus → ℝ} {u : Vec → Vec}
 
@@ -459,9 +456,6 @@ transpose of the curl preimage.
 
 section
 
-open MeasureTheory Chart Bogovskii Set Metric
-open scoped Real ContDiff
-
 variable {b r : ℝ} {f : Torus → ℝ} {w : ℝ → ℝ}
 
 @[expose] def localSegment (hr : 0 < r) (w : ℝ → ℝ) (f : Torus → ℝ) : Slice :=
@@ -472,7 +466,7 @@ variable {b r : ℝ} {f : Torus → ℝ} {w : ℝ → ℝ}
 theorem localSegment_neg (hr : 0 < r) (w : ℝ → ℝ) (f : Torus → ℝ) :
     localSegment hr w (-f) = -localSegment hr w f := by
   funext x
-  simp only [localSegment, period, periodSum, compactLift_neg, weighted, slab, fiber,
+  simp only [localSegment, period, periodSum, compactLift_neg, weighted, Bogovskii.slab, fiber,
     Pi.neg_apply, mul_neg, neg_smul, integral_neg, smul_neg, intervalIntegral.integral_neg, tsum_neg]
 
 private theorem segmentInverse_neg (hr : 0 < r) (f : Torus → ℝ) :
@@ -546,8 +540,6 @@ private theorem segmentInverse_mass (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1
   simpa only [integral_weight_one, one_mul, segmentInverse] using
     localSegment_mass hr h₀ hb (w := fun _ => 1) contDiff_const hf hs
 
-end
-
 /-!
 ## Compact Correction
 
@@ -556,10 +548,6 @@ integral is applied rowwise, followed by group averaging to eliminate
 off-diagonal means, and the second is applied only to the skew-symmetric part;
 the resulting divergence equals the input pointwise even before projection.
 -/
-
-section
-
-open MeasureTheory Rotations Chart
 
 variable {D b r : ℝ} {u : Slice}
 
@@ -652,8 +640,6 @@ theorem compactCorrection_div (hD : 0 < D) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb 
     (compactSkew_smooth D hr h₀ hb hu hs) (compactSkew_antisymmetric D hr u),
     compactRows_div hD hr h₀ hb hu hs he]
 
-end
-
 /-!
 ## Compact Budget
 
@@ -662,11 +648,6 @@ the last two indices of the third-order tensor leaves only two terms in each
 divergence component; integration constants and coordinate-sum factors are kept
 separate.
 -/
-
-section
-
-open MeasureTheory Chart
-open scoped Real
 
 variable {f g : Torus → ℝ} {M : TensorField} {C : Tensor3} {A B D : ℝ}
 
@@ -847,8 +828,6 @@ private theorem partialMass_correctedStress_le (hM : SmoothTensor M) (hC : Smoot
   (partialMass_correctedStress hM hC hs i j js).trans (add_le_add ha
     (partialMass_cyclic_sum hC hs i j js hb))
 
-end
-
 /-!
 ## Compact Entries
 
@@ -856,11 +835,6 @@ Averaging the first-order potential permutes ordered partial derivatives while
 preserving the L¹ norm of each term, so uniform termwise estimates transfer
 unaltered through the averaging step to the second divergence inverse.
 -/
-
-section
-
-open MeasureTheory Chart Rotations
-open scoped Real
 
 variable {f : Torus → ℝ} {u : Slice} {M : TensorField} {A B D b r : ℝ}
 
@@ -1002,8 +976,6 @@ theorem tensorGradientMass_of_entries (hD : 0 < D) (hM : SmoothTensor M)
   simp [Axis]
   ring
 
-end
-
 /-!
 ## Compact Derivatives
 
@@ -1012,11 +984,6 @@ first inverse retains the radius gain, while the second uses the logarithmic
 estimate to cancel the ratio of the radius to the small scale; all coordinate
 orders are tracked explicitly.
 -/
-
-section
-
-open MeasureTheory Chart Bogovskii Set Metric
-open scoped Real ContDiff
 
 variable {f : Torus → ℝ} {u : Slice} {r b s D A₀ A₁ A₂ : ℝ} {w : ℝ → ℝ}
 
@@ -1169,8 +1136,6 @@ private theorem compactCorrection_first (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ 
         hp.le)) inverseCost_pos.le
   exact (partialMass_compactCorrection D hr h₀ hb hu hs [l] (ha₁ l) hc i j).trans_eq (by ring)
 
-end
-
 /-!
 ## Partial Leibniz
 
@@ -1178,10 +1143,6 @@ Applies uniform binomial coefficients across ordered coordinate derivatives,
 bounding one factor pointwise and the other in L¹, requiring bounds only up to
 the order actually used.
 -/
-
-section
-
-open MeasureTheory Bogovskii
 
 variable {f g : Torus → ℝ}
 
@@ -1270,8 +1231,6 @@ theorem partialMass_mul_scaled {s r : ℝ} (hs : 0 < s) (hr : 0 < r)
   rw [pow_add]
   field_simp
 
-end
-
 /-!
 ## Compact Scale
 
@@ -1280,11 +1239,6 @@ are two radii on the unit torus. Both b/r and s/r are retained in the first-orde
 potential without prematurely replacing s/r by 1; the uniform-constant
 corollary incurs only a single factor of 1 + log(r/s).
 -/
-
-section
-
-open MeasureTheory Chart Bogovskii
-open scoped Real
 
 variable {u : Slice} {D b r s A B₀ B₁ B₂ : ℝ}
 

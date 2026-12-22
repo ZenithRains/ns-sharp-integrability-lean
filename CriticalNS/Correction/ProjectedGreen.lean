@@ -25,6 +25,9 @@ Monograph chapter `CriticalNS.Correction.ProjectedGreen` consolidating 10 topolo
 public section
 noncomputable section
 
+open MeasureTheory Set Filter CriticalNS.Fourier PDE.Analysis PDE.Analysis.ODE CriticalNS.Scheme CriticalNS.HarmonicMean
+open scoped RealInnerProductSpace Topology Real NNReal
+
 namespace CriticalNS.Hill
 
 /-!
@@ -33,11 +36,9 @@ namespace CriticalNS.Hill
 The absolute kinetic energy error on the unit torus equals the sum of diagonal integrals of the periodic error tensor.
 -/
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
+open scoped ENNReal ContDiff
 
-open CriticalNS.Fourier Pulse Scale
-open scoped Real
+open Pulse Scale
 
 variable {a : ℝ} {K : Kernel} {ξ : Vec}
 
@@ -51,6 +52,8 @@ end CriticalNS.Hill
 
 namespace CriticalNS.Damped
 
+open Chart
+
 /-!
 ## Prefix Algebra
 
@@ -58,9 +61,6 @@ namespace CriticalNS.Damped
 -/
 
 section
-
-open Set MeasureTheory Chart PDE.Analysis PDE.Analysis.ODE CriticalNS.Fourier CriticalNS.Scheme
-open scoped NNReal
 
 variable {ι : Type} {I : Finset ι} {Y : ι → Slice} {f : Slice}
   {a b r t : ℝ} {u : ℝ → Vec → Vec} {κ : ℝ → Vec → ℝ}
@@ -207,7 +207,7 @@ First propagate full blocks, then concatenate intervals, and finally apply Abel 
 
 section
 
-open CriticalNS.Fourier CriticalNS.DyadicIntervals Set
+open CriticalNS.DyadicIntervals
 open scoped ENNReal
 
 variable {L d r₀ a b σ t C rate : ℝ} {k n : ℕ} {v : Velocity}
@@ -218,7 +218,7 @@ variable {L d r₀ a b σ t C rate : ℝ} {k n : ℕ} {v : Velocity}
     (s : ℤ → ℝ) (Y : ℤ → ℝ → Slice) (σ t : ℝ) (j : ℤ) : Slice :=
   solution L (retained L r₀) (wavelength L) v a b σ (s j) (Y j t)
 
-@[expose] def lastTime (o : ℤ) (z : Index) (s : ℤ → ℝ) : ℝ :=
+@[expose] def lastTime (o : ℤ) (z : DyadicIntervals.Index) (s : ℤ → ℝ) : ℝ :=
   s (start o z.1 (z.2+1) - 1)
 
 /-- Single-time interface required for column selection, examining only blocks wholly contained in the true index set. -/
@@ -237,7 +237,7 @@ private theorem TransportOn.chosen_block (hv : TransportOn v a b)
     (hL : 0 < L) (hd : 0 < d) (hr : d ≤ r₀) (hk : k ≤ 6)
     (hσ : σ ∈ Icc a b) (ht : σ ≤ t) (hC : 0 ≤ C) (hrate : 0 ≤ rate)
     (hsel : SelectedBlocks o n I L d r₀ k v a b s Y C rate)
-    {z : Index} (hz : z ∈ indices n) (hsub : block o z ⊆ I)
+    {z : DyadicIntervals.Index} (hz : z ∈ indices n) (hsub : block o z ⊆ I)
     (hs : ∀ j ∈ block o z, s j ∈ Icc a b)
     (hprev : lastTime o z s ≤ σ) (hY : ∀ j ∈ block o z, SmoothSlice (Y j t)) :
     sliceNorm L d k ∞ (∑ j ∈ block o z, transportedAtom L r₀ v a b s Y σ t j) ≤
@@ -285,9 +285,9 @@ private theorem TransportOn.chosen_interval (hv : TransportOn v a b)
     unfold K; positivity
   have sm (j : ℤ) (hj : j ∈ Finset.Ico p q) : SmoothSlice (Z j) :=
     smooth_dyadic_solution hL (hd.trans_le hr) hv.continuous hσ (hs j hj) (hY j hj)
-  have hz (z : Index) (hz : z ∈ S) : SmoothSlice (∑ j ∈ block o z, Z j) :=
+  have hz (z : DyadicIntervals.Index) (hz : z ∈ S) : SmoothSlice (∑ j ∈ block o z, Z j) :=
     smoothSlice_sum _ fun j hj => sm j (hcov.subset hz hj)
-  have hb (z : Index) (hz : z ∈ S) :
+  have hb (z : DyadicIntervals.Index) (hz : z ∈ S) :
       sliceNorm L d k ∞ (∑ j ∈ block o z, Z j) ≤ ENNReal.ofReal K := by
     have hq' := hcov.subset hz
     obtain ⟨j,hj⟩ := block_nonempty o z
@@ -430,8 +430,7 @@ end
 
 section
 
-open Set MeasureTheory Chart PDE.Analysis PDE.Analysis.ODE CriticalNS.Fourier CriticalNS.Scheme
-open scoped NNReal ContDiff
+open scoped ContDiff
 
 variable {a b s t L r₀ : ℝ} {u : ℝ → Vec → Vec} {κ : ℝ → Vec → ℝ}
   {Du : ℝ → Vec → Vec →L[ℝ] Vec} {K : ℝ≥0} {f : Slice} {v : Velocity}
@@ -588,7 +587,6 @@ The column normalization factor d²/(τ σ(d)) renders the L∞ endpoint scale-f
 
 section
 
-open CriticalNS.Fourier Set MeasureTheory
 open scoped ENNReal
 
 variable {L d r₀ ν τ p c a b s u A C x y z : ℝ} {k : ℕ} {v : Velocity}
@@ -756,6 +754,8 @@ end CriticalNS.Damped
 
 namespace CriticalNS.Hill
 
+open Chart Bogovskii Pulse
+
 /-!
 ## Green Exterior
 
@@ -764,11 +764,9 @@ Away from the new pulse center, control the velocity on a source-free ball via p
 
 section
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
+open scoped ENNReal ContDiff
 
-open Chart Bogovskii CriticalNS.Fourier HarmonicMean Metric
-open scoped Real
+open Metric
 
 variable {a : ℝ} {K : Kernel} {ξ x : Vec}
 
@@ -848,10 +846,7 @@ Periodic comparison for Lemma 2.4: propagate bounds from the source-free region 
 
 section
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
-
-open Chart Bogovskii CriticalNS.Fourier HarmonicMean
+open scoped ENNReal ContDiff
 
 variable {a : ℝ} {K : Kernel} {ξ x : Vec}
 
@@ -897,8 +892,7 @@ and the convolution commutator yields the quadratic remainder in the smoothing w
 
 section
 
-open MeasureTheory Chart CriticalNS.Fourier Pulse
-open scoped Real RealInnerProductSpace ContDiff
+open scoped ContDiff
 
 variable {a r D : ℝ} {K : Kernel} {ξ : Vec} {H : ℕ → ℝ}
 
@@ -1111,11 +1105,6 @@ Five conclusions of public Lemma 2.4. Spatial variables lie on the unit torus wi
 and volume D³ dx; the mollification term retains quadratic order, and the periodic energy term needs no logarithm.
 -/
 
-section
-
-open MeasureTheory Chart CriticalNS.Fourier Pulse
-open scoped Real
-
 @[expose] def velocityCost := valueTailCost greenCost + gradientTailCost greenCost
 
 theorem velocityCost_pos : 0 < velocityCost := by
@@ -1123,8 +1112,6 @@ theorem velocityCost_pos : 0 < velocityCost := by
   have h₁ := greenCost_nonneg 1
   unfold velocityCost valueTailCost gradientTailCost
   positivity
-
-end
 
 end CriticalNS.Hill
 
@@ -1137,8 +1124,7 @@ The actual impulse has center y on the unit torus and physical radius r, in leng
 The condition that the Green remainder is less than 1/4 is retained directly inside the kernel of the compensatory window.
 -/
 
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale Energy
-open scoped Real
+open Chart Hill Scale Energy
 
 variable {l r b A C : ℝ} {K : Hill.Kernel} {ξ : Vec} {x y : Torus}
 

@@ -25,7 +25,12 @@ Monograph chapter `CriticalNS.Iteration.DampedLinear` consolidating 14 topologic
 public section
 noncomputable section
 
+open CriticalNS.Fourier MeasureTheory Set Filter Metric CriticalNS.Scheme
+open scoped Topology NNReal Real
+
 namespace CriticalNS
+
+open Damped Chart
 
 /-!
 ## Moving Localization Preserves Temporal Lipschitz Regularity of All Orders
@@ -36,8 +41,8 @@ Only single-step regularity is treated here, so constants may depend on the step
 
 section
 
-open Damped CriticalNS.Fourier Bogovskii Chart MeasureTheory Set Filter Metric
-open scoped Topology NNReal ContDiff
+open Bogovskii
+open scoped ContDiff
 
 variable {I : Set ℝ} {a b σ : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ}
   {V : Velocity}
@@ -220,9 +225,6 @@ difference quotients converge uniformly across all spatial points on the same fu
 
 section
 
-open Damped CriticalNS.Fourier MeasureTheory Set Filter
-open scoped Topology NNReal
-
 variable {a b σ : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ} {V H : Velocity}
 
 namespace Damped
@@ -324,9 +326,6 @@ This argument uses only local hypotheses at the time of the difference quotient,
 -/
 
 section
-
-open Damped CriticalNS.Fourier MeasureTheory Set Filter
-open scoped Topology NNReal
 
 variable {a b t D W : ℝ} {V H : Velocity} {u : Slice}
 
@@ -527,9 +526,6 @@ both before and after projection, without introducing additional temporal atoms 
 
 section
 
-open Damped CriticalNS.Fourier MeasureTheory Set Filter
-open scoped Topology NNReal
-
 variable {a b σ : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ} {V H : Velocity}
 
 namespace Fourier.MovingCut
@@ -691,8 +687,8 @@ Even if individual directional commutators fail to be equivariant, spatial integ
 
 section
 
-open Damped CriticalNS.Fourier Chart Pulse Rotations MeasureTheory Set Filter
-open scoped RealInnerProductSpace ENNReal Topology
+open Pulse Rotations
+open scoped RealInnerProductSpace ENNReal
 
 variable {a b σ D : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ}
   {V H : Velocity} {u : Slice}
@@ -821,6 +817,8 @@ end CriticalNS
 
 namespace CriticalNS.Fourier
 
+open Damped Chart Bogovskii Pulse Rotations
+
 /-!
 ## Explicit Costs of Single and Double Spatial Commutators
 
@@ -830,7 +828,6 @@ at unit scale. The costs invoke the second and third derivatives of the cutoff f
 
 section
 
-open Damped Chart Bogovskii MeasureTheory Set Metric
 open scoped ContDiff
 
 variable {D r : ℝ} {ρ : Vec → ℝ} {u : Slice} {χ : Torus → ℝ} {K : ℕ → ℝ}
@@ -943,7 +940,6 @@ The second uses only the zeroth-order mass, gaining a length factor by pairing w
 
 section
 
-open Damped Chart Bogovskii MeasureTheory Set Metric Pulse Rotations CriticalNS.Scheme
 open scoped ContDiff ENNReal
 
 variable {D R r b : ℝ} {u : Slice} {χ : Torus → ℝ} {K : ℕ → ℝ}
@@ -1052,8 +1048,7 @@ Both test pairings use the same input, and support and strong mass estimates hol
 
 section
 
-open Damped Chart Pulse Rotations CriticalNS.Scheme MeasureTheory Set
-open scoped Real ENNReal
+open scoped ENNReal
 
 variable {D R r b ν q M : ℝ} {u X : Slice} {χ ψ : Torus → ℝ} {K : ℕ → ℝ}
 
@@ -1208,8 +1203,8 @@ section
 
 namespace CriticalNS.Radial
 
-open Damped CriticalNS.Fourier Chart Bogovskii MeasureTheory Set Metric Filter
-open scoped ContDiff Real NNReal
+open Damped Chart Bogovskii
+open scoped ContDiff
 
 variable {D r i j : ℝ} {R G : ℝ → ℝ} {t : ℝ}
 
@@ -1297,8 +1292,7 @@ variable [CriticalNS.Scale.Exponents]
 
 namespace CriticalNS.Scale
 
-open CriticalNS.Fourier Radial Rotations Set Filter MeasureTheory
-open scoped NNReal Real
+open Radial Rotations
 
 variable {E : ℝ → ℝ} {b a c q t : ℝ} {K : ℝ≥0}
 
@@ -1362,6 +1356,8 @@ end
 
 namespace CriticalNS
 
+open Damped Chart Bogovskii Pulse Rotations
+
 /-!
 ## Pointwise-in-Time Identities for the Linear Time Commutator
 
@@ -1370,8 +1366,6 @@ The diffusion part commutes pointwise with the finite sum, while the time part u
 -/
 
 section
-
-open Damped CriticalNS.Fourier Chart Bogovskii Pulse Rotations MeasureTheory Set Filter
 
 variable {a b σ r : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ}
   {V H : Velocity}
@@ -1463,8 +1457,8 @@ the raw d⁻¹, using a single joint budget for the zeroth-order and directional
 
 section
 
-open Damped CriticalNS.Fourier Chart Bogovskii Pulse Rotations MeasureTheory Set Scale
-open scoped Real ENNReal
+open Scale
+open scoped ENNReal
 
 variable {D R B d P Q ν q M : ℝ} {u : Slice} {χ ψ : Torus → ℝ} {K : ℕ → ℝ}
 
@@ -1586,8 +1580,8 @@ Here s is the unit radius of the realized support, A bounds the pre-projection m
 The finite sum shares a single support ball, and these representatives may be substituted outside any null set of times.
 -/
 
-open Damped Chart Pulse Rotations CriticalNS.Scheme MeasureTheory Set Filter
-open scoped Real ENNReal Topology
+open Damped Chart Pulse Rotations
+open scoped ENNReal
 
 variable {D s A T : ℝ} {u : Slice}
 
@@ -1671,8 +1665,8 @@ vanish. The support moves along the realized layer 17, and the mass takes the fu
 -/
 
 variable [CriticalNS.Scale.Exponents]
-open Damped CriticalNS.Fourier Chart Radial Pulse Rotations MeasureTheory Set Filter
-open scoped Real ENNReal NNReal
+open Damped Chart Radial Pulse Rotations
+open scoped ENNReal
 
 variable {E : ℝ → ℝ} {b a c q P Q : ℝ} {K : ℝ≥0}
 
@@ -1767,8 +1761,8 @@ The stress sum is free of the band count. The derivative part of the force takes
 Both pre- and post-projection equations and temporal differentiation at every spatial point hold on the same full-measure set.
 -/
 
-open Damped CriticalNS.Fourier Chart Radial Pulse Rotations MeasureTheory Set Filter Scale
-open scoped Real ENNReal NNReal
+open Damped Chart Radial Pulse Rotations Scale
+open scoped ENNReal
 
 variable {D b a c q R s α β P Q A T : ℝ} {k n : ℕ}
 

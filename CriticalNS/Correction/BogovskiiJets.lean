@@ -27,6 +27,9 @@ Monograph chapter `CriticalNS.Correction.BogovskiiJets` consolidating 17 topolog
 public section
 noncomputable section
 
+open Set MeasureTheory Metric Filter CriticalNS.Fourier
+open scoped Real
+
 namespace CriticalNS.Bogovskii
 
 /-!
@@ -37,7 +40,6 @@ Logarithmic radial derivative of the normalized segment density. Factoring out R
 
 section
 
-open Set MeasureTheory Metric
 open scoped ContDiff
 
 variable {r r₀ t d : ℝ} {R : ℝ → ℝ}
@@ -102,7 +104,6 @@ For fixed segment parameters, move all spatial derivatives from the input onto t
 
 section
 
-open Set Metric MeasureTheory
 open scoped ContDiff
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -260,7 +261,7 @@ Products in the local error. One derivative on the tensor entry is pulled outsid
 leaving only second-order partial derivatives of the cutoff. The bound records the highest derivative orders required for the cutoff and the stress.
 -/
 
-open MeasureTheory Bogovskii
+open Bogovskii
 
 variable {χ : Torus → ℝ} {F : TensorField} {r s b t : ℝ} {K B : ℕ → ℝ} {n : ℕ}
 
@@ -360,8 +361,7 @@ The absolute mass of the radial derivative is scale-invariant; the segment lengt
 
 section
 
-open Set MeasureTheory Metric
-open scoped ContDiff Real
+open scoped ContDiff
 
 variable {r b V : ℝ} {f w : Vec → ℝ}
 
@@ -378,18 +378,11 @@ theorem mass_densityRate (hr : 0 < r) : mass (densityRate hr) = densityRateMass 
   simp only [Vec,Axis,finrank_euclideanSpace_fin,smul_eq_mul]
   field_simp
 
-end
-
 /-!
 ## Bogovskii Separated
 
 Fixed-time bound under separated supports. The three-dimensional change of variables yields a cubic power, and each spatial derivative costs one additional power.
 -/
-
-section
-
-open Set Metric MeasureTheory
-open scoped ContDiff
 
 variable {ρ f : Vec → ℝ} {A B M N t δ : ℝ} {x : Vec}
 
@@ -523,8 +516,7 @@ Arbitrary-order mass bounds for the local stress error. Integrating the divergen
 confines the logarithmic loss to the single partial derivative retained on the input; estimating the input divergence directly would lose r/s.
 -/
 
-open MeasureTheory Bogovskii
-open scoped Real
+open Bogovskii
 
 variable {χ f g : Torus → ℝ} {F : TensorField} {r s b t D : ℝ} {K B : ℕ → ℝ}
 
@@ -682,7 +674,6 @@ Estimate the cross-product vector directly, retaining the segment length and the
 
 section
 
-open Set Metric MeasureTheory Filter CriticalNS.Fourier
 open scoped ContDiff
 
 variable {r A B : ℝ} {ρ : Vec → ℝ} {f : Vec → Vec}
@@ -786,18 +777,11 @@ theorem mass_curlAdj (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
       (hρ.continuous.integrable_of_hasCompactSupport hρc)
       (hf.continuous.integrable_of_hasCompactSupport hfc) hsρ hsf hAB t) (norm_nonneg _)
 
-end
-
 /-!
 ## Bogovskii Moments
 
 Truncated time integrals in the far region of the segment, keeping the constant weight and the t-weight for the curl transpose separately.
 -/
-
-section
-
-open Set Metric MeasureTheory
-open scoped ContDiff
 
 variable {δ : ℝ} {w : ℝ → ℝ}
 
@@ -1042,8 +1026,7 @@ Ordered directional derivatives of the vector segment operator at both endpoints
 
 section
 
-open Set Metric MeasureTheory Filter CriticalNS.Fourier
-open scoped ContDiff Real
+open scoped ContDiff
 
 variable {A B R U V : ℝ} {ρ : Vec → ℝ} {f : Vec → Vec} {l d : List Vec}
 
@@ -1219,8 +1202,7 @@ Exact scaling and directional factors under support separation, allowing the den
 
 section
 
-open Set Metric MeasureTheory
-open scoped ContDiff Real
+open scoped ContDiff
 
 variable {δ R B : ℝ} {w : ℝ → ℝ} {f : Vec → ℝ} {x : Vec}
 
@@ -1331,6 +1313,8 @@ end CriticalNS.Bogovskii
 
 namespace CriticalNS.Fourier
 
+open Chart Bogovskii Rotations
+
 /-!
 ## Band Error
 
@@ -1340,8 +1324,7 @@ retaining (S/d)^k at order k; setting S = min(d, R) yields a common bound for th
 
 section
 
-open MeasureTheory Chart Bogovskii
-open scoped Real ENNReal
+open scoped ENNReal
 
 variable {χ : Torus → ℝ} {D d R S b ρ M : ℝ} {K K' : ℕ → ℝ} {G : Residual}
 
@@ -1406,19 +1389,12 @@ private theorem localError_band_uniform (hd : 0 < d) (hD : 0 < D) (hR : 0 < R)
     (mul_le_mul_of_nonneg_right h (mul_nonneg hρ (lt_min hd zero_lt_one).le))
       hR.le) (pow_nonneg hS.le _)
 
-end
-
 /-!
 ## Band Patch
 
 Compactly supported single-band patch. The unprojected divergence identity carries a minus sign; the mass and first-derivative bounds retain
 min(d, 1) and min(d, 1)/d, with the two logarithmic losses coming from integration by parts on the input and the second divergence inverse.
 -/
-
-section
-
-open MeasureTheory Chart Rotations
-open scoped Real ENNReal
 
 variable {χ : Torus → ℝ} {D d R b ρ M L T : ℝ} {K K' : ℕ → ℝ} {G : Residual}
 
@@ -1540,8 +1516,8 @@ Separated bound for the segment curl transpose, stated first for arbitrary direc
 
 section
 
-open Set Metric MeasureTheory Hill Bogovskii Chart Rotations
-open scoped ContDiff Real Topology
+open Hill
+open scoped ContDiff Topology
 
 variable {r b δ : ℝ} {u : Slice} {x : Torus}
 
@@ -1636,8 +1612,7 @@ Segment curl transpose on the unit torus; compactly supported lifting and period
 
 section
 
-open Set Metric MeasureTheory Chart Bogovskii
-open scoped Real ContDiff
+open scoped ContDiff
 
 variable {b r : ℝ} {u : Slice}
 
@@ -1722,7 +1697,7 @@ namespace CriticalNS.Radial
 Periodized radial cutoff. The gradient is read from the dual norm, and the Hessian introduces √3 only when combining rows.
 -/
 
-open Set Metric MeasureTheory Chart Bogovskii Hill CriticalNS.Fourier
+open Chart Bogovskii Hill
 open scoped RealInnerProductSpace ContDiff
 
 variable {r a b s D : ℝ} {f : Vec → ℝ}
@@ -1807,7 +1782,7 @@ Dual constants after stripping the physical radius. Writing M for the interior b
 these multiply the M/R and N costs respectively.
 -/
 
-open Set MeasureTheory Rotations
+open Rotations
 open scoped ENNReal
 
 variable {R D B G H M N : ℝ} {χ : Torus → ℝ} {φ : Slice}

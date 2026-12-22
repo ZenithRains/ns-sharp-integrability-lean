@@ -23,6 +23,9 @@ Monograph chapter `CriticalNS.Results.Nonuniqueness` consolidating 6 topological
 public section
 noncomputable section
 
+open MeasureTheory Set Filter
+open scoped Real Topology CriticalNS NNReal
+
 namespace CriticalNS
 
 /-!
@@ -35,8 +38,7 @@ to any center `x₀ ∈ 𝕋³` and any arbitrary positive localization scale `c
 
 section
 
-open MeasureTheory Set Filter
-open scoped Real ENNReal Topology ContDiff
+open scoped ENNReal ContDiff
 
 namespace Scheme
 open Scale
@@ -123,8 +125,8 @@ volume-preserving rearrangement of `𝕋³`).
 
 section
 
-open MeasureTheory Set Filter Scale
-open scoped Real Topology ContDiff
+open Scale
+open scoped ContDiff
 
 variable {E : ℝ → ℝ} {u : Velocity} {a : ℝ}
 
@@ -378,8 +380,8 @@ Translation orbits of nontrivial solutions, comparing `L²(𝕋³)` equivalence 
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier UnitAddTorus
-open scoped CriticalNS Topology ENNReal ContDiff
+open CriticalNS.Fourier UnitAddTorus
+open scoped ENNReal ContDiff
 
 variable {f g : Slice} {E : ℝ → ℝ} {u : Velocity} {t : ℝ} {k : Axis → ℤ}
 
@@ -495,8 +497,7 @@ Translation-and-scaling orbits; allowing simultaneous velocity rescaling and spa
 
 section
 
-open MeasureTheory Set Filter
-open scoped Real ENNReal RealInnerProductSpace Topology
+open scoped ENNReal RealInnerProductSpace
 
 variable {T : Type*} [TopologicalSpace T] {p : ℝ≥0∞} [Fact (1 ≤ p)] {a : T → Torus}
     {v : T → Slice} {u : Velocity} {E : ℝ → ℝ} {f : Slice} {t : ℝ}
@@ -544,9 +545,6 @@ end
 
 section
 
-open MeasureTheory Set
-open scoped CriticalNS Real NNReal
-
 variable {E : ℝ → ℝ} {u : Velocity} {T c : ℝ} {K : ℝ≥0}
 
 theorem exists_bump_solution (hT : 0 < T) :
@@ -592,18 +590,13 @@ theorem Profile.with_pressure_and_sobolev (h : Profile E u) :
   ⟨fun _ ht => (h.solves.with_pressure ht).2.2,
     fun _ hs hs' => Regularity.profile_Hs h hs hs'⟩
 
-end
-
 /-!
 ## Periodic Application
 
 Distinct weak solutions on `[0, T]` with zero initial and terminal traces, sharing membership in `C([0, T]; L^q(𝕋³))` for all `1 ≤ q < 3`.
 -/
 
-section
-
-open MeasureTheory Set Filter
-open scoped ENNReal NNReal Topology Real ContDiff
+open scoped ENNReal ContDiff
 
 variable {u : Velocity} {q T : ℝ}
 

@@ -19,6 +19,9 @@ Monograph chapter `CriticalNS.Transport.AnnularHeat` consolidating 6 topological
 public section
 noncomputable section
 
+open MeasureTheory
+open scoped RealInnerProductSpace Real
+
 namespace CriticalNS.Fourier
 
 /-!
@@ -31,8 +34,7 @@ thus apply directly at time zero and to signed time increments.
 
 section
 
-open MeasureTheory
-open scoped RealInnerProductSpace Matrix
+open scoped Matrix
 
 variable {m : (Axis → ℤ) → ℂ} {μ : Measure Torus} {u : Slice}
 
@@ -204,8 +206,6 @@ requires only that the symbol vanish at zero frequency.
 
 section
 
-open MeasureTheory
-
 variable {m : (Axis → ℤ) → ℂ} {μ : Measure Torus} {u v : Slice} {K : Torus → ℝ}
 
 @[expose] def potentialMajorant (m : (Axis → ℤ) → ℂ) (x : Torus) : ℝ :=
@@ -359,8 +359,6 @@ private theorem FiniteSymbol.integral_lerayMajorant (hm : FiniteSymbol m)
   congr 1
   exact Finset.sum_congr rfl fun j _ => integral_finsetSum _ (fun l _ => hi j l)
 
-end
-
 /-!
 ## Annular Estimates
 
@@ -370,10 +368,7 @@ and the derivative order, while the pointwise bound retains the frequency count,
 coordinate sum, and exact powers.
 -/
 
-section
-
-open MeasureTheory
-open scoped Real ContDiff
+open scoped ContDiff
 
 /-! Factor combining i-th order time derivatives, j-th order spatial derivatives, and heat decay concentration. -/
 @[expose] def heatFactor (r b t c : ℝ) (i j : ℕ) : ℝ :=
@@ -529,9 +524,6 @@ retains physical units.
 -/
 
 section
-
-open MeasureTheory
-open scoped Real
 
 @[expose] def physicalL1 (D : ℝ) (u : Slice) : ℝ := D^3 * ∫ x, ‖u x‖ ∂dx
 
@@ -701,8 +693,6 @@ theorem physicalPotential_heat_equation (hd : 0 < d) (hD : 0 < D)
   rw [smul_comm]
   exact ht.const_smul (D/D^3)
 
-end
-
 /-!
 ## Physical Estimates
 
@@ -712,11 +702,6 @@ derivatives retain their specific coordinate axes, and time derivatives are
 allowed to arbitrary order. The decay rate may be any c < 1/4 in L¹ and c = 1/4
 in L∞.
 -/
-
-section
-
-open MeasureTheory
-open scoped Real
 
 variable {μ : Measure Torus} {u : Slice} {D d ν t c : ℝ}
 
@@ -817,8 +802,6 @@ theorem physicalPotential_estimates (hc : c < 1/4) (n j : ℕ) :
       (heatFactor_antitone hd hτ i j hc.le) (heatFactor_nonneg hd.le _ _ _ _ _)
       (mul_nonneg (hB.le.trans (le_max_left _ _)) (by positivity))) hmass)
 
-end
-
 /-!
 ## Heat Stress
 
@@ -827,11 +810,6 @@ derivatives act columnwise on an arbitrary integrable density without symmetry
 assumptions. Columnwise total mass is preserved alongside the conversion to
 Frobenius total variation.
 -/
-
-section
-
-open MeasureTheory
-open scoped Real RealInnerProductSpace
 
 variable {D d ν t : ℝ} {μ : Measure Torus} {u : Slice} {R : TensorField}
 

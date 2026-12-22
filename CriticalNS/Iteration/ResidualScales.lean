@@ -24,7 +24,12 @@ Monograph chapter `CriticalNS.Iteration.ResidualScales` consolidating 11 topolog
 public section
 noncomputable section
 
+open MeasureTheory Set Filter CriticalNS.Fourier CriticalNS.Scheme
+open scoped Real FourierTransform Topology NNReal
+
 namespace CriticalNS.Scheme
+
+open Chart Rotations Damped Hill Pulse Scale ChoiceSpace Radial
 
 /-!
 ## Grid Source Price
@@ -34,16 +39,13 @@ Force norms of point forces are summed termwise according to switching mass. App
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Hill Pulse Scale Directions ChoiceSpace
-open scoped NNReal
+open Directions
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s l : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec} {V : Velocity}
 
-open Radial
 variable {i : GridIndex J} {n : ℕ} {E : ℝ → ℝ} {a c : ℝ} {H : ℝ≥0}
 
 open scoped ENNReal RealInnerProductSpace
@@ -151,10 +153,8 @@ Costs of prior sources and point forces, with truncation growths m² and m⁴, r
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Pulse Scale Radial ChoiceSpace
 open scoped ENNReal
 variable {N n : ℕ} {A P M U ℓ D : ℝ}
 
@@ -282,9 +282,6 @@ while the remaining point forces are supplied by pulse modulation terms.
 
 section
 
-open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set Filter
-open scoped Real NNReal
-
 variable {D l b a c q α β r ν A₀ S₀ A₁ S₁ : ℝ} {n k : ℕ} {E : ℝ → ℝ}
 
 @[expose] def CorrectedStep (D ν : ℝ) {r : ℝ} (hh : 0 < r) (v y U : Slice) (G : Residual)
@@ -360,8 +357,7 @@ and verify from this that full-orbit point forces are preserved under layer-13 t
 section
 
 variable [CriticalNS.Scale.Exponents]
-open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set Filter ChoiceSpace
-open scoped Real NNReal ENNReal
+open scoped ENNReal
 
 variable {l b a c r C D ℓ P T : ℝ} {n k : ℕ} {E : ℝ → ℝ} {K : ℝ≥0}
   {W H : Velocity} {A F : ℝ → Residual}
@@ -471,9 +467,6 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open Damped CriticalNS.Fourier Chart Scale Filter
-open scoped Real
-
 variable {E : ℝ → ℝ} {c K T C p κ ρ₀ θ η₀ ε : ℝ}
 
 private theorem eventual_source_prices (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤ K)
@@ -557,8 +550,7 @@ Grid budget within the iteration. Realized logarithms are first bounded by a qua
 
 section
 
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill
-open scoped Real Topology ENNReal
+open scoped ENNReal
 
 variable {N n : ℕ} {d g Q U M b a ℓ l A₀ A₁ S₀ S₁ : ℝ}
 
@@ -760,8 +752,7 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set Filter ChoiceSpace
-open scoped Real NNReal ENNReal
+open scoped ENNReal
 
 variable {E : ℝ → ℝ} {K : ℝ≥0} {c T C p κ ρ₀ : ℝ}
 
@@ -888,14 +879,15 @@ end CriticalNS.Scheme
 
 namespace CriticalNS.Slow
 
+open Scale Damped
+
 /-!
 ## Residual Restoration Budget under Parametric Logarithmic Scales
 -/
 
 section
 
-open Scale Filter Damped CriticalNS.Fourier CriticalNS.Scheme
-open scoped Real ENNReal Topology
+open scoped ENNReal
 
 variable {N n : ℕ} {r K C i j k θ d g h S₀ X : ℝ}
 
@@ -1000,8 +992,8 @@ Compare amplitudes and region scales between the standard and slow paces, allowi
 
 section
 
-open Scale Filter Damped CriticalNS.Fourier CriticalNS.Scheme Pulse Hill
-open scoped Real ENNReal Topology
+open Pulse Hill
+open scoped ENNReal
 
 variable {N n : ℕ} {d g K M U : ℝ}
 
@@ -1153,10 +1145,9 @@ Cross-step budget for both paces. The force margin for the slow pace is 28 − 2
 -/
 
 variable [CriticalNS.Scale.Exponents]
-open Scale Filter
-open scoped Real Topology
+open Scale
 
-open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Hill CriticalNS.Scheme
+open Chart Rotations Damped Pulse Hill
 open scoped ENNReal
 variable (pace : Pace) {N n : ℕ} {d g : ℝ} {U X : ℝ}
 
@@ -1224,8 +1215,8 @@ namespace CriticalNS.Scheme
 Prior-kernel budget for mixed stresses, using only the weighted sum of prior amplitudes times radii together with a uniform logarithmic upper bound.
 -/
 
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill
-open scoped Real Topology ENNReal
+open Chart Rotations Damped Pulse Scale Hill
+open scoped ENNReal
 
 variable {N n : ℕ} {d Q F H Z R P C J J₀ T T₀ : ℝ}
   {κ : Type*} {I : Finset κ} {S J' : κ → ℝ}

@@ -26,6 +26,9 @@ Monograph chapter `CriticalNS.Iteration.GlobalTraces` consolidating 15 topologic
 public section
 noncomputable section
 
+open Set Filter CriticalNS.Fourier MeasureTheory CriticalNS.Scheme
+open scoped Topology NNReal RealInnerProductSpace Real FourierTransform
+
 namespace CriticalNS.Pulse
 
 /-!
@@ -35,11 +38,9 @@ Spatial regularity of moving inputs and their temporal difference quotients. Cen
 while amplitudes vanish at the window endpoints and outside.
 -/
 
-open Set Filter
-open scoped Topology ContDiff
+open scoped ContDiff
 
-open Chart CriticalNS.Fourier Rotations Hill Damped MeasureTheory
-open scoped NNReal
+open Chart Rotations Hill Damped
 variable {l r a b s t : ℝ} {u : Slice} {X : ℝ → Vec} {A : ℝ → ℝ}
     {K : Hill.Kernel} {V : Velocity} {ξ : Vec} {C L N M G : ℝ≥0}
 
@@ -168,10 +169,7 @@ Positive time rescaling transports derivatives at all spatial points together wi
 where A is the amplitude multiplier and s is the time-variable multiplier.
 -/
 
-open Set Filter
-open scoped Topology NNReal
-
-open Damped CriticalNS.Fourier MeasureTheory
+open Damped
 theorem ae_pull_time {P : ℝ → Prop} {s : ℝ} (hs : 0 < s)
     (hp : ∀ᵐ t : ℝ, P t) : ∀ᵐ t : ℝ, P (s*t) := by
   rw [ae_iff] at hp ⊢
@@ -231,6 +229,8 @@ end CriticalNS.Scale
 
 namespace CriticalNS.Damped
 
+open Chart
+
 /-!
 ## Global Trace
 
@@ -240,8 +240,7 @@ a property preserved under finite sums, projections, and time rescalings.
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart
-open scoped Topology NNReal ContDiff ENNReal
+open scoped ContDiff ENNReal
 
 variable {a b s : ℝ} {V H U Y : Velocity}
 
@@ -339,8 +338,7 @@ Zero extension of time traces that vanish at the endpoints. Interval projection 
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart
-open scoped Topology NNReal ContDiff ENNReal
+open scoped ContDiff ENNReal
 
 variable {a b t : ℝ} {V H : Velocity}
 
@@ -418,11 +416,9 @@ section
 
 namespace CriticalNS.Damped
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart
-open scoped Topology NNReal ContDiff ENNReal
+open Chart
+open scoped ContDiff ENNReal
 
-open CriticalNS.Scheme
-open scoped RealInnerProductSpace
 variable {V H : Velocity} {D ν : ℝ} {F : ℝ → Residual}
 
 private theorem GlobalTrace.continuous_partials (h : GlobalTrace V H) (l : List Axis) :
@@ -491,7 +487,7 @@ end CriticalNS.Damped
 variable [CriticalNS.Scale.Exponents]
 
 namespace CriticalNS.Scheme
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped Scale Radial
+open Chart Rotations Damped Scale Radial
 
 private theorem LocalSource.of_trace {n : ℕ} {E : ℝ → ℝ} {c b a D ν r : ℝ}
     {F : ℝ → Residual} {W Y : Velocity}
@@ -511,6 +507,8 @@ end
 
 namespace CriticalNS.Scheme
 
+open Damped Scale
+
 /-!
 ## Limit Interface for Restored Velocity Increments
 
@@ -520,8 +518,7 @@ and then passed columnwise to weak partial derivatives. The initial parameter ch
 
 section
 
-open CriticalNS.Fourier Damped MeasureTheory Scale Filter Set
-open scoped Real ENNReal
+open scoped ENNReal
 
 structure IncrementBounds (C b l M : ℝ) (u : Velocity) : Prop where
   trace : ∃ H, GlobalTrace u H
@@ -625,11 +622,10 @@ Bidirectional unit conversion for the local one-step equation. The physical volu
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations
+open scoped ContDiff
 
-open Scale
-open scoped ENNReal RealInnerProductSpace
+open scoped ENNReal
 variable {b l D : ℝ} {u X : Slice} {F : Residual}
 
 private theorem boxPair_scale (hl : 0 < l) (φ : SpatialTest) (u : Slice) :
@@ -701,8 +697,8 @@ Recover the series for velocity and weak partial derivatives at the realized slo
 The hypotheses serve only to fix step constants; summability exponents can be specified separately after the construction.
 -/
 
-open Scale Filter MeasureTheory Set Damped CriticalNS.Fourier CriticalNS.Scheme
-open scoped Real Topology ENNReal
+open Scale Damped
+open scoped ENNReal
 
 variable {N : ℕ} {d g K C θ p q : ℝ} {w : ℕ → Velocity}
 
@@ -778,8 +774,8 @@ namespace CriticalNS.Scheme
 Physical budget for the two dual norms in a single step, retaining the ratio of consecutive large parameters and the small stress scale upon restoration.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 open Scale
 open scoped ENNReal
@@ -865,10 +861,9 @@ series convergence across scale regimes, driven by strict positivity of `3/q - 1
 -/
 
 variable [CriticalNS.Scale.Exponents]
-open Scale Filter
-open scoped Real Topology
+open Scale
 
-open CriticalNS.Fourier CriticalNS.Scheme Damped MeasureTheory Set
+open Damped
 open scoped ENNReal
 variable (pace : Pace) {N n : ℕ} {d g : ℝ} {w : ℕ → Velocity} {C : ℝ}
 
@@ -965,8 +960,7 @@ Distributional conclusion of Proposition 4.2; input and limit fields share a sin
 Constants c and H may be taken to be any positive numbers on either side of 3K/√(gK).
 -/
 
-open Scale Filter CriticalNS.Scheme
-open scoped Real Topology
+open Scale
 
 variable {N : ℕ} {d g K C c H : ℝ} {w : ℕ → Velocity} {E : ℝ → ℝ}
 
@@ -996,6 +990,8 @@ end CriticalNS.Slow
 
 namespace CriticalNS.Scheme
 
+open Chart Rotations Damped Scale Hill Pulse Directions ChoiceSpace
+
 /-!
 ## Step Input
 
@@ -1004,10 +1000,9 @@ Compactly supported preimage for Section 5. Only properties in physical coordina
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Radial
+open Radial
 open scoped ENNReal
 
 @[expose] def projectVelocity (W : Velocity) (t : ℝ) := leray (W t)
@@ -1148,11 +1143,8 @@ Compactly supported preimage and time derivative for the full orbit family. The 
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Hill Pulse Scale Directions ChoiceSpace
-open scoped NNReal
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s l : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec} {V : Velocity}
@@ -1226,11 +1218,9 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {E : ℝ → ℝ} {d c T p κ ρ₀ C : ℝ}
 
 theorem eventual_input_grid (hE : LipEnergy E) (hd : 0 < d) (hc : 0 < c)
@@ -1288,11 +1278,8 @@ Orbit differentiation on the realized grid. Outside the time windows, the slope 
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Hill Pulse Scale Directions ChoiceSpace
-open scoped NNReal
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s l : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec} {V : Velocity}

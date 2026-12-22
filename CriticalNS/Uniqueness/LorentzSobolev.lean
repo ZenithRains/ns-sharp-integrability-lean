@@ -30,6 +30,9 @@ Monograph chapter `CriticalNS.Uniqueness.LorentzSobolev` consolidating 10 topolo
 public section
 noncomputable section
 
+open MeasureTheory Set Filter CriticalNS.Damped CriticalNS.Fourier
+open scoped Real ENNReal RealInnerProductSpace Topology NNReal
+
 open scoped CriticalNS
 
 namespace CriticalNS.Fourier
@@ -39,9 +42,6 @@ namespace CriticalNS.Fourier
 
 Finite-exponent Young inequality proved by applying measure-weighted exponent comparison with weight `|K|` and Fubini's theorem.
 -/
-
-open MeasureTheory Set Filter
-open scoped Real ENNReal RealInnerProductSpace Topology
 
 section Weighted
 
@@ -130,9 +130,6 @@ namespace CriticalNS.Distribution
 
 Layer-cake integration of strict superlevel sets using two weak-type bounds below and above an arbitrary cutoff height.
 -/
-
-open MeasureTheory Set Filter
-open scoped ENNReal NNReal Topology Real
 
 variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
     {μ : Measure X} {f : X → F} {p q R A B : ℝ}
@@ -240,9 +237,6 @@ namespace CriticalNS.Sobolev
 
 `W^{1,1}` Sobolev inequality on the unit 3-torus via midpoint integration by parts along one period (giving factor `1/2` per axis) and the Loomis–Whitney product-grid bound.
 -/
-
-open MeasureTheory Set Filter CriticalNS.Damped
-open scoped Real ENNReal RealInnerProductSpace Topology
 
 variable {f g H : Torus → ℝ} {j : Axis}
 
@@ -364,8 +358,7 @@ namespace CriticalNS.Fourier
 Strong convergence of low-pass approximations across all finite `Lᵖ` exponents; the kernel mass and first moment enter only the error bound, not the final Sobolev constant.
 -/
 
-open MeasureTheory Set Filter
-open scoped Real ENNReal RealInnerProductSpace Topology FourierTransform
+open scoped FourierTransform
 
 variable {p : ℝ≥0∞} {u v : Slice}
 
@@ -477,9 +470,6 @@ namespace CriticalNS.Distribution
 Marcinkiewicz-style interpolation by splitting at the crossover threshold of two weak-type bounds, covering arbitrary endpoint exponents and zero-norm cases.
 -/
 
-open MeasureTheory Set Filter
-open scoped ENNReal NNReal Topology Real
-
 variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
     {μ : Measure X} {f : X → F} {p q s A B : ℝ}
 
@@ -549,9 +539,6 @@ namespace CriticalNS.Sobolev
 
 Critical Sobolev inequality for periodic 3D vector fields, handling the `L¹` norm via support functionals and real powers via `C¹` regularity of `‖·‖^q` away from zero.
 -/
-
-open MeasureTheory Set Filter CriticalNS.Damped CriticalNS.Fourier
-open scoped Real ENNReal RealInnerProductSpace Topology
 
 variable {u : Slice}
 
@@ -726,9 +713,6 @@ namespace CriticalNS.Distribution
 Interpolation between an `L²` bound and a weak-`L³` bound on finite-measure spaces, where `C` denotes the cube of the weak-`L³` quasinorm.
 -/
 
-open MeasureTheory Set Filter
-open scoped ENNReal NNReal Topology Real
-
 variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
     {μ : Measure X} {f g : X → F} {q C D r : ℝ}
 
@@ -778,9 +762,6 @@ namespace CriticalNS.Sobolev
 Critical Sobolev embedding `W^{1,p}(𝕋³) ↪ L^{3p/(3-p)}(𝕋³)` for weak partial derivatives, with sharp exponent `3p/(3-p)` and coefficient `p/(3-p)`.
 -/
 
-open CriticalNS.Fourier MeasureTheory Set Filter
-open scoped Real ENNReal RealInnerProductSpace Topology
-
 variable {u : Slice} {g : Axis → Slice} {p : ℝ}
 
 theorem embedding (hp : 1 ≤ p) (ht : p < 3) (hu : MemLp u (ENNReal.ofReal p) dx)
@@ -817,9 +798,6 @@ Weak-`L³` quasinorm via strict superlevel sets in `ℝ≥0∞`, accommodating i
 -/
 
 section
-
-open MeasureTheory Set Filter
-open scoped Real ENNReal RealInnerProductSpace Topology
 
 variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
   {μ : Measure X} {f g : X → F} {C : ℝ}
@@ -873,9 +851,6 @@ Extension of essential-supremum time bounds to the closed endpoints `[a, b]` for
 -/
 
 section
-
-open MeasureTheory Set Filter
-open scoped ENNReal NNReal Topology Real
 
 variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
     {μ : Measure X} {f g : X → F} {q C D r : ℝ}

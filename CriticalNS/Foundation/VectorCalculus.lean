@@ -19,6 +19,9 @@ Monograph chapter `CriticalNS.Foundation.VectorCalculus` consolidating 6 topolog
 public section
 noncomputable section
 
+open MeasureTheory UnitAddTorus Set Filter CriticalNS.Fourier
+open scoped Real Topology
+
 namespace CriticalNS.Fourier
 
 /-!
@@ -28,8 +31,8 @@ Zero-mean Leray projection, spatial translations and partial derivatives, and eq
 orientation-preserving signed permutation group from Section 5.1.
 -/
 
-open MeasureTheory UnitAddTorus Rotations
-open scoped Real ContDiff
+open Rotations
+open scoped ContDiff
 
 variable {f : Torus → ℝ} {u v : Slice}
 
@@ -364,8 +367,7 @@ tests force it to vanish a.e., and continuity removes the null set uniformly acr
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier
-open scoped Topology ContDiff ENNReal
+open scoped ContDiff ENNReal
 
 variable {u : Velocity} {E : ℝ → ℝ} {ψ : Torus → ℝ} {p : ℝ}
 
@@ -419,17 +421,11 @@ theorem Profile.solenoidal_slice (h : Profile E u) (t : ℝ) (hψ : SmoothScalar
     (∫ x, ∑ i, u t x i * partialX i ψ x ∂dx) = 0 :=
   h.solves.solenoidal_slice (h.continuous_lp 1 le_rfl (by norm_num)) le_rfl t hψ
 
-end
-
 /-!
 ## List Partials
 
 Iterated torus partial derivatives applied right-to-left, matching sequential weak derivatives.
 -/
-
-section
-
-open CriticalNS.Fourier
 
 @[expose] def partials : List Axis → (Torus → ℝ) → Torus → ℝ
   | [] => id
@@ -471,18 +467,11 @@ private theorem weakPartial_partialsSlice {u : Slice} (hu : SmoothSlice u) (j : 
     WeakPartial j (partialsSlice l u) (partialsSlice (j :: l) u) :=
   weakPartial_partialSlice (smooth_partialsSlice hu l) j
 
-end
-
 /-!
 ## Profile Translate
 
 Spatial translation invariance of local integrability, time support, weak partial derivatives, weak solutions, and distribution functions.
 -/
-
-section
-
-open MeasureTheory Set Filter CriticalNS.Fourier
-open scoped Topology ENNReal ContDiff
 
 variable {E : ℝ → ℝ} {u v : Velocity} {f g : Slice} {p c : ℝ} {I : Set ℝ}
 
@@ -662,8 +651,8 @@ Curl is defined in positively oriented cyclic coordinates, and the zero-mean sol
 vector potential is given by `curl (-Δ)⁻¹`, vanishing on the zero frequency mode.
 -/
 
-open MeasureTheory UnitAddTorus Rotations
-open scoped Real ContDiff RealInnerProductSpace Matrix ComplexConjugate
+open Rotations
+open scoped ContDiff RealInnerProductSpace Matrix ComplexConjugate
 
 variable {f : Torus → ℝ} {u v : Slice}
 
@@ -1087,8 +1076,7 @@ Endpoint Sobolev bounds on finite-measure spaces via strong `L¹` limits and `St
 Passing the weighted sum first avoids any dimensional loss before extracting individual terms.
 -/
 
-open MeasureTheory Filter Set
-open scoped ENNReal Topology
+open scoped ENNReal
 
 section Limit
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {p : ℝ≥0∞}
@@ -1163,7 +1151,6 @@ theorem StrongLimit.damped_pullback (h : StrongLimit μ p f u)
 end Pullback
 
 section Family
-open CriticalNS.Fourier
 
 /-- Difference estimate on smooth approximations yielding `L¹` convergence for any fixed collection
 of spatial partial derivatives, with constant `A` independent of `n`. -/
@@ -1205,7 +1192,6 @@ private theorem strongLimit_of_difference {ι : Type*} {s : Finset ι}
 end Family
 
 section Sobolev
-open CriticalNS.Fourier
 
 /-- Limit step for Lemma 3.1. Here `s` is a finite family of derivative index lists (typically with
 weights `w l = d ^ l.length`), smooth approximations need only converge in `L¹`, the zeroth-order

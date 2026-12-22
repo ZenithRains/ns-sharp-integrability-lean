@@ -26,6 +26,9 @@ Monograph chapter `CriticalNS.Results.WeakSolutions` consolidating 10 topologica
 public section
 noncomputable section
 
+open MeasureTheory Set Filter CriticalNS.Fourier
+open scoped Topology NNReal CriticalNS Real
+
 namespace CriticalNS
 
 /-!
@@ -36,7 +39,6 @@ Prescribed-energy examples following Theorem 1.1, with zero sets at the closed e
 
 section
 
-open MeasureTheory Set
 open scoped ContDiff
 
 @[expose] def exampleEnergy (T t : ℝ) := expNegInvGlue (1-(4*t/T-2)^2)
@@ -92,8 +94,6 @@ theorem bump_example
   exact ⟨isCompact_Icc,(Icc_subset_Ioo_iff (by linarith : T/4 ≤ 3*T/4)).mpr
     ⟨by linarith,by linarith⟩⟩
 
-end
-
 /-!
 ## Linear Extension of Closed-Interval Energies
 
@@ -101,11 +101,6 @@ Both sides decay linearly with slope `L`; taking `L` to be the maximum of the or
 constant and the two endpoint values guarantees vanishing outside `[-1, T + 1]`, allowing simple
 zeros at the endpoints.
 -/
-
-section
-
-open MeasureTheory Set Filter
-open scoped Topology NNReal
 
 variable {T t : ℝ} {E : ℝ → ℝ} {K L : ℝ≥0}
 
@@ -247,19 +242,12 @@ theorem joinedEnergy_support_iff (hT : 0 ≤ T) (L : ℝ≥0) (hE : ∀ t ∈ Ic
     tsupport (joinedEnergy hT L E) ⊆ Ioo 0 T ↔ VanishesNearEndpoints T E :=
   ⟨vanishesNearEndpoints_of_support (joinedEnergy_eq hT L hE),fun h => h.support hT L⟩
 
-end
-
 /-!
 ## From Locally Compactly Supported Tests to Arbitrary Open Sets
 
 Successively subtracting smooth cutoffs on neighborhoods reduces the remaining support to a
 smaller finite cover without passing distributions across coordinate charts.
 -/
-
-section
-
-open MeasureTheory Set Filter CriticalNS.Fourier
-open scoped Topology ContDiff
 
 variable {f : Torus → ℝ} {U : Set Torus} {x : Torus}
 
@@ -347,8 +335,8 @@ On the 3-torus, `Δ⁻¹` has an absolutely summable symbol; applying this conti
 `Δψ` handles all spacetime pressure tests without differentiating the kernel.
 -/
 
-open MeasureTheory UnitAddTorus
-open scoped CriticalNS Real Topology ContDiff ComplexConjugate
+open UnitAddTorus
+open scoped ContDiff ComplexConjugate
 
 variable {f : Torus → ℝ} {m : (Axis → ℤ) → ℂ}
 
@@ -454,9 +442,6 @@ Time continuity in `H^s(𝕋³)` obtained purely from low-frequency `L²` conver
 high-frequency tail smallness, without using the equation or time support.
 -/
 
-open MeasureTheory Filter CriticalNS.Fourier
-open scoped CriticalNS Real Topology
-
 variable {s p M : ℝ} {u : Velocity} {E : ℝ → ℝ}
 
 /-! Continuity in `H^s(𝕋³)` with squared norm weighted by `(1 + 4π²|k|²)^s`, explicitly recording
@@ -555,9 +540,6 @@ realizing the weak equation on `(0, T)` and all trace/regularity properties via 
 -/
 
 section
-
-open MeasureTheory Set
-open scoped Real NNReal
 
 variable {I : Set ℝ} {E : ℝ → ℝ} {u : Velocity} {T c : ℝ} {K : ℝ≥0}
 
@@ -704,8 +686,7 @@ solenoidality without slice differentiability.
 
 section
 
-open MeasureTheory Set CriticalNS.Fourier
-open scoped CriticalNS Real ENNReal
+open scoped ENNReal
 
 variable {u : Velocity} {v : Slice} {K : Set Torus} {ψ : Torus → ℝ} {E : ℝ → ℝ} {t : ℝ}
 
@@ -790,8 +771,8 @@ Spatial convolution and mixed derivatives of periodic spacetime test functions; 
 
 section
 
-open MeasureTheory Set Filter Chart CriticalNS.Fourier ContinuousLinearMap
-open scoped CriticalNS Topology ENNReal ContDiff
+open Chart ContinuousLinearMap
+open scoped ENNReal ContDiff
 
 variable {I : Set ℝ} {φ : Velocity} {ψ : ℝ → Torus → ℝ}
 
@@ -920,8 +901,7 @@ Recovery of the normalized distributional pressure in spacetime. Since `solvePoi
 
 section
 
-open MeasureTheory Set CriticalNS.Fourier
-open scoped CriticalNS ContDiff
+open scoped ContDiff
 
 variable {I : Set ℝ} {u φ v : Velocity} {ψ : ℝ → Torus → ℝ}
 
@@ -1054,9 +1034,6 @@ Linearity and continuity of the distributional pressure on fixed compact time se
 -/
 
 section
-
-open MeasureTheory Set CriticalNS.Fourier
-open scoped CriticalNS Real
 
 variable {I K : Set ℝ} {u : Velocity} {ψ η : ℝ → Torus → ℝ} {A : ℝ}
 

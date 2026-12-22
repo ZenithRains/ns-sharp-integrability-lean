@@ -23,6 +23,9 @@ Monograph chapter `CriticalNS.Iteration.PriorAnchors` consolidating 13 topologic
 public section
 noncomputable section
 
+open MeasureTheory Set Filter CriticalNS.Fourier
+open scoped Real FourierTransform Topology NNReal
+
 namespace CriticalNS.Scheme
 
 /-!
@@ -31,11 +34,11 @@ namespace CriticalNS.Scheme
 Pulse data retained across steps. Each generation stores only the realized option, amplitude input, kernel, and center; subsequent energy, area, and velocity upper bounds are recovered from these data.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {Q b l t : ℝ}
 
 structure SavedWave where
@@ -123,8 +126,7 @@ Sums run only over the at most 48 nonzero copies. The energy upper bound uses th
 independent of relative center positions and valid up to the closed-window endpoints.
 -/
 
-open CriticalNS.Fourier Damped Chart Pulse Hill Rotations Scale MeasureTheory
-open scoped Real
+open Damped Chart Pulse Hill Rotations Scale
 
 variable {w : SavedWave} {Q b l : ℝ}
 
@@ -208,6 +210,8 @@ end CriticalNS.Scheme.SavedWave
 
 namespace CriticalNS.Scheme
 
+open Chart Rotations Damped Scale Pulse Radial Hill Directions ChoiceSpace
+
 /-!
 ## Prior Window
 
@@ -216,11 +220,9 @@ Exact length and center speed of prior full windows in the current time variable
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {Q b l t : ℝ}
 variable {b₀ l₀ s : ℝ} {w : SavedWave} {i : GridIndex w.cells}
 
@@ -301,11 +303,9 @@ At most two representatives per layer and cell. Against the new window, count on
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 
 private theorem cell_multiplicity (I : Finset (GridIndex J)) (v : ℤ) :
@@ -437,11 +437,9 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 open Metric
 namespace Prior
@@ -510,11 +508,9 @@ Ideal straight-line paths for the realized grid. Even when a cell has zero energ
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 variable {ι : Type} {z : ↥J → OptionSpace ι} {e G E : ℝ → ℝ}
     {D a c ℓ M : ℝ} {u : ι → ℝ} {V : Velocity} {w : Fin n → SavedWave}
@@ -611,8 +607,7 @@ Amplitudes, radii, and logarithms of prior grids in current units. Ratios Bᵢ/B
 
 section
 
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace
-open scoped Real Topology ENNReal
+open scoped ENNReal
 
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b β l l₀ M t d : ℝ} {e G : ℝ → ℝ} {w : ι → ℝ}
@@ -629,7 +624,7 @@ private theorem prior_radius_unit (hl : 0 < l) (l₀ r : ℝ) : l * (l₀/l*r) =
 
 private theorem prior_profile (hl : 0 < l) (l₀ r : ℝ) (K : Hill.Kernel) (ξ : Vec) (y : Torus) :
     profile l (l₀/l*r) K ξ y = profile l₀ r K ξ y := by
-  unfold profile
+  unfold Pulse.profile
   rw [prior_radius_unit hl]
 
 private theorem prior_gridWave (hl : 0 < l) (hb : 0 < b) (α : ℝ) :
@@ -722,11 +717,9 @@ Solve the center equations after simultaneous placement. Drift is controlled by 
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 variable {ι : Type} {z : ↥J → OptionSpace ι} {e G E : ℝ → ℝ}
     {D a c ℓ M : ℝ} {u : ι → ℝ} {V : Velocity} {w : Fin n → SavedWave}
@@ -819,8 +812,7 @@ Prior small kernels used simultaneously for local energy and mixed stress. Their
 
 section
 
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace
-open scoped Real Topology ENNReal
+open scoped ENNReal
 
 variable {N n : ℕ} {d Q F H R : ℝ} {κ : Type} {I : Finset κ}
     {level : κ → Fin n} {A r : κ → ℝ} {K : κ → Hill.Kernel} {ξ : κ → Vec}
@@ -952,11 +944,9 @@ Uniformly retain radii, amplitudes, and copies of prior generations in current n
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 
 namespace Prior
@@ -1057,11 +1047,9 @@ Termwise estimates of finite prior-generation families in current coordinates. N
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 
 namespace Prior
@@ -1134,11 +1122,9 @@ For a single full rotated orbit, the amplitude vanishes outside the window. Clam
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {Q b l t : ℝ}
 
 namespace SavedWave
@@ -1204,11 +1190,9 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 
 namespace Prior

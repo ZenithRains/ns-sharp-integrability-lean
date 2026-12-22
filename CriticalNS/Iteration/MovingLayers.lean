@@ -28,7 +28,12 @@ Monograph chapter `CriticalNS.Iteration.MovingLayers` consolidating 15 topologic
 public section
 noncomputable section
 
+open MeasureTheory Set Filter CriticalNS.Fourier CriticalNS.Damped Metric
+open scoped Real FourierTransform Topology NNReal RealInnerProductSpace
+
 namespace CriticalNS.Scheme
+
+open Chart Rotations Damped Pulse Scale Hill
 
 /-!
 ## Local Grid
@@ -39,11 +44,10 @@ Obtain realized options and an equivariant time correction from cell averages of
 section
 
 variable [CriticalNS.Scale.Exponents]
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Pulse Scale Radial ChoiceSpace
-open scoped NNReal ENNReal
+open Radial ChoiceSpace
+open scoped ENNReal
 
 variable {j k n : ℕ} {b a D c d₀ r P S α β T U p κ ρ : ℝ} {v : Velocity}
     {F : ℝ → Residual} {E g : ℝ → ℝ}
@@ -167,11 +171,9 @@ A single initial threshold applies across all iteration steps. Deduce time-grid 
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Pulse Scale
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {E : ℝ → ℝ} {u v H : Velocity} {F : ℝ → Residual}
     {d c T p κ ρ₀ C a b l : ℝ}
 
@@ -272,9 +274,6 @@ Use the two signed pairings separately. The energy budget of the time correction
 
 section
 
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill
-open scoped Real RealInnerProductSpace Topology
-
 variable {v y w : Slice} {l b ρ P Q K L ℓ M C F g : ℝ} {S : TensorField}
 
 private theorem energy_two_increments (hv : SmoothSlice v) (hy : SmoothSlice y) (hw : SmoothSlice w)
@@ -372,9 +371,6 @@ Single-step energy gap of the selected realized grid in restored units. The time
 -/
 
 section
-
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill
-open scoped Real RealInnerProductSpace Topology
 
 variable {b l a D s Q T C F H R : ℝ} {v : Velocity} {u y : Slice} {K : Hill.Kernel}
     {k : ℕ} {d : Fin (k+1) → ℝ} {E : ℝ → ℝ}
@@ -493,8 +489,7 @@ section
 
 namespace CriticalNS.Bogovskii
 
-open CriticalNS.Damped CriticalNS.Fourier Chart MeasureTheory Set Metric Filter
-open scoped Topology NNReal
+open Chart
 
 variable {I : Set ℝ} {ρ : Vec → ℝ} {f : Vec → Vec} {F : ℝ → Vec → ℝ} {G : ℝ → Vec → Vec}
   {t : ℝ}
@@ -546,8 +541,7 @@ end CriticalNS.Bogovskii
 
 namespace CriticalNS.Fourier
 
-open CriticalNS.Damped Bogovskii Chart MeasureTheory Set Filter Metric
-open scoped Topology NNReal
+open Bogovskii Chart
 
 variable {I : Set ℝ} {r b c t : ℝ} {R : ℝ → ℝ} {u : Slice} {V : Velocity}
 
@@ -654,7 +648,7 @@ The original density, radius-derivative kernel, and spatial-derivative kernels o
 Retaining the actual support radius b of the input gives a segment mass gain of (r/16 + b)/2.
 -/
 
-open Damped Chart Bogovskii MeasureTheory Set Metric
+open Damped Chart Bogovskii
 open scoped ContDiff
 
 variable {D r b : ℝ} {ρ : Vec → ℝ} {u v : Slice}
@@ -811,8 +805,8 @@ First rewrite the positive radius in logarithmic coordinates as a smooth paramet
 to this parameter and the compact ball avoids requiring second time derivatives of the radius.
 -/
 
-open MeasureTheory Set Metric Filter Bogovskii
-open scoped Topology NNReal ContDiff
+open Bogovskii
+open scoped ContDiff
 
 variable {a b r : ℝ} {R : ℝ → ℝ} {K : ℝ≥0}
 
@@ -898,6 +892,8 @@ end CriticalNS.Damped
 
 namespace CriticalNS.Fourier
 
+open Damped Chart Bogovskii
+
 /-!
 ## Diffusion Commutators of the Moving Local Operator
 
@@ -907,7 +903,6 @@ The same diffusion error admits two expansions, the second passing the outer der
 
 section
 
-open Damped Chart Bogovskii MeasureTheory Set Metric
 open scoped ContDiff
 
 variable {D r b : ℝ} {ρ : Vec → ℝ} {u : Slice} {χ : Torus → ℝ}
@@ -1069,9 +1064,6 @@ Since R is normalized on the unit torus, the radial term carries coefficient R'/
 
 section
 
-open CriticalNS.Damped Bogovskii Chart MeasureTheory Set Filter Metric
-open scoped Topology NNReal
-
 variable {a b r σ t c : ℝ} {R : ℝ → ℝ} {K : ℝ≥0} {U : Velocity} {u : Slice}
   {χ : ℝ → Torus → ℝ} {ψ : Torus → ℝ}
 
@@ -1163,7 +1155,6 @@ Let ψ be the time derivative of the cutoff and q the logarithmic radius rate; t
 
 section
 
-open Damped Chart Bogovskii MeasureTheory Set Metric
 open scoped ContDiff
 
 variable {D r b q A G H : ℝ} {ρ : Vec → ℝ} {u v : Slice} {χ ψ : Torus → ℝ}
@@ -1262,9 +1253,6 @@ The temporal product rule requires only pointwise identities for ψ and its firs
 
 section
 
-open CriticalNS.Damped Bogovskii Chart MeasureTheory Set Filter Metric
-open scoped Topology NNReal
-
 structure MovingCut (a b σ : ℝ) (R R' : ℝ → ℝ) (χ ψ : ℝ → Torus → ℝ) : Prop where
   small : σ < 1/2
   pos : ∀ s, 0 < R s
@@ -1345,6 +1333,8 @@ end CriticalNS.Fourier
 
 namespace CriticalNS.Radial
 
+open Chart Bogovskii
+
 /-!
 ## Radial Path
 
@@ -1354,11 +1344,9 @@ obtaining derivatives of all ordered partial derivatives simultaneously at every
 
 section
 
-open MeasureTheory Set Filter Metric
-open scoped Real Topology ContDiff
+open scoped ContDiff
 
-open Chart Bogovskii Damped CriticalNS.Fourier
-open scoped NNReal
+open Damped
 variable {f : Vec → ℝ} {r a b σ d t : ℝ} {R : ℝ → ℝ} {K : ℝ≥0}
 
 @[expose] def placed (f : Vec → ℝ) (r : ℝ) := period (resize f r)
@@ -1497,11 +1485,8 @@ are β + iζ and (j − i)ζ, respectively. Positive profile radii are retained 
 
 section
 
-open MeasureTheory Set Filter Metric
-open scoped Real Topology ContDiff
+open scoped ContDiff
 
-open Bogovskii Chart CriticalNS.Fourier
-open scoped NNReal
 variable {D R i j a b : ℝ}
 
 section
@@ -1594,10 +1579,8 @@ the latter using precisely the static estimate of order k + 1.
 section
 
 variable [CriticalNS.Scale.Exponents]
-open MeasureTheory Set Filter Metric
-open scoped Real Topology ContDiff
+open scoped ContDiff
 
-open Chart Bogovskii CriticalNS.Fourier
 variable {D r i j : ℝ} {R G : ℝ → ℝ} {t : ℝ}
 
 @[expose] def layerMotionCost (n : ℕ) (i j : ℝ) (k : ℕ) :=
@@ -1674,10 +1657,7 @@ Connect realized parameters to the time-dependent local operator. The time switc
 and the spatial cutoff uses layers 13 through 17. The full-measure set is independent of spatial order.
 -/
 
-open Set Filter
-open scoped Topology NNReal
-
-open Radial CriticalNS.Fourier MeasureTheory
+open Radial
 variable {E : ℝ → ℝ} {b a c q t : ℝ} {K : ℝ≥0}
 
 theorem gateTime_abs (E : ℝ → ℝ) (b a q t : ℝ) : |gateTime E b a q t| ≤ 1 := by

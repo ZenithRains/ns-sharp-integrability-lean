@@ -21,6 +21,9 @@ Monograph chapter `CriticalNS.Vortex.ResidualRotation` consolidating 10 topologi
 public section
 noncomputable section
 
+open MeasureTheory Set Filter
+open scoped RealInnerProductSpace Topology Real FourierTransform
+
 namespace CriticalNS.Hill
 
 /-!
@@ -29,8 +32,7 @@ namespace CriticalNS.Hill
 Integral bound for the difference of products of two components, requiring L¹ integrability only of the two integrated factors.
 -/
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
+open scoped ENNReal ContDiff
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 theorem product_perturbation {u v f g : X → ℝ} {A B : ℝ}
@@ -67,6 +69,8 @@ end CriticalNS.Hill
 
 namespace CriticalNS.Fourier
 
+open Chart Rotations Damped
+
 /-!
 ## Residual Cutoff
 
@@ -78,8 +82,7 @@ bound controlled by the gradient.
 
 section
 
-open MeasureTheory Chart
-open scoped Real ContDiff FourierTransform ENNReal NNReal
+open scoped ContDiff ENNReal NNReal
 
 variable {m : (Axis → ℤ) → ℂ} {u v : Slice} {D r C B : ℝ} {G : Residual}
 
@@ -312,8 +315,7 @@ yields the same heat potential at every time.
 
 section
 
-open MeasureTheory
-open scoped Real RealInnerProductSpace ENNReal
+open scoped ENNReal
 
 variable {L d : ℝ} {μ η : Measure Torus} {u : Slice} {R : TensorField} {G : Residual}
 
@@ -378,8 +380,8 @@ Componentwise negative physical gradient; isotropic terms vanish pointwise on ev
 
 section
 
-open MeasureTheory UnitAddTorus Rotations Chart Set Filter
-open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
+open UnitAddTorus
+open scoped ContDiff ComplexConjugate
 
 variable {D : ℝ} {H : TensorField} {p : Torus → ℝ}
 
@@ -457,8 +459,7 @@ and indices as the coarse drift.
 
 section
 
-open MeasureTheory Chart Damped
-open scoped Real ENNReal RealInnerProductSpace
+open scoped ENNReal
 
 variable {μ : Measure Torus} {u v : Slice} {m : (Axis → ℤ) → ℂ} {G : Residual} {D d : ℝ}
 
@@ -541,8 +542,6 @@ theorem residualBand_sum_action (hD : 0 < D) (h : forceNorm G ≠ ∞) (n : ℕ)
     (smooth_integrable_finite (μ := boxVolume D⁻¹) (smooth_residualBand (wavelength_pos hD b.val) hD h)))]
   exact residualBand_action_sum hD h n φ
 
-end
-
 /-!
 ## Residual Rotation
 
@@ -551,11 +550,6 @@ fields transform by the inverse rotation, so both force and stress
 representatives push forward by the same rotation; both norms are strictly
 invariant and group averaging is a contraction.
 -/
-
-section
-
-open MeasureTheory Rotations
-open scoped Real ENNReal RealInnerProductSpace
 
 variable {u : Slice} {m : (Axis → ℤ) → ℂ} {G : Residual} {D d r : ℝ}
 
@@ -779,8 +773,7 @@ gradients use the Euclidean norm of third-order tensors.
 
 section
 
-open MeasureTheory Chart Set
-open scoped Real ContDiff
+open scoped ContDiff
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   {f : Torus → E} {g K : Torus → ℝ} {F : TensorField} {D : ℝ}
@@ -967,9 +960,6 @@ dimensional loss from componentwise absolute values.
 -/
 
 section
-
-open MeasureTheory Chart
-open scoped Real FourierTransform
 
 variable {m : (Axis → ℤ) → ℂ} {F H : TensorField} {D d : ℝ}
 
@@ -1180,8 +1170,6 @@ private theorem integral_physical_div_le (D : ℝ) (hF : SmoothTensor F) :
     (((continuous_tensorGradient hF D).norm.integrable_of_hasCompactSupport
       (.of_compactSpace _)).const_mul _) (ae_of_all _ (norm_physical_div_le D F))
 
-end
-
 /-!
 ## Position Bands
 
@@ -1190,11 +1178,6 @@ halvings. The leading term includes the constant mode, so the finite sum is
 precisely a mean-preserving low-pass filter; for arbitrary smooth inputs, both
 mass and gradient totals are bounded separately before substituting a uniform bound.
 -/
-
-section
-
-open MeasureTheory Chart Damped
-open scoped Real
 
 variable {D d₀ ρ : ℝ} {F : TensorField} {N : ℕ}
 
@@ -1333,8 +1316,6 @@ theorem positionBand_mass (hD : 0 < D) (h₀ : 1 ≤ d₀) (h₂ : d₀ < 2) (hF
 
 /-! Summing the mass of fine bands incurs only the difference between the first and last wavelengths, with no factor for the number of bands. -/
 
-end
-
 /-!
 ## Position Residual
 
@@ -1344,10 +1325,7 @@ yielding the dual-norm bound for the second error term of Section 5; the minus
 sign on the high-pass operator reflects that the error is low-pass minus original.
 -/
 
-section
-
-open MeasureTheory Chart Damped
-open scoped Real ENNReal RealInnerProductSpace
+open scoped ENNReal
 
 variable {F H : TensorField} {D d₀ r : ℝ} {G : Residual}
 

@@ -29,6 +29,9 @@ Monograph chapter `CriticalNS.Correction.BogovskiiRays` consolidating 15 topolog
 public section
 noncomputable section
 
+open Set Filter Metric MeasureTheory CriticalNS.Fourier ContinuousLinearMap
+open scoped RealInnerProductSpace Real
+
 namespace CriticalNS.Bogovskii
 
 /-!
@@ -38,8 +41,6 @@ Here t may carry any finite or SFinite measure; the pairing change of variables 
 -/
 
 section
-
-open Set Filter Metric MeasureTheory
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {H : ℝ → Vec × Vec → F}
@@ -98,8 +99,7 @@ Express the adjoint integrand via the vector cross product, sharing the same ori
 
 section
 
-open Set Metric MeasureTheory CriticalNS.Fourier
-open scoped ContDiff RealInnerProductSpace Matrix
+open scoped ContDiff Matrix
 
 variable {ρ : Vec → ℝ} {f : Vec → Vec} {A B : ℝ}
 
@@ -218,8 +218,7 @@ Exact integral pairing between the averaged curl primitive of a test vector and 
 
 section
 
-open Set Metric MeasureTheory CriticalNS.Fourier
-open scoped ContDiff RealInnerProductSpace
+open scoped ContDiff
 
 variable {ρ : Vec → ℝ} {f φ : Vec → Vec} {A B : ℝ}
 
@@ -344,18 +343,13 @@ private theorem integral_curlAdj (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ 
   simp_rw [pairing_curlAdj hρ hf hsρ hsf,pairing_curlLift hρ.continuous hφ hρc]
   exact integral_segment_unit (integrable_dualIntegrand hρ hf hφ hρc hfc)
 
-end
-
 /-!
 ## Bogovskii Curl Ray
 
 Three-dimensional curl and time primitives along segments, retaining the divergence term explicitly for general inputs.
 -/
 
-section
-
-open Set Metric MeasureTheory CriticalNS.Fourier Hill ContinuousLinearMap
-open scoped ContDiff RealInnerProductSpace
+open Hill
 
 @[expose] def crossL : Vec →L[ℝ] Vec →L[ℝ] Vec :=
   LinearMap.toContinuousLinearMap
@@ -535,7 +529,6 @@ Displacement and derivative estimates along segments, integrating the two weight
 
 section
 
-open Set MeasureTheory Metric CriticalNS.Fourier ContinuousLinearMap
 open scoped ContDiff
 
 variable {R b W M N : ℝ} {φ : Vec → Vec} {y u : Vec}
@@ -675,6 +668,8 @@ end CriticalNS.Bogovskii
 
 namespace CriticalNS.Fourier
 
+open Chart Bogovskii Hill Rotations
+
 /-!
 ## Unit Test
 
@@ -683,8 +678,7 @@ Localization of test fields on the torus: periodize only after multiplying by a 
 
 section
 
-open Set MeasureTheory Metric Chart Bogovskii Hill
-open scoped ContDiff RealInnerProductSpace
+open scoped ContDiff
 
 variable {r b : ℝ} {χ : Torus → ℝ} {φ : Slice} {H : Vec → Vec}
 
@@ -809,19 +803,12 @@ theorem leray_unitTest (hr : 0 < r) (hb : b < 1/2)
   rw [unitTest_eq_curlX hr hb hχ hc hφ hd]
   exact leray_curlX (unitTestPotential_smooth hr hb hχ hc hφ)
 
-end
-
 /-!
 ## Torus Taylor
 
 Second-order translation remainder on the torus. Integrate along the shortest displacement first, then apply the first-order translation bound to the gradient;
 the factor 1/2 in the quadratic remainder comes from integrating over the full segment and is independent of the torus size.
 -/
-
-section
-
-open MeasureTheory Chart Set
-open scoped Real ContDiff RealInnerProductSpace
 
 variable {f g : Torus → ℝ}
 
@@ -921,18 +908,11 @@ private theorem integral_torusTaylor_hessian (hf : SmoothScalar f) (a : Torus) :
   intro x
   simpa only [one_mul] using norm_fderiv_wrap_le zero_lt_one (smooth_gradientX hf) x
 
-end
-
 /-!
 ## Unit Test Dual
 
 Adjoint and projection of the localization operator; the pairing identity is first proved for general smooth fields.
 -/
-
-section
-
-open Set MeasureTheory Metric Chart Bogovskii
-open scoped RealInnerProductSpace
 
 variable {r b : ℝ} {χ : Torus → ℝ} {φ u v : Slice}
 
@@ -1058,19 +1038,12 @@ theorem unitTest_closed_inside (hr : 0 < r) {a : ℝ} (ha : 0 < a)
   rw [unitTest,hv,one_smul,hg,← crossL_apply,map_zero]
   exact add_zero _
 
-end
-
 /-!
 ## Torus Moments
 
 First moments on the local ball. The coordinate branch rep jumps across the boundary of the fundamental cell
 and is differentiated only after multiplication by a compactly supported factor; for the Laplacian of a divergence-free field, killing affine moments requires only vorticity support.
 -/
-
-section
-
-open MeasureTheory Chart Bogovskii Set Metric
-open scoped Real ContDiff
 
 variable {b : ℝ} {f : Torus → ℝ} {u : Slice}
 
@@ -1191,8 +1164,7 @@ Localization on test spaces, residuals, and measures; the exterior projection is
 
 section
 
-open Set MeasureTheory Metric Chart Bogovskii Rotations
-open scoped RealInnerProductSpace ContDiff
+open scoped ContDiff
 
 variable {r b : ℝ} {χ : Torus → ℝ} {φ ψ u : Slice}
 
@@ -1335,9 +1307,6 @@ then substitute the radius for a Laplacian supported in the ball; only continuit
 
 section
 
-open MeasureTheory Chart
-open scoped Real
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {u : Torus → E} {v : Slice} {b : ℝ} {K : Torus → ℝ}
 
@@ -1432,7 +1401,6 @@ First derivative of torus test localization: differentiate the full formula on t
 
 section
 
-open Set MeasureTheory Metric Chart Bogovskii Rotations Filter Hill
 open scoped ContDiff Topology
 
 variable {r b : ℝ} {χ : Torus → ℝ} {φ : Slice}
@@ -1569,8 +1537,7 @@ while higher derivatives are still charged at the true wavelength.
 
 section
 
-open MeasureTheory Damped
-open scoped Real
+open Damped
 
 variable {f : Torus → ℝ} {L r R : ℝ} {v : Slice}
 
@@ -1676,8 +1643,6 @@ First-order test bound in physical coordinates: take column norms before applyin
 -/
 
 section
-
-open Set MeasureTheory Chart Bogovskii Rotations
 
 @[expose] def rowSizes {E : Type*} [NormedAddCommGroup E] (A : PiLp 2 (fun _ : Axis => E)) : Vec :=
   WithLp.toLp 2 (fun j => ‖A j‖)
@@ -1809,17 +1774,12 @@ theorem spatialGradient_unitTest (hD : 0 < D) (hr : 0 < r) (h₀ : r/16 ≤ b)
   rw [hz,norm_zero]
   positivity
 
-end
-
 /-!
 ## Unit Dual Bounds
 
 Dual estimates. The force norm requires no rotation hypothesis; the stress norm uses group averaging only when evaluating the test field at the center.
 -/
 
-section
-
-open Set MeasureTheory Rotations
 open scoped ENNReal
 
 variable {D r b G H : ℝ} {χ : Torus → ℝ} {F : Residual}

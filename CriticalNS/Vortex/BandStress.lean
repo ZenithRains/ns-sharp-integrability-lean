@@ -34,6 +34,9 @@ Monograph chapter `CriticalNS.Vortex.BandStress` consolidating 10 topological la
 public section
 noncomputable section
 
+open MeasureTheory Set Filter Metric CriticalNS.Fourier UnitAddTorus
+open scoped Real RealInnerProductSpace Topology NNReal
+
 namespace CriticalNS.Directions
 
 /-!
@@ -42,10 +45,8 @@ namespace CriticalNS.Directions
 Reflecting along directions orthogonal to the frequency annihilates the spherical average of every divergence-free Fourier mode.
 -/
 
-open MeasureTheory Set Filter Metric CriticalNS.Fourier Chart Rotations
-open scoped Real RealInnerProductSpace Topology ContDiff ENNReal
-
-open UnitAddTorus
+open Chart Rotations
+open scoped ContDiff ENNReal
 
 private theorem direction_moment (μ : Measure Vec) (hinv : ∀ (R : Vec ≃ₗᵢ[ℝ] Vec) (g : Vec → ℂ),
       (∫ x, g (R x) ∂μ) = ∫ x, g x ∂μ)
@@ -210,8 +211,7 @@ namespace CriticalNS.Radial
 Higher-order Euclidean differentiation on transition annuli; homogeneous rescaling is used only on the punctured domain, with the origin handled locally as a constant.
 -/
 
-open MeasureTheory Set Filter Metric
-open scoped Real Topology ContDiff
+open scoped ContDiff
 
 @[expose] def profile (t : ℝ) := 1 - Real.smoothTransition t
 
@@ -336,8 +336,8 @@ rotation axis and testing separation along that normal eliminates the entire
 parameter s, requiring no length, continuity, or measurability hypotheses on s.
 -/
 
-open Module Submodule MeasureTheory Metric Set
-open scoped RealInnerProductSpace ENNReal
+open Module Submodule
+open scoped ENNReal
 
 /-! Ratio of the volume to that of the ball of admissible translations, using outer measure without assuming measurability of the bad set. -/
 @[expose] def fraction (ℓ : ℝ) (S : Set Vec) : ℝ :=
@@ -631,8 +631,7 @@ transition annulus of radius a and width b, where 0 < s ≤ min a b; for narrow
 annuli one may take s = b directly.
 -/
 
-open MeasureTheory Set Filter Metric
-open scoped Real Topology ContDiff
+open scoped ContDiff
 
 variable {a b : ℝ}
 
@@ -789,10 +788,8 @@ namespace CriticalNS.Scheme
 All frequency bands share a single finite-dimensional projected test space; point selection preserves only linear functionals on this space.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
-
-open UnitAddTorus
+open Chart Rotations Damped
+open scoped FourierTransform ContDiff
 
 @[expose] def bandTests (S : Finset Freq) : Submodule ℝ SpatialTest where
   carrier := {φ | ∀ i, (fun x => φ.val x i) ∈ band S}
@@ -863,8 +860,7 @@ namespace CriticalNS.Radial
 Toroidal cutoff of physical radius a and width b, separating unit-torus derivatives from physical derivatives order by order.
 -/
 
-open MeasureTheory Set Filter Metric
-open scoped Real Topology ContDiff
+open scoped ContDiff
 
 open Bogovskii Chart Rotations
 variable {D a b : ℝ}
@@ -977,7 +973,6 @@ factor r = d/L. Almost-everywhere L∞ control is upgraded to pointwise control
 by continuity, and L¹ estimates retain the volume factor L³.
 -/
 
-open CriticalNS.Fourier Set MeasureTheory
 open scoped ENNReal
 
 variable {L d r C : ℝ} {f g : Slice} {k : ℕ} {l m : List Axis}
@@ -1115,8 +1110,7 @@ namespace CriticalNS.Radial
 All concentric shells in Section 5 share a common grid of radii spaced by ζR, allowing transition annuli of arbitrary real grid width.
 -/
 
-open MeasureTheory Set Filter Metric
-open scoped Real Topology ContDiff
+open scoped ContDiff
 
 variable [CriticalNS.Scale.Exponents]
 
@@ -1294,6 +1288,8 @@ end CriticalNS.Radial
 
 namespace CriticalNS.Scale
 
+open Radial
+
 /-!
 ## Radius
 
@@ -1304,10 +1300,6 @@ whole line; radial derivatives are subsequently taken only at times of positive 
 
 section
 
-open Set Filter
-open scoped Topology NNReal
-
-open Radial
 variable {b a c d g s t : ℝ} {E : ℝ → ℝ} {K : ℝ≥0}
 
 @[expose] def energyTime (E : ℝ → ℝ) (b a t : ℝ) := E (timeUnit b (a/b) * t) / a
@@ -1392,8 +1384,6 @@ theorem shellRadius_pos (he : ∀ t, 0 ≤ E t) (hc : 0 < c) (hb : 0 < b) (ha : 
     (ht : 2 * η b g ≤ energyTime E b a t) : 0 < shellRadius E c b a t :=
   lt_of_lt_of_le (by positivity) (shellRadius_lower he hc hb ha ht)
 
-end
-
 /-!
 ## Radius Rate
 
@@ -1402,12 +1392,6 @@ the global Lipschitz constant of R². A single full-measure set serves all layer
 and spatial points without requiring √E to be differentiable at zero.
 -/
 
-section
-
-open Set Filter
-open scoped Topology NNReal
-
-open Radial MeasureTheory
 variable {b a c s t g : ℝ} {E : ℝ → ℝ} {K : ℝ≥0}
 
 private theorem square_relative_rate {R : ℝ → ℝ} (hr : ∀ t, 0 ≤ R t)

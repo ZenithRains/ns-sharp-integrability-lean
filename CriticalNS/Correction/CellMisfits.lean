@@ -21,7 +21,12 @@ Monograph chapter `CriticalNS.Correction.CellMisfits` consolidating 9 topologica
 public section
 noncomputable section
 
+open MeasureTheory Set Filter CriticalNS.Fourier CriticalNS.Scheme
+open scoped Real FourierTransform Topology
+
 namespace CriticalNS.Scheme
+
+open Chart Rotations Damped Radial ChoiceSpace Directions
 
 /-!
 ## Cell Position
@@ -32,10 +37,8 @@ and every nonempty starting point in the probability support lies in the closed 
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Radial ChoiceSpace Directions
 open scoped ENNReal
 variable {D d₀ γ R M : ℝ} {n k : ℕ} {F : TensorField}
 
@@ -100,10 +103,8 @@ frequency cutoffs retain the wavelength, and truncated position mass is addition
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open ChoiceSpace Directions
 open scoped ENNReal
 
 variable {a b D γ τ r d₀ : ℝ} {k : ℕ} {F : TensorField} {G H J E : Residual}
@@ -172,7 +173,6 @@ private theorem lossRate_nonneg {ρ : ℝ} (h₀ : 0 ≤ d₀) (hρ : 0 < ρ) :
   unfold lossRate
   positivity
 
-open Radial
 /-! Primary probability law for full options constructed from the fourth-layer stress; the two budgets P, S enter only the local patch term. -/
 private theorem cell_misfit [CriticalNS.Scale.Exponents] (n : ℕ) {R M P S : ℝ} (hR : 0 < R) (hD : R ≤ D/40)
     (h₀ : 1 ≤ d₀) (h₂ : d₀ < 2) (hg : 0 < γ) (hF : SmoothTensor F)
@@ -224,8 +224,8 @@ the integral equals the residual passed to selection; superposition and full-orb
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme CriticalNS.Rotations Pulse Set MeasureTheory Filter
-open scoped ENNReal RealInnerProductSpace Real NNReal
+open CriticalNS.Rotations Pulse
+open scoped ENNReal RealInnerProductSpace NNReal
 
 abbrev RawForce := Slice →ₗ[ℝ] ℝ
 
@@ -421,7 +421,6 @@ retains the half-window length as a uniform factor.
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme MeasureTheory Set
 open scoped ENNReal
 
 variable {S : Finset Freq} {a b t s ρ τ α β A L d ℓ : ℝ} {F : ℝ → Residual}
@@ -626,8 +625,8 @@ Sample the primary option law once per time cell, yielding mean error bounds sim
 When sharing the overall W¹,¹ budget, it suffices to take the maximum of the mass and derivative coefficients.
 -/
 
-open MeasureTheory Chart Damped Radial ChoiceSpace CriticalNS.Scheme
-open scoped Real ENNReal
+open Chart Damped Radial ChoiceSpace
+open scoped ENNReal
 
 variable {D d d₀ R γ ρ s M : ℝ} {k : ℕ} {G : Residual} {F : TensorField}
 
@@ -733,8 +732,8 @@ Ratio of position tail terms to the target scale. The 11th and 12th powers arise
 retaining the respective powers of the shell spacing ζ without paying an extra factor of the minimum wavelength.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 open Scale Radial
 variable {b d R c p q ℓ : ℝ} {N n : ℕ}
@@ -847,7 +846,6 @@ The same option family is used across every band. One only verifies that the int
 without requiring equality outside the finite test subspace; this immediately yields the zero-initial-data time primitive for each partial derivative, including exact values at all onset times.
 -/
 
-open CriticalNS.Fourier CriticalNS.Scheme Set MeasureTheory Filter
 open scoped ENNReal
 
 variable {ι : Type} {I : Finset ι} {s : ι → ℝ} {ω : ι → ℝ → ℝ} {Y : ι → ℝ → Slice}
@@ -995,6 +993,8 @@ end CriticalNS.Damped
 
 namespace CriticalNS.Fourier
 
+open Damped Radial
+
 /-!
 ## Cell Misfit Scale
 
@@ -1004,8 +1004,7 @@ Mass truncation requires only lossRate ≤ ℓ; the stress is bounded by the com
 
 section
 
-open MeasureTheory Damped Radial CriticalNS.Scheme
-open scoped Real ENNReal
+open scoped ENNReal
 
 variable {N n : ℕ} {R d d₀ A ρ M : ℝ}
 
@@ -1144,8 +1143,8 @@ The same primary law applies to all pulse durations; when the original force van
 section
 
 variable [CriticalNS.Scale.Exponents]
-open MeasureTheory Damped Radial ChoiceSpace CriticalNS.Scheme Filter
-open scoped Real ENNReal Topology
+open ChoiceSpace
+open scoped ENNReal
 
 variable {d g γ p q D d₀ s R ρ P S ε : ℝ} {N n k j : ℕ} {G : Residual}
 

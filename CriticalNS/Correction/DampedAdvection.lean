@@ -21,7 +21,12 @@ Monograph chapter `CriticalNS.Correction.DampedAdvection` consolidating 11 topol
 public section
 noncomputable section
 
+open CriticalNS.Fourier CriticalNS.Scheme Set MeasureTheory Filter
+open scoped RealInnerProductSpace Real NNReal FourierTransform Topology
+
 namespace CriticalNS.Damped
+
+open Chart
 
 /-!
 ## Cell Short Sources, Mean Cancellation, and Grid Supports
@@ -32,7 +37,6 @@ The two types of temporal sources in a given cell retain their respective suppor
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme Set MeasureTheory Filter
 open scoped ENNReal
 
 variable {S : Finset Freq} {τ s A U α β a b : ℝ} {F μ : ℝ → Residual}
@@ -199,7 +203,6 @@ Neither the pre- nor post-convolution bandwidth enters this estimate, allowing a
 
 section
 
-open CriticalNS.Fourier Chart MeasureTheory
 open scoped ENNReal
 
 variable {L d : ℝ} {k : ℕ} {q : ℝ≥0∞} {f g : Slice}
@@ -400,9 +403,8 @@ Uniform total variation bounds are established before projection, and full optio
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme CriticalNS.Rotations Pulse Directions ChoiceSpace
-open Set MeasureTheory Filter
-open scoped ENNReal RealInnerProductSpace Real NNReal
+open CriticalNS.Rotations Pulse Directions ChoiceSpace
+open scoped ENNReal
 
 variable {ι : Type*} {a b s D τ γ ℓ R : ℝ} {d : ι → ℝ} {A : Unit ⊕ ι → ℝ → ℝ}
 
@@ -509,8 +511,7 @@ Short terms use only the coarse drift and its first derivative, accounting for t
 
 section
 
-open CriticalNS.Fourier Chart MeasureTheory
-open scoped ENNReal Real
+open scoped ENNReal
 
 variable {L d B C ν r₀ t : ℝ} {f g u : Slice} {v : Velocity} {m : Torus → ℝ}
 
@@ -684,8 +685,7 @@ Projection endpoints on a single band, with constants expressed in terms of Eucl
 The raw-field and physical-curl bounds take their minimum independently on each band.
 -/
 
-open MeasureTheory Damped
-open scoped Real FourierTransform
+open Damped
 
 variable {r d D U W : ℝ} {v : Slice}
 
@@ -806,7 +806,6 @@ Means are taken under the original probability law, unaltered by finitization.
 -/
 
 variable [CriticalNS.Scale.Exponents]
-open CriticalNS.Fourier CriticalNS.Scheme Set MeasureTheory Filter
 open scoped ENNReal
 
 variable {o q : ℤ} {L ℓ B A U K a b c p : ℝ} {s : ℤ → ℝ} {v : Velocity}
@@ -890,11 +889,11 @@ The normalized amplitude of the compensatory orbit satisfies |A| ≤ H/τ and Li
 and stress bounds use H²; both are integrated over window length 4τ/3, whereas pointwise atomic bounds carry no window length.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 open Pulse Directions
-open scoped NNReal ENNReal
+open scoped ENNReal
 
 variable {τ γ Q r a b H U : ℝ} {A : ℝ → ℝ}
 
@@ -928,6 +927,8 @@ end CriticalNS.Scheme
 
 namespace CriticalNS.Fourier
 
+open Damped
+
 /-!
 ## Lamb Form
 
@@ -936,10 +937,10 @@ Vorticity formulation of the advection term. A componentwise formula for two arb
 
 section
 
-open MeasureTheory UnitAddTorus Rotations Chart Set Filter
-open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
+open UnitAddTorus Rotations Chart
+open scoped ContDiff ComplexConjugate
 
-open Damped Bogovskii
+open Bogovskii
 
 variable {u v : Slice} {D : ℝ}
 
@@ -1013,8 +1014,6 @@ The first two bands are empty, and for any cutoff N the geometric sum starts fro
 -/
 
 section
-
-open Damped Filter
 
 variable {D r U W : ℝ}
 
@@ -1130,7 +1129,6 @@ and replaced by d-independent upper bounds when summing across bands.
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme Set MeasureTheory
 open scoped ENNReal
 
 variable {L d B γ P Q U A : ℝ} {f g : Slice}
@@ -1328,8 +1326,7 @@ Damping is omitted from the advection generator in the potential equation, so it
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme Set MeasureTheory Filter
-open scoped ENNReal Real
+open scoped ENNReal
 
 variable {ι : Type} {I : Finset ι} {s : ι → ℝ} {ω : ι → ℝ → ℝ} {Y : ι → ℝ → Slice}
   {lo hi : ↥I → ℝ} {Z : ↥I → ℝ → Residual}

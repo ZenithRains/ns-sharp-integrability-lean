@@ -29,6 +29,8 @@ Monograph chapter `CriticalNS.Correction.FourDRounding` consolidating 10 topolog
 public section
 noncomputable section
 
+open Set MeasureTheory CriticalNS.Fourier CriticalNS.Scheme
+
 /-!
 ## Preliminary
 
@@ -71,7 +73,7 @@ namespace CriticalNS.Damped
 Integral bounds for the weighted physical L¹ norm; representations of spatial partials are given separately and apply at jump times.
 -/
 
-open Set MeasureTheory Chart CriticalNS.Fourier
+open Chart
 open scoped ENNReal
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
@@ -431,6 +433,8 @@ end CriticalNS.Rounding
 
 namespace CriticalNS.Damped
 
+open Chart
+
 /-!
 ## Heat Transport
 
@@ -439,7 +443,7 @@ namespace CriticalNS.Damped
 
 section
 
-open Set MeasureTheory Chart PDE.Analysis PDE.Analysis.ODE CriticalNS.Fourier CriticalNS.Scheme
+open PDE.Analysis PDE.Analysis.ODE
 open scoped NNReal ContDiff
 
 variable {a b s t L r₀ d ν R : ℝ} {u : ℝ → Vec → Vec} {κ : ℝ → Vec → ℝ}
@@ -621,8 +625,6 @@ end
 
 section
 
-open Set MeasureTheory Chart CriticalNS.Fourier CriticalNS.Scheme
-
 variable {ι : Type} {I : Finset ι} {s : ι → ℝ} {a b t L r₀ : ℝ}
   {v : Velocity} {Y : ι → ℝ → Slice}
 
@@ -740,17 +742,12 @@ private theorem commutatorError_integral (hL : 0 < L) (h₀ : 0 < r₀)
         rw [integral_smul, Pi.smul_apply, solutionCommutator_integral hL h₀ hv ht (hs j hi)
           hst (hY j hi), neg_smul, smul_neg]
 
-end
-
 /-!
 ## Prefix Bound
 
 §3. Time integral of the commutator term, retaining the finite time window and distinct decay rates at the two endpoints.
 -/
 
-section
-
-open Set MeasureTheory Chart CriticalNS.Fourier CriticalNS.Scheme
 open scoped ENNReal
 
 variable {ι : Type} {I : Finset ι} {s : ι → ℝ} {a b t L r₀ d z ν B U A rate p q : ℝ}
@@ -932,8 +929,6 @@ end
 
 section
 
-open Set MeasureTheory
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   {a b s : ℝ} {φ w : ℝ → ℝ} {X H : ℝ → E}
 
@@ -1011,7 +1006,6 @@ end
 
 section
 
-open Set MeasureTheory Chart CriticalNS.Fourier
 open scoped ENNReal
 
 variable {ι : Type} {I : Finset ι} {s : ι → ℝ} {a b t L r₀ d z B P Q p q γ A W : ℝ}
@@ -1116,7 +1110,6 @@ end
 
 section
 
-open Set MeasureTheory Chart CriticalNS.Fourier
 open scoped ENNReal
 
 variable {ι : Type} {I : Finset ι} {s : ι → ℝ} {ω : ι → ℝ → ℝ} {Y : ι → ℝ → Slice}
@@ -1276,15 +1269,9 @@ theorem residualInput_at_time (hd : 0 < d) (hL : 0 < L) (ν t : ℝ) (G : Residu
   rw [he (finite_heatBandSymbol hd hL ν 0) (finite_bandSymbol (div_pos hd hL))
     (heatBandSymbol_initial L d ν)]
 
-end
-
 /-!
 ## Prefix Supremum Constant for Time-Cutoff Errors
 -/
-
-section
-
-open scoped ENNReal
 
 @[expose] def prefixTopConstant (n k : ℕ) (K W : ℝ) : ℝ :=
   W * (n+1 : ℝ) * (normCost k).toReal * K

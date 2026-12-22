@@ -19,7 +19,12 @@ Monograph chapter `CriticalNS.Correction.DampedEvolution` consolidating 12 topol
 public section
 noncomputable section
 
+open CriticalNS.Fourier MeasureTheory CriticalNS.Scheme Set Filter
+open scoped RealInnerProductSpace Real FourierTransform Topology
+
 namespace CriticalNS.Damped
+
+open Chart
 
 /-!
 ## Lifting from the Potential Equation to the Velocity Equation
@@ -29,8 +34,6 @@ with the potential error written directly as a skew-symmetric matrix. Every phys
 -/
 
 section
-
-open CriticalNS.Fourier MeasureTheory
 
 variable {u v f g H E G : Slice} {L r₀ ν : ℝ}
 
@@ -198,8 +201,7 @@ Time-derivative representatives may vary only on a null set, while the velocity 
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme Set MeasureTheory Filter Chart
-open scoped ENNReal RealInnerProductSpace
+open scoped ENNReal
 
 variable {a b t L d B r₀ ℓ A c p U ν : ℝ} {v P H : Velocity}
 
@@ -430,9 +432,6 @@ and the skew-symmetric matrix of the potential error carries an exact norm facto
 
 section
 
-open CriticalNS.Fourier MeasureTheory
-open scoped RealInnerProductSpace
-
 variable {L d : ℝ} {u f : Slice} {x : Torus}
 
 @[expose] def gradRow (L : ℝ) (u : Slice) (x : Torus) (i : Axis) : Vec :=
@@ -608,8 +607,7 @@ low-pass filter. Even if F_* is already low-pass filtered, a second filter is ap
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
-open scoped ENNReal RealInnerProductSpace
+open scoped ENNReal
 
 variable {n : ℕ} {L ℓ ν a b : ℝ} {u f : Slice} {F G : Residual}
 
@@ -731,8 +729,7 @@ avoiding the total kinetic energy of the old velocity, and the splitting paramet
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Filter
-open scoped RealInnerProductSpace ENNReal
+open scoped ENNReal
 
 variable {L r₀ d t B P Q z : ℝ} {v : Velocity} {f u : Slice}
 
@@ -902,19 +899,12 @@ private theorem PotentialBounds.curl_stress (h : PotentialBounds L d B P Q f)
   exact (mul_le_mul_of_nonneg_left (h.pair hL h₀ hB hd hz hP hQ hv hΔ) hC).trans_eq
     (by unfold C curlPrice; ring)
 
-end
-
 /-!
 ## Extracting Physical Bounds from Weighted Derivative Norms
 
 First-order partials are summed by column norms, which bound the Frobenius norm of the gradient.
 The same coefficient simultaneously controls the function and its d-weighted gradient.
 -/
-
-section
-
-open CriticalNS.Fourier Chart MeasureTheory
-open scoped ENNReal RealInnerProductSpace
 
 variable {L d B P Q C r₀ : ℝ} {f u : Slice} {k : ℕ}
 
@@ -1076,8 +1066,7 @@ estimated by the two raw physical masses without a band-count factor.
 
 section
 
-open CriticalNS.Fourier Chart MeasureTheory Filter
-open scoped RealInnerProductSpace ENNReal
+open scoped ENNReal
 
 variable {L d P Q B C : ℝ} {u f : Slice}
 
@@ -1241,8 +1230,7 @@ Transfer the finite-band costs to the Leray projection itself. Both endpoints sh
 the pointwise endpoint follows by uniform low-pass approximation of the smooth projection, without requiring boundedness of the endpoint projection.
 -/
 
-open MeasureTheory Damped Filter Set
-open scoped Real FourierTransform Topology
+open Damped
 
 variable {D r U W : ℝ} {v : Slice}
 
@@ -1338,8 +1326,8 @@ Mass and the mass of the physical divergence are estimated separately: the first
 The skew-symmetric term loses √2 only in the first, and the two powers of the complementary drift are kept distinct.
 -/
 
-open CriticalNS.Fourier Chart MeasureTheory
-open scoped RealInnerProductSpace ENNReal
+open Chart
+open scoped ENNReal
 
 variable {L B d z P Q K A C : ℝ} {f e u : Slice} {R S : TensorField}
 
@@ -1493,8 +1481,7 @@ Endpoint gradient bounds and logarithm-free second-order estimates for the Leray
 Passing from the physical curl to the Frobenius gradient costs √2, and to the sum of directional derivatives costs 1.
 -/
 
-open MeasureTheory Damped Chart
-open scoped Real RealInnerProductSpace
+open Damped Chart
 
 variable {D r U W : ℝ} {v : Slice}
 
@@ -1548,10 +1535,8 @@ namespace CriticalNS.Scheme
 Raw residuals in §5. The time slope is computed prior to projection; pressure cancellation is used only against divergence-free mean-zero test fields, retaining the physical length and viscosity.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
-
-open scoped RealInnerProductSpace
+open Chart Rotations Damped
+open scoped ContDiff
 
 variable {u w X Y : Slice} {D ν : ℝ} {F : Residual}
 
@@ -1663,8 +1648,7 @@ Single-term projected estimates from two-level input bounds along each ordered d
 retaining the minimum on each band before choosing the splitting scale at the end.
 -/
 
-open MeasureTheory Damped Chart
-open scoped Real
+open Damped Chart
 
 variable {D U V : ℝ} {v : Slice}
 

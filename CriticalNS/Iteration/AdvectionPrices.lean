@@ -19,6 +19,9 @@ Monograph chapter `CriticalNS.Iteration.AdvectionPrices` consolidating 10 topolo
 public section
 noncomputable section
 
+open MeasureTheory Set CriticalNS.Fourier
+open scoped Real ContDiff NNReal RealInnerProductSpace
+
 namespace CriticalNS.Fourier
 
 /-!
@@ -28,7 +31,6 @@ Geometric and field constants in the advection term, retaining each power of m a
 -/
 
 open Radial HarmonicMean Scale
-open scoped Real
 
 variable {D R ℓ : ℝ} {N n : ℕ}
 
@@ -180,6 +182,8 @@ end CriticalNS.Fourier
 
 namespace CriticalNS.Scheme
 
+open Chart Rotations Damped Pulse Scale Directions ChoiceSpace
+
 /-!
 ## Grid Orbit Bounds
 
@@ -187,9 +191,6 @@ Main pulses retain exact coefficients for cubed radius, mass, and energy. The un
 -/
 
 section
-
-open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
-open scoped Real ContDiff NNReal
 
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
@@ -469,23 +470,13 @@ theorem gridCenter_lip (hb : 0 < b) (hd : ∀ k, 0 < d k)
   rw [gridDir_norm,mul_one]
   exact gridAmplitude_height_rpow hb hd hm hG
 
-end
-
 /-!
 ## Grid Wave
 
 Perturbations with a fixed full-window indexing and their finite representation at each instant. Nominal energy is summed directly over the actually selected orbits still within the full window.
 -/
 
-section
-
-open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
-open scoped Real ContDiff NNReal
-
-variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
-    {Q b m D t s : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
-
-    {i : GridIndex J} {l γ a T : ℝ} {E : ℝ → ℝ}
+variable {i : GridIndex J} {l γ a T : ℝ} {E : ℝ → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec}
 
 open Hill
@@ -598,7 +589,6 @@ In particular, the layer-width loss of the outer stress acts only on Q, while th
 -/
 
 open Scale
-open scoped Real
 
 variable {D R ℓ C P Q P' Q' : ℝ} {N n : ℕ}
 
@@ -728,6 +718,8 @@ end CriticalNS.Fourier
 
 namespace CriticalNS.Scheme
 
+open Chart Rotations Damped Pulse Scale Directions ChoiceSpace Hill
+
 /-!
 ## Grid Impulse Sum
 
@@ -736,18 +728,11 @@ Expand point forces of realized cells to their rotated copies across the full wi
 
 section
 
-open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
-open scoped Real ContDiff NNReal
-
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
 
     {i : GridIndex J} {l γ a T : ℝ} {E : ℝ → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec}
-
-open Hill
-
-open scoped RealInnerProductSpace
 
 abbrev GridCopy (J : Finset ℤ) := GridIndex J × Gamma
 
@@ -860,16 +845,11 @@ Cross-energies and compensating cores on the realized grid. The prior field and 
 
 section
 
-open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
-open scoped Real ContDiff NNReal
-
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
 
     {i : GridIndex J} {l γ a T : ℝ} {E : ℝ → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec}
-
-open Hill
 
 variable {u : Slice} {F H R C : ℝ}
 
@@ -1037,7 +1017,6 @@ while the global long-wave estimate loses only m^14. All exponents are relative 
 
 variable [CriticalNS.Scale.Exponents]
 open Scale
-open scoped Real
 
 variable {D R ℓ A C P Q : ℝ} {N n : ℕ}
 
@@ -1168,13 +1147,12 @@ namespace CriticalNS.Scheme
 At any fixed time, at most two types of pulses are nonzero; when the main pulse is nonzero, the full windows of all other cells exclude that time. Time regularity and placement still use the full window.
 -/
 
-open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
-open scoped Real ContDiff NNReal
+open Chart Rotations Damped Pulse Scale Directions ChoiceSpace
 
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
 
-    {i : GridIndex J} {l γ a T : ℝ} {E : ℝ → ℝ}
+variable {i : GridIndex J} {l γ a T : ℝ} {E : ℝ → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec}
 
 open Hill
@@ -1318,6 +1296,8 @@ end CriticalNS.Scheme
 
 namespace CriticalNS.Fourier
 
+open Scale Radial
+
 /-!
 ## Advection Floor
 
@@ -1326,8 +1306,7 @@ Control both logarithms by a common lower bound h, so scale substitution in the 
 
 section
 
-open Scale Bogovskii Radial
-open scoped Real
+open Bogovskii
 
 variable {D h R ℓ P A : ℝ} {N n : ℕ}
 
@@ -1401,10 +1380,10 @@ Energy pairings before and after realized localization. New errors are controlle
 section
 
 variable [CriticalNS.Scale.Exponents]
-open MeasureTheory UnitAddTorus Rotations Chart Set Filter
-open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
+open UnitAddTorus Rotations Chart Filter
+open scoped FourierTransform Topology ComplexConjugate
 
-open Scale Damped Radial
+open Damped
 variable {b d D R C P Q P' Q' ℓ : ℝ} {n : ℕ} {v z w : Slice}
 
 private theorem AdvectionBase.pair_profile (V : AdvectionBase n D R b C v)

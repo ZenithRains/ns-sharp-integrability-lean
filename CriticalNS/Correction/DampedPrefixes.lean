@@ -21,6 +21,9 @@ Monograph chapter `CriticalNS.Correction.DampedPrefixes` consolidating 10 topolo
 public section
 noncomputable section
 
+open CriticalNS.Fourier Set CriticalNS.Scheme MeasureTheory Filter
+open scoped Topology RealInnerProductSpace
+
 namespace CriticalNS.Damped
 
 /-!
@@ -32,7 +35,6 @@ There is no upper bound on the heat terminal time t; for an old velocity defined
 
 section
 
-open CriticalNS.Fourier Set
 open scoped ENNReal
 
 variable {o q i j : ℤ} {L d r₀ a b σ t C A p c P S rate : ℝ}
@@ -127,7 +129,6 @@ This suffices to center the heat-age response of the potential for every age, wi
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme Set
 open scoped ENNReal
 
 variable {L d ℓ B A p c a b : ℝ}
@@ -289,7 +290,6 @@ The transport endpoint σ determines the active prefix, whereas the heat potenti
 
 section
 
-open CriticalNS.Fourier Set MeasureTheory
 open scoped ENNReal
 
 variable {o q : ℤ} {L ℓ B A p c a b σ t : ℝ} {s : ℤ → ℝ} {v : Velocity}
@@ -530,8 +530,8 @@ namespace CriticalNS.Scheme
 Obtain the finite inputs required for simultaneous selection directly from continuous full options, using the center of the primary law in each cell.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped Real FourierTransform ContDiff
 
 open scoped ENNReal
 variable {X : Type} [TopologicalSpace X] [CompactSpace X] [SecondCountableTopology X]
@@ -606,7 +606,6 @@ upon cancellation, the true value of the potential agrees everywhere with the in
 
 section
 
-open CriticalNS.Fourier MeasureTheory Set
 open scoped ENNReal
 
 variable {a b t : ℝ}
@@ -683,7 +682,7 @@ Ordered derivatives of the product of the potential and the envelope are paired 
 
 section
 
-open CriticalNS.Fourier Chart MeasureTheory
+open Chart
 open scoped ENNReal
 
 variable {L d r₀ t r C B U A z : ℝ} {m : Torus → ℝ} {f : Slice} {v : Velocity}
@@ -839,8 +838,6 @@ private theorem sliceNorm_damping_balanced {P Q : ℝ} (hz : 0 < z) (hL : 0 < L)
   rw [mul_assoc _ (√B), commutatorScale_interpolation hB hd hP hQ] at he
   simpa only [balancedConstant, mul_assoc] using he
 
-open Set
-
 variable {o q : ℤ} {ℓ p c a b γ : ℝ} {s : ℤ → ℝ} {Y : ℤ → ℝ → Slice}
   {T : Option ℝ} {hc : c < 1/4} {w : Bands L ℓ}
 
@@ -892,8 +889,7 @@ Using the curl cancels the two gradient corrections, avoiding the need to select
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme MeasureTheory Set
-open scoped ENNReal RealInnerProductSpace
+open scoped ENNReal
 
 variable {m : Freq → ℂ} {S : Finset Freq} {L d ℓ : ℝ} {G : Residual}
 
@@ -1039,8 +1035,7 @@ almost-everywhere time differentiability, and integration by parts with a right-
 
 section
 
-open CriticalNS.Fourier MeasureTheory Set Filter
-open scoped ENNReal Topology NNReal
+open scoped ENNReal NNReal
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -1185,8 +1180,7 @@ and the integral against a band-limited potential is independent of the choice o
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme MeasureTheory Set Filter
-open scoped ENNReal RealInnerProductSpace
+open scoped ENNReal
 
 /-- The full-time source vanishes outside (α, β], allowing arbitrary modification at endpoints or on null sets. -/
 structure BandSource (S : Finset Freq) (α β A : ℝ) (F : ℝ → Residual) : Prop where

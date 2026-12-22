@@ -24,6 +24,9 @@ Monograph chapter `CriticalNS.Transport.PulseInteraction` consolidating 9 topolo
 public section
 noncomputable section
 
+open Set Filter MeasureTheory UnitAddTorus
+open scoped Topology ContDiff Real FourierTransform ComplexConjugate
+
 namespace CriticalNS.Energy
 
 /-!
@@ -31,9 +34,6 @@ namespace CriticalNS.Energy
 
 Controls global difference quotients of amplitudes using distinct rates of change for the target energy and the old gap.
 -/
-
-open Set Filter
-open scoped Topology ContDiff
 
 variable {η e f d d' p q K : ℝ}
 
@@ -200,8 +200,7 @@ symbols and then specialized to band-pass, Leray, vector potential, and
 derivatives of all orders.
 -/
 
-open MeasureTheory UnitAddTorus Rotations
-open scoped Real ContDiff FourierTransform ComplexConjugate
+open Rotations
 
 @[expose] def AnnularSupport (χ : Vec → ℂ) : Prop :=
   ∀ ξ, χ ξ ≠ 0 → 1/2 < ‖ξ‖ ∧ ‖ξ‖ < 2
@@ -481,7 +480,7 @@ Comparison against a positive kernel of scale h introduces a volume factor of π
 -/
 
 open CriticalNS.Fourier
-open scoped Real FourierTransform SchwartzMap
+open scoped SchwartzMap
 
 @[expose] def lowSchwartz : 𝓢(Vec, ℂ) := 𝓕⁻ (compactSupport_lowProfile.toSchwartzMap smooth_lowProfile)
 
@@ -541,9 +540,6 @@ Energies of the primary and compensating pulses, handling both single copies and
 -/
 
 section
-
-open Set Filter
-open scoped Topology ContDiff
 
 open Energy
 
@@ -645,11 +641,6 @@ end
 Compactly supported smooth partition of unity of squares via complementary angles; two windows suffice, avoiding infinite-sum normalization.
 -/
 
-section
-
-open Set Filter
-open scoped Topology ContDiff
-
 @[expose] def wing (t : ℝ) : ℝ :=
   Real.cos (Real.pi / 2 * Real.smoothTransition (4 * t - 3/2))
 
@@ -748,8 +739,6 @@ theorem primaryWindow_sq_lipschitz : ∃ C, LipschitzWith C (fun t => primaryWin
     (by simp only [sq]; exact primaryWindow_compact.mul_right (f' := primaryWindow))
     (primaryWindow_smooth.pow 2) (by simp)
 
-end
-
 end CriticalNS.Pulse
 
 namespace CriticalNS.Fourier
@@ -762,8 +751,7 @@ natural-number order. Here b denotes the time scaling ν/d², so τ = b t;
 the actual derivative is verified first and its kernel is estimated next.
 -/
 
-open MeasureTheory UnitAddTorus Rotations
-open scoped Real ContDiff FourierTransform ComplexConjugate
+open Rotations
 
 @[expose] def timeProfile (i : ℕ) (χ : Vec → ℂ) (ξ : Vec) : ℂ := (-‖ξ‖^2)^i • χ ξ
 
@@ -965,9 +953,6 @@ namespace CriticalNS.Pulse
 Primary pulse energies on distinct time cells; non-overlapping supports make the difference-quotient constant independent of the number of cells.
 -/
 
-open Set Filter
-open scoped Topology ContDiff
-
 @[expose] def weight (m : ℕ) (C γ ℓ : ℝ) := m * C * γ * ℓ
 
 @[expose] def primary (J : Finset ℤ) (w : ℤ → ℝ) (s : ℝ) : ℝ :=
@@ -1059,9 +1044,6 @@ Differentiation is performed on the finite spectrum without requiring temporal
 or spatial smoothness of the source; the source is fixed and t ∈ ℝ is the heat
 evolution time.
 -/
-
-open MeasureTheory UnitAddTorus
-open scoped Real ContDiff FourierTransform
 
 variable {m : (Axis → ℤ) → ℂ} {μ : Measure Torus} {f : Torus → ℝ} {u : Slice}
   {χ : Vec → ℂ} {r b t A c : ℝ}
@@ -1156,8 +1138,7 @@ namespace CriticalNS.Scale
 Links cell energies, normalized gaps, and step-by-step energies on the original torus by induction.
 -/
 
-open Set Filter
-open scoped Topology NNReal
+open scoped NNReal
 
 open Pulse Energy
 

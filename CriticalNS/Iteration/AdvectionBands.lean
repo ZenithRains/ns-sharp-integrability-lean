@@ -20,6 +20,9 @@ Monograph chapter `CriticalNS.Iteration.AdvectionBands` consolidating 12 topolog
 public section
 noncomputable section
 
+open MeasureTheory CriticalNS.Fourier Set CriticalNS.HarmonicMean Filter
+open scoped Real Topology NNReal RealInnerProductSpace
+
 namespace CriticalNS.Fourier
 
 /-!
@@ -29,7 +32,6 @@ Logarithms and inverse layer widths are accounted for separately. The inverse re
 -/
 
 open Scale Bogovskii Radial
-open scoped Real
 
 variable {D ℓ i j P Q : ℝ} {N n : ℕ}
 
@@ -180,8 +182,7 @@ Cross-energies among prior pulses, new pulses, and corrections. Far-field constr
 The preliminary bound retains the kernel width, the geometric ratio, and the actual pulse count.
 -/
 
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale
-open scoped Real
+open Chart Hill Scale
 
 variable {l r s b d A B P Q S F G M γ C D : ℝ} {K : Hill.Kernel}
   {ξ : Vec} {u v z : Slice} {x y : Torus}
@@ -357,8 +358,7 @@ Prior-field data and the two classes of active bands for the localized advection
 whereas global masses and gradients consume only the B^(1/2) factor supplied by the Laplacian mass.
 -/
 
-open Set MeasureTheory Chart Radial Damped Scale CriticalNS.Scheme HarmonicMean
-open scoped Real
+open Chart Radial Damped Scale CriticalNS.Scheme
 
 variable {D R B C d P Q : ℝ} {n : ℕ} {u v z : Slice}
 
@@ -459,8 +459,7 @@ Expand rotated orbits into paired indices, with 24 copies per representative.
 Energy, compensating-kernel lower bounds, and separation conditions are determined by the same index set and the geometry at the same instant.
 -/
 
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale Rotations Energy
-open scoped Real
+open Chart Hill Scale Rotations Energy
 
 variable {ι κ : Type*} {I : Finset ι} {J : ι → Finset κ}
   {A r : ι → ℝ} {ξ : ι → Vec} {X : ι → Torus} {K : Hill.Kernel} {u v z : Slice}
@@ -571,8 +570,7 @@ namespace CriticalNS.Fourier
 Inner-ball, outer-region, and global products for active bands, keeping the separate derivative losses in R, d, and h.
 -/
 
-open Set MeasureTheory Chart Radial Damped Scale HarmonicMean
-open scoped Real
+open Chart Radial Damped Scale
 
 variable {D R B C d h P Q M : ℝ} {n : ℕ} {v w z : Slice}
 
@@ -690,10 +688,7 @@ namespace CriticalNS.Scale
 Total price of the nonlinear commutator derived from bandwise estimates where the two effective ranges overlap. The cutoff X may be adjusted with the two-sided constants, while inner-ball and outer-region coefficients are kept separate.
 -/
 
-open Set Filter
-open scoped Topology NNReal
-
-open Damped CriticalNS.Fourier
+open Damped
 variable {b d D R I O G X : ℝ}
 
 @[expose] def switchCost (b R I O G X d : ℝ) :=
@@ -847,8 +842,7 @@ Band coefficients shared by the two residual norms. Only terms of matching scale
 section
 
 variable [CriticalNS.Scale.Exponents]
-open Set MeasureTheory Chart Radial Damped Scale HarmonicMean
-open scoped Real
+open Chart Radial Damped Scale
 
 variable {D R B C d h P Q P' Q' M : ℝ} {n : ℕ} {v w z : Slice}
 
@@ -947,9 +941,6 @@ namespace CriticalNS.Scale
 Energy pairings use only the velocity without derivative loss, priced by the weighted geometric mean of the short- and long-band coefficients (both permitted to vanish).
 -/
 
-open Set Filter
-open scoped Topology NNReal
-
 open Real Damped
 private theorem energy_profile_bound {b R d I G : ℝ} (hb : 0 < b) (hr : 0 < R) (hd : 0 < d)
     (hi : 0 ≤ I) (hg : 0 ≤ G) :
@@ -1034,6 +1025,8 @@ end CriticalNS.Scale
 
 namespace CriticalNS.Fourier
 
+open Chart Radial Damped Scale Rotations
+
 /-!
 ## Advection Band
 
@@ -1043,8 +1036,7 @@ Two advection commutator bounds for each active band, freely interchangeable on 
 section
 
 variable [CriticalNS.Scale.Exponents]
-open Set MeasureTheory Chart Radial Damped Scale Rotations
-open scoped Real ENNReal
+open scoped ENNReal
 
 variable {D R B C d P Q P' Q' : ℝ} {n : ℕ} {v w z : Slice}
 
@@ -1135,9 +1127,6 @@ and provide a price compatible with both residual norms.
 
 section
 
-open Set MeasureTheory Chart Radial Damped Scale
-open scoped Real RealInnerProductSpace
-
 variable {D R B C d h P Q P' Q' M : ℝ} {n : ℕ} {v w z : Slice}
 
 section
@@ -1213,10 +1202,9 @@ The advection commutator uses a common cutoff to control both dual norms, summin
 section
 
 variable [CriticalNS.Scale.Exponents]
-open MeasureTheory UnitAddTorus Rotations Chart Set Filter
-open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
+open UnitAddTorus
+open scoped FourierTransform ContDiff ComplexConjugate
 
-open Scale Damped Radial
 open scoped ENNReal
 variable {b d D R C P Q P' Q' ℓ : ℝ} {n : ℕ} {v z w : Slice}
 

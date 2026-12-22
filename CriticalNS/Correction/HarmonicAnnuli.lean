@@ -38,6 +38,9 @@ Monograph chapter `CriticalNS.Correction.HarmonicAnnuli` consolidating 16 topolo
 public section
 noncomputable section
 
+open Set Metric MeasureTheory Filter CriticalNS.Fourier
+open scoped RealInnerProductSpace ContDiff Topology Real
+
 namespace CriticalNS.HarmonicMean
 
 /-!
@@ -47,8 +50,7 @@ Given a fixed smooth spherical kernel K, construct a compactly supported potenti
 using the squared radius as the lower limit of integration to avoid differentiating the radius at the origin.
 -/
 
-open Set Metric MeasureTheory Hill Bogovskii
-open scoped RealInnerProductSpace ContDiff Topology
+open Hill Bogovskii
 
 @[expose] def weight := unitKernel.normed (volume : Measure Vec)
 
@@ -144,8 +146,7 @@ namespace CriticalNS.Hill
 Obtain a uniform mass bound for smoothed second derivatives via gradient translations and Fatou's lemma, incurring no derivative loss on the mollifier.
 -/
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
+open scoped ENNReal
 
 open ContinuousLinearMap
 open scoped Convolution
@@ -239,8 +240,7 @@ namespace CriticalNS.HarmonicMean
 Smooth averages and directional integration by parts on the unit torus; the scaling parameter may be any real number.
 -/
 
-open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
-open scoped RealInnerProductSpace ContDiff Topology
+open Hill Bogovskii Chart
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : Torus → ℝ}
   {u : Slice} {K : Vec → ℝ}
@@ -354,8 +354,7 @@ Physical Hessian of a periodic velocity. The central term uses only the second-o
 the constant-mode error is integrated after taking the pointwise Frobenius norm of the full third-order tensor.
 -/
 
-open MeasureTheory Chart Bogovskii CriticalNS.Fourier
-open scoped Real ContDiff
+open Chart Bogovskii
 
 variable {a r D : ℝ} {K : Kernel} {ξ : Vec} {H : ℕ → ℝ}
 
@@ -485,6 +484,8 @@ end CriticalNS.Hill
 
 namespace CriticalNS.HarmonicMean
 
+open Hill Bogovskii Chart Radial
+
 /-!
 ## Harmonic Scale
 
@@ -492,9 +493,6 @@ Derive both the harmonic mean identity and the local nonharmonic remainder from 
 -/
 
 section
-
-open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
-open scoped RealInnerProductSpace ContDiff Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {f : Torus → ℝ} {u : Slice} {K : Vec → ℝ} {t : ℝ}
@@ -657,9 +655,6 @@ Arbitrary directional derivatives of a function harmonic on a ball transfer dire
 
 section
 
-open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
-open scoped RealInnerProductSpace ContDiff Topology
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {f : Torus → ℝ} {u : Slice} {K : Vec → ℝ} {t : ℝ} {x : Torus}
 
@@ -735,9 +730,6 @@ Transfer all coordinate derivatives onto the fixed kernel by integrating by part
 
 section
 
-open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier Filter
-open scoped RealInnerProductSpace ContDiff Topology
-
 variable {f : Torus → ℝ} {K : Vec → ℝ} {x : Torus} {t M : ℝ}
 
 private theorem laplacian_partials_vanish (hf : SmoothScalar f)
@@ -809,9 +801,6 @@ Local Poisson remainder: the gradient acts only on the fixed kernel, and the sou
 -/
 
 section
-
-open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
-open scoped RealInnerProductSpace ContDiff Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {u : Slice} {K : Vec → ℝ} {t a M : ℝ} {x : Torus}
@@ -913,9 +902,6 @@ Annular integral representation of rescaled kernels and local averages, retainin
 -/
 
 section
-
-open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
-open scoped RealInnerProductSpace ContDiff Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {f : Torus → E} {K : Vec → ℝ} {t : ℝ}
@@ -1027,10 +1013,6 @@ Embed a Euclidean locally harmonic field into a fixed small ball on the unit tor
 
 section
 
-open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier Filter
-open scoped RealInnerProductSpace ContDiff Topology
-
-open Radial
 variable {f : Vec → ℝ} {x y : Vec} {t M : ℝ}
 
 @[expose] def cutPatch (f : Vec → ℝ) (x : Vec) (y : Vec) := shell (1/3) (1/12) y * f (x+y)
@@ -1150,9 +1132,6 @@ Deduce velocity and physical gradient bounds on the outer ball from local harmon
 -/
 
 section
-
-open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier Radial
-open scoped Real RealInnerProductSpace ContDiff Topology
 
 variable {u : Slice} {t D R ρ : ℝ} {x : Torus}
 
@@ -1278,9 +1257,6 @@ Two-scale mean: since the fixed kernel is constant on the half-ball, subtracting
 
 section
 
-open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier Filter
-open scoped RealInnerProductSpace ContDiff Topology
-
 private theorem weight_top (x : Vec) : weight x ≤ 1 / ∫ y, unitKernel.raw y := by
   apply div_le_div_of_nonneg_right _ (integral_nonneg unitKernel.nonneg)
   exact ((ContDiffBumpBase.ofInnerProductSpace Vec).mem_Icc 2 _).2
@@ -1384,18 +1360,11 @@ theorem euclidean_annulus {f : Vec → ℝ} {x : Vec} {C t : ℝ} (hf : ContDiff
   rw [norm_smul,Real.norm_of_nonneg ht.le]
   exact mul_lt_of_lt_one_right ht hy'
 
-end
-
 /-!
 ## Harmonic Bump
 
 Mean-zero Leray projection of the rescaled test kernel, controlled via L² contraction and the local Laplacian.
 -/
-
-section
-
-open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
-open scoped Real RealInnerProductSpace ContDiff Topology
 
 variable {u : Slice} {K : Vec → ℝ} {t M : ℝ} {x : Torus}
 
@@ -1515,18 +1484,11 @@ theorem norm_leray_bump (ht : 0 < t) (ht' : t < 1/2) (hK : ContDiff ℝ ∞ K)
   field_simp
   ring
 
-end
-
 /-!
 ## Harmonic Leray
 
 Local velocity and arbitrary directional derivatives for general inputs via projected test kernels, separating global L¹ from the double curl on the open ball.
 -/
-
-section
-
-open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
-open scoped Real RealInnerProductSpace ContDiff Topology
 
 variable {u : Slice} {K : Vec → ℝ} {t D M : ℝ} {x : Torus}
 
@@ -1589,11 +1551,9 @@ namespace CriticalNS.Hill
 Lift the central-copy error to Euclidean space; since the enlarged cube contains no other copies of the input, the error is a divergence-free gradient plus a constant.
 -/
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
+open scoped ENNReal
 
-open Chart Bogovskii CriticalNS.Fourier HarmonicMean
-open scoped Real
+open Chart Bogovskii HarmonicMean
 
 variable {a : ℝ} {K : Kernel} {ξ x : Vec}
 
@@ -1742,8 +1702,7 @@ namespace CriticalNS.HarmonicMean
 Far-field decay of the projected compactly supported test kernel, retaining an optional averaging radius and cubic decay.
 -/
 
-open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
-open scoped Real RealInnerProductSpace ContDiff Topology
+open Hill Bogovskii Chart
 
 variable {u : Slice} {K : Vec → ℝ} {t a : ℝ} {x z : Torus}
 

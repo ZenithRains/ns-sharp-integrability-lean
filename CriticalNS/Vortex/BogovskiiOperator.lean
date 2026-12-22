@@ -51,12 +51,15 @@ Monograph chapter `CriticalNS.Vortex.BogovskiiOperator` consolidating 12 topolog
 public section
 noncomputable section
 
+open Filter MeasureTheory Metric Set
+open scoped ContDiff Real Topology
+
 namespace CriticalNS.Bogovskii
 
 /-! ## Bogovskii Kernel -/
 
-open Filter MeasureTheory Metric Set TopologicalSpace
-open scoped ContDiff ENNReal Interval NNReal Real Topology
+open TopologicalSpace
+open scoped ENNReal Interval NNReal
 
 /-
 Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
@@ -143,11 +146,7 @@ namespace CriticalNS.Pulse
 Links the compensating amplitudes on the finite time grid to the lower bound on the peak of the physical increment.
 -/
 
-open Set Filter
-open scoped Topology ContDiff
-
 open Scale Energy
-open scoped Real
 
 @[expose] def orbitCount := Fintype.card Rotations.Gamma
 
@@ -200,9 +199,6 @@ Section 5: support of the nonsingular kernel, three-dimensional normalization, a
 
 section
 
-open Set MeasureTheory Metric
-open scoped ContDiff
-
 variable {d : ℕ} {w f : EuclideanSpace ℝ (Fin d) → ℝ}
 
 theorem segJoin_subset_convex {K L U : Set (EuclideanSpace ℝ (Fin d))}
@@ -252,9 +248,6 @@ t = 0 and t = 1.
 -/
 
 section
-
-open Set Filter Metric MeasureTheory
-open scoped ContDiff Topology
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {ρ f : Vec → ℝ} {K : Vec → F} {w : ℝ → ℝ} {A B t : ℝ}
@@ -396,9 +389,6 @@ and integral of K over the displacement ball, respectively.
 -/
 
 section
-
-open Set Filter Metric MeasureTheory
-open scoped ContDiff Topology
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {ρ f : Vec → ℝ} {K : Vec → F} {w : ℝ → ℝ} {A B t : ℝ}
@@ -567,9 +557,6 @@ Exact moments of the displacement ball and endpoint estimates for the three-dime
 
 section
 
-open Set Filter Metric MeasureTheory
-open scoped ContDiff Topology Real
-
 variable {R A B U V : ℝ} {ρ f : Vec → ℝ} {w : ℝ → ℝ}
 
 /-! First moment of the three-dimensional displacement ball. -/
@@ -619,9 +606,6 @@ For fixed t, x-derivatives fall solely on the two endpoint functions, avoiding d
 -/
 
 section
-
-open Set Filter Metric MeasureTheory
-open scoped ContDiff Topology
 
 variable {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   [NormedAddCommGroup G] [NormedSpace ℝ G]
@@ -747,9 +731,6 @@ For fixed displacement, the divergence is the t-derivative of the product of end
 
 section
 
-open Set Metric MeasureTheory
-open scoped ContDiff
-
 variable {ρ f : Vec → ℝ} {A B R : ℝ}
 
 private def flux (ρ f : Vec → ℝ) (x : Vec) (t : ℝ) (z : Vec) :=
@@ -841,9 +822,6 @@ Integrates by parts solely in the displacement variable z, retaining both factor
 -/
 
 section
-
-open Set Filter Metric MeasureTheory
-open scoped ContDiff
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {ρ f : Vec → ℝ} {K : Vec → F} {A B t : ℝ}
@@ -994,9 +972,6 @@ Ordered directional derivatives and scaling of the normalized density, taking th
 
 section
 
-open Set Metric MeasureTheory
-open scoped ContDiff
-
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {g : Vec → F} {R : ℝ}
 
@@ -1128,9 +1103,6 @@ Split estimate in the time parameter; the far-range integral of t/(1 − t) reta
 -/
 
 section
-
-open Set Metric MeasureTheory
-open scoped ContDiff Topology
 
 variable {δ J H N : ℝ} {ρ f : Vec → ℝ} {A B : ℝ} {w : ℝ → ℝ}
 
@@ -1281,18 +1253,11 @@ private theorem mass_dir_weighted_log (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff
     ((tsupport_dir v ρ).trans hsρ) hsf hAB hw.continuous
   exact (add_le_add h h').trans_eq (by unfold mass; ring)
 
-end
-
 /-!
 ## Bogovskii First
 
 Directional-derivative mass after three-dimensional normalization, keeping the lossless and logarithmic bounds separate.
 -/
-
-section
-
-open Set Metric MeasureTheory
-open scoped ContDiff
 
 variable {ρ f : Vec → ℝ} {v u : Vec} {R s P : ℝ} {w : ℝ → ℝ}
 

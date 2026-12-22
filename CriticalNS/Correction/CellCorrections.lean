@@ -23,6 +23,9 @@ Monograph chapter `CriticalNS.Correction.CellCorrections` consolidating 11 topol
 public section
 noncomputable section
 
+open MeasureTheory CriticalNS.Fourier Set Filter
+open scoped Real FourierTransform Topology NNReal
+
 namespace CriticalNS.Pulse
 
 /-!
@@ -32,8 +35,8 @@ Velocity moments, gradients, and viscous terms for the actual pulses in §4.
 Periodic-copy errors are harmonic and vanish upon taking the Laplacian, so the second-order mass uses only the central copy.
 -/
 
-open MeasureTheory Chart CriticalNS.Fourier Hill Scale Bogovskii Damped HarmonicMean
-open scoped Real ContDiff
+open Chart Hill Scale Bogovskii Damped HarmonicMean
+open scoped ContDiff
 
 variable {a l r b A : ℝ} {K : Hill.Kernel} {ξ : Vec}
 
@@ -205,6 +208,8 @@ end CriticalNS.Pulse
 
 namespace CriticalNS.Scheme
 
+open Chart Rotations Damped Pulse ChoiceSpace
+
 /-!
 ## Orbit Amplitude
 
@@ -214,11 +219,10 @@ extending such invalid inputs by zero primary weight preserves continuity over t
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Pulse Directions
-open scoped NNReal ENNReal
+open Directions
+open scoped ENNReal
 
 variable {ι : Type*} {D τ η Q K Lₑ L₀ : ℝ} {d : ι → ℝ}
     {e g : ℝ → ℝ} {L T : ℝ≥0} {j : ℤ}
@@ -294,8 +298,6 @@ private theorem cellAmp_ends (ht : 0 < τ) (Q η : ℝ) (d : ι → ℝ) (e g : 
     cellAmp Q d τ η e g j i (τ*j - 2*τ/3) = 0 ∧
     cellAmp Q d τ η e g j i (τ*j + 2*τ/3) = 0 := localAmp_ends ht j
 
-open ChoiceSpace
-
 private theorem blank_support [Fintype ι] [MeasurableSpace ι] [TopologicalSpace ι]
     [DiscreteTopology ι] [BorelSpace ι] {o : OptionSpace ι}
     (ho : o ∈ (optionLaw (Measure.dirac blank)).support) : kind o.1 = Sum.inl () := by
@@ -334,11 +336,10 @@ time integrals run over half-open intervals (a, b] centered at τj.
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Pulse Scale
-open scoped ENNReal NNReal
+open Scale
+open scoped ENNReal
 
 variable {ι : Type*} {D B Q η U : ℝ} {d : ι → ℝ} {e g : ℝ → ℝ} {j : ℤ}
 
@@ -402,7 +403,6 @@ theorem idealCell_continuous (hb : 0 < B)
     (fun i => (hl i).lipschitzOnWith.absolutelyContinuousOnInterval)
     (fun i => (he i).1) (fun i => (he i).2) D amplitudeFactor Q (τ B) B⁻¹ d φ
 
-open ChoiceSpace
 variable [Fintype ι] [MeasurableSpace ι] [BorelSpace ι]
 
 theorem idealCell_mean (μ : Measure (Primary ι)) [IsProbabilityMeasure μ] (hb : 0 < B)
@@ -432,8 +432,8 @@ Full constants depend only on admissible parameters, with no dependence on bands
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme MeasureTheory Set
-open scoped ENNReal Real
+open CriticalNS.Scheme
+open scoped ENNReal
 
 variable {B d U H J C D W r X : ℝ}
 
@@ -636,8 +636,6 @@ In div B, second-order terms cancel by symmetry of mixed partials, while the tra
 
 section
 
-open CriticalNS.Fourier MeasureTheory
-
 variable {u f g : Slice} {L : ℝ} {R S : TensorField}
 
 @[expose] def physicalDiv (L : ℝ) (R : TensorField) : Slice := L⁻¹ • tensorDiv R
@@ -824,6 +822,8 @@ end CriticalNS.Damped
 
 namespace CriticalNS.Scheme
 
+open Chart Rotations Damped Scale Pulse Radial ChoiceSpace
+
 /-!
 ## Cell Average
 
@@ -833,8 +833,7 @@ testwise integrability on the time cell, without Bochner integration into a spac
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
 open scoped ENNReal
 variable {τ s U : ℝ} {F : ℝ → Residual}
@@ -910,8 +909,7 @@ allowing the source to be set to zero outside the grid.
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
 open scoped ENNReal
 variable {ι : Type} {I : Finset ι} {s : ι → ℝ} {τ t U P : ℝ}
@@ -998,10 +996,8 @@ A single grid carries adjacent amplitudes, discrete selections, and half-open ce
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial
 variable {B T t : ℝ} {j : ℤ}
 
 @[expose] def timeCells (T : ℝ) := Finset.Ico (-⌈T⌉ - 2) (⌈T⌉ + 3)
@@ -1072,11 +1068,9 @@ Cellwise support checks for the source: time averages use half-open cells, while
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial
-open scoped ENNReal NNReal
+open scoped ENNReal
 variable {B a c g t D : ℝ} {E : ℝ → ℝ} {K : ℝ≥0} {n : ℕ} {j : ℤ}
   {F : ℝ → Residual}
 
@@ -1186,11 +1180,9 @@ A single probabilistic selection rule covers both active and empty cells; at rad
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial ChoiceSpace
-open scoped ENNReal NNReal
+open scoped ENNReal
 variable {B a c g D R γ d₀ r P S : ℝ} {E : ℝ → ℝ} {K : ℝ≥0} {n k : ℕ} {j : ℤ}
     {F : ℝ → Residual}
 
@@ -1258,11 +1250,9 @@ Old residual interface for the localization induction step, using only the true 
 section
 
 variable [CriticalNS.Scale.Exponents]
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial ChoiceSpace
-open scoped ENNReal NNReal
+open scoped ENNReal
 
 structure LocalSource (n : ℕ) (E : ℝ → ℝ) (c B a D r : ℝ) (F : ℝ → Residual) : Prop where
   measurable : ∀ φ, AEStronglyMeasurable (fun t => F t φ) volume

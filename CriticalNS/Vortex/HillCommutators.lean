@@ -25,6 +25,9 @@ Monograph chapter `CriticalNS.Vortex.HillCommutators` consolidating 10 topologic
 public section
 noncomputable section
 
+open MeasureTheory Set Filter CriticalNS.Fourier UnitAddTorus
+open scoped Topology Real FourierTransform
+
 namespace CriticalNS.Scheme
 
 /-!
@@ -37,7 +40,7 @@ indices. Swapping indices pairs terms automatically without enumerating nine
 cases.
 -/
 
-open Hill MeasureTheory
+open Hill
 open scoped RealInnerProductSpace
 
 abbrev Dir := Axis × Axis
@@ -205,8 +208,7 @@ namespace CriticalNS
 Places discrete types, continuous positions, and the empty option in a single measurable space.
 -/
 
-open MeasureTheory Set Filter
-open scoped ENNReal Topology
+open scoped ENNReal
 
 abbrev ChoiceSpace (ι X : Type*) := Unit ⊕ (ι × X)
 
@@ -271,9 +273,6 @@ Inverts on the subspace dominated by a constant multiple of A without dividing
 by A, allowing A to vanish. Iterating the scalar upper bound gives injectivity
 and an inverse norm bound; finite dimensionality then yields surjectivity.
 -/
-
-open Filter
-open scoped Topology
 
 variable {X : Type*} {A f g : X → ℝ} {B C D δ : ℝ}
 
@@ -468,8 +467,7 @@ namespace CriticalNS
 Supplements the empty option by the remaining mass; on compact spaces, finitely many representatives are chosen within the probability support.
 -/
 
-open MeasureTheory Set Filter
-open scoped ENNReal Topology
+open scoped ENNReal
 
 section
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
@@ -542,7 +540,6 @@ of each weight.
 
 section
 
-open CriticalNS.Fourier MeasureTheory UnitAddTorus
 open scoped ComplexConjugate
 
 abbrev Freq := Axis → ℤ
@@ -677,8 +674,8 @@ Controls short translations directly via the weighted Bernstein inequality, keep
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 variable {h Q C r : ℝ} {A f : Torus → ℝ} {p : ℕ} {S : Finset Freq}
 
@@ -831,8 +828,7 @@ row divergence vanishes by divergence-freeness, and the frequency support
 remains the original open annulus.
 -/
 
-open MeasureTheory UnitAddTorus
-open scoped Real ENNReal
+open scoped ENNReal
 
 variable {m : (Axis → ℤ) → ℂ} {u : Slice} {F : TensorField} {μ : Measure Torus}
   {D d : ℝ} {G : Residual}
@@ -973,8 +969,8 @@ namespace CriticalNS.Scheme
 Common upper bound for the positive-weight lemma, comparing reproducing kernels on arbitrary frequency balls and allowing the zero mode.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 variable {h Q R : ℝ} {f : Torus → ℝ} {H : TensorField}
 
@@ -1119,8 +1115,8 @@ yield gains of d and 1, respectively. Kernel bounds for coordinate
 multi-derivatives are proved first, and constants are then unified by order.
 -/
 
-open MeasureTheory Chart
-open scoped Real ENNReal
+open Chart
+open scoped ENNReal
 
 variable {u : Slice} {F : TensorField} {μ : Measure Torus} {D d ρ : ℝ} {G : Residual}
 
@@ -1362,8 +1358,8 @@ namespace CriticalNS.Scheme
 Exact decomposition of the nine short-translation averages using only probability normalization and the displacement bound; the output remains in the common frequency ball.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 variable {h Q : ℝ} {H : TensorField} {μ : Dir → Measure Torus} [∀ d, IsProbabilityMeasure (μ d)]
 

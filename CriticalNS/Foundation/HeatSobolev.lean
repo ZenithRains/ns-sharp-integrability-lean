@@ -24,6 +24,9 @@ Monograph chapter `CriticalNS.Foundation.HeatSobolev` consolidating 6 topologica
 public section
 noncomputable section
 
+open Set MeasureTheory UnitAddTorus
+open scoped SchwartzMap Real FourierTransform RealInnerProductSpace ComplexConjugate
+
 namespace CriticalNS.Kernel
 
 /-!
@@ -36,8 +39,8 @@ d91980bdc255e6e50506be147ad9bcb88eb9fcc0, theorem
 Independent proof by smooth compactification of the time parameter.
 -/
 
-open Set MeasureTheory FourierTransform Bornology
-open scoped SchwartzMap ContDiff
+open FourierTransform Bornology
+open scoped ContDiff
 
 section Family
 variable {P E F : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
@@ -179,6 +182,8 @@ end CriticalNS.Kernel
 
 namespace CriticalNS.Fourier
 
+open Rotations
+
 /-!
 ## Low Kernel
 
@@ -189,8 +194,8 @@ index list, and the weight exponent; each unit-torus derivative extracts a facto
 
 section
 
-open MeasureTheory UnitAddTorus Rotations Chart Set
-open scoped Real FourierTransform RealInnerProductSpace SchwartzMap ContDiff
+open Chart
+open scoped ContDiff
 
 @[expose] def derivsSymbol : List Axis → ((Axis → ℤ) → ℂ) → (Axis → ℤ) → ℂ
   | [], m => m
@@ -424,9 +429,6 @@ multipliers; on the unit-volume torus both endpoints have constant `1`.
 
 section
 
-open MeasureTheory UnitAddTorus Rotations
-open scoped Real FourierTransform
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {μ : Measure Torus} {f : Torus → E} {K : Torus → ℝ} {m : (Axis → ℤ) → ℂ}
   {u : Slice} {v : Torus → ℝ}
@@ -585,9 +587,6 @@ The base measure need not be a probability measure, and spatial derivatives fall
 
 section
 
-open MeasureTheory UnitAddTorus
-open scoped Real ComplexConjugate
-
 @[expose] def densityCoeff (μ : Measure Torus) (f : Torus → ℝ) (k : Axis → ℤ) : ℂ :=
   ∫ y, (f y : ℂ) * mFourier (-k) y ∂μ
 
@@ -744,8 +743,6 @@ theorem FiniteSymbol.potential_density_apply (hm : FiniteSymbol m) (hu : Integra
     exact hm.green.partials_scalarDensity (integrable_coord hu k) [j]
   rw [h, h]
 
-end
-
 /-!
 ## Sobolev Approx
 
@@ -754,10 +751,8 @@ Strong `L¹` convergence preserves the original constant, while `L∞` incurs on
 norm of the low-pass kernel.
 -/
 
-section
-
-open MeasureTheory Filter Set UnitAddTorus
-open scoped ENNReal Topology Real FourierTransform
+open Filter
+open scoped ENNReal Topology
 
 variable {u v : Slice} {m : (Axis → ℤ) → ℂ}
 
@@ -929,8 +924,7 @@ Reflected-kernel test functions, spatial partial derivatives, and Leray projecti
 
 section
 
-open MeasureTheory UnitAddTorus
-open scoped Real RealInnerProductSpace ENNReal ComplexConjugate
+open scoped ENNReal
 
 variable {m : (Axis → ℤ) → ℂ}
 

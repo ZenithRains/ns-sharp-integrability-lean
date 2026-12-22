@@ -22,6 +22,9 @@ Monograph chapter `CriticalNS.Iteration.DampedBudgets` consolidating 12 topologi
 public section
 noncomputable section
 
+open Set MeasureTheory CriticalNS.Fourier CriticalNS.Scheme Filter
+open scoped Real RealInnerProductSpace NNReal
+
 namespace CriticalNS.Bogovskii
 
 /-!
@@ -31,7 +34,7 @@ The total integral of the derivative kernel vanishes. Differentiate the total ma
 and obtain the result for all positive radii by scaling.
 -/
 
-open Set MeasureTheory Metric
+open Metric
 open scoped ContDiff
 
 theorem density_path_smooth {R : ℝ → ℝ} (hR : ∀ s, 0 < R s) (hc : ContDiff ℝ ∞ R) :
@@ -50,6 +53,8 @@ end CriticalNS.Bogovskii
 
 namespace CriticalNS.Damped
 
+open Chart
+
 /-!
 ## Joint Budget for Zeroth- and First-Order Local Masses
 
@@ -59,8 +64,8 @@ maximum of the corresponding coefficients is paid, and the ball-volume constant 
 
 section
 
-open CriticalNS.Fourier Chart MeasureTheory Scale
-open scoped Real ENNReal
+open Scale
+open scoped ENNReal
 
 variable {D R d B P Q r : ℝ} {u : Slice}
 
@@ -128,8 +133,7 @@ lose at most (log D)^11, while the L¹ coefficients incur no logarithmic loss. T
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
-open scoped ENNReal Real
+open scoped ENNReal
 
 variable {L ℓ D B ρ A U W C cE p c : ℝ}
 
@@ -245,8 +249,7 @@ The quadratic terms retain −99/100 and −49/50; the worst exponent −2/25 co
 section
 
 variable [CriticalNS.Scale.Exponents]
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
-open scoped ENNReal RealInnerProductSpace
+open scoped ENNReal
 
 variable {L ℓ B ρ P Q K a b : ℝ}
 
@@ -317,7 +320,7 @@ Here l is the length unit of the current step, with physical box side length D =
 velocity is divided by U, time is multiplied by timeUnit, and each physical spatial derivative is multiplied by l.
 -/
 
-open CriticalNS.Damped CriticalNS.Fourier Chart MeasureTheory Set
+open CriticalNS.Damped Chart
 
 @[expose] def rescaledVelocity (B L : ℝ) (u : Velocity) (t : ℝ) : Slice :=
   (U B L)⁻¹ • u (timeUnit B L * t)
@@ -361,8 +364,8 @@ Apply rotations to the constructed bands. Ordered partial derivatives of any ord
 so the full sliceNorm is rotation-invariant and orbit averaging does not increase it. No drift or damping equivariance is needed here.
 -/
 
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter Rotations
-open scoped ENNReal NNReal RealInnerProductSpace
+open Chart Rotations
+open scoped ENNReal
 
 variable {L d B P Q : ℝ} {u f : Slice} {q : ℝ≥0∞}
 
@@ -487,8 +490,7 @@ Preserve the component ordering of the time slope and nonlinear terms. Divergenc
 which is annihilated by the zero-mean property of the slope without imposing a zero-mean assumption on the test.
 -/
 
-open CriticalNS.Fourier Damped Chart MeasureTheory
-open scoped RealInnerProductSpace
+open Damped Chart
 
 variable {u X ψ : Slice} {f g : Torus → ℝ} {R : TensorField} {F : Residual}
 
@@ -598,6 +600,8 @@ end CriticalNS.Scheme
 
 namespace CriticalNS.Damped
 
+open Chart Rotations
+
 /-!
 ## Logarithmic Dependence of Long-Time Terms
 
@@ -607,8 +611,7 @@ Constants for cross terms, commutators, and damping are listed separately here w
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
-open scoped ENNReal Real
+open scoped ENNReal
 
 variable {D B ρ A U P Q p c X Y : ℝ}
 
@@ -716,8 +719,7 @@ The proof requires only orientation-preserving signed coordinate permutations an
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter Rotations
-open scoped ENNReal NNReal RealInnerProductSpace
+open scoped ENNReal
 
 variable {L r B : ℝ} {u v f : Slice}
 
@@ -905,8 +907,7 @@ Quadratic terms incur no band-count loss, while linear terms count bands via log
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
-open scoped ENNReal Real
+open scoped ENNReal
 
 variable {L ℓ B D ρ A U P Q M N H J p c : ℝ}
 
@@ -1009,8 +1010,7 @@ The final quadratic stress is formed directly from the averaged velocity, preser
 
 section
 
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter Rotations
-open scoped ENNReal NNReal RealInnerProductSpace
+open scoped ENNReal
 
 variable {a b L r ν B ℓ ρ P Q K : ℝ} {v V H E J : Velocity}
 
@@ -1176,8 +1176,8 @@ namespace CriticalNS.Scheme
 Time derivative of the pre-projected input on the moving support and quiet times. Remove at most countably many right-isolated points of the quiet set; the resulting null set is uniform across all spatial points.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped FourierTransform Topology ContDiff
 
 open Scale Radial
 

@@ -30,6 +30,9 @@ Monograph chapter `CriticalNS.Iteration.EnergySwitches` consolidating 11 topolog
 public section
 noncomputable section
 
+open Set Filter MeasureTheory CriticalNS.Fourier
+open scoped Topology NNReal Real RealInnerProductSpace FourierTransform
+
 namespace CriticalNS.Scale
 
 /-!
@@ -39,10 +42,6 @@ Energy switch from Section 5. Switching thresholds are 2 and 5, with vanishing d
 retaining 5/3 and the derivative bound of the fixed smooth transition function on the positive regime.
 -/
 
-open Set Filter
-open scoped Topology NNReal
-
-open MeasureTheory
 open Radial
 
 private theorem switch_rate {e θ : ℝ → ℝ} {m t v K : ℝ}
@@ -144,8 +143,7 @@ Energy of finitely many pulses. Exact expansion over ordered cross pairs, allowi
 The identity also holds on the empty set.
 -/
 
-open MeasureTheory Chart CriticalNS.Fourier
-open scoped Real RealInnerProductSpace
+open Chart
 
 variable {l : ℝ} {u v z : Slice} {ι : Type*} {I : Finset ι} {w : ι → Slice}
 
@@ -247,10 +245,8 @@ namespace CriticalNS.Scheme
 Qualitative absolute continuity and realized difference-quotient bound for separated energies. Differentiating the spatial integral requires only almost-everywhere pointwise time derivatives at the given instant and a locally uniform difference-quotient bound.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
-
-open scoped RealInnerProductSpace NNReal
+open Chart Rotations Damped
+open scoped ContDiff
 
 private theorem energy_slope {X V : Type*} [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
     [NormedAddCommGroup V] [InnerProductSpace ℝ V]
@@ -363,8 +359,8 @@ namespace CriticalNS.Fourier
 Two products for localized interactions. When both fields are divergence-free, the row divergence is estimated via directional derivatives without trace loss.
 -/
 
-open Set MeasureTheory Chart Damped
-open scoped Real RealInnerProductSpace ENNReal
+open Chart Damped
+open scoped ENNReal
 
 variable {D R : ℝ} {v z w : Slice} {s t : Set Torus}
 
@@ -510,8 +506,8 @@ Radial rescaling of Euclidean profiles. Commuting the logarithmic-radius derivat
 yields the exact order factor.
 -/
 
-open MeasureTheory Set Filter Metric
-open scoped Real Topology ContDiff
+open Metric
+open scoped ContDiff
 
 open Bogovskii ContinuousLinearMap
 variable {f : Vec → ℝ} {r d t : ℝ} {R : ℝ → ℝ}
@@ -656,10 +652,8 @@ namespace CriticalNS.Pace
 Compare box length, time grid spacing, and total band count between the two paces. The quartic upper bound is used only in terms that tolerate that loss.
 -/
 
-open Scale Filter
-open scoped Real Topology
+open Scale
 
-open CriticalNS.Fourier
 variable {N n : ℕ} {d g : ℝ} {q : ℝ} {k : ℕ}
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
@@ -707,10 +701,6 @@ Full-time localization from Section 5.4. Truncate the target energy from below b
 Because the lower truncation does not affect the time switch, differentiation extends down to zero energy.
 -/
 
-open Set Filter
-open scoped Topology NNReal
-
-open MeasureTheory
 variable {b a c s t q : ℝ} {E : ℝ → ℝ} {K : ℝ≥0}
 
 @[expose] def extendedRadius (E : ℝ → ℝ) (c b a q : ℝ) :=
@@ -882,11 +872,10 @@ namespace CriticalNS.Scheme
 Energy difference quotient of the prior solution. Testing against the divergence-free field itself cancels transport pointwise via the cross product of velocity and vorticity, using directly the velocity bound and physical Laplacian mass.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 open Scale
-open scoped RealInnerProductSpace NNReal
 
 variable {D ν r M b a : ℝ} {u X : Slice} {F : Residual}
 
@@ -951,6 +940,8 @@ end CriticalNS.Scheme
 
 namespace CriticalNS.Fourier
 
+open Chart Radial Damped
+
 /-!
 ## Mix Outer
 
@@ -959,8 +950,7 @@ Row divergence of the outer-region cutoff. The additional mass of the cutoff gra
 
 section
 
-open Set MeasureTheory Chart Radial Damped
-open scoped Real RealInnerProductSpace ENNReal
+open scoped ENNReal
 
 variable {D R A : ℝ} {v z w : Slice} {s t : Set Torus} {χ : Torus → ℝ}
 
@@ -1135,8 +1125,8 @@ The frequency threshold between the two routes is left free here for later param
 section
 
 variable [CriticalNS.Scale.Exponents]
-open Set MeasureTheory Chart Radial Damped Rotations CriticalNS.Scheme
-open scoped Real ENNReal
+open Rotations CriticalNS.Scheme
+open scoped ENNReal
 
 variable {D R a b : ℝ} {G : Residual} {v z w : Slice}
 
@@ -1285,9 +1275,6 @@ Substitute local L¹ and pointwise bounds into the mixed product, keeping separa
 -/
 
 section
-
-open Set MeasureTheory Chart Radial Damped
-open scoped Real
 
 variable {D R M H U G : ℝ} {v z : Slice} {s : Set Torus}
 

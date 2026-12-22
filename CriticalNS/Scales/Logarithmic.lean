@@ -19,6 +19,9 @@ Monograph chapter `CriticalNS.Scales.Logarithmic` consolidating 12 topological l
 public section
 noncomputable section
 
+open Filter MeasureTheory
+open scoped Real Topology
+
 namespace CriticalNS.Tail
 
 /-!
@@ -29,14 +32,9 @@ Near-critical exponent bookkeeping retaining logarithmic corrections and tunable
 
 section
 
-open Filter
-open scoped Real Topology
-
 variable {κ x R : ℝ}
 
 abbrev logWeight (R : ℝ) : ℝ := CriticalNS.logWeight R
-
-end
 
 /-!
 ## Tail Series
@@ -44,10 +42,8 @@ end
 Uniform `Lᵖ` series bounds isolating polynomial losses in a summable sequence outside the `p`-dependent exponential factor.
 -/
 
-section
-
-open MeasureTheory Filter Scale
-open scoped ENNReal Real Topology
+open Scale
+open scoped ENNReal
 
 variable {w : ℕ → Velocity} {N : ℕ} {p k σ C G : ℝ}
 
@@ -82,8 +78,7 @@ Defines the slow logarithmic frequency growth `B_n = m_n^{K m_n}` and polynomial
 `ρ_n = m_n^{-r}` for arbitrary continuous real exponents `K > 0` and `r > 0`.
 -/
 
-open Scale Filter
-open scoped Real Topology
+open Scale
 
 variable {r K g d : ℝ} {N n : ℕ}
 
@@ -200,8 +195,7 @@ Increment series along a common growth scale `X` with arbitrary real exponents `
 regularity follows from `θ > 0` and a positive limit for `log(1/L)/X`.
 -/
 
-open Scale Filter
-open scoped Real Topology
+open Scale
 
 variable {N : ℕ} {k a θ H : ℝ} {b l X : ℕ → ℝ}
 
@@ -252,6 +246,8 @@ end CriticalNS.Tail
 
 namespace CriticalNS.Slow
 
+open Scale
+
 /-!
 ## Slow Depth
 
@@ -260,9 +256,6 @@ logarithmic factor avoids replacing it with `m⁴`, which would obstruct stress 
 -/
 
 section
-
-open Scale Filter
-open scoped Real Topology
 
 variable {d g K q : ℝ} {N n k : ℕ}
 
@@ -337,9 +330,6 @@ end
 -/
 
 section
-
-open Scale Filter
-open scoped Real Topology
 
 variable {r K K₀ k g h C ε θ : ℝ} {N n : ℕ}
 
@@ -422,19 +412,12 @@ theorem transition (hr : 0 ≤ r) (hK : 0 ≤ K) (hk : k + r < K) (hθ : 0 < θ)
   exact (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (by positivity))
     (by positivity)).trans (h₅.trans hr₁)
 
-end
-
 /-!
 ## Slow Sum
 
 Logarithmic partial sums for the slow schedule; termwise application of `log(m/x) ≤ m/x - 1`
 bounds the error by `n(n+1)/2` without integral comparison or Stirling's formula.
 -/
-
-section
-
-open Scale Filter
-open scoped Real Topology
 
 variable {N n : ℕ} {x y : ℝ}
 
@@ -589,9 +572,6 @@ Peak amplitude scales and logarithmic weights in Proposition 4.2, retaining exac
 -/
 
 section
-
-open Scale Filter
-open scoped Real Topology
 
 variable {N : ℕ} {A a b d g K : ℝ} {r : ℕ → ℝ}
 
@@ -755,9 +735,6 @@ Time-uniform error bounds from `L²` increments alone, converting positive-energ
 lower bound of Proposition 4.2 with time-dependent starting stage and subsequence.
 -/
 
-open MeasureTheory Filter
-open scoped Real Topology
-
 variable {w : ℕ → Velocity} {C A : ℝ}
 
 private theorem SummableIn.uniform_sq_tail {δ : ℕ → ℝ} (h : SummableIn 2 w)
@@ -843,8 +820,7 @@ divergent thresholds without monotonicity, with explicit geometric constants und
 
 section
 
-open Scale Filter
-open scoped Real Topology
+open Scale
 
 variable {N : ℕ} {C d g K q : ℝ} {w : ℕ → Velocity}
 
@@ -942,9 +918,6 @@ coefficient strictly above `3K / √(gK)` in the final estimate.
 -/
 
 section
-
-open MeasureTheory Filter
-open scoped Real Topology
 
 variable {N : ℕ} {d g K C H : ℝ} {w : ℕ → Velocity}
 

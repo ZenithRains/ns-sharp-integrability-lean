@@ -47,6 +47,9 @@ Monograph chapter `CriticalNS.Transport.DampedJets` consolidating 12 topological
 public section
 noncomputable section
 
+open Set Filter ContinuousLinearMap MeasureTheory CriticalNS.Fourier
+open scoped NNReal Topology RealInnerProductSpace ContDiff Real FourierTransform ComplexConjugate Convolution SchwartzMap
+
 /-! ## Atlas Higher Equation -/
 
 section
@@ -56,8 +59,8 @@ Extracted from PDEAtlas, PDE/Analysis/ODE/Flow/HigherEstimates.lean at c11d50e04
 Adapted for this project. Kept lines 55 to 214 and selected the required flow modules.
 -/
 
-open Set Filter Metric ContinuousLinearMap MeasureTheory
-open scoped NNReal Topology Interval
+open Metric
+open scoped Interval
 
 namespace PDE.Analysis.ODE
 
@@ -137,7 +140,7 @@ the envelope, with constants given directly by weighted moments of the
 corresponding Euclidean inverse transform.
 -/
 
-open MeasureTheory UnitAddTorus
+open UnitAddTorus
 
 private theorem weighted_bernstein {r h A : ℝ} {p : ℕ} {f : Torus → ℝ}
     (hr : 0 < r) (hh : r ≤ h) (hf : SmoothScalar f)
@@ -213,8 +216,6 @@ of the number of wavelengths.
 -/
 
 section
-
-open Set
 
 variable {L r r₀ r₁ : ℝ} {J : Finset ℕ}
 
@@ -373,9 +374,6 @@ suffices, avoiding differentiability of the absolute value across zero crossings
 
 section
 
-open Set Filter
-open scoped Topology
-
 variable {ι : Type*} {s t : ℝ}
 
 private theorem slope_at_max {f : ℝ → ℝ} {q r : ℝ}
@@ -499,7 +497,6 @@ namespace CriticalNS.Flow
 Volume preservation via the variational equation and vanishing trace alone, allowing arbitrary initial times and degenerate closed intervals.
 -/
 
-open Set MeasureTheory
 open scoped Matrix.Norms.Elementwise
 
 private theorem matrix_det_deriv {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -585,8 +582,7 @@ namespace CriticalNS.Hill
 Unit Hill vortex of Lemma 2.3; the cutoff radius provides a unified expression across the sphere.
 -/
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
+open scoped ENNReal
 
 @[expose] def axis (i : Axis) : Vec := EuclideanSpace.single i 1
 
@@ -729,9 +725,6 @@ namespace CriticalNS.Scheme
 Taking the squared modulus of the Fourier transform of the low-pass cutoff yields a nonnegative Schwartz function of spectral radius 4.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier
-open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate Convolution SchwartzMap
-
 @[expose] def bump : 𝓢(Vec, ℂ) := compactSupport_lowProfile.toSchwartzMap smooth_lowProfile
 
 @[expose] def seed (x : Vec) : ℝ := ‖𝓕 lowProfile x‖^2
@@ -809,8 +802,7 @@ Lipschitz exponents in quantitative estimates.
 
 section
 
-open Set MeasureTheory ContinuousLinearMap PDE.Analysis PDE.Analysis.ODE
-open scoped NNReal
+open PDE.Analysis PDE.Analysis.ODE
 
 variable {a b s t : ℝ} {n : ℕ}
 
@@ -983,7 +975,6 @@ without spatial maxima or regularized absolute values.
 section
 
 open Hill
-open scoped ContDiff
 
 variable {w : ℝ} {f g : Vec → ℝ} {v : Vec → Vec}
 
@@ -1288,9 +1279,6 @@ namespace CriticalNS.Scheme
 Slow-variation bound for the three-dimensional product weight; setting n = 6 yields the exponent 36 in the positive-weight lemma.
 -/
 
-open MeasureTheory Set Filter
-open scoped Real ContDiff
-
 @[expose] def decayWeight (u : Vec) (n : ℕ) : ℝ :=
   ∏ j : Axis, 1 / (1 + (u j)^2)^n
 theorem decayWeight_shift (u v : Vec) (n : ℕ) :
@@ -1415,9 +1403,6 @@ introduces an extra factor of θ in the damping remainder. Terms are compared
 first via the exact coefficient at each order, and then a single set of
 constants covers all iteration steps, frequency bands, time intervals, and k ≤ 6.
 -/
-
-open Set
-open scoped ContDiff
 
 /-! All ordered spatial derivatives from order 0 through k. -/
 @[expose] def words (k : ℕ) : Finset (List Axis) :=
@@ -1573,9 +1558,6 @@ namespace CriticalNS.Scheme
 
 Smoothing a slowly varying weight by an integrable nonnegative kernel while retaining distinct weighted moments in upper and lower bounds.
 -/
-
-open MeasureTheory Set Filter CriticalNS.Fourier
-open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate Convolution SchwartzMap
 
 theorem convolution_weight_comparison {p : ℕ} {w g : Vec → ℝ}
     (hw : ∀ x, 0 ≤ w x) (hg : ∀ y, 0 ≤ g y)

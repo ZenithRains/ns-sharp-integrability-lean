@@ -22,7 +22,12 @@ Monograph chapter `CriticalNS.Iteration.GridAdvance` consolidating 12 topologica
 public section
 noncomputable section
 
+open CriticalNS.Fourier MeasureTheory Filter Set
+open scoped Real Topology NNReal FourierTransform
+
 namespace CriticalNS.Scheme
+
+open Damped Chart Pulse Scale Radial Rotations Hill Directions ChoiceSpace
 
 /-!
 ## Increment Formed by Realized Pulses and Local Corrections
@@ -33,8 +38,7 @@ for the restored velocity use only Q, free of constants or polynomials from the 
 
 section
 
-open CriticalNS.Fourier Damped Chart Pulse Scale MeasureTheory
-open scoped Real ENNReal
+open scoped ENNReal
 
 variable {b l Q A M p : ℝ} {w : SavedWave} {z : Slice}
 
@@ -189,8 +193,7 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open CriticalNS.Fourier Damped Chart Pulse Radial Scale MeasureTheory Filter Set
-open scoped Real ENNReal
+open scoped ENNReal
 
 variable {E : ℝ → ℝ} {Q T U c p κ : ℝ}
 
@@ -258,21 +261,11 @@ theorem eventual_grid_increment (hE : LipEnergy E) (hc : 0 < c)
   rw [← one_div]
   exact (ht t x x).2.2
 
-end
-
 /-!
 ## Grid Step Equation
 
 Single-time momentum update. The pre-grid equation is required only at the given instant, with null exceptions handled by the time layer.
 -/
-
-section
-
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace
-open scoped Real Topology ENNReal NNReal
 
 variable {d Q F H C b l a t T : ℝ}
 
@@ -423,8 +416,7 @@ evaluated at grid coordinate `t / τ` for arbitrary real times `t`.
 
 section
 
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
-open scoped Real Topology ENNReal NNReal
+open scoped ENNReal
 
 variable {d Q F H R C b l a c t T r₀ θ : ℝ} {n k : ℕ}
     {E : ℝ → ℝ} {W Y Z H₀ v : Velocity} {u y : Slice} {G : ℝ → Residual}
@@ -635,8 +627,7 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
-open scoped Real Topology ENNReal NNReal
+open scoped ENNReal
 
 variable {d Q F H P C C₀ T θ : ℝ} {E : ℝ → ℝ}
 
@@ -761,8 +752,7 @@ Realized primitive and derivative of the band-limited time correction. The deriv
 
 section
 
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
-open scoped Real Topology ENNReal NNReal
+open scoped ENNReal
 
 variable {N n k : ℕ} {E : ℝ → ℝ} {c T κ D α β ρ₀ P Q J U : ℝ}
     {hD : 0 < D} {v : Velocity} {F G : ℝ → Residual} {V X Y : Bands D (wavelength D k) → Velocity}
@@ -828,8 +818,7 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
-open scoped Real Topology ENNReal NNReal
+open scoped ENNReal
 
 variable {E : ℝ → ℝ} {K : ℝ≥0} {b c T F C d : ℝ}
 
@@ -929,11 +918,9 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 variable {ι : Type} {z : ↥J → OptionSpace ι} {e G E : ℝ → ℝ}
     {D a c ℓ M : ℝ} {u : ι → ℝ} {V : Velocity} {w : Fin n → SavedWave}
@@ -981,11 +968,9 @@ section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 
 namespace Prior
@@ -1065,8 +1050,7 @@ Single-step update combining the time correction and new wave. Fix the selection
 
 section
 
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
-open scoped Real Topology ENNReal NNReal
+open scoped ENNReal
 
 variable {p κ ρ₀ c C T F H : ℝ} {E : ℝ → ℝ} {K : ℝ≥0}
 
@@ -1217,8 +1201,7 @@ Physical peak at positive-energy times. The one-step conclusion requires only E(
 
 section
 
-open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace
-open scoped Real Topology ENNReal
+open scoped ENNReal
 
 variable {d b l a C Q T t : ℝ} {N n : ℕ} {E : ℝ → ℝ} {u v : Velocity}
     {K : Hill.Kernel} {k : ℕ} {w : Fin (k+1) → ℝ}
@@ -1327,11 +1310,9 @@ Rescaling and summation of corrections across generations. Unit bounds are merge
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Scale Pulse Radial Hill Directions ChoiceSpace
-open scoped NNReal ENNReal
+open scoped ENNReal
 variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 
 namespace Prior

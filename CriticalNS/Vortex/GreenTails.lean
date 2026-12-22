@@ -23,6 +23,9 @@ Monograph chapter `CriticalNS.Vortex.GreenTails` consolidating 7 topological lay
 public section
 noncomputable section
 
+open MeasureTheory Set CriticalNS.Fourier
+open scoped ContDiff Real
+
 namespace CriticalNS.Fourier
 
 /-!
@@ -34,8 +37,7 @@ along coordinate axes, retaining the exact differentiation scale and density
 constant of each term.
 -/
 
-open MeasureTheory Chart Bogovskii Set Metric
-open scoped ContDiff Real
+open Chart Bogovskii Metric
 
 variable {f : Torus → ℝ} {r b s : ℝ} {w : ℝ → ℝ}
 
@@ -141,6 +143,8 @@ end CriticalNS.Fourier
 
 namespace CriticalNS.Hill
 
+open Chart Bogovskii
+
 /-!
 ## Green Comparison
 
@@ -149,10 +153,8 @@ Central-copy error of Lemma 2.4 with a = r/D; coordinate derivatives are taken o
 
 section
 
-open MeasureTheory Set Filter
-open scoped RealInnerProductSpace Topology ENNReal ContDiff
-
-open Chart Bogovskii
+open Filter
+open scoped RealInnerProductSpace Topology ENNReal
 
 @[expose] def GreenComparison (a : ℝ) (K : Kernel) (ξ : Vec) (H : ℕ → ℝ) : Prop :=
   ∀ (js : List Axis) (i : Axis) (x : Vec), x ∈ cube →
@@ -181,9 +183,6 @@ max(1, ‖x − y‖) are compared in one step, retaining the outer kernel radiu
 -/
 
 section
-
-open MeasureTheory Chart Bogovskii CriticalNS.Fourier
-open scoped Real ContDiff
 
 variable {a : ℝ} {K : Kernel} {ξ : Vec} {H : ℕ → ℝ}
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : Vec → E}
@@ -394,9 +393,6 @@ remainder.
 
 section
 
-open MeasureTheory Chart Bogovskii CriticalNS.Fourier
-open scoped Real ContDiff
-
 variable {a r D : ℝ} {K : Kernel} {ξ : Vec} {H : ℕ → ℝ}
 
 @[expose] def profileLog (a : ℝ) : ℝ :=
@@ -508,8 +504,6 @@ theorem GreenComparison.gradient_mass (h : GreenComparison (r/D) K ξ H)
     (by positivity)).trans_eq ?_
   field_simp
 
-end
-
 /-!
 ## Green Products
 
@@ -517,11 +511,6 @@ Quadratic difference of the central copy in Section 2.4, estimated separately at
 order zero and radius-weighted order one. The central copy is differentiated only
 on the half-open cube, avoiding treating seam jumps as periodic derivatives.
 -/
-
-section
-
-open MeasureTheory Chart CriticalNS.Fourier
-open scoped Real ContDiff
 
 variable {a : ℝ} {K : Kernel} {ξ : Vec} {H : ℕ → ℝ}
 
@@ -679,8 +668,6 @@ private theorem GreenComparison.square_first (h : GreenComparison a K ξ H) (ha 
   rw [integral_add hi.abs hj.abs]
   exact (add_le_add h₁ h₂).trans_eq (by ring)
 
-end
-
 /-!
 ## Periodic Error Entries
 
@@ -688,13 +675,6 @@ Decomposes the periodic error into the central quadratic difference, the central
 convolution commutator, and the remaining copies, retaining distinct copy
 exponents at order zero and radius-weighted order one.
 -/
-
-section
-
-open MeasureTheory Chart CriticalNS.Fourier
-open scoped Real ContDiff
-
-variable {a : ℝ} {K : Kernel} {ξ : Vec} {H : ℕ → ℝ}
 
 private theorem integral_three_term {F P C Z : Torus → ℝ} {A B J : ℝ}
     (hF : Integrable F dx) (hp : Integrable P dx) (hc : Integrable C dx)
@@ -790,8 +770,6 @@ theorem GreenComparison.error_first (h : GreenComparison a K ξ H) (ha : 0 < a)
   unfold Z
   ring
 
-end
-
 /-!
 ## Periodic Cost
 
@@ -799,11 +777,6 @@ Combines the central and outer-copy estimates into a unified function of the
 radius. Taking L = 1 + log(D/r), the upper bound still lists the smoothing and
 periodization coefficients separately.
 -/
-
-section
-
-open MeasureTheory Chart CriticalNS.Fourier
-open scoped Real
 
 variable {a r D L : ℝ} {K : Kernel} {ξ : Vec} {H : ℕ → ℝ}
 

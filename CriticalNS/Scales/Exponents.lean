@@ -23,6 +23,9 @@ Monograph chapter `CriticalNS.Scales.Exponents` consolidating 11 topological lay
 public section
 noncomputable section
 
+open Set Filter MeasureTheory
+open scoped Topology NNReal
+
 namespace CriticalNS.Energy
 
 /-!
@@ -31,8 +34,7 @@ namespace CriticalNS.Energy
 Compensating amplitude; where the principal-pulse energy vanishes, the square roots cancel cleanly.
 -/
 
-open Set Filter
-open scoped Topology ContDiff
+open scoped ContDiff
 
 variable {a b p q c M : ℝ}
 
@@ -187,9 +189,6 @@ namespace CriticalNS
 
 Published estimates (4.26) and (4.27); the measure-theoretic core is independent of vortex implementation and time scales.
 -/
-
-open MeasureTheory Set Filter
-open scoped Topology
 
 /-! Squared `L²` approximation error between two velocity slices. -/
 @[expose] def sqError (u v : Slice) : ℝ := ∫ x, ‖u x - v x‖ ^ 2 ∂dx
@@ -398,9 +397,6 @@ namespace CriticalNS.Scale
 
 Physical iteration scales, keeping the energy-decay parameter `g` symbolic before specializing to the paper's numerical value.
 -/
-
-open Filter
-open scoped Topology
 
 /-! Admissible 6-parameter convex-integration and radial-localization exponent regime
 `(α, γ₁, γ₂, σ, ρ_s, shellDecay)` over the sharp Regime III linear-programming cone:
@@ -944,8 +940,7 @@ namespace CriticalNS.Pulse
 Grid selection in rescaled time `s`, where at most two adjacent temporal windows overlap at any instant.
 -/
 
-open Set Filter
-open scoped Topology ContDiff
+open scoped ContDiff
 
 @[expose] def adjacent (s : ℝ) : Finset ℤ := {⌊s⌋, ⌊s⌋ + 1}
 
@@ -1050,8 +1045,7 @@ namespace CriticalNS
 Passage from slice-wise `L²` convergence and an integrable energy bound to spacetime `L²` convergence.
 -/
 
-open MeasureTheory Set Filter
-open scoped ENNReal Topology
+open scoped ENNReal
 
 section
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {f g : X → Vec}
@@ -1159,9 +1153,6 @@ namespace CriticalNS.Scale
 Uniform parameter absorption and inductive closure for (4.21)–(4.22).
 -/
 
-open Filter
-open scoped Topology
-
 variable {d g h a b C k x : ℝ} {N n : ℕ}
 
 /-! Normalized absorption lemma for a pair of exponentially decaying error terms. -/
@@ -1247,8 +1238,7 @@ namespace CriticalNS
 Shared stage-limit construction for Sections 4.3 and 5.3.
 -/
 
-open MeasureTheory Set Filter
-open scoped ENNReal Topology
+open scoped ENNReal
 
 variable {w : ℕ → Velocity} {δ B L : ℕ → ℝ} {E : ℝ → ℝ} {C : ℝ}
 
@@ -1421,9 +1411,6 @@ namespace CriticalNS.Scale
 Rescaled velocity, time variable, and physical box scale, normalizing the energy variation rate per grid cell.
 -/
 
-open Set Filter
-open scoped Topology NNReal
-
 @[expose] def U (b l : ℝ) : ℝ := √b / l
 @[expose] def timeUnit (b l : ℝ) : ℝ := l / U b l
 @[expose] def τ (b : ℝ) : ℝ := (b * √b)⁻¹
@@ -1575,8 +1562,7 @@ namespace CriticalNS
 Continuity and intermediate-exponent strong-norm bounds from endpoint estimates on the stage increments.
 -/
 
-open MeasureTheory Set Filter
-open scoped ENNReal Topology
+open scoped ENNReal
 
 theorem continuousLp_of_joint {u : Velocity} (h : Continuous (Function.uncurry u))
     {p : ℝ} (hp : 1 ≤ p) : ContinuousLp p u := by
@@ -1665,9 +1651,6 @@ Unified selection of minimum wavelength and occupancy across all stages, preserv
 
 section
 
-open Set Filter
-open scoped Topology NNReal
-
 open CriticalNS.Fourier
 variable {N n k : ℕ} {d g q D a : ℝ}
 
@@ -1736,9 +1719,6 @@ Full decay of previous scales relative to the current stage; monotone weights te
 -/
 
 section
-
-open Set Filter
-open scoped Topology NNReal
 
 open Real
 

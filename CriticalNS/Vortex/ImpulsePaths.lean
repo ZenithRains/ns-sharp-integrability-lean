@@ -33,6 +33,9 @@ Monograph chapter `CriticalNS.Vortex.ImpulsePaths` consolidating 14 topological 
 public section
 noncomputable section
 
+open Set MeasureTheory Filter CriticalNS.Fourier
+open scoped NNReal Topology RealInnerProductSpace Real FourierTransform
+
 namespace CriticalNS.Rotations
 
 /-!
@@ -44,8 +47,7 @@ equation constrains intervals of vanishing amplitude as well; drift errors are
 estimated separately to cancel the principal velocity.
 -/
 
-open Set Metric
-open scoped NNReal Topology
+open Metric
 
 @[expose] def IdealMotion (I : Set ℝ) (A : ℝ → ℝ) (ξ : Vec) (X : ℝ → Vec) : Prop :=
   ∀ t ∈ I, HasDerivWithinAt X (A t • ξ) I t
@@ -321,8 +323,8 @@ namespace CriticalNS.Pulse
 Measurable representative of the amplitude derivative and integration by parts along the ideal orbit.
 -/
 
-open MeasureTheory Set Filter Rotations
-open scoped NNReal Topology RealInnerProductSpace ContDiff
+open Rotations
+open scoped ContDiff
 
 variable {A : ℝ → ℝ} {K : ℝ≥0} {a b : ℝ} {ξ : Vec} {X : ℝ → Vec}
 
@@ -371,8 +373,8 @@ namespace CriticalNS.Scheme
 Translated distribution of the actual primary pulse along the ideal trajectory, where D is the spatial period and d, ℓ are physical lengths.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 open Pulse
 
@@ -467,11 +469,9 @@ namespace CriticalNS.Pulse
 Transfers Euclidean integration by parts along the ideal orbit to the physical torus, separating the shifted basepoint y from the actual trajectory.
 -/
 
-open Set Filter
-open scoped Topology ContDiff
+open scoped ContDiff
 
-open CriticalNS.Fourier Chart Rotations MeasureTheory
-open scoped RealInnerProductSpace
+open Chart Rotations
 
 variable {D a b : ℝ} {ξ : Vec} {X : ℝ → Vec} {A : ℝ → ℝ}
 
@@ -570,6 +570,8 @@ end CriticalNS.Pulse
 
 namespace CriticalNS.Scheme
 
+open Pulse Chart Rotations Damped
+
 /-!
 ## Path Dual
 
@@ -578,8 +580,7 @@ Dual pairing of translation averages: the test function is translated forward wh
 
 section
 
-open MeasureTheory Set Filter
-open scoped ENNReal Topology
+open scoped ENNReal
 
 variable {X : Type*} [AddCommGroup X] [TopologicalSpace X] [IsTopologicalAddGroup X]
   [CompactSpace X] [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
@@ -599,8 +600,6 @@ private theorem path_dual {m f : X → ℝ} (hm : Continuous m) (hf : Continuous
   funext y
   rw [← integral_add_right_eq_self (fun z => m (z - y) * f z) y]
   simp [add_sub_cancel_right]
-
-open Pulse Chart
 
 private theorem path_dual_physical {D : ℝ} (hD : 0 < D) (ℓ : ℝ) (e : Dir)
     {m f : Torus → ℝ} (hm : Continuous m) (hf : Continuous f) :
@@ -624,10 +623,7 @@ Public version of Lemma 2.5, representing the torus of physical side length D in
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
-
-open Pulse
+open scoped ContDiff
 
 variable {D d Q : ℝ} {H : TensorField}
 
@@ -678,20 +674,12 @@ theorem lemma_2_5 (hQ : 0 < Q) (hd : 0 < d) (hD : 0 < D)
     unfold pressurePart
     ring
 
-end
-
 /-!
 ## Primary Budget
 
 Uniformly bounds the primary-pulse occupancy on every time cell for any fixed γ > 0, simultaneously accommodating all 24 copies.
 -/
 
-section
-
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
-
-open Pulse
 open scoped ENNReal
 variable {d g q D γ : ℝ}
 
@@ -719,11 +707,9 @@ namespace CriticalNS.Pulse
 Force and stress budgets on a single window for an arbitrary absolutely continuous amplitude; the tensor bound requires only that the amplitude vanish at both endpoints.
 -/
 
-open Set Filter
-open scoped Topology ContDiff
+open scoped ContDiff
 
-open CriticalNS.Fourier Chart Rotations MeasureTheory
-open scoped Real RealInnerProductSpace
+open Chart Rotations
 
 variable {D a b r : ℝ} {ξ : Vec} {X : ℝ → Vec} {A : ℝ → ℝ}
     (hab : a ≤ b) (hX : IdealMotion (Icc a b) A ξ X) (hA : AbsolutelyContinuousOnInterval A a b)
@@ -767,6 +753,8 @@ end CriticalNS.Pulse
 
 namespace CriticalNS.Scheme
 
+open Chart Rotations Damped Pulse ChoiceSpace
+
 /-!
 ## Primary Law
 
@@ -775,10 +763,8 @@ Physical initial-point measure of the primary pulse and time integral of the ide
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Pulse
 open scoped ENNReal
 
 variable {D γ ℓ τ Q d : ℝ} {m f : Torus → ℝ}
@@ -916,10 +902,8 @@ Simultaneously selects the primary-pulse type and initial point over a finite wa
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Pulse ChoiceSpace
 open scoped ENNReal
 
 abbrev Primary (ι : Type*) := ChoiceSpace (ι × Dir) Torus
@@ -995,11 +979,7 @@ The primary pulse viewed as a projected distribution; each option pairs with the
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
-
-open Pulse ChoiceSpace
-open scoped RealInnerProductSpace
+open scoped ContDiff
 
 variable {ι : Type*} {D γ ℓ τ Q : ℝ} {d : ι → ℝ}
 
@@ -1089,10 +1069,7 @@ Amplitude, time derivative, and both costs of the primary pulse; the window need
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
-
-open Pulse
+open scoped ContDiff
 
 variable {D γ τ ℓ s a b : ℝ}
 
@@ -1182,11 +1159,7 @@ Identifies the ideal source of the actual primary pulse; the window-wide amplitu
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
-
-open Pulse ChoiceSpace
-open scoped RealInnerProductSpace
+open scoped ContDiff
 
 variable {D γ τ ℓ s a b : ℝ} {ι : Type*}
 
@@ -1273,8 +1246,7 @@ Finitization of positive weights: points are selected within the joint support a
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
 variable {X : Type*} [MeasurableSpace X] [TopologicalSpace X] [OpensMeasurableSpace X]
   [CompactSpace X] [SecondCountableTopology X] {μ : Measure X} [IsProbabilityMeasure μ]

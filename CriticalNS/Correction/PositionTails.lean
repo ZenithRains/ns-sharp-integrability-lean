@@ -30,6 +30,9 @@ Monograph chapter `CriticalNS.Correction.PositionTails` consolidating 15 topolog
 public section
 noncomputable section
 
+open MeasureTheory Set Filter CriticalNS.Fourier
+open scoped Real FourierTransform Topology NNReal
+
 namespace CriticalNS.Scheme
 
 /-!
@@ -39,8 +42,8 @@ A single option uses all 24 rotated copies simultaneously; the selection probabi
 Compensatory directions are sampled after choosing the primary type, and the empty primary option samples according to its own compensatory amplitude.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 open Directions ChoiceSpace
 open scoped ENNReal
@@ -116,8 +119,7 @@ Spatial tail terms for initial-position multipliers. Weight transfer requires on
 retaining d⁻ᵏ and (1 + ρ/d)⁻ᵖ for arbitrary coordinate derivatives and integer decay orders.
 -/
 
-open MeasureTheory Chart Damped Set
-open scoped Real
+open Chart Damped
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {μ : Measure Torus} {f : Torus → E} {K w : Torus → ℝ} {B D d d₀ ρ : ℝ}
@@ -236,10 +238,9 @@ namespace CriticalNS.Pulse
 Product of the old small kernel and the new impulse: differentiate first, then select a controlled factor at each point.
 -/
 
-open Set Filter
-open scoped Topology ContDiff
+open scoped ContDiff
 
-open MeasureTheory Scale
+open Scale
 
 variable {μ : Measure Torus} [IsFiniteMeasure μ] {u w : Torus → ℝ}
     {i : Axis} {x y : Torus} {a b d l F G M N P Q H J : ℝ}
@@ -352,6 +353,8 @@ end CriticalNS.Pulse
 
 namespace CriticalNS.Scheme
 
+open Chart Rotations Damped
+
 /-!
 ## Product Tail
 
@@ -360,8 +363,7 @@ Tail mass of the product weight: integrate in one dimension first and slice by c
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
 @[expose] def powerWeight (x : ℝ) := ((1+x^2)^6)⁻¹
 
@@ -512,8 +514,7 @@ Full options in §5. The compensatory amplitude depends only on the discrete pri
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
 open Directions ChoiceSpace
 open scoped ENNReal
@@ -595,8 +596,7 @@ namespace CriticalNS.Pulse
 Exact exponents for orbit placement, using only the lower bound on dyadic cell length and retaining the relative travel of the old orbit.
 -/
 
-open Set Filter
-open scoped Topology ContDiff
+open scoped ContDiff
 
 open Scale
 
@@ -702,8 +702,8 @@ namespace CriticalNS.Scheme
 The Euclidean pushforward of a positive kernel equals the torus kernel measure; tail bounds hold for arbitrary measurable sets.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 variable {h D d r : ℝ}
 
@@ -770,9 +770,6 @@ namespace CriticalNS.Scale
 Windows of length 4τ. Since the squared radius is proportional to e, c and the spatial scaling cancel completely in the relative error,
 retaining the step parameter δ; an active threshold of 2η loses a factor of 2, whereas 6η reduces it to 2/3.
 -/
-
-open Set Filter
-open scoped Topology NNReal
 
 open Radial
 variable {E : ℝ → ℝ} {K : ℝ≥0} {b a c d g s t : ℝ}
@@ -944,8 +941,8 @@ namespace CriticalNS.Scheme
 Separate the two tail terms on the preimage under addition, keeping the respective decays of the positive kernel and the band kernel.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 section
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
@@ -1084,9 +1081,6 @@ Scalar weights for the §5 localized correction. Retain both bandwise sources fi
 and one pointwise bound; terms where derivatives fall on the band use a mass bound without losing the minimum wavelength.
 -/
 
-open Set Filter
-open scoped Topology NNReal
-
 open Damped
 variable {b d R X : ℝ}
 
@@ -1169,8 +1163,8 @@ Mass of the position cutoff and its quotient by min(d, 1), requiring only finite
 Summing in (d/d₀)¹⁰ gives a cost free of both the band count and the reciprocal of the minimum wavelength.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 variable {D d d₀ ρ : ℝ} {s : Set Torus} {F : TensorField}
 
@@ -1260,9 +1254,6 @@ The localized mass retains its original σ(d) decay at h = min d R. When the wav
 bound by volume times peak, retaining (R/d)³ and two additional negative powers of b.
 -/
 
-open Set Filter
-open scoped Topology NNReal
-
 open Damped
 variable {b R d : ℝ}
 
@@ -1338,6 +1329,8 @@ end CriticalNS.Scale
 
 namespace CriticalNS.Scheme
 
+open Chart Rotations Damped Pulse ChoiceSpace
+
 /-!
 ## Position Loss
 
@@ -1346,8 +1339,7 @@ Loss from cutting off starting points in physical coordinates, allowing a contin
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
 variable {D d d₀ ρ Q : ℝ} {s : Set Torus} {F : TensorField}
     {χ : Torus → ℝ} {w : Dir → Torus → ℝ}
@@ -1466,10 +1458,8 @@ After modifying the starting-point density, the expectation difference over the 
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Pulse ChoiceSpace
 open scoped ENNReal
 
 variable {D γ Q ℓ τ A : ℝ}
@@ -1615,10 +1605,8 @@ the truncated weight need not remain band-limited.
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Pulse ChoiceSpace
 open scoped ENNReal
 variable {D d₀ γ M ρ : ℝ} {s : Set Torus} {F : TensorField}
   {n : ℕ} {χ : Torus → ℝ}

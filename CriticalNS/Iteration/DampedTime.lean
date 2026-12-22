@@ -28,6 +28,9 @@ Monograph chapter `CriticalNS.Iteration.DampedTime` consolidating 19 topological
 public section
 noncomputable section
 
+open MeasureTheory Set Filter CriticalNS.Fourier CriticalNS.Scheme CriticalNS.Damped CriticalNS.Rotations
+open scoped Real FourierTransform Topology NNReal
+
 namespace CriticalNS.Fourier
 
 /-!
@@ -36,8 +39,8 @@ namespace CriticalNS.Fourier
 Exact scaling when an error acts on the divergence-free test space; infinite dual norms and zero multiples are allowed.
 -/
 
-open MeasureTheory UnitAddTorus Rotations Chart Set Filter
-open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
+open UnitAddTorus Rotations Chart
+open scoped RealInnerProductSpace ContDiff ComplexConjugate
 
 open scoped ENNReal
 variable {V E : Type*} [AddCommGroup V] [Module ℝ V]
@@ -106,8 +109,7 @@ For any residual exponent `r > 16`, both the cell patch gain `m_n^{14} (1 + log 
 and the 4D position occupation gain `m_n^{16} (1 + log m_n)^4 m_n^{-r}` decay to zero as `m_n → ∞`.
 -/
 
-open Scale Filter CriticalNS.Fourier Radial CriticalNS.Scheme
-open scoped Real Topology
+open Scale Radial
 
 variable {r A γ R : ℝ} {N n k l : ℕ}
 
@@ -269,8 +271,6 @@ Select a grid on the time half-length T in original coordinates, adding two cell
 are controlled by 1/spacing, without inserting the cell count itself into the error coefficient.
 -/
 
-open CriticalNS.Damped CriticalNS.Scheme Set Filter
-
 variable {b l ℓ T d g : ℝ} {N n : ℕ}
 
 private theorem spacing_inverse (hb : 0 < b) (hl : 0 < l) :
@@ -359,8 +359,8 @@ namespace CriticalNS.Slow
 -/
 
 variable [CriticalNS.Scale.Exponents]
-open Scale Filter MeasureTheory Damped Radial ChoiceSpace CriticalNS.Scheme CriticalNS.Fourier
-open scoped Real ENNReal Topology
+open Scale Damped Radial ChoiceSpace
+open scoped ENNReal
 
 variable {N n k : ℕ} {r A M K d g γ p q D d₀ s R c : ℝ} {G : Residual}
 
@@ -488,10 +488,9 @@ Single-cell probability preserves the m⁻⁶(1+log m)³ correction bound for th
 -/
 
 variable [CriticalNS.Scale.Exponents]
-open Scale Filter
-open scoped Real Topology
+open Scale
 
-open MeasureTheory Damped Radial ChoiceSpace CriticalNS.Scheme CriticalNS.Fourier
+open Damped Radial ChoiceSpace
 open scoped ENNReal
 
 variable (pace : Pace) {N n : ℕ} {d g : ℝ} {q γ p : ℝ}
@@ -596,8 +595,8 @@ namespace CriticalNS.Damped
 
 variable (pace : Pace)
 
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
-open scoped ENNReal Real
+open Chart
+open scoped ENNReal
 
 variable {D B ρ A U W S H J J₀ M N x p c : ℝ} {k r : ℕ}
 
@@ -637,8 +636,6 @@ end CriticalNS.Damped
 
 namespace CriticalNS.Scale
 
-open CriticalNS.Damped CriticalNS.Scheme Set Filter
-
 variable {d g T θ ε ρ₀ W H J p c : ℝ}
 
 end CriticalNS.Scale
@@ -656,11 +653,11 @@ Choose N once for a given energy; at any step, fix the total band depth and the 
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open Chart Rotations Damped
+open scoped ContDiff
 
 open Scale Pulse Radial ChoiceSpace
-open scoped ENNReal NNReal
+open scoped ENNReal
 variable {E : ℝ → ℝ} {d c : ℝ}
 
 theorem eventual_actual_cells (hE : LipEnergy E) (hd : 0 < d) (hc : 0 < c)
@@ -712,9 +709,6 @@ Band depth and cell count require only the upper bounds from the realized grid, 
 
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
-
-open CriticalNS.Damped CriticalNS.Scheme Set Filter
-open scoped Real
 
 variable {d g T ε ρ₀ W H J p c C cE : ℝ}
 
@@ -769,6 +763,8 @@ end CriticalNS.Scale
 
 namespace CriticalNS.Scheme
 
+open Chart Rotations Damped Pulse Scale Radial ChoiceSpace
+
 /-!
 ## Cell Choice
 
@@ -777,11 +773,9 @@ Construct the raw probability independently from each cell average. Orbit impuls
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Pulse Scale Radial ChoiceSpace
-open scoped ENNReal NNReal
+open scoped ENNReal
 variable {n k : ℕ} {D b a c d₀ r P S m₀ U : ℝ} {E g : ℝ → ℝ} {I : Finset ℤ}
     {F : ℝ → Residual}
 
@@ -843,11 +837,9 @@ Source data (fdata in the manuscript). On the realized grid, the difference betw
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Pulse Scale Radial ChoiceSpace
-open scoped ENNReal NNReal
+open scoped ENNReal
 variable {b a c D r T P S : ℝ} {E : ℝ → ℝ} {n : ℕ} {F : ℝ → Residual}
     {I : Finset ℤ} {A : ↥I → Residual}
 
@@ -901,11 +893,9 @@ Every active band shares a single selection. The time weight is identically one,
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Pulse Scale Radial ChoiceSpace
-open scoped ENNReal NNReal
+open scoped ENNReal
 
 @[expose] def orbitBudget (U : ℝ) :=
   max (orbitForce amplitudeFactor U) (orbitStress amplitudeFactor 2 orbitHeight)
@@ -970,8 +960,7 @@ contributes 128πU in the centered atom and 48πU in the pre-projection grid sou
 
 section
 
-open CriticalNS.Damped CriticalNS.Scale Set Filter
-open scoped Real
+open CriticalNS.Scale
 
 variable {U M U₀ M₀ x : ℝ} {i j : ℕ}
 
@@ -1032,11 +1021,9 @@ Connect the main probability and spherical compensation generated by cell averag
 section
 
 variable [CriticalNS.Scale.Exponents]
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
-open Pulse Scale Radial ChoiceSpace
-open scoped ENNReal NNReal
+open scoped ENNReal
 variable {k : ℕ} {b D d₀ ℓ m₀ U M p c T α β : ℝ}
     {F : ℝ → Residual} {v : Velocity} {e g : ℝ → ℝ}
 
@@ -1110,11 +1097,7 @@ Obtain both realized options and full-history time corrections simultaneously fr
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology
-
-open Pulse Scale Radial ChoiceSpace
-open scoped ENNReal NNReal
+open scoped ENNReal
 variable {k : ℕ} {b D d₀ ρ m₀ U M p c T α β : ℝ}
     {F : ℝ → Residual} {v : Velocity} {e g : ℝ → ℝ}
 
@@ -1189,7 +1172,6 @@ and the action on constant vector fields vanishes. No averaging over option prob
 
 section
 
-open CriticalNS.Fourier CriticalNS.Damped CriticalNS.Rotations Pulse Scale ChoiceSpace Set
 open scoped ENNReal
 
 variable {I : Finset ℤ} {X : Type} {ι : Type} {V : ↥I → X → ℝ → RawForce}
@@ -1255,8 +1237,8 @@ section
 
 namespace CriticalNS.Damped
 
-open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter Rotations
-open scoped ENNReal NNReal Real
+open Chart Rotations
+open scoped ENNReal
 
 variable {L B ρ P Q K a b : ℝ} {hL : 0 < L} {n : ℕ}
   {v : Velocity} {F G : ℝ → Residual}
@@ -1326,8 +1308,8 @@ variable [CriticalNS.Scale.Exponents]
 
 namespace CriticalNS.Scheme
 
-open CriticalNS.Fourier CriticalNS.Damped CriticalNS.Rotations Pulse Scale ChoiceSpace MeasureTheory Set Filter
-open scoped Real ENNReal
+open Pulse Scale ChoiceSpace
+open scoped ENNReal
 
 variable {ι : Type} {n : ℕ} {D b T m₀ U M α β p c ρ : ℝ} {v : Velocity}
   {F : ℝ → Residual} {d : ι → ℝ} {e g : ℝ → ℝ}
@@ -1411,9 +1393,6 @@ in that space avoids intersecting full-measure sets over uncountably many spatia
 -/
 
 section
-
-open CriticalNS.Fourier MeasureTheory Set Filter
-open scoped Topology NNReal
 
 variable {a b : ℝ} {V H : Velocity}
 
@@ -1535,9 +1514,6 @@ Lipschitz modulus. Constants here serve only to establish regularity; quantitati
 -/
 
 section
-
-open CriticalNS.Fourier MeasureTheory Set Filter
-open scoped Topology NNReal
 
 variable {X Y E : Type*} [NormedAddCommGroup E] {I : Set ℝ}
   {f g : ℝ → X → E} {a b : ℝ}
@@ -1666,8 +1642,7 @@ When both endpoints lie in the ball of radius 1/2 in unit coordinates, the displ
 Hence the same integral can be differentiated over a fixed compact set, requiring only temporal Lipschitz regularity and differentiability at the instant in question.
 -/
 
-open CriticalNS.Damped MeasureTheory Set Metric Filter
-open scoped Topology NNReal
+open Metric
 
 variable {I : Set ℝ} {ρ f : Vec → ℝ} {F G : ℝ → Vec → ℝ} {t : ℝ}
 

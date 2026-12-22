@@ -18,7 +18,12 @@ Monograph chapter `CriticalNS.Vortex.UnitLocalization` consolidating 7 topologic
 public section
 noncomputable section
 
+open MeasureTheory
+open scoped Real
+
 namespace CriticalNS.Fourier
+
+open Chart Rotations Bogovskii
 
 /-!
 ## Tensor Cutoff
@@ -29,9 +34,6 @@ whose Frobenius norm equals the product of their norms exactly.
 -/
 
 section
-
-open MeasureTheory Chart Rotations
-open scoped Real
 
 variable {χ : Torus → ℝ} {F H : TensorField} {u : Slice} {D A B b : ℝ}
 
@@ -176,8 +178,7 @@ and projected residuals superpose linearly.
 
 section
 
-open MeasureTheory Chart Rotations
-open scoped Real RealInnerProductSpace
+open scoped RealInnerProductSpace
 
 variable {ι : Type*} [Fintype ι] {V : ι → TensorField} {F H : TensorField} {D b : ℝ}
 
@@ -286,8 +287,7 @@ factor of D⁻¹, and the product term F∇χ is canceled pointwise by the corre
 
 section
 
-open MeasureTheory Chart Rotations
-open scoped Real ENNReal
+open scoped ENNReal
 
 variable {D r b R d ρ : ℝ} {χ : Torus → ℝ} {F : TensorField} {u W : Slice} {G : Residual}
 
@@ -379,8 +379,8 @@ orientation-preserving property of the cross product.
 
 section
 
-open MeasureTheory Chart Bogovskii Rotations Set Metric
-open scoped Real ContDiff
+open Set Metric
+open scoped ContDiff
 
 variable {u : Slice} {f : Torus → ℝ} {r b : ℝ}
 
@@ -548,8 +548,7 @@ then expressed via the local operator action.
 
 section
 
-open MeasureTheory Chart Bogovskii Rotations
-open scoped Real ENNReal
+open scoped ENNReal
 
 variable {u : Slice} {χ : Torus → ℝ} {D d r b : ℝ} {F : TensorField} {G : Residual}
 
@@ -684,7 +683,6 @@ Commutes the local segment operator with finite sums solely for smooth inputs su
 
 section
 
-open MeasureTheory Chart Bogovskii
 open scoped ContDiff
 
 variable {f g χ : Torus → ℝ} {r b : ℝ} {w : ℝ → ℝ} {u v : Slice}
@@ -707,7 +705,7 @@ private theorem localSegment_add (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
         (f := fun t : ℝ => (x,t)) (continuous_const.prodMk continuous_id))).intervalIntegrable _ _
   have h (t : ℝ) (x : Vec) : slab (density hr) (compactLift (f+g)) id t x =
       slab (density hr) (compactLift f) id t x + slab (density hr) (compactLift g) id t x := by
-    unfold slab
+    unfold Bogovskii.slab
     rw [← integral_add (hi hf hs t x) (hi hg ht t x)]
     refine integral_congr_ae (ae_of_all _ fun z => ?_)
     simp only [fiber, compactLift]
@@ -805,9 +803,6 @@ counting the vector mass of the segment operator once per scalar input.
 -/
 
 section
-
-open MeasureTheory Chart Bogovskii
-open scoped Real
 
 variable {u v : Slice} {r b : ℝ}
 

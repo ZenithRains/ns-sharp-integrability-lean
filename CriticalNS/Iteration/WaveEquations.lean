@@ -27,6 +27,9 @@ Monograph chapter `CriticalNS.Iteration.WaveEquations` consolidating 10 topologi
 public section
 noncomputable section
 
+open MeasureTheory Set Filter CriticalNS.Fourier CriticalNS.Scheme
+open scoped Real NNReal
+
 namespace CriticalNS.Fourier
 
 /-!
@@ -37,7 +40,6 @@ Zeroth- and first-order time terms require one and two inverse widths, respectiv
 -/
 
 open Scale Bogovskii Radial
-open scoped Real
 
 variable {i j : ℝ} {N n k p : ℕ}
 
@@ -173,7 +175,6 @@ namespace CriticalNS
 Uniform spatial bounds for test fields and the stress part of the error; test fields may have nonzero spatial mean.
 -/
 
-open MeasureTheory Set Filter CriticalNS.Fourier
 open scoped Topology ENNReal ContDiff
 
 variable {I : Set ℝ} {φ : Velocity}
@@ -254,6 +255,8 @@ end CriticalNS
 
 namespace CriticalNS.Scheme
 
+open Chart Rotations Damped Pulse Scale Directions ChoiceSpace Hill
+
 /-!
 ## Grid Wave Equation
 
@@ -262,16 +265,13 @@ Single terms and finite sums on the grid. Amplitude-derivative sources and time 
 
 section
 
-open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
-open scoped Real ContDiff NNReal
+open scoped ContDiff
 
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
 
     {i : GridIndex J} {l γ a T : ℝ} {E : ℝ → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec}
-
-open Hill
 
 variable {V : Velocity} {u v y U Y : Slice} {F F₀ Ry : Residual} {ℓ ν : ℝ}
 
@@ -392,16 +392,13 @@ Compute switching force and stress costs along realized orbits. Retain exact dis
 
 section
 
-open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
-open scoped Real ContDiff NNReal
+open scoped ContDiff
 
 variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q b m D t s : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
 
     {i : GridIndex J} {l γ a T : ℝ} {E : ℝ → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec}
-
-open Hill
 
 open scoped ENNReal
 
@@ -606,8 +603,8 @@ section
 
 namespace CriticalNS.Fourier
 
-open Damped Chart Radial Pulse Rotations CriticalNS.Scheme MeasureTheory Set
-open scoped Real RealInnerProductSpace
+open Damped Chart Radial Pulse Rotations
+open scoped RealInnerProductSpace
 
 variable {D R r b g : ℝ} {u v z w : Slice} {χ : Torus → ℝ}
 
@@ -730,8 +727,7 @@ end CriticalNS.Fourier
 
 namespace CriticalNS.Scale
 
-open Damped CriticalNS.Fourier Chart Radial MeasureTheory Set Filter
-open scoped Real
+open Damped Chart Radial
 
 variable [CriticalNS.Scale.Exponents]
 variable {E : ℝ → ℝ} {b a c q t : ℝ}
@@ -756,6 +752,8 @@ end
 
 namespace CriticalNS.Scale
 
+open Damped
+
 /-!
 ## Scale Substitution for the Linear Commutator
 
@@ -765,8 +763,8 @@ achieving the full p when band depth is bounded. The realized extended radius sa
 
 section
 
-open Damped CriticalNS.Fourier Chart Radial MeasureTheory Set Filter
-open scoped Real ENNReal NNReal
+open Chart Radial
+open scoped ENNReal
 
 variable {E : ℝ → ℝ} {N n k : ℕ} {b a d g p c C R : ℝ}
 
@@ -965,8 +963,6 @@ private theorem eventual_linear {θ η₀ ε : ℝ} (hE : LipEnergy E) (hc : 0 <
     (extended_power_step (pace := pace) hE hc N n t) hℓ c hK hW hA hh
   exact ⟨hf.trans_lt (h₁ n),hs.trans_lt (h₂ n)⟩
 
-open CriticalNS.Scheme
-
 theorem eventual_linear_grid {T U₀ M₀ κ θ η₀ ε : ℝ} (hE : LipEnergy E) (hc : 0 < c)
     (hK : 0 ≤ K) (hT : 0 ≤ T) (hu : 0 ≤ U₀) (hm : 0 ≤ M₀)
     (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1 / 4) (i j : ℕ)
@@ -1013,9 +1009,6 @@ Convert activity conditions into a uniform radius comparison. Direct comparison 
 -/
 
 section
-
-open Set Filter
-open scoped Real
 
 variable {E : ℝ → ℝ} {N n : ℕ} {c b R κ ℓ : ℝ}
 
@@ -1084,9 +1077,6 @@ merging with the ball-volume factor only at the end so local energy and advectio
 
 section
 
-open Damped CriticalNS.Fourier CriticalNS.Scheme Filter
-open scoped Real
-
 variable {T d g W p κ : ℝ}
 
 private theorem peak_le_localPair {P : ℝ} (hP : 0 ≤ P) (Q : ℝ) : P ≤ max Q (π*4/3*P) :=
@@ -1151,9 +1141,6 @@ the three coefficients retain m^8, m^15, and m^14, respectively, and decay as B^
 -/
 
 section
-
-open CriticalNS.Fourier
-open scoped Real
 
 variable {D R ℓ h b κ A C P Q W : ℝ} {N n j : ℕ}
 
@@ -1243,9 +1230,6 @@ section
 
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
-
-open Damped CriticalNS.Fourier CriticalNS.Scheme Filter
-open scoped Real
 
 variable {E : ℝ → ℝ} {c W p θ ε : ℝ}
 

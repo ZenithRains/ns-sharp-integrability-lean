@@ -26,6 +26,9 @@ Monograph chapter `CriticalNS.Vortex.PrimaryWindows` consolidating 11 topologica
 public section
 noncomputable section
 
+open CriticalNS.Fourier Set MeasureTheory Metric Filter
+open scoped Real RealInnerProductSpace FourierTransform Topology
+
 namespace CriticalNS.Damped
 
 /-!
@@ -36,7 +39,7 @@ and heat decay rate are kept as independent parameters, and if the time weight
 vanishes where the heat age is below D, the exponential retains the cutoff gain.
 -/
 
-open Chart CriticalNS.Fourier Set MeasureTheory
+open Chart
 open scoped ENNReal
 
 /-! Three inputs for the physical old velocity on the transport window, independent of frequency bands and the heat terminal time. -/
@@ -219,7 +222,6 @@ Transpose of the curl preimage: with displacement z = u − y, one has (y − u)
 
 section
 
-open Set Metric MeasureTheory
 open scoped ContDiff
 
 variable {ρ : Vec → ℝ} {f : Vec → Vec} {A B : ℝ}
@@ -319,7 +321,6 @@ orders.
 
 section
 
-open Set Metric MeasureTheory
 open scoped ContDiff
 
 /-! Here i counts the number of derivatives falling on the input. -/
@@ -406,8 +407,8 @@ cancel in the contraction of row divergence, and symmetry, tracelessness,
 ball support, and both total norms are compatible with rotation.
 -/
 
-open MeasureTheory Rotations Chart
-open scoped Real ENNReal RealInnerProductSpace
+open Rotations Chart
+open scoped ENNReal
 
 variable {F H : TensorField} {u : Slice} {G : Residual} {D d r : ℝ}
   {m : (Axis → ℤ) → ℂ}
@@ -606,7 +607,6 @@ mean-zero divergence-free test fields. Differentiating in heat age does not
 increase the spatial derivative order required in subsequent transport estimates.
 -/
 
-open CriticalNS.Fourier Set MeasureTheory
 open scoped ENNReal
 
 variable {L d ν s t c R A τ : ℝ} {Y : ℝ → Slice} {G : Residual}
@@ -657,8 +657,7 @@ namespace CriticalNS.Bogovskii
 Arbitrary-order endpoint estimates for the normalized derivative density, retaining the density constant and number of directions at each order.
 -/
 
-open Set Metric MeasureTheory
-open scoped ContDiff Real
+open scoped ContDiff
 
 variable {R : ℝ} {f : Vec → ℝ} {w : ℝ → ℝ} {d l : List Vec}
 
@@ -753,8 +752,8 @@ projected row divergence in the sense of tests commute with averaging, without
 requiring equivariance of the original tensor.
 -/
 
-open MeasureTheory Rotations Chart
-open scoped Real ENNReal RealInnerProductSpace
+open Rotations Chart
+open scoped ENNReal
 
 variable {ι : Type*} [Fintype ι] {V : ι → TensorField} {F : TensorField} {D r : ℝ}
 
@@ -933,7 +932,7 @@ namespace CriticalNS.Bogovskii
 Leaves one input derivative to integration by parts in displacement, counting all remaining directional derivatives at their exact orders.
 -/
 
-open Set Metric MeasureTheory ContinuousLinearMap
+open ContinuousLinearMap
 open scoped ContDiff
 
 variable {f ρ : Vec → ℝ} {R s P : ℝ} {u v : Vec} {w : ℝ → ℝ} {d l : List Vec}
@@ -1041,6 +1040,8 @@ end CriticalNS.Bogovskii
 
 namespace CriticalNS.Scheme
 
+open Chart Rotations Damped
+
 /-!
 ## Heat Center
 
@@ -1049,8 +1050,7 @@ After centering the original distribution, the finite options remain exactly cen
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
 variable {ι : Type*} [Fintype ι] {p : ι → ℝ} {G : ι → Residual}
   {D r d : ℝ}
@@ -1109,8 +1109,7 @@ Test-by-test expectation and centering of projected sources over the probability
 
 section
 
-open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
-open scoped Real FourierTransform Topology ContDiff
+open scoped ContDiff
 
 open scoped ENNReal
 variable {X : Type*} [MeasurableSpace X] [TopologicalSpace X] [OpensMeasurableSpace X]
@@ -1175,8 +1174,8 @@ the amplitude derivative over the entire time window. Given the primary option,
 both amplitude and travel are independent of direction.
 -/
 
-open MeasureTheory Set Filter Metric CriticalNS.Fourier Chart Rotations
-open scoped Real RealInnerProductSpace Topology ContDiff ENNReal
+open Chart Rotations
+open scoped ContDiff ENNReal
 
 open Pulse CriticalNS.Scheme
 variable {A : ℝ → ℝ} {a b : ℝ}

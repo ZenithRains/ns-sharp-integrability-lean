@@ -24,6 +24,9 @@ Monograph chapter `CriticalNS.Iteration.InnerAdvection` consolidating 15 topolog
 public section
 noncomputable section
 
+open Set MeasureTheory Metric CriticalNS.Fourier Filter CriticalNS.HarmonicMean
+open scoped Real RealInnerProductSpace Topology NNReal
+
 namespace CriticalNS.Fourier
 
 /-!
@@ -32,8 +35,8 @@ namespace CriticalNS.Fourier
 Cancellation in the mixed-stress localization from Section 5; the test field need only be constant on the closed inner ball.
 -/
 
-open Set MeasureTheory Chart Radial Damped Rotations
-open scoped Real RealInnerProductSpace ENNReal
+open Chart Radial Damped Rotations
+open scoped ENNReal
 
 variable {D R i j b : ℝ} {F : TensorField} {χ : Torus → ℝ} {v z w : Slice}
 
@@ -170,8 +173,7 @@ namespace CriticalNS.Bogovskii
 For test fields decaying along the segment, the displacement length is replaced by the decay scale while keeping the arctan endpoint.
 -/
 
-open Set Metric MeasureTheory CriticalNS.Fourier
-open scoped Real ContDiff
+open scoped ContDiff
 
 variable {t b r M : ℝ} {u y x : Vec} {φ : Vec → Vec}
 
@@ -241,8 +243,7 @@ namespace CriticalNS.Fourier
 Pre-projection localization difference across layers 13 through 17. Separation is used only at the inputs of the line-segment operator.
 -/
 
-open MeasureTheory Chart Bogovskii Radial
-open scoped Real
+open Chart Bogovskii Radial
 
 variable {D R r b : ℝ} {u z : Slice}
 
@@ -310,9 +311,6 @@ Retain the bandwise mass, band-free bound, and powers of the realized radius low
 Only the coefficients are handled here; verifying the commutator estimate for the field itself is a separate analytic proposition.
 -/
 
-open Set Filter
-open scoped Topology NNReal
-
 open Damped
 variable {b R d p c : ℝ}
 
@@ -335,8 +333,7 @@ Torus proof of the relation vlocalone. For any splitting scale r, short waves us
 while long waves use the vorticity support radius R. Setting r = R confines the band count solely to the zeroth-order velocity mass.
 -/
 
-open MeasureTheory Chart Damped
-open scoped Real
+open Chart Damped
 
 variable {L R r B : ℝ} {v : Slice}
 
@@ -452,6 +449,8 @@ end CriticalNS.Fourier
 
 namespace CriticalNS.HarmonicMean
 
+open Hill Bogovskii Chart
+
 /-!
 ## Mean Control
 
@@ -460,8 +459,7 @@ Four smooth averages suffice to close the physical-scale estimates for local vel
 
 section
 
-open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
-open scoped Real RealInnerProductSpace ContDiff Topology
+open scoped ContDiff
 
 variable {u : Slice} {t D A M R ρ : ℝ} {x : Torus} {C : (Vec → ℝ) → ℝ}
 
@@ -489,18 +487,11 @@ private theorem gradient_of_means (hD : 0 < D) (ht : 0 < t) (hu : SmoothSlice u)
     Real.norm_of_nonneg (by positivity : 0 ≤ t^2 * M)]
   ring
 
-end
-
 /-!
 ## Unit Test Decay
 
 When the cutoff acts on the projected test kernel, the cost involves only the test radius times the cutoff gradient.
 -/
-
-section
-
-open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
-open scoped Real RealInnerProductSpace ContDiff Topology
 
 variable {u : Slice} {K : Vec → ℝ} {χ : Torus → ℝ} {t r b G : ℝ} {x : Torus}
 
@@ -611,8 +602,8 @@ namespace CriticalNS.Fourier
 Inner second-derivative bound for velocity localization. The intermediate layer a remains optional, and an arbitrary-direction version is also given beyond the first two orders.
 -/
 
-open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
-open scoped ContDiff Real
+open Hill Bogovskii Chart Radial
+open scoped ContDiff
 
 variable [CriticalNS.Scale.Exponents] {D R a : ℝ} {z : Slice} {x : Torus}
 
@@ -718,6 +709,8 @@ end CriticalNS.Fourier
 
 namespace CriticalNS.Scale
 
+open Damped
+
 /-!
 ## Local Advection
 
@@ -727,10 +720,6 @@ at √B/R. When the prior field is nonzero, e > 2 gives the stronger bound R ≥
 
 section
 
-open Set Filter
-open scoped Topology NNReal
-
-open Damped
 variable {b R d a c : ℝ}
 
 theorem advection_mass_inner (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
@@ -757,8 +746,6 @@ theorem radius_active {E : ℝ → ℝ} {t : ℝ} (he : ∀ t, 0 ≤ E t) (hc : 
   have h : 2 * η b 0 ≤ energyTime E b a t := by simpa [η] using ht
   simpa using shellRadius_lower he hc hb ha h
 
-end
-
 /-!
 ## Local Dyadic
 
@@ -766,12 +753,6 @@ The stress coefficient on each band lies below two geometric curves. Summing the
 yields total constant 2 + 8/7, independent of the ratio of maximum to minimum frequency.
 -/
 
-section
-
-open Set Filter
-open scoped Topology NNReal
-
-open Damped
 variable {b d D R : ℝ}
 
 private theorem min_profiles (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
@@ -885,8 +866,8 @@ namespace CriticalNS.Fourier
 Projection difference on the closed ball of layer 8. For any 8 < a < 13, local remainder and global mass are priced separately.
 -/
 
-open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
-open scoped ContDiff Real
+open Hill Bogovskii Chart Radial
+open scoped ContDiff
 
 variable [CriticalNS.Scale.Exponents] {D R a : ℝ} {z : Slice} {x : Torus}
 
@@ -925,9 +906,6 @@ namespace CriticalNS.Scale
 
 Choose the threshold at the intersection of the short- and long-band scaling curves on the positive half-line. Retain the full denominator and active-radius dependence alongside separate exponents.
 -/
-
-open Set Filter
-open scoped Topology NNReal
 
 open Real
 
@@ -1074,6 +1052,8 @@ end CriticalNS.Scale
 
 namespace CriticalNS.Fourier
 
+open Hill Bogovskii Chart Radial
+
 /-!
 ## Inner Decay
 
@@ -1082,8 +1062,7 @@ Integrate the projected test kernel along the segment first, avoiding charging t
 
 section
 
-open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
-open scoped ContDiff Real
+open scoped ContDiff
 
 variable {D R a : ℝ} {z : Slice} {x : Torus}
 
@@ -1141,8 +1120,7 @@ Two refined constants and a uniform quartic inverse-width bound at layer 11.
 
 section
 
-open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
-open scoped ContDiff Real
+open scoped ContDiff
 
 section
 variable [CriticalNS.Scale.Exponents]
@@ -1230,8 +1208,7 @@ On layer 8, the velocity difference requires only the cubed inverse width, while
 
 section
 
-open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
-open scoped ContDiff Real
+open scoped ContDiff
 
 variable {D R : ℝ} {z : Slice} {x : Torus}
 
