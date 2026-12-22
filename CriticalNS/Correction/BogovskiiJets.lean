@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Positivity
@@ -35,7 +36,8 @@ namespace CriticalNS.Bogovskii
 /-!
 ## Bogovskii Rate
 
-Logarithmic radial derivative of the normalized segment density. Factoring out R'/R leaves a kernel of the same scale as the original density.
+Logarithmic radial derivative of the normalized segment density. Factoring out R'/R leaves a kernel
+given by the same 3D L¹-preserving dilation `dilate3` as the original density.
 -/
 
 section
@@ -44,62 +46,47 @@ open scoped ContDiff
 
 variable {r r₀ t d : ℝ} {R : ℝ → ℝ}
 
-@[expose] def rateProfile (x : Vec) : ℝ :=
-  -3 * density zero_lt_one x - fderiv ℝ (density zero_lt_one) x x
-
-@[expose] def densityRate (_hr : 0 < r) (x : Vec) : ℝ := (r^3)⁻¹ * rateProfile (r⁻¹ • x)
+@[expose] def rateProfile (x : Vec) : ℝ := -3 * density zero_lt_one x - fderiv ℝ (density zero_lt_one) x x
+@[expose] def densityRate (_hr : 0 < r) (x : Vec) : ℝ := dilate3 r rateProfile x
 
 private theorem rateProfile_smooth : ContDiff ℝ ∞ rateProfile :=
   (contDiff_const.mul (density_smooth zero_lt_one)).sub
     (((density_smooth zero_lt_one).fderiv_right (by simp)).clm_apply contDiff_id)
 
-theorem densityRate_smooth (hr : 0 < r) : ContDiff ℝ ∞ (densityRate hr) :=
-  contDiff_const.mul (rateProfile_smooth.comp (contDiff_id.const_smul r⁻¹))
+private theorem rateProfile_tsupport : tsupport rateProfile ⊆ closedBall 0 (1 / 16) :=
+  closure_minimal (fun x hx => mem_closedBall_zero_iff.mpr <| le_of_not_gt fun h => hx <| by
+    have hs : x ∉ tsupport (density zero_lt_one) := by rw [density_tsupport, mem_closedBall_zero_iff]; exact h.not_ge
+    rw [rateProfile, image_eq_zero_of_notMem_tsupport hs, fderiv_of_notMem_tsupport ℝ hs, zero_apply, mul_zero, sub_zero])
+    isClosed_closedBall
 
-private theorem rateProfile_outside (x : Vec) (hx : (1:ℝ)/16 < ‖x‖) : rateProfile x = 0 := by
-  have hs : x ∉ tsupport (density zero_lt_one) := by
-    rw [density_tsupport,mem_closedBall,dist_zero_right]
-    exact hx.not_ge
-  rw [rateProfile,image_eq_zero_of_notMem_tsupport hs,fderiv_of_notMem_tsupport ℝ hs,
-    zero_apply,mul_zero,sub_zero]
+theorem densityRate_smooth (hr : 0 < r) : ContDiff ℝ ∞ (densityRate hr) := dilate3_smooth r rateProfile_smooth
 
-private theorem densityRate_outside (hr : 0 < r) (x : Vec) (hx : r/16 < ‖x‖) : densityRate hr x = 0 := by
-  rw [densityRate,rateProfile_outside,mul_zero]
-  rw [norm_smul,Real.norm_of_nonneg (by positivity : 0 ≤ r⁻¹),inv_mul_eq_div,lt_div_iff₀ hr]
-  exact (show (1:ℝ)/16*r = r/16 by ring).trans_lt hx
-
-theorem densityRate_tsupport (hr : 0 < r) : tsupport (densityRate hr) ⊆ closedBall 0 (r/16) := by
-  refine closure_minimal (fun x hx => ?_) isClosed_closedBall
-  rw [mem_closedBall,dist_zero_right]
-  exact le_of_not_gt (fun h => hx (densityRate_outside hr x h))
+theorem densityRate_tsupport (hr : 0 < r) : tsupport (densityRate hr) ⊆ closedBall 0 (r / 16) := by
+  rw [show densityRate hr = dilate3 r rateProfile from rfl]
+  simpa only [mul_one_div] using dilate3_tsupport hr rateProfile_tsupport
 
 theorem densityRate_compact (hr : 0 < r) : HasCompactSupport (densityRate hr) :=
-  HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall 0 (r/16))
-    ((subset_tsupport _).trans (densityRate_tsupport hr))
-
-private def densityRateTop := sSup (range fun x => |rateProfile x|)
+  hasCompactSupport_of_tsupport_subset_closedBall (densityRate_tsupport hr)
 
 theorem density_hasDerivAt (hR : ∀ s, 0 < R s) (ht : HasDerivAt R d t) (x : Vec) :
     HasDerivAt (fun s => density (hR s) x) ((d / R t) * densityRate (hR t) x) t := by
   have hp := hR t
-  rw [show (fun s => density (hR s) x) =
-      fun s => (R s ^ 3)⁻¹ * density zero_lt_one ((R s)⁻¹ • x) from
+  rw [show (fun s => density (hR s) x) = fun s => (R s ^ 3)⁻¹ * density zero_lt_one ((R s)⁻¹ • x) from
     funext fun s => density_rescale (hR s) x]
-  have hi := ((ht.pow 3).inv (pow_ne_zero _ hp.ne'))
-  have hu := ((ht.inv hp.ne').smul_const x)
-  have hf := (((density_smooth zero_lt_one).differentiable (by simp))
-    ((R t)⁻¹ • x)).hasFDerivAt.comp_hasDerivAt t hu
+  have hi := (ht.pow 3).inv (pow_ne_zero _ hp.ne')
+  have hf := ((density_smooth zero_lt_one).differentiable (by simp) ((R t)⁻¹ • x)).hasFDerivAt.comp_hasDerivAt t
+    ((ht.inv hp.ne').smul_const x)
   refine (hi.mul hf).congr_deriv ?_
-  simp only [Function.comp_apply,densityRate,rateProfile,map_smul,smul_eq_mul,Nat.cast_ofNat,Pi.inv_apply,Pi.pow_apply]
-  field_simp
-  ring
+  simp only [Function.comp_apply, densityRate, dilate3, rateProfile, map_smul, smul_eq_mul,
+    Nat.cast_ofNat, Pi.inv_apply, Pi.pow_apply]; field_simp; ring
 
 end
 
 /-!
 ## Bogovskii Slab
 
-For fixed segment parameters, move all spatial derivatives from the input onto the density and displacement to avoid derivative loss on the input.
+For fixed segment parameters, move all spatial derivatives from the input onto the density and
+displacement using the unified `dir_slab_scaled` identity.
 -/
 
 section
@@ -109,141 +96,67 @@ open scoped ContDiff
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {ρ f : Vec → ℝ} {A B : ℝ} {w : ℝ → ℝ} {K : Vec → F}
 
-private theorem slab_parts_const (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (v w : Vec) (t : ℝ) (x : Vec) :
-    (1-t) • slab ρ (dir v f) (fun _ => w) t x =
-      t • slab (dir v ρ) f (fun _ => w) t x := by
-  let a := fun z : Vec => f (x+(t-1) • z)
-  let b := fun z : Vec => ρ (x+t • z) • w
-  have ha : ContDiff ℝ ∞ a := by unfold a; fun_prop
-  have hb : ContDiff ℝ ∞ b := by unfold b; fun_prop
-  have ha' : (fun z => fderiv ℝ a z v • b z) =
-      fun z => (t-1) • fiber ρ (dir v f) (fun _ => w) t x z := by
-    funext z
-    change dir v a z • b z = _
-    unfold a b
-    rw [dir_shift hf]
-    simp only [fiber,smul_smul]
-    ring_nf
-  have hb' : (fun z => a z • fderiv ℝ b z v) =
-      fun z => t • fiber (dir v ρ) f (fun _ => w) t x z := by
-    funext z
-    let g := fun y => ρ (x+t • y)
-    have hg : DifferentiableAt ℝ g z :=
-      (hρ.differentiable (by simp) _).comp z (by fun_prop)
-    change a z • fderiv ℝ (fun y => g y • w) z v = _
-    rw [fderiv_smul_const hg]
-    change a z • dir v g z • w = _
-    unfold a g
-    rw [dir_shift hρ]
-    simp only [fiber,smul_smul]
-    ring_nf
-  have hab : (fun z => a z • b z) = fiber ρ f (fun _ => w) t x := by
-    funext z
-    simp only [a,b,fiber,smul_smul,mul_comm]
-  have hK : ContDiff ℝ ∞ (fun _ : Vec => w) := contDiff_const
-  have h₁ := integrable_fiber hρ (contDiff_dir v hf) hsρ
-    ((tsupport_dir v f).trans hsf) hK t x
-  have h₂ := integrable_fiber (contDiff_dir v hρ) hf
-    ((tsupport_dir v ρ).trans hsρ) hsf hK t x
-  have hp := integral_smul_fderiv_eq_neg_fderiv_smul_of_integrable (f := a) (g := b)
-    (v := v) (μ := volume) (by rw [ha']; exact h₁.smul (t-1))
-    (by rw [hb']; exact h₂.smul t)
-    (by rw [hab]; exact integrable_fiber hρ hf hsρ hsf hK t x)
-    (fun z _ => ha.differentiable (by simp) z) (fun z _ => hb.differentiable (by simp) z)
-  rw [ha',hb',integral_smul,integral_smul,← neg_smul,neg_sub] at hp
-  exact hp.symm
-
-private theorem dir_slab_id_scaled (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (v : Vec) (t : ℝ) :
-    (1-t) • dir v (slab ρ f id t) =
-      slab ρ f (fun _ => v) t + slab (dir v ρ) f id t := by
-  funext x
-  rw [Pi.smul_apply,Pi.add_apply,dir_slab hρ hf hsρ hsf contDiff_id,smul_add,
-    slab_parts hρ hf hsρ hsf]
-  module
-
-private theorem dir_slab_const_scaled (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (v w : Vec) (t : ℝ) :
-    (1-t) • dir v (slab ρ f (fun _ => w) t) =
-      slab (dir v ρ) f (fun _ => w) t := by
-  funext x
-  rw [Pi.smul_apply,dir_slab hρ hf hsρ hsf contDiff_const,smul_add,
-    slab_parts_const hρ hf hsρ hsf]
-  module
-
 private theorem smooth_slab (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (hK : ContDiff ℝ ∞ K) (t : ℝ) : ContDiff ℝ ∞ (slab ρ f K t) :=
-  (contDiff_slab hρ hf hsρ hsf hK).comp (contDiff_id.prodMk contDiff_const)
+    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B) (hK : ContDiff ℝ ∞ K) (t : ℝ) :
+    ContDiff ℝ ∞ (slab ρ f K t) := (contDiff_slab hρ hf hsρ hsf hK).comp (contDiff_id.prodMk contDiff_const)
 
 private theorem dirs_slab_id_scaled (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (l : List Vec) (v : Vec) (t : ℝ) :
-    (1-t) • dirs (l++[v]) (slab ρ f id t) =
-      dirs l (slab ρ f (fun _ => v) t) + dirs l (slab (dir v ρ) f id t) := by
-  rw [dirs_append,dirs_cons,dirs_nil,
-    ← dirs_smul (contDiff_dir v (smooth_slab hρ hf hsρ hsf contDiff_id t)),
-    dir_slab_id_scaled hρ hf hsρ hsf]
+    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B) (l : List Vec) (v : Vec) (t : ℝ) :
+    (1 - t) • dirs (l ++ [v]) (slab ρ f id t) = dirs l (slab ρ f (fun _ => v) t) + dirs l (slab (dir v ρ) f id t) := by
+  have h1 : (1 - t) • dir v (slab ρ f id t) = slab ρ f (fun _ => v) t + slab (dir v ρ) f id t := funext fun x => by
+    simpa only [Pi.smul_apply, Pi.add_apply, show dir v (id : Vec → Vec) = fun _ => v from funext fun _ => by simp [dir]] using
+      dir_slab_scaled hρ hf hsρ hsf contDiff_id v t x
+  rw [dirs_append, dirs_cons, dirs_nil, ← dirs_smul (contDiff_dir v (smooth_slab hρ hf hsρ hsf contDiff_id t)), h1]
   exact dirs_add (smooth_slab hρ hf hsρ hsf contDiff_const t)
     (smooth_slab (contDiff_dir v hρ) hf ((tsupport_dir _ _).trans hsρ) hsf contDiff_id t) l
 
 private theorem dirs_slab_const_scaled (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (l : List Vec) (w : Vec) (t : ℝ) :
-    ((1-t)^l.length) • dirs l (slab ρ f (fun _ => w) t) =
-      slab (dirs l ρ) f (fun _ => w) t := by
+    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B) (l : List Vec) (w : Vec) (t : ℝ) :
+    ((1 - t) ^ l.length) • dirs l (slab ρ f (fun _ => w) t) = slab (dirs l ρ) f (fun _ => w) t := by
   induction l using List.reverseRec generalizing ρ with
   | nil => simp [dirs_nil]
   | append_singleton l v ih =>
-    have hc := smooth_slab hρ hf hsρ hsf
-      (show ContDiff ℝ ∞ (fun _ : Vec => w) from contDiff_const) t
-    rw [List.length_append,List.length_singleton,pow_succ,mul_smul,
-      dirs_append,dirs_cons,dirs_nil,← dirs_smul (contDiff_dir v hc),
-      dir_slab_const_scaled hρ hf hsρ hsf,dirs_append,dirs_cons,dirs_nil]
+    have hc := smooth_slab hρ hf hsρ hsf (show ContDiff ℝ ∞ (fun _ : Vec => w) from contDiff_const) t
+    have h1 : (1 - t) • dir v (slab ρ f (fun _ => w) t) = slab (dir v ρ) f (fun _ => w) t := funext fun x => by
+      have h0 : slab ρ f (dir v (fun _ : Vec => w)) t x = 0 := by simp [slab, fiber, dir]
+      simpa only [Pi.smul_apply, h0, zero_add] using
+        dir_slab_scaled hρ hf hsρ hsf (show ContDiff ℝ ∞ (fun _ : Vec => w) from contDiff_const) v t x
+    rw [List.length_append, List.length_singleton, pow_succ, mul_smul, dirs_append, dirs_cons, dirs_nil,
+      ← dirs_smul (contDiff_dir v hc), h1, dirs_append, dirs_cons, dirs_nil]
     exact ih (contDiff_dir v hρ) ((tsupport_dir _ _).trans hsρ)
 
 variable [CompleteSpace F]
 
 private theorem dirs_dir_slab (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (hK : ContDiff ℝ ∞ K) (l : List Vec) (v : Vec) (t : ℝ) :
-    dirs (l++[v]) (slab ρ f K t) =
-      dirs l (slab ρ (dir v f) K t) + dirs l (slab (dir v ρ) f K t) := by
-  have he : dir v (slab ρ f K t) =
-      slab ρ (dir v f) K t + slab (dir v ρ) f K t :=
-    funext (dir_slab hρ hf hsρ hsf hK v t)
-  rw [dirs_append,dirs_cons,dirs_nil,he]
-  exact dirs_add
-    (smooth_slab hρ (contDiff_dir v hf) hsρ ((tsupport_dir _ _).trans hsf) hK t)
+    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B) (hK : ContDiff ℝ ∞ K)
+    (l : List Vec) (v : Vec) (t : ℝ) :
+    dirs (l ++ [v]) (slab ρ f K t) = dirs l (slab ρ (dir v f) K t) + dirs l (slab (dir v ρ) f K t) := by
+  rw [dirs_append, dirs_cons, dirs_nil, show dir v (slab ρ f K t) =
+      slab ρ (dir v f) K t + slab (dir v ρ) f K t from funext (dir_slab hρ hf hsρ hsf hK v t)]
+  exact dirs_add (smooth_slab hρ (contDiff_dir v hf) hsρ ((tsupport_dir _ _).trans hsf) hK t)
     (smooth_slab (contDiff_dir v hρ) hf ((tsupport_dir _ _).trans hsρ) hsf hK t) l
 
 private theorem continuous_dirs_slab (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (hK : ContDiff ℝ ∞ K) (l : List Vec) (x : Vec) :
-    Continuous (fun t => dirs l (slab ρ f K t) x) := by
+    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B) (hK : ContDiff ℝ ∞ K)
+    (l : List Vec) (x : Vec) : Continuous (fun t => dirs l (slab ρ f K t) x) := by
   induction l using List.reverseRec generalizing ρ f with
   | nil => exact continuous_slab_time hρ hf hsρ hsf hK x
   | append_singleton l v ih =>
-    simp only [dirs_dir_slab hρ hf hsρ hsf hK,Pi.add_apply]
+    simp only [dirs_dir_slab hρ hf hsρ hsf hK, Pi.add_apply]
     exact (ih hρ (contDiff_dir v hf) hsρ ((tsupport_dir _ _).trans hsf)).add
       (ih (contDiff_dir v hρ) hf ((tsupport_dir _ _).trans hsρ) hsf)
 
 private theorem dirs_weighted_eq (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (hK : ContDiff ℝ ∞ K) (hw : ContDiff ℝ ∞ w) (l : List Vec) (x : Vec) :
-    dirs l (weighted w ρ f K) x = ∫ t in (0:ℝ)..1, w t • dirs l (slab ρ f K t) x := by
+    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B) (hK : ContDiff ℝ ∞ K)
+    (hw : ContDiff ℝ ∞ w) (l : List Vec) (x : Vec) :
+    dirs l (weighted w ρ f K) x = ∫ t in (0 : ℝ)..1, w t • dirs l (slab ρ f K t) x := by
   induction l using List.reverseRec generalizing ρ f with
   | nil => rfl
   | append_singleton l v ih =>
-    have hs := (tsupport_dir v f).trans hsf
-    have hs' := (tsupport_dir v ρ).trans hsρ
-    rw [dirs_append,dirs_cons,dirs_nil,dirs_dir_weighted hρ hf hsρ hsf hK hw,
-      Pi.add_apply,ih hρ (contDiff_dir v hf) hsρ hs,ih (contDiff_dir v hρ) hf hs' hsf]
-    simp only [dirs_dir_slab hρ hf hsρ hsf hK,Pi.add_apply,smul_add]
+    have hs := (tsupport_dir v f).trans hsf; have hs' := (tsupport_dir v ρ).trans hsρ
+    rw [dirs_append, dirs_cons, dirs_nil, dirs_dir_weighted hρ hf hsρ hsf hK hw,
+      Pi.add_apply, ih hρ (contDiff_dir v hf) hsρ hs, ih (contDiff_dir v hρ) hf hs' hsf]
+    simp only [dirs_dir_slab hρ hf hsρ hsf hK, Pi.add_apply, smul_add]
     exact (intervalIntegral.integral_add
       ((hw.continuous.smul (continuous_dirs_slab hρ (contDiff_dir v hf) hsρ hs hK l x)).intervalIntegrable _ _)
       ((hw.continuous.smul (continuous_dirs_slab (contDiff_dir v hρ) hf hs' hsf hK l x)).intervalIntegrable _ _)).symm
@@ -266,88 +179,44 @@ open Bogovskii
 variable {χ : Torus → ℝ} {F : TensorField} {r s b t : ℝ} {K B : ℕ → ℝ} {n : ℕ}
 
 @[expose] def CutoffPartials (r : ℝ) (K : ℕ → ℝ) (n : ℕ) (χ : Torus → ℝ) : Prop :=
-  ∀ ks : List Axis, 1 ≤ ks.length → ks.length ≤ n →
-    ∀ x, |partials ks χ x| ≤ K ks.length / r^ks.length
+  ∀ ks : List Axis, 1 ≤ ks.length → ks.length ≤ n → ∀ x, |partials ks χ x| ≤ K ks.length / r ^ ks.length
 
 private def TensorPartials (s t : ℝ) (B : ℕ → ℝ) (n : ℕ) (F : TensorField) : Prop :=
-  ∀ i j, ∀ ks : List Axis, ks.length ≤ n →
-    partialMass ks (F i j) ≤ B ks.length * (t / s^ks.length)
+  ∀ i j, ∀ ks : List Axis, ks.length ≤ n → partialMass ks (F i j) ≤ B ks.length * (t / s ^ ks.length)
 
-def cutPiece (χ : Torus → ℝ) (F : TensorField) (i j : Axis) (is : List Axis) (x : Torus) : ℝ :=
-  partials is χ x * F i j x
-
-def divProduct (χ : Torus → ℝ) (F : TensorField) (i k : Axis) (x : Torus) : ℝ :=
-  tensorDiv F x i * partialX k χ x
-
-@[expose] def cutoffCost (z : ℝ) (K B : ℕ → ℝ) (m n : ℕ) : ℝ :=
-  leibnizSum n (fun a c => z^a * (K (a+m) * B c))
+def cutPiece (χ : Torus → ℝ) (F : TensorField) (i j : Axis) (is : List Axis) (x : Torus) : ℝ := partials is χ x * F i j x
+def divProduct (χ : Torus → ℝ) (F : TensorField) (i k : Axis) (x : Torus) : ℝ := tensorDiv F x i * partialX k χ x
+@[expose] def cutoffCost (z : ℝ) (K B : ℕ → ℝ) (m n : ℕ) : ℝ := leibnizSum n (fun a c => z ^ a * (K (a + m) * B c))
 
 private theorem cutPiece_smooth (hχ : SmoothScalar χ) (hF : SmoothTensor F) (i j : Axis) (is : List Axis) :
-    SmoothScalar (cutPiece χ F i j is) :=
-  ContDiff.mul (hχ.partials is) (hF i j)
+    SmoothScalar (cutPiece χ F i j is) := (hχ.partials is).mul (hF i j)
 
-private theorem cutPiece_outside (hc : ∀ x, b < flatDist x 0 → χ x = 0)
-    (F : TensorField) (i j : Axis) (is : List Axis) (x : Torus) (hx : b < flatDist x 0) :
-    cutPiece χ F i j is x = 0 := by
+private theorem cutPiece_outside (hc : ∀ x, b < flatDist x 0 → χ x = 0) (F : TensorField) (i j : Axis)
+    (is : List Axis) (x : Torus) (hx : b < flatDist x 0) : cutPiece χ F i j is x = 0 := by
   rw [cutPiece, partials_outside hc is x hx, zero_mul]
 
-private theorem divProduct_smooth (hχ : SmoothScalar χ) (hF : SmoothTensor F) (i k : Axis) :
-    SmoothScalar (divProduct χ F i k) :=
-  ContDiff.mul (hF.div i) (hχ.partialX k)
-
-private theorem divProduct_outside (hc : ∀ x, b < flatDist x 0 → χ x = 0)
-    (F : TensorField) (i k : Axis) (x : Torus) (hx : b < flatDist x 0) :
-    divProduct χ F i k x = 0 := by
-  rw [divProduct, partialX_outside hc hx, mul_zero]
-
-private theorem divProduct_eq (hχ : SmoothScalar χ) (hF : SmoothTensor F) (i k : Axis) :
-    divProduct χ F i k =
-      fun x => ∑ j, (partialX j (cutPiece χ F i j [k]) x - cutPiece χ F i j [j,k] x) := by
-  funext x
-  rw [divProduct, tensorDiv_apply, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  change partialX j (F i j) x * partialX k χ x =
-    partialX j (fun y => partialX k χ y * F i j y) x - partialX j (partialX k χ) x * F i j x
-  rw [partialX_mul (hχ.partialX k) (hF i j)]
-  ring
-
-private theorem cutPiece_bound (hr : 0 < r) (hp : 0 < s)
-    (hχ : SmoothScalar χ) (hF : SmoothTensor F) (i j : Axis) (is js : List Axis)
-    (hi : 1 ≤ is.length) {m : ℕ} (hK : CutoffPartials r K m χ)
+private theorem cutPiece_bound (hr : 0 < r) (hp : 0 < s) (hχ : SmoothScalar χ) (hF : SmoothTensor F)
+    (i j : Axis) (is js : List Axis) (hi : 1 ≤ is.length) {m : ℕ} (hK : CutoffPartials r K m χ)
     (hB : TensorPartials s t B n F) (ha : js.length + is.length ≤ m) (hb : js.length ≤ n) :
-    partialMass js (cutPiece χ F i j is) ≤
-      cutoffCost (s/r) K B is.length js.length * (t / r^is.length / s^js.length) := by
-  refine partialMass_mul_scaled hp hr hχ (hF i j) js is K B t ?_
+    partialMass js (cutPiece χ F i j is) ≤ cutoffCost (s / r) K B is.length js.length * (t / r ^ is.length / s ^ js.length) :=
+  partialMass_mul_scaled hp hr hχ (hF i j) js is K B t
+    (fun ks hk x => by simpa only [List.length_append] using hK (ks ++ is) (by rw [List.length_append]; omega) (by rw [List.length_append]; omega) x)
     (fun ks hk => hB i j ks (hk.trans hb))
-  intro ks hk x
-  simpa only [List.length_append] using
-    hK (ks++is) (by rw [List.length_append]; omega) (by rw [List.length_append]; omega) x
 
-private theorem tensorApply_eq_sum (χ : Torus → ℝ) (F : TensorField) (i : Axis) :
-    (fun x => tensorApply F (gradientX χ) x i) = (fun x => ∑ j, cutPiece χ F i j [j] x) := by
-  funext x
-  change (∑ j, F i j x * partialX j χ x) = _
-  exact Finset.sum_congr rfl fun j _ => mul_comm _ _
+private theorem sum_axes_le {a : Axis → ℝ} {T : ℝ} (h : ∀ j, a j ≤ T) : (∑ j, a j) ≤ 3 * T :=
+  (Finset.sum_le_sum (s := Finset.univ) fun j _ => h j).trans_eq (by simp [Axis])
 
-private theorem sum_axes_le {a : Axis → ℝ} {T : ℝ} (h : ∀ j, a j ≤ T) :
-    (∑ j, a j) ≤ 3 * T := by
-  refine (Finset.sum_le_sum (s := Finset.univ) (fun j _ => h j)).trans_eq ?_
-  simp [Axis]
-
-private theorem sliceMass_tensorApply_le (hr : 0 < r) (hp : 0 < s)
-    (hχ : SmoothScalar χ) (hF : SmoothTensor F) (js : List Axis)
-    {m : ℕ} (hK : CutoffPartials r K m χ) (hB : TensorPartials s t B n F)
+private theorem sliceMass_tensorApply_le (hr : 0 < r) (hp : 0 < s) (hχ : SmoothScalar χ) (hF : SmoothTensor F)
+    (js : List Axis) {m : ℕ} (hK : CutoffPartials r K m χ) (hB : TensorPartials s t B n F)
     (ha : js.length + 1 ≤ m) (hb : js.length ≤ n) :
-    sliceMass js (tensorApply F (gradientX χ)) ≤
-      9 * cutoffCost (s/r) K B 1 js.length * (t / r / s^js.length) := by
+    sliceMass js (tensorApply F (gradientX χ)) ≤ 9 * cutoffCost (s / r) K B 1 js.length * (t / r / s ^ js.length) := by
   refine (sliceMass_components (smooth_tensorApply hF (smooth_gradientX hχ)) js).trans ?_
-  rw [show (9:ℝ) = 3*3 by norm_num, mul_assoc, mul_assoc]
+  rw [show (9 : ℝ) = 3 * 3 by norm_num, mul_assoc, mul_assoc]
   refine sum_axes_le fun i => ?_
-  rw [tensorApply_eq_sum]
-  refine (partialMass_sum_le Finset.univ (V := fun j => cutPiece χ F i j [j])
-    (fun j _ => cutPiece_smooth hχ hF i j [j]) js).trans (sum_axes_le fun j => ?_)
-  simpa only [List.length_singleton, pow_one] using
-    cutPiece_bound hr hp hχ hF i j [j] js le_rfl hK hB ha hb
+  rw [show (fun x => tensorApply F (gradientX χ) x i) = fun x => ∑ j, cutPiece χ F i j [j] x from
+    funext fun x => by change (∑ j, F i j x * partialX j χ x) = _; exact Finset.sum_congr rfl fun _ _ => mul_comm _ _]
+  exact (partialMass_sum_le Finset.univ (fun j _ => cutPiece_smooth hχ hF i j [j]) js).trans
+    (sum_axes_le fun j => by simpa only [List.length_singleton, pow_one] using cutPiece_bound hr hp hχ hF i j [j] js le_rfl hK hB ha hb)
 
 end CriticalNS.Fourier
 
@@ -356,7 +225,7 @@ namespace CriticalNS.Bogovskii
 /-!
 ## Bogovskii Rate Mass
 
-The absolute mass of the radial derivative is scale-invariant; the segment length retains the input support radius.
+The absolute mass of the radial derivative is scale-invariant via `mass_dilate3`; the segment length retains the input support radius.
 -/
 
 section
@@ -366,17 +235,8 @@ open scoped ContDiff
 variable {r b V : ℝ} {f w : Vec → ℝ}
 
 @[expose] def densityRateMass := mass rateProfile
-
-theorem densityRateMass_nonneg : 0 ≤ densityRateMass :=
-  integral_nonneg fun _ => norm_nonneg _
-
-theorem mass_densityRate (hr : 0 < r) : mass (densityRate hr) = densityRateMass := by
-  unfold densityRateMass mass
-  simp_rw [densityRate,norm_mul,Real.norm_of_nonneg (by positivity : 0 ≤ (r ^ 3)⁻¹)]
-  rw [integral_const_mul,Measure.integral_comp_inv_smul_of_nonneg volume
-    (fun y => ‖rateProfile y‖) hr.le]
-  simp only [Vec,Axis,finrank_euclideanSpace_fin,smul_eq_mul]
-  field_simp
+theorem densityRateMass_nonneg : 0 ≤ densityRateMass := mass_nonneg _
+theorem mass_densityRate (hr : 0 < r) : mass (densityRate hr) = densityRateMass := mass_dilate3 hr rateProfile
 
 /-!
 ## Bogovskii Separated
@@ -387,121 +247,81 @@ Fixed-time bound under separated supports. The three-dimensional change of varia
 variable {ρ f : Vec → ℝ} {A B M N t δ : ℝ} {x : Vec}
 
 /-! Exact time cutoff from support endpoints and displacement bounds, without smoothing the separation distance. -/
-private theorem slab_zero_of_gap {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (hAB : 0 < A+B) (hsep : ∀ y ∈ tsupport f, δ*(A+B) ≤ ‖y-x‖)
-    (ht : 1-δ < t) (ht' : t ≤ 1) (K : Vec → F) : slab ρ f K t x = 0 := by
-  refine integral_eq_zero_of_ae (ae_of_all _ fun z => ?_)
-  by_contra h
-  have hz := displacement_le hsρ hsf h
-  have hg := hsep _ (fiber_ne_zero h).2
-  rw [add_sub_cancel_left,norm_smul,Real.norm_eq_abs,abs_sub_comm,
-    abs_of_nonneg (sub_nonneg.mpr ht')] at hg
-  exact (mul_lt_mul_of_pos_right (by linarith : 1-t < δ) hAB).not_ge
-    (hg.trans (mul_le_mul_of_nonneg_left hz (sub_nonneg.mpr ht')))
-
 private theorem dirs_slab_zero_of_gap {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [CompleteSpace F] {K : Vec → F} (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
     (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (hAB : 0 < A+B) (hsep : ∀ y ∈ tsupport f, δ*(A+B) ≤ ‖y-x‖)
-    (ht : 1-δ < t) (ht' : t ≤ 1) (hK : ContDiff ℝ ∞ K) (l : List Vec) :
-    dirs l (slab ρ f K t) x = 0 := by
+    (hAB : 0 < A + B) (hsep : ∀ y ∈ tsupport f, δ * (A + B) ≤ ‖y - x‖)
+    (ht : 1 - δ < t) (ht' : t ≤ 1) (hK : ContDiff ℝ ∞ K) (l : List Vec) : dirs l (slab ρ f K t) x = 0 := by
   induction l using List.reverseRec generalizing ρ f with
-  | nil => exact slab_zero_of_gap hsρ hsf hAB hsep ht ht' K
+  | nil =>
+    refine integral_eq_zero_of_ae (ae_of_all _ fun z => by_contra fun h => ?_)
+    have hg := hsep _ (fiber_ne_zero h).2
+    rw [add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr ht')] at hg
+    exact (mul_lt_mul_of_pos_right (by linarith : 1 - t < δ) hAB).not_ge
+      (hg.trans (mul_le_mul_of_nonneg_left (displacement_le hsρ hsf h) (sub_nonneg.mpr ht')))
   | append_singleton l v ih =>
-    rw [dirs_dir_slab hρ hf hsρ hsf hK,Pi.add_apply,
-      ih hρ (contDiff_dir v hf) hsρ ((tsupport_dir _ _).trans hsf)
-        (fun y hy => hsep y (tsupport_dir _ _ hy)),
-      ih (contDiff_dir v hρ) hf ((tsupport_dir _ _).trans hsρ) hsf hsep,add_zero]
+    rw [dirs_dir_slab hρ hf hsρ hsf hK, Pi.add_apply,
+      ih hρ (contDiff_dir v hf) hsρ ((tsupport_dir _ _).trans hsf) (fun y hy => hsep y (tsupport_dir _ _ hy)),
+      ih (contDiff_dir v hρ) hf ((tsupport_dir _ _).trans hsρ) hsf hsep, add_zero]
 
-private theorem shifted_mass (ht : t < 1) (x : Vec) (f : Vec → ℝ) :
-    (∫ z, ‖f (x + (t-1) • z)‖) = ((1-t)^3)⁻¹ * mass f := by
-  have he := Measure.integral_comp_smul volume (fun y : Vec => ‖f (x+y)‖) (t-1)
-  rw [integral_add_left_eq_self (fun y => ‖f y‖) x,abs_inv,abs_pow,abs_sub_comm,
-    abs_of_pos (sub_pos.mpr ht),smul_eq_mul] at he
-  simpa only [mass,Vec,Axis,finrank_euclideanSpace,Fintype.card_fin] using he
-
-private theorem norm_slab_mass {K : Vec → Vec}
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (hρ : ∀ y, ‖ρ y‖ ≤ M) (hK : ∀ z, ‖z‖ ≤ A+B → ‖K z‖ ≤ N)
+private theorem norm_slab_mass {K : Vec → Vec} (hsρ : tsupport ρ ⊆ closedBall 0 A)
+    (hsf : tsupport f ⊆ closedBall 0 B) (hρ : ∀ y, ‖ρ y‖ ≤ M) (hK : ∀ z, ‖z‖ ≤ A + B → ‖K z‖ ≤ N)
     (hN : 0 ≤ N) (hf : Integrable f) (ht : t < 1) (x : Vec) :
-    (1-t)^3 * ‖slab ρ f K t x‖ ≤ N * M * mass f := by
-  have hs := (hf.norm.comp_add_left x).comp_smul (sub_ne_zero.mpr ht.ne)
+    (1 - t) ^ 3 * ‖slab ρ f K t x‖ ≤ N * M * mass f := by
+  have hshift : (∫ z, ‖f (x + (t - 1) • z)‖) = ((1 - t) ^ 3)⁻¹ * mass f := by
+    have he := Measure.integral_comp_smul volume (fun y : Vec => ‖f (x + y)‖) (t - 1)
+    rw [integral_add_left_eq_self (fun y => ‖f y‖) x, abs_inv, abs_pow, abs_sub_comm,
+      abs_of_pos (sub_pos.mpr ht), smul_eq_mul] at he
+    simpa only [mass, Vec, Axis, finrank_euclideanSpace, Fintype.card_fin] using he
   have hM := (norm_nonneg _).trans (hρ 0)
-  refine le_trans (mul_le_mul_of_nonneg_left
-    (norm_integral_le_of_norm_le (hs.const_mul (N*M)) (ae_of_all _ fun z => ?_))
-      (pow_nonneg (sub_nonneg.mpr ht.le) 3)) ?_
-  · change ‖fiber ρ f K t x z‖ ≤ N*M*‖f (x+(t-1) • z)‖
-    by_cases h : fiber ρ f K t x z = 0
-    · rw [h,norm_zero]
-      positivity
-    rw [fiber,norm_smul,norm_mul,mul_comm,mul_assoc N]
-    exact mul_le_mul (hK z (displacement_le hsρ hsf h))
-      (mul_le_mul_of_nonneg_right (hρ _) (norm_nonneg _))
-      (by positivity) hN
-  · change (1-t)^3 * (∫ z, N*M*‖f (x+(t-1) • z)‖) ≤ _
-    rw [integral_const_mul,shifted_mass ht]
-    have he := sub_pos.mpr ht
-    apply le_of_eq
-    field_simp
-
-private theorem norm_dirs_slab_const_mass (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (l : List Vec) (hM : ∀ y, ‖dirs l ρ y‖ ≤ M) (ht : t < 1) (x v : Vec) :
-    (1-t)^(l.length+3) * ‖dirs l (slab ρ f (fun _ => v) t) x‖ ≤ ‖v‖ * M * mass f := by
-  have hfi : Integrable f := hf.continuous.integrable_of_hasCompactSupport
-    (HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall _ _)
-      ((subset_tsupport _).trans hsf))
-  have h := norm_slab_mass (K := fun _ => v) ((tsupport_dirs ρ l).trans hsρ) hsf hM
-    (fun _ _ => le_rfl) (norm_nonneg _) hfi ht x
-  rw [← dirs_slab_const_scaled hρ hf hsρ hsf,Pi.smul_apply,norm_smul,
-    Real.norm_of_nonneg (pow_nonneg (sub_nonneg.mpr ht.le) _),← mul_assoc,mul_comm ((1-t)^3),
-    ← pow_add] at h
-  exact h
+  refine (mul_le_mul_of_nonneg_left (norm_integral_le_of_norm_le
+    (((hf.norm.comp_add_left x).comp_smul (sub_ne_zero.mpr ht.ne)).const_mul (N * M)) (ae_of_all _ fun z => by
+      change ‖fiber ρ f K t x z‖ ≤ N * M * ‖f (x + (t - 1) • z)‖
+      by_cases h : fiber ρ f K t x z = 0
+      · rw [h, norm_zero]; positivity
+      rw [fiber, norm_smul, norm_mul, mul_comm, mul_assoc N]
+      exact mul_le_mul (hK z (displacement_le hsρ hsf h)) (mul_le_mul_of_nonneg_right (hρ _) (norm_nonneg _))
+        (by positivity) hN)) (pow_nonneg (sub_nonneg.mpr ht.le) 3)).trans_eq ?_
+  change (1 - t) ^ 3 * (∫ z, N * M * ‖f (x + (t - 1) • z)‖) = _
+  rw [integral_const_mul, hshift]; have := sub_pos.mpr ht; field_simp
 
 /-- Each term uses the k-th and (k−1)-th derivatives of the density; the displacement is only once differentiable. -/
 private theorem norm_dirs_slab_id_mass (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (hAB : 0 ≤ A+B) (l : List Vec)
+    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B) (hAB : 0 ≤ A + B) (l : List Vec)
     (hM : ∀ y, ‖dirs l ρ y‖ ≤ (l.map norm).prod * M)
-    (hN : ∀ m : List Vec, m.length + 1 = l.length →
-      ∀ y, ‖dirs m ρ y‖ ≤ (m.map norm).prod * N)
+    (hN : ∀ m : List Vec, m.length + 1 = l.length → ∀ y, ‖dirs m ρ y‖ ≤ (m.map norm).prod * N)
     (ht : t < 1) (x : Vec) :
-    (1-t)^(l.length+3) * ‖dirs l (slab ρ f id t) x‖ ≤
-      (l.map norm).prod * ((A+B)*M + l.length*N) * mass f := by
+    (1 - t) ^ (l.length + 3) * ‖dirs l (slab ρ f id t) x‖ ≤
+      (l.map norm).prod * ((A + B) * M + l.length * N) * mass f := by
+  have hfi := integrable_supported hf.continuous hsf
   induction l using List.reverseRec generalizing ρ M N with
   | nil =>
-    have hfi : Integrable f := hf.continuous.integrable_of_hasCompactSupport
-      (HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall _ _)
-        ((subset_tsupport _).trans hsf))
-    simp only [dirs_nil,List.map_nil,List.prod_nil,one_mul,List.length_nil,Nat.cast_zero,zero_mul,
-      add_zero,zero_add] at hM ⊢
+    simp only [dirs_nil, List.map_nil, List.prod_nil, one_mul, List.length_nil, Nat.cast_zero, zero_mul, add_zero, zero_add] at hM ⊢
     exact norm_slab_mass hsρ hsf hM (fun _ h => h) hAB hfi ht x
   | append_singleton l v ih =>
-    have he := dirs_slab_id_scaled hρ hf hsρ hsf l v t
     have h0 := sub_pos.mpr ht
-    have h₁ := norm_dirs_slab_const_mass hρ hf hsρ hsf l
-      (hN l (by simp)) ht x v
-    have h₂ := ih (contDiff_dir v hρ) ((tsupport_dir v ρ).trans hsρ)
-      (M := ‖v‖*M) (N := ‖v‖*N) (by
-        intro y
-        have h := hM y
-        simpa only [dirs_append,dirs_cons,dirs_nil,List.map_append,List.prod_append,
-          List.map_singleton,List.prod_singleton,mul_assoc] using h)
-      (by
-        intro m hm y
-        have h := hN (m++[v]) (by simp only [List.length_append,List.length_singleton]; omega) y
-        simpa only [dirs_append,dirs_cons,dirs_nil,List.map_append,List.prod_append,
-          List.map_singleton,List.prod_singleton,mul_assoc] using h)
-    rw [List.length_append,List.length_singleton,show l.length+1+3 = l.length+3+1 by omega,
-      pow_succ,mul_assoc,← Real.norm_of_nonneg h0.le,← norm_smul,← Pi.smul_apply,he,Pi.add_apply,
-      Real.norm_of_nonneg h0.le]
-    refine (mul_le_mul_of_nonneg_left (norm_add_le _ _) (pow_nonneg h0.le _)).trans ?_
-    rw [mul_add]
-    refine (add_le_add h₁ h₂).trans_eq ?_
-    simp only [List.map_append,List.prod_append,List.map_singleton,List.prod_singleton,Nat.cast_add,
-      Nat.cast_one]
-    ring
+    have h₁ : (1 - t) ^ (l.length + 3) * ‖dirs l (slab ρ f (fun _ => v) t) x‖ ≤ ‖v‖ * ((l.map norm).prod * N) * mass f := by
+      have h := norm_slab_mass (K := fun _ => v) ((tsupport_dirs ρ l).trans hsρ) hsf (hN l (by simp))
+        (fun _ _ => le_rfl) (norm_nonneg _) hfi ht x
+      rwa [← dirs_slab_const_scaled hρ hf hsρ hsf, Pi.smul_apply, norm_smul,
+        Real.norm_of_nonneg (pow_nonneg h0.le _), ← mul_assoc, mul_comm ((1 - t) ^ 3), ← pow_add] at h
+    have h₂ := ih (contDiff_dir v hρ) ((tsupport_dir v ρ).trans hsρ) (M := ‖v‖ * M) (N := ‖v‖ * N)
+      (fun y => by simpa only [dirs_append, dirs_cons, dirs_nil, List.map_append, List.prod_append,
+        List.map_singleton, List.prod_singleton, mul_assoc] using hM y)
+      (fun m hm y => by
+        simpa only [dirs_append, dirs_cons, dirs_nil, List.map_append, List.prod_append,
+          List.map_singleton, List.prod_singleton, mul_assoc] using
+          hN (m ++ [v]) (by simp only [List.length_append, List.length_singleton]; omega) y)
+    rw [List.length_append, List.length_singleton, show l.length + 1 + 3 = l.length + 3 + 1 by omega,
+      pow_succ, mul_assoc, ← Real.norm_of_nonneg h0.le, ← norm_smul, ← Pi.smul_apply,
+      dirs_slab_id_scaled hρ hf hsρ hsf l v t, Pi.add_apply, Real.norm_of_nonneg h0.le]
+    calc (1 - t) ^ (l.length + 3) * ‖dirs l (slab ρ f (fun _ => v) t) x + dirs l (slab (dir v ρ) f id t) x‖
+        ≤ (1 - t) ^ (l.length + 3) * (‖dirs l (slab ρ f (fun _ => v) t) x‖ + ‖dirs l (slab (dir v ρ) f id t) x‖) :=
+          mul_le_mul_of_nonneg_left (norm_add_le _ _) (pow_nonneg h0.le _)
+      _ = (1 - t) ^ (l.length + 3) * ‖dirs l (slab ρ f (fun _ => v) t) x‖ +
+            (1 - t) ^ (l.length + 3) * ‖dirs l (slab (dir v ρ) f id t) x‖ := mul_add _ _ _
+      _ ≤ _ := add_le_add h₁ h₂
+      _ = _ := by simp only [List.map_append, List.prod_append, List.map_singleton, List.prod_singleton, Nat.cast_add, Nat.cast_one]; ring
 
 end
 
@@ -526,141 +346,93 @@ variable {χ f g : Torus → ℝ} {F : TensorField} {r s b t D : ℝ} {K B : ℕ
 @[expose] def localErrorCost (z L : ℝ) (K B : ℕ → ℝ) (n : ℕ) : ℝ :=
   18 * divProductCost z L K B n + 9 * cutoffCost z K B 1 n
 
-private theorem sliceMass_segment_sub_le (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    (hf : SmoothScalar f) (hg : SmoothScalar g)
-    (hs : ∀ x, b < flatDist x 0 → f x = 0) (ht : ∀ x, b < flatDist x 0 → g x = 0)
-    (js : List Axis) :
-    sliceMass js (localSegment hr id (f-g)) ≤
-      sliceMass js (localSegment hr id f) + sliceMass js (localSegment hr id g) := by
+private theorem sliceMass_segment_sub_le (hr : 0 < r) (h₀ : r / 16 ≤ b) (hb : b < 1 / 2)
+    (hf : SmoothScalar f) (hg : SmoothScalar g) (hs : ∀ x, b < flatDist x 0 → f x = 0)
+    (ht : ∀ x, b < flatDist x 0 → g x = 0) (js : List Axis) :
+    sliceMass js (localSegment hr id (f - g)) ≤ sliceMass js (localSegment hr id f) + sliceMass js (localSegment hr id g) := by
   rw [localSegment_sub hr h₀ hb contDiff_id hf hg hs ht]
   exact sliceMass_sub_le (localSegment_smooth hr h₀ hb contDiff_id hf hs)
     (localSegment_smooth hr h₀ hb contDiff_id hg ht) js
 
-private theorem sliceMass_segment_sum_le (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    {V : Axis → Torus → ℝ} (hV : ∀ j, SmoothScalar (V j))
-    (hs : ∀ j, ∀ x, b < flatDist x 0 → V j x = 0) (js : List Axis) {A : ℝ}
-    (hA : ∀ j, sliceMass js (localSegment hr id (V j)) ≤ A) :
-    sliceMass js (localSegment hr id (fun x => ∑ j, V j x)) ≤ 3 * A := by
-  rw [localSegment_sum hr h₀ hb contDiff_id Finset.univ (V := V)
-    (fun j _ => hV j) (fun j _ => hs j)]
-  exact (sliceMass_sum_le (fun j => localSegment_smooth hr h₀ hb contDiff_id (hV j) (hs j)) js).trans
-    (sum_axes_le hA)
-
-private theorem divProduct_bound (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    (hbr : b ≤ r) (hp : 0 < s) (hsr : s ≤ r)
-    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
+private theorem divProduct_bound (hr : 0 < r) (h₀ : r / 16 ≤ b) (hb : b < 1 / 2) (hbr : b ≤ r)
+    (hp : 0 < s) (hsr : s ≤ r) (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
     (hF : SmoothTensor F) (i k : Axis) (js : List Axis)
-    (hK : CutoffPartials r K (js.length+2) χ) (hB : TensorPartials s t B (js.length+1) F) :
+    (hK : CutoffPartials r K (js.length + 2) χ) (hB : TensorPartials s t B (js.length + 1) F) :
     sliceMass js (localSegment hr id (divProduct χ F i k)) ≤
-      3 * (divProductCost (s/r) (Real.log (r/s)) K B js.length * (t / r / s^js.length)) := by
+      3 * (divProductCost (s / r) (Real.log (r / s)) K B js.length * (t / r / s ^ js.length)) := by
   let U (j : Axis) := partialX j (cutPiece χ F i j [k])
-  let V (j : Axis) := cutPiece χ F i j [j,k]
+  let V (j : Axis) := cutPiece χ F i j [j, k]
   have hu (j) : SmoothScalar (U j) := (cutPiece_smooth hχ hF i j [k]).partialX j
-  have hv (j) : SmoothScalar (V j) := cutPiece_smooth hχ hF i j [j,k]
-  have hsu (j : Axis) (x : Torus) (hx : b < flatDist x 0) : U j x = 0 :=
-    partialX_outside (cutPiece_outside hc F i j [k]) hx j
-  have hsv (j : Axis) : ∀ x, b < flatDist x 0 → V j x = 0 := cutPiece_outside hc F i j [j,k]
-  rw [divProduct_eq hχ hF]
-  refine sliceMass_segment_sum_le hr h₀ hb (V := fun j => U j - V j)
-    (fun j => ContDiff.sub (hu j) (hv j))
-    (fun j x hx => by rw [Pi.sub_apply, hsu j x hx, hsv j x hx, sub_zero]) js ?_
-  intro j
+  have hv (j) : SmoothScalar (V j) := cutPiece_smooth hχ hF i j [j, k]
+  have hsu (j : Axis) (x : Torus) (hx : b < flatDist x 0) : U j x = 0 := partialX_outside (cutPiece_outside hc F i j [k]) hx j
+  have hsv (j : Axis) : ∀ x, b < flatDist x 0 → V j x = 0 := cutPiece_outside hc F i j [j, k]
+  have hsub (j : Axis) : SmoothScalar (U j - V j) := (hu j).sub (hv j)
+  have hsub_out (j : Axis) (x : Torus) (hx : b < flatDist x 0) : (U j - V j) x = 0 := by
+    rw [Pi.sub_apply, hsu j x hx, hsv j x hx, sub_zero]
+  rw [show divProduct χ F i k = fun x => ∑ j, (U j - V j) x from funext fun x => by
+    rw [divProduct, tensorDiv_apply, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun j _ => by
+      change partialX j (F i j) x * partialX k χ x =
+        partialX j (fun y => partialX k χ y * F i j y) x - partialX j (partialX k χ) x * F i j x
+      rw [partialX_mul (hχ.partialX k) (hF i j)]; ring,
+    localSegment_sum hr h₀ hb contDiff_id Finset.univ (fun j _ => hsub j) (fun j _ => hsub_out j)]
+  refine (sliceMass_sum_le (fun j => localSegment_smooth hr h₀ hb contDiff_id (hsub j) (hsub_out j)) js).trans
+    (sum_axes_le fun j => ?_)
   rw [divProductCost, add_mul]
-  refine (sliceMass_segment_sub_le hr h₀ hb (hu j) (hv j) (hsu j) (hsv j) js).trans
-    (add_le_add ?_ ?_)
-  · refine localSegment_id_input_scaled hr h₀ hb hbr (cutPiece_smooth hχ hF i j [k])
-      (cutPiece_outside hc F i j [k]) hp hsr js j (cutoffCost (s/r) K B 1) (t/r) ?_
-    intro ks hk
-    simpa only [List.length_singleton, pow_one] using
-      cutPiece_bound hr hp hχ hF i j [k] ks le_rfl hK hB
-        (by rw [List.length_singleton]; omega) hk
-  · have ht : t / r = r * (t / r^2) := by field_simp
-    rw [ht]
-    refine localSegment_id_scaled hr h₀ hb hbr (hv j) (hsv j) hp js
-      (cutoffCost (s/r) K B 2) (t/r^2) ?_
-    intro ks hk
-    exact cutPiece_bound hr hp hχ hF i j [j,k] ks (by simp) hK hB
-      (by simp; omega) (by omega)
-
-private theorem sliceMass_unitCurlAdj_div_le (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    (hbr : b ≤ r) (hp : 0 < s) (hsr : s ≤ r)
-    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
-    (hF : SmoothTensor F) (js : List Axis)
-    (hK : CutoffPartials r K (js.length+2) χ) (hB : TensorPartials s t B (js.length+1) F) :
-    sliceMass js (unitCurlAdj hr (cutoffCross χ (tensorDiv F))) ≤
-      18 * divProductCost (s/r) (Real.log (r/s)) K B js.length * (t / r / s^js.length) := by
-  let T := divProductCost (s/r) (Real.log (r/s)) K B js.length * (t / r / s^js.length)
-  have he (j : Axis) : (fun x => cutoffCross χ (tensorDiv F) x j) =
-      divProduct χ F (j+1) (j+2) - divProduct χ F (j+2) (j+1) :=
-    funext fun x => cutoffCross_apply χ (tensorDiv F) x j
-  have h (j : Axis) : sliceMass js (localSegment hr id
-      (fun x => cutoffCross χ (tensorDiv F) x j)) ≤ 3*T + 3*T := by
-    rw [he]
-    refine (sliceMass_segment_sub_le hr h₀ hb (divProduct_smooth hχ hF _ _)
-      (divProduct_smooth hχ hF _ _) (divProduct_outside hc F _ _)
-      (divProduct_outside hc F _ _) js).trans ?_
-    exact add_le_add (divProduct_bound hr h₀ hb hbr hp hsr hχ hc hF _ _ js hK hB)
-      (divProduct_bound hr h₀ hb hbr hp hsr hχ hc hF _ _ js hK hB)
-  refine ((sliceMass_unitCurlAdj hr h₀ hb (cutoffCross_smooth hχ hF.div)
-    (cutoffCross_outside hc _) js).trans (sum_axes_le h)).trans_eq ?_
-  unfold T
-  ring
+  refine (sliceMass_segment_sub_le hr h₀ hb (hu j) (hv j) (hsu j) (hsv j) js).trans (add_le_add ?_ ?_)
+  · exact localSegment_id_input_scaled hr h₀ hb hbr (cutPiece_smooth hχ hF i j [k]) (cutPiece_outside hc F i j [k])
+      hp hsr js j (cutoffCost (s / r) K B 1) (t / r) fun ks hk => by
+        simpa only [List.length_singleton, pow_one] using cutPiece_bound hr hp hχ hF i j [k] ks le_rfl hK hB (by simp; omega) hk
+  · rw [show t / r = r * (t / r ^ 2) by field_simp]
+    exact localSegment_id_scaled hr h₀ hb hbr (hv j) (hsv j) hp js (cutoffCost (s / r) K B 2) (t / r ^ 2)
+      fun ks hk => cutPiece_bound hr hp hχ hF i j [j, k] ks (by simp) hK hB (by simp; omega) (by omega)
 
 /-! The k-th order error uses only orders 1 to k+2 of the cutoff and orders 0 to k+1 of the tensor. -/
-private theorem localError_bound (hD : 0 < D) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    (hbr : b ≤ r) (hp : 0 < s) (hsr : s ≤ r)
-    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
-    (hF : SmoothTensor F) (js : List Axis)
-    (hK : CutoffPartials r K (js.length+2) χ) (hB : TensorPartials s t B (js.length+1) F) :
-    sliceMass js (localError D hr χ F) ≤
-      D⁻¹ * (localErrorCost (s/r) (Real.log (r/s)) K B js.length * (t / r / s^js.length)) := by
-  have hu := unitCurlAdj_smooth hr h₀ hb (cutoffCross_smooth hχ hF.div) (cutoffCross_outside hc _)
-  have hv := smooth_tensorApply hF (smooth_gradientX hχ)
-  rw [localError, patchError, sliceMass_smul (hu.sub hv), abs_of_pos (inv_pos.mpr hD),
-    localErrorCost, add_mul]
-  exact mul_le_mul_of_nonneg_left ((sliceMass_sub_le hu hv js).trans (add_le_add
-    (sliceMass_unitCurlAdj_div_le hr h₀ hb hbr hp hsr hχ hc hF js hK hB)
-    (sliceMass_tensorApply_le hr hp hχ hF js hK hB (by omega) (by omega)))) (by positivity)
-
-private theorem partialMass_le_tensorMass (hF : SmoothTensor F) (js : List Axis) (i j : Axis) :
-    partialMass js (F i j) ≤ tensorMass dx (partialsTensor js F) := by
-  have hi := (continuous_tensorValue (smooth_partialsTensor hF js)).norm.integrable_of_hasCompactSupport
-    (μ := dx) (.of_compactSpace _)
-  refine integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _) hi
-    (ae_of_all _ fun x => ?_)
-  exact (PiLp.norm_apply_le (column (partialsTensor js F) j x) i).trans
-    (PiLp.norm_apply_le (tensorValue (partialsTensor js F) x) j)
-
-private theorem tensorPartials_of_physical {S : ℝ} {n : ℕ} (hD : 0 < D) (hS : 0 < S)
-    (hF : SmoothTensor F)
-    (hB : ∀ js : List Axis, js.length ≤ n →
-      tensorMass (Chart.boxVolume D⁻¹) (physicalTensorPartial D js F) ≤
-        B js.length * t / S^js.length) :
-    TensorPartials (S/D) (t/D^3) B n F := by
-  intro i j js hj
-  refine (partialMass_le_tensorMass hF js i j).trans ?_
-  have h := hB js hj
-  rw [physicalTensorPartial, tensorMass_smul, tensorMass_box hD,
-    abs_of_pos (inv_pos.mpr (pow_pos hD _)), inv_mul_le_iff₀ (pow_pos hD _),
-    ← le_div_iff₀' (pow_pos hD 3)] at h
-  exact h.trans_eq (by rw [div_pow]; field_simp)
-
-private theorem localError_physical {R S : ℝ} (hD : 0 < D) (hR : 0 < R)
-    (h₀ : R/D/16 ≤ b) (hb : b < 1/2) (hbr : b ≤ R/D) (hS : 0 < S) (hsr : S ≤ R)
-    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0) (hF : SmoothTensor F)
-    (js : List Axis) (hK : CutoffPartials (R/D) K (js.length+2) χ)
-    (hB : ∀ ks : List Axis, ks.length ≤ js.length+1 →
-      tensorMass (Chart.boxVolume D⁻¹) (physicalTensorPartial D ks F) ≤
-        B ks.length * t / S^ks.length) :
+private theorem localError_physical {R S : ℝ} (hD : 0 < D) (hR : 0 < R) (h₀ : R / D / 16 ≤ b)
+    (hb : b < 1 / 2) (hbr : b ≤ R / D) (hS : 0 < S) (hsr : S ≤ R) (hχ : SmoothScalar χ)
+    (hc : ∀ x, b < flatDist x 0 → χ x = 0) (hF : SmoothTensor F) (js : List Axis)
+    (hK : CutoffPartials (R / D) K (js.length + 2) χ)
+    (hB : ∀ ks : List Axis, ks.length ≤ js.length + 1 →
+      tensorMass (Chart.boxVolume D⁻¹) (physicalTensorPartial D ks F) ≤ B ks.length * t / S ^ ks.length) :
     physicalL1 D (Damped.physicalPartial D js (localError D (div_pos hR hD) χ F)) ≤
-      localErrorCost (S/R) (Real.log (R/S)) K B js.length * t / R / S^js.length := by
-  have h := localError_bound hD (div_pos hR hD) h₀ hb hbr (div_pos hS hD)
-    (div_le_div_of_nonneg_right hsr hD.le) hχ hc hF js hK (tensorPartials_of_physical hD hS hF hB)
-  rw [div_div_div_cancel_right₀ hD.ne', div_div_div_cancel_right₀ hD.ne'] at h
+      localErrorCost (S / R) (Real.log (R / S)) K B js.length * t / R / S ^ js.length := by
+  have hr := div_pos hR hD; have hp := div_pos hS hD; have hsr' := div_le_div_of_nonneg_right hsr hD.le
+  have hTP : TensorPartials (S / D) (t / D ^ 3) B (js.length + 1) F := fun i j ks hj => by
+    have hle : partialMass ks (F i j) ≤ tensorMass dx (partialsTensor ks F) :=
+      integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
+        ((continuous_tensorValue (smooth_partialsTensor hF ks)).norm.integrable_of_hasCompactSupport (.of_compactSpace _))
+        (ae_of_all _ fun x => (PiLp.norm_apply_le (column (partialsTensor ks F) j x) i).trans
+          (PiLp.norm_apply_le (tensorValue (partialsTensor ks F) x) j))
+    have h := hB ks hj
+    rw [physicalTensorPartial, tensorMass_smul, tensorMass_box hD, abs_of_pos (inv_pos.mpr (pow_pos hD _)),
+      inv_mul_le_iff₀ (pow_pos hD _), ← le_div_iff₀' (pow_pos hD 3)] at h
+    exact hle.trans (h.trans_eq (by rw [div_pow]; field_simp))
+  let T := divProductCost (S / D / (R / D)) (Real.log (R / D / (S / D))) K B js.length *
+    (t / D ^ 3 / (R / D) / (S / D) ^ js.length)
+  have hdiv_sm (a c : Axis) : SmoothScalar (divProduct χ F a c) := (hF.div a).mul (hχ.partialX c)
+  have hdiv : sliceMass js (unitCurlAdj hr (cutoffCross χ (tensorDiv F))) ≤ 18 * T :=
+    ((sliceMass_unitCurlAdj hr h₀ hb (cutoffCross_smooth hχ hF.div) (cutoffCross_outside hc _) js).trans
+      (sum_axes_le (T := 3 * T + 3 * T) fun j => by
+        rw [show (fun x => cutoffCross χ (tensorDiv F) x j) = divProduct χ F (j + 1) (j + 2) - divProduct χ F (j + 2) (j + 1) from
+          funext fun x => cutoffCross_apply χ (tensorDiv F) x j]
+        exact (sliceMass_segment_sub_le hr h₀ hb (hdiv_sm _ _) (hdiv_sm _ _)
+          (fun x hx => by rw [divProduct, partialX_outside hc hx, mul_zero])
+          (fun x hx => by rw [divProduct, partialX_outside hc hx, mul_zero]) js).trans
+          (add_le_add (divProduct_bound hr h₀ hb hbr hp hsr' hχ hc hF _ _ js hK hTP)
+            (divProduct_bound hr h₀ hb hbr hp hsr' hχ hc hF _ _ js hK hTP)))).trans_eq (by ring)
+  have hloc : sliceMass js (localError D hr χ F) ≤
+      D⁻¹ * (localErrorCost (S / R) (Real.log (R / S)) K B js.length * (t / D ^ 3 / (R / D) / (S / D) ^ js.length)) := by
+    have hu := unitCurlAdj_smooth hr h₀ hb (cutoffCross_smooth hχ hF.div) (cutoffCross_outside hc _)
+    have hv := smooth_tensorApply hF (smooth_gradientX hχ)
+    rw [localError, patchError, sliceMass_smul (hu.sub hv), abs_of_pos (inv_pos.mpr hD), localErrorCost, add_mul]
+    have happ := sliceMass_tensorApply_le hr hp hχ hF js hK hTP (by omega) (by omega)
+    rw [div_div_div_cancel_right₀ hD.ne'] at happ
+    have hdiv' : sliceMass js (unitCurlAdj hr (cutoffCross χ (tensorDiv F))) ≤
+        18 * divProductCost (S / R) (Real.log (R / S)) K B js.length * (t / D ^ 3 / (R / D) / (S / D) ^ js.length) := by
+      simpa only [T, div_div_div_cancel_right₀ hD.ne', mul_assoc] using hdiv
+    exact mul_le_mul_of_nonneg_left ((sliceMass_sub_le hu hv js).trans (add_le_add hdiv' happ)) (by positivity)
   rw [Damped.physicalPartial, physicalL1_smul, abs_of_pos (inv_pos.mpr (pow_pos hD _))]
-  refine (mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ D^3 * (D^js.length)⁻¹)).trans_eq ?_
-  rw [div_pow]
-  field_simp
+  exact (mul_le_mul_of_nonneg_left hloc (by positivity : 0 ≤ D ^ 3 * (D ^ js.length)⁻¹)).trans_eq (by rw [div_pow]; field_simp)
 
 end CriticalNS.Fourier
 
@@ -669,7 +441,8 @@ namespace CriticalNS.Bogovskii
 /-!
 ## Bogovskii Curl Mass
 
-Estimate the cross-product vector directly, retaining the segment length and the t-weight to avoid a six-component cost.
+Estimate the cross-product vector directly via the unified bilinear segment template
+`integral_norm_segWeighted`, retaining the segment length and the t-weight.
 -/
 
 section
@@ -678,104 +451,16 @@ open scoped ContDiff
 
 variable {r A B : ℝ} {ρ : Vec → ℝ} {f : Vec → Vec}
 
-private theorem curlFiber_ne_zero {t : ℝ} {x z : Vec} (h : curlFiber ρ f t x z ≠ 0) :
-    (x+t • z) ∈ tsupport ρ ∧ (x+(t-1) • z) ∈ tsupport f := by
-  refine ⟨subset_tsupport _ ?_,subset_tsupport _ ?_⟩
-  · intro he
-    exact h (by rw [curlFiber,he,zero_smul])
-  · intro he
-    have hz : crossVec 0 z = 0 := by
-      ext j
-      simp [cross_coord]
-    exact h (by rw [curlFiber,he,hz,smul_zero])
-
-private theorem curlFiber_displacement (hsρ : tsupport ρ ⊆ closedBall 0 A)
-    (hsf : tsupport f ⊆ closedBall 0 B)
-    {t : ℝ} {x z : Vec} (h : curlFiber ρ f t x z ≠ 0) : ‖z‖ ≤ A + B := by
-  have hx := hsρ (curlFiber_ne_zero h).1
-  have hy := hsf (curlFiber_ne_zero h).2
-  rw [mem_closedBall,dist_zero_right] at hx hy
-  calc
-    _ = ‖x + t • z - (x + (t-1) • z)‖ := by rw [ends_sub]
-    _ ≤ _ := (norm_sub_le _ _).trans (add_le_add hx hy)
-
-private theorem integral_norm_curlSlab (hρ : Integrable ρ) (hf : Integrable f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (hAB : 0 ≤ A+B) (t : ℝ) :
-    (∫ x, ‖curlSlab ρ f t x‖) ≤ (mass ρ * mass f) * (A+B) := by
-  let g := fun p : Vec × Vec => (‖ρ p.1‖ * ‖f p.2‖) * (A+B)
-  have hg : Integrable g (volume.prod volume) := (hρ.norm.mul_prod hf.norm).mul_const _
-  have he : (∫ u, ∫ y, g (u,y)) = (mass ρ * mass f) * (A+B) := by
-    rw [← integral_prod g hg]
-    unfold g mass
-    rw [integral_mul_const,integral_prod_mul (fun u => ‖ρ u‖) (fun y => ‖f y‖)]
-  rw [← he,← integral_ends t g hg]
-  have hp := (measurePreserving_endPoints t).integrable_comp_of_integrable hg
-  apply integral_mono_of_nonneg (Eventually.of_forall fun _ => norm_nonneg _)
-    hp.integral_prod_left
-  filter_upwards [hp.prod_right_ae] with x hx
-  refine norm_integral_le_of_norm_le hx (Eventually.of_forall fun z => ?_)
-  change ‖curlFiber ρ f t x z‖ ≤ (‖ρ (x+t • z)‖ * ‖f (x+(t-1) • z)‖) * (A+B)
-  by_cases hz : curlFiber ρ f t x z = 0
-  · rw [hz,norm_zero]
-    positivity
-  rw [curlFiber,norm_smul,mul_assoc]
-  exact mul_le_mul_of_nonneg_left ((norm_crossVec_le _ _).trans
-    (mul_le_mul_of_nonneg_left (curlFiber_displacement hsρ hsf hz) (norm_nonneg _))) (norm_nonneg _)
-
-private theorem continuous_curlSlab_pair (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B) :
-    Continuous (Function.uncurry (curlSlab ρ f)) := by
-  have hi (i j : Axis) : Continuous (fun p : ℝ × Vec => slab ρ (fun y => f y i) id p.1 p.2 j) :=
-    (EuclideanSpace.proj j).continuous.comp
-      ((contDiff_slab hρ ((contDiff_piLp 2).mp hf i) hsρ
-        ((tsupport_coord _ i).trans hsf) contDiff_id).continuous.comp continuous_swap)
-  have he : Continuous (fun p : ℝ × Vec => (curlSlab ρ f p.1 p.2).ofLp) := by
-    apply continuous_pi
-    intro i
-    simp_rw [curlSlab_apply hρ hf hsρ hsf]
-    exact (hi _ _).sub (hi _ _)
-  exact (PiLp.continuous_toLp 2 (fun _ : Axis => ℝ)).comp he
-
-private theorem support_curlSlab (ρ : Vec → ℝ) (f : Vec → Vec) {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1) :
-    Function.support (curlSlab ρ f t) ⊆ segJoin (tsupport ρ) (tsupport f) := by
-  intro x hx
-  by_contra h
-  have he (z : Vec) : curlFiber ρ f t x z = 0 := by
-    by_contra hn
-    exact h ⟨((x+t • z,x+(t-1) • z),t),⟨curlFiber_ne_zero hn,ht⟩,affine_ends x z t⟩
-  exact hx (by simp [curlSlab,he])
-
 theorem mass_curlAdj (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
     (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (hAB : 0 ≤ A+B) :
-    mass (curlAdj ρ f) ≤ (1/2) * (A+B) * mass ρ * mass f := by
-  have hρc : HasCompactSupport ρ := HasCompactSupport.of_support_subset_isCompact
-    (isCompact_closedBall _ _) ((subset_tsupport _).trans hsρ)
-  have hfc : HasCompactSupport f := HasCompactSupport.of_support_subset_isCompact
-    (isCompact_closedBall _ _) ((subset_tsupport _).trans hsf)
-  have hc : Continuous (Function.uncurry fun (t : ℝ) (x : Vec) => t • curlSlab ρ f t x) :=
-    continuous_fst.smul (continuous_curlSlab_pair hρ hf hsρ hsf)
-  rw [mass]
-  simp_rw [curlAdj_integral hρ hf hsρ hsf]
-  refine le_trans (integral_norm_time zero_le_one hc (isCompact_segJoin hρc hfc) ?_) ?_
-  · intro t ht x hx
-    apply support_curlSlab ρ f (Ioc_subset_Icc_self ht)
-    intro he
-    exact hx (by simp only [he,smul_zero])
-  · rw [show (1/2) * (A+B) * mass ρ * mass f =
-        (∫ t in (0:ℝ)..1, ‖id t‖) * ((mass ρ * mass f) * (A+B)) by
-          rw [integral_weight_id]; ring,
-      intervalIntegral.integral_of_le zero_le_one,intervalIntegral.integral_of_le zero_le_one,
-      ← integral_mul_const]
-    refine integral_mono_of_nonneg (Eventually.of_forall fun _ =>
-      integral_nonneg (fun _ => norm_nonneg _))
-      ((continuous_id.norm.integrableOn_Icc.mono_set Ioc_subset_Icc_self).mul_const _) ?_
-    filter_upwards with t
-    simp only [norm_smul,integral_const_mul]
-    exact mul_le_mul_of_nonneg_left (integral_norm_curlSlab
-      (hρ.continuous.integrable_of_hasCompactSupport hρc)
-      (hf.continuous.integrable_of_hasCompactSupport hfc) hsρ hsf hAB t) (norm_nonneg _)
+    (hAB : 0 ≤ A + B) :
+    mass (curlAdj ρ f) ≤ (1 / 2) * (A + B) * mass ρ * mass f := by
+  rw [show curlAdj ρ f = segWeighted id ρ f crossVec from
+    funext (curlAdj_integral hρ hf hsρ hsf)]
+  refine (integral_norm_segWeighted crossVec_zero_left hρ hf hsρ hsf contDiff_cross
+    continuous_id hAB fun u z hz => (norm_crossVec_le u z).trans
+      (mul_le_mul_of_nonneg_left hz (norm_nonneg _))).trans_eq ?_
+  rw [integral_weight_id]; ring
 
 /-!
 ## Bogovskii Moments
@@ -785,108 +470,64 @@ Truncated time integrals in the far region of the segment, keeping the constant 
 
 variable {δ : ℝ} {w : ℝ → ℝ}
 
-def inverseMoment (δ : ℝ) (k : ℕ) := ((δ^(k+1))⁻¹ - 1) / (k + 1 : ℝ)
-
-@[expose] def gapMoment (w : ℝ → ℝ) (δ : ℝ) (k : ℕ) :=
-  ∫ t in (0:ℝ)..1-δ, ‖w t‖ * ((1-t)^(k+3))⁻¹
-
-private theorem gapMoment_nonneg (hδ : 0 < δ) (h₁ : δ ≤ 1) (w : ℝ → ℝ) (k : ℕ) :
-    0 ≤ gapMoment w δ k := by
-  apply intervalIntegral.integral_nonneg (sub_nonneg.mpr h₁)
-  intro t ht
-  exact mul_nonneg (norm_nonneg _) (inv_nonneg.mpr (pow_nonneg (by linarith [ht.2]) _))
+def inverseMoment (δ : ℝ) (k : ℕ) := ((δ ^ (k + 1))⁻¹ - 1) / (k + 1 : ℝ)
+@[expose] def gapMoment (w : ℝ → ℝ) (δ : ℝ) (k : ℕ) := ∫ t in (0 : ℝ)..1 - δ, ‖w t‖ * ((1 - t) ^ (k + 3))⁻¹
 
 private theorem invPow_continuous (hδ : 0 < δ) (h₁ : δ ≤ 1) (k : ℕ) :
-    ContinuousOn (fun t => ((1-t)^k)⁻¹) (uIcc 0 (1-δ)) := by
+    ContinuousOn (fun t => ((1 - t) ^ k)⁻¹) (uIcc 0 (1 - δ)) := by
   rw [uIcc_of_le (sub_nonneg.mpr h₁)]
-  exact ((continuousOn_const.sub continuousOn_id).pow _).inv₀
-    (fun t ht => (pow_pos (by linarith [ht.2] : 0 < 1-t) k).ne')
-
-private theorem invPow_integrable (hδ : 0 < δ) (h₁ : δ ≤ 1) (k : ℕ) :
-    IntervalIntegrable (fun t => ((1-t)^k)⁻¹) volume 0 (1-δ) :=
-  (invPow_continuous hδ h₁ _).intervalIntegrable
+  exact ((continuousOn_const.sub continuousOn_id).pow _).inv₀ fun t ht => (pow_pos (by linarith [ht.2] : 0 < 1 - t) k).ne'
 
 private theorem invPow_integral (hδ : 0 < δ) (h₁ : δ ≤ 1) (k : ℕ) :
-    (∫ t in (0:ℝ)..1-δ, ((1-t)^(k+2))⁻¹) = inverseMoment δ k := by
-  rw [intervalIntegral.integral_comp_sub_left (fun t : ℝ => (t^(k+2))⁻¹) 1,
-    sub_sub_cancel,sub_zero]
-  have he := integral_zpow (n := -((k+2:ℕ) : ℤ)) (a := δ) (b := 1)
-    (Or.inr ⟨by omega,by rw [uIcc_of_le h₁]; exact fun h => hδ.not_ge h.1⟩)
-  rw [show -((k+2:ℕ) : ℤ) + 1 = -((k+1:ℕ) : ℤ) by omega] at he
-  simp only [zpow_neg,zpow_natCast,one_pow,inv_one] at he
-  refine he.trans ?_
-  unfold inverseMoment
-  push_cast
-  rw [show -((k:ℝ)+2)+1 = -(k+1:ℝ) by ring,div_neg_eq_neg_div,← neg_div,neg_sub]
+    (∫ t in (0 : ℝ)..1 - δ, ((1 - t) ^ (k + 2))⁻¹) = inverseMoment δ k := by
+  rw [intervalIntegral.integral_comp_sub_left (fun t : ℝ => (t ^ (k + 2))⁻¹) 1, sub_sub_cancel, sub_zero]
+  have he := integral_zpow (n := -((k + 2 : ℕ) : ℤ)) (a := δ) (b := 1)
+    (Or.inr ⟨by omega, by rw [uIcc_of_le h₁]; exact fun h => hδ.not_ge h.1⟩)
+  rw [show -((k + 2 : ℕ) : ℤ) + 1 = -((k + 1 : ℕ) : ℤ) by omega] at he
+  simp only [zpow_neg, zpow_natCast, one_pow, inv_one] at he
+  refine he.trans ?_; unfold inverseMoment; push_cast
+  rw [show -((k : ℝ) + 2) + 1 = -(k + 1 : ℝ) by ring, div_neg_eq_neg_div, ← neg_div, neg_sub]
 
 theorem gapMoment_id (hδ : 0 < δ) (h₁ : δ ≤ 1) (k : ℕ) :
-    gapMoment id δ k = inverseMoment δ (k+1) - inverseMoment δ k := by
-  rw [← invPow_integral hδ h₁ (k+1),← invPow_integral hδ h₁ k,
-    ← intervalIntegral.integral_sub (invPow_integrable hδ h₁ _) (invPow_integrable hδ h₁ _)]
-  apply intervalIntegral.integral_congr
-  rw [uIcc_of_le (sub_nonneg.mpr h₁)]
-  intro t ht
-  have ht0 : 0 < 1-t := by linarith [ht.2]
+    gapMoment id δ k = inverseMoment δ (k + 1) - inverseMoment δ k := by
+  rw [← invPow_integral hδ h₁ (k + 1), ← invPow_integral hδ h₁ k,
+    ← intervalIntegral.integral_sub (invPow_continuous hδ h₁ _).intervalIntegrable (invPow_continuous hδ h₁ _).intervalIntegrable]
+  refine intervalIntegral.integral_congr fun t ht => ?_
+  rw [uIcc_of_le (sub_nonneg.mpr h₁)] at ht
+  have ht0 : 0 < 1 - t := by linarith [ht.2]
   dsimp only [id_eq]
-  rw [Real.norm_of_nonneg ht.1,show k+1+2 = k+3 by omega,show k+3 = k+2+1 by omega,pow_succ]
-  field_simp
-  ring
+  rw [Real.norm_of_nonneg ht.1, show k + 1 + 2 = k + 3 by omega, show k + 3 = k + 2 + 1 by omega, pow_succ]
+  field_simp; ring
 
-theorem gapMoment_le (hw : Continuous w) (hw₁ : ∀ t ∈ Icc (0:ℝ) 1, ‖w t‖ ≤ 1)
-    (hδ : 0 < δ) (h₁ : δ ≤ 1) (k : ℕ) :
-    gapMoment w δ k ≤ ((δ^(k+2))⁻¹ - 1) / (k + 2 : ℝ) := by
-  have hl := sub_nonneg.mpr h₁
-  have hc := invPow_continuous hδ h₁ (k+3)
-  rw [gapMoment]
-  refine le_trans (intervalIntegral.integral_mono_on hl
-    ((hw.norm.continuousOn.mul hc).intervalIntegrable) hc.intervalIntegrable ?_) ?_
-  · intro t ht
-    exact mul_le_of_le_one_left (inv_nonneg.mpr (pow_nonneg (by linarith [ht.2]) _))
-      (hw₁ _ ⟨ht.1,by linarith [ht.2]⟩)
-  · rw [invPow_integral hδ h₁ (k+1),inverseMoment]
-    push_cast
-    exact le_of_eq (by ring_nf)
-
-private theorem norm_integral_gap {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {g : ℝ → F} {C : ℝ} {k : ℕ}
-    (hδ : 0 < δ) (h₁ : δ ≤ 1) (hw : Continuous w) (hg : Continuous g)
-    (hnear : ∀ t ∈ Ioc (1-δ) 1, g t = 0)
-    (hfar : ∀ t ∈ Icc 0 (1-δ), (1-t)^(k+3) * ‖g t‖ ≤ C) :
-    ‖∫ t in (0:ℝ)..1, w t • g t‖ ≤ gapMoment w δ k * C := by
-  have hl := sub_nonneg.mpr h₁
-  have hc : Continuous (fun t => w t • g t) := hw.smul hg
-  have hz : (∫ t in (1-δ)..1, w t • g t) = 0 := by
-    rw [intervalIntegral.integral_of_le (sub_le_self _ hδ.le)]
-    apply integral_eq_zero_of_ae
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
-    exact (congrArg (w t • ·) (hnear _ ht)).trans (smul_zero _)
-  rw [← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable 0 (1-δ))
-    (hc.intervalIntegrable _ 1),hz,add_zero,gapMoment,← intervalIntegral.integral_mul_const]
-  refine intervalIntegral.norm_integral_le_of_norm_le hl
-    (ae_of_all _ fun t ht => ?_)
-    (((hw.norm.continuousOn.mul (invPow_continuous hδ h₁ _)).intervalIntegrable).mul_const C)
-  rw [norm_smul,mul_assoc]
-  exact mul_le_mul_of_nonneg_left
-    ((le_inv_mul_iff₀ (pow_pos (by linarith [ht.2] : 0 < 1-t) _)).mpr
-      (hfar t (Ioc_subset_Icc_self ht))) (norm_nonneg _)
+theorem gapMoment_le (hw : Continuous w) (hw₁ : ∀ t ∈ Icc (0 : ℝ) 1, ‖w t‖ ≤ 1)
+    (hδ : 0 < δ) (h₁ : δ ≤ 1) (k : ℕ) : gapMoment w δ k ≤ ((δ ^ (k + 2))⁻¹ - 1) / (k + 2 : ℝ) := by
+  have hc := invPow_continuous hδ h₁ (k + 3); rw [gapMoment]
+  refine (intervalIntegral.integral_mono_on (sub_nonneg.mpr h₁) (hw.norm.continuousOn.mul hc).intervalIntegrable
+    hc.intervalIntegrable fun t ht => mul_le_of_le_one_left (inv_nonneg.mpr (pow_nonneg (by linarith [ht.2]) _))
+      (hw₁ _ ⟨ht.1, by linarith [ht.2]⟩)).trans ?_
+  rw [invPow_integral hδ h₁ (k + 1), inverseMoment]; push_cast; exact le_of_eq (by ring_nf)
 
 private theorem norm_dirs_weighted_gap {ρ f : Vec → ℝ} {A B M N : ℝ} {x : Vec}
-    (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (hAB : 0 < A+B) (l : List Vec)
+    (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f) (hsρ : tsupport ρ ⊆ closedBall 0 A)
+    (hsf : tsupport f ⊆ closedBall 0 B) (hAB : 0 < A + B) (l : List Vec)
     (hM : ∀ y, ‖dirs l ρ y‖ ≤ (l.map norm).prod * M)
-    (hN : ∀ m : List Vec, m.length + 1 = l.length →
-      ∀ y, ‖dirs m ρ y‖ ≤ (m.map norm).prod * N)
-    (hw : ContDiff ℝ ∞ w) (hδ : 0 < δ) (h₁ : δ ≤ 1)
-    (hsep : ∀ y ∈ tsupport f, δ*(A+B) ≤ ‖y-x‖) :
-    ‖dirs l (weighted w ρ f id) x‖ ≤
-      gapMoment w δ l.length * ((l.map norm).prod * ((A+B)*M + l.length*N) * mass f) := by
+    (hN : ∀ m : List Vec, m.length + 1 = l.length → ∀ y, ‖dirs m ρ y‖ ≤ (m.map norm).prod * N)
+    (hw : ContDiff ℝ ∞ w) (hδ : 0 < δ) (h₁ : δ ≤ 1) (hsep : ∀ y ∈ tsupport f, δ * (A + B) ≤ ‖y - x‖) :
+    ‖dirs l (weighted w ρ f id) x‖ ≤ gapMoment w δ l.length * ((l.map norm).prod * ((A + B) * M + l.length * N) * mass f) := by
   rw [dirs_weighted_eq hρ hf hsρ hsf contDiff_id hw]
-  refine norm_integral_gap hδ h₁ hw.continuous
-    (continuous_dirs_slab hρ hf hsρ hsf contDiff_id l x)
-    (fun _ ht => dirs_slab_zero_of_gap hρ hf hsρ hsf hAB hsep ht.1 ht.2 contDiff_id l) ?_
-  intro t ht
-  exact norm_dirs_slab_id_mass hρ hf hsρ hsf hAB.le l hM hN (by linarith [ht.2]) x
+  have hc : Continuous (fun t => w t • dirs l (slab ρ f id t) x) :=
+    hw.continuous.smul (continuous_dirs_slab hρ hf hsρ hsf contDiff_id l x)
+  have hz : (∫ t in (1 - δ)..1, w t • dirs l (slab ρ f id t) x) = 0 := by
+    rw [intervalIntegral.integral_of_le (sub_le_self _ hδ.le)]
+    exact integral_eq_zero_of_ae <| (ae_restrict_mem measurableSet_Ioc).mono fun t ht =>
+      (congrArg (w t • ·) (dirs_slab_zero_of_gap hρ hf hsρ hsf hAB hsep ht.1 ht.2 contDiff_id l)).trans (smul_zero _)
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable 0 (1 - δ))
+    (hc.intervalIntegrable _ 1), hz, add_zero, gapMoment, ← intervalIntegral.integral_mul_const]
+  refine intervalIntegral.norm_integral_le_of_norm_le (sub_nonneg.mpr h₁) (ae_of_all _ fun t ht => ?_)
+    ((hw.continuous.norm.continuousOn.mul (invPow_continuous hδ h₁ _)).intervalIntegrable.mul_const _)
+  rw [norm_smul, mul_assoc]
+  exact mul_le_mul_of_nonneg_left ((le_inv_mul_iff₀ (pow_pos (by linarith [ht.2] : 0 < 1 - t) _)).mpr
+    (norm_dirs_slab_id_mass hρ hf hsρ hsf hAB.le l hM hN (by linarith [ht.2]) x)) (norm_nonneg _)
 
 end
 
@@ -905,114 +546,77 @@ open Bogovskii
 
 variable {z L T M : ℝ} {K K' B B' N N' : ℕ → ℝ}
 
+private theorem leibnizSum_scale_le (hz : 0 ≤ z) (hz₁ : z ≤ 1) {n : ℕ} {A B : ℕ → ℕ → ℝ}
+    (hA : ∀ a c, a + c = n → 0 ≤ A a c) (hAB : ∀ a c, a + c = n → A a c ≤ B a c * M) :
+    leibnizSum n (fun a c => z ^ a * A a c) ≤ leibnizSum n (fun a c => 1 ^ a * B a c) * M := by
+  rw [← leibnizSum_mul]
+  refine leibnizSum_mono fun a c e => ?_
+  have h1 := hA a c e; have h2 := hAB a c e; have h3 : 0 ≤ B a c * M := h1.trans h2
+  calc z ^ a * A a c ≤ 1 ^ a * (B a c * M) := by gcongr
+    _ = 1 ^ a * B a c * M := by ring
+
 theorem cutoffCost_nonneg (hz : 0 ≤ z) (hK : ∀ k, 0 ≤ K k) (hB : ∀ k, 0 ≤ B k) (m n : ℕ) :
     0 ≤ cutoffCost z K B m n :=
   leibnizSum_nonneg fun a c _ => mul_nonneg (pow_nonneg hz a) (mul_nonneg (hK _) (hB c))
 
-private theorem rawSegmentCost_nonneg (hz : 0 ≤ z) (hN : ∀ k, 0 ≤ N k) (n : ℕ) :
-    0 ≤ rawSegmentCost z N n :=
-  leibnizSum_nonneg fun a c _ => mul_nonneg (pow_nonneg hz a)
-    (mul_nonneg (mul_nonneg (by norm_num) (densityMass_nonneg a)) (hN c))
-
-private theorem logSegmentCost_nonneg (hz : 0 ≤ z) (hL : 0 ≤ L) (hN : ∀ k, 0 ≤ N k) (n : ℕ) :
-    0 ≤ logSegmentCost z L N n :=
-  leibnizSum_nonneg fun a c _ => mul_nonneg (pow_nonneg hz a)
-    (mul_nonneg (mul_nonneg (by norm_num) (derivativeCost_nonneg a))
-      (add_nonneg (mul_nonneg hL (hN c)) (hN (c+1))))
-
-private theorem localErrorCost_nonneg (hz : 0 ≤ z) (hL : 0 ≤ L)
-    (hK : ∀ k, 0 ≤ K k) (hB : ∀ k, 0 ≤ B k) (n : ℕ) :
-    0 ≤ localErrorCost z L K B n :=
-  add_nonneg (mul_nonneg (by norm_num) (add_nonneg
-    (logSegmentCost_nonneg hz hL (cutoffCost_nonneg hz hK hB 1) n)
-    (rawSegmentCost_nonneg hz (cutoffCost_nonneg hz hK hB 2) n)))
-    (mul_nonneg (by norm_num) (cutoffCost_nonneg hz hK hB 1 n))
-
-theorem cutoffCost_compare (hz : 0 ≤ z) (hz₁ : z ≤ 1)
-    (hK : ∀ k, 0 ≤ K k) (hB : ∀ k, 0 ≤ B k) (m n : ℕ)
-    (hK' : ∀ k ≤ n+m, K k ≤ K' k * M) (hB' : ∀ k ≤ n, B k ≤ B' k) :
-    cutoffCost z K B m n ≤ cutoffCost 1 K' B' m n * M := by
-  rw [cutoffCost, cutoffCost, ← leibnizSum_mul]
-  refine leibnizSum_mono fun a c e => ?_
-  have hu := hK' (a+m) (by omega)
-  have hv := hB' c (by omega)
-  refine (mul_le_mul (pow_le_pow_left₀ hz hz₁ a)
-    (mul_le_mul hu hv (hB c) ((hK _).trans hu)) (mul_nonneg (hK _) (hB c))
-    (by positivity)).trans_eq ?_
-  ring
-
-private theorem rawSegmentCost_compare (hz : 0 ≤ z) (hz₁ : z ≤ 1)
-    (hN : ∀ k, 0 ≤ N k) (n : ℕ) (hN' : ∀ k ≤ n, N k ≤ N' k * M) :
-    rawSegmentCost z N n ≤ rawSegmentCost 1 N' n * M := by
-  rw [rawSegmentCost, rawSegmentCost, ← leibnizSum_mul]
-  refine leibnizSum_mono fun a c e => ?_
-  have h : 0 ≤ 17/32 * densityMass a := mul_nonneg (by norm_num) (densityMass_nonneg a)
-  refine (mul_le_mul (pow_le_pow_left₀ hz hz₁ a)
-    (mul_le_mul_of_nonneg_left (hN' c (by omega)) h)
-    (mul_nonneg h (hN c)) (by positivity)).trans_eq ?_
-  ring
-
-private theorem logSegmentCost_compare (hz : 0 ≤ z) (hz₁ : z ≤ 1) (hL : 0 ≤ L)
-    (hT : 1 ≤ T) (hLT : L ≤ T) (hN : ∀ k, 0 ≤ N k) (n : ℕ)
-    (hN' : ∀ k ≤ n+1, N k ≤ N' k * M) :
-    logSegmentCost z L N n ≤ logSegmentCost 1 1 N' n * (M*T) := by
-  rw [logSegmentCost, logSegmentCost, ← leibnizSum_mul]
-  refine leibnizSum_mono fun a c e => ?_
-  have h : 0 ≤ 33/16 * derivativeCost a := mul_nonneg (by norm_num) (derivativeCost_nonneg a)
-  have ht := zero_le_one.trans hT
-  have hu : L * N c ≤ T * (N' c * M) := mul_le_mul hLT (hN' c (by omega)) (hN c) ht
-  have hv : N (c+1) ≤ T * (N' (c+1) * M) := by
-    exact (hN' _ (by omega)).trans (le_mul_of_one_le_left ((hN _).trans (hN' _ (by omega))) hT)
-  refine (mul_le_mul (pow_le_pow_left₀ hz hz₁ a)
-    (mul_le_mul_of_nonneg_left (add_le_add hu hv) h)
-    (mul_nonneg h (add_nonneg (mul_nonneg hL (hN c)) (hN _))) (by positivity)).trans_eq ?_
-  ring
-
-private theorem localErrorCost_compare (hz : 0 ≤ z) (hz₁ : z ≤ 1) (hL : 0 ≤ L)
-    (hT : 1 ≤ T) (hLT : L ≤ T) (hK : ∀ k, 0 ≤ K k) (hB : ∀ k, 0 ≤ B k) (n : ℕ)
-    (hK' : ∀ k ≤ n+2, K k ≤ K' k * M) (hB' : ∀ k ≤ n+1, B k ≤ B' k) :
-    localErrorCost z L K B n ≤ localErrorCost 1 1 K' B' n * (M*T) := by
-  have hc (m k : ℕ) (ha : k+m ≤ n+2) (hb : k ≤ n+1) :
-      cutoffCost z K B m k ≤ cutoffCost 1 K' B' m k * M :=
-    cutoffCost_compare hz hz₁ hK hB m k (fun j hj => hK' j (hj.trans ha))
-      (fun j hj => hB' j (hj.trans hb))
-  have hc' (m k : ℕ) (ha : k+m ≤ n+2) (hb : k ≤ n+1) :
-      cutoffCost z K B m k ≤ cutoffCost 1 K' B' m k * (M*T) := by
-    rw [← mul_assoc]
-    have h := hc m k ha hb
-    exact h.trans (le_mul_of_one_le_right ((cutoffCost_nonneg hz hK hB m k).trans h) hT)
-  have hl := logSegmentCost_compare hz hz₁ hL hT hLT (cutoffCost_nonneg hz hK hB 1) n
-    (N' := cutoffCost 1 K' B' 1) (M := M) (fun k hk => hc 1 k (by omega) hk)
-  have hr := rawSegmentCost_compare hz hz₁ (cutoffCost_nonneg hz hK hB 2) n
-    (N' := cutoffCost 1 K' B' 2) (M := M*T) (fun k hk => hc' 2 k (by omega) (by omega))
-  refine (add_le_add (mul_le_mul_of_nonneg_left (add_le_add hl hr) (by norm_num : (0:ℝ) ≤ 18))
-    (mul_le_mul_of_nonneg_left (hc' 1 n (by omega) (by omega)) (by norm_num : (0:ℝ) ≤ 9))).trans_eq ?_
-  unfold localErrorCost divProductCost
-  ring
+theorem cutoffCost_compare (hz : 0 ≤ z) (hz₁ : z ≤ 1) (hK : ∀ k, 0 ≤ K k) (hB : ∀ k, 0 ≤ B k) (m n : ℕ)
+    (hK' : ∀ k ≤ n + m, K k ≤ K' k * M) (hB' : ∀ k ≤ n, B k ≤ B' k) :
+    cutoffCost z K B m n ≤ cutoffCost 1 K' B' m n * M :=
+  leibnizSum_scale_le hz hz₁ (fun a c _ => mul_nonneg (hK _) (hB c)) fun a c e => by
+    have hu := hK' (a + m) (by omega); have hv := hB' c (by omega)
+    have h1 := hK (a + m); have h2 := hB c; have h3 : 0 ≤ K' (a + m) * M := h1.trans hu
+    calc K (a + m) * B c ≤ (K' (a + m) * M) * B' c := by gcongr
+      _ = K' (a + m) * B' c * M := by ring
 
 /-! Maximum over the three derivative orders actually used by the divergence inverse. -/
 @[expose] def localErrorMax (K B : ℕ → ℝ) : ℝ :=
   max (localErrorCost 1 1 K B 0) (max (localErrorCost 1 1 K B 1) (localErrorCost 1 1 K B 2))
 
-theorem localErrorMax_nonneg (hK : ∀ k, 0 ≤ K k) (hB : ∀ k, 0 ≤ B k) :
-    0 ≤ localErrorMax K B :=
-  (localErrorCost_nonneg zero_le_one zero_le_one hK hB 0).trans (le_max_left _ _)
+theorem localErrorMax_nonneg (hK : ∀ k, 0 ≤ K k) (hB : ∀ k, 0 ≤ B k) : 0 ≤ localErrorMax K B := by
+  have h1 := cutoffCost_nonneg zero_le_one hK hB 1; have h2 := cutoffCost_nonneg zero_le_one hK hB 2
+  have hlog : 0 ≤ logSegmentCost 1 1 (cutoffCost 1 K B 1) 0 :=
+    leibnizSum_nonneg fun a c _ => by have := derivativeCost_nonneg a; have := h1 c; have := h1 (c + 1); positivity
+  have hraw : 0 ≤ rawSegmentCost 1 (cutoffCost 1 K B 2) 0 :=
+    leibnizSum_nonneg fun a c _ => by have := densityMass_nonneg a; have := h2 c; positivity
+  exact (show 0 ≤ localErrorCost 1 1 K B 0 by unfold localErrorCost divProductCost; have := h1 0; positivity).trans
+    (le_max_left _ _)
 
-private theorem localErrorCost_le_max (K B : ℕ → ℝ) {n : ℕ} (hn : n ≤ 2) :
-    localErrorCost 1 1 K B n ≤ localErrorMax K B := by
-  rcases (show n = 0 ∨ n = 1 ∨ n = 2 by omega) with rfl | rfl | rfl
-  · exact le_max_left _ _
-  · exact (le_max_left _ _).trans (le_max_right _ _)
-  · exact (le_max_right _ _).trans (le_max_right _ _)
-
-private theorem localErrorCost_uniform (hz : 0 ≤ z) (hz₁ : z ≤ 1) (hL : 0 ≤ L)
-    (hM : 0 ≤ M) (hK : ∀ k, 0 ≤ K k) (hB : ∀ k, 0 ≤ B k)
-    (hK' : ∀ k ≤ 4, K k ≤ K' k * M) (hB' : ∀ k ≤ 3, B k ≤ B' k)
-    {n : ℕ} (hn : n ≤ 2) :
+private theorem localErrorCost_uniform (hz : 0 ≤ z) (hz₁ : z ≤ 1) (hL : 0 ≤ L) (hM : 0 ≤ M)
+    (hK : ∀ k, 0 ≤ K k) (hB : ∀ k, 0 ≤ B k) (hK' : ∀ k ≤ 4, K k ≤ K' k * M)
+    (hB' : ∀ k ≤ 3, B k ≤ B' k) {n : ℕ} (hn : n ≤ 2) :
     localErrorCost z L K B n ≤ localErrorMax K' B' * (M * max 1 L) := by
-  exact (localErrorCost_compare hz hz₁ hL (le_max_left _ _) (le_max_right _ _) hK hB n
-    (fun k hk => hK' k (by omega)) (fun k hk => hB' k (by omega))).trans
-      (mul_le_mul_of_nonneg_right (localErrorCost_le_max K' B' hn) (by positivity))
+  let T := max 1 L; have hT : 1 ≤ T := le_max_left _ _; have hLT : L ≤ T := le_max_right _ _
+  have hc (m k : ℕ) (ha : k + m ≤ n + 2) (hb : k ≤ n + 1) : cutoffCost z K B m k ≤ cutoffCost 1 K' B' m k * M :=
+    cutoffCost_compare hz hz₁ hK hB m k (fun j hj => hK' j (by omega)) (fun j hj => hB' j (by omega))
+  have hc' (m k : ℕ) (ha : k + m ≤ n + 2) (hb : k ≤ n + 1) : cutoffCost z K B m k ≤ cutoffCost 1 K' B' m k * (M * T) := by
+    rw [← mul_assoc]
+    exact (hc m k ha hb).trans (le_mul_of_one_le_right ((cutoffCost_nonneg hz hK hB m k).trans (hc m k ha hb)) hT)
+  have hlog : logSegmentCost z L (cutoffCost z K B 1) n ≤ logSegmentCost 1 1 (cutoffCost 1 K' B' 1) n * (M * T) :=
+    leibnizSum_scale_le hz hz₁ (fun a c _ => by
+      have := derivativeCost_nonneg a; have := cutoffCost_nonneg hz hK hB 1 c; have := cutoffCost_nonneg hz hK hB 1 (c + 1); positivity)
+      fun a c e => by
+        have hda := derivativeCost_nonneg a; have hN0 := cutoffCost_nonneg hz hK hB 1 c; have hN1 := cutoffCost_nonneg hz hK hB 1 (c + 1)
+        have hu := hc 1 c (by omega) (by omega); have hv := hc 1 (c + 1) (by omega) (by omega)
+        have h1 : L * cutoffCost z K B 1 c ≤ T * (cutoffCost 1 K' B' 1 c * M) := by gcongr
+        have h2 : cutoffCost z K B 1 (c + 1) ≤ T * (cutoffCost 1 K' B' 1 (c + 1) * M) := hv.trans (le_mul_of_one_le_left (hN1.trans hv) hT)
+        calc 33 / 16 * derivativeCost a * (L * cutoffCost z K B 1 c + cutoffCost z K B 1 (c + 1))
+            ≤ 33 / 16 * derivativeCost a * (T * (cutoffCost 1 K' B' 1 c * M) + T * (cutoffCost 1 K' B' 1 (c + 1) * M)) := by gcongr
+          _ = 33 / 16 * derivativeCost a * (1 * cutoffCost 1 K' B' 1 c + cutoffCost 1 K' B' 1 (c + 1)) * (M * T) := by ring
+  have hraw : rawSegmentCost z (cutoffCost z K B 2) n ≤ rawSegmentCost 1 (cutoffCost 1 K' B' 2) n * (M * T) :=
+    leibnizSum_scale_le hz hz₁ (fun a c _ => by have := densityMass_nonneg a; have := cutoffCost_nonneg hz hK hB 2 c; positivity)
+      fun a c e => by
+        have hda := densityMass_nonneg a; have hu := hc' 2 c (by omega) (by omega)
+        calc 17 / 32 * densityMass a * cutoffCost z K B 2 c
+            ≤ 17 / 32 * densityMass a * (cutoffCost 1 K' B' 2 c * (M * T)) := by gcongr
+          _ = 17 / 32 * densityMass a * cutoffCost 1 K' B' 2 c * (M * T) := by ring
+  have hcmp : localErrorCost z L K B n ≤ localErrorCost 1 1 K' B' n * (M * T) := by
+    have h9 := hc' 1 n (by omega) (by omega); unfold localErrorCost divProductCost; linarith
+  have hmax : localErrorCost 1 1 K' B' n ≤ localErrorMax K' B' := by
+    rcases (show n = 0 ∨ n = 1 ∨ n = 2 by omega) with rfl | rfl | rfl
+    · exact le_max_left _ _
+    · exact (le_max_left _ _).trans (le_max_right _ _)
+    · exact (le_max_right _ _).trans (le_max_right _ _)
+  exact hcmp.trans (mul_le_mul_of_nonneg_right hmax (by positivity))
 
 end CriticalNS.Fourier
 
@@ -1021,183 +625,100 @@ namespace CriticalNS.Bogovskii
 /-!
 ## Bogovskii Curl Jet
 
-Ordered directional derivatives of the vector segment operator at both endpoints, allowing prior normalized ordered derivatives of arbitrary order on the centered density, while retaining the 1/2 segment weight and the first moment on the displacement ball.
+Ordered directional derivatives of the vector segment operator at both endpoints, unifying L¹ and L∞
+jet bounds via `norm_segWeighted`, `mass_curlAdj`, and `leibniz_deriv_bound`.
 -/
 
 section
 
 open scoped ContDiff
 
-variable {A B R U V : ℝ} {ρ : Vec → ℝ} {f : Vec → Vec} {l d : List Vec}
-
-private theorem norm_curlSlab (hsρ : tsupport ρ ⊆ closedBall 0 A)
-    (hsf : tsupport f ⊆ closedBall 0 B) (hAB : 0 ≤ A+B)
-    (hρ : ∀ x, ‖ρ x‖ ≤ U) (hf : ∀ x, ‖f x‖ ≤ V) (t : ℝ) (x : Vec) :
-    ‖curlSlab ρ f t x‖ ≤ (U*V) * (π * (A+B)^4) := by
-  have he : curlSlab ρ f t x =
-      ∫ z in closedBall (0 : Vec) (A+B), curlFiber ρ f t x z := by
-    symm
-    apply setIntegral_eq_integral_of_forall_compl_eq_zero
-    intro z hz
-    by_contra hn
-    exact hz (by rw [mem_closedBall,dist_zero_right]; exact curlFiber_displacement hsρ hsf hn)
-  rw [he, ← integral_displacement hAB, ← integral_const_mul]
-  refine norm_integral_le_of_norm_le
-    ((continuous_norm.continuousOn.integrableOn_compact (isCompact_closedBall _ _)).const_mul _)
-    (Eventually.of_forall fun z => ?_)
-  rw [curlFiber,norm_smul,mul_assoc]
-  have hU := (norm_nonneg _).trans (hρ 0)
-  exact mul_le_mul (hρ _) ((norm_crossVec_le _ _).trans
-    (mul_le_mul_of_nonneg_right (hf _) (norm_nonneg _))) (norm_nonneg _) hU
+variable {A B R U V : ℝ} {ρ : Vec → ℝ} {f : Vec → Vec} {l : List Vec}
 
 private theorem norm_curlAdj (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
     (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (hAB : 0 ≤ A+B) (hU : ∀ x, ‖ρ x‖ ≤ U) (hV : ∀ x, ‖f x‖ ≤ V) (x : Vec) :
-    ‖curlAdj ρ f x‖ ≤ (1/2) * ((U*V) * (π * (A+B)^4)) := by
-  rw [curlAdj_integral hρ hf hsρ hsf x, ← integral_weight_id,
-    intervalIntegral.integral_of_le zero_le_one,intervalIntegral.integral_of_le zero_le_one,
-    ← integral_mul_const]
-  refine norm_integral_le_of_norm_le
-    ((continuous_id.norm.integrableOn_Icc.mono_set Ioc_subset_Icc_self).mul_const _) ?_
-  filter_upwards with t
-  rw [norm_smul]
-  exact mul_le_mul_of_nonneg_left (norm_curlSlab hsρ hsf hAB hU hV t x) (norm_nonneg _)
+    (hAB : 0 ≤ A + B) (hU : ∀ x, ‖ρ x‖ ≤ U) (hV : ∀ x, ‖f x‖ ≤ V) (x : Vec) :
+    ‖curlAdj ρ f x‖ ≤ (1 / 2) * ((U * V) * (π * (A + B) ^ 4)) := by
+  rw [curlAdj_integral hρ hf hsρ hsf x]
+  refine (norm_segWeighted (w := id) (B := crossVec) crossVec_zero_left hsρ hsf hU hV
+    continuous_norm (fun _ => norm_nonneg _) norm_crossVec_le continuous_id x).trans_eq ?_
+  rw [integral_weight_id, integral_displacement hAB]
 
 theorem integrable_dirs_curlAdj (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (l : List Vec) : Integrable (dirs l (curlAdj ρ f)) := by
-  have hρc : HasCompactSupport ρ := HasCompactSupport.of_support_subset_isCompact
-    (isCompact_closedBall _ _) ((subset_tsupport _).trans hsρ)
-  have hfc : HasCompactSupport f := HasCompactSupport.of_support_subset_isCompact
-    (isCompact_closedBall _ _) ((subset_tsupport _).trans hsf)
-  refine (contDiff_dirs (contDiff_curlAdj hρ hf hsρ hsf) l).continuous.integrable_of_hasCompactSupport ?_
-  exact HasCompactSupport.of_support_subset_isCompact (isCompact_segJoin hρc hfc)
-    (((subset_tsupport _).trans (tsupport_dirs _ l)).trans (tsupport_curlAdj hρc hfc))
+    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B) (l : List Vec) :
+    Integrable (dirs l (curlAdj ρ f)) :=
+  integrable_segJoin (contDiff_dirs (contDiff_curlAdj hρ hf hsρ hsf) l).continuous hsρ hsf
+    (((subset_tsupport _).trans (tsupport_dirs _ l)).trans
+      (tsupport_curlAdj (hasCompactSupport_of_tsupport_subset_closedBall hsρ)
+        (hasCompactSupport_of_tsupport_subset_closedBall hsf)))
 
 theorem dirs_dir_curlAdj (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (v : Vec) (l : List Vec) :
-    dirs (l++[v]) (curlAdj ρ f) =
-      dirs l (curlAdj ρ (dir v f)) + dirs l (curlAdj (dir v ρ) f) := by
-  have he (j : Axis) := dirs_dir_weighted hρ ((contDiff_piLp 2).mp hf j) hsρ
-    ((tsupport_coord _ j).trans hsf) contDiff_id contDiff_id v l
+    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B) (v : Vec) (l : List Vec) :
+    dirs (l ++ [v]) (curlAdj ρ f) = dirs l (curlAdj ρ (dir v f)) + dirs l (curlAdj (dir v ρ) f) := by
+  have he (j : Axis) := dirs_dir_weighted hρ ((contDiff_piLp 2).mp hf j) hsρ ((tsupport_coord _ j).trans hsf) contDiff_id contDiff_id v l
   have he' (j : Axis) : dir v (fun y => f y j) = fun y => dir v f y j := dirs_coord hf [v] j
   ext x i
   rw [dirs_curlAdj_apply hρ hf hsρ hsf, Pi.add_apply, PiLp.add_apply,
     dirs_curlAdj_apply hρ (contDiff_dir v hf) hsρ ((tsupport_dir v f).trans hsf),
     dirs_curlAdj_apply (contDiff_dir v hρ) hf ((tsupport_dir v ρ).trans hsρ) hsf]
-  simp only [dirs_append,dirs_cons,dirs_nil,he,he',Pi.add_apply,PiLp.add_apply]
-  ring
+  simp only [dirs_append, dirs_cons, dirs_nil, he, he', Pi.add_apply, PiLp.add_apply]; ring
 
-private theorem dirs_curlAdj_le_on (E : Set Vec)
-    (M : (Vec → Vec) → ℝ)
-    (hplus : ∀ {g h : Vec → Vec}, Integrable g → Integrable h → M (g+h) ≤ M g + M h)
-    (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
+private theorem dirs_eq_foldr {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (l : List Vec) (g : Vec → F) :
+    dirs l g = l.foldr dir g := by
+  induction l with | nil => rfl | cons _ _ ih => rw [dirs_cons, ih]; rfl
+
+private theorem dirs_curlAdj_le_on (E : Set Vec) (M : (Vec → Vec) → ℝ)
+    (hplus : ∀ {g h : Vec → Vec}, Integrable g → Integrable h → M (g + h) ≤ M g + M h)
+    (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f) (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
     (C : ℕ → ℕ → ℝ) {l : List Vec} (hl : ∀ v ∈ l, v ∈ E)
-    (hterm : ∀ (a b : List Vec), a.length + b.length = l.length →
-      (∀ v ∈ a, v ∈ E) → (∀ v ∈ b, v ∈ E) →
-        M (curlAdj (dirs a ρ) (dirs b f)) ≤ C a.length b.length) :
-    M (dirs l (curlAdj ρ f)) ≤ leibnizSum l.length C := by
-  induction l using List.reverseRec generalizing ρ f C with
-  | nil =>
-    rw [List.length_nil,leibnizSum_zero]
-    exact hterm [] [] rfl (by simp) (by simp)
-  | append_singleton l v ih =>
-    have hv := hl v (by simp)
-    have hl' : ∀ z ∈ l, z ∈ E := fun z hz => hl z (by simp [hz])
-    have hvs := (tsupport_dir v f).trans hsf
-    have hvρ := (tsupport_dir v ρ).trans hsρ
-    rw [dirs_dir_curlAdj hρ hf hsρ hsf,
-      List.length_append,List.length_singleton,leibnizSum_succ]
-    refine le_trans (hplus
-      (integrable_dirs_curlAdj hρ (contDiff_dir v hf) hsρ hvs l)
-      (integrable_dirs_curlAdj (contDiff_dir v hρ) hf hvρ hsf l)) (add_le_add ?_ ?_)
-    · refine ih hρ (contDiff_dir v hf) hsρ hvs (fun a b => C a (b+1)) hl' ?_
-      intro a b hab ha hb
-      have h := hterm a (b++[v]) (by simp [← Nat.add_assoc,hab]) ha
-        (by simp only [List.forall_mem_append,List.mem_singleton,forall_eq]; exact ⟨hb,hv⟩)
-      rwa [dirs_append,dirs_cons,dirs_nil,List.length_append,List.length_singleton] at h
-    · refine ih (contDiff_dir v hρ) hf hvρ hsf (fun a b => C (a+1) b) hl' ?_
-      intro a b hab ha hb
-      have h := hterm (a++[v]) b (by simp only [List.length_append,List.length_singleton]; omega)
-        (by simp only [List.forall_mem_append,List.mem_singleton,forall_eq]; exact ⟨ha,hv⟩) hb
-      rwa [dirs_append,dirs_cons,dirs_nil,List.length_append,List.length_singleton] at h
+    (hterm : ∀ (a b : List Vec), a.length + b.length = l.length → (∀ v ∈ a, v ∈ E) → (∀ v ∈ b, v ∈ E) →
+      M (curlAdj (dirs a ρ) (dirs b f)) ≤ C a.length b.length) :
+    M (dirs l (curlAdj ρ f)) ≤ leibnizSum l.length C :=
+  leibniz_deriv_bound (E := E) (fun g : Vec → ℝ => ContDiff ℝ ∞ g ∧ tsupport g ⊆ closedBall 0 A)
+    (fun g : Vec → Vec => ContDiff ℝ ∞ g ∧ tsupport g ⊆ closedBall 0 B) dir dir curlAdj dirs M
+    (fun v _ _ h => ⟨contDiff_dir v h.1, (tsupport_dir v _).trans h.2⟩)
+    (fun v _ _ h => ⟨contDiff_dir v h.1, (tsupport_dir v _).trans h.2⟩) (fun _ _ _ _ => rfl)
+    (fun k v a b _ ha hb => by
+      rw [dirs_dir_curlAdj ha.1 hb.1 ha.2 hb.2]
+      exact hplus (integrable_dirs_curlAdj ha.1 (contDiff_dir v hb.1) ha.2 ((tsupport_dir v _).trans hb.2) k)
+        (integrable_dirs_curlAdj (contDiff_dir v ha.1) hb.1 ((tsupport_dir v _).trans ha.2) hb.2 k))
+    ⟨hρ, hsρ⟩ ⟨hf, hsf⟩ hl C fun p q hpq hp hq => by simp_rw [← dirs_eq_foldr]; exact hterm p q hpq hp hq
 
-@[expose] def curlMassFactor (k : ℕ) := 17/32 * densityMass k
+@[expose] def curlMassFactor (k : ℕ) := 17 / 32 * densityMass k
+@[expose] def curlTopFactor (k : ℕ) := π / 2 * (17 / 16) ^ 4 * densityTop k
+theorem curlMassFactor_nonneg (k : ℕ) : 0 ≤ curlMassFactor k := mul_nonneg (by norm_num) (densityMass_nonneg _)
+theorem curlTopFactor_nonneg (k : ℕ) : 0 ≤ curlTopFactor k := mul_nonneg (by positivity) (densityTop_nonneg _)
+@[expose] def curlJetCost (R : ℝ) (C N : ℕ → ℝ) (k : ℕ) := leibnizSum k fun a b => R * (C a / R ^ a * N b)
 
-@[expose] def curlTopFactor (k : ℕ) := π/2 * (17/16)^4 * densityTop k
-
-theorem curlMassFactor_nonneg (k : ℕ) : 0 ≤ curlMassFactor k :=
-  mul_nonneg (by norm_num) (densityMass_nonneg _)
-
-theorem curlTopFactor_nonneg (k : ℕ) : 0 ≤ curlTopFactor k :=
-  mul_nonneg (by positivity) (densityTop_nonneg _)
-
-@[expose] def curlJetCost (R : ℝ) (C N : ℕ → ℝ) (k : ℕ) :=
-  leibnizSum k fun a b => R * (C a / R^a * N b)
-
-private theorem mass_curlAdj_scaled_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
-    (hR : 0 < R) (hd : ∀ v ∈ d, ‖v‖ ≤ 1) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
-    (hl : ∀ v ∈ l, v ∈ E) (N : ℕ → ℝ)
-    (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, v ∈ E) →
-      mass (dirs b f) ≤ N b.length) :
-    mass (dirs l (curlAdj (scaledDensity hR d) f)) ≤ curlJetCost R (fun k => curlMassFactor (k+d.length)) N l.length := by
-  have hsρ := tsupport_scaledDensity hR d
-  refine dirs_curlAdj_le_on E mass mass_add_le (contDiff_scaledDensity hR d) hf hsρ hsf _ hl ?_
-  intro a b hab ha hb
-  have hA := mass_dirs_scaledDensity (l := a) hR hd (fun v h => hE v (ha v h))
-  have hB := hN b (by omega) hb
-  refine (mass_curlAdj (contDiff_dirs (contDiff_scaledDensity hR d) a) (contDiff_dirs hf b)
-    ((tsupport_dirs _ a).trans hsρ) ((tsupport_dirs _ b).trans hsf) (by positivity)).trans ?_
-  have hA₀ := (mass_nonneg _).trans hA
-  have hB₀ := mass_nonneg (dirs b f)
-  calc
-    _ ≤ (1/2) * (R/16 + R) * ((R^a.length)⁻¹ * densityMass (a.length+d.length)) * N b.length := by gcongr
+private theorem mass_curlAdj_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1) (hR : 0 < R)
+    (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R) (hl : ∀ v ∈ l, v ∈ E) (N : ℕ → ℝ)
+    (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, v ∈ E) → mass (dirs b f) ≤ N b.length) :
+    mass (dirs l (curlAdj (density hR) f)) ≤ curlJetCost R curlMassFactor N l.length := by
+  refine dirs_curlAdj_le_on E mass mass_add_le (density_smooth hR) hf (density_tsupport hR).subset hsf _ hl fun a b hab ha hb => ?_
+  have hA := mass_density_dirs (l := a) hR fun v h => hE v (ha v h); have hB := hN b (by omega) hb
+  have hA₀ := (mass_nonneg _).trans hA; have hB₀ := mass_nonneg (dirs b f)
+  refine (mass_curlAdj (contDiff_dirs (density_smooth hR) a) (contDiff_dirs hf b)
+    ((tsupport_dirs _ a).trans (density_tsupport hR).subset) ((tsupport_dirs _ b).trans hsf) (by positivity)).trans ?_
+  calc _ ≤ (1 / 2) * (R / 16 + R) * ((R ^ a.length)⁻¹ * densityMass a.length) * N b.length := by gcongr
     _ = _ := by unfold curlMassFactor; rw [div_eq_mul_inv]; ring
 
-private theorem norm_curlAdj_scaled_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
-    (hR : 0 < R) (hd : ∀ v ∈ d, ‖v‖ ≤ 1) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
-    (hl : ∀ v ∈ l, v ∈ E) (N : ℕ → ℝ)
-    (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, v ∈ E) →
-      ∀ x, ‖dirs b f x‖ ≤ N b.length) (x : Vec) :
-    ‖dirs l (curlAdj (scaledDensity hR d) f) x‖ ≤ curlJetCost R (fun k => curlTopFactor (k+d.length)) N l.length := by
-  have hsρ := tsupport_scaledDensity hR d
-  refine dirs_curlAdj_le_on E (fun g => ‖g x‖) (fun _ _ => norm_add_le _ _)
-    (contDiff_scaledDensity hR d) hf hsρ hsf _ hl ?_
-  intro a b hab ha hb
-  refine (norm_curlAdj (contDiff_dirs (contDiff_scaledDensity hR d) a) (contDiff_dirs hf b)
-    ((tsupport_dirs _ a).trans hsρ) ((tsupport_dirs _ b).trans hsf) (by positivity)
-    (norm_dirs_scaledDensity (l := a) hR hd (fun v h => hE v (ha v h)))
-    (hN b (by omega) hb) x).trans_eq ?_
-  unfold curlTopFactor
-  field_simp
-  ring
-
-private theorem mass_curlAdj_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
-    (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
-    (hl : ∀ v ∈ l, v ∈ E) (N : ℕ → ℝ)
-    (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, v ∈ E) →
-      mass (dirs b f) ≤ N b.length) :
-    mass (dirs l (curlAdj (density hR) f)) ≤ curlJetCost R curlMassFactor N l.length := by
-  simpa only [scaledDensity_nil,List.length_nil,Nat.add_zero] using
-    mass_curlAdj_scaled_on (d := []) hE hR (by simp) hf hsf hl N hN
-
-private theorem norm_curlAdj_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
-    (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
-    (hl : ∀ v ∈ l, v ∈ E) (N : ℕ → ℝ)
-    (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, v ∈ E) →
-      ∀ x, ‖dirs b f x‖ ≤ N b.length) (x : Vec) :
-    ‖dirs l (curlAdj (density hR) f) x‖ ≤ curlJetCost R curlTopFactor N l.length := by
-  simpa only [scaledDensity_nil,List.length_nil,Nat.add_zero] using
-    norm_curlAdj_scaled_on (d := []) hE hR (by simp) hf hsf hl N hN x
+private theorem norm_curlAdj_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1) (hR : 0 < R)
+    (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R) (hl : ∀ v ∈ l, v ∈ E) (N : ℕ → ℝ)
+    (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, v ∈ E) → ∀ x, ‖dirs b f x‖ ≤ N b.length) (x : Vec) :
+    ‖dirs l (curlAdj (density hR) f) x‖ ≤ curlJetCost R curlTopFactor N l.length :=
+  dirs_curlAdj_le_on E (fun g => ‖g x‖) (fun _ _ => norm_add_le _ _) (density_smooth hR) hf
+    (density_tsupport hR).subset hsf _ hl fun a b hab ha hb =>
+    (norm_curlAdj (contDiff_dirs (density_smooth hR) a) (contDiff_dirs hf b)
+      ((tsupport_dirs _ a).trans (density_tsupport hR).subset) ((tsupport_dirs _ b).trans hsf)
+      (by positivity) (norm_density_dirs (l := a) hR fun v h => hE v (ha v h))
+      (hN b (by omega) hb) x).trans_eq (by unfold curlTopFactor; field_simp; ring)
 
 end
 
 /-!
 ## Bogovskii Gap Scale
 
-Exact scaling and directional factors under support separation, allowing the density to be replaced by normalized directional derivatives of arbitrary order.
+Exact scaling and directional factors under support separation.
 -/
 
 section
@@ -1207,105 +728,57 @@ open scoped ContDiff
 variable {δ R B : ℝ} {w : ℝ → ℝ} {f : Vec → ℝ} {x : Vec}
 
 @[expose] def gapCost (w : ℝ → ℝ) (δ q : ℝ) (j k : ℕ) :=
-  gapMoment w δ k * ((1/16+q)*densityTop (k+j) + k * densityTop (k-1+j))
+  gapMoment w δ k * ((1 / 16 + q) * densityTop (k + j) + k * densityTop (k - 1 + j))
 
 theorem gapCost_nonneg {q : ℝ} (hq : 0 ≤ q) (hδ : 0 < δ) (h₁ : δ ≤ 1) (w : ℝ → ℝ) (j k : ℕ) :
-    0 ≤ gapCost w δ q j k :=
-  mul_nonneg (gapMoment_nonneg hδ h₁ _ _) (add_nonneg
-    (mul_nonneg (by positivity) (densityTop_nonneg _))
-    (mul_nonneg (by positivity) (densityTop_nonneg _)))
+    0 ≤ gapCost w δ q j k := by
+  have hm : 0 ≤ gapMoment w δ k := intervalIntegral.integral_nonneg (sub_nonneg.mpr h₁) fun t ht =>
+    mul_nonneg (norm_nonneg _) (inv_nonneg.mpr (pow_nonneg (by linarith [ht.2]) _))
+  have := densityTop_nonneg (k + j); have := densityTop_nonneg (k - 1 + j); unfold gapCost; positivity
 
-theorem norm_product_nonneg (l : List Vec) : 0 ≤ (l.map norm).prod := by
-  refine List.prod_nonneg fun a ha => ?_
-  obtain ⟨v,_,rfl⟩ := List.mem_map.mp ha
-  exact norm_nonneg _
-
-private theorem norm_dirs_scaledDensity_raw (hR : 0 < R) (d l : List Vec) (y : Vec) :
-    ‖dirs l (scaledDensity hR d) y‖ ≤
-      (l.map norm).prod * ((d.map norm).prod * densityTop (l.length+d.length) / R^(l.length+3)) := by
-  rw [dirs_scaledDensity,Pi.smul_apply,norm_smul,Real.norm_of_nonneg (by positivity : 0 ≤ R^d.length)]
-  have hp := norm_product_nonneg (l++d)
-  have he := norm_dirs (density_smooth hR) (l++d) y
-  rw [norm_density_deriv hR] at he
-  refine (mul_le_mul_of_nonneg_left (he.trans (mul_le_mul_of_nonneg_left
-    (mul_le_mul_of_nonneg_left (le_densityTop _ _) (by positivity)) hp))
-    (by positivity : 0 ≤ R^d.length)).trans_eq ?_
-  rw [List.map_append,List.prod_append,List.length_append,pow_add,pow_add]
-  field_simp
-
-private theorem scaled_gap_identity (hR : 0 < R) (k : ℕ) (p q : ℝ) :
-    (R / 16 + B) * (p / R^(k+3)) + k * (q / R^(k-1+3)) =
-      ((1/16+B/R)*p + k*q) / R^(k+2) := by
-  cases k with
-  | zero =>
-    norm_num
-    field_simp
-  | succ k =>
-    rw [Nat.succ_sub_one,show k.succ + 3 = k+3+1 by omega,
-      show k.succ+2 = k+3 by omega,pow_succ]
-    field_simp
-
-private theorem norm_dirs_weighted_scaled_gap (hR : 0 < R) (hB : 0 ≤ B) (hf : ContDiff ℝ ∞ f)
-    (hsf : tsupport f ⊆ closedBall 0 B) (hw : ContDiff ℝ ∞ w)
-    (hδ : 0 < δ) (h₁ : δ ≤ 1) (hsep : ∀ y ∈ tsupport f, δ*(R/16+B) ≤ ‖y-x‖)
-    (d l : List Vec) :
-    ‖dirs l (weighted w (scaledDensity hR d) f id) x‖ ≤
-      gapCost w δ (B/R) d.length l.length * (d.map norm).prod * (l.map norm).prod /
-        R^(l.length+2) * mass f := by
-  have hM := norm_dirs_scaledDensity_raw hR d l
-  have hN (m : List Vec) (hm : m.length+1 = l.length) (y : Vec) :
-      ‖dirs m (scaledDensity hR d) y‖ ≤
-        (m.map norm).prod * ((d.map norm).prod * densityTop (l.length-1+d.length) /
-          R^(l.length-1+3)) := by
-    rw [show l.length-1 = m.length by omega]
-    exact norm_dirs_scaledDensity_raw hR d m y
-  refine (norm_dirs_weighted_gap (contDiff_scaledDensity hR d) hf (tsupport_scaledDensity hR d)
-    hsf (by positivity) l hM hN hw hδ h₁ hsep).trans_eq ?_
-  rw [scaled_gap_identity hR,gapCost]
-  ring
+theorem norm_product_nonneg (l : List Vec) : 0 ≤ (l.map norm).prod :=
+  List.prod_nonneg fun _ ha => by obtain ⟨_, _, rfl⟩ := List.mem_map.mp ha; exact norm_nonneg _
 
 private theorem norm_dirs_weighted_density_gap (hR : 0 < R) (hB : 0 ≤ B) (hf : ContDiff ℝ ∞ f)
-    (hsf : tsupport f ⊆ closedBall 0 B) (hw : ContDiff ℝ ∞ w)
-    (hδ : 0 < δ) (h₁ : δ ≤ 1) (hsep : ∀ y ∈ tsupport f, δ*(R/16+B) ≤ ‖y-x‖)
-    (l : List Vec) :
+    (hsf : tsupport f ⊆ closedBall 0 B) (hw : ContDiff ℝ ∞ w) (hδ : 0 < δ) (h₁ : δ ≤ 1)
+    (hsep : ∀ y ∈ tsupport f, δ * (R / 16 + B) ≤ ‖y - x‖) (l : List Vec) :
     ‖dirs l (weighted w (density hR) f id) x‖ ≤
-      gapCost w δ (B/R) 0 l.length * (l.map norm).prod / R^(l.length+2) * mass f := by
-  simpa only [scaledDensity_nil,List.length_nil,List.map_nil,List.prod_nil,mul_one] using
-    norm_dirs_weighted_scaled_gap hR hB hf hsf hw hδ h₁ hsep [] l
+      gapCost w δ (B / R) 0 l.length * (l.map norm).prod / R ^ (l.length + 2) * mass f := by
+  have hraw (m : List Vec) (y : Vec) :
+      ‖dirs m (density hR) y‖ ≤ (m.map norm).prod * (densityTop m.length / R ^ (m.length + 3)) := by
+    have he := norm_dirs (density_smooth hR) m y; rw [norm_density_deriv hR] at he
+    exact (he.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (le_densityTop _ _) (by positivity))
+      (norm_product_nonneg m))).trans_eq (by rw [pow_add]; field_simp)
+  have hid : (R / 16 + B) * (densityTop l.length / R ^ (l.length + 3)) +
+      l.length * (densityTop (l.length - 1) / R ^ (l.length - 1 + 3)) =
+      ((1 / 16 + B / R) * densityTop l.length + l.length * densityTop (l.length - 1)) / R ^ (l.length + 2) := by
+    cases hlen : l.length with
+    | zero => norm_num; field_simp
+    | succ k => rw [Nat.succ_sub_one, show k.succ + 3 = k + 3 + 1 by omega, show k.succ + 2 = k + 3 by omega, pow_succ]; field_simp
+  refine (norm_dirs_weighted_gap (N := densityTop (l.length - 1) / R ^ (l.length - 1 + 3))
+    (density_smooth hR) hf (density_tsupport hR).subset hsf (by positivity) l (hraw l)
+    (fun m hm y => by rw [show l.length - 1 = m.length by omega]; exact hraw m y) hw hδ h₁ hsep).trans_eq ?_
+  rw [hid, gapCost]; simp only [Nat.add_zero]; ring
 
-private theorem norm_dirs_curlAdj_gap_pair {g : Vec → Vec}
-    (hR : 0 < R) (hB : 0 ≤ B) (hg : ContDiff ℝ ∞ g)
-    (hsg : tsupport g ⊆ closedBall 0 B)
-    (hδ : 0 < δ) (h₁ : δ ≤ 1) (hsep : ∀ y ∈ tsupport g, δ*(R/16+B) ≤ ‖y-x‖)
-    (l : List Vec) (i : Axis) :
+private theorem norm_dirs_curlAdj_gap {g : Vec → Vec} (hR : 0 < R) (hB : 0 ≤ B) (hg : ContDiff ℝ ∞ g)
+    (hsg : tsupport g ⊆ closedBall 0 B) (hδ : 0 < δ) (h₁ : δ ≤ 1)
+    (hsep : ∀ y ∈ tsupport g, δ * (R / 16 + B) ≤ ‖y - x‖) (l : List Vec) (i : Axis) :
     ‖dirs l (curlAdj (density hR) g) x i‖ ≤
-      gapCost id δ (B/R) 0 l.length * (l.map norm).prod / R^(l.length+2) *
-        (mass (fun y => g y (i+1)) + mass (fun y => g y (i+2))) := by
+      gapCost id δ (B / R) 0 l.length * (l.map norm).prod / R ^ (l.length + 2) * (2 * mass g) := by
   have he (j : Axis) := norm_dirs_weighted_density_gap hR hB ((contDiff_piLp 2).mp hg j)
-    ((tsupport_coord _ j).trans hsg) contDiff_id hδ h₁
-    (fun y hy => hsep y (tsupport_coord _ _ hy)) l
-  rw [mul_add]
-  exact (norm_dirs_curlAdj_apply (density_smooth hR) hg (density_tsupport hR).subset hsg l x i).trans
-    (add_le_add (he (i+1)) (he (i+2)))
-
-private theorem norm_dirs_curlAdj_gap {g : Vec → Vec}
-    (hR : 0 < R) (hB : 0 ≤ B) (hg : ContDiff ℝ ∞ g)
-    (hsg : tsupport g ⊆ closedBall 0 B)
-    (hδ : 0 < δ) (h₁ : δ ≤ 1) (hsep : ∀ y ∈ tsupport g, δ*(R/16+B) ≤ ‖y-x‖)
-    (l : List Vec) (i : Axis) :
-    ‖dirs l (curlAdj (density hR) g) x i‖ ≤
-      gapCost id δ (B/R) 0 l.length * (l.map norm).prod / R^(l.length+2) * (2 * mass g) := by
-  have hi : Integrable g := hg.continuous.integrable_of_hasCompactSupport
-    (HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall _ _)
-      ((subset_tsupport _).trans hsg))
+    ((tsupport_coord _ j).trans hsg) contDiff_id hδ h₁ (fun y hy => hsep y (tsupport_coord _ _ hy)) l
   have hc (j : Axis) : mass (fun y => g y j) ≤ mass g :=
-    integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _) hi.norm
+    integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _) (integrable_supported hg.continuous hsg).norm
       (ae_of_all _ fun y => PiLp.norm_apply_le (g y) j)
-  refine (norm_dirs_curlAdj_gap_pair hR hB hg hsg hδ h₁ hsep l i).trans ?_
-  rw [two_mul]
-  exact mul_le_mul_of_nonneg_left (add_le_add (hc _) (hc _)) (div_nonneg
-    (mul_nonneg (gapCost_nonneg (div_nonneg hB hR.le) hδ h₁ _ _ _) (norm_product_nonneg _))
-    (by positivity))
+  have hfac := div_nonneg (mul_nonneg (gapCost_nonneg (div_nonneg hB hR.le) hδ h₁ id 0 l.length) (norm_product_nonneg l))
+    (pow_nonneg hR.le (l.length + 2))
+  calc ‖dirs l (curlAdj (density hR) g) x i‖
+      ≤ ‖dirs l (weighted id (density hR) (fun y => g y (i + 1)) id) x‖ +
+        ‖dirs l (weighted id (density hR) (fun y => g y (i + 2)) id) x‖ :=
+          norm_dirs_curlAdj_apply (density_smooth hR) hg (density_tsupport hR).subset hsg l x i
+    _ ≤ gapCost id δ (B / R) 0 l.length * (l.map norm).prod / R ^ (l.length + 2) *
+          (mass (fun y => g y (i + 1)) + mass (fun y => g y (i + 2))) := by rw [mul_add]; exact add_le_add (he _) (he _)
+    _ ≤ _ := by rw [two_mul]; exact mul_le_mul_of_nonneg_left (add_le_add (hc _) (hc _)) hfac
 
 end
 
@@ -1329,65 +802,31 @@ open scoped ENNReal
 variable {χ : Torus → ℝ} {D d R S b ρ M : ℝ} {K K' : ℕ → ℝ} {G : Residual}
 
 @[expose] def bandStressConstant (k : ℕ) := (bandStress_mass_cell k).choose
+theorem bandStressConstant_pos (k : ℕ) : 0 < bandStressConstant k := (bandStress_mass_cell k).choose_spec.1
+def scaledBandCost (z : ℝ) (k : ℕ) : ℝ := bandStressConstant k * z ^ k
 
-theorem bandStressConstant_pos (k : ℕ) : 0 < bandStressConstant k :=
-  (bandStress_mass_cell k).choose_spec.1
-
-def scaledBandCost (z : ℝ) (k : ℕ) : ℝ := bandStressConstant k * z^k
-
-private theorem scaledBandCost_nonneg {z : ℝ} (hz : 0 ≤ z) (k : ℕ) : 0 ≤ scaledBandCost z k :=
-  mul_nonneg (bandStressConstant_pos k).le (pow_nonneg hz k)
-
-private theorem scaledBandCost_le {z : ℝ} (hz : 0 ≤ z) (hz₁ : z ≤ 1) (k : ℕ) :
-    scaledBandCost z k ≤ bandStressConstant k :=
-  mul_le_of_le_one_right (bandStressConstant_pos k).le (pow_le_one₀ hz hz₁)
-
-private theorem bandStress_mass_scaled (hd : 0 < d) (hD : 0 < D) (hS : 0 < S) (hρ : 0 ≤ ρ)
-    (hf : forceNorm G ≤ ENNReal.ofReal ρ) (ht : stressNorm D G ≤ ENNReal.ofReal ρ)
-    (js : List Axis) :
-    tensorMass (boxVolume D⁻¹) (physicalTensorPartial D js (bandStress hd hD G)) ≤
-      scaledBandCost (S/d) js.length * (ρ * min d 1) / S^js.length := by
-  refine ((bandStress_mass_cell js.length).choose_spec.2 hd hD hρ hf ht js rfl).trans_eq ?_
-  rw [scaledBandCost, bandStressConstant, div_pow]
-  field_simp
-
-private theorem localError_band (hd : 0 < d) (hD : 0 < D) (hR : 0 < R)
-    (h₀ : R/D/16 ≤ b) (hb : b < 1/2) (hbr : b ≤ R/D) (hS : 0 < S) (hsr : S ≤ R)
-    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
+private theorem localError_band_uniform (hd : 0 < d) (hD : 0 < D) (hR : 0 < R) (h₀ : R / D / 16 ≤ b)
+    (hb : b < 1 / 2) (hbr : b ≤ R / D) (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
     (hρ : 0 ≤ ρ) (hf : forceNorm G ≤ ENNReal.ofReal ρ) (ht : stressNorm D G ≤ ENNReal.ofReal ρ)
-    (js : List Axis) (hK : CutoffPartials (R/D) K (js.length+2) χ) :
-    physicalL1 D (Damped.physicalPartial D js
-        (localError D (div_pos hR hD) χ (bandStress hd hD G))) ≤
-      localErrorCost (S/R) (Real.log (R/S)) K (scaledBandCost (S/d)) js.length *
-        (ρ * min d 1) / R / S^js.length :=
-  localError_physical hD hR h₀ hb hbr hS hsr hχ hc
-    (smooth_bandStress hd hD (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hf)) js hK
-    (fun ks _ => bandStress_mass_scaled hd hD hS hρ hf ht ks)
-
-private theorem localError_band_uniform (hd : 0 < d) (hD : 0 < D) (hR : 0 < R)
-    (h₀ : R/D/16 ≤ b) (hb : b < 1/2) (hbr : b ≤ R/D)
-    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
-    (hρ : 0 ≤ ρ) (hf : forceNorm G ≤ ENNReal.ofReal ρ) (ht : stressNorm D G ≤ ENNReal.ofReal ρ)
-    (hK : CutoffPartials (R/D) K 4 χ) (hKn : ∀ k, 0 ≤ K k)
-    (hM : 0 ≤ M) (hK' : ∀ k ≤ 4, K k ≤ K' k * M) (js : List Axis) (hj : js.length ≤ 2) :
-    physicalL1 D (Damped.physicalPartial D js
-        (localError D (div_pos hR hD) χ (bandStress hd hD G))) ≤
-      (localErrorMax K' bandStressConstant * (M * max 1 (Real.log (R/min d R))) * ρ) *
-        min d 1 / R / (min d R)^js.length := by
+    (hK : CutoffPartials (R / D) K 4 χ) (hKn : ∀ k, 0 ≤ K k) (hM : 0 ≤ M)
+    (hK' : ∀ k ≤ 4, K k ≤ K' k * M) (js : List Axis) (hj : js.length ≤ 2) :
+    physicalL1 D (Damped.physicalPartial D js (localError D (div_pos hR hD) χ (bandStress hd hD G))) ≤
+      (localErrorMax K' bandStressConstant * (M * max 1 (Real.log (R / min d R))) * ρ) *
+        min d 1 / R / (min d R) ^ js.length := by
   have hS := lt_min hd hR
-  have hK₀ : CutoffPartials (R/D) K (js.length+2) χ :=
-    fun ks hp hk => hK ks hp (by omega)
-  refine (localError_band hd hD hR h₀ hb hbr hS (min_le_right d R)
-    hχ hc hρ hf ht js hK₀).trans ?_
-  have hL := Real.log_nonneg ((one_le_div hS).mpr (min_le_right d R))
-  have hz := (div_pos hS hd).le
-  have hz₁ := (div_le_one hd).mpr (min_le_left d R)
-  have h := localErrorCost_uniform (div_pos hS hR).le ((div_le_one hR).mpr (min_le_right d R))
-    hL hM hKn (scaledBandCost_nonneg hz) hK' (fun k _ => scaledBandCost_le hz hz₁ k) hj
-  rw [mul_assoc _ ρ (min d 1)]
-  exact div_le_div_of_nonneg_right (div_le_div_of_nonneg_right
-    (mul_le_mul_of_nonneg_right h (mul_nonneg hρ (lt_min hd zero_lt_one).le))
-      hR.le) (pow_nonneg hS.le _)
+  have hband := localError_physical hD hR h₀ hb hbr hS (min_le_right d R) hχ hc
+    (smooth_bandStress hd hD (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hf)) js
+    (fun ks hp hk => hK ks hp (by omega)) (B := scaledBandCost (min d R / d)) (t := ρ * min d 1) fun ks _ =>
+      ((bandStress_mass_cell ks.length).choose_spec.2 hd hD hρ hf ht ks rfl).trans_eq
+        (by rw [scaledBandCost, bandStressConstant, div_pow]; field_simp)
+  have hz := (div_pos hS hd).le; have hz₁ := (div_le_one hd).mpr (min_le_left d R)
+  have h := localErrorCost_uniform (B := scaledBandCost (min d R / d))
+    (div_pos hS hR).le ((div_le_one hR).mpr (min_le_right d R))
+    (Real.log_nonneg ((one_le_div hS).mpr (min_le_right d R))) hM hKn
+    (fun k => mul_nonneg (bandStressConstant_pos k).le (pow_nonneg hz k)) hK'
+    (fun k _ => mul_le_of_le_one_right (bandStressConstant_pos k).le (pow_le_one₀ hz hz₁)) hj
+  have hρm : 0 ≤ ρ * min d 1 := mul_nonneg hρ (lt_min hd zero_lt_one).le
+  refine hband.trans ?_; rw [mul_assoc _ ρ (min d 1)]; gcongr
 
 /-!
 ## Band Patch
@@ -1398,113 +837,80 @@ min(d, 1) and min(d, 1)/d, with the two logarithmic losses coming from integrati
 
 variable {χ : Torus → ℝ} {D d R b ρ M L T : ℝ} {K K' : ℕ → ℝ} {G : Residual}
 
-@[expose] def bandPatch (hd : 0 < d) (hD : 0 < D) (hR : 0 < R) (χ : Torus → ℝ)
-    (G : Residual) : TensorField :=
-  compactPatch D (div_pos hR hD) χ (bandStress hd hD G)
-    (localError D (div_pos hR hD) χ (bandStress hd hD G))
+@[expose] def bandPatch (hd : 0 < d) (hD : 0 < D) (hR : 0 < R) (χ : Torus → ℝ) (G : Residual) : TensorField :=
+  compactPatch D (div_pos hR hD) χ (bandStress hd hD G) (localError D (div_pos hR hD) χ (bandStress hd hD G))
 
-theorem smooth_bandPatch (hd : 0 < d) (hD : 0 < D) (hR : 0 < R)
-    (h₀ : R/D/16 ≤ b) (hb : b < 1/2) (hχ : SmoothScalar χ)
-    (hc : ∀ x, b < flatDist x 0 → χ x = 0) (hf : forceNorm G ≠ ∞) :
+theorem smooth_bandPatch (hd : 0 < d) (hD : 0 < D) (hR : 0 < R) (h₀ : R / D / 16 ≤ b) (hb : b < 1 / 2)
+    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0) (hf : forceNorm G ≠ ∞) :
     SmoothTensor (bandPatch hd hD hR χ G) :=
   compactPatch_smooth D _ h₀ hb hχ (smooth_bandStress hd hD hf)
-    (localError_smooth D _ h₀ hb hχ hc (smooth_bandStress hd hD hf))
-    (localError_outside D _ h₀ hb hc _)
+    (localError_smooth D _ h₀ hb hχ hc (smooth_bandStress hd hD hf)) (localError_outside D _ h₀ hb hc _)
 
-theorem bandPatch_symmetric (hd : 0 < d) (hD : 0 < D) (hR : 0 < R)
-    (h₀ : R/D/16 ≤ b) (hb : b < 1/2) (hχ : SmoothScalar χ)
-    (hc : ∀ x, b < flatDist x 0 → χ x = 0) (hf : forceNorm G ≠ ∞)
-    (x : Torus) (i j : Axis) :
-    bandPatch hd hD hR χ G i j x = bandPatch hd hD hR χ G j i x :=
+theorem bandPatch_symmetric (hd : 0 < d) (hD : 0 < D) (hR : 0 < R) (h₀ : R / D / 16 ≤ b) (hb : b < 1 / 2)
+    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0) (hf : forceNorm G ≠ ∞)
+    (x : Torus) (i j : Axis) : bandPatch hd hD hR χ G i j x = bandPatch hd hD hR χ G j i x :=
   compactPatch_symmetric D _ h₀ hb χ (bandStress_symmetric hd hD G)
-    (localError_smooth D _ h₀ hb hχ hc (smooth_bandStress hd hD hf))
-    (localError_outside D _ h₀ hb hc _) x i j
+    (localError_smooth D _ h₀ hb hχ hc (smooth_bandStress hd hD hf)) (localError_outside D _ h₀ hb hc _) x i j
 
-theorem bandPatch_outside (hd : 0 < d) (hD : 0 < D) (hR : 0 < R)
-    (h₀ : R/D/16 ≤ b) (hb : b < 1/2) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
-    (G : Residual) (x : Torus) (hx : b < flatDist x 0) (i j : Axis) :
+theorem bandPatch_outside (hd : 0 < d) (hD : 0 < D) (hR : 0 < R) (h₀ : R / D / 16 ≤ b) (hb : b < 1 / 2)
+    (hc : ∀ x, b < flatDist x 0 → χ x = 0) (G : Residual) (x : Torus) (hx : b < flatDist x 0) (i j : Axis) :
     bandPatch hd hD hR χ G i j x = 0 :=
   compactPatch_outside D _ h₀ hb hc _ (localError_outside D _ h₀ hb hc _) x hx i j
 
-theorem bandPatch_div (hd : 0 < d) (hD : 0 < D) (hR : 0 < R)
-    (h₀ : R/D/16 ≤ b) (hb : b < 1/2) (hχ : SmoothScalar χ)
-    (hc : ∀ x, b < flatDist x 0 → χ x = 0) (hg : ∀ g : Gamma, ∀ x, χ (act g x) = χ x)
+theorem bandPatch_div (hd : 0 < d) (hD : 0 < D) (hR : 0 < R) (h₀ : R / D / 16 ≤ b) (hb : b < 1 / 2)
+    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0) (hg : ∀ g : Gamma, ∀ x, χ (act g x) = χ x)
     (hf : forceNorm G ≠ ∞) (he : EquivariantResidual G) :
-    D⁻¹ • tensorDiv (bandPatch hd hD hR χ G) =
-      -unitLocal (div_pos hR hD) χ (residualBand hd hD G) :=
+    D⁻¹ • tensorDiv (bandPatch hd hD hR χ G) = -unitLocal (div_pos hR hD) χ (residualBand hd hD G) :=
   localBand_div hD hd _ h₀ hb hχ hc hg hf he
 
 @[expose] def bandPatchCost (d R L M : ℝ) (K : ℕ → ℝ) : ℝ :=
-  let T := Real.log (R/min d R)
-  ((1+L) * bandStressConstant 0 + 3 * bandStressConstant 1 / d) * min d 1 +
-    compactConstant * (1+T) * (localErrorMax K bandStressConstant * (M * max 1 T))
+  let T := Real.log (R / min d R)
+  ((1 + L) * bandStressConstant 0 + 3 * bandStressConstant 1 / d) * min d 1 +
+    compactConstant * (1 + T) * (localErrorMax K bandStressConstant * (M * max 1 T))
 
 @[expose] def patchCost (L M T : ℝ) (K : ℕ → ℝ) : ℝ :=
-  (1+L) * bandStressConstant 0 + 3 * bandStressConstant 1 +
-    compactConstant * (1+T) * (localErrorMax K bandStressConstant * (M * max 1 T))
+  (1 + L) * bandStressConstant 0 + 3 * bandStressConstant 1 +
+    compactConstant * (1 + T) * (localErrorMax K bandStressConstant * (M * max 1 T))
 
-private theorem bandStress_cutoff_cost (hd : 0 < d) (hD : 0 < D)
-    (hχ : SmoothScalar χ) (ha : ∀ x, |χ x| ≤ 1) (hL : ∀ x, ‖D⁻¹ • gradientX χ x‖ ≤ L)
-    (hρ : 0 ≤ ρ) (hf : forceNorm G ≤ ENNReal.ofReal ρ) (ht : stressNorm D G ≤ ENNReal.ofReal ρ) :
-    tensorW11 D (cutoffTensor χ (bandStress hd hD G)) ≤
-      ((1+L) * bandStressConstant 0 + 3 * bandStressConstant 1 / d) * min d 1 * ρ := by
-  have h := smooth_bandStress hd hD (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hf)
-  have hl := (norm_nonneg _).trans (hL 0)
-  have hm := (bandStress_mass_cell 0).choose_spec.2 hd hD hρ hf ht [] rfl
-  rw [physicalTensorPartial_nil] at hm
-  have hg := (tensorGradientMass_le_sum h D).trans (sum_axes_le fun j =>
-    (bandStress_mass_cell 1).choose_spec.2 hd hD hρ hf ht [j] rfl)
-  refine ((tensorW11_cutoff_le hχ h ha hL).trans (add_le_add
-    (mul_le_mul_of_nonneg_left hm (by positivity)) (mul_le_mul_of_nonneg_left hg zero_le_one))).trans_eq ?_
-  unfold bandStressConstant
-  ring
-
-theorem bandPatch_bound (hd : 0 < d) (hD : 0 < D) (hR : 1 ≤ R)
-    (h₀ : R/D/16 ≤ b) (hb : b < 1/2) (hbr : b ≤ R/D)
-    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
-    (ha : ∀ x, |χ x| ≤ 1) (hL : ∀ x, ‖D⁻¹ • gradientX χ x‖ ≤ L)
-    (hρ : 0 ≤ ρ) (hf : forceNorm G ≤ ENNReal.ofReal ρ) (ht : stressNorm D G ≤ ENNReal.ofReal ρ)
-    (hK : CutoffPartials (R/D) K 4 χ) (hKn : ∀ k, 0 ≤ K k)
-    (hM : 0 ≤ M) (hK' : ∀ k ≤ 4, K k ≤ K' k * M) (hKn' : ∀ k, 0 ≤ K' k) :
+theorem bandPatch_bound (hd : 0 < d) (hD : 0 < D) (hR : 1 ≤ R) (h₀ : R / D / 16 ≤ b) (hb : b < 1 / 2)
+    (hbr : b ≤ R / D) (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
+    (ha : ∀ x, |χ x| ≤ 1) (hL : ∀ x, ‖D⁻¹ • gradientX χ x‖ ≤ L) (hρ : 0 ≤ ρ)
+    (hf : forceNorm G ≤ ENNReal.ofReal ρ) (ht : stressNorm D G ≤ ENNReal.ofReal ρ)
+    (hK : CutoffPartials (R / D) K 4 χ) (hKn : ∀ k, 0 ≤ K k) (hM : 0 ≤ M)
+    (hK' : ∀ k ≤ 4, K k ≤ K' k * M) (hKn' : ∀ k, 0 ≤ K' k) :
     tensorW11 D (bandPatch hd hD (zero_lt_one.trans_le hR) χ G) ≤ bandPatchCost d R L M K' * ρ := by
   have h := smooth_bandStress hd hD (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hf)
   have hu := localError_smooth D (div_pos (zero_lt_one.trans_le hR) hD) h₀ hb hχ hc h
-  have hU := localError_band_uniform hd hD (zero_lt_one.trans_le hR) h₀ hb hbr hχ hc
-    hρ hf ht hK hKn hM hK'
-  have hm := localErrorMax_nonneg hKn' (fun k => (bandStressConstant_pos k).le)
-  refine (compactPatch_bound hD hR h₀ hb hbr hχ h hu (localError_outside D _ h₀ hb hc _) hd
-    (by positivity) hU).trans ?_
-  refine (add_le_add_left (bandStress_cutoff_cost hd hD hχ ha hL hρ hf ht) _).trans_eq ?_
-  unfold bandPatchCost
-  ring
+  have hU := localError_band_uniform hd hD (zero_lt_one.trans_le hR) h₀ hb hbr hχ hc hρ hf ht hK hKn hM hK'
+  have hm := localErrorMax_nonneg hKn' fun k => (bandStressConstant_pos k).le
+  have hcut : tensorW11 D (cutoffTensor χ (bandStress hd hD G)) ≤
+      ((1 + L) * bandStressConstant 0 + 3 * bandStressConstant 1 / d) * min d 1 * ρ := by
+    have hl := (norm_nonneg _).trans (hL 0)
+    have h0 := (bandStress_mass_cell 0).choose_spec.2 hd hD hρ hf ht [] rfl; rw [physicalTensorPartial_nil] at h0
+    have h1 := (tensorGradientMass_le_sum h D).trans (sum_axes_le fun j => (bandStress_mass_cell 1).choose_spec.2 hd hD hρ hf ht [j] rfl)
+    exact ((tensorW11_cutoff_le hχ h ha hL).trans (add_le_add (mul_le_mul_of_nonneg_left h0 (by positivity))
+      (mul_le_mul_of_nonneg_left h1 zero_le_one))).trans_eq (by unfold bandStressConstant; ring)
+  exact ((compactPatch_bound hD hR h₀ hb hbr hχ h hu (localError_outside D _ h₀ hb hc _) hd
+    (by positivity) hU).trans (add_le_add_left hcut _)).trans_eq (by unfold bandPatchCost; ring)
 
-theorem patchCost_nonneg (hL : 0 ≤ L) (hM : 0 ≤ M) (hT : 0 ≤ T)
-    (hK : ∀ k, 0 ≤ K k) : 0 ≤ patchCost L M T K := by
-  have h := localErrorMax_nonneg hK (fun k => (bandStressConstant_pos k).le)
-  have h₀ := bandStressConstant_pos 0
-  have h₁ := bandStressConstant_pos 1
-  have h₂ := compactConstant_pos
-  unfold patchCost
-  positivity
+theorem patchCost_nonneg (hL : 0 ≤ L) (hM : 0 ≤ M) (hT : 0 ≤ T) (hK : ∀ k, 0 ≤ K k) : 0 ≤ patchCost L M T K := by
+  have := localErrorMax_nonneg hK fun k => (bandStressConstant_pos k).le
+  have := bandStressConstant_pos 0; have := bandStressConstant_pos 1; have := compactConstant_pos
+  unfold patchCost; positivity
 
-theorem bandPatchCost_le (hd : 0 < d) (hR : 0 < R) (hL : 0 ≤ L)
-    (hM : 0 ≤ M) (hT : Real.log (R/min d R) ≤ T) (hK : ∀ k, 0 ≤ K k) :
-    bandPatchCost d R L M K ≤ patchCost L M T K := by
+theorem bandPatchCost_le (hd : 0 < d) (hR : 0 < R) (hL : 0 ≤ L) (hM : 0 ≤ M)
+    (hT : Real.log (R / min d R) ≤ T) (hK : ∀ k, 0 ≤ K k) : bandPatchCost d R L M K ≤ patchCost L M T K := by
   have hl := Real.log_nonneg ((one_le_div (lt_min hd hR)).mpr (min_le_right d R))
-  have hm := localErrorMax_nonneg hK (fun k => (bandStressConstant_pos k).le)
-  have h₀ := bandStressConstant_pos 0
-  have h₁ := bandStressConstant_pos 1
-  have h₂ := compactConstant_pos
-  unfold bandPatchCost patchCost
-  dsimp only
+  have hm := localErrorMax_nonneg hK fun k => (bandStressConstant_pos k).le
+  have h0 := bandStressConstant_pos 0; have h1 := bandStressConstant_pos 1; have h2 := compactConstant_pos
+  unfold bandPatchCost patchCost; dsimp only
   refine add_le_add ?_ ?_
   · rw [add_mul]
-    refine add_le_add (mul_le_of_le_one_right (by positivity) (min_le_right _ _)) ?_
-    exact (mul_le_mul_of_nonneg_left (min_le_left d 1)
-      (by positivity : 0 ≤ 3 * bandStressConstant 1 / d)).trans_eq (div_mul_cancel₀ _ hd.ne')
-  · exact mul_le_mul (mul_le_mul_of_nonneg_left (add_le_add_right hT _) h₂.le)
-      (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (max_le_max le_rfl hT) hM) hm)
-      (by positivity) (mul_nonneg h₂.le (add_nonneg zero_le_one (hl.trans hT)))
+    exact add_le_add (mul_le_of_le_one_right (by positivity) (min_le_right _ _))
+      ((mul_le_mul_of_nonneg_left (min_le_left d 1) (by positivity : 0 ≤ 3 * bandStressConstant 1 / d)).trans_eq (div_mul_cancel₀ _ hd.ne'))
+  · have := max_le_max (le_refl (1 : ℝ)) hT
+    have : 0 ≤ 1 + T := by linarith
+    gcongr
 
 end
 
@@ -1521,86 +927,55 @@ open scoped ContDiff Topology
 
 variable {r b δ : ℝ} {u : Slice} {x : Torus}
 
-private theorem dirs_period_wrap {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {g : Vec → F}
-    (hb : b < 1/2) (hs : tsupport g ⊆ closedBall 0 b) (l : List Vec) :
-    dirs l (period g ∘ wrap) = period (dirs l g) ∘ wrap := by
-  induction l with
-  | nil => rfl
-  | cons v l ih =>
-    rw [dirs_cons,ih,dirs_cons]
-    funext y
-    have ht := (tsupport_dirs g l).trans hs
-    rw [dir,show period (dirs l g) ∘ wrap = periodSum (dirs l g) from funext (period_wrap _),
-      fderiv_periodSum hb ht,Function.comp_apply,period_eq_rep hb ((tsupport_dir _ _).trans ht)]
-    rfl
-
 theorem dirs_axis_wrap (hu : SmoothSlice u) (js : List Axis) :
     dirs (js.map axis) (u ∘ wrap) = (partialsSlice js u) ∘ wrap := by
   induction js with
   | nil => rfl
-  | cons i js ih =>
-    rw [List.map_cons,dirs_cons,ih,partialsSlice_cons]
-    exact funext fun y => fderiv_wrap_axis (smooth_partialsSlice hu js) y i
+  | cons i js ih => rw [List.map_cons, dirs_cons, ih, partialsSlice_cons]; exact funext fun y => fderiv_wrap_axis (smooth_partialsSlice hu js) y i
 
 theorem product_axes (js : List Axis) : ((js.map axis).map norm).prod = 1 := by
-  induction js with
-  | nil => rfl
-  | cons i js ih => rw [List.map_cons,List.map_cons,List.prod_cons,axis_norm,ih,one_mul]
+  induction js with | nil => rfl | cons i _ ih => rw [List.map_cons, List.map_cons, List.prod_cons, axis_norm, ih, one_mul]
 
-private theorem compactVectorLift_gap (hsep : ∀ z, flatDist z x < δ → u z = 0) :
-    ∀ y ∈ tsupport (compactVectorLift u), δ ≤ ‖y-rep x‖ := by
-  have hs : tsupport (compactVectorLift u) ⊆ {y | δ ≤ ‖y-rep x‖} := by
-    refine closure_minimal ?_ (isClosed_le continuous_const (by fun_prop))
-    intro y hy
-    change δ ≤ ‖y-rep x‖
-    apply le_of_not_gt
-    intro he
-    have h := flatDist_wrap_le y (rep x)
-    rw [wrap_rep,dist_eq_norm] at h
-    exact hy (by rw [compactVectorLift_apply,hsep _ (h.trans_lt he),ite_self])
-  exact fun _ hy => hs hy
-
-theorem compactVectorLift_mass (hb : b < 1/2) (hs : ∀ z, b < flatDist z 0 → u z = 0) :
+theorem compactVectorLift_mass (hb : b < 1 / 2) (hs : ∀ z, b < flatDist z 0 → u z = 0) :
     mass (compactVectorLift u) = ∫ z, ‖u z‖ ∂dx := by
-  have he := integral_local_rep (g := fun y => ‖compactVectorLift u y‖) hb (by
-    intro y hy
-    have hn : y ∉ tsupport (compactVectorLift u) := fun hm =>
-      hy.not_ge (by simpa only [mem_closedBall,dist_zero_right] using (compactVectorLift_support hs hm))
-    rw [image_eq_zero_of_notMem_tsupport hn,norm_zero])
-  rw [mass,← he]
-  simp only [compactVectorLift_rep hb hs]
+  have he := integral_local_rep_tsupport (g := fun y => ‖compactVectorLift u y‖) hb
+    ((tsupport_comp_subset norm_zero _).trans (compactVectorLift_support hs))
+  rw [mass, ← he]; simp only [compactVectorLift_rep hb hs]
 
-theorem dirs_unitCurlAdj_gap (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    (hu : SmoothSlice u) (hs : ∀ z, b < flatDist z 0 → u z = 0)
-    (hδ : 0 < δ) (h₁ : δ ≤ 1) (hsep : ∀ z, flatDist z x < δ*(r/16+b) → u z = 0)
-    (l : List Vec) (i : Axis) :
+theorem dirs_unitCurlAdj_gap (hr : 0 < r) (h₀ : r / 16 ≤ b) (hb : b < 1 / 2)
+    (hu : SmoothSlice u) (hs : ∀ z, b < flatDist z 0 → u z = 0) (hδ : 0 < δ) (h₁ : δ ≤ 1)
+    (hsep : ∀ z, flatDist z x < δ * (r / 16 + b) → u z = 0) (l : List Vec) (i : Axis) :
     ‖dirs l (unitCurlAdj hr u ∘ wrap) (rep x) i‖ ≤
-      gapCost id δ (b/r) 0 l.length * (l.map norm).prod / r^(l.length+2) *
-        (2 * ∫ z, ‖u z‖ ∂dx) := by
+      gapCost id δ (b / r) 0 l.length * (l.map norm).prod / r ^ (l.length + 2) * (2 * ∫ z, ‖u z‖ ∂dx) := by
   have h := curlAdj_lift_support hr h₀ hs
-  rw [unitCurlAdj_eq_period hr h₀ hb hs,dirs_period_wrap hb h,Function.comp_apply,wrap_rep,
-    period_eq_rep hb ((tsupport_dirs _ _).trans h),← compactVectorLift_mass hb hs]
+  have hwrap : ∀ {g : Vec → Vec}, tsupport g ⊆ closedBall 0 b → dirs l (period g ∘ wrap) = period (dirs l g) ∘ wrap := by
+    intro g hg; induction l with
+    | nil => rfl
+    | cons v l ih =>
+      rw [dirs_cons, ih, dirs_cons]; funext y
+      have ht := (tsupport_dirs g l).trans hg
+      rw [dir, show period (dirs l g) ∘ wrap = periodSum (dirs l g) from funext (period_wrap _),
+        fderiv_periodSum hb ht, Function.comp_apply, period_eq_rep hb ((tsupport_dir _ _).trans ht)]; rfl
+  have hgap_sub : tsupport (compactVectorLift u) ⊆ {y | δ * (r / 16 + b) ≤ ‖y - rep x‖} :=
+    closure_minimal (fun y hy => le_of_not_gt fun he => by
+      have hf := flatDist_wrap_le y (rep x); rw [wrap_rep, dist_eq_norm] at hf
+      exact hy (by rw [compactVectorLift_apply, hsep _ (hf.trans_lt he), ite_self]))
+      (isClosed_le continuous_const (by fun_prop))
+  rw [unitCurlAdj_eq_period hr h₀ hb hs, hwrap h, Function.comp_apply, wrap_rep,
+    period_eq_rep hb ((tsupport_dirs _ _).trans h), ← compactVectorLift_mass hb hs]
   exact norm_dirs_curlAdj_gap hr (by linarith) (compactVectorLift_smooth hb hu hs)
-    (compactVectorLift_support hs) hδ h₁ (compactVectorLift_gap hsep) l i
+    (compactVectorLift_support hs) hδ h₁ (fun _ hy => hgap_sub hy) l i
 
-private theorem dirs_congr_germ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {f g : Vec → F} {y : Vec} (he : f =ᶠ[𝓝 y] g) (l : List Vec) :
-    dirs l f =ᶠ[𝓝 y] dirs l g := by
-  induction l with
-  | nil => exact he
-  | cons v l ih =>
-    filter_upwards [ih.fderiv (𝕜 := ℝ)] with z hz
-    exact congrArg (fun T : Vec →L[ℝ] F => T v) hz
-
-theorem dirs_congr_ball {v : Slice} {a : ℝ}
-    (h : ∀ z, flatDist z 0 ≤ a → u z = v z) (hx : flatDist x 0 < a) (l : List Vec) :
-    dirs l (u ∘ wrap) (rep x) = dirs l (v ∘ wrap) (rep x) := by
-  have hc := (continuous_flatDist 0).comp wrap_continuous
-  have he : (u ∘ wrap) =ᶠ[𝓝 (rep x)] (v ∘ wrap) := by
-    have hx' : flatDist (wrap (rep x)) 0 < a := by rwa [wrap_rep]
-    filter_upwards [hc.continuousAt.eventually (gt_mem_nhds hx')] with y hy
-    exact h _ (le_of_lt hy)
-  exact (dirs_congr_germ he l).eq_of_nhds
+theorem dirs_congr_ball {v : Slice} {a : ℝ} (h : ∀ z, flatDist z 0 ≤ a → u z = v z)
+    (hx : flatDist x 0 < a) (l : List Vec) : dirs l (u ∘ wrap) (rep x) = dirs l (v ∘ wrap) (rep x) := by
+  have he : (u ∘ wrap) =ᶠ[𝓝 (rep x)] (v ∘ wrap) :=
+    (((continuous_flatDist 0).comp wrap_continuous).continuousAt.eventually
+      (gt_mem_nhds (by rwa [wrap_rep] : flatDist (wrap (rep x)) 0 < a))).mono fun _ hy => h _ hy.le
+  have hgerm : ∀ {f g : Vec → Vec}, f =ᶠ[𝓝 (rep x)] g → dirs l f =ᶠ[𝓝 (rep x)] dirs l g := by
+    induction l with
+    | nil => exact id
+    | cons v l ih => exact fun hfg => (ih hfg).fderiv (𝕜 := ℝ) |>.mono fun _ hz => congrArg (fun T : Vec →L[ℝ] Vec => T v) hz
+  exact (hgerm he).eq_of_nhds
 
 end
 
@@ -1616,74 +991,42 @@ open scoped ContDiff
 
 variable {b r : ℝ} {u : Slice}
 
-private theorem partialsSlice_outside (hs : ∀ x, b < flatDist x 0 → u x = 0) (js : List Axis) :
-    ∀ x, b < flatDist x 0 → partialsSlice js u x = 0 := by
-  intro x hx
-  ext i
-  rw [partialsSlice_apply,partials_outside (component_outside hs i) js x hx,PiLp.zero_apply]
-
-private theorem dirs_compactVectorLift (hb : b < 1/2) (hu : SmoothSlice u)
+private theorem dirs_compactVectorLift (hb : b < 1 / 2) (hu : SmoothSlice u)
     (hs : ∀ x, b < flatDist x 0 → u x = 0) (l : List Axis) :
     dirs (l.map Hill.axis) (compactVectorLift u) = compactVectorLift (partialsSlice l u) := by
   ext x i
   rw [← congrFun (dirs_coord (compactVectorLift_smooth hb hu hs) _ i) x]
   change dirs _ (compactLift (fun y => u y i)) x = compactLift (fun y => partialsSlice l u y i) x
-  rw [← coordDerivs_eq_dirs,coordDerivs_compactLift hb (hu i) (component_outside hs i)]
-  simp only [partialsSlice_apply]
+  rw [← coordDerivs_eq_dirs, coordDerivs_compactLift hb (hu i) (component_outside hs i)]; simp only [partialsSlice_apply]
 
-private theorem mass_dirs_compactVectorLift (hb : b < 1/2) (hu : SmoothSlice u)
-    (hs : ∀ x, b < flatDist x 0 → u x = 0) (l : List Axis) :
-    mass (dirs (l.map Hill.axis) (compactVectorLift u)) = sliceMass l u := by
-  rw [dirs_compactVectorLift hb hu hs,compactVectorLift_mass hb (partialsSlice_outside hs l)]
-  rfl
-
-private theorem norm_dirs_compactVectorLift (hb : b < 1/2) (hu : SmoothSlice u)
-    (hs : ∀ x, b < flatDist x 0 → u x = 0) (l : List Axis) (x : Vec) :
-    ‖dirs (l.map Hill.axis) (compactVectorLift u) x‖ ≤ ‖partialsSlice l u (wrap x)‖ := by
-  rw [dirs_compactVectorLift hb hu hs,compactVectorLift_apply]
-  split
-  · exact le_rfl
-  · rw [norm_zero]
-    exact norm_nonneg _
-
-theorem unitCurlAdj_jet_mass (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2) (hbr : b ≤ r)
-    (hu : SmoothSlice u) (hs : ∀ x, b < flatDist x 0 → u x = 0)
-    (js : List Axis) (N : ℕ → ℝ)
+theorem unitCurlAdj_jet_mass (hr : 0 < r) (h₀ : r / 16 ≤ b) (hb : b < 1 / 2) (hbr : b ≤ r)
+    (hu : SmoothSlice u) (hs : ∀ x, b < flatDist x 0 → u x = 0) (js : List Axis) (N : ℕ → ℝ)
     (hN : ∀ ks : List Axis, ks.length ≤ js.length → sliceMass ks u ≤ N ks.length) :
     sliceMass js (unitCurlAdj hr u) ≤ curlJetCost r curlMassFactor N js.length := by
-  have hc := compactVectorLift_smooth hb hu hs
-  have hv := compactVectorLift_support hs
-  have ht := curlAdj_lift_support hr h₀ hs
-  have hg := contDiff_curlAdj (density_smooth hr) hc (density_tsupport hr).subset hv
-  rw [sliceMass,unitCurlAdj_eq_period hr h₀ hb hs,partialsSlice_period_mass hb ht hg,
-    coordDerivs_eq_dirs]
-  refine (mass_curlAdj_on axes_norm_le hr hc (hv.trans (closedBall_subset_closedBall hbr))
-    (map_axes_mem js) N ?_).trans_eq (by rw [List.length_map])
-  intro l hl he
-  obtain ⟨ks,rfl⟩ := list_axes_map l he
-  simp only [List.length_map] at hl
-  rw [mass_dirs_compactVectorLift hb hu hs,List.length_map]
+  have hc := compactVectorLift_smooth hb hu hs; have hv := compactVectorLift_support hs; have ht := curlAdj_lift_support hr h₀ hs
+  rw [sliceMass, unitCurlAdj_eq_period hr h₀ hb hs,
+    partialsSlice_period_mass hb ht (contDiff_curlAdj (density_smooth hr) hc (density_tsupport hr).subset hv), coordDerivs_eq_dirs]
+  refine (mass_curlAdj_on axes_norm_le hr hc (hv.trans (closedBall_subset_closedBall hbr)) (map_axes_mem js) N
+    fun l hl he => ?_).trans_eq (by rw [List.length_map])
+  obtain ⟨ks, rfl⟩ := list_axes_map l he; simp only [List.length_map] at hl ⊢
+  rw [dirs_compactVectorLift hb hu hs, compactVectorLift_mass hb fun x hx => by
+    ext i; rw [partialsSlice_apply, partials_outside (component_outside hs i) ks x hx, PiLp.zero_apply]]
   exact hN ks hl
 
-theorem unitCurlAdj_jet_point (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2) (hbr : b ≤ r)
-    (hu : SmoothSlice u) (hs : ∀ x, b < flatDist x 0 → u x = 0)
-    (js : List Axis) (N : ℕ → ℝ)
-    (hN : ∀ ks : List Axis, ks.length ≤ js.length → ∀ x, ‖partialsSlice ks u x‖ ≤ N ks.length)
-    (x : Torus) :
+theorem unitCurlAdj_jet_point (hr : 0 < r) (h₀ : r / 16 ≤ b) (hb : b < 1 / 2) (hbr : b ≤ r)
+    (hu : SmoothSlice u) (hs : ∀ x, b < flatDist x 0 → u x = 0) (js : List Axis) (N : ℕ → ℝ)
+    (hN : ∀ ks : List Axis, ks.length ≤ js.length → ∀ x, ‖partialsSlice ks u x‖ ≤ N ks.length) (x : Torus) :
     ‖partialsSlice js (unitCurlAdj hr u) x‖ ≤ curlJetCost r curlTopFactor N js.length := by
-  have hc := compactVectorLift_smooth hb hu hs
-  have hv := compactVectorLift_support hs
-  have ht := curlAdj_lift_support hr h₀ hs
-  have hg := contDiff_curlAdj (density_smooth hr) hc (density_tsupport hr).subset hv
-  rw [unitCurlAdj_eq_period hr h₀ hb hs,partialsSlice_period hb ht hg,
-    period_eq_rep hb ((support_coordDerivs _ _).trans ht),coordDerivs_eq_dirs]
-  refine (norm_curlAdj_on axes_norm_le hr hc (hv.trans (closedBall_subset_closedBall hbr))
-    (map_axes_mem js) N ?_ (rep x)).trans_eq (by rw [List.length_map])
-  intro l hl he y
-  obtain ⟨ks,rfl⟩ := list_axes_map l he
-  simp only [List.length_map] at hl
-  rw [List.length_map]
-  exact (norm_dirs_compactVectorLift hb hu hs ks y).trans (hN ks hl _)
+  have hc := compactVectorLift_smooth hb hu hs; have hv := compactVectorLift_support hs; have ht := curlAdj_lift_support hr h₀ hs
+  rw [unitCurlAdj_eq_period hr h₀ hb hs,
+    partialsSlice_period hb ht (contDiff_curlAdj (density_smooth hr) hc (density_tsupport hr).subset hv),
+    period_eq_rep hb ((support_coordDerivs _ _).trans ht), coordDerivs_eq_dirs]
+  refine (norm_curlAdj_on axes_norm_le hr hc (hv.trans (closedBall_subset_closedBall hbr)) (map_axes_mem js) N
+    (fun l hl he y => ?_) (rep x)).trans_eq (by rw [List.length_map])
+  obtain ⟨ks, rfl⟩ := list_axes_map l he; simp only [List.length_map] at hl ⊢
+  rw [dirs_compactVectorLift hb hu hs, compactVectorLift_apply]
+  split; · exact hN ks hl _
+  · rw [norm_zero]; exact (norm_nonneg _).trans (hN ks hl 0)
 
 end
 
@@ -1702,74 +1045,44 @@ open scoped RealInnerProductSpace ContDiff
 
 variable {r a b s D : ℝ} {f : Vec → ℝ}
 
-theorem gradientX_period_dual (hr : r < 1/2) (hs : tsupport f ⊆ closedBall 0 r)
-    (hf : ContDiff ℝ ∞ f) (x : Torus) :
+theorem gradientX_period_dual (hr : r < 1 / 2) (hs : tsupport f ⊆ closedBall 0 r) (hf : ContDiff ℝ ∞ f) (x : Torus) :
     innerSL ℝ (gradientX (period f) x) = fderiv ℝ f (rep x) := by
   ext1 v
   have h := congrArg (fderiv ℝ f (rep x)) (axis_decomposition v)
-  rw [map_sum] at h
-  rw [← h,innerSL_apply_apply,PiLp.inner_apply]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Real.inner_apply,map_smul,mul_comm]
-  change v j * partialX j (period f) x = v j * _
-  rw [partialX_local_period hr hs hf]
+  rw [map_sum] at h; rw [← h, innerSL_apply_apply, PiLp.inner_apply]
+  exact Finset.sum_congr rfl fun j _ => by
+    rw [Real.inner_apply, map_smul, mul_comm]; change v j * partialX j (period f) x = v j * _; rw [partialX_local_period hr hs hf]
 
-theorem norm_gradientX_period (hr : r < 1/2) (hs : tsupport f ⊆ closedBall 0 r)
-    (hf : ContDiff ℝ ∞ f) (x : Torus) :
+theorem norm_gradientX_period (hr : r < 1 / 2) (hs : tsupport f ⊆ closedBall 0 r) (hf : ContDiff ℝ ∞ f) (x : Torus) :
     ‖gradientX (period f) x‖ = ‖iteratedFDeriv ℝ 1 f (rep x)‖ := by
-  rw [← innerSL_apply_norm ℝ,gradientX_period_dual hr hs hf,norm_iteratedFDeriv_one]
+  rw [← innerSL_apply_norm ℝ, gradientX_period_dual hr hs hf, norm_iteratedFDeriv_one]
 
-private theorem norm_gradientX_period_partial (hr : r < 1/2) (hs : tsupport f ⊆ closedBall 0 r)
-    (hf : ContDiff ℝ ∞ f) (j : Axis) (x : Torus) :
-    ‖partialSlice j (gradientX (period f)) x‖ ≤ ‖iteratedFDeriv ℝ 2 f (rep x)‖ := by
-  have h : partialX j (period f) = period (dir (axis j) f) :=
-    partials_period hr hs hf [j]
-  rw [← gradientX_partialX (contDiff_local_period hr hs hf),h,
-    norm_gradientX_period hr ((tsupport_dir _ _).trans hs) (contDiff_dir _ hf)]
-  simpa only [List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one,axis_norm,
-    one_mul,List.length_singleton,dirs_cons,dirs_nil] using norm_iterated_dirs hf [axis j] 1 (rep x)
-
-theorem cutoff_gradient (hD : 0 < D) (ha : 0 < a) (hb : 0 < b)
-    (hr : (a+b)/D < 1/2) (x : Torus) :
+theorem cutoff_gradient (hD : 0 < D) (ha : 0 < a) (hb : 0 < b) (hr : (a + b) / D < 1 / 2) (x : Torus) :
     ‖D⁻¹ • gradientX (cutoff D a b) x‖ ≤ cost 1 / b := by
-  let s := min a b
-  have hs : 0 < s := lt_min ha hb
-  have hsa := div_le_div_of_nonneg_right (min_le_left a b) hD.le
-  have hsb := div_le_div_of_nonneg_right (min_le_right a b) hD.le
-  rw [cutoff_period hD hb hr,norm_smul,Real.norm_of_nonneg (inv_pos.mpr hD).le]
-  rw [add_div] at hr
-  rw [norm_gradientX_period hr (shell_support (div_pos hb hD))
-    (shell_smooth (div_pos ha hD) (div_pos hb hD))]
-  refine (mul_le_mul_of_nonneg_left (shell_bound_scaled (div_pos hs hD) hsa hsb (rep x)
-    (show 1 ≠ (0:ℕ) by decide)) (inv_pos.mpr hD).le).trans_eq ?_
-  rw [pow_one]
-  change D⁻¹ * (s/D / (b/D) * (cost 1 / (s/D))) = _
-  field_simp
+  let s := min a b; have hs : 0 < s := lt_min ha hb
+  rw [cutoff_period hD hb hr, norm_smul, Real.norm_of_nonneg (inv_pos.mpr hD).le]; rw [add_div] at hr
+  rw [norm_gradientX_period hr (shell_support (div_pos hb hD)) (shell_smooth (div_pos ha hD) (div_pos hb hD))]
+  refine (mul_le_mul_of_nonneg_left (shell_bound_scaled (div_pos hs hD)
+    (div_le_div_of_nonneg_right (min_le_left a b) hD.le) (div_le_div_of_nonneg_right (min_le_right a b) hD.le)
+    (rep x) (by decide : (1 : ℕ) ≠ 0)) (inv_pos.mpr hD).le).trans_eq ?_
+  rw [pow_one]; change D⁻¹ * (s / D / (b / D) * (cost 1 / (s / D))) = _; field_simp
 
-private theorem cutoff_hessian_of_le (hD : 0 < D) (hs : 0 < s) (hsa : s ≤ a) (hsb : s ≤ b)
-    (hr : (a+b)/D < 1/2) (x : Torus) :
-    ‖D⁻¹ • spatialGradient D (gradientX (cutoff D a b)) x‖ ≤
-      Real.sqrt 3 * (cost 2 / (b*s)) := by
-  have ha := hs.trans_le hsa
-  have hb := hs.trans_le hsb
-  rw [cutoff_period hD hb hr]
-  rw [add_div] at hr
-  refine norm_stress_le_rows_const (div_nonneg (cost_nonneg _) (by positivity)) (fun j => ?_)
-  rw [PiLp.smul_apply,spatialGradient_apply,norm_smul,norm_smul,
-    Real.norm_of_nonneg (inv_pos.mpr hD).le]
-  have h := (norm_gradientX_period_partial hr (shell_support (div_pos hb hD))
-    (shell_smooth (div_pos ha hD) (div_pos hb hD)) j x).trans (shell_bound_scaled
-      (div_pos hs hD) (div_le_div_of_nonneg_right hsa hD.le)
-      (div_le_div_of_nonneg_right hsb hD.le) _ (by decide))
-  refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h (inv_pos.mpr hD).le)
-    (inv_pos.mpr hD).le).trans_eq ?_
-  field_simp
-
-theorem cutoff_hessian (hD : 0 < D) (hb : 0 < b) (hba : b ≤ a)
-    (hr : (a+b)/D < 1/2) (x : Torus) :
-    ‖D⁻¹ • spatialGradient D (gradientX (cutoff D a b)) x‖ ≤
-      Real.sqrt 3 * (cost 2 / b^2) := by
-  simpa only [sq] using cutoff_hessian_of_le hD hb hba le_rfl hr x
+theorem cutoff_hessian (hD : 0 < D) (hb : 0 < b) (hba : b ≤ a) (hr : (a + b) / D < 1 / 2) (x : Torus) :
+    ‖D⁻¹ • spatialGradient D (gradientX (cutoff D a b)) x‖ ≤ Real.sqrt 3 * (cost 2 / b ^ 2) := by
+  have ha := hb.trans_le hba; rw [cutoff_period hD hb hr]; rw [add_div] at hr
+  refine norm_stress_le_rows_const (div_nonneg (cost_nonneg _) (by positivity)) fun j => ?_
+  rw [PiLp.smul_apply, spatialGradient_apply, norm_smul, norm_smul, Real.norm_of_nonneg (inv_pos.mpr hD).le]
+  have hsh := shell_smooth (div_pos ha hD) (div_pos hb hD); have hsp := shell_support (a := a / D) (div_pos hb hD)
+  have hpart : ‖partialSlice j (gradientX (period (shell (a / D) (b / D)))) x‖ ≤
+      ‖iteratedFDeriv ℝ 2 (shell (a / D) (b / D)) (rep x)‖ := by
+    rw [← gradientX_partialX (contDiff_local_period hr hsp hsh),
+      show ∂[j] (period (shell (a / D) (b / D))) = partials [j] (period (shell (a / D) (b / D))) from rfl,
+      partials_period hr hsp hsh [j], List.map_singleton, dirs_cons, dirs_nil,
+      norm_gradientX_period hr ((tsupport_dir _ _).trans hsp) (contDiff_dir _ hsh)]
+    simpa only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, axis_norm,
+      one_mul, List.length_singleton, dirs_cons, dirs_nil] using norm_iterated_dirs hsh [axis j] 1 (rep x)
+  have h := hpart.trans (shell_bound_scaled (div_pos hb hD) (div_le_div_of_nonneg_right hba hD.le) le_rfl (rep x) (by decide : (2 : ℕ) ≠ 0))
+  exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h (inv_pos.mpr hD).le) (inv_pos.mpr hD).le).trans_eq (by field_simp)
 
 end CriticalNS.Radial
 
@@ -1787,75 +1100,48 @@ open scoped ENNReal
 
 variable {R D B G H M N : ℝ} {χ : Torus → ℝ} {φ : Slice}
 
-def localGradientCost (W G : ℝ) := 1 + Real.sqrt 3 * (G * (W/3))
-def localValueCost (W G H : ℝ) := G + (W/2*H + Real.sqrt 3 * (G/2))
+def localGradientCost (W G : ℝ) := 1 + Real.sqrt 3 * (G * (W / 3))
+def localValueCost (W G H : ℝ) := G + (W / 2 * H + Real.sqrt 3 * (G / 2))
 
-private theorem localForceCost_scale (hR : 0 < R) (W G : ℝ) :
-    localForceCost (W*R) (G/R) = localForceCost W G := by
-  unfold localForceCost
-  field_simp
+private theorem width_scale (hD : 0 < D) (B R : ℝ) : D * (B * R / D + R / D / 16) = (B + 1 / 16) * R := by field_simp
 
-private theorem localStressCost_scale (hR : 0 < R) (B W G H : ℝ) :
-    localStressCost (B*R) (W*R) (G/R) (H/R^2) = localStressCost B W G H := by
-  unfold localStressCost
-  field_simp
+private theorem scaled_radius (hD : 0 < D) (hR : 0 < R) (hB : 1 / 16 ≤ B) : R / D / 16 ≤ B * R / D := by
+  rw [div_right_comm, div_eq_inv_mul R 16]
+  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (by simpa only [one_div] using hB : (16 : ℝ)⁻¹ ≤ B) hR.le) hD.le
 
-private theorem width_scale (hD : 0 < D) (B R : ℝ) :
-    D * (B*R/D + R/D/16) = (B + 1/16)*R := by
-  field_simp
+theorem scaledTest_bound (hD : 0 < D) (hR : 0 < R) (hB : 1 / 16 ≤ B)
+    (hc : ∀ x, B * R / D < flatDist x 0 → χ x = 0) (hA : ∀ x, |χ x| ≤ 1)
+    (hG : ∀ x, ‖D⁻¹ • gradientX χ x‖ ≤ G / R) (hM : ∀ z, flatDist z 0 ≤ B * R / D → ‖φ z‖ ≤ M) (x : Torus) :
+    ‖unitTest (div_pos hR hD) χ φ x‖ ≤ localForceCost (B + 1 / 16) G * M :=
+  (unitTest_physical hD (div_pos hR hD) (scaled_radius hD hR hB) hc hA hG hM x).trans_eq
+    (by rw [width_scale hD]; unfold localForceCost; field_simp)
 
-private theorem scaled_radius (hD : 0 < D) (hR : 0 < R) (hB : 1/16 ≤ B) :
-    R/D/16 ≤ B*R/D := by
-  rw [div_right_comm,div_eq_inv_mul R 16]
-  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right
-    (by simpa only [one_div] using hB : (16:ℝ)⁻¹ ≤ B) hR.le) hD.le
-
-theorem scaledTest_bound (hD : 0 < D) (hR : 0 < R) (hB : 1/16 ≤ B)
-    (hc : ∀ x, B*R/D < flatDist x 0 → χ x = 0) (hA : ∀ x, |χ x| ≤ 1)
-    (hG : ∀ x, ‖D⁻¹ • gradientX χ x‖ ≤ G/R)
-    (hM : ∀ z, flatDist z 0 ≤ B*R/D → ‖φ z‖ ≤ M) (x : Torus) :
-    ‖unitTest (div_pos hR hD) χ φ x‖ ≤ localForceCost (B+1/16) G * M := by
-  have h₀ := scaled_radius hD hR hB
-  refine (unitTest_physical hD (div_pos hR hD) h₀ hc hA hG hM x).trans_eq ?_
-  rw [width_scale hD]
-  unfold localForceCost
-  field_simp
-
-theorem scaledTest_gradient (hD : 0 < D) (hR : 0 < R) (hB : 1/16 ≤ B)
-    (hb : B*R/D < 1/2) (hχ : SmoothScalar χ) (hc : ∀ x, B*R/D < flatDist x 0 → χ x = 0)
-    (hA : ∀ x, |χ x| ≤ 1) (hG : ∀ x, ‖D⁻¹ • gradientX χ x‖ ≤ G/R)
-    (hH : ∀ x, ‖D⁻¹ • spatialGradient D (gradientX χ) x‖ ≤ H/R^2) (hφ : SmoothSlice φ)
-    (hM : ∀ z, flatDist z 0 ≤ B*R/D → ‖φ z‖ ≤ M)
-    (hN : ∀ z, flatDist z 0 ≤ B*R/D → ‖spatialGradient D φ z‖ ≤ N) (x : Torus) :
+theorem scaledTest_gradient (hD : 0 < D) (hR : 0 < R) (hB : 1 / 16 ≤ B) (hb : B * R / D < 1 / 2)
+    (hχ : SmoothScalar χ) (hc : ∀ x, B * R / D < flatDist x 0 → χ x = 0) (hA : ∀ x, |χ x| ≤ 1)
+    (hG : ∀ x, ‖D⁻¹ • gradientX χ x‖ ≤ G / R) (hH : ∀ x, ‖D⁻¹ • spatialGradient D (gradientX χ) x‖ ≤ H / R ^ 2)
+    (hφ : SmoothSlice φ) (hM : ∀ z, flatDist z 0 ≤ B * R / D → ‖φ z‖ ≤ M)
+    (hN : ∀ z, flatDist z 0 ≤ B * R / D → ‖spatialGradient D φ z‖ ≤ N) (x : Torus) :
     ‖spatialGradient D (unitTest (div_pos hR hD) χ φ) x‖ ≤
-      localGradientCost (B+1/16) G * N + localValueCost (B+1/16) G H * (M/R) := by
-  have h₀ := scaled_radius hD hR hB
-  refine (spatialGradient_unitTest hD (div_pos hR hD) h₀ hb hχ hc hφ hA hG hH hM hN x).trans_eq ?_
-  rw [width_scale hD]
-  unfold localGradientCost localValueCost
-  field_simp
-  ring
+      localGradientCost (B + 1 / 16) G * N + localValueCost (B + 1 / 16) G H * (M / R) :=
+  (spatialGradient_unitTest hD (div_pos hR hD) (scaled_radius hD hR hB) hb hχ hc hφ hA hG hH hM hN x).trans_eq
+    (by rw [width_scale hD]; unfold localGradientCost localValueCost; field_simp; ring)
 
-theorem forceNorm_scaled (hD : 0 < D) (hR : 0 < R) (hB : 1/16 ≤ B)
-    (hb : B*R/D < 1/2) (hχ : SmoothScalar χ) (hc : ∀ x, B*R/D < flatDist x 0 → χ x = 0)
-    (hA : ∀ x, |χ x| ≤ 1) (hG : ∀ x, ‖D⁻¹ • gradientX χ x‖ ≤ G/R)
-    (F : Residual) :
-    forceNorm (localizeResidual (div_pos hR hD) hb hχ hc F) ≤
-      ENNReal.ofReal (localForceCost (B+1/16) G) * forceNorm F := by
-  refine (forceNorm_localize hD (div_pos hR hD) (scaled_radius hD hR hB)
-    hb hχ hc hA hG F).trans_eq ?_
-  rw [width_scale hD,localForceCost_scale hR]
+theorem forceNorm_scaled (hD : 0 < D) (hR : 0 < R) (hB : 1 / 16 ≤ B) (hb : B * R / D < 1 / 2)
+    (hχ : SmoothScalar χ) (hc : ∀ x, B * R / D < flatDist x 0 → χ x = 0) (hA : ∀ x, |χ x| ≤ 1)
+    (hG : ∀ x, ‖D⁻¹ • gradientX χ x‖ ≤ G / R) (F : Residual) :
+    forceNorm (localizeResidual (div_pos hR hD) hb hχ hc F) ≤ ENNReal.ofReal (localForceCost (B + 1 / 16) G) * forceNorm F :=
+  (forceNorm_localize hD (div_pos hR hD) (scaled_radius hD hR hB) hb hχ hc hA hG F).trans_eq
+    (by rw [width_scale hD, show localForceCost ((B + 1 / 16) * R) (G / R) = localForceCost (B + 1 / 16) G by unfold localForceCost; field_simp])
 
-theorem stressNorm_scaled (hD : 0 < D) (hR : 0 < R) (hB : 1/16 ≤ B)
-    (hb : B*R/D < 1/2) (hχ : SmoothScalar χ) (hc : ∀ x, B*R/D < flatDist x 0 → χ x = 0)
-    (hA : ∀ x, |χ x| ≤ 1) (hG : ∀ x, ‖D⁻¹ • gradientX χ x‖ ≤ G/R)
-    (hH : ∀ x, ‖D⁻¹ • spatialGradient D (gradientX χ) x‖ ≤ H/R^2)
-    (hact : ∀ g : Gamma, ∀ x, χ (act g x) = χ x)
-    {F : Residual} (hF : EquivariantResidual F) :
+theorem stressNorm_scaled (hD : 0 < D) (hR : 0 < R) (hB : 1 / 16 ≤ B) (hb : B * R / D < 1 / 2)
+    (hχ : SmoothScalar χ) (hc : ∀ x, B * R / D < flatDist x 0 → χ x = 0) (hA : ∀ x, |χ x| ≤ 1)
+    (hG : ∀ x, ‖D⁻¹ • gradientX χ x‖ ≤ G / R) (hH : ∀ x, ‖D⁻¹ • spatialGradient D (gradientX χ) x‖ ≤ H / R ^ 2)
+    (hact : ∀ g : Gamma, ∀ x, χ (act g x) = χ x) {F : Residual} (hF : EquivariantResidual F) :
     stressNorm D (localizeResidual (div_pos hR hD) hb hχ hc F) ≤
-      ENNReal.ofReal (localStressCost B (B+1/16) G H) * stressNorm D F := by
-  refine (stressNorm_localize hD (div_pos hR hD) (scaled_radius hD hR hB)
-    hb hχ hc hA hG hH hact hF).trans_eq ?_
-  rw [width_scale hD,mul_div_cancel₀ _ hD.ne',localStressCost_scale hR]
+      ENNReal.ofReal (localStressCost B (B + 1 / 16) G H) * stressNorm D F :=
+  (stressNorm_localize hD (div_pos hR hD) (scaled_radius hD hR hB) hb hχ hc hA hG hH hact hF).trans_eq
+    (by rw [width_scale hD, mul_div_cancel₀ _ hD.ne',
+      show localStressCost (B * R) ((B + 1 / 16) * R) (G / R) (H / R ^ 2) = localStressCost B (B + 1 / 16) G H by
+        unfold localStressCost; field_simp])
 
 end CriticalNS.Fourier
