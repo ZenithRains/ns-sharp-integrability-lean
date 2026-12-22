@@ -5,7 +5,7 @@ This repository contains the monograph-grade **Lean 4 (`v4.36.0`)** formalizatio
 > **Sharp Spatial Integrability for Navier–Stokes Nonuniqueness**  
 > Ruiyi Zhang and Xiaoxin Zheng
 
-Every theorem, proposition, and lemma is machine-checked unconditionally on **Lean `v4.36.0`** and **Mathlib `v4.36.0`**, with **zero `sorry`**, **zero custom axioms** outside Lean's foundational triple `{propext, Classical.choice, Quot.sound}`, strict 10-rank acyclic layer isolation, and fresh-environment replay through **Lean's kernel** (`scripts/Replay.lean` via `scripts/check.py --require-english`).
+Every theorem, proposition, and lemma is machine-checked unconditionally on **Lean `v4.36.0`** and **Mathlib `v4.36.0`**, with **zero `sorry`**, **zero compiler warnings** (`warningAsError = true` enforced in `lakefile.toml`), **zero custom axioms** outside Lean's foundational triple `{propext, Classical.choice, Quot.sound}`, strict 10-rank acyclic layer isolation, and fresh-environment replay through **Lean's kernel** (`scripts/Replay.lean` via `scripts/check.py --require-english`).
 
 ---
 
@@ -13,8 +13,8 @@ Every theorem, proposition, and lemma is machine-checked unconditionally on **Le
 
 The library (`CriticalNS`, **80 `.lean` modules**: `Statement`, `Overview`, 8 layer barrels, 69 monograph chapters, and root aggregator, every file $\le 2,100$ lines) is organized so a mathematician or referee can audit the statements and traverse the complete proof chain in ten minutes:
 
-1. **Read the standalone Mathlib-only PDE specification — [`CriticalNS/Statement.lean`](CriticalNS/Statement.lean) (~295 lines)**  
-   Imports **only five standard Mathlib modules** (zero internal proof files). Defines the flat three-torus `Torus = Fin 3 → UnitAddCircle` with normalized Haar measure `dx`, weak Navier–Stokes solutions (`SolvesOn`), subcritical Lebesgue/Sobolev spaces (`ContinuousLp`, `ContinuousW1p`), the scale-critical Lorentz endpoint (`WeakThree`, `eWeakLpNorm`, `MemWeakLp`, `ContinuousWeakThreeOn`), prescribed-energy solution profiles (`Profile`), distributional spatial vorticity support (`curlSupport`), and two-sided critical logarithmic superlevel asymptotics (`SuperlevelRate`).
+1. **Read the standalone Mathlib-only PDE specification — [`CriticalNS/Statement.lean`](CriticalNS/Statement.lean) (~325 lines)**  
+   Imports **only five standard Mathlib modules** (zero internal proof files) and declares the native scoped PDE notations (`∫𝕋`, `‖·‖_{L[p]}`, `‖·‖_{L[3,∞]}`, `∂[j]`, `Δₓ`). Defines the flat three-torus `Torus = Fin 3 → UnitAddCircle` with normalized Haar measure `dx`, weak Navier–Stokes solutions (`SolvesOn`), subcritical Lebesgue/Sobolev spaces (`ContinuousLp`, `ContinuousW1p`), the scale-critical Lorentz endpoint (`WeakThree`, `eWeakLpNorm`, `MemWeakLp`, `ContinuousWeakThreeOn`), prescribed-energy solution profiles (`Profile`), distributional spatial vorticity support (`curlSupport`), and two-sided critical logarithmic superlevel asymptotics (`SuperlevelRate`).
 
 2. **Walk the end-to-end two-act proof spine — [`CriticalNS/Overview.lean`](CriticalNS/Overview.lean) (~215 lines)**  
    Traces the entire proof top-to-bottom across ten milestone theorems in two self-contained acts:
@@ -22,7 +22,7 @@ The library (`CriticalNS`, **80 `.lean` modules**: `Statement`, `Overview`, 8 la
    * **Act II — Unified Vorticity-Localized Convex Integration & Non-Equimeasurable Continuum**: Symbolic 6-parameter step-exponent and radial-shell cone `[Scale.Exponents]` $\to$ `Pace`-parameterized inductive stage advance (traveling Hill spherical vortices on 24-element octahedral $SO(3)$ orbits, 4D dyadic grouped rounding with untruncated damped advection-diffusion temporal corrections, and nonsingular 3D Bogovskii segment localization) $\to$ subcritical series closure $\to$ unconditional $\forall c > 0$ vorticity localization under `Pace.cubic` and parametric $\forall a > 3\sqrt{91}$ critical superlevel rates + continuum-many mutually non-equimeasurable solutions under `Pace.logarithmic r K`.
 
 3. **Explore the interactive dependency DAG — [`Blueprint.lean`](Blueprint.lean) & `blueprint/`**  
-   `LeanArchitect` extracts the exact kernel-verified declaration DAG across 30 core mathematical milestones into a clickable web dependency graph (`blueprint/web/dep_graph_document.html`) and print monograph (`blueprint/print/print.pdf`).
+   `LeanArchitect` extracts the exact kernel-verified declaration DAG across **86 core mathematical milestones** achieving **1:1 coverage across all 69 monograph chapters** into a clickable web dependency graph (`blueprint/web/dep_graph_document.html`) and print monograph (`blueprint/print/print.pdf`).
 
 ---
 
@@ -47,8 +47,8 @@ The library (`CriticalNS`, **80 `.lean` modules**: `Statement`, `Overview`, 8 la
 
 | Rank | Layer | Chapters | Scope |
 |---|---|---:|---|
-| 0 | [`CriticalNS/Statement.lean`](CriticalNS/Statement.lean) | 1 | Pure Mathlib-only PDE definitions, Lorentz/Sobolev predicates, and main specification types |
-| 1 | [`CriticalNS/Foundation/`](CriticalNS/Foundation/) | 5 | Space-time tests, scoped notation (`∫𝕋`, `‖·‖_{L[p]}`, `‖·‖_{L[3,∞]}`, `∂[j]`, `Δₓ`), torus Fourier analysis, Leray/Biot–Savart calculus, dyadic band multipliers, heat/Sobolev kernels |
+| 0 | [`CriticalNS/Statement.lean`](CriticalNS/Statement.lean) | 1 | Pure Mathlib-only PDE definitions, native scoped PDE notation (`∫𝕋`, `‖·‖_{L[p]}`, `‖·‖_{L[3,∞]}`, `∂[j]`, `Δₓ`), Lorentz/Sobolev predicates, and main specification types |
+| 1 | [`CriticalNS/Foundation/`](CriticalNS/Foundation/) | 5 | Space-time tests, torus Fourier analysis, Leray/Biot–Savart calculus, dyadic band multipliers, heat/Sobolev kernels |
 | 2 | [`CriticalNS/Uniqueness/`](CriticalNS/Uniqueness/) | 5 | Loomis–Whitney torus Sobolev embedding, Lorentz layer-cake interpolation, dyadic weak-product trilinear flux estimate, $\dot{H}^{-1}$ evolution, endpoint uniqueness from rest |
 | 3 | [`CriticalNS/Scales/`](CriticalNS/Scales/) | 3 | Symbolic step-exponent cone `Scale.Exponents` & LP entry points, logarithmic superlevel asymptotics, `Pace` (`cubic` vs. `logarithmic r K`) & `StepContext` |
 | 4 | [`CriticalNS/Transport/`](CriticalNS/Transport/) | 7 | Inter-pulse separation, `PDEAtlas` volume-preserving torus flows, positive band-limited envelopes, weighted damped-advection Lyapunov jet decay, Hill spherical vortex & Riesz dual measures |

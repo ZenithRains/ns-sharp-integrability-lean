@@ -71,6 +71,8 @@ for path in lean_files:
         raise SystemExit(f"{path.relative_to(ROOT)} must begin with `module` (after optional license comment).")
     if len(lines) > 2500:
         raise SystemExit(f"{path.relative_to(ROOT)} exceeds 2,500 lines ({len(lines)}).")
+    if re.search(r"^(?:section|end)\s+Shard_", text, flags=re.M):
+        raise SystemExit(f"{path.relative_to(ROOT)} still contains a legacy Shard_* section.")
     if "/Users/" in text or "/home/" in text:
         raise SystemExit(f"{path.relative_to(ROOT)} contains a hardcoded local machine path.")
     if args.require_english and re.search(r"[\u4e00-\u9fff]", text):
