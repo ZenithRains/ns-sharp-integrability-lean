@@ -1271,3 +1271,27 @@ theorem eventual_cell_misfit (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 < γ) :
 end
 
 end CriticalNS.Fourier
+
+namespace Mathlib.Meta.Positivity
+
+open Lean Qq CriticalNS
+
+/-- `positivity` extension: `Fourier.layerForceScale > 0`. -/
+@[positivity CriticalNS.Fourier.layerForceScale]
+meta def evalFourierLayerForceScale : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Fourier.layerForceScale $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Fourier.layerForceScale_pos $inst))
+  | _, _, _ => throwError "not Fourier.layerForceScale"
+
+/-- `positivity` extension: `Fourier.layerStressScale > 0`. -/
+@[positivity CriticalNS.Fourier.layerStressScale]
+meta def evalFourierLayerStressScale : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Fourier.layerStressScale $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Fourier.layerStressScale_pos $inst))
+  | _, _, _ => throwError "not Fourier.layerStressScale"
+
+end Mathlib.Meta.Positivity

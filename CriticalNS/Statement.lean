@@ -64,6 +64,26 @@ abbrev Velocity := ℝ → Slice
 @[expose] def laplacianX (f : Torus → ℝ) (x : Torus) : ℝ :=
   ∑ j, partialX j (partialX j f) x
 
+section ScopedNotation
+set_option quotPrecheck false
+
+/-- Normalized torus Haar integral `∫ x, f ∂dx`. -/
+scoped[CriticalNS] notation "∫𝕋 " x ", " f => ∫ x, f ∂CriticalNS.dx
+
+/-- Real-valued spatial `L^p(𝕋³)` norm `(eLpNorm f p dx).toReal`. -/
+scoped[CriticalNS] notation "‖" f "‖_{L[" p "]}" =>
+  ENNReal.toReal (MeasureTheory.eLpNorm f p CriticalNS.dx)
+
+/-- Spatial directional derivative `partialX j` on `𝕋³`. -/
+scoped[CriticalNS] notation "∂[" j "]" => CriticalNS.partialX j
+
+/-- Spatial Laplacian `laplacianX` on `𝕋³`. -/
+scoped[CriticalNS] notation "Δₓ" => CriticalNS.laplacianX
+
+end ScopedNotation
+
+open scoped CriticalNS
+
 /-- Spatially smooth (`C^∞`) scalar function on `𝕋³`. -/
 @[expose] def SmoothScalar (ψ : Torus → ℝ) : Prop :=
   ContDiff ℝ ∞ (fun y => ψ (project y))
@@ -76,7 +96,7 @@ structure Test {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- Pointwise divergence-free space-time test vector field (`div φ = 0`). -/
 @[expose] def SolenoidalTest (φ : Velocity) : Prop :=
-  ∀ t x, ∑ i, partialX i (fun y => φ t y i) x = 0
+  ∀ t x, ∑ i, ∂[i] (fun y => φ t y i) x = 0
 
 /-- Product space-time measure `(dt|_I) ⊗ dx` on `ℝ × 𝕋³`. -/
 @[expose] def timeSpace (I : Set ℝ) : Measure (ℝ × Torus) :=
@@ -89,13 +109,13 @@ structure LocalL2 (I : Set ℝ) (u : Velocity) : Prop where
 
 /-- Distributional divergence pairing integrand `u · ∇ψ`. -/
 @[expose] def divPair (u : Velocity) (ψ : ℝ → Torus → ℝ) (z : ℝ × Torus) : ℝ :=
-  ∑ i, u z.1 z.2 i * partialX i (ψ z.1) z.2
+  ∑ i, u z.1 z.2 i * ∂[i] (ψ z.1) z.2
 
 /-- Weak Navier–Stokes momentum pairing integrand `u · (∂_t φ + Δφ) + (u ⊗ u) : ∇φ`. -/
 @[expose] def momentumPair (u φ : Velocity) (z : ℝ × Torus) : ℝ :=
   ∑ i, (u z.1 z.2 i * (deriv (fun t => φ t z.2 i) z.1 +
-    laplacianX (fun x => φ z.1 x i) z.2) +
-    ∑ j, u z.1 z.2 i * u z.1 z.2 j * partialX j (fun x => φ z.1 x i) z.2)
+    Δₓ (fun x => φ z.1 x i) z.2) +
+    ∑ j, u z.1 z.2 i * u z.1 z.2 j * ∂[j] (fun x => φ z.1 x i) z.2)
 
 /-- Weak distributional solution of the incompressible unit-viscosity Navier–Stokes equations
 on `I × 𝕋³`, with explicit Lebesgue integrability of both test pairings. -/
@@ -109,10 +129,10 @@ structure SolvesOn (I : Set ℝ) (u : Velocity) : Prop where
     (∫ z, momentumPair u φ z ∂timeSpace I) = 0
 
 /-- Zero spatial mean at every time `t ∈ ℝ`. -/
-@[expose] def MeanZero (u : Velocity) : Prop := ∀ t, (∫ x, u t x ∂dx) = 0
+@[expose] def MeanZero (u : Velocity) : Prop := ∀ t, (∫𝕋 x, u t x) = 0
 
 /-- Spatial kinetic energy `‖u(t)‖_{L²(𝕋³)}² = ∫_{𝕋³} |u(t, x)|² dx` (twice physical kinetic energy). -/
-@[expose] def energy (u : Velocity) (t : ℝ) : ℝ := ∫ x, ‖u t x‖ ^ 2 ∂dx
+@[expose] def energy (u : Velocity) (t : ℝ) : ℝ := ∫𝕋 x, ‖u t x‖ ^ 2
 
 /-- Spatial slice vanishing almost everywhere with respect to `dx`. -/
 @[expose] def AtRest (f : Slice) : Prop := f =ᵐ[dx] 0
@@ -128,7 +148,7 @@ structure ContinuousLp (p : ℝ) (u : Velocity) : Prop where
 /-- Spatial distributional partial derivative `g = ∂_j f` on `𝕋³`. -/
 @[expose] def WeakPartial (j : Axis) (f g : Slice) : Prop :=
   ∀ i : Axis, ∀ ψ : Torus → ℝ, SmoothScalar ψ →
-    (∫ x, g x i * ψ x ∂dx) = -(∫ x, f x i * partialX j ψ x ∂dx)
+    (∫𝕋 x, g x i * ψ x) = -(∫𝕋 x, f x i * ∂[j] ψ x)
 
 /-- Strong continuity of `t ↦ u(t)` and all first-order spatial weak partials into `L^p(𝕋³; ℝ³)`. -/
 structure ContinuousW1p (p : ℝ) (u : Velocity) : Prop where
@@ -139,7 +159,7 @@ structure ContinuousW1p (p : ℝ) (u : Velocity) : Prop where
 @[expose] def curlSupport (f : Slice) : Set Torus :=
   {x | ¬ ∃ U : Set Torus, IsOpen U ∧ x ∈ U ∧
     ∀ ψ : Torus → ℝ, SmoothScalar ψ → tsupport ψ ⊆ U → ∀ i j : Axis,
-      (∫ y, f y j * partialX i ψ y ∂dx) = (∫ y, f y i * partialX j ψ y ∂dx)}
+      (∫𝕋 y, f y j * ∂[i] ψ y) = (∫𝕋 y, f y i * ∂[j] ψ y)}
 
 /-- Strict superlevel measure `|{x ∈ 𝕋³ : |f(x)| > r}|`. -/
 @[expose] def superlevel (f : Slice) (r : ℝ) : ℝ := dx.real {x | r < ‖f x‖}
@@ -158,6 +178,14 @@ structure WeakThree (f : Slice) : Prop where
 @[expose] def eWeakLpNorm {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
     (f : α → E) (p : ℝ≥0∞) (μ : Measure α) : ℝ≥0∞ :=
   ⨆ t : ℝ≥0, (t : ℝ≥0∞) * μ {x | (t : ℝ≥0∞) < ‖f x‖ₑ} ^ (1 / p.toReal)
+
+section WeakLpNotation
+set_option quotPrecheck false
+
+/-- Canonical `ℝ≥0∞`-valued weak-`L³` quasi-seminorm `eWeakLpNorm f 3 dx`. -/
+scoped[CriticalNS] notation "‖" f "‖_{L[3,∞]}" => CriticalNS.eWeakLpNorm f 3 CriticalNS.dx
+
+end WeakLpNotation
 
 /-- Membership in the Lorentz weak-`L^p` space `L^{p,∞}(μ)`: strong `μ`-measurability together with
 finiteness of the canonical weak-`L^p` quasi-seminorm `eWeakLpNorm f p μ < ⊤`. -/

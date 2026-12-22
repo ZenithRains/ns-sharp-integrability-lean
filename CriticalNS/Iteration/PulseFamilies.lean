@@ -1534,3 +1534,54 @@ theorem pulse_extension {F : Type*} [NormedAddCommGroup F]
 end
 
 end CriticalNS.Pulse
+
+namespace Mathlib.Meta.Positivity
+
+open Lean Qq CriticalNS
+
+/-- `positivity` extension: `Pulse.entryMassCost > 0`. -/
+@[positivity CriticalNS.Pulse.entryMassCost]
+meta def evalPulseEntryMassCost : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Pulse.entryMassCost) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Pulse.entryMassCost_pos))
+  | _, _, _ => throwError "not Pulse.entryMassCost"
+
+/-- `positivity` extension: `Pulse.entrySlopeCost > 0`. -/
+@[positivity CriticalNS.Pulse.entrySlopeCost]
+meta def evalPulseEntrySlopeCost : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Pulse.entrySlopeCost) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Pulse.entrySlopeCost_pos))
+  | _, _, _ => throwError "not Pulse.entrySlopeCost"
+
+/-- `positivity` extension: `Pulse.farValueCost > 0`. -/
+@[positivity CriticalNS.Pulse.farValueCost]
+meta def evalPulseFarValueCost : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Pulse.farValueCost) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Pulse.farValueCost_pos))
+  | _, _, _ => throwError "not Pulse.farValueCost"
+
+/-- `positivity` extension: `Pulse.farFirstCost > 0`. -/
+@[positivity CriticalNS.Pulse.farFirstCost]
+meta def evalPulseFarFirstCost : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Pulse.farFirstCost) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Pulse.farFirstCost_pos))
+  | _, _, _ => throwError "not Pulse.farFirstCost"
+
+/-- `positivity` extension: `Pulse.crossValueCost > 0`. -/
+@[positivity CriticalNS.Pulse.crossValueCost]
+meta def evalPulseCrossValueCost : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Pulse.crossValueCost) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Pulse.crossValueCost_pos))
+  | _, _, _ => throwError "not Pulse.crossValueCost"
+
+end Mathlib.Meta.Positivity

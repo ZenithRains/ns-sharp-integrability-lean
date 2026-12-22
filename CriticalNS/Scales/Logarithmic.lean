@@ -720,6 +720,35 @@ end
 
 end CriticalNS.Slow
 
+namespace Mathlib.Meta.Positivity
+
+open Lean Qq CriticalNS
+
+/-- `positivity` extension: `Slow.B K N n ≥ 0`. -/
+@[positivity CriticalNS.Slow.B _ _ _]
+meta def evalSlowB : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Slow.B $K $N $n) =>
+    assertInstancesCommute
+    pure (.nonnegative q(Real.rpow_nonneg (CriticalNS.Scale.m_nonneg $N $n) _))
+  | _, _, _ => throwError "not Slow.B"
+
+/-- `positivity` extension: `Slow.δ d g K N n > 0` when `d > 0`. -/
+@[positivity CriticalNS.Slow.δ _ _ _ _ _]
+meta def evalSlowDelta : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Slow.δ $d $g $K $N $n) =>
+    assertInstancesCommute
+    let rd ← core q(inferInstance) (some q(inferInstance)) d
+    match rd with
+    | .positive pd => pure (.positive q(CriticalNS.Slow.δ_pos $pd $g $K $N $n))
+    | _ => failure
+  | _, _, _ => throwError "not Slow.δ"
+
+end Mathlib.Meta.Positivity
+
 namespace CriticalNS
 
 /-!

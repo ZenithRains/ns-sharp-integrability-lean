@@ -1367,3 +1367,54 @@ theorem AdvectionBase.pair_sum (V : AdvectionBase n D R b C v)
 end
 
 end CriticalNS.Fourier
+
+namespace Mathlib.Meta.Positivity
+
+open Lean Qq CriticalNS
+
+/-- `positivity` extension: `Scheme.gridRadiusLower Q > 0`. -/
+@[positivity CriticalNS.Scheme.gridRadiusLower _]
+meta def evalSchemeGridRadiusLower : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Scheme.gridRadiusLower $Q) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Scheme.gridRadiusLower_pos $Q))
+  | _, _, _ => throwError "not Scheme.gridRadiusLower"
+
+/-- `positivity` extension: `Scheme.gridRadiusUpper Q > 0`. -/
+@[positivity CriticalNS.Scheme.gridRadiusUpper _]
+meta def evalSchemeGridRadiusUpper : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Scheme.gridRadiusUpper $Q) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Scheme.gridRadiusUpper_pos $Q))
+  | _, _, _ => throwError "not Scheme.gridRadiusUpper"
+
+/-- `positivity` extension: `Scheme.gridHeight Q > 0`. -/
+@[positivity CriticalNS.Scheme.gridHeight _]
+meta def evalSchemeGridHeight : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Scheme.gridHeight $Q) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Scheme.gridHeight_pos $Q))
+  | _, _, _ => throwError "not Scheme.gridHeight"
+
+/-- `positivity` extension: `Scheme.gridMass > 0`. -/
+@[positivity CriticalNS.Scheme.gridMass]
+meta def evalSchemeGridMass : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Scheme.gridMass) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Scheme.gridMass_pos))
+  | _, _, _ => throwError "not Scheme.gridMass"
+
+/-- `positivity` extension: `Scheme.gridEnergy Q > 0`. -/
+@[positivity CriticalNS.Scheme.gridEnergy _]
+meta def evalSchemeGridEnergy : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Scheme.gridEnergy $Q) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Scheme.gridEnergy_pos $Q))
+  | _, _, _ => throwError "not Scheme.gridEnergy"
+
+end Mathlib.Meta.Positivity

@@ -1465,3 +1465,27 @@ theorem positionBand_residual_bounds (hD : 0 < D) (h₀ : 0 < d₀) (hF : Smooth
 end
 
 end CriticalNS.Fourier
+
+namespace Mathlib.Meta.Positivity
+
+open Lean Qq CriticalNS
+
+/-- `positivity` extension: `Fourier.lowMass > 0`. -/
+@[positivity CriticalNS.Fourier.lowMass]
+meta def evalFourierLowMass : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Fourier.lowMass) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Fourier.lowMass_pos))
+  | _, _, _ => throwError "not Fourier.lowMass"
+
+/-- `positivity` extension: `Fourier.lowMoment > 0`. -/
+@[positivity CriticalNS.Fourier.lowMoment]
+meta def evalFourierLowMoment : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Fourier.lowMoment) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Fourier.lowMoment_pos))
+  | _, _, _ => throwError "not Fourier.lowMoment"
+
+end Mathlib.Meta.Positivity

@@ -1188,6 +1188,15 @@ theorem tail_moment (ha : 0 < a) {t : ℝ} (ht : 0 ≤ t) :
 /-- Normalized space of side length 1/l represented on the unit torus. -/
 @[expose] def boxVolume (l : ℝ) : Measure Torus := ENNReal.ofReal (l^3)⁻¹ • dx
 
+section BoxIntegralNotation
+set_option quotPrecheck false
+
+/-- Rescaled box integral `∫ x, f ∂boxVolume l` on the cell of side length `1 / l`. -/
+scoped[CriticalNS] notation "∫□[" l "] " x ", " f =>
+  ∫ x, f ∂CriticalNS.Fourier.boxVolume l
+
+end BoxIntegralNotation
+
 instance boxVolume_finite (l : ℝ) : IsFiniteMeasure (boxVolume l) := by
   constructor
   rw [boxVolume, smul_apply, smul_eq_mul]

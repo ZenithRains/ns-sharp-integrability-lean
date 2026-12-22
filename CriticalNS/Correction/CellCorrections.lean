@@ -1357,3 +1357,18 @@ theorem LocalSource.cell_law (h : LocalSource n E c b a D r F) (hr : 0 ≤ r)
 end
 
 end CriticalNS.Scheme
+
+namespace Mathlib.Meta.Positivity
+
+open Lean Qq CriticalNS
+
+/-- `positivity` extension: `Pulse.profileSlopeCost > 0`. -/
+@[positivity CriticalNS.Pulse.profileSlopeCost]
+meta def evalPulseProfileSlopeCost : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Pulse.profileSlopeCost) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Pulse.profileSlopeCost_pos))
+  | _, _, _ => throwError "not Pulse.profileSlopeCost"
+
+end Mathlib.Meta.Positivity

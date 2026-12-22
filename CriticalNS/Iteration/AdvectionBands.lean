@@ -1258,3 +1258,27 @@ theorem AdvectionBase.sum (V : AdvectionBase n D R b C v)
 end
 
 end CriticalNS.Fourier
+
+namespace Mathlib.Meta.Positivity
+
+open Lean Qq CriticalNS
+
+/-- `positivity` extension: `Fourier.loczPeakBase ≥ 0`. -/
+@[positivity CriticalNS.Fourier.loczPeakBase]
+meta def evalFourierLoczPeakBase : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Fourier.loczPeakBase) =>
+    assertInstancesCommute; pure (.nonnegative q(CriticalNS.Fourier.loczPeakBase_nonneg))
+  | _, _, _ => throwError "not Fourier.loczPeakBase"
+
+/-- `positivity` extension: `Fourier.loczMassBase ≥ 0`. -/
+@[positivity CriticalNS.Fourier.loczMassBase]
+meta def evalFourierLoczMassBase : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Fourier.loczMassBase) =>
+    assertInstancesCommute; pure (.nonnegative q(CriticalNS.Fourier.loczMassBase_nonneg))
+  | _, _, _ => throwError "not Fourier.loczMassBase"
+
+end Mathlib.Meta.Positivity

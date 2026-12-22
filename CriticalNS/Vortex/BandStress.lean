@@ -1448,3 +1448,29 @@ theorem shellRadius_rate (he : ∀ t, 0 ≤ E t) (hK : LipschitzWith K E)
 end
 
 end CriticalNS.Scale
+
+namespace Mathlib.Meta.Positivity
+
+open Lean Qq CriticalNS
+
+/-- `positivity` extension: `Radial.zeta n > 0`. -/
+@[positivity CriticalNS.Radial.zeta _]
+meta def evalRadialZeta : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Radial.zeta $inst $n) =>
+    assertInstancesCommute
+    pure (.positive q(@CriticalNS.Radial.zeta_pos $inst $n))
+  | _, _, _ => throwError "not Radial.zeta"
+
+/-- `positivity` extension: `Radial.cost n ≥ 0`. -/
+@[positivity CriticalNS.Radial.cost _]
+meta def evalRadialCost : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Radial.cost $n) =>
+    assertInstancesCommute
+    pure (.nonnegative q(CriticalNS.Radial.cost_nonneg $n))
+  | _, _, _ => throwError "not Radial.cost"
+
+end Mathlib.Meta.Positivity

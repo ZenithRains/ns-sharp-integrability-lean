@@ -529,6 +529,10 @@ theorem σ_pos : 0 < σ := by
 theorem γ₂_lt_σ : γ₂ < σ := by
   linarith [γ₂_pos, three_γ₂_lt_two_σ]
 
+theorem ρ_s_pos : 0 < ρ_s := by linarith [quarter_lt_ρ_s]
+
+theorem α_pos : 0 < α := lt_trans (by norm_num) half_lt_α
+
 theorem ρ_s_lt_half : ρ_s < 1 / 2 := by
   linarith [γ₁_pos, γ₁_add_two_ρ_s_lt]
 
@@ -743,6 +747,22 @@ theorem mixForceDecay_le_pairDecay : mixForceDecay ≤ pairDecay :=
   le_trans mixForceDecay_le_half half_lt_pairDecay.le
 
 end SymbolicExponents
+
+/-- Normalizes products, powers, reciprocals, and square roots of a positive base `b`
+(`hb : 0 < b`) into a single `b ^ (...)` expression and closes matching exponent equalities
+via ring normalization. -/
+macro "scale_rpow " hb:term : tactic =>
+  `(tactic| (
+    have _hb_pos : 0 < _ := $hb
+    repeat first
+      | rw [Real.sqrt_eq_rpow]
+      | rw [← Real.rpow_natCast]
+      | rw [← Real.rpow_mul _hb_pos.le]
+      | rw [← Real.rpow_mul_natCast _hb_pos.le]
+      | rw [← Real.rpow_neg _hb_pos.le]
+      | rw [div_eq_mul_inv]
+      | rw [← Real.rpow_add _hb_pos]
+    try (congr 1; push_cast; ring)))
 
 @[expose] def m (N n : ℕ) : ℝ := (N : ℝ) + n
 @[expose] def B (N n : ℕ) : ℝ := Real.exp (m N n ^ 3)
@@ -1920,3 +1940,144 @@ theorem earlier_jet (hd : 0 < d) (hg : 0 ≤ g) (hi : i ≤ n) (k : ℕ) :
 end
 
 end CriticalNS.Scale
+
+namespace Mathlib.Meta.Positivity
+
+open Lean Qq CriticalNS
+
+/-- `positivity` extension: `Scale.α > 0`. -/
+@[positivity CriticalNS.Scale.α]
+meta def evalScaleAlpha : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.α $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.α_pos $inst))
+  | _, _, _ => throwError "not Scale.α"
+
+/-- `positivity` extension: `Scale.γ₁ > 0`. -/
+@[positivity CriticalNS.Scale.γ₁]
+meta def evalScaleGamma1 : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.γ₁ $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.γ₁_pos $inst))
+  | _, _, _ => throwError "not Scale.γ₁"
+
+/-- `positivity` extension: `Scale.γ₂ > 0`. -/
+@[positivity CriticalNS.Scale.γ₂]
+meta def evalScaleGamma2 : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.γ₂ $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.γ₂_pos $inst))
+  | _, _, _ => throwError "not Scale.γ₂"
+
+/-- `positivity` extension: `Scale.σ > 0`. -/
+@[positivity CriticalNS.Scale.σ]
+meta def evalScaleSigma : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.σ $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.σ_pos $inst))
+  | _, _, _ => throwError "not Scale.σ"
+
+/-- `positivity` extension: `Scale.ρ_s > 0`. -/
+@[positivity CriticalNS.Scale.ρ_s]
+meta def evalScaleRhoS : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.ρ_s $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.ρ_s_pos $inst))
+  | _, _, _ => throwError "not Scale.ρ_s"
+
+/-- `positivity` extension: `Scale.shellDecay > 0`. -/
+@[positivity CriticalNS.Scale.shellDecay]
+meta def evalScaleShellDecay : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.shellDecay $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.shellDecay_pos $inst))
+  | _, _, _ => throwError "not Scale.shellDecay"
+
+/-- `positivity` extension: `Scale.shellExp > 0`. -/
+@[positivity CriticalNS.Scale.shellExp]
+meta def evalScaleShellExp : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.shellExp $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.shellExp_pos $inst))
+  | _, _, _ => throwError "not Scale.shellExp"
+
+/-- `positivity` extension: `Scale.zetaFactor > 0`. -/
+@[positivity CriticalNS.Scale.zetaFactor]
+meta def evalScaleZetaFactor : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.zetaFactor $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.zetaFactor_pos $inst))
+  | _, _, _ => throwError "not Scale.zetaFactor"
+
+/-- `positivity` extension: `Scale.refLayerScale > 0`. -/
+@[positivity CriticalNS.Scale.refLayerScale]
+meta def evalScaleRefLayerScale : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.refLayerScale $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.refLayerScale_pos $inst))
+  | _, _, _ => throwError "not Scale.refLayerScale"
+
+/-- `positivity` extension: `Scale.cellLayerScale > 0`. -/
+@[positivity CriticalNS.Scale.cellLayerScale]
+meta def evalScaleCellLayerScale : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.cellLayerScale $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.cellLayerScale_pos $inst))
+  | _, _, _ => throwError "not Scale.cellLayerScale"
+
+/-- `positivity` extension: `Scale.zetaInvScale > 0`. -/
+@[positivity CriticalNS.Scale.zetaInvScale]
+meta def evalScaleZetaInvScale : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.zetaInvScale $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.zetaInvScale_pos $inst))
+  | _, _, _ => throwError "not Scale.zetaInvScale"
+
+/-- `positivity` extension: `Scale.farDecay > 0`. -/
+@[positivity CriticalNS.Scale.farDecay]
+meta def evalScaleFarDecay : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.farDecay $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.farDecay_pos $inst))
+  | _, _, _ => throwError "not Scale.farDecay"
+
+/-- `positivity` extension: `Scale.mixForceDecay > 0`. -/
+@[positivity CriticalNS.Scale.mixForceDecay]
+meta def evalScaleMixForceDecay : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.mixForceDecay $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.mixForceDecay_pos $inst))
+  | _, _, _ => throwError "not Scale.mixForceDecay"
+
+/-- `positivity` extension: `Scale.forceDecay > 0`. -/
+@[positivity CriticalNS.Scale.forceDecay]
+meta def evalScaleForceDecay : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.forceDecay $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.forceDecay_pos $inst))
+  | _, _, _ => throwError "not Scale.forceDecay"
+
+/-- `positivity` extension: `Scale.commutatorDecay > 0`. -/
+@[positivity CriticalNS.Scale.commutatorDecay]
+meta def evalScaleCommutatorDecay : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(@CriticalNS.Scale.commutatorDecay $inst) =>
+    assertInstancesCommute; pure (.positive q(@CriticalNS.Scale.commutatorDecay_pos $inst))
+  | _, _, _ => throwError "not Scale.commutatorDecay"
+
+end Mathlib.Meta.Positivity

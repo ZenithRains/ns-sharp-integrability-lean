@@ -1241,3 +1241,27 @@ variable {ι : Type*} {I : Finset ι} {amps rad : ι → ℝ} {center : ι → T
 
 
 end CriticalNS.Pulse
+
+namespace Mathlib.Meta.Positivity
+
+open Lean Qq CriticalNS
+
+/-- `positivity` extension: `Hill.greenCost j ≥ 0`. -/
+@[positivity CriticalNS.Hill.greenCost _]
+meta def evalHillGreenCost : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Hill.greenCost $j) =>
+    assertInstancesCommute; pure (.nonnegative q(CriticalNS.Hill.greenCost_nonneg $j))
+  | _, _, _ => throwError "not Hill.greenCost"
+
+/-- `positivity` extension: `Hill.velocityCost > 0`. -/
+@[positivity CriticalNS.Hill.velocityCost]
+meta def evalHillVelocityCost : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Hill.velocityCost) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Hill.velocityCost_pos))
+  | _, _, _ => throwError "not Hill.velocityCost"
+
+end Mathlib.Meta.Positivity

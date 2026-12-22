@@ -539,27 +539,6 @@ namespace CriticalNS
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology
 
-section ScopedNotation
-set_option quotPrecheck false
-
-/-! Torus Haar integral `∫ x, f ∂dx`. -/
-scoped[CriticalNS] notation "∫𝕋 " x ", " f => ∫ x, f ∂CriticalNS.dx
-
-/-- Real-valued spatial `L^p(𝕋³)` norm `(eLpNorm f p dx).toReal`. -/
-scoped[CriticalNS] notation "‖" f "‖_{L[" p "]}" =>
-  ENNReal.toReal (MeasureTheory.eLpNorm f p CriticalNS.dx)
-
-/-- Canonical `ℝ≥0∞`-valued weak-`L³` quasi-seminorm `eWeakLpNorm f 3 dx`. -/
-scoped[CriticalNS] notation "‖" f "‖_{L[3,∞]}" => CriticalNS.eWeakLpNorm f 3 CriticalNS.dx
-
-/-- Spatial directional derivative `partialX j` on `𝕋³`. -/
-scoped[CriticalNS] notation "∂[" j "]" => CriticalNS.partialX j
-
-/-- Spatial Laplacian `laplacianX` on `𝕋³`. -/
-scoped[CriticalNS] notation "Δₓ" => CriticalNS.laplacianX
-
-end ScopedNotation
-
 theorem superlevel_nonneg (f : Slice) (r : ℝ) : 0 ≤ superlevel f r :=
   measureReal_nonneg
 

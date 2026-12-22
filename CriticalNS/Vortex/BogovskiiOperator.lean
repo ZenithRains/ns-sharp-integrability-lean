@@ -1406,3 +1406,27 @@ theorem mass_first_log (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f 
 end
 
 end CriticalNS.Bogovskii
+
+namespace Mathlib.Meta.Positivity
+
+open Lean Qq CriticalNS
+
+/-- `positivity` extension: `Pulse.CV > 0`. -/
+@[positivity CriticalNS.Pulse.CV]
+meta def evalPulseCV : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Pulse.CV) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Pulse.CV_pos))
+  | _, _, _ => throwError "not Pulse.CV"
+
+/-- `positivity` extension: `Pulse.coreFactor > 0`. -/
+@[positivity CriticalNS.Pulse.coreFactor]
+meta def evalPulseCoreFactor : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Pulse.coreFactor) =>
+    assertInstancesCommute; pure (.positive q(CriticalNS.Pulse.coreFactor_pos))
+  | _, _, _ => throwError "not Pulse.coreFactor"
+
+end Mathlib.Meta.Positivity
