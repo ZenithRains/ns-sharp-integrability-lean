@@ -43,168 +43,40 @@ variable {a l r b d A H : ℝ} {K : Hill.Kernel} {ξ : Vec}
 @[expose] def entryValueCost := 6 * 3^3 + greenCost 0
 @[expose] def entryFirstCost := 22 * 3^4 + greenCost 1
 
-private theorem entryValueCost_pos : 0 < entryValueCost := by
-  have h := greenCost_nonneg 0
-  unfold entryValueCost
-  positivity
+private theorem entryValueCost_pos : 0 < entryValueCost := by unfold entryValueCost; positivity
+private theorem entryFirstCost_pos : 0 < entryFirstCost := by unfold entryFirstCost; positivity
 
-private theorem entryFirstCost_pos : 0 < entryFirstCost := by
-  have h := greenCost_nonneg 1
-  unfold entryFirstCost
-  positivity
-
-private theorem component_tail (ha : 0 < a) (ha' : a ≤ 1/100) (hK : K.rOut ≤ 1)
-    (hξ : ‖ξ‖ = 1) (i : Axis) (x : Torus) :
-    |periodVelocity a K ξ x i| ≤ entryValueCost * Chart.tail a 3 (flatDist x 0) := by
-  have h := (green_comparison ha ha' hK hξ).component_diff i x
-  have hc : |central a K (component ξ i) x| ≤
-      6 * (2+K.rOut)^3 * Chart.tail a 3 (flatDist x 0) := by
-    rw [central, scaled, component_average, ← rep_norm]
-    exact (coord_le _ _).trans (scaled_value_bound ha hξ K _)
+private theorem entry_tail_of_central {u v C : ℝ} {k m : ℕ} (hl : 0 < l) (hr : 0 < r)
+    (hr' : l * r ≤ 1 / 100) (hK : K.rOut ≤ 1) (hC : 0 ≤ C) (x y : Torus)
+    (hdiff : |u - v| ≤ greenCost m * (l * r)^3)
+    (hv : |v| ≤ C * (2 + K.rOut)^k * Chart.tail (l * r) k (flatDist (x - y) 0)) :
+    |A| * ((l^k / l^3) * |u|) ≤
+      |A| * ((C * 3^k + greenCost m) * r^3 / (r + flatDist x y / l)^k) := by
+  have ha := mul_pos hl hr
   have hk := K.rOut_pos
-  refine (sub_le_iff_le_add.mp ((abs_sub_abs_le_abs_sub _ _).trans h)).trans ?_
-  rw [entryValueCost, add_mul, add_comm ((6:ℝ)*3^3 * _)]
-  refine add_le_add (mul_le_mul_of_nonneg_left (cube_tail_floor ha (small_cube_scale ha') x 3)
-    (greenCost_nonneg 0)) (hc.trans ?_)
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (by positivity) (by linarith : 2+K.rOut ≤ 3) 3) (by norm_num))
-    (tail_nonneg ha _ (flatDist_nonneg _ _))
-
-private theorem component_first_tail (ha : 0 < a) (ha' : a ≤ 1/100) (hK : K.rOut ≤ 1)
-    (hξ : ‖ξ‖ = 1) (j i : Axis) (x : Torus) :
-    |partialX j (fun y => periodVelocity a K ξ y i) x| ≤
-      entryFirstCost * Chart.tail a 4 (flatDist x 0) := by
-  have h := (green_comparison ha ha' hK hξ).first i j (rep_mem x)
-  have hi := (component_continuous ξ i).locallyIntegrable (μ := volume)
-  rw [wrap_rep, scaled_deriv ((average_smooth K hi).differentiable (by simp)),
-    smul_eq_mul, average_weak_partial K hi (g := partialV ξ j i) (j := j)
-      (fun _ => V_weak_partial hξ i j), Real.norm_eq_abs] at h
-  have hc : |a⁻¹ * average K (partialV ξ j i) (a⁻¹ • rep x)| ≤
-      22 * (2+K.rOut)^4 * Chart.tail a 4 (flatDist x 0) := by
-    rw [abs_mul, abs_of_pos (inv_pos.mpr ha), ← Real.norm_eq_abs]
-    have hb : ∀ y, ‖partialV ξ j i y‖ ≤ 22 / R y^4 := fun y => by
-      rw [partialV, Real.norm_eq_abs]
-      exact (coord_le _ _).trans (dV_decay hξ _ (axis_norm j))
-    refine (mul_le_mul_of_nonneg_left (average_decay_one_add (by norm_num : (0:ℝ) ≤ 22)
-      (partial_integrable hξ j i).locallyIntegrable hb K _) (inv_pos.mpr ha).le).trans_eq ?_
-    rw [norm_smul, Real.norm_of_nonneg (by positivity : 0 ≤ a⁻¹), Chart.tail, rep_norm,
-      show 1 + a⁻¹ * flatDist x 0 = (a+flatDist x 0)/a by field_simp]
-    field_simp
-  have hk := K.rOut_pos
-  refine (sub_le_iff_le_add.mp ((abs_sub_abs_le_abs_sub _ _).trans h)).trans ?_
-  rw [entryFirstCost, add_mul, add_comm ((22:ℝ)*3^4 * _)]
-  refine add_le_add (mul_le_mul_of_nonneg_left (cube_tail_floor ha (small_cube_scale ha') x 4)
-    (greenCost_nonneg 1)) (hc.trans ?_)
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (by positivity) (by linarith : 2+K.rOut ≤ 3) 4) (by norm_num))
-    (tail_nonneg ha _ (flatDist_nonneg _ _))
+  have ht := tail_nonneg ha k (flatDist_nonneg (x - y) 0)
+  have hfl := cube_tail_floor ha (small_cube_scale hr') (x - y) k
+  calc |A| * ((l^k / l^3) * |u|)
+      ≤ |A| * ((l^k / l^3) * (C * (2 + K.rOut)^k * Chart.tail (l * r) k (flatDist (x - y) 0) +
+          greenCost m * (l * r)^3)) := by gcongr; linarith [abs_sub_abs_le_abs_sub u v]
+    _ ≤ |A| * ((l^k / l^3) * (C * 3^k * Chart.tail (l * r) k (flatDist (x - y) 0) +
+          greenCost m * Chart.tail (l * r) k (flatDist (x - y) 0))) := by gcongr; linarith
+    _ = |A| * ((C * 3^k + greenCost m) * ((l^k / l^3) * Chart.tail (l * r) k (flatDist x y))) := by
+        rw [centered_dist]; ring
+    _ = _ := by rw [← tail_scale hl r (flatDist x y) k, Chart.tail, ← mul_div_assoc]
 
 def entry (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (y : Torus) (A : ℝ) (i : Axis) (x : Torus) :=
   A * profile l r K ξ y x i
-
-private theorem smooth_entry (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
-    (ξ : Vec) (y : Torus) (A : ℝ) (i : Axis) :
-    SmoothScalar (entry l r K ξ y A i) :=
-  (smooth_profile hl hr hk ξ y).smul A i
-
-private theorem entry_tail (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (y : Torus) (A : ℝ) (i : Axis) (x : Torus) :
-    |entry l r K ξ y A i x| ≤ |A| * (entryValueCost * r^3 / (r + flatDist x y/l)^3) := by
-  rw [entry, abs_mul]
-  refine mul_le_mul_of_nonneg_left ((component_tail (mul_pos hl hr) hr' hK hξ i
-    (x-y)).trans_eq ?_) (abs_nonneg _)
-  have he := tail_scale hl r (flatDist x y) 3
-  rw [div_self (pow_pos hl _).ne', one_mul] at he
-  rw [centered_dist, ← he, Chart.tail, ← mul_div_assoc]
-
-private theorem entry_first_tail (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (y : Torus) (A : ℝ) (j i : Axis) (x : Torus) :
-    |spatialD l j (entry l r K ξ y A i) x| ≤
-      |A| * (entryFirstCost * r^3 / (r + flatDist x y/l)^4) := by
-  have ha := mul_pos hl hr
-  have hs := smooth_profile hl hr (by nlinarith : l*r*K.rOut < 1/2) ξ y i
-  have he : partialX j (fun z => profile l r K ξ y z i) x =
-      partialX j (fun z => periodVelocity (l*r) K ξ z i) (x-y) :=
-    congrArg (fun f : Slice => f x i) (partialSlice_center _ _ j)
-  change |l * partialX j (fun t => A * profile l r K ξ y t i) x| ≤ _
-  simp only [partialX_const_mul hs]
-  rw [he, mul_left_comm, abs_mul, abs_mul, abs_of_pos hl]
-  refine mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left
-    (component_first_tail ha hr' hK hξ j i (x-y)) hl.le).trans_eq ?_) (abs_nonneg _)
-  have hsc := tail_scale hl r (flatDist x y) 4
-  rw [show l^4 / l^3 = l by field_simp] at hsc
-  rw [centered_dist, mul_left_comm, ← hsc, Chart.tail, ← mul_div_assoc]
 
 @[expose] def entryMassCost := 4 * π * entryValueCost
 @[expose] def entrySlopeCost := 4 * π/3 * entryFirstCost
 @[expose] def farValueCost := 2^3 * entryValueCost
 @[expose] def farFirstCost := 2^4 * entryFirstCost
 
-theorem entryMassCost_pos : 0 < entryMassCost :=
-  mul_pos (by positivity) entryValueCost_pos
-
-theorem entrySlopeCost_pos : 0 < entrySlopeCost :=
-  mul_pos (by positivity) entryFirstCost_pos
-
-theorem farValueCost_pos : 0 < farValueCost :=
-  mul_pos (by positivity) entryValueCost_pos
-
-theorem farFirstCost_pos : 0 < farFirstCost :=
-  mul_pos (by positivity) entryFirstCost_pos
-
-private theorem entry_mass_exact (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (y : Torus) (A : ℝ) (i : Axis) :
-    mass (boxVolume l) (entry l r K ξ y A i) ≤
-      entryMassCost * (|A| * r^3) * profileLog (l*r) := by
-  have ha := mul_pos hl hr
-  have hs := smooth_entry hl hr (by nlinarith : l*r*K.rOut < 1/2) ξ y A i
-  refine (scaled_mass hl hr (abs_nonneg A) entryValueCost_pos.le hs.continuous
-    (entry_tail hl hr hr' hK hξ y A i)).trans_eq ?_
-  unfold entryMassCost profileLog
-  ring
-
-private theorem entry_derivative_mass_exact (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (y : Torus) (A : ℝ) (j i : Axis) :
-    mass (boxVolume l) (spatialD l j (entry l r K ξ y A i)) ≤
-      entrySlopeCost * (|A| * r^2) * (1/(l*r+1))^3 := by
-  have ha := mul_pos hl hr
-  have hs := smooth_entry hl hr (by nlinarith : l*r*K.rOut < 1/2) ξ y A i
-  refine (scaled_gradient hl hr (abs_nonneg A) entryFirstCost_pos.le
-    (spatialD_continuous hs l j) (entry_first_tail hl hr hr' hK hξ y A j i)).trans_eq ?_
-  unfold entrySlopeCost
-  ring
-
-private theorem entry_mass {L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hA : |A| * r^3 ≤ H)
-    (hL : 0 ≤ L) (hlog : profileLog (l*r) ≤ L) (y : Torus) (i : Axis) :
-    mass (boxVolume l) (entry l r K ξ y A i) ≤ entryMassCost * L * H := by
-  have hc := entryMassCost_pos
-  refine (entry_mass_exact hl hr hr' hK hξ y A i).trans ?_
-  rw [mul_right_comm]
-  exact mul_le_mul (mul_le_mul_of_nonneg_left hlog hc.le) hA (by positivity) (by positivity)
-
-private theorem entry_derivative_mass (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hA : |A| * r^2 ≤ H) (y : Torus) (j i : Axis) :
-    mass (boxVolume l) (spatialD l j (entry l r K ξ y A i)) ≤ entrySlopeCost * H := by
-  have hc := entrySlopeCost_pos
-  refine (entry_derivative_mass_exact hl hr hr' hK hξ y A j i).trans
-    ((mul_le_of_le_one_right (by positivity) ?_).trans (mul_le_mul_of_nonneg_left hA hc.le))
-  exact pow_le_one₀ (by positivity) ((div_le_iff₀ (by positivity)).mpr
-    (by linarith [mul_pos hl hr]))
-
-private theorem entry_far (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hd : 0 < d) (hA : |A| * r^3 ≤ H)
-    (y : Torus) (i : Axis) :
-    FarBound (entry l r K ξ y A i) y l d (farValueCost * H / d^3) :=
-  farBound_of_decay hd hr (abs_nonneg _) entryValueCost_pos.le hA
-    (entry_tail hl hr hr' hK hξ y A i)
-
-private theorem entry_far_derivative (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hd : 0 < d) (hA : |A| * r^3 ≤ H)
-    (y : Torus) (j i : Axis) :
-    FarBound (spatialD l j (entry l r K ξ y A i)) y l d (farFirstCost * H / d^4) :=
-  farBound_of_decay hd hr (abs_nonneg _) entryFirstCost_pos.le hA
-    (entry_first_tail hl hr hr' hK hξ y A j i)
+theorem entryMassCost_pos : 0 < entryMassCost := mul_pos (by positivity) entryValueCost_pos
+theorem entrySlopeCost_pos : 0 < entrySlopeCost := mul_pos (by positivity) entryFirstCost_pos
+theorem farValueCost_pos : 0 < farValueCost := mul_pos (by positivity) entryValueCost_pos
+theorem farFirstCost_pos : 0 < farFirstCost := mul_pos (by positivity) entryFirstCost_pos
 
 /-! Invoke simultaneously the two far-field bounds and two masses required for interactions; H₃ and H₂ may come from distinct radius scales. -/
 private theorem entry_bounds {H₃ H₂ L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
@@ -218,10 +90,57 @@ private theorem entry_bounds {H₃ H₂ L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' 
     mass (boxVolume l) f ≤ entryMassCost * L * H₃ ∧
     mass (boxVolume l) (spatialD l j f) ≤ entrySlopeCost * H₂ := by
   have ha := mul_pos hl hr
-  exact ⟨smooth_entry hl hr (by nlinarith) ξ y A i, entry_far hl hr hr' hK hξ hd h₃ y i,
-    entry_far_derivative hl hr hr' hK hξ hd h₃ y j i,
-    entry_mass hl hr hr' hK hξ h₃ hL hlog y i,
-    entry_derivative_mass hl hr hr' hK hξ h₂ y j i⟩
+  have hk : l * r * K.rOut < 1 / 2 := by nlinarith
+  have hf : SmoothScalar (entry l r K ξ y A i) := (smooth_profile hl hr hk ξ y).smul A i
+  have htail (x : Torus) :
+      |entry l r K ξ y A i x| ≤ |A| * (entryValueCost * r^3 / (r + flatDist x y / l)^3) := by
+    have h := entry_tail_of_central (A := A) (k := 3) (m := 0) (C := 6) hl hr hr' hK
+      (by norm_num) x y ((green_comparison ha hr' hK hξ).component_diff i (x - y)) <| by
+      rw [central, scaled, component_average, ← rep_norm]
+      exact (coord_le _ _).trans (scaled_value_bound ha hξ K _)
+    simpa only [entry, profile, entryValueCost, abs_mul, div_self (pow_pos hl _).ne', one_mul] using h
+  have hdtail (x : Torus) : |spatialD l j (entry l r K ξ y A i) x| ≤
+      |A| * (entryFirstCost * r^3 / (r + flatDist x y / l)^4) := by
+    have h := (green_comparison ha hr' hK hξ).first i j (rep_mem (x - y))
+    have hi := (component_continuous ξ i).locallyIntegrable (μ := volume)
+    rw [wrap_rep, scaled_deriv ((average_smooth K hi).differentiable (by simp)),
+      smul_eq_mul, average_weak_partial K hi (g := partialV ξ j i) (j := j)
+        (fun _ => V_weak_partial hξ i j), Real.norm_eq_abs] at h
+    have hbd := entry_tail_of_central (A := A) (k := 4) (m := 1) (C := 22) hl hr hr' hK
+      (by norm_num) x y h <| by
+      rw [abs_mul, abs_of_pos (inv_pos.mpr ha), ← Real.norm_eq_abs]
+      refine (mul_le_mul_of_nonneg_left (average_decay_one_add (by norm_num : (0 : ℝ) ≤ 22)
+        (partial_integrable hξ j i).locallyIntegrable (fun z => by
+          rw [partialV, Real.norm_eq_abs]; exact (coord_le _ _).trans (dV_decay hξ _ (axis_norm j)))
+        K _) (inv_pos.mpr ha).le).trans_eq ?_
+      rw [norm_smul, Real.norm_of_nonneg (by positivity : 0 ≤ (l * r)⁻¹), Chart.tail, rep_norm]
+      field_simp
+    have he : partialX j (fun z => profile l r K ξ y z i) x =
+        partialX j (fun z => periodVelocity (l * r) K ξ z i) (x - y) :=
+      congrArg (fun f : Slice => f x i) (partialSlice_center _ _ j)
+    rw [show l^4 / l^3 = l by field_simp] at hbd
+    rw [entryFirstCost]; convert hbd using 1
+    change |l * partialX j (fun t => A * profile l r K ξ y t i) x| = _
+    simp only [partialX_const_mul (smooth_profile hl hr hk ξ y i), he, mul_left_comm,
+      abs_mul, abs_of_pos hl]
+  have hv := entryValueCost_pos; have hf₁ := entryFirstCost_pos
+  refine ⟨hf, farBound_of_decay hd hr (abs_nonneg _) hv.le h₃ htail,
+    farBound_of_decay hd hr (abs_nonneg _) hf₁.le h₃ hdtail, ?_, ?_⟩
+  · have hm := entryMassCost_pos
+    calc mass (boxVolume l) (entry l r K ξ y A i)
+        ≤ entryMassCost * profileLog (l * r) * (|A| * r^3) :=
+          (scaled_mass hl hr (abs_nonneg A) hv.le hf.continuous htail).trans_eq
+            (by unfold entryMassCost profileLog; ring)
+      _ ≤ entryMassCost * L * H₃ := by gcongr
+  · have hs := entrySlopeCost_pos
+    have h1 : (1 / (l * r + 1))^3 ≤ 1 :=
+      pow_le_one₀ (by positivity) ((div_le_one (by positivity)).mpr (by linarith))
+    calc mass (boxVolume l) (spatialD l j (entry l r K ξ y A i))
+        ≤ entrySlopeCost * (|A| * r^2) * (1 / (l * r + 1))^3 :=
+          (scaled_gradient hl hr (abs_nonneg A) hf₁.le (spatialD_continuous hf l j) hdtail).trans_eq
+            (by unfold entrySlopeCost; ring)
+      _ ≤ entrySlopeCost * (|A| * r^2) * 1 := by gcongr
+      _ ≤ entrySlopeCost * H₂ := by rw [mul_one]; gcongr
 
 end CriticalNS.Pulse
 
@@ -240,33 +159,19 @@ open scoped ENNReal
 variable {ι V E : Type*} [AddCommGroup V] [Module ℝ V] [NormedAddCommGroup E] [NormedSpace ℝ E]
   {J : V →ₗ[ℝ] E} {G H : V →ₗ[ℝ] ℝ}
 
-private theorem dualSize_test {v : V} (hv : ‖J v‖ ≤ 1) (G : V →ₗ[ℝ] ℝ) :
-    ENNReal.ofReal |G v| ≤ dualSize J G :=
-  le_iSup_of_le v (le_iSup_of_le hv le_rfl)
-
-private theorem dualSize_add (J : V →ₗ[ℝ] E) (G H : V →ₗ[ℝ] ℝ) :
-    dualSize J (G + H) ≤ dualSize J G + dualSize J H := by
-  refine iSup_le fun v => iSup_le fun hv => ?_
-  rw [LinearMap.add_apply]
-  refine (ENNReal.ofReal_le_ofReal (abs_add_le _ _)).trans ?_
-  rw [ENNReal.ofReal_add (abs_nonneg _) (abs_nonneg _)]
-  exact add_le_add (dualSize_test hv G) (dualSize_test hv H)
-
-private theorem dualSize_sum (J : V →ₗ[ℝ] E) (S : Finset ι) (F : ι → V →ₗ[ℝ] ℝ) :
-    dualSize J (∑ i ∈ S, F i) ≤ ∑ i ∈ S, dualSize J (F i) := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simp [dualSize]
-  | @insert i S hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (dualSize_add _ _ _).trans (add_le_add le_rfl ih)
-
 theorem dualSize_sum_bound {S : Finset ι} {F : ι → V →ₗ[ℝ] ℝ} {K : ι → ℝ} {A : ℝ}
     (hn : ∀ i ∈ S, 0 ≤ K i) (h : ∀ i ∈ S, dualSize J (F i) ≤ ENNReal.ofReal (K i))
     (hs : ∑ i ∈ S, K i ≤ A) : dualSize J (∑ i ∈ S, F i) ≤ ENNReal.ofReal A := by
-  refine ((dualSize_sum J S F).trans (Finset.sum_le_sum h)).trans ?_
-  rw [← ENNReal.ofReal_sum_of_nonneg hn]
-  exact ENNReal.ofReal_le_ofReal hs
+  refine iSup_le fun v => iSup_le fun hv => ?_
+  calc ENNReal.ofReal |(∑ i ∈ S, F i) v|
+      ≤ ENNReal.ofReal (∑ i ∈ S, |F i v|) := by
+        rw [LinearMap.sum_apply]; exact ENNReal.ofReal_le_ofReal (Finset.abs_sum_le_sum_abs _ _)
+    _ = ∑ i ∈ S, ENNReal.ofReal |F i v| := ENNReal.ofReal_sum_of_nonneg fun _ _ => abs_nonneg _
+    _ ≤ ∑ i ∈ S, ENNReal.ofReal (K i) := Finset.sum_le_sum fun i hi =>
+        (le_iSup_of_le v (le_iSup_of_le hv le_rfl) : ENNReal.ofReal |F i v| ≤ dualSize J (F i)).trans
+          (h i hi)
+    _ = ENNReal.ofReal (∑ i ∈ S, K i) := (ENNReal.ofReal_sum_of_nonneg hn).symm
+    _ ≤ ENNReal.ofReal A := ENNReal.ofReal_le_ofReal hs
 
 end CriticalNS.Fourier
 
@@ -290,49 +195,16 @@ theorem new_second_moment {c : ℝ} (hb : 0 < b) (hc : 0 < c) (hr : c ≤ b*r)
     (h₃ : |A| * r^3 ≤ P * τ b) :
     |A| * r^2 ≤ (P/c) * b^(-(1/2:ℝ)) := by
   have ht : b * τ b = b^(-(1/2:ℝ)) := by
-    rw [τ_rpow hb]
-    calc
-      _ = b^(1:ℝ) * b^(-(3/2:ℝ)) := by rw [Real.rpow_one]
-      _ = _ := by rw [← Real.rpow_add hb]; norm_num
+    rw [τ_rpow hb]; nth_rw 1 [← Real.rpow_one b]; rw [← Real.rpow_add hb]; norm_num
   rw [← ht, div_mul_eq_mul_div, le_div_iff₀ hc]
-  refine (mul_le_mul_of_nonneg_left hr (by positivity : 0 ≤ |A| * r^2)).trans ?_
-  convert mul_le_mul_of_nonneg_left h₃ hb.le using 1 <;> ring
-
-private theorem new_entry_bounds (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hd : 0 < d)
-    (h₃ : |A| * r^3 ≤ P * τ b) (h₂ : |A| * r^2 ≤ Q * b^(-(1/2:ℝ)))
-    (hL : 0 ≤ L) (hlog : profileLog (l*r) ≤ L) (x : Torus) (j i : Axis) :
-    let f := entry l r K ξ x A i
-    SmoothScalar f ∧
-    FarBound f x l d (farValueCost * P * τ b / d^3) ∧
-    FarBound (spatialD l j f) x l d (farFirstCost * P * τ b / d^4) ∧
-    mass (boxVolume l) f ≤ entryMassCost * L * P * τ b ∧
-    mass (boxVolume l) (spatialD l j f) ≤ entrySlopeCost * Q * b^(-(1/2:ℝ)) := by
-  simpa only [mul_assoc] using entry_bounds hl hr hr' hK hξ hd h₃ h₂ hL hlog x j i
+  calc |A| * r^2 * c ≤ |A| * r^2 * (b * r) := by gcongr
+    _ = b * (|A| * r^3) := by ring
+    _ ≤ b * (P * τ b) := by gcongr
+    _ = P * (b * τ b) := by ring
 
 @[expose] def newPairScale (b d P Q L : ℝ) :=
   pairScale b d (2*(farValueCost*P)*(entryMassCost*L*P))
     (2*(farFirstCost*P)*(entryMassCost*L*P)) (2*(farValueCost*P)*(entrySlopeCost*Q))
-
-private theorem new_pair (hl : 0 < l) (hb : 0 < b) (hd : 0 < d) (hsep : l*d ≤ flatDist x y)
-    (hr : 0 < r) (hr' : l*r ≤ 1/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1)
-    (hs : 0 < s) (hs' : l*s ≤ 1/100) (hK' : K'.rOut ≤ 1) (hη : ‖η‖ = 1)
-    (hA₃ : |A| * r^3 ≤ P * τ b) (hA₂ : |A| * r^2 ≤ Q * b^(-(1/2:ℝ)))
-    (hB₃ : |B| * s^3 ≤ P * τ b) (hB₂ : |B| * s^2 ≤ Q * b^(-(1/2:ℝ)))
-    (hL : 0 ≤ L) (ha : profileLog (l*r) ≤ L) (hc : profileLog (l*s) ≤ L)
-    (i k j : Axis) :
-    let f := entry l r K ξ x A i
-    let g := entry l s K' η y B k
-    mass (boxVolume l) (f*g) + mass (boxVolume l) (spatialD l j (f*g)) ≤
-      newPairScale b d P Q L := by
-  have hP := nonneg_of_mul_nonneg_left ((show 0 ≤ |A| * r^3 by positivity).trans hA₃)
-    (τ_pos hb)
-  obtain ⟨hf, hf₀, hf₁, hfM, hfN⟩ :=
-    new_entry_bounds hl hr hr' hK hξ hd hA₃ hA₂ hL ha x j i
-  obtain ⟨hg, hg₀, hg₁, hgM, hgN⟩ :=
-    new_entry_bounds hl hs hs' hK' hη hd hB₃ hB₂ hL hc y j k
-  exact pair_integral hf hg hl hb hd (mul_nonneg farValueCost_pos.le hP)
-    (mul_nonneg farFirstCost_pos.le hP) hsep hf₀ hg₀ hf₁ hg₁ hfM hgM hfN hgN
 
 section
 variable [CriticalNS.Scale.Exponents]
@@ -342,9 +214,7 @@ theorem newPairScale_le (hb : 1 ≤ b) (hP : 0 ≤ P) (hL : 0 ≤ L) (Q : ℝ) :
       (2*(farValueCost*P)*(entryMassCost*L*P) +
         2*(farFirstCost*P)*(entryMassCost*L*P) +
         2*(farValueCost*P)*(entrySlopeCost*Q)) * b^(-pairDecay) := by
-  have hf := farValueCost_pos
-  have hg := farFirstCost_pos
-  have hm := entryMassCost_pos
+  have := farValueCost_pos; have := farFirstCost_pos; have := entryMassCost_pos
   exact pairScale_le hb (by positivity) (by positivity)
 
 /-- Scale conversion of the prior pulse is already absorbed into the amplitude B and radius s. -/
@@ -352,73 +222,20 @@ theorem prior_moments (hb : 0 < b) (hs : 0 < s) (hs₀ : s ≤ b^(-ρ_s))
     (hB : |B| * s ≤ S * √b) :
     |B| * s^3 ≤ S * (√b * b^(-(2 * ρ_s))) ∧
     |B| * s^2 ≤ S * b^smallSlopeExp := by
-  have hS := nonneg_of_mul_nonneg_left ((mul_nonneg (abs_nonneg B) hs.le).trans hB)
-    (Real.sqrt_pos.mpr hb)
+  have hS : 0 ≤ S := nonneg_of_mul_nonneg_left ((by positivity : 0 ≤ |B| * s).trans hB) (by positivity)
   constructor
-  · rw [show |B| * s^3 = |B| * s * s^2 by ring, ← mul_assoc]
-    refine mul_le_mul hB ?_ (sq_nonneg _) (by positivity)
-    refine (pow_le_pow_left₀ hs.le hs₀ 2).trans_eq ?_
-    rw [← Real.rpow_mul_natCast hb.le]
-    congr 2
-    push_cast
-    ring
-  · rw [pow_two, ← mul_assoc]
-    refine (mul_le_mul hB hs₀ hs.le (by positivity)).trans_eq ?_
-    rw [mul_assoc, Real.sqrt_eq_rpow, ← Real.rpow_add hb]
-    unfold smallSlopeExp
-    ring_nf
-
-private theorem prior_entry_bounds (hl : 0 < l) (hb : 0 < b)
-    (hs : 0 < s) (hs' : l*s ≤ 1/100) (hK : K.rOut ≤ 1) (hη : ‖η‖ = 1)
-    (hs₀ : s ≤ b^(-ρ_s)) (hB : |B| * s ≤ S * √b)
-    (hJ : 0 ≤ J) (hlog : profileLog (l*s) ≤ J)
-    (hsep : l * separation b ≤ flatDist x y) (j i : Axis) :
-    let u := entry l s K η y B i
-    SmoothScalar u ∧
-    NearBound u x l (separation b) (farValueCost * S * b^smallCoreExp) ∧
-    NearBound (spatialD l j u) x l (separation b) (farFirstCost * S * b^smallCoreGradExp) ∧
-    mass (boxVolume l) u ≤ entryMassCost * J * S * b^(-smallMassDecay) ∧
-    mass (boxVolume l) (spatialD l j u) ≤ entrySlopeCost * S * b^smallSlopeExp := by
-  obtain ⟨h₃,h₂⟩ := prior_moments hb hs hs₀ hB
-  obtain ⟨hu, hf, hg, hm, hn⟩ :=
-    entry_bounds hl hs hs' hK hη (separation_pos hb) h₃ h₂ hJ hlog y j i
-  have hd : √b * b^(-(2 * ρ_s)) = b^(-smallMassDecay) := by
-    rw [Real.sqrt_eq_rpow, ← Real.rpow_add hb]
-    unfold smallMassDecay
-    ring_nf
-  rw [← mul_assoc, mul_div_assoc, (prior_core_near hb).1] at hf
-  rw [← mul_assoc, mul_div_assoc, (prior_core_near hb).2] at hg
-  rw [hd, ← mul_assoc] at hm
-  rw [← mul_assoc] at hn
-  exact ⟨hu, near_of_separated hl hsep hf, near_of_separated hl hsep hg, hm, hn⟩
+  · calc |B| * s^3 = (|B| * s) * s^2 := by ring
+      _ ≤ (S * √b) * (b^(-ρ_s))^2 := by gcongr
+      _ = S * (√b * b^(-(2 * ρ_s))) := by
+        rw [← Real.rpow_mul_natCast hb.le, mul_assoc]; congr 3; push_cast; ring
+  · calc |B| * s^2 = (|B| * s) * s := by ring
+      _ ≤ (S * √b) * b^(-ρ_s) := by gcongr
+      _ = S * b^smallSlopeExp := by
+        rw [mul_assoc, Real.sqrt_eq_rpow, ← Real.rpow_add hb, smallSlopeExp]; ring_nf
 
 @[expose] def priorPairScale (b S J P Q L : ℝ) := priorScale b
   (farValueCost*S) (farFirstCost*S) (farValueCost*P) (farFirstCost*P)
   (entryMassCost*J*S) (entrySlopeCost*S) (entryMassCost*L*P) (entrySlopeCost*Q)
-
-private theorem prior_pair (hl : 0 < l) (hb : 0 < b) (hsep : l * separation b ≤ flatDist x y)
-    (hr : 0 < r) (hr' : l*r ≤ 1/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1)
-    (hs : 0 < s) (hs' : l*s ≤ 1/100) (hK' : K'.rOut ≤ 1) (hη : ‖η‖ = 1)
-    (hA₃ : |A| * r^3 ≤ P * τ b) (hA₂ : |A| * r^2 ≤ Q * b^(-(1/2:ℝ)))
-    (hs₀ : s ≤ b^(-ρ_s)) (hB : |B| * s ≤ S * √b)
-    (hL : 0 ≤ L) (ha : profileLog (l*r) ≤ L) (hJ : 0 ≤ J) (hc : profileLog (l*s) ≤ J)
-    (i k j : Axis) :
-    let w := entry l r K ξ x A i
-    let u := entry l s K' η y B k
-    mass (boxVolume l) (u*w) + mass (boxVolume l) (spatialD l j (u*w)) ≤
-      priorPairScale b S J P Q L := by
-  have hP := nonneg_of_mul_nonneg_left ((show 0 ≤ |A| * r^3 by positivity).trans hA₃)
-    (τ_pos hb)
-  have hS := nonneg_of_mul_nonneg_left ((mul_nonneg (abs_nonneg B) hs.le).trans hB)
-    (Real.sqrt_pos.mpr hb)
-  obtain ⟨hw, hw₀, hw₁, hwM, hwN⟩ :=
-    new_entry_bounds hl hr hr' hK hξ (separation_pos hb) hA₃ hA₂ hL ha x j i
-  obtain ⟨hu, hu₀, hu₁, huM, huN⟩ :=
-    prior_entry_bounds hl hb hs hs' hK' hη hs₀ hB hJ hc hsep j k
-  rw [mul_div_assoc] at hw₀ hw₁
-  exact prior_integral hu hw hb (mul_nonneg farValueCost_pos.le hS)
-    (mul_nonneg farFirstCost_pos.le hS) (mul_nonneg farValueCost_pos.le hP)
-    (mul_nonneg farFirstCost_pos.le hP) hu₀ hu₁ hw₀ hw₁ huM huN hwM hwN
 
 theorem priorPairScale_le (hb : 1 ≤ b) (hS : 0 ≤ S) (hJ : 0 ≤ J)
     (hP : 0 ≤ P) (hL : 0 ≤ L) (Q : ℝ) :
@@ -427,29 +244,12 @@ theorem priorPairScale_le (hb : 1 ≤ b) (hS : 0 ≤ S) (hJ : 0 ≤ J)
         ((farFirstCost*S*(entryMassCost*L*P) + farValueCost*P*(entrySlopeCost*S)) +
         (farValueCost*S*(entrySlopeCost*Q) + farFirstCost*P*(entryMassCost*J*S)))) *
         b^(-smallPriorDecay) := by
-  have hf := farValueCost_pos
-  have hg := farFirstCost_pos
-  have hm := entryMassCost_pos
-  have hn := entrySlopeCost_pos
+  have := farValueCost_pos; have := farFirstCost_pos
+  have := entryMassCost_pos; have := entrySlopeCost_pos
   exact priorScale_le hb (by positivity) (by positivity) (by positivity)
     (by positivity) (by positivity) (by positivity) (by positivity)
 
 end
-
-private theorem correction_pair {u : Torus → ℝ} (hl : 0 < l) (hb : 1 ≤ b)
-    (hr : 0 < r) (hr' : l*r ≤ 1/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1)
-    (hA₃ : |A| * r^3 ≤ P * τ b) (hA₂ : |A| * r^2 ≤ Q * b^(-(1/2:ℝ)))
-    (hL : 0 ≤ L) (ha : profileLog (l*r) ≤ L) (x : Torus) (i j : Axis)
-    (hu : SmoothScalar u) (hu₀ : ∀ t, |u t| ≤ 1) (hu₁ : ∀ t, |spatialD l j u t| ≤ 1) :
-    let w := entry l r K ξ x A i
-    mass (boxVolume l) (w*u) + mass (boxVolume l) (spatialD l j (w*u)) ≤
-      (2 * (entryMassCost*L*P) + entrySlopeCost*Q) * b^(-(1/2:ℝ)) := by
-  have hP := nonneg_of_mul_nonneg_left ((show 0 ≤ |A| * r^3 by positivity).trans hA₃)
-    (τ_pos (by linarith : 0 < b))
-  have hm := entryMassCost_pos
-  obtain ⟨hw, _, _, hwM, hwN⟩ :=
-    new_entry_bounds hl hr hr' hK hξ zero_lt_one hA₃ hA₂ hL ha x j i
-  exact correction_integral hu hw hb (by positivity : 0 ≤ entryMassCost*L*P) hu₀ hu₁ hwM hwN
 
 end
 
@@ -464,123 +264,55 @@ section
 
 variable {l r a A B : ℝ} {K : Hill.Kernel} {ξ : Vec} {M : TensorField}
 
-private theorem tensor_mass_entries (hM : SmoothTensor M) (l : ℝ) :
-    tensorMass (boxVolume l) M ≤ ∑ i, ∑ j, mass (boxVolume l) (M i j) := by
-  have hi (i j : Axis) := integrable_abs (boxVolume l) (hM i j).continuous
-  have hj (i : Axis) := integrable_finsetSum Finset.univ (fun j _ => hi i j)
-  simp only [mass, ← integral_finsetSum _ (fun j _ => hi _ j),
-    ← integral_finsetSum _ (fun i _ => hj i)]
-  refine integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
-    (integrable_finsetSum _ (fun i _ => hj i)) (ae_of_all _ fun x => ?_)
-  have h := norm_tensorValue_entries M x
-  rw [Finset.sum_comm] at h
-  simpa only [Real.norm_eq_abs] using h
-
-private theorem div_mass_entries (hl : 0 < l) (hM : SmoothTensor M) :
-    physicalL1 l⁻¹ (physicalDiv l⁻¹ M) ≤
-      ∑ i, ∑ j, mass (boxVolume l) (spatialD l j (M i j)) := by
-  have hi (i j : Axis) := integrable_abs (boxVolume l) (spatialD_continuous (hM i j) l j)
-  have hj (i : Axis) := integrable_finsetSum Finset.univ (fun j _ => hi i j)
-  rw [physicalL1_boxVolume (inv_pos.mpr hl), inv_inv]
-  simp only [mass, ← integral_finsetSum _ (fun j _ => hi _ j),
-    ← integral_finsetSum _ (fun i _ => hj i)]
-  refine integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
-    (integrable_finsetSum _ (fun i _ => hj i)) (ae_of_all _ fun x => ?_)
-  refine (norm_three_le_sum _).trans (Finset.sum_le_sum fun i _ => ?_)
-  rw [physicalDiv_apply, inv_inv, Real.norm_eq_abs]
-  exact Finset.abs_sum_le_sum_abs _ _
-
 private theorem stress_entries (hl : 0 < l) (ha : 0 ≤ a) (hM : SmoothTensor M)
     (h : ∀ i j, mass (boxVolume l) (M i j) +
       a * mass (boxVolume l) (spatialD l j (M i j)) ≤ B) :
     tensorMass (boxVolume l) M + a * physicalL1 l⁻¹ (physicalDiv l⁻¹ M) ≤ 9 * B := by
-  refine (add_le_add (tensor_mass_entries hM l)
-    (mul_le_mul_of_nonneg_left (div_mass_entries hl hM) ha)).trans ?_
-  simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine (Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => h i j).trans_eq ?_
-  simp [Axis]
-  ring
-
-private theorem centered_mass (hl : 0 < l) (f : Torus → ℝ) (y : Torus) (A : ℝ) :
-    mass (boxVolume l) (fun x => A * f (x-y)) =
-      (l^3)⁻¹ * (|A| * (∫ x, |f x| ∂dx)) := by
-  rw [mass, integral_boxVolume hl]
-  simp_rw [abs_mul, integral_const_mul, integral_sub_right_eq_self (fun x => |f x|)]
-
-private theorem centered_slope_mass {f : Torus → ℝ} (hl : 0 < l) (hr : 0 < r) (hf : SmoothScalar f)
-    (y : Torus) (A : ℝ) (j : Axis) :
-    r * mass (boxVolume l) (spatialD l j (fun x => A * f (x-y))) =
-      (l^3)⁻¹ * (|A| * (∫ x, |l*r * partialX j f x| ∂dx)) := by
-  have he : spatialD l j (fun x => A * f (x-y)) =
-      fun x => A * (l * partialX j f (x-y)) := by
-    funext x
-    simp only [sub_eq_add_neg, spatialD, partialX_const_mul (smooth_translate hf (-y)),
-      partialX_translate]
-    ring
-  rw [he, centered_mass hl (fun x => l * partialX j f x)]
-  simp_rw [abs_mul, abs_of_pos hl, abs_of_pos hr, integral_const_mul]
-  ring
+  have hsum {E : Type} [NormedAddCommGroup E] {F : Torus → E} {g : Axis → Axis → Torus → ℝ}
+      (hg : ∀ i j, Continuous (g i j)) (hpt : ∀ x, ‖F x‖ ≤ ∑ i, ∑ j, |g i j x|) :
+      (∫ x, ‖F x‖ ∂boxVolume l) ≤ ∑ i, ∑ j, mass (boxVolume l) (g i j) := by
+    have hi (i j : Axis) := integrable_abs (boxVolume l) (hg i j)
+    have hj (i : Axis) := integrable_finsetSum Finset.univ (fun j _ => hi i j)
+    simp only [mass, ← integral_finsetSum _ (fun j _ => hi _ j),
+      ← integral_finsetSum _ (fun i _ => hj i)]
+    exact integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
+      (integrable_finsetSum _ fun i _ => hj i) (ae_of_all _ hpt)
+  calc _ ≤ (∑ i, ∑ j, mass (boxVolume l) (M i j)) +
+          a * ∑ i, ∑ j, mass (boxVolume l) (spatialD l j (M i j)) := by
+        gcongr
+        · exact hsum (fun i j => (hM i j).continuous) fun x => by
+            have h := norm_tensorValue_entries M x; rw [Finset.sum_comm] at h
+            simpa only [Real.norm_eq_abs] using h
+        · rw [physicalL1_boxVolume (inv_pos.mpr hl), inv_inv]
+          refine hsum (fun i j => spatialD_continuous (hM i j) l j) fun x =>
+            (norm_three_le_sum _).trans (Finset.sum_le_sum fun i _ => ?_)
+          rw [physicalDiv_apply, inv_inv, Real.norm_eq_abs]
+          exact Finset.abs_sum_le_sum_abs _ _
+    _ = ∑ i, ∑ j, (mass (boxVolume l) (M i j) +
+          a * mass (boxVolume l) (spatialD l j (M i j))) := by
+        simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+    _ ≤ ∑ _i : Axis, ∑ _j : Axis, B := Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => h i j
+    _ = 9 * B := by simp [Axis]; ring
 
 @[expose] def shiftedError (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (y : Torus) (A : ℝ) : TensorField :=
   fun i j x => A^2 * periodError (l*r) K ξ i j (x-y)
 
 theorem smooth_shiftedError (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2) (hξ : ‖ξ‖ = 1)
-    (y : Torus) (A : ℝ) : SmoothTensor (shiftedError l r K ξ y A) := by
-  intro i j
-  have h : SmoothScalar (fun x => periodError (l*r) K ξ i j (x-y)) := by
+    (y : Torus) (A : ℝ) : SmoothTensor (shiftedError l r K ξ y A) := fun i j => by
+  have h : SmoothScalar (fun x => periodError (l*r) K ξ i j (x - y)) := by
     simpa only [sub_eq_add_neg] using
       smooth_translate (smooth_periodError (mul_pos hl hr) hk hξ i j) (-y)
   exact contDiff_const.mul h
-
-private theorem shifted_error_sharp (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (y : Torus) (A : ℝ) :
-    let M := shiftedError l r K ξ y A
-    tensorMass (boxVolume l) M + r * physicalL1 l⁻¹ (physicalDiv l⁻¹ M) ≤
-      9 * ((l^3)⁻¹ * (A^2 * (errorValueScale (l*r) K greenCost +
-        errorFirstScale (l*r) K greenCost))) := by
-  have ha := mul_pos hl hr
-  have hk : l*r*K.rOut < 1/2 := by nlinarith
-  have h := green_comparison ha hr' hK hξ
-  refine stress_entries hl hr.le (smooth_shiftedError hl hr hk hξ y A) fun i j => ?_
-  have hs := smooth_periodError ha hk hξ i j
-  change mass (boxVolume l) (fun x => A^2 * periodError (l*r) K ξ i j (x-y)) +
-    r * mass (boxVolume l) (spatialD l j (fun x => A^2 * periodError (l*r) K ξ i j (x-y))) ≤ _
-  rw [centered_mass hl, centered_slope_mass hl hr hs, abs_of_nonneg (sq_nonneg _),
-    ← mul_add, ← mul_add]
-  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-    (add_le_add (h.error_value ha hk hK hξ i j) (h.error_first ha hk hK hξ i j j))
-    (sq_nonneg A)) (by positivity)
 
 @[expose] def defectSmoothingCost := 9 * (covarianceValueCost + covarianceFirstCost)
 @[expose] def defectPeriodicCost := 9 * (periodValueCost greenCost + periodFirstCost greenCost)
 
 theorem defectSmoothingCost_pos : 0 < defectSmoothingCost := by
-  have hi := covarianceValueCost_nonneg
-  have hj := covarianceFirstCost_pos
-  unfold defectSmoothingCost
-  positivity
+  have := covarianceValueCost_nonneg; have := covarianceFirstCost_pos
+  unfold defectSmoothingCost; positivity
 
 theorem defectPeriodicCost_pos : 0 < defectPeriodicCost := by
-  have hi := greenCost_nonneg 0
-  have hj := greenCost_nonneg 1
-  unfold defectPeriodicCost periodValueCost periodFirstCost
-  positivity
-
-private theorem shifted_error {L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hL : 1 ≤ L) (hlog : profileLog (l*r) ≤ L)
-    (y : Torus) (A : ℝ) :
-    let M := shiftedError l r K ξ y A
-    tensorMass (boxVolume l) M + r * physicalL1 l⁻¹ (physicalDiv l⁻¹ M) ≤
-      A^2 * r^3 * (defectSmoothingCost * K.rOut^2 + defectPeriodicCost * (l*r)^3 * L) := by
-  have ha := mul_pos hl hr
-  have h := green_comparison ha hr' hK hξ
-  refine (shifted_error_sharp hl hr hr' hK hξ y A).trans
-    ((mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-      (add_le_add (h.value_scale_le ha hK hL hlog) (h.first_scale_le ha hr' hK hL hlog))
-      (sq_nonneg A)) (show 0 ≤ (l^3)⁻¹ by positivity)) (show (0:ℝ) ≤ 9 by norm_num)).trans_eq ?_)
-  unfold defectSmoothingCost defectPeriodicCost
-  field_simp
-  ring
+  unfold defectPeriodicCost periodValueCost periodFirstCost; positivity
 
 /-!
 ## Pulse Scale
@@ -591,46 +323,37 @@ Only velocity mass and first moment incur logarithms.
 
 variable {l r b c A P : ℝ} {K : Hill.Kernel} {ξ : Vec}
 
-private theorem wave_price (hb : 0 < b) (hr : 0 < r) (hc : 0 < c) (hmin : c ≤ b*r)
-    (h₃ : |A| * r^3 ≤ P * τ b) (q : ℕ) :
-    |A| * r^3 / r^q ≤ P / c^q * b^((q:ℝ)-3/2) := by
-  have he := pow_le_pow_left₀ hc.le hmin q
-  rw [mul_pow] at he
-  have hpow : b^((q:ℝ)-3/2) = b^q * τ b := by
-    rw [τ_rpow hb, sub_eq_add_neg, Real.rpow_add hb, Real.rpow_natCast]
-  rw [hpow, div_mul_eq_mul_div, div_le_div_iff₀ (pow_pos hr _) (pow_pos hc _)]
-  refine (mul_le_mul h₃ he (by positivity)
-    ((by positivity : 0 ≤ |A| * r^3).trans h₃)).trans_eq ?_
-  ring
-
-private theorem wave_first_moment (hb : 0 < b) (hr : 0 < r) (hc : 0 < c) (hmin : c ≤ b*r)
-    (h₃ : |A| * r^3 ≤ P * τ b) : |A| * r ≤ P / c^2 * √b := by
-  have h := wave_price hb hr hc hmin h₃ 2
-  rw [show (2:ℕ) - (3:ℝ)/2 = 1/2 by norm_num, ← Real.sqrt_eq_rpow] at h
-  exact le_trans (le_of_eq (by field_simp)) h
-
 theorem wave_gradient_scale (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hb : 0 < b) (hc : 0 < c)
     (hmin : c ≤ b*r) (h₃ : |A| * r^3 ≤ P * τ b) (y : Torus) :
     (∫ x, ‖spatialGradient l⁻¹ (A • profile l r K ξ y) x‖ ∂boxVolume l) ≤
       profileSlopeCost * (P/c) * b^(-(1/2:ℝ)) := by
-  have hs := profileSlopeCost_pos
-  refine (wave_gradient_mass hl hr hr' hK hξ y A).trans ?_
-  rw [mul_assoc profileSlopeCost (P/c)]
-  refine (mul_le_of_le_one_right (by positivity) ?_).trans
-    (mul_le_mul_of_nonneg_left (new_second_moment hb hc hmin h₃) hs.le)
-  exact pow_le_one₀ (by positivity) ((div_le_iff₀ (by positivity)).mpr
-    (by linarith [mul_pos hl hr]))
+  have h₂ := new_second_moment hb hc hmin h₃
+  have h1 : (1 / (l * r + 1))^3 ≤ 1 :=
+    pow_le_one₀ (by positivity) ((div_le_one (by positivity)).mpr (by linarith [mul_pos hl hr]))
+  calc _ ≤ profileSlopeCost * (|A| * r^2) * (1 / (l * r + 1))^3 :=
+        wave_gradient_mass hl hr hr' hK hξ y A
+    _ ≤ profileSlopeCost * (|A| * r^2) * 1 := by gcongr
+    _ ≤ profileSlopeCost * (P / c * b^(-(1/2:ℝ))) := by rw [mul_one]; gcongr
+    _ = _ := by ring
 
 theorem wave_laplacian_scale (hl : 0 < l) (hr : 0 < r) (hk : l*r*(1+K.rOut) ≤ 1/4)
     (hξ : ‖ξ‖ = 1) (hb : 0 < b) (hc : 0 < c)
     (hmin : c ≤ b*r) (h₃ : |A| * r^3 ≤ P * τ b) (y : Torus) :
     (∫ x, ‖physicalLaplace l⁻¹ (A • profile l r K ξ y) x‖ ∂boxVolume l) ≤
       3 * hessianConstant * (P/c^2) * √b := by
-  have hs := hessianConstant_pos
-  rw [mul_assoc (3 * hessianConstant)]
-  exact (wave_laplacian_mass hl hr hk hξ y A).trans
-    (mul_le_mul_of_nonneg_left (wave_first_moment hb hr hc hmin h₃) (by positivity))
+  have hfm : |A| * r ≤ P / c^2 * √b := by
+    have hτ : b^2 * τ b = √b := by
+      rw [τ_rpow hb, Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_add hb]; norm_num
+    rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+    calc |A| * r * c^2 ≤ |A| * r * (b * r)^2 := by gcongr
+      _ = b^2 * (|A| * r^3) := by ring
+      _ ≤ b^2 * (P * τ b) := by gcongr
+      _ = P * √b := by rw [← hτ]; ring
+  have := hessianConstant_pos
+  calc _ ≤ 3 * hessianConstant * (|A| * r) := wave_laplacian_mass hl hr hk hξ y A
+    _ ≤ 3 * hessianConstant * (P / c^2 * √b) := by gcongr
+    _ = _ := by ring
 
 end
 
@@ -651,8 +374,7 @@ variable {l r s b d A B P Q S L J T : ℝ} {K K' : Hill.Kernel}
     mass (boxVolume l) (spatialD l j (outerTensor u v i k)) ≤ T
 
 theorem EntryProducts.symm (h : EntryProducts l u v T) :
-    EntryProducts l v u T := by
-  intro i k j
+    EntryProducts l v u T := fun i k j => by
   rw [show outerTensor v u i k = outerTensor u v k i by funext x; exact mul_comm _ _]
   exact h k i j
 
@@ -660,51 +382,36 @@ theorem EntryProducts.outer (h : EntryProducts l u v T) (hl : 0 < l)
     (hu : SmoothSlice u) (hv : SmoothSlice v) :
     tensorMass (boxVolume l) (outerTensor u v) +
       physicalL1 l⁻¹ (physicalDiv l⁻¹ (outerTensor u v)) ≤ 9*T := by
-  have he (i j : Axis) : mass (boxVolume l) (outerTensor u v i j) +
-      1 * mass (boxVolume l) (spatialD l j (outerTensor u v i j)) ≤ T := by
-    rw [one_mul]
-    exact h i j j
-  simpa only [one_mul] using stress_entries hl zero_le_one (smooth_outerTensor hu hv) he
+  simpa only [one_mul] using stress_entries hl zero_le_one (smooth_outerTensor hu hv)
+    fun i j => by simpa only [one_mul] using h i j j
 
 theorem EntryProducts.advective (h : EntryProducts l u v T) (hl : 0 < l)
     (hu : SmoothSlice u) (hv : SmoothSlice v) :
     tensorMass (boxVolume l) (advectiveStress u v) +
       physicalL1 l⁻¹ (physicalDiv l⁻¹ (advectiveStress u v)) ≤ 18*T := by
-  have he (i j : Axis) : mass (boxVolume l) (advectiveStress u v i j) +
-      1 * mass (boxVolume l) (spatialD l j (advectiveStress u v i j)) ≤ T + T := by
-    let f := outerTensor u v i j
-    let g := outerTensor v u i j
-    have hf := smooth_outerTensor hu hv i j
-    have hg := smooth_outerTensor hv hu i j
-    have hd : spatialD l j (f+g) = spatialD l j f + spatialD l j g := by
-      have hfg : partialX j (f+g) = fun x => partialX j f x + partialX j g x :=
-        partialX_add hf hg j
-      funext x
-      simp only [spatialD, hfg, Pi.add_apply, mul_add]
-    rw [one_mul]
-    change mass (boxVolume l) (f+g) + mass (boxVolume l) (spatialD l j (f+g)) ≤ _
-    rw [hd]
-    refine (add_le_add (mass_add_le hf.continuous hg.continuous _)
-      (mass_add_le (spatialD_continuous hf l j) (spatialD_continuous hg l j) _)).trans ?_
-    rw [add_add_add_comm]
-    exact add_le_add (h i j j) (h.symm i j j)
-  have hb := stress_entries hl zero_le_one (smooth_advectiveStress hu hv) he
-  rw [one_mul] at hb
-  exact hb.trans_eq (by ring)
+  rw [← one_mul (physicalL1 l⁻¹ _)]
+  refine (stress_entries hl zero_le_one (smooth_advectiveStress hu hv) (B := T + T) fun i j => ?_).trans_eq
+    (by ring)
+  have hf := smooth_outerTensor hu hv i j; have hg := smooth_outerTensor hv hu i j
+  have hd : spatialD l j (advectiveStress u v i j) =
+      spatialD l j (outerTensor u v i j) + spatialD l j (outerTensor v u i j) := by
+    funext x; simp [advectiveStress, spatialD, partialX_add hf hg j, mul_add]
+  rw [one_mul, hd]
+  change mass (boxVolume l) (outerTensor u v i j + outerTensor v u i j) + _ ≤ _
+  linarith [mass_add_le hf.continuous hg.continuous (boxVolume l),
+    mass_add_le (spatialD_continuous hf l j) (spatialD_continuous hg l j) (boxVolume l),
+    h i j j, h.symm i j j]
 
 theorem EntryProducts.energy (h : EntryProducts l u v T)
     (hu : SmoothSlice u) (hv : SmoothSlice v) :
     |∫ x, ⟪u x, v x⟫ ∂boxVolume l| ≤ 3*T := by
   have hi (i : Axis) : Integrable (fun x => u x i * v x i) (boxVolume l) :=
-    (smooth_outerTensor hu hv i i).continuous.integrable_of_hasCompactSupport
-      (.of_compactSpace _)
+    (smooth_outerTensor hu hv i i).continuous.integrable_of_hasCompactSupport (.of_compactSpace _)
   simp_rw [Hill.inner_sum, integral_finsetSum _ (fun i _ => hi i)]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  have hb (i : Axis) : |∫ x, u x i * v x i ∂boxVolume l| ≤ T :=
-    abs_integral_le_integral_abs.trans ((le_add_of_nonneg_right
-      (integral_nonneg fun _ => abs_nonneg _)).trans (h i i i))
-  refine (Finset.sum_le_sum fun i _ => hb i).trans_eq ?_
-  simp [Axis]
+  calc _ ≤ ∑ i : Axis, |∫ x, u x i * v x i ∂boxVolume l| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _i : Axis, T := Finset.sum_le_sum fun i _ => abs_integral_le_integral_abs.trans
+        ((le_add_of_nonneg_right (integral_nonneg fun _ => abs_nonneg _)).trans (h i i i))
+    _ = 3 * T := by simp [Axis]
 
 theorem new_products (hl : 0 < l) (hb : 0 < b) (hd : 0 < d) (hsep : l*d ≤ flatDist x y)
     (hr : 0 < r) (hr' : l*r ≤ 1/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1)
@@ -712,8 +419,15 @@ theorem new_products (hl : 0 < l) (hb : 0 < b) (hd : 0 < d) (hsep : l*d ≤ flat
     (hA₃ : |A| * r^3 ≤ P * τ b) (hA₂ : |A| * r^2 ≤ Q * b^(-(1/2:ℝ)))
     (hB₃ : |B| * s^3 ≤ P * τ b) (hB₂ : |B| * s^2 ≤ Q * b^(-(1/2:ℝ)))
     (hL : 0 ≤ L) (ha : profileLog (l*r) ≤ L) (hc : profileLog (l*s) ≤ L) :
-    EntryProducts l (A • profile l r K ξ x) (B • profile l s K' η y) (newPairScale b d P Q L) :=
-  new_pair hl hb hd hsep hr hr' hK hξ hs hs' hK' hη hA₃ hA₂ hB₃ hB₂ hL ha hc
+    EntryProducts l (A • profile l r K ξ x) (B • profile l s K' η y) (newPairScale b d P Q L) := by
+  intro i k j
+  have hP := nonneg_of_mul_nonneg_left ((by positivity : 0 ≤ |A| * r^3).trans hA₃) (by positivity)
+  obtain ⟨hf, hf₀, hf₁, hfM, hfN⟩ := entry_bounds hl hr hr' hK hξ hd hA₃ hA₂ hL ha x j i
+  obtain ⟨hg, hg₀, hg₁, hgM, hgN⟩ := entry_bounds hl hs hs' hK' hη hd hB₃ hB₂ hL hc y j k
+  rw [← mul_assoc] at hf₀ hf₁ hfM hfN hg₀ hg₁ hgM hgN
+  have := farValueCost_pos; have := farFirstCost_pos
+  exact pair_integral hf hg hl hb hd (by positivity) (by positivity)
+    hsep hf₀ hg₀ hf₁ hg₁ hfM hgM hfN hgN
 
 section
 variable [CriticalNS.Scale.Exponents]
@@ -724,9 +438,23 @@ theorem prior_products (hl : 0 < l) (hb : 0 < b) (hsep : l * separation b ≤ fl
     (hA₃ : |A| * r^3 ≤ P * τ b) (hA₂ : |A| * r^2 ≤ Q * b^(-(1/2:ℝ)))
     (hs₀ : s ≤ b^(-ρ_s)) (hB : |B| * s ≤ S * √b)
     (hL : 0 ≤ L) (ha : profileLog (l*r) ≤ L) (hJ : 0 ≤ J) (hc : profileLog (l*s) ≤ J) :
-    EntryProducts l (B • profile l s K' η y) (A • profile l r K ξ x) (priorPairScale b S J P Q L) :=
-  fun k i j => prior_pair hl hb hsep hr hr' hK hξ hs hs' hK' hη
-    hA₃ hA₂ hs₀ hB hL ha hJ hc i k j
+    EntryProducts l (B • profile l s K' η y) (A • profile l r K ξ x) (priorPairScale b S J P Q L) := by
+  intro k i j
+  have hP := nonneg_of_mul_nonneg_left ((by positivity : 0 ≤ |A| * r^3).trans hA₃) (by positivity)
+  have hS := nonneg_of_mul_nonneg_left ((by positivity : 0 ≤ |B| * s).trans hB) (by positivity)
+  obtain ⟨hw, hw₀, hw₁, hwM, hwN⟩ :=
+    entry_bounds hl hr hr' hK hξ (separation_pos hb) hA₃ hA₂ hL ha x j i
+  obtain ⟨h₃, h₂⟩ := prior_moments hb hs hs₀ hB
+  obtain ⟨hu, hf, hg, huM, huN⟩ :=
+    entry_bounds hl hs hs' hK' hη (separation_pos hb) h₃ h₂ hJ hc y j k
+  rw [← mul_assoc, mul_div_assoc] at hw₀ hw₁ hf hg
+  rw [(prior_core_near hb).1] at hf; rw [(prior_core_near hb).2] at hg
+  rw [show √b * b^(-(2 * ρ_s)) = b^(-smallMassDecay) by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_add hb, smallMassDecay]; ring_nf] at huM
+  rw [← mul_assoc] at hwM hwN huM huN
+  have := farValueCost_pos; have := farFirstCost_pos
+  exact prior_integral hu hw hb (by positivity) (by positivity) (by positivity) (by positivity)
+    (near_of_separated hl hsep hf) (near_of_separated hl hsep hg) hw₀ hw₁ huM huN hwM hwN
 
 end
 
@@ -739,13 +467,16 @@ theorem correction_products (hl : 0 < l) (hb : 1 ≤ b)
     EntryProducts l (A • profile l r K ξ x) u
       ((2 * (entryMassCost*L*P) + entrySlopeCost*Q) * b^(-(1/2:ℝ))) := by
   intro i k j
-  refine correction_pair hl hb hr hr' hK hξ hA₃ hA₂ hL ha x i j (hu k)
-    (fun t => (coord_le _ _).trans (hu₀ t)) ?_
-  intro t
+  have hb' : 0 < b := by linarith
+  have hP := nonneg_of_mul_nonneg_left ((by positivity : 0 ≤ |A| * r^3).trans hA₃) (by positivity)
+  have := entryMassCost_pos
+  obtain ⟨hw, _, _, hwM, hwN⟩ := entry_bounds hl hr hr' hK hξ zero_lt_one hA₃ hA₂ hL ha x j i
+  rw [← mul_assoc] at hwM hwN
+  refine correction_integral (hu k) hw hb (by positivity)
+    (fun t => (coord_le _ _).trans (hu₀ t)) (fun t => ?_) hwM hwN
   have he := (coord_le (spatialGradient l⁻¹ u t j) k).trans
     ((PiLp.norm_apply_le (spatialGradient l⁻¹ u t) j).trans (hu₁ t))
-  rw [spatialGradient_apply, inv_inv] at he
-  exact he
+  rwa [spatialGradient_apply, inv_inv] at he
 
 variable {ι : Type*} {I : Finset ι}
 
@@ -768,15 +499,15 @@ theorem EntryProducts.sum_left {w : ι → Slice} {p : ι → ℝ}
     have hc : (∑ n ∈ I, w n x) i = ∑ n ∈ I, w n x i :=
       map_sum (EuclideanSpace.proj i : Vec →L[ℝ] ℝ) (fun n => w n x) I
     simp only [f, outerTensor, Finset.sum_apply, hc, Finset.sum_mul]
-  have hd : spatialD l j (fun x => ∑ n ∈ I, f n x) =
-      fun x => ∑ n ∈ I, spatialD l j (f n) x := by
-    funext x
-    simp only [spatialD, partialX_sum I hf, Finset.mul_sum]
+  have hd : spatialD l j (fun x => ∑ n ∈ I, f n x) = fun x => ∑ n ∈ I, spatialD l j (f n) x := by
+    funext x; simp only [spatialD, partialX_sum I hf, Finset.mul_sum]
   rw [he, hd]
-  refine (add_le_add (mass_sum_le (fun n hn => (hf n hn).continuous) l)
-    (mass_sum_le (fun n hn => spatialD_continuous (hf n hn) l j) l)).trans ?_
-  rw [← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum (fun n hn => h n hn i k j)
+  calc _ ≤ (∑ n ∈ I, mass (boxVolume l) (f n)) + ∑ n ∈ I, mass (boxVolume l) (spatialD l j (f n)) :=
+        add_le_add (mass_sum_le (fun n hn => (hf n hn).continuous) l)
+          (mass_sum_le (fun n hn => spatialD_continuous (hf n hn) l j) l)
+    _ = ∑ n ∈ I, (mass (boxVolume l) (f n) + mass (boxVolume l) (spatialD l j (f n))) :=
+        Finset.sum_add_distrib.symm
+    _ ≤ ∑ n ∈ I, p n := Finset.sum_le_sum fun n hn => h n hn i k j
 
 end
 
@@ -791,42 +522,39 @@ section
 
 variable {l r b γ c A C D L M : ℝ} {K : Hill.Kernel} {ξ : Vec}
 
-private theorem profile_ratio_cube (hl : 0 < l) (hr : 0 < r) (hb : 0 < b)
-    (hl' : l ≤ D/b) (hr' : r ≤ C*b^(-1+γ/3)) :
-    (l*r)^3 ≤ (D*C)^3 * b^(-6+γ) := by
-  have ha := mul_le_mul hl' hr' hr.le (hl.le.trans hl')
-  refine (pow_le_pow_left₀ (mul_pos hl hr).le ha 3).trans_eq ?_
-  rw [div_eq_mul_inv, ← Real.rpow_neg_one b,
-    show D * b^(-1:ℝ) * (C * b^(-1+γ/3)) =
-      (D*C) * (b^(-1:ℝ)*b^(-1+γ/3)) by ring,
-    ← Real.rpow_add hb, mul_pow, ← Real.rpow_mul_natCast hb.le]
-  congr 2
-  push_cast
-  ring
-
 theorem kernel_radius_le_one (hb : 1 ≤ b) (hK : K.rOut ≤ 1/b^4) : K.rOut ≤ 1 :=
   hK.trans (one_div_le_one_div_of_le zero_lt_one (one_le_pow₀ hb) |>.trans_eq one_div_one)
 
-private theorem smoothing_rate (hb : 0 < b) (hK : K.rOut ≤ 1/b^4) :
-    K.rOut^2 ≤ b^(-(8:ℝ)) := by
-  refine (pow_le_pow_left₀ K.rOut_pos.le hK 2).trans_eq ?_
-  rw [Real.rpow_neg hb.le, one_div, inv_pow, ← pow_mul]
-  norm_num
+private theorem defect_scale_step {c₁ c₂ : ℝ} (hl : 0 < l) (hr : 0 < r) (hb : 1 ≤ b)
+    (hl' : l ≤ D/b) (hr' : r ≤ C*b^(-1+γ/3)) (hK : K.rOut ≤ 1/b^4)
+    (hA : A^2 * r^3 ≤ M) (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂) :
+    A^2 * r^3 * (c₁ * K.rOut^2 + c₂ * (l*r)^3) ≤
+      M * (c₁ * b^(-(8:ℝ)) + c₂ * ((D*C)^3 * b^(-6+γ))) := by
+  have hb' : 0 < b := by linarith
+  have hM : 0 ≤ M := (by positivity : 0 ≤ A^2 * r^3).trans hA
+  have hD : 0 ≤ D / b := hl.le.trans hl'
+  have hK2 : K.rOut^2 ≤ b^(-(8:ℝ)) := by
+    have := K.rOut_pos
+    calc K.rOut^2 ≤ (1 / b^4)^2 := by gcongr
+      _ = b^(-(8:ℝ)) := by rw [Real.rpow_neg hb'.le, one_div, inv_pow, ← pow_mul]; norm_num
+  have hlr3 : (l * r)^3 ≤ (D * C)^3 * b^(-6 + γ) := by
+    calc (l * r)^3 ≤ (D / b * (C * b^(-1 + γ/3)))^3 := by gcongr
+      _ = (D * C)^3 * (b^(-1:ℝ) * b^(-1 + γ/3))^3 := by rw [Real.rpow_neg_one]; ring
+      _ = (D * C)^3 * b^(-6 + γ) := by
+        rw [← Real.rpow_add hb', ← Real.rpow_mul_natCast hb'.le]; congr 2; push_cast; ring
+  gcongr
 
 theorem profile_energy (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (y : Torus) (A : ℝ) :
     |(∫ x, ‖(A • profile l r K ξ y) x‖^2 ∂boxVolume l) - CV*r^3*A^2| ≤
       A^2 * r^3 * (smoothingEnergyCost*K.rOut^2 + periodicEnergyCost greenCost * (l*r)^3) := by
   have ha := mul_pos hl hr
-  have hg := green_comparison ha hr' hK hξ
-  have he := hg.energyw_unit ha (by nlinarith) hξ
-  rw [integral_boxVolume hl]
-  simp only [profile, Pi.smul_apply]
+  have he := (green_comparison ha hr' hK hξ).energyw_unit ha (by nlinarith) hξ
+  simp only [integral_boxVolume hl, profile, Pi.smul_apply]
   rw [translated_energy_eq, ← mul_assoc,
     show CV*r^3*A^2 = ((l^3)⁻¹ * A^2) * ((l*r)^3 * CV) by field_simp,
     ← mul_sub, abs_mul, abs_of_nonneg (by positivity : 0 ≤ (l^3)⁻¹ * A^2)]
-  exact (mul_le_mul_of_nonneg_left he (by positivity : 0 ≤ (l^3)⁻¹ * A^2)).trans_eq
-    (by field_simp)
+  exact (mul_le_mul_of_nonneg_left he (by positivity)).trans_eq (by field_simp)
 
 theorem profile_energy_rate (hl : 0 < l) (hr : 0 < r) (hb : 1 ≤ b) (hs : l*r ≤ 1/100)
     (hl' : l ≤ D/b) (hr' : r ≤ C*b^(-1+γ/3)) (hK : K.rOut ≤ 1/b^4)
@@ -834,15 +562,10 @@ theorem profile_energy_rate (hl : 0 < l) (hr : 0 < r) (hb : 1 ≤ b) (hs : l*r �
     |(∫ x, ‖(A • profile l r K ξ y) x‖^2 ∂boxVolume l) - CV*r^3*A^2| ≤
       M * (smoothingEnergyCost * b^(-(8:ℝ)) +
         periodicEnergyCost greenCost * ((D*C)^3 * b^(-6+γ))) := by
-  have hb' : 0 < b := by linarith
-  have hM := (show 0 ≤ A^2 * r^3 by positivity).trans hA
-  have hp := (green_comparison (mul_pos hl hr) hs (kernel_radius_le_one hb hK) hξ
-    ).periodic_energy_nonneg (mul_pos hl hr)
-  have hq := smoothingEnergyCost_nonneg
-  refine (profile_energy hl hr hs (kernel_radius_le_one hb hK) hξ y A).trans ?_
-  exact mul_le_mul hA (add_le_add (mul_le_mul_of_nonneg_left (smoothing_rate hb' hK) hq)
-    (mul_le_mul_of_nonneg_left (profile_ratio_cube hl hr hb' hl' hr') hp))
-    (by positivity) hM
+  have hK1 := kernel_radius_le_one hb hK
+  exact (profile_energy hl hr hs hK1 hξ y A).trans <|
+    defect_scale_step hl hr hb hl' hr' hK hA smoothingEnergyCost_nonneg
+      ((green_comparison (mul_pos hl hr) hs hK1 hξ).periodic_energy_nonneg (mul_pos hl hr))
 
 theorem shifted_error_rate (hl : 0 < l) (hr : 0 < r) (hb : 1 ≤ b) (hs : l*r ≤ 1/100)
     (hl' : l ≤ D/b) (hr' : r ≤ C*b^(-1+γ/3)) (hK : K.rOut ≤ 1/b^4)
@@ -852,26 +575,54 @@ theorem shifted_error_rate (hl : 0 < l) (hr : 0 < r) (hb : 1 ≤ b) (hs : l*r �
     tensorMass (boxVolume l) Q + r * physicalL1 l⁻¹ (physicalDiv l⁻¹ Q) ≤
       M * (defectSmoothingCost * b^(-(8:ℝ)) +
         defectPeriodicCost * ((D*C)^3 * b^(-6+γ)) * L) := by
-  have hb' : 0 < b := by linarith
-  have hM := (show 0 ≤ A^2 * r^3 by positivity).trans hA
-  have hp := defectPeriodicCost_pos
-  have hq := defectSmoothingCost_pos
-  have hL' : 0 < L := by linarith
-  refine (shifted_error hl hr hs (kernel_radius_le_one hb hK) hξ hL hlog y A).trans ?_
-  exact mul_le_mul hA (add_le_add (mul_le_mul_of_nonneg_left (smoothing_rate hb' hK) hq.le)
-    (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left (profile_ratio_cube hl hr hb' hl' hr') hp.le) hL'.le))
-    (by positivity) hM
+  have ha := mul_pos hl hr; have hK1 := kernel_radius_le_one hb hK
+  have hk : l * r * K.rOut < 1 / 2 := by nlinarith
+  have hg := green_comparison ha hs hK1 hξ
+  set c₁ := covarianceValueCost + covarianceFirstCost
+  set c₂ := (periodValueCost greenCost + periodFirstCost greenCost) * L
+  have hcm (f : Torus → ℝ) : mass (boxVolume l) (fun x => A^2 * f (x - y)) =
+      (l^3)⁻¹ * (A^2 * ∫ x, |f x| ∂dx) := by
+    rw [mass, integral_boxVolume hl]
+    simp_rw [abs_mul, abs_of_nonneg (sq_nonneg A), integral_const_mul,
+      integral_sub_right_eq_self (fun x => |f x|)]
+  have hcomp (i j : Axis) : mass (boxVolume l) (shiftedError l r K ξ y A i j) +
+      r * mass (boxVolume l) (spatialD l j (shiftedError l r K ξ y A i j)) ≤
+      A^2 * r^3 * (c₁ * K.rOut^2 + c₂ * (l*r)^3) := by
+    have hsp := smooth_periodError ha hk hξ i j
+    have he : spatialD l j (shiftedError l r K ξ y A i j) =
+        fun x => A^2 * (l * partialX j (periodError (l*r) K ξ i j) (x - y)) := by
+      funext x
+      change l * partialX j (fun t => A^2 * periodError (l*r) K ξ i j (t - y)) x = _
+      simp only [sub_eq_add_neg, partialX_const_mul (smooth_translate hsp (-y)), partialX_translate]
+      ring
+    calc _ = (l^3)⁻¹ * (A^2 * ((∫ x, |periodError (l*r) K ξ i j x| ∂dx) +
+            ∫ x, |l * r * partialX j (periodError (l*r) K ξ i j) x| ∂dx)) := by
+          change mass (boxVolume l) (fun x => A^2 * periodError (l*r) K ξ i j (x - y)) + _ = _
+          rw [he, hcm, hcm (fun x => l * partialX j (periodError (l*r) K ξ i j) x)]
+          simp_rw [abs_mul, abs_of_pos hl, abs_of_pos hr, integral_const_mul]; ring
+      _ ≤ (l^3)⁻¹ * (A^2 * ((l*r)^3 * (covarianceValueCost * K.rOut^2 +
+            periodValueCost greenCost * (l*r)^3 * L) +
+          (l*r)^3 * (covarianceFirstCost * K.rOut^2 +
+            periodFirstCost greenCost * (l*r)^3 * L))) := by
+          gcongr
+          · exact (hg.error_value ha hk hK1 hξ i j).trans (hg.value_scale_le ha hK1 hL hlog)
+          · exact (hg.error_first ha hk hK1 hξ i j j).trans (hg.first_scale_le ha hs hK1 hL hlog)
+      _ = _ := by field_simp; ring
+  have h1 : 0 ≤ c₁ := by
+    have := covarianceValueCost_nonneg; have := covarianceFirstCost_pos; positivity
+  have h2 : 0 ≤ c₂ := by unfold c₂ periodValueCost periodFirstCost; positivity
+  have hds := defect_scale_step hl hr hb hl' hr' hK hA h1 h2
+  calc _ ≤ 9 * (A^2 * r^3 * (c₁ * K.rOut^2 + c₂ * (l*r)^3)) :=
+        stress_entries hl hr.le (smooth_shiftedError hl hr hk hξ y A) hcomp
+    _ ≤ 9 * (M * (c₁ * b^(-(8:ℝ)) + c₂ * ((D*C)^3 * b^(-6+γ)))) := by gcongr
+    _ = _ := by unfold c₁ c₂ defectSmoothingCost defectPeriodicCost; ring
 
 theorem defect_rate_le {σ X Y Z : ℝ} (hb : 1 ≤ b) (hX : 0 ≤ X) (hY : 0 ≤ Y)
     (hZ : 0 ≤ Z) (hL : 0 ≤ L) (hσ : σ ≤ 8) (hγ : σ ≤ 6-γ) :
     X * b^(-(8:ℝ)) + Y * (Z * b^(-6+γ)) * L ≤ (X + Y*Z*L) * b^(-σ) := by
-  rw [add_mul]
-  refine add_le_add (mul_le_mul_of_nonneg_left
-    (Real.rpow_le_rpow_of_exponent_le hb (neg_le_neg hσ)) hX) ?_
-  rw [← mul_assoc Y, mul_right_comm (Y*Z)]
-  exact mul_le_mul_of_nonneg_left
-    (Real.rpow_le_rpow_of_exponent_le hb (by linarith : -6+γ ≤ -σ)) (by positivity)
+  calc X * b^(-(8:ℝ)) + Y * (Z * b^(-6+γ)) * L
+      ≤ X * b^(-σ) + Y * (Z * b^(-σ)) * L := by gcongr; linarith
+    _ = (X + Y*Z*L) * b^(-σ) := by ring
 
 @[expose] def defectPrice (M D C L : ℝ) :=
   M * (defectSmoothingCost + defectPeriodicCost * (D*C)^3 * L)
@@ -898,93 +649,17 @@ theorem driftStress_split (y : Torus) (u w : Slice) :
   simp only [driftStress, advectiveStress, outerTensor, Pi.add_apply, Pi.sub_apply, PiLp.sub_apply]
   ring
 
-private theorem centered_smooth (hu : SmoothSlice u) (y : Torus) :
-    SmoothSlice (u - fun _ => u y) :=
-  fun i => ContDiff.sub (hu i) contDiff_const
-
-private theorem centered_solenoidal (hu : SmoothSlice u) (hu₀ : divergenceX u = 0) (y : Torus) :
-    divergenceX (u - fun _ => u y) = 0 := by
-  have hc : SmoothSlice (fun _ => u y) := fun _ => contDiff_const
-  rw [divergenceX_sub hu hc, hu₀]
-  ext x
-  simp [divergenceX, partialX]
-
 theorem smooth_driftStress (hu : SmoothSlice u) (hw : SmoothSlice w) (y : Torus) :
     SmoothTensor (driftStress y u w) :=
-  smoothTensor_add (smooth_outerTensor hw (centered_smooth hu y)) (smooth_outerTensor hu hw)
-
-private theorem div_driftStress (hu : SmoothSlice u) (hw : SmoothSlice w)
-    (hu₀ : divergenceX u = 0) (hw₀ : divergenceX w = 0) (D : ℝ) (y : Torus) :
-    physicalDiv D (driftStress y u w) =
-      physicalAdvection D (u - fun _ => u y) w + physicalAdvection D w u := by
-  have hc := centered_smooth hu y
-  rw [driftStress, physicalDiv_add (smooth_outerTensor hw hc) (smooth_outerTensor hu hw),
-    physicalDiv_outer hw hc (centered_solenoidal hu hu₀ y), physicalDiv_outer hu hw hw₀]
-
-private theorem norm_driftStress (hF : ∀ x, ‖u x‖ ≤ F) (w : Slice) (y x : Torus) :
-    ‖tensorValue (driftStress y u w) x‖ ≤ 3 * F * ‖w x‖ := by
-  have he : tensorValue (driftStress y u w) x =
-      tensorValue (outerTensor w (u - fun _ => u y)) x + tensorValue (outerTensor u w) x := by
-    ext i j
-    rfl
-  rw [he]
-  refine (norm_add_le _ _).trans ?_
-  rw [norm_outerTensor, norm_outerTensor, Pi.sub_apply]
-  refine (add_le_add (mul_le_mul_of_nonneg_left
-    ((norm_sub_le _ _).trans (add_le_add (hF x) (hF y))) (norm_nonneg (w x)))
-    (mul_le_mul_of_nonneg_right (hF x) (norm_nonneg (w x)))).trans_eq ?_
-  ring
-
-private theorem norm_div_driftStress (hu : SmoothSlice u) (hw : SmoothSlice w)
-    (hu₀ : divergenceX u = 0) (hw₀ : divergenceX w = 0)
-    (hl : 0 < l) (hG : ∀ x, ‖spatialGradient l⁻¹ u x‖ ≤ G) (y x : Torus) :
-    ‖physicalDiv l⁻¹ (driftStress y u w) x‖ ≤
-      G * (‖w x‖ + flatDist x y/l * ‖spatialGradient l⁻¹ w x‖) := by
-  have hc := gradient_lipschitz (inv_pos.mpr hl) hu hG y x
-  rw [flatDist_comm] at hc
-  rw [div_driftStress hu hw hu₀ hw₀, Pi.add_apply]
-  refine (norm_add_le _ _).trans ?_
-  have had := norm_advection l⁻¹ (u - fun _ => u y) w x
-  rw [Pi.sub_apply] at had
-  have hwd := norm_advection l⁻¹ w u x
-  refine (add_le_add (had.trans
-    (mul_le_mul_of_nonneg_right hc (norm_nonneg (spatialGradient l⁻¹ w x)))) (hwd.trans
-      (mul_le_mul_of_nonneg_left (hG x) (norm_nonneg (w x))))).trans_eq ?_
-  ring
-
-private theorem drift_mass (hw : SmoothSlice w) (hF : ∀ x, ‖u x‖ ≤ F) (l : ℝ) (y : Torus) :
-    tensorMass (boxVolume l) (driftStress y u w) ≤
-      3*F * (∫ x, ‖w x‖ ∂boxVolume l) := by
-  have hi : Integrable (fun x => ‖w x‖) (boxVolume l) :=
-    hw.continuous.norm.integrable_of_hasCompactSupport (.of_compactSpace _)
-  rw [← integral_const_mul]
-  exact integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
-    (hi.const_mul _) (ae_of_all _ (norm_driftStress hF w y))
-
-private theorem drift_div_mass (hu : SmoothSlice u) (hw : SmoothSlice w)
-    (hu₀ : divergenceX u = 0) (hw₀ : divergenceX w = 0)
-    (hl : 0 < l) (hG : ∀ x, ‖spatialGradient l⁻¹ u x‖ ≤ G) (y : Torus) :
-    physicalL1 l⁻¹ (physicalDiv l⁻¹ (driftStress y u w)) ≤
-      G * ((∫ x, ‖w x‖ ∂boxVolume l) +
-        (∫ x, flatDist x y/l * ‖spatialGradient l⁻¹ w x‖ ∂boxVolume l)) := by
-  have hi : Integrable (fun x => ‖w x‖) (boxVolume l) :=
-    hw.continuous.norm.integrable_of_hasCompactSupport (.of_compactSpace _)
-  have hj : Integrable (fun x => flatDist x y/l * ‖spatialGradient l⁻¹ w x‖) (boxVolume l) :=
-    (((continuous_flatDist y).div_const l).mul (continuous_spatialGradient l⁻¹ hw).norm
-      ).integrable_of_hasCompactSupport (.of_compactSpace _)
-  rw [physicalL1_boxVolume (inv_pos.mpr hl), inv_inv, ← integral_add hi hj, ← integral_const_mul]
-  exact integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
-    ((hi.add hj).const_mul _) (ae_of_all _ (norm_div_driftStress hu hw hu₀ hw₀ hl hG y))
+  smoothTensor_add (smooth_outerTensor hw fun i => (hu i).sub contDiff_const)
+    (smooth_outerTensor hu hw)
 
 theorem wave_solenoidal (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (ξ : Vec) (y : Torus) (A : ℝ) : divergenceX (A • profile l r K ξ y) = 0 := by
   have hd : divergenceX (profile l r K ξ y) = 0 := by
     unfold profile
-    simp only [sub_eq_add_neg, divergenceX_translate, periodVelocity_div (mul_pos hl hr) hk]
-    rfl
-  rw [divergenceX_smul (smooth_profile hl hr hk ξ y), hd]
-  ext x
-  simp
+    simp only [sub_eq_add_neg, divergenceX_translate, periodVelocity_div (mul_pos hl hr) hk]; rfl
+  rw [divergenceX_smul (smooth_profile hl hr hk ξ y), hd]; ext x; simp
 
 @[expose] def waveMassCost (P L : ℝ) := 4*π * velocityCost * P * L
 
@@ -995,12 +670,11 @@ theorem wave_mass_bound {L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100
     (∫ x, ‖v x‖ ∂boxVolume l) +
       (∫ x, flatDist x y/l * ‖spatialGradient l⁻¹ v x‖ ∂boxVolume l) ≤
       waveMassCost P L * τ b := by
-  have hv := velocityCost_pos
-  refine (wave_mass_moment hl hr hr' hK hξ y A).trans
-    ((mul_le_mul_of_nonneg_left hlog (by positivity)).trans ?_)
-  exact (mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left h₃ (by positivity : 0 ≤ 4*π*velocityCost))
-    hL).trans_eq (by unfold waveMassCost; ring)
+  calc _ ≤ 4 * π * velocityCost * (|A| * r^3) * profileLog (l*r) :=
+        wave_mass_moment hl hr hr' hK hξ y A
+    _ ≤ 4 * π * velocityCost * (|A| * r^3) * L := by gcongr
+    _ ≤ 4 * π * velocityCost * (P * τ b) * L := by gcongr
+    _ = waveMassCost P L * τ b := by unfold waveMassCost; ring
 
 variable [CriticalNS.Scale.Exponents]
 
@@ -1016,32 +690,70 @@ theorem wave_drift {L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     physicalL1 l⁻¹ (physicalDiv l⁻¹ T) ≤ G * waveMassCost P L * b^(-driftForceDecay) ∧
     |∫ x, ⟪u x,v x⟫ ∂boxVolume l| ≤ F * waveMassCost P L * b^(-driftEnergyDecay) := by
   intro v T
-  have ha := mul_pos hl hr
-  have hk : l*r*K.rOut < 1/2 := by nlinarith
+  set Fb := F * b^driftVelExp; set Gb := G * b^driftGradExp
+  have ha := mul_pos hl hr; have hk : l * r * K.rOut < 1 / 2 := by nlinarith
   have hv : SmoothSlice v := (smooth_profile hl hr hk ξ y).smul A
   have hv₀ : divergenceX v = 0 := wave_solenoidal hl hr hk ξ y A
   have hm := wave_mass_bound hl hr hr' hK hξ h₃ hL hlog y
   have hs : (∫ x, ‖v x‖ ∂boxVolume l) ≤ waveMassCost P L * τ b :=
-    (le_add_of_nonneg_right (integral_nonneg (fun x =>
-      mul_nonneg (div_nonneg (flatDist_nonneg x y) hl.le) (norm_nonneg _)))).trans hm
-  have hF₀ := (norm_nonneg _).trans (hF 0)
-  have hG₀ := (norm_nonneg _).trans (hG 0)
-  obtain ⟨h₁,h₂,_⟩ := drift_exponents hb
+    (le_add_of_nonneg_right (integral_nonneg fun x => by positivity)).trans hm
+  have hF₀ : 0 ≤ Fb := (norm_nonneg _).trans (hF 0)
+  have hG₀ : 0 ≤ Gb := (norm_nonneg _).trans (hG 0)
+  have hi : Integrable (fun x => ‖v x‖) (boxVolume l) :=
+    hv.continuous.norm.integrable_of_hasCompactSupport (.of_compactSpace _)
+  obtain ⟨h₁, h₂, _⟩ := drift_exponents hb
   refine ⟨?_, ?_, ?_⟩
-  · refine (drift_mass hv hF l y).trans
-      ((mul_le_mul_of_nonneg_left hs (mul_nonneg (by norm_num) hF₀)).trans_eq ?_)
-    rw [← h₁]
-    ring
-  · refine (drift_div_mass hu hv hu₀ hv₀ hl hG y).trans
-      ((mul_le_mul_of_nonneg_left hm hG₀).trans_eq ?_)
-    rw [← h₂]
-    ring
+  · calc tensorMass (boxVolume l) T
+        ≤ 3 * Fb * ∫ x, ‖v x‖ ∂boxVolume l := by
+          rw [← integral_const_mul]
+          refine integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _) (hi.const_mul _)
+            (ae_of_all _ fun x => ?_)
+          have he : tensorValue T x =
+              tensorValue (outerTensor v (u - fun _ => u y)) x + tensorValue (outerTensor u v) x := rfl
+          calc ‖tensorValue T x‖
+              ≤ ‖v x‖ * ‖u x - u y‖ + ‖u x‖ * ‖v x‖ := by
+                rw [he]; exact (norm_add_le _ _).trans_eq (by rw [norm_outerTensor, norm_outerTensor]; rfl)
+            _ ≤ ‖v x‖ * (Fb + Fb) + Fb * ‖v x‖ := by
+                gcongr
+                · exact (norm_sub_le _ _).trans (add_le_add (hF x) (hF y))
+                · exact hF x
+            _ = 3 * Fb * ‖v x‖ := by ring
+      _ ≤ 3 * Fb * (waveMassCost P L * τ b) := by gcongr
+      _ = 3 * F * waveMassCost P L * b^(-driftEnergyDecay) := by rw [← h₁]; ring
+  · calc physicalL1 l⁻¹ (physicalDiv l⁻¹ T)
+        ≤ Gb * ((∫ x, ‖v x‖ ∂boxVolume l) +
+            ∫ x, flatDist x y / l * ‖spatialGradient l⁻¹ v x‖ ∂boxVolume l) := by
+          have hc : SmoothSlice (u - fun _ => u y) := fun i => (hu i).sub contDiff_const
+          have hc₀ : divergenceX (u - fun _ => u y) = 0 := by
+            have hconst : SmoothSlice (fun _ => u y) := fun _ => contDiff_const
+            rw [divergenceX_sub hu hconst, hu₀]; ext x; simp [divergenceX, partialX]
+          have hj : Integrable (fun x => flatDist x y / l * ‖spatialGradient l⁻¹ v x‖) (boxVolume l) :=
+            (((continuous_flatDist y).div_const l).mul
+              (continuous_spatialGradient l⁻¹ hv).norm).integrable_of_hasCompactSupport (.of_compactSpace _)
+          rw [physicalL1_boxVolume (inv_pos.mpr hl), inv_inv, ← integral_add hi hj, ← integral_const_mul]
+          refine integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
+            ((hi.add hj).const_mul _) (ae_of_all _ fun x => ?_)
+          have hlip := gradient_lipschitz (inv_pos.mpr hl) hu hG y x
+          rw [flatDist_comm] at hlip
+          calc ‖physicalDiv l⁻¹ T x‖
+              ≤ ‖physicalAdvection l⁻¹ (u - fun _ => u y) v x‖ + ‖physicalAdvection l⁻¹ v u x‖ := by
+                dsimp only [T]
+                rw [driftStress, physicalDiv_add (smooth_outerTensor hv hc) (smooth_outerTensor hu hv),
+                  physicalDiv_outer hv hc hc₀, physicalDiv_outer hu hv hv₀, Pi.add_apply]
+                exact norm_add_le _ _
+            _ ≤ (l⁻¹ * Gb * flatDist x y) * ‖spatialGradient l⁻¹ v x‖ + ‖v x‖ * Gb := by
+                gcongr
+                · exact (norm_advection l⁻¹ (u - fun _ => u y) v x).trans (by gcongr; exact hlip)
+                · exact (norm_advection l⁻¹ v u x).trans (by gcongr; exact hG x)
+            _ = Gb * (‖v x‖ + flatDist x y / l * ‖spatialGradient l⁻¹ v x‖) := by field_simp; ring
+      _ ≤ Gb * (waveMassCost P L * τ b) := by gcongr
+      _ = G * waveMassCost P L * b^(-driftForceDecay) := by rw [← h₂]; ring
   · have he := inner_le_top (inv_pos.mpr hl) hv hF
     rw [physicalL1_boxVolume (inv_pos.mpr hl), inv_inv] at he
     simp_rw [real_inner_comm (v _) (u _)]
-    refine he.trans ((mul_le_mul_of_nonneg_right hs hF₀).trans_eq ?_)
-    rw [← h₁]
-    ring
+    calc _ ≤ (∫ x, ‖v x‖ ∂boxVolume l) * Fb := he
+      _ ≤ (waveMassCost P L * τ b) * Fb := by gcongr
+      _ = F * waveMassCost P L * b^(-driftEnergyDecay) := by rw [← h₁]; ring
 
 end
 
@@ -1091,80 +803,28 @@ theorem inputProfile_mass (hl : 0 < l) (hr : 0 < r) (hk : l*r*(1+K.rOut) < 1/2)
     integral_boxVolume hl, integral_norm_periodInput (mul_pos hl hr) hk hξ]
   field_simp
 
-private theorem inputProfile_pair (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
-    (hu : SmoothSlice u) (hum : (∫ t, u t ∂dx) = 0) (hud : divergenceX u = 0)
-    (ξ : Vec) (x : Torus) (A : ℝ) :
-    (∫ t, ⟪u t, (A • profile l r K ξ x) t⟫ ∂boxVolume l) =
-    (∫ t, ⟪u t, (A • inputProfile l r K ξ x) t⟫ ∂boxVolume l) := by
-  have hs := inputProfile_smooth hl hr hk ξ x
-  rw [integral_boxVolume hl, integral_boxVolume hl, ← inputProfile_leray hl hr hk,
-    ← leray_smul hs, ← integral_inner_leray_self_adjoint hu (hs.smul A),
-    leray_eq_self hum hud]
-
 theorem local_pair_bound (hl : 0 < l) (hr : 0 < r) (hk : l*r*(1+K.rOut) < 1/2)
     (hξ : ‖ξ‖ = 1) (hu : SmoothSlice u) (hum : (∫ t, u t ∂dx) = 0) (hud : divergenceX u = 0)
     (hF : ∀ t, flatDist t x < l*r*(1+K.rOut) → ‖u t‖ ≤ F) (A : ℝ) :
     |∫ t, ⟪u t, (A • profile l r K ξ x) t⟫ ∂boxVolume l| ≤ 2*π * (|A| * r^3) * F := by
-  have hk' : l*r*K.rOut < 1/2 := by linarith [mul_pos hl hr]
+  have hk' : l * r * K.rOut < 1 / 2 := by linarith [mul_pos hl hr]
+  have hs := inputProfile_smooth hl hr hk' ξ x
   have hi : Integrable (fun t => ‖(A • inputProfile l r K ξ x) t‖) (boxVolume l) :=
-    ((inputProfile_smooth hl hr hk' ξ x).smul A).continuous.norm.integrable_of_hasCompactSupport
-      (.of_compactSpace _)
-  rw [inputProfile_pair hl hr hk' hu hum hud, ← inputProfile_mass hl hr hk hξ x A,
-    ← integral_mul_const, ← Real.norm_eq_abs]
+    (hs.smul A).continuous.norm.integrable_of_hasCompactSupport (.of_compactSpace _)
+  rw [integral_boxVolume hl, ← inputProfile_leray hl hr hk', ← leray_smul hs,
+    ← integral_inner_leray_self_adjoint hu (hs.smul A), leray_eq_self hum hud,
+    ← integral_boxVolume hl, ← inputProfile_mass hl hr hk hξ x A, ← integral_mul_const,
+    ← Real.norm_eq_abs]
   refine norm_integral_le_of_norm_le (hi.mul_const F) (ae_of_all _ fun t => ?_)
-  rcases lt_or_ge (flatDist t x) (l*r*(1+K.rOut)) with ht | ht
+  rcases lt_or_ge (flatDist t x) (l * r * (1 + K.rOut)) with ht | ht
   · rw [mul_comm]
-    exact (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right (hF t ht) (norm_nonneg _))
+    exact (norm_inner_le_norm _ _).trans (by gcongr; exact hF t ht)
   simp [inputProfile_zero hl hr K ξ x t ht]
-
-private theorem separated_energy_gap (hl : 0 < l) (hr : 0 < r) (hk : l*r*(1+K.rOut) < 1/2)
-    (hξ : ‖ξ‖ = 1) (hs : 0 < s) (hs' : l*s ≤ 1/100)
-    (hK' : K'.rOut ≤ 1) (hη : ‖η‖ = 1)
-    (hd : 0 ≤ d) (hsep : l*d + l*r*(1+K.rOut) ≤ flatDist x y) (A B : ℝ) :
-    |∫ t, ⟪(B • profile l s K' η y) t, (A • profile l r K ξ x) t⟫ ∂boxVolume l| ≤
-      2*π * (|A| * r^3) * (valueTailCost greenCost * (|B| * s^3) / (s+d)^3) := by
-  have hk' : l*s*K'.rOut < 1/2 := by nlinarith [mul_pos hl hs]
-  refine local_pair_bound hl hr hk hξ ((smooth_profile hl hs hk' η y).smul B)
-    (wave_mean hl hs hk' η y B) (wave_solenoidal hl hs hk' η y B) ?_ A
-  intro t ht
-  have hty : d ≤ flatDist t y / l := by
-    rw [le_div_iff₀ hl]
-    have h := flatDist_triangle x t y
-    rw [flatDist_comm x t] at h
-    linarith
-  have hc := value_cost_pos
-  rw [Pi.smul_apply, norm_smul, Real.norm_eq_abs]
-  refine (mul_le_mul_of_nonneg_left (profile_tail hl hs hs' hK' hη y t) (abs_nonneg B)).trans ?_
-  rw [← mul_div_assoc, mul_left_comm |B|]
-  exact div_le_div_of_nonneg_left (by positivity) (by positivity)
-    (pow_le_pow_left₀ (by positivity) (add_le_add le_rfl hty) 3)
 
 @[expose] def crossValueCost : ℝ := 2 * π * (2^3 * valueTailCost greenCost)
 
 theorem crossValueCost_pos : 0 < crossValueCost := by
-  have h := value_cost_pos
-  unfold crossValueCost
-  positivity
-
-private theorem separated_energy (hl : 0 < l) (hr : 0 < r) (hk : l*r*(1+K.rOut) < 1/2)
-    (hξ : ‖ξ‖ = 1) (hs : 0 < s) (hs' : l*s ≤ 1/100)
-    (hK' : K'.rOut ≤ 1) (hη : ‖η‖ = 1)
-    (hd : 0 < d) (hcore : r*(1+K.rOut) ≤ d/2)
-    (hsep : l*d ≤ flatDist x y) (A B : ℝ) :
-    |∫ t, ⟪(B • profile l s K' η y) t, (A • profile l r K ξ x) t⟫ ∂boxVolume l| ≤
-      crossValueCost * (|A| * r^3) * (|B| * s^3 / d^3) := by
-  have hxy : l*(d/2) + l*r*(1+K.rOut) ≤ flatDist x y := by
-    linarith [mul_le_mul_of_nonneg_left hcore hl.le]
-  have hc := value_cost_pos
-  refine (separated_energy_gap hl hr hk hξ hs hs' hK' hη
-    (by positivity : 0 ≤ d/2) hxy A B).trans ?_
-  refine (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left
-    (by positivity : 0 ≤ valueTailCost greenCost * (|B| * s^3))
-    (by positivity : 0 < (d/2)^3)
-    (pow_le_pow_left₀ (by positivity) (le_add_of_nonneg_left hs.le) 3))
-    (by positivity : 0 ≤ 2*π*(|A| * r^3))).trans_eq ?_
-  unfold crossValueCost
-  ring
+  have := value_cost_pos; unfold crossValueCost; positivity
 
 variable {P Q : ℝ}
 
@@ -1179,15 +839,27 @@ theorem new_pair_energy (hl : 0 < l) (hb : 0 < b) (hr : 0 < r)
     |∫ t, ⟪(B • profile l s K' η y) t, (A • profile l r K ξ x) t⟫ ∂boxVolume l| ≤
       crossValueCost * P * Q * b^(-pairValueDecay) := by
   have hd := separation_pos hb
-  have hP := nonneg_of_mul_nonneg_left ((show 0 ≤ |A| * r^3 by positivity).trans hA) (τ_pos hb)
+  have hk' : l * s * K'.rOut < 1 / 2 := by nlinarith [mul_pos hl hs]
   have hc := crossValueCost_pos
-  have ht := τ_pos hb
-  refine (separated_energy hl hr hk hξ hs hs' hK' hη hd hcore hsep A B).trans ?_
-  refine (mul_le_mul (mul_le_mul_of_nonneg_left hA hc.le)
-    (div_le_div_of_nonneg_right hB (pow_pos hd _).le)
-    (by positivity) (by positivity)).trans_eq ?_
-  rw [← pair_value_exponent hb]
-  ring
+  have hP : 0 ≤ P * τ b := (by positivity : 0 ≤ |A| * r^3).trans hA
+  calc _ ≤ 2 * π * (|A| * r^3) *
+          (valueTailCost greenCost * (|B| * s^3) / (separation b / 2)^3) := by
+        refine local_pair_bound hl hr hk hξ ((smooth_profile hl hs hk' η y).smul B)
+          (wave_mean hl hs hk' η y B) (wave_solenoidal hl hs hk' η y B) (fun t ht => ?_) A
+        have hty : separation b / 2 ≤ s + flatDist t y / l := by
+          have htri := flatDist_triangle x t y; rw [flatDist_comm x t] at htri
+          linarith [(le_div_iff₀ hl).mpr (by nlinarith : separation b / 2 * l ≤ flatDist t y)]
+        have := value_cost_pos
+        calc ‖(B • profile l s K' η y) t‖
+            = |B| * ‖profile l s K' η y t‖ := by rw [Pi.smul_apply, norm_smul, Real.norm_eq_abs]
+          _ ≤ |B| * (valueTailCost greenCost * s^3 / (s + flatDist t y / l)^3) := by
+              gcongr; exact profile_tail hl hs hs' hK' hη y t
+          _ = valueTailCost greenCost * (|B| * s^3) / (s + flatDist t y / l)^3 := by ring
+          _ ≤ valueTailCost greenCost * (|B| * s^3) / (separation b / 2)^3 := by gcongr
+    _ = crossValueCost * (|A| * r^3) * (|B| * s^3 / separation b ^ 3) := by
+        unfold crossValueCost; ring
+    _ ≤ crossValueCost * (P * τ b) * (Q * τ b / separation b ^ 3) := by gcongr
+    _ = crossValueCost * P * Q * b^(-pairValueDecay) := by rw [← pair_value_exponent hb]; ring
 
 end
 
@@ -1212,15 +884,6 @@ theorem smooth_inputSlope (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
   have hi := inputProfile_smooth hl hr hk ξ p
   exact (hi.smul A').sub ((smooth_along (hi.smul A) _).smul l)
 
-private theorem leray_inputSlope (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
-    (ξ : Vec) (p : Torus) (A A' : ℝ) (V : Slice) :
-    leray (inputSlope l r K ξ p A A' V) =
-      A' • profile l r K ξ p - l • along (A • ξ + V p) (A • profile l r K ξ p) := by
-  have hi := inputProfile_smooth hl hr hk ξ p
-  rw [inputSlope, leray_sub (hi.smul A') ((smooth_along (hi.smul A) _).smul l),
-    leray_smul hi, leray_smul (smooth_along (hi.smul A) _), leray_along (hi.smul A),
-    leray_smul hi, inputProfile_leray hl hr hk]
-
 /-!
 ## Pulse Equation
 
@@ -1234,66 +897,19 @@ variable {l r A A' : ℝ} {K : Hill.Kernel} {ξ : Vec} {M : TensorField} {u : Sl
 
 def movedTensor (p : Torus) (M : TensorField) : TensorField := fun i j x => M i j (x-p)
 
-private theorem smooth_movedTensor (hM : SmoothTensor M) (p : Torus) :
-    SmoothTensor (movedTensor p M) := by
-  intro i j
-  unfold movedTensor
-  simpa only [sub_eq_add_neg] using smooth_translate (hM i j) (-p)
-
-private theorem tensorDiv_moved (M : TensorField) (p : Torus) :
-    tensorDiv (movedTensor p M) = fun x => tensorDiv M (x-p) := by
-  ext x i
-  rw [tensorDiv_apply, tensorDiv_apply]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  unfold movedTensor
-  simp only [sub_eq_add_neg]
-  exact congrFun (partialX_translate (M i j) (-p) j) x
-
 private theorem projected_moved (hM : SmoothTensor M) (l A : ℝ) (p : Torus) :
     leray (physicalDiv l⁻¹ (A • movedTensor p M)) =
       l • A • fun x => leray (tensorDiv M) (x-p) := by
-  have hs := smoothTensor_smul (smooth_movedTensor hM p) A
-  rw [physicalDiv, inv_inv, leray_smul hs.div, tensorDiv_smul (smooth_movedTensor hM p),
-    leray_smul (smooth_movedTensor hM p).div, tensorDiv_moved]
-  simp only [sub_eq_add_neg]
-  rw [leray_translate hM.div]
-
-private theorem outer_profile (l r A : ℝ) (K : Hill.Kernel) (ξ : Vec) (p : Torus) :
-    outerTensor (A • profile l r K ξ p) (A • profile l r K ξ p) =
-      A^2 • movedTensor p (squareTensor (periodVelocity (l*r) K ξ)) := by
-  ext i j x
-  simp only [profile, squareTensor, movedTensor, outerTensor, Pi.smul_apply, PiLp.smul_apply,
-    smul_eq_mul]
-  ring
-
-private theorem along_profile (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
-    (ξ : Vec) (p : Torus) (A : ℝ) :
-    along (A • ξ) (A • profile l r K ξ p) =
-      A^2 • fun x => along ξ (periodVelocity (l*r) K ξ) (x-p) := by
-  have hs := smooth_profile hl hr hk ξ p
-  ext x i
-  rw [along_apply, Pi.smul_apply, PiLp.smul_apply, smul_eq_mul, along_apply, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have he : partialX j (fun z => profile l r K ξ p z i) x =
-      partialX j (fun z => periodVelocity (l*r) K ξ z i) (x-p) :=
-    congrArg (fun f : Slice => f x i) (partialSlice_center _ _ j)
-  simp only [Pi.smul_apply, PiLp.smul_apply, smul_eq_mul, partialX_const_mul (hs i), he]
-  ring
-
-private theorem profile_travel (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
-    (hξ : ‖ξ‖ = 1) (p : Torus) (A : ℝ) :
-    let w := A • profile l r K ξ p
-    leray (physicalDiv l⁻¹ (outerTensor w w)) =
-      l • along (A • ξ) w + leray (physicalDiv l⁻¹ (shiftedError l r K ξ p A)) := by
-  have ha := mul_pos hl hr
-  have h := sub_eq_iff_eq_add'.mp (periodic_travel_error ha hk hξ)
-  dsimp only
-  rw [outer_profile, projected_moved (smooth_squareTensor (smooth_periodVelocity ha hk ξ)),
-    along_profile hl hr hk, show shiftedError l r K ξ p A =
-      A^2 • movedTensor p (periodError (l*r) K ξ) by rfl,
-    projected_moved (smooth_periodError ha hk hξ), h]
-  funext x
-  simp only [Pi.smul_apply, Pi.add_apply, smul_add]
+  have hm : SmoothTensor (movedTensor p M) := fun i j => by
+    unfold movedTensor; simpa only [sub_eq_add_neg] using smooth_translate (hM i j) (-p)
+  have hd : tensorDiv (movedTensor p M) = fun x => tensorDiv M (x-p) := by
+    ext x i; rw [tensorDiv_apply, tensorDiv_apply]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    unfold movedTensor; simp only [sub_eq_add_neg]
+    exact congrFun (partialX_translate (M i j) (-p) j) x
+  rw [physicalDiv, inv_inv, leray_smul (smoothTensor_smul hm A).div, tensorDiv_smul hm,
+    leray_smul hm.div, hd]
+  simp only [sub_eq_add_neg, leray_translate hM.div]
 
 @[expose] def pulseTransport (u : Slice) (c : Vec) :=
   outerTensor u u + outerTensor u (fun _ => c)
@@ -1301,19 +917,6 @@ private theorem profile_travel (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
 theorem smooth_pulseTransport (hu : SmoothSlice u) (c : Vec) :
     SmoothTensor (pulseTransport u c) :=
   smoothTensor_add (smooth_outerTensor hu hu) (smooth_outerTensor hu (fun _ => contDiff_const))
-
-private theorem pulse_transport_div (hu : SmoothSlice u) (l : ℝ) (c : Vec) :
-    physicalDiv l⁻¹ (pulseTransport u c) = physicalDiv l⁻¹ (outerTensor u u) + l • along c u := by
-  have hc : SmoothSlice (fun _ => c) := fun _ => contDiff_const
-  have he : outerTensor u (fun _ => c) = directionalTensor u c := by
-    ext i j x
-    exact mul_comm _ _
-  rw [pulseTransport, physicalDiv_add (smooth_outerTensor hu hu) (smooth_outerTensor hu hc), he,
-    physicalDiv, physicalDiv, tensorDiv_directionalTensor hu, inv_inv]
-
-private theorem along_add_direction (a c : Vec) (u : Slice) :
-    along (a+c) u = along a u + along c u := by
-  simp only [along, PiLp.add_apply, add_smul, Finset.sum_add_distrib]
 
 theorem pulse_equation (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (hξ : ‖ξ‖ = 1) (p : Torus) (A A' : ℝ) (V : Slice) :
@@ -1323,19 +926,40 @@ theorem pulse_equation (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     leray (A' • inputProfile l r K ξ p) +
       leray (physicalDiv l⁻¹ (shiftedError l r K ξ p A)) := by
   intro w
-  have hw : SmoothSlice w := (smooth_profile hl hr hk ξ p).smul A
+  have ha := mul_pos hl hr; have hs := smooth_profile hl hr hk ξ p
+  have hw : SmoothSlice w := hs.smul A
   have hw₀ : leray w = w :=
     leray_eq_self (wave_mean hl hr hk ξ p A) (wave_solenoidal hl hr hk ξ p A)
-  have hd : SmoothSlice (physicalDiv l⁻¹ (outerTensor w w)) :=
-    (smooth_outerTensor hw hw).div.smul _
   have hi := inputProfile_smooth hl hr hk ξ p
-  rw [pulse_transport_div hw, leray_add hd ((smooth_along hw _).smul l),
-    leray_smul (smooth_along hw _), leray_along hw, hw₀,
-    leray_inputSlope hl hr hk, leray_smul hi, inputProfile_leray hl hr hk,
-    along_add_direction, smul_add]
-  dsimp only [w]
-  rw [profile_travel hl hr hk hξ p A]
-  abel
+  have htrans : physicalDiv l⁻¹ (pulseTransport w (V p)) =
+      physicalDiv l⁻¹ (outerTensor w w) + l • along (V p) w := by
+    have hc : SmoothSlice (fun _ => V p) := fun _ => contDiff_const
+    have he : outerTensor w (fun _ => V p) = directionalTensor w (V p) := by
+      ext i j x; exact mul_comm _ _
+    rw [pulseTransport, physicalDiv_add (smooth_outerTensor hw hw) (smooth_outerTensor hw hc), he,
+      physicalDiv, physicalDiv, tensorDiv_directionalTensor hw, inv_inv]
+  have houter : outerTensor w w = A^2 • movedTensor p (squareTensor (periodVelocity (l*r) K ξ)) := by
+    ext i j x; simp only [w, profile, squareTensor, movedTensor, outerTensor, Pi.smul_apply,
+      PiLp.smul_apply, smul_eq_mul]; ring
+  have halong : along (A • ξ) w = A^2 • fun x => along ξ (periodVelocity (l*r) K ξ) (x-p) := by
+    ext x i
+    rw [along_apply, Pi.smul_apply, PiLp.smul_apply, smul_eq_mul, along_apply, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    have he : partialX j (fun z => profile l r K ξ p z i) x =
+        partialX j (fun z => periodVelocity (l*r) K ξ z i) (x-p) :=
+      congrArg (fun f : Slice => f x i) (partialSlice_center _ _ j)
+    simp only [w, Pi.smul_apply, PiLp.smul_apply, smul_eq_mul, partialX_const_mul (hs i), he]; ring
+  have hd : SmoothSlice (physicalDiv l⁻¹ (outerTensor w w)) := (smooth_outerTensor hw hw).div.smul _
+  rw [htrans, leray_add hd ((smooth_along hw _).smul l), leray_smul (smooth_along hw _),
+    leray_along hw, hw₀, inputSlope, leray_sub (hi.smul A') ((smooth_along (hi.smul A) _).smul l),
+    leray_smul hi, leray_smul (smooth_along (hi.smul A) _), leray_along (hi.smul A),
+    leray_smul hi, inputProfile_leray hl hr hk,
+    show along (A • ξ + V p) w = along (A • ξ) w + along (V p) w by
+      simp only [along, PiLp.add_apply, add_smul, Finset.sum_add_distrib], smul_add,
+    houter, projected_moved (smooth_squareTensor (smooth_periodVelocity ha hk ξ)), halong,
+    show shiftedError l r K ξ p A = A^2 • movedTensor p (periodError (l*r) K ξ) by rfl,
+    projected_moved (smooth_periodError ha hk hξ), sub_eq_iff_eq_add'.mp (periodic_travel_error ha hk hξ)]
+  funext x; simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_add]; abel
 
 theorem pulse_equation_pair (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (hξ : ‖ξ‖ = 1) (p : Torus) (A A' : ℝ) (V : Slice) (φ : SpatialTest) :
@@ -1345,18 +969,15 @@ theorem pulse_equation_pair (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     boxPair l⁻¹ φ (A' • inputProfile l r K ξ p) +
       boxPair l⁻¹ φ (physicalDiv l⁻¹ (shiftedError l r K ξ p A)) := by
   intro w
-  have hw : SmoothSlice w := (smooth_profile hl hr hk ξ p).smul A
-  have hZ := smooth_inputSlope hl hr hk ξ p A A' V
   have hT : SmoothSlice (physicalDiv l⁻¹ (pulseTransport w (V p))) :=
-    (smooth_pulseTransport hw _).div.smul _
+    (smooth_pulseTransport ((smooth_profile hl hr hk ξ p).smul A) _).div.smul _
   have hQ : SmoothSlice (physicalDiv l⁻¹ (shiftedError l r K ξ p A)) :=
     (smooth_shiftedError hl hr hk hξ p A).div.smul _
   have hI := (inputProfile_smooth hl hr hk ξ p).smul A'
   have he := congrArg (boxPair l⁻¹ φ) (pulse_equation hl hr hk hξ p A A' V)
-  rw [boxPair_add _ _ (smooth_leray hZ) (smooth_leray hT),
+  rwa [boxPair_add _ _ (smooth_leray (smooth_inputSlope hl hr hk ξ p A A' V)) (smooth_leray hT),
     boxPair_add _ _ (smooth_leray hI) (smooth_leray hQ), boxPair_leray (inv_pos.mpr hl) _ hT,
     boxPair_leray (inv_pos.mpr hl) _ hI, boxPair_leray (inv_pos.mpr hl) _ hQ] at he
-  exact he
 
 end
 
@@ -1377,61 +998,22 @@ variable {l r a b t d : ℝ} {u : Slice} {X : ℝ → Vec} {A : ℝ → ℝ}
 
 @[expose] def shifted (u : Slice) (p : Torus) : Slice := fun x => u (x-p)
 
-private theorem shifted_smooth (hu : SmoothSlice u) (p : Torus) : SmoothSlice (shifted u p) := by
-  intro i
-  simpa only [shifted,sub_eq_add_neg] using smooth_translate (hu i) (-p)
-
 private theorem shifted_partial (u : Slice) (p : Torus) (j : Axis) :
     partialSlice j (shifted u p) = shifted (partialSlice j u) p := by
   ext x i
-  simpa only [partialSlice_apply,shifted,sub_eq_add_neg] using
+  simpa only [partialSlice_apply, shifted, sub_eq_add_neg] using
     congrFun (partialX_translate (fun y => u y i) (-p) j) x
 
 theorem shifted_partials (u : Slice) (p : Torus) (L : List Axis) :
     partialsSlice L (shifted u p) = shifted (partialsSlice L u) p := by
   induction L with
   | nil => rfl
-  | cons j L ih => rw [partialsSlice_cons,ih,shifted_partial,partialsSlice_cons]
-
-private theorem shifted_along (u : Slice) (p : Torus) (v : Vec) :
-    along v (shifted u p) = shifted (along v u) p := by
-  funext x
-  simp only [along,Finset.sum_apply,Pi.smul_apply,shifted_partial]
-  rfl
+  | cons j L ih => rw [partialsSlice_cons, ih, shifted_partial, partialsSlice_cons]
 
 theorem along_smul_input (hu : SmoothSlice u) (A : ℝ) (v : Vec) :
     along v (A • u) = A • along v u := by
-  simp only [along,partialSlice_smul hu, Finset.smul_sum]
+  simp only [along, partialSlice_smul hu, Finset.smul_sum]
   exact Finset.sum_congr rfl fun j _ => smul_comm _ _ _
-
-private theorem fderiv_along (hu : SmoothSlice u) (x v : Vec) :
-    fderiv ℝ (u ∘ wrap) x v = along v u (wrap x) := by
-  have h := congrArg (fderiv ℝ (u ∘ wrap) x) (axis_decomposition v)
-  rw [← h]
-  simp only [map_sum,map_smul,fderiv_wrap_axis hu,along,Finset.sum_apply,Pi.smul_apply]
-
-private theorem shifted_hasDerivAt (hu : SmoothSlice u) {v : Vec} (hX : HasDerivAt X v t)
-    (l : ℝ) (x : Torus) :
-    HasDerivAt (fun s => shifted u (scaledWrap l (X s)) x)
-      (-(l • along v (shifted u (scaledWrap l (X t))) x)) t := by
-  have hf : ContDiff ℝ ∞ (u ∘ wrap) :=
-    ContDiff.comp (g := fun y => u (project y)) hu.contDiff PiLp.contDiff_ofLp
-  have ht : HasDerivAt (fun s => rep x - l • X s) (-(l • v)) t := by
-    simpa using ((hX.const_smul l).hasFDerivAt.const_sub (rep x)).hasDerivAt
-  have h := (hf.differentiable (by simp) _).hasFDerivAt.comp_hasDerivAt t ht
-  rw [map_neg,map_smul,fderiv_along hu] at h
-  simp only [Function.comp_def,wrap_sub,wrap_rep] at h
-  rw [shifted_along]
-  exact h
-
-private theorem scaled_shift_hasDerivAt (hu : SmoothSlice u) {v : Vec} (hX : HasDerivAt X v t)
-    (hA : HasDerivAt A d t) (l : ℝ) (x : Torus) :
-    HasDerivAt (fun s => A s • shifted u (scaledWrap l (X s)) x)
-      (d • shifted u (scaledWrap l (X t)) x -
-       l • along v (A t • shifted u (scaledWrap l (X t))) x) t := by
-  refine (hA.smul (shifted_hasDerivAt hu hX l x)).congr_deriv ?_
-  rw [along_smul_input (shifted_smooth hu _),Pi.smul_apply,smul_neg,smul_comm (A t)]
-  abel
 
 @[expose] def movingInput (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (A : ℝ → ℝ) (X : ℝ → Vec)
     (s : ℝ) : Slice := A s • inputProfile l r K ξ (scaledWrap l (X s))
@@ -1440,8 +1022,28 @@ theorem movingInput_derivative (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (hX : CenterMotion l (Icc a b) V A ξ X) (ht : t ∈ Ioo a b) (hA : HasDerivAt A d t)
     (x : Torus) :
     HasDerivAt (fun s => movingInput l r K ξ A X s x)
-      (inputSlope l r K ξ (scaledWrap l (X t)) (A t) d (V t) x) t :=
-  scaled_shift_hasDerivAt (smooth_periodInput (mul_pos hl hr) hk ξ) (hX.interior ht) hA l x
+      (inputSlope l r K ξ (scaledWrap l (X t)) (A t) d (V t) x) t := by
+  set u := periodInput (l * r) K ξ; set p := scaledWrap l (X t); set v := A t • ξ + V t p
+  have hu : SmoothSlice u := smooth_periodInput (mul_pos hl hr) hk ξ
+  have hsh : HasDerivAt (fun s => shifted u (scaledWrap l (X s)) x) (-(l • along v (shifted u p) x)) t := by
+    have hf : ContDiff ℝ ∞ (u ∘ wrap) :=
+      ContDiff.comp (g := fun y => u (project y)) hu.contDiff PiLp.contDiff_ofLp
+    have hdt : HasDerivAt (fun s => rep x - l • X s) (-(l • v)) t := by
+      simpa [v, p] using (((hX.interior ht).const_smul l).hasFDerivAt.const_sub (rep x)).hasDerivAt
+    have hcomp := (hf.differentiable (by simp) _).hasFDerivAt.comp_hasDerivAt t hdt
+    have hfd (y w : Vec) : fderiv ℝ (u ∘ wrap) y w = along w u (wrap y) := by
+      rw [← congrArg (fderiv ℝ (u ∘ wrap) y) (axis_decomposition w)]
+      simp only [map_sum, map_smul, fderiv_wrap_axis hu, along, Finset.sum_apply, Pi.smul_apply]
+    have hsa (q : Torus) (w : Vec) : along w (shifted u q) = shifted (along w u) q := by
+      funext z; simp only [along, Finset.sum_apply, Pi.smul_apply, shifted_partial]; rfl
+    rw [map_neg, map_smul, hfd] at hcomp
+    simp only [Function.comp_def, wrap_sub, wrap_rep] at hcomp
+    rwa [hsa]
+  refine (hA.smul hsh).congr_deriv ?_
+  change _ = d • shifted u p x - l • along v (A t • shifted u p) x
+  have hsm : SmoothSlice (shifted u p) := fun i => by
+    simpa only [shifted, sub_eq_add_neg] using smooth_translate (hu i) (-p)
+  rw [along_smul_input hsm, Pi.smul_apply, smul_neg, smul_comm (A t)]; abel
 
 end
 
@@ -1463,18 +1065,17 @@ theorem pulse_extension {F : Type*} [NormedAddCommGroup F]
     (h : LipschitzOnWith C u (Icc a b))
     (hzero : ∀ t, t ≤ a ∨ b ≤ t → u t = 0) : LipschitzWith C u := by
   have he (t : ℝ) : u (projIcc a b hab t) = u t := by
-    rcases le_or_gt t a with ht|ht
-    · rw [projIcc_of_le_left hab ht]
-      exact (hzero a (.inl le_rfl)).trans (hzero t (.inl ht)).symm
-    rcases le_or_gt b t with ht'|ht'
-    · rw [projIcc_of_right_le hab ht']
-      exact (hzero b (.inr le_rfl)).trans (hzero t (.inr ht')).symm
-    rw [projIcc_of_mem hab ⟨ht.le,ht'.le⟩]
+    rcases le_or_gt t a with ht | ht
+    · rw [projIcc_of_le_left hab ht, hzero a (.inl le_rfl), hzero t (.inl ht)]
+    rcases le_or_gt b t with ht' | ht'
+    · rw [projIcc_of_right_le hab ht', hzero b (.inr le_rfl), hzero t (.inr ht')]
+    rw [projIcc_of_mem hab ⟨ht.le, ht'.le⟩]
   refine LipschitzWith.of_dist_le_mul fun s t => ?_
-  rw [← he s, ← he t]
-  refine (h.dist_le_mul _ (projIcc a b hab s).property _ (projIcc a b hab t).property).trans ?_
-  exact mul_le_mul_of_nonneg_left (by simpa using! (LipschitzWith.projIcc hab).dist_le_mul s t)
-    C.coe_nonneg
+  calc dist (u s) (u t) = dist (u (projIcc a b hab s)) (u (projIcc a b hab t)) := by rw [he, he]
+    _ ≤ C * dist (projIcc a b hab s) (projIcc a b hab t) :=
+        h.dist_le_mul _ (projIcc a b hab s).property _ (projIcc a b hab t).property
+    _ ≤ C * dist s t := by
+        gcongr; simpa using! (LipschitzWith.projIcc hab).dist_le_mul s t
 
 end
 

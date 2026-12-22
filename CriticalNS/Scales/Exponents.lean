@@ -779,7 +779,7 @@ macro "scale_lp" : tactic =>
 via ring normalization. -/
 macro "scale_rpow " hb:term : tactic =>
   `(tactic| (
-    have _hb_pos : 0 < _ := $hb
+    have _hb_pos : (0 : ℝ) < _ := $hb
     repeat first
       | rw [Real.sqrt_eq_rpow]
       | rw [← Real.rpow_natCast]
