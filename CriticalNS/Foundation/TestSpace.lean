@@ -28,17 +28,17 @@ Monograph chapter `CriticalNS.Foundation.TestSpace` consolidating 10 topological
 public section
 noncomputable section
 
-section Shard_Profile
+
+namespace CriticalNS
 
 /-!
-# Basic Properties of Prescribed-Energy Profiles and Lebesgue Interpolation
+## Basic Properties of Prescribed-Energy Profiles and Lebesgue Interpolation
 
 Establishes probability-measure normalization on `𝕋³`, zero-solution properties, equivalence
 between kinetic-energy vanishing and almost-everywhere rest, internal localization-constant
 scaling (`small_coefficient`), and `L^p`–`L^∞` norm interpolation.
 -/
 
-namespace CriticalNS
 open MeasureTheory Set Filter
 open scoped Topology ContDiff ENNReal NNReal
 
@@ -162,21 +162,18 @@ theorem lp_interpolate (hp : 0 < p) (hpq : p ≤ q)
 
 end
 
+
 end CriticalNS
 
-end Shard_Profile
-
-section Shard_Rotations
+namespace CriticalNS.Rotations
 
 /-!
-# Orientation-Preserving Signed Permutation Group for Localization
+## Orientation-Preserving Signed Permutation Group for Localization
 
 Elements record the input coordinate and sign for each output coordinate, giving a unified action
 on Euclidean vectors, integer frequencies, and torus points. Orbit sums range over the group
 directly so multiplicities are preserved even when distinct nominal orbits coincide.
 -/
-
-namespace CriticalNS.Rotations
 
 open MeasureTheory Module
 open scoped RealInnerProductSpace
@@ -387,7 +384,6 @@ private theorem matrix_unitary (g : Gamma) : matrix g ∈ Matrix.unitaryGroup Ax
   rw [← Matrix.inv_eq_right_inv (matrix_mul_transpose g)]
   exact (Matrix.inv_eq_left_inv (by rw [← matrix_mul, inv_mul_cancel, matrix_one])).symm
 
-
 /-- Two coordinate half-turns suffice to rule out nontrivial fixed vectors. -/
 theorem eq_zero_of_fixed {x : Vec} (h : ∀ g, rotate g x = x) : x = 0 := by
   have ha := h (fromSigns 1 (-1) 1)
@@ -521,14 +517,11 @@ theorem average_eq_zero_of_radius {f : Slice} {r : ℝ} (hf : ∀ x, r < flatDis
     exact hx
   simp [average, orbit, push, h]
 
+
 end CriticalNS.Rotations
 
-end Shard_Rotations
-
-section Shard_Notation
-
 /-!
-# Scoped Analytic Notation, `ENNReal` Norm Ergonomics, and Domain `positivity` Extensions
+## Scoped Analytic Notation, `ENNReal` Norm Ergonomics, and Domain `positivity` Extensions
 
 Provides:
 * `open scoped CriticalNS` notation for torus integration (`∫𝕋 x, f`), spatial `L^p` / weak-`L³`
@@ -538,6 +531,8 @@ Provides:
 * `positivity` tactic extensions for `CriticalNS.energy`, `CriticalNS.superlevel`, and
   `CriticalNS.flatDist`.
 -/
+
+section
 
 namespace CriticalNS
 
@@ -659,13 +654,16 @@ meta def evalCriticalNSFlatDist : PositivityExt where eval {u α} _zα pα? e :=
 
 end Mathlib.Meta.Positivity
 
-end Shard_Notation
-
-section Shard_Series
-
-/-! Series limits shared by Sections 4.3 and 5.3, with representatives independent of `p`. -/
+end
 
 namespace CriticalNS
+
+/-!
+## Series
+
+Series limits shared by Sections 4.3 and 5.3, with representatives independent of `p`.
+-/
+
 open MeasureTheory Set Filter
 open scoped Topology ENNReal
 
@@ -778,14 +776,16 @@ theorem SummableIn.limit {p : ℝ} {w : ℕ → Velocity} (h : SummableIn p w) (
     filter_upwards [he] with x hx
     exact Finset.sum_congr rfl (fun k _ => hx k)
 
+
 end CriticalNS
 
-end Shard_Series
-
-section Shard_TailMoment
-
-/-! Strict superlevel sets on finite-measure spaces, keeping arbitrary moments and exponent gaps before optimizing near the endpoint. -/
 namespace CriticalNS.Tail
+
+/-!
+## Tail Moment
+
+Strict superlevel sets on finite-measure spaces, keeping arbitrary moments and exponent gaps before optimizing near the endpoint.
+-/
 
 open MeasureTheory Filter
 open scoped ENNReal Real Topology
@@ -803,15 +803,19 @@ theorem strict_level (hp : 0 < p) (hr : 0 < R) (hf : MemLp f (ENNReal.ofReal p) 
   intro x hx
   exact Real.rpow_le_rpow hr.le (le_of_lt hx) hp.le
 
+
 end CriticalNS.Tail
 
-end Shard_TailMoment
-
-section Shard_Tests
-
-/-! Continuous test functions and spatial derivatives on the torus induced via periodic lifts. -/
-
 namespace CriticalNS
+
+/-!
+## Tests
+
+Continuous test functions and spatial derivatives on the torus induced via periodic lifts.
+-/
+
+section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff ENNReal
 
@@ -946,16 +950,15 @@ theorem Test.memLp {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
     MemLp (Function.uncurry φ) p (timeSpace I) :=
   h.continuous.memLp_of_hasCompactSupport h.compact
 
+end
 
-end CriticalNS
+/-!
+## Pairing
 
-end Shard_Tests
+Strong-limit stability for linear and quadratic test pairings, shared between spacetime and fixed-time slices.
+-/
 
-section Shard_Pairing
-
-/-! Strong-limit stability for linear and quadratic test pairings, shared between spacetime and fixed-time slices. -/
-
-namespace CriticalNS
+section
 
 open MeasureTheory Filter Set
 open scoped ENNReal Topology
@@ -1108,16 +1111,15 @@ theorem StrongLimit.localized {x₀ : Torus} {r : ℝ}
 
 end
 
+end
 
-end CriticalNS
+/-!
+## Core Geometry
 
-end Shard_Pairing
+Flat torus distance and small-ball volume estimates with respect to the normalized Haar measure `dx`.
+-/
 
-section Shard_CoreGeometry
-
-/-! Flat torus distance and small-ball volume estimates with respect to the normalized Haar measure `dx`. -/
-
-namespace CriticalNS
+section
 
 open MeasureTheory Set Filter
 open scoped ENNReal Topology
@@ -1125,7 +1127,6 @@ open scoped ENNReal Topology
 theorem haar_unit_eq_volume :
     (AddCircle.haarAddCircle : Measure UnitAddCircle) = volume := by
   simpa using (AddCircle.volume_eq_smul_haarAddCircle (T := 1)).symm
-
 
 theorem flatDist_self (x : Torus) : flatDist x x = 0 := by simp [flatDist]
 
@@ -1188,15 +1189,15 @@ theorem flat_ball_lower (y : Torus) {r : ℝ} (hr : 0 ≤ r) (hr' : r ≤ 1) :
     r ^ 3 ≤ dx.real {x | flatDist x y ≤ r} :=
   (coreCube_volume y hr hr').symm.le.trans (measureReal_mono (coreCube_subset y hr))
 
-end CriticalNS
+end
 
-end Shard_CoreGeometry
+/-!
+## Weak Limit
 
-section Shard_WeakLimit
+Closure of the weak momentum equation and divergence-free condition under strong `L²` convergence.
+-/
 
-/-! Closure of the weak momentum equation and divergence-free condition under strong `L²` convergence. -/
-
-namespace CriticalNS
+section
 
 open MeasureTheory Filter Set
 open scoped ENNReal Topology
@@ -1336,20 +1337,22 @@ theorem solvesOn_iff :
     exact ⟨hu, fun ψ hψ => ⟨hu.integrable_divPair hψ, hd ψ hψ⟩,
       fun φ hφ hs => ⟨hu.integrable_momentumPair hφ, hm φ hφ hs⟩⟩
 
+end
 
 end CriticalNS
 
-end Shard_WeakLimit
+/-!
+## Chart
 
-section Shard_Chart
+Measure-preserving chart identifying the unit torus with the centered half-open cube and associated change of variables.
+-/
 
-/-! Measure-preserving chart identifying the unit torus with the centered half-open cube and associated change of variables. -/
+section
 
 namespace CriticalNS.Chart
 
 open Set Filter MeasureTheory
 open scoped Topology ENNReal ContDiff RealInnerProductSpace
-
 
 @[expose] def lower (_ : Axis) : ℝ := -(1/2)
 @[expose] def cube : Set Vec := {x | ∀ i, x i ∈ Ioc (lower i) (lower i + 1)}
@@ -1503,7 +1506,6 @@ theorem cube_volume : volume cube = 1 := by
   have h := rep_preserving.measure_preimage (MeasurableSet.univ.nullMeasurableSet)
   simpa [dx] using h.symm
 
-
 end CriticalNS.Chart
 
 namespace CriticalNS.Rotations
@@ -1520,4 +1522,4 @@ theorem flatDist_wrap_le (x y : Vec) : flatDist (wrap x) (wrap y) ≤ dist x y :
 
 end CriticalNS.Rotations
 
-end Shard_Chart
+end

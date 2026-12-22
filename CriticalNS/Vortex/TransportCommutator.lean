@@ -27,17 +27,16 @@ Monograph chapter `CriticalNS.Vortex.TransportCommutator` consolidating 10 topol
 public section
 noncomputable section
 
-section Shard_DampedTimeSum
+
+namespace CriticalNS.Damped
 
 /-!
-# Heat-Decay Sums under Spaced Sampling
+## Heat-Decay Sums under Spaced Sampling
 
 Impulses need not be indexed by consecutive integers; distinct starting times
 need only be separated by at least τ. Absolute summation retains the full heat
 decay rate and is used solely for the L¹ endpoint and time-cutoff tails.
 -/
-
-namespace CriticalNS.Damped
 
 open Set
 
@@ -145,15 +144,16 @@ theorem Spaced.weighted_prefix {D W : ℝ} {ω : ι → ℝ}
   exact Finset.sum_le_sum fun j hj => mul_le_mul_of_nonneg_right
     (hb j (hJ (hJ' hj)) (Finset.mem_filter.mp (hJ' hj)).2) (by positivity)
 
+
 end CriticalNS.Damped
 
-end Shard_DampedTimeSum
-
-section Shard_DensityLaw
-
-/-! Pushforward of a finite nonnegative density, preserving total mass first and normalizing to a probability measure when the mass is positive. -/
-
 namespace CriticalNS
+
+/-!
+## Density Law
+
+Pushforward of a finite nonnegative density, preserving total mass first and normalizing to a probability measure when the mass is positive.
+-/
 
 open MeasureTheory Set Filter
 open scoped ENNReal Topology
@@ -202,13 +202,13 @@ theorem ae_densityLaw (μ : Measure X) (w : X → ℝ) (hS : Measurable S)
 
 end CriticalNS
 
-end Shard_DensityLaw
-
-section Shard_DirectionLaw
-
-/-! Radial projection of normalized volume on the three-dimensional unit ball onto the sphere, proving invariance under all orthogonal transformations in the ambient space before passing to the compact option space. -/
-
 namespace CriticalNS.Directions
+
+/-!
+## Direction Law
+
+Radial projection of normalized volume on the three-dimensional unit ball onto the sphere, proving invariance under all orthogonal transformations in the ambient space before passing to the compact option space.
+-/
 
 open MeasureTheory Set Filter Metric CriticalNS.Fourier Chart Rotations
 open scoped Real RealInnerProductSpace Topology ContDiff ENNReal
@@ -299,13 +299,13 @@ theorem integral_sphereLaw {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
 
 end CriticalNS.Directions
 
-end Shard_DirectionLaw
-
-section Shard_TransportTime
-
-/-! Section 3: two-time derivatives of damped transport on closed time intervals retaining both endpoints. -/
-
 namespace CriticalNS.Damped
+
+/-!
+## Transport Time
+
+Section 3: two-time derivatives of damped transport on closed time intervals retaining both endpoints.
+-/
 
 open Set Filter PDE.Analysis PDE.Analysis.ODE
 open scoped ContDiff NNReal Topology
@@ -493,15 +493,16 @@ finitely many derivatives it suffices to take the minimum of the respective δ. 
     ∃ δ : ℝ, 0 < δ ∧ ∀ r ∈ I, ∀ t ∈ I, |r - t| < δ → ∀ x ∈ S,
       |jet w l (Y r) x - jet w l (Y t) x - (r - t) * jet w l (G t) x| ≤ ε * |r - t|
 
+
 end CriticalNS.Damped
 
-end Shard_TransportTime
-
-section Shard_WindowMass
-
-/-! The squared mass of the primary pulse is computed exactly from the complementary identity, with the primitive integrated from −∞. -/
-
 namespace CriticalNS.Pulse
+
+/-!
+## Window Mass
+
+The squared mass of the primary pulse is computed exactly from the complementary identity, with the primitive integrated from −∞.
+-/
 
 open Set Filter
 open scoped Topology ContDiff
@@ -591,13 +592,15 @@ theorem primitive_zero {s : ℝ} (hs : s ≤ -(1/4:ℝ)) : primitive s = 0 := by
 
 end CriticalNS.Pulse
 
-end Shard_WindowMass
-
-section Shard_TransportCommutator
-
-/-! Section 3: Duhamel formula and diffusion commutator under arbitrary weighted spatial partial derivatives. -/
-
 namespace CriticalNS.Damped
+
+/-!
+## Transport Commutator
+
+Section 3: Duhamel formula and diffusion commutator under arbitrary weighted spatial partial derivatives.
+-/
+
+section
 
 open Set Filter PDE.Analysis PDE.Analysis.ODE
 open scoped ContDiff NNReal Topology
@@ -684,17 +687,17 @@ private theorem transport_laplace_commutator (hv : IsC1FieldOn u Du a b K)
   have he := transport_duhamel hv hu hκ ht hs hZ.laplace (hn hH.laplace) hd w l x
   simpa only [Z, H, transport_self hv.isLipschitzFieldOn κ hs, sub_eq_add_neg] using he
 
-end CriticalNS.Damped
+end
 
-end Shard_TransportCommutator
+/-!
+## Transport Torus
 
-section Shard_TransportTorus
+Section 3: returns the two-time derivatives of U and the diffusion commutator to the unit torus.
+-/
 
-/-! Section 3: returns the two-time derivatives of U and the diffusion commutator to the unit torus. -/
+section
 
-namespace CriticalNS.Damped
-
-open Chart Flow Fourier Set PDE.Analysis PDE.Analysis.ODE
+open Chart Flow CriticalNS.Fourier Set PDE.Analysis PDE.Analysis.ODE
 open scoped NNReal ContDiff
 
 variable {a b r s t : ℝ} {K : ℝ≥0}
@@ -849,21 +852,17 @@ theorem advect_laplacian_commutator (hv : IsC1FieldOn u Du a b K)
       |partialsSlice l (F r) x i - partialsSlice l (F t) x i -
         (r - t) * partialsSlice l (G t) x i| ≤ ε * |r - t|
 
-end CriticalNS.Damped
-
-end Shard_TransportTorus
-
-section Shard_DampedPrefix
+end
 
 /-!
-# Prefix Sums Using Two Evolution Times
+## Prefix Sums Using Two Evolution Times
 
 The intermediate time σ determines which atoms enter the sum and sets the
 transport terminal time, while the final time t remains inside the weights and
 heat-evolution inputs. Signs and finite summation precede any norm estimates.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Chart CriticalNS.Fourier CriticalNS.Scheme Set PDE.Analysis.ODE
 
@@ -945,17 +944,17 @@ theorem block_transfer (hL : 0 < L) (hρ : ∀ i ∈ J, 0 < ρ i)
   refine Finset.sum_congr rfl fun i hi => ?_
   rw [solution_smul, solution_comp hL hρ hv hσ hs (hr i hi)]
 
-end CriticalNS.Damped
+end
 
-end Shard_DampedPrefix
+/-!
+## Jet Commutator
 
-section Shard_JetCommutator
+Section 3: controls [Δ, B] via the same ordered-derivative commutation remainder, retaining constants at every order.
+-/
 
-/-! Section 3: controls [Δ, B] via the same ordered-derivative commutation remainder, retaining constants at every order. -/
+section
 
-namespace CriticalNS.Damped
-
-open Set Chart Fourier Hill ContinuousLinearMap
+open Set Chart CriticalNS.Fourier Hill ContinuousLinearMap
 open scoped ContDiff NNReal
 
 variable {u : ℝ → Vec → Vec} {κ : ℝ → Vec → ℝ} {t : ℝ} {f : Vec → ℝ}
@@ -1097,17 +1096,17 @@ private theorem MajorizedAt.jet_diffusion (h : MajorizedAt d k S V (u t) (M t) x
   rw [hs, jet_const_mul (smooth_step hM d i), abs_mul, abs_of_nonneg hc, mul_assoc]
   exact mul_le_mul_of_nonneg_left (h.envelope i p (hp.trans_le hm)) hc
 
-end CriticalNS.Damped
+end
 
-end Shard_JetCommutator
+/-!
+## Commutator Norm
 
-section Shard_CommutatorNorm
+Section 3: diffusion commutator bound for individual ordered partial derivatives, preserving physical volume and derivative scaling.
+-/
 
-/-! Section 3: diffusion commutator bound for individual ordered partial derivatives, preserving physical volume and derivative scaling. -/
+section
 
-namespace CriticalNS.Damped
-
-open Set MeasureTheory Chart Fourier
+open Set MeasureTheory Chart CriticalNS.Fourier
 open scoped ContDiff ENNReal NNReal
 
 variable {u : ℝ → Vec → Vec} {M : ℝ → Vec → ℝ} {a b t d c : ℝ}
@@ -1213,6 +1212,6 @@ theorem weighted_order_physical {g : Slice} (hg : Integrable g dx)
     eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable,
     ofReal_integral_norm_eq_lintegral_eNorm hg]
 
-end CriticalNS.Damped
+end
 
-end Shard_CommutatorNorm
+end CriticalNS.Damped

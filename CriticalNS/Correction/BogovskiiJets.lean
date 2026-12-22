@@ -27,11 +27,17 @@ Monograph chapter `CriticalNS.Correction.BogovskiiJets` consolidating 17 topolog
 public section
 noncomputable section
 
-section Shard_BogovskiiRate
-
-/-! Logarithmic radial derivative of the normalized segment density. Factoring out R'/R leaves a kernel of the same scale as the original density. -/
 
 namespace CriticalNS.Bogovskii
+
+/-!
+## Bogovskii Rate
+
+Logarithmic radial derivative of the normalized segment density. Factoring out R'/R leaves a kernel of the same scale as the original density.
+-/
+
+section
+
 open Set MeasureTheory Metric
 open scoped ContDiff
 
@@ -86,14 +92,17 @@ theorem density_hasDerivAt (hR : ∀ s, 0 < R s) (ht : HasDerivAt R d t) (x : Ve
   simp only [Function.comp_apply,densityRate,rateProfile,map_smul,smul_eq_mul,Nat.cast_ofNat,Pi.inv_apply,Pi.pow_apply]
   field_simp
   ring
-end CriticalNS.Bogovskii
 
-end Shard_BogovskiiRate
+end
 
-section Shard_BogovskiiSlab
+/-!
+## Bogovskii Slab
 
-/-! For fixed segment parameters, move all spatial derivatives from the input onto the density and displacement to avoid derivative loss on the input. -/
-namespace CriticalNS.Bogovskii
+For fixed segment parameters, move all spatial derivatives from the input onto the density and displacement to avoid derivative loss on the input.
+-/
+
+section
+
 open Set Metric MeasureTheory
 open scoped ContDiff
 
@@ -238,18 +247,20 @@ private theorem dirs_weighted_eq (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ 
     exact (intervalIntegral.integral_add
       ((hw.continuous.smul (continuous_dirs_slab hρ (contDiff_dir v hf) hsρ hs hK l x)).intervalIntegrable _ _)
       ((hw.continuous.smul (continuous_dirs_slab (contDiff_dir v hρ) hf hs' hsf hK l x)).intervalIntegrable _ _)).symm
+
+end
+
 end CriticalNS.Bogovskii
 
-end Shard_BogovskiiSlab
-
-section Shard_CutoffEntries
+namespace CriticalNS.Fourier
 
 /-!
+## Cutoff Entries
+
 Products in the local error. One derivative on the tensor entry is pulled outside the product,
 leaving only second-order partial derivatives of the cutoff. The bound records the highest derivative orders required for the cutoff and the stress.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory Bogovskii
 
 variable {χ : Torus → ℝ} {F : TensorField} {r s b t : ℝ} {K B : ℕ → ℝ} {n : ℕ}
@@ -338,15 +349,19 @@ private theorem sliceMass_tensorApply_le (hr : 0 < r) (hp : 0 < s)
   simpa only [List.length_singleton, pow_one] using
     cutPiece_bound hr hp hχ hF i j [j] js le_rfl hK hB ha hb
 
+
 end CriticalNS.Fourier
 
-end Shard_CutoffEntries
-
-section Shard_BogovskiiRateMass
-
-/-! The absolute mass of the radial derivative is scale-invariant; the segment length retains the input support radius. -/
-
 namespace CriticalNS.Bogovskii
+
+/-!
+## Bogovskii Rate Mass
+
+The absolute mass of the radial derivative is scale-invariant; the segment length retains the input support radius.
+-/
+
+section
+
 open Set MeasureTheory Metric
 open scoped ContDiff Real
 
@@ -365,14 +380,16 @@ theorem mass_densityRate (hr : 0 < r) : mass (densityRate hr) = densityRateMass 
   simp only [Vec,Axis,finrank_euclideanSpace_fin,smul_eq_mul]
   field_simp
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiRateMass
+/-!
+## Bogovskii Separated
 
-section Shard_BogovskiiSeparated
+Fixed-time bound under separated supports. The three-dimensional change of variables yields a cubic power, and each spatial derivative costs one additional power.
+-/
 
-/-! Fixed-time bound under separated supports. The three-dimensional change of variables yields a cubic power, and each spatial derivative costs one additional power. -/
-namespace CriticalNS.Bogovskii
+section
+
 open Set Metric MeasureTheory
 open scoped ContDiff
 
@@ -494,18 +511,20 @@ private theorem norm_dirs_slab_id_mass (hρ : ContDiff ℝ ∞ ρ) (hf : ContDif
     simp only [List.map_append,List.prod_append,List.map_singleton,List.prod_singleton,Nat.cast_add,
       Nat.cast_one]
     ring
+
+end
+
 end CriticalNS.Bogovskii
 
-end Shard_BogovskiiSeparated
-
-section Shard_LocalError
+namespace CriticalNS.Fourier
 
 /-!
+## Local Error
+
 Arbitrary-order mass bounds for the local stress error. Integrating the divergence product by parts first
 confines the logarithmic loss to the single partial derivative retained on the input; estimating the input divergence directly would lose r/s.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory Bogovskii
 open scoped Real
 
@@ -653,14 +672,19 @@ private theorem localError_physical {R S : ℝ} (hD : 0 < D) (hR : 0 < R)
   rw [div_pow]
   field_simp
 
+
 end CriticalNS.Fourier
 
-end Shard_LocalError
-
-section Shard_BogovskiiCurlMass
-
-/-! Estimate the cross-product vector directly, retaining the segment length and the t-weight to avoid a six-component cost. -/
 namespace CriticalNS.Bogovskii
+
+/-!
+## Bogovskii Curl Mass
+
+Estimate the cross-product vector directly, retaining the segment length and the t-weight to avoid a six-component cost.
+-/
+
+section
+
 open Set Metric MeasureTheory Filter CriticalNS.Fourier
 open scoped ContDiff
 
@@ -765,14 +789,16 @@ theorem mass_curlAdj (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
       (hρ.continuous.integrable_of_hasCompactSupport hρc)
       (hf.continuous.integrable_of_hasCompactSupport hfc) hsρ hsf hAB t) (norm_nonneg _)
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiCurlMass
+/-!
+## Bogovskii Moments
 
-section Shard_BogovskiiMoments
+Truncated time integrals in the far region of the segment, keeping the constant weight and the t-weight for the curl transpose separately.
+-/
 
-/-! Truncated time integrals in the far region of the segment, keeping the constant weight and the t-weight for the curl transpose separately. -/
-namespace CriticalNS.Bogovskii
+section
+
 open Set Metric MeasureTheory
 open scoped ContDiff
 
@@ -880,18 +906,20 @@ private theorem norm_dirs_weighted_gap {ρ f : Vec → ℝ} {A B M N : ℝ} {x :
     (fun _ ht => dirs_slab_zero_of_gap hρ hf hsρ hsf hAB hsep ht.1 ht.2 contDiff_id l) ?_
   intro t ht
   exact norm_dirs_slab_id_mass hρ hf hsρ hsf hAB.le l hM hN (by linarith [ht.2]) x
+
+end
+
 end CriticalNS.Bogovskii
 
-end Shard_BogovskiiMoments
-
-section Shard_ErrorCost
+namespace CriticalNS.Fourier
 
 /-!
+## Error Cost
+
 In addition to order-by-order estimates, give a uniform upper bound for the three lowest orders.
 Cutoff constants are taken only up to order four and band stresses up to order three; logarithms arise solely from integration by parts on the input.
 -/
 
-namespace CriticalNS.Fourier
 open Bogovskii
 
 variable {z L T M : ℝ} {K K' B B' N N' : ℕ → ℝ}
@@ -1005,14 +1033,18 @@ private theorem localErrorCost_uniform (hz : 0 ≤ z) (hz₁ : z ≤ 1) (hL : 0 
     (fun k hk => hK' k (by omega)) (fun k hk => hB' k (by omega))).trans
       (mul_le_mul_of_nonneg_right (localErrorCost_le_max K' B' hn) (by positivity))
 
+
 end CriticalNS.Fourier
 
-end Shard_ErrorCost
-
-section Shard_BogovskiiCurlJet
-
-/-! Ordered directional derivatives of the vector segment operator at both endpoints, allowing prior normalized ordered derivatives of arbitrary order on the centered density, while retaining the 1/2 segment weight and the first moment on the displacement ball. -/
 namespace CriticalNS.Bogovskii
+
+/-!
+## Bogovskii Curl Jet
+
+Ordered directional derivatives of the vector segment operator at both endpoints, allowing prior normalized ordered derivatives of arbitrary order on the centered density, while retaining the 1/2 segment weight and the first moment on the displacement ball.
+-/
+
+section
 
 open Set Metric MeasureTheory Filter CriticalNS.Fourier
 open scoped ContDiff Real
@@ -1181,14 +1213,16 @@ private theorem norm_curlAdj_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
   simpa only [scaledDensity_nil,List.length_nil,Nat.add_zero] using
     norm_curlAdj_scaled_on (d := []) hE hR (by simp) hf hsf hl N hN x
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiCurlJet
+/-!
+## Bogovskii Gap Scale
 
-section Shard_BogovskiiGapScale
+Exact scaling and directional factors under support separation, allowing the density to be replaced by normalized directional derivatives of arbitrary order.
+-/
 
-/-! Exact scaling and directional factors under support separation, allowing the density to be replaced by normalized directional derivatives of arbitrary order. -/
-namespace CriticalNS.Bogovskii
+section
+
 open Set Metric MeasureTheory
 open scoped ContDiff Real
 
@@ -1294,18 +1328,22 @@ private theorem norm_dirs_curlAdj_gap {g : Vec → Vec}
   exact mul_le_mul_of_nonneg_left (add_le_add (hc _) (hc _)) (div_nonneg
     (mul_nonneg (gapCost_nonneg (div_nonneg hB hR.le) hδ h₁ _ _ _) (norm_product_nonneg _))
     (by positivity))
+
+end
+
 end CriticalNS.Bogovskii
 
-end Shard_BogovskiiGapScale
-
-section Shard_BandError
+namespace CriticalNS.Fourier
 
 /-!
+## Band Error
+
 Local error for the actual band stress. The physical small scale S may be chosen independently,
 retaining (S/d)^k at order k; setting S = min(d, R) yields a common bound for the three lowest orders.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Bogovskii
 open scoped Real ENNReal
 
@@ -1372,18 +1410,17 @@ private theorem localError_band_uniform (hd : 0 < d) (hD : 0 < D) (hR : 0 < R)
     (mul_le_mul_of_nonneg_right h (mul_nonneg hρ (lt_min hd zero_lt_one).le))
       hR.le) (pow_nonneg hS.le _)
 
-end CriticalNS.Fourier
-
-end Shard_BandError
-
-section Shard_BandPatch
+end
 
 /-!
+## Band Patch
+
 Compactly supported single-band patch. The unprojected divergence identity carries a minus sign; the mass and first-derivative bounds retain
 min(d, 1) and min(d, 1)/d, with the two logarithmic losses coming from integration by parts on the input and the second divergence inverse.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Rotations
 open scoped Real ENNReal
 
@@ -1497,14 +1534,16 @@ theorem bandPatchCost_le (hd : 0 < d) (hR : 0 < R) (hL : 0 ≤ L)
       (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (max_le_max le_rfl hT) hM) hm)
       (by positivity) (mul_nonneg h₂.le (add_nonneg zero_le_one (hl.trans hT)))
 
-end CriticalNS.Fourier
+end
 
-end Shard_BandPatch
+/-!
+## Unit Curl Gap
 
-section Shard_UnitCurlGap
+Separated bound for the segment curl transpose, stated first for arbitrary directions and then specialized to coordinate partials.
+-/
 
-/-! Separated bound for the segment curl transpose, stated first for arbitrary directions and then specialized to coordinate partials. -/
-namespace CriticalNS.Fourier
+section
+
 open Set Metric MeasureTheory Hill Bogovskii Chart Rotations
 open scoped ContDiff Real Topology
 
@@ -1590,14 +1629,16 @@ theorem dirs_congr_ball {v : Slice} {a : ℝ}
     filter_upwards [hc.continuousAt.eventually (gt_mem_nhds hx')] with y hy
     exact h _ (le_of_lt hy)
   exact (dirs_congr_germ he l).eq_of_nhds
-end CriticalNS.Fourier
 
-end Shard_UnitCurlGap
+end
 
-section Shard_UnitCurlJet
+/-!
+## Unit Curl Jet
 
-/-! Segment curl transpose on the unit torus; compactly supported lifting and periodization preserve mass at every order. -/
-namespace CriticalNS.Fourier
+Segment curl transpose on the unit torus; compactly supported lifting and periodization preserve mass at every order.
+-/
+
+section
 
 open Set Metric MeasureTheory Chart Bogovskii
 open scoped Real ContDiff
@@ -1673,14 +1714,18 @@ theorem unitCurlAdj_jet_point (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2) (h
   rw [List.length_map]
   exact (norm_dirs_compactVectorLift hb hu hs ks y).trans (hN ks hl _)
 
+end
+
 end CriticalNS.Fourier
 
-end Shard_UnitCurlJet
-
-section Shard_RadialGradient
-
-/-! Periodized radial cutoff. The gradient is read from the dual norm, and the Hessian introduces √3 only when combining rows. -/
 namespace CriticalNS.Radial
+
+/-!
+## Radial Gradient
+
+Periodized radial cutoff. The gradient is read from the dual norm, and the Hessian introduces √3 only when combining rows.
+-/
+
 open Set Metric MeasureTheory Chart Bogovskii Hill CriticalNS.Fourier
 open scoped RealInnerProductSpace ContDiff
 
@@ -1755,15 +1800,18 @@ theorem cutoff_hessian (hD : 0 < D) (hb : 0 < b) (hba : b ≤ a)
       Real.sqrt 3 * (cost 2 / b^2) := by
   simpa only [sq] using cutoff_hessian_of_le hD hb hba le_rfl hr x
 
+
 end CriticalNS.Radial
 
-end Shard_RadialGradient
-
-section Shard_RadialDual
-
-/-! Dual constants after stripping the physical radius. Writing M for the interior ball function bound and N for the physical gradient bound,
-these multiply the M/R and N costs respectively. -/
 namespace CriticalNS.Fourier
+
+/-!
+## Radial Dual
+
+Dual constants after stripping the physical radius. Writing M for the interior ball function bound and N for the physical gradient bound,
+these multiply the M/R and N costs respectively.
+-/
+
 open Set MeasureTheory Rotations
 open scoped ENNReal
 
@@ -1839,6 +1887,6 @@ theorem stressNorm_scaled (hD : 0 < D) (hR : 0 < R) (hB : 1/16 ≤ B)
   refine (stressNorm_localize hD (div_pos hR hD) (scaled_radius hD hR hB)
     hb hχ hc hA hG hH hact hF).trans_eq ?_
   rw [width_scale hD,mul_div_cancel₀ _ hD.ne',localStressCost_scale hR]
-end CriticalNS.Fourier
 
-end Shard_RadialDual
+
+end CriticalNS.Fourier

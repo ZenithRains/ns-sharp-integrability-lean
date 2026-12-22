@@ -22,14 +22,16 @@ Monograph chapter `CriticalNS.Correction.OrbitImpulses` consolidating 11 topolog
 public section
 noncomputable section
 
-section Shard_RotatedMeasures
+
+namespace CriticalNS.Fourier
 
 /-!
+## Rotated Measures
+
 Action of rotations on arbitrary integrable force and tensor densities: push forward the base measure and density together first,
 then group-average against an invariant base measure. Point forces may directly use Dirac measures without absolute continuity.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory Rotations Chart
 open scoped Real ENNReal RealInnerProductSpace
 
@@ -76,16 +78,19 @@ theorem integrable_test_tensor (D : ℝ) (hF : Integrable (tensorValue F) μ) (�
     simp only [map_smul, ContinuousMap.smul_apply, real_inner_smul_left, integral_const_mul,
       RingHom.id_apply, smul_eq_mul]
 
+
 end CriticalNS.Fourier
 
-end Shard_RotatedMeasures
-
-section Shard_WindowRate
-
-/-! Global difference cost of window products: control the fill amplitude only on the set where the window can be nonzero,
-retaining the contributions from both the window function and the energy gap. -/
-
 namespace CriticalNS.Pulse
+
+/-!
+## Window Rate
+
+Global difference cost of window products: control the fill amplitude only on the set where the window can be nonzero,
+retaining the contributions from both the window function and the energy gap.
+-/
+
+section
 
 open Set Filter
 open scoped Topology ContDiff
@@ -192,21 +197,19 @@ theorem scaled_window_integrals {A : ℝ → ℝ} {r a b τ H : ℝ} {K : ℝ≥
       field_simp
     linarith
 
+end
 
-end CriticalNS.Pulse
+/-!
+## Local Fill
 
-end Shard_WindowRate
+The cell primary type determines the compensatory orbit of that cell. Primary weights of neighboring cells need not persist outside the window,
+and inside the window disjointness recovers the actual energy of the whole impulse family; arguments of e and d are in cell-width units.
+-/
 
-section Shard_LocalFill
-
-/-! The cell primary type determines the compensatory orbit of that cell. Primary weights of neighboring cells need not persist outside the window,
-and inside the window disjointness recovers the actual energy of the whole impulse family; arguments of e and d are in cell-width units. -/
-
-namespace CriticalNS.Pulse
+section
 
 open Set Filter
 open scoped Topology ContDiff
-
 
 open Energy
 open scoped NNReal
@@ -260,7 +263,6 @@ theorem localAmp_eq_global {J : Finset ℤ} (hj : j ∈ J) (w : ℤ → ℝ)
   · rw [localAmp,localFill,fillValue,primary_local hj h]
   · simp only [localAmp,compAmp,window_off h,mul_zero,zero_mul]
 
-
 @[expose] def ampCost (M : ℕ) (C T H : ℝ) := coefficient M C * (T*√10 + H)
 
 theorem localAmp_bound (hm : 0 < M) (hC : 0 < C) (ht : 0 < τ) (hη : 0 < η)
@@ -309,20 +311,20 @@ theorem localAmp_lip {H : ℝ} (hm : 0 < M) (hC : 0 < C) (ht : 0 < τ) (hη : 0 
   rw [← sub_div,abs_div,abs_of_pos ht]
   ring
 
+end
 
 end CriticalNS.Pulse
 
-end Shard_LocalFill
-
-section Shard_OrbitImpulse
-
-/-! Rotations act simultaneously on the initial position, orientation, and entire ideal orbit; the two dual costs add separately. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Orbit Impulse
+
+Rotations act simultaneously on the initial position, orientation, and entire ideal orbit; the two dual costs add separately.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Pulse Directions
 open scoped ENNReal RealInnerProductSpace
@@ -388,18 +390,16 @@ theorem option_bounds (hab : a ≤ b) (hA : ∀ i, Continuous (A i))
 
 end CriticalNS.Scheme
 
-end Shard_OrbitImpulse
-
-section Shard_DampedBox
+namespace CriticalNS.Damped
 
 /-!
-# Four-Axis Corner Rows and Column Masses
+## Four-Axis Corner Rows and Column Masses
 
 In space, take coordinate-weighted dyadic differences along axes 3, 2, and 1 in turn;
 in heat age, take the difference of the two endpoints directly. Each row is a finite linear combination, avoiding commuting expectation and integration.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier CriticalNS.DyadicIntervals Set MeasureTheory
 
@@ -511,20 +511,16 @@ private theorem ColumnControl.box_mass (h : ColumnControl r C F) (hr : 0 < r) (h
       (by positivity)) (by positivity)).trans_eq ?_
   unfold boxCost; ring
 
-end CriticalNS.Damped
-
-end Shard_DampedBox
-
-section Shard_DampedDecode
+end
 
 /-!
-# Reconstructing True Dyadic Blocks from Normalized Columns
+## Reconstructing True Dyadic Blocks from Normalized Columns
 
 The heat age w may be any nonnegative real number. Spatial components are summed with signs inside each block first,
 then converted back to the physical weighted L∞ norm, with each order using its own d/L weight.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier CriticalNS.DyadicIntervals Set
 open scoped ENNReal
@@ -613,20 +609,16 @@ private theorem selectedBlocks_of_samples
   congr 1
   ring
 
-end CriticalNS.Damped
-
-end Shard_DampedDecode
-
-section Shard_DampedSampling
+end
 
 /-!
-# Reconstructing Signed Sums at Arbitrary Spatial Points and Heat Ages from Four-Axis Rows
+## Reconstructing Signed Sums at Arbitrary Spatial Points and Heat Ages from Four-Axis Rows
 
 Each spatial coordinate takes a representative in (1, 2], so its ceiling remains at least 1.
 The compressed time coordinate is floored, vanishing on the zero face; the atom count enters only in the lattice-approximation error.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier CriticalNS.DyadicIntervals Set MeasureTheory
 
@@ -701,7 +693,6 @@ private theorem approximate_axis (hf : SmoothScalar f) (hA : 0 ≤ A) (i : Axis)
     ((abs_sub_abs_le_abs_sub _ _).trans (hh.trans (mul_le_mul_of_nonneg_right hb' hA))) |>.trans
       (add_le_add (h _ ⟨hj,hx.1.le.trans hle⟩) le_rfl)
 
-
 private theorem approximate_space (hf : SmoothScalar f) (hA : 0 ≤ A)
     (hb : ∀ i x, |partialX i f x| ≤ A)
     (h : ∀ i j k, InteriorNode n i → InteriorNode n j → InteriorNode n k →
@@ -769,20 +760,16 @@ private theorem sampling_sum_bound {ι : Type*} {J : Finset ι} {G : ι → ℝ 
       fun j hj => (hG j hj).time x y hx hxy hy a).trans_eq ?_)
     rw [nsmul_eq_mul, mul_left_comm]
 
-end CriticalNS.Damped
-
-end Shard_DampedSampling
-
-section Shard_DampedRounding
+end
 
 /-!
-# Simultaneous Rounding Across All Blocks, Bands, Spatial Components, and Heat Ages
+## Simultaneous Rounding Across All Blocks, Bands, Spatial Components, and Heat Ages
 
 Here E is a finite observable set, taken as the product of bands, ordered partial derivatives, and vector components.
 The number of rows does not enter the error constant; column mass counts only dyadic blocks containing the current cell.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.DyadicIntervals Set
 
@@ -928,20 +915,16 @@ private theorem simultaneous_samples
     (mul_le_mul_of_nonneg_right (by exact_mod_cast blockCells_card I o z) hC)
     (samplingError_nonneg n m (hr e))))
 
-end CriticalNS.Damped
-
-end Shard_DampedRounding
-
-section Shard_DampedSelection
+end
 
 /-!
-# A Single Selection Controls All Dyadic Blocks, Bands, Transport Endpoints, and Heat Ages
+## A Single Selection Controls All Dyadic Blocks, Bands, Transport Endpoints, and Heat Ages
 
 Here W is a finite band type. Each true cell j has its own finite option set X j,
 while the selection cannot depend on band, position, partial derivative, transport endpoint, or heat age.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier CriticalNS.DyadicIntervals Set
 
@@ -1050,20 +1033,16 @@ theorem TransportOn.select_blocks (hv : TransportOn v a b)
 
 open CriticalNS.Scheme
 
-end CriticalNS.Damped
-
-end Shard_DampedSelection
-
-section Shard_DampedDepth
+end
 
 /-!
-# Common Grid, True Column Constant, and Logarithmic Level Counts
+## Common Grid, True Column Constant, and Logarithmic Level Counts
 
 Choose an integer depth H with 2^H ≥ P. The time index uses H levels, space uses 6H + 1 levels,
 and compressed heat age uses 4H levels; the former accommodates all true cells, while the latter two ensure the original P⁻⁴ mesh width.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier Set
 
@@ -1208,19 +1187,20 @@ theorem selection_grid_error_budget (hP : 4 ≤ P) (hN : (N : ℝ) ≤ P) :
   have h : (4:ℝ) ≤ P^3 := hP.trans (le_self_pow₀ (by linarith) (by decide))
   exact (mul_le_mul_of_nonneg_right h hP'.le).trans_eq (by ring)
 
+end
+
 end CriticalNS.Damped
-
-end Shard_DampedDepth
-
-section Shard_OptionSupport
-
-/-! After finitization, the initial position of every nonempty primary orbit remains in the closed support; the empty primary option uses the origin as its position marker. -/
 
 namespace CriticalNS.Scheme
 
+/-!
+## Option Support
+
+After finitization, the initial position of every nonempty primary orbit remains in the closed support; the empty primary option uses the origin as its position marker.
+-/
+
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Directions ChoiceSpace
 open scoped ENNReal
@@ -1268,5 +1248,3 @@ theorem option_support (D γ Q : ℝ) (d : ι → ℝ) (hs : IsClosed s) (hs0 : 
 
 
 end CriticalNS.Scheme
-
-end Shard_OptionSupport

@@ -38,11 +38,16 @@ Monograph chapter `CriticalNS.Correction.HarmonicAnnuli` consolidating 16 topolo
 public section
 noncomputable section
 
-section Shard_HarmonicPrimitive
 
-/-! Given a fixed smooth spherical kernel K, construct a compactly supported potential Q with ∇Q(y) = −y K(y),
-using the squared radius as the lower limit of integration to avoid differentiating the radius at the origin. -/
 namespace CriticalNS.HarmonicMean
+
+/-!
+## Harmonic Primitive
+
+Given a fixed smooth spherical kernel K, construct a compactly supported potential Q with ∇Q(y) = −y K(y),
+using the squared radius as the lower limit of integration to avoid differentiating the radius at the origin.
+-/
+
 open Set Metric MeasureTheory Hill Bogovskii
 open scoped RealInnerProductSpace ContDiff Topology
 
@@ -129,15 +134,17 @@ private theorem zero_outside {K : Vec → ℝ} (hs : tsupport K ⊆ closedBall 0
     {y : Vec} (hy : 1 < ‖y‖) : K y = 0 :=
   image_eq_zero_of_notMem_tsupport (fun h => hy.not_ge
     (by simpa only [mem_closedBall,dist_zero_right] using hs h))
+
+
 end CriticalNS.HarmonicMean
 
-end Shard_HarmonicPrimitive
-
-section Shard_Hessian
-
-/-! Obtain a uniform mass bound for smoothed second derivatives via gradient translations and Fatou's lemma, incurring no derivative loss on the mollifier. -/
-
 namespace CriticalNS.Hill
+
+/-!
+## Hessian
+
+Obtain a uniform mass bound for smoothed second derivatives via gradient translations and Fatou's lemma, incurring no derivative loss on the mollifier.
+-/
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -187,8 +194,6 @@ private theorem derivative_L1_of_translation {A : ℝ} (hA : 0 ≤ A) (hf : Inte
   rw [integral_norm_eq_lintegral_eNorm hm]
   exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hd).trans_eq (ENNReal.toReal_ofReal hA)
 
-
-
 private theorem average_L1 (K : Kernel) (hf : Integrable f) :
     (∫ x, ‖average K f x‖) ≤ ∫ x, ‖f x‖ := by
   have hi := ((K.integrable_normed (μ := volume)).convolution_integrand (lsmul ℝ ℝ) hf)
@@ -229,12 +234,14 @@ theorem hessian_mass :
 
 end CriticalNS.Hill
 
-end Shard_Hessian
-
-section Shard_HarmonicMean
-
-/-! Smooth averages and directional integration by parts on the unit torus; the scaling parameter may be any real number. -/
 namespace CriticalNS.HarmonicMean
+
+/-!
+## Harmonic Mean
+
+Smooth averages and directional integration by parts on the unit torus; the scaling parameter may be any real number.
+-/
+
 open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
 open scoped RealInnerProductSpace ContDiff Topology
 
@@ -338,18 +345,19 @@ private theorem mean_laplacian (hf : SmoothScalar f) (t : ℝ) (x : Torus) :
   simp_rw [← fun j => mean_partial_weight (hf.partialX j) j t x,← Finset.mul_sum]
   simp only [mean,laplacianX,Finset.smul_sum]
   rw [integral_finsetSum _ (fun j _ => h j)]
+
+
 end CriticalNS.HarmonicMean
 
-end Shard_HarmonicMean
-
-section Shard_GreenHessian
+namespace CriticalNS.Hill
 
 /-!
+## Green Hessian
+
 Physical Hessian of a periodic velocity. The central term uses only the second-order mass from translations, with constants independent of the mollification width;
 the constant-mode error is integrated after taking the pointwise Frobenius norm of the full third-order tensor.
 -/
 
-namespace CriticalNS.Hill
 open MeasureTheory Chart Bogovskii CriticalNS.Fourier
 open scoped Real ContDiff
 
@@ -477,14 +485,19 @@ theorem GreenComparison.gradw (h : GreenComparison (r/D) K ξ H)
     (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ha.le ha' 2) (by positivity))
   exact pow_le_one₀ (by positivity) ((div_le_iff₀ (by positivity)).mpr (by linarith))
 
+
 end CriticalNS.Hill
 
-end Shard_GreenHessian
-
-section Shard_HarmonicScale
-
-/-! Derive both the harmonic mean identity and the local nonharmonic remainder from derivatives of rescaled averages. -/
 namespace CriticalNS.HarmonicMean
+
+/-!
+## Harmonic Scale
+
+Derive both the harmonic mean identity and the local nonharmonic remainder from derivatives of rescaled averages.
+-/
+
+section
+
 open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
 open scoped RealInnerProductSpace ContDiff Topology
 
@@ -638,14 +651,17 @@ private theorem harmonic_mean_slice (hu : SmoothSlice u) {x : Torus} (ht : 0 < t
   rw [mean_apply weight_smooth.continuous weight_compact hu]
   exact harmonic_mean (hu i) ht fun z hz => by
     rw [← laplacianSlice_apply,h z hz,PiLp.zero_apply]
-end CriticalNS.HarmonicMean
 
-end Shard_HarmonicScale
+end
 
-section Shard_HarmonicDirection
+/-!
+## Harmonic Direction
 
-/-! Arbitrary directional derivatives of a function harmonic on a ball transfer directly onto the fixed smooth kernel. -/
-namespace CriticalNS.HarmonicMean
+Arbitrary directional derivatives of a function harmonic on a ball transfer directly onto the fixed smooth kernel.
+-/
+
+section
+
 open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
 open scoped RealInnerProductSpace ContDiff Topology
 
@@ -713,19 +729,19 @@ private theorem harmonic_direction_slice (hu : SmoothSlice u) (ht : 0 < t)
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [map_smul,smul_comm t,← smul_neg,← harmonic_partial_slice hu ht h,
     fderiv_wrap_axis hu,wrap_rep]
-end CriticalNS.HarmonicMean
 
-end Shard_HarmonicDirection
+end
 
-section Shard_HarmonicJets
+/-!
+## Harmonic Jets
 
-/-! Transfer all coordinate derivatives onto the fixed kernel by integrating by parts in reverse order, using only the integral of the k-th derivative of the fixed kernel. -/
+Transfer all coordinate derivatives onto the fixed kernel by integrating by parts in reverse order, using only the integral of the k-th derivative of the fixed kernel.
+-/
 
-namespace CriticalNS.HarmonicMean
+section
 
 open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier Filter
 open scoped RealInnerProductSpace ContDiff Topology
-
 
 variable {f : Torus → ℝ} {K : Vec → ℝ} {x : Torus} {t M : ℝ}
 
@@ -789,15 +805,16 @@ private theorem harmonic_jets (hf : SmoothScalar f) (ht : 0 < t)
     List.length_map,List.length_reverse] at h'
   exact h'
 
+end
 
-end CriticalNS.HarmonicMean
+/-!
+## Harmonic Remainder
 
-end Shard_HarmonicJets
+Local Poisson remainder: the gradient acts only on the fixed kernel, and the source need only be pointwise bounded on the open ball.
+-/
 
-section Shard_HarmonicRemainder
+section
 
-/-! Local Poisson remainder: the gradient acts only on the fixed kernel, and the source need only be pointwise bounded on the open ball. -/
-namespace CriticalNS.HarmonicMean
 open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
 open scoped RealInnerProductSpace ContDiff Topology
 
@@ -891,14 +908,17 @@ theorem norm_direction_le_mean (hu : SmoothSlice u) (ht : 0 < t)
   refine (norm_add_le _ _).trans ?_
   rw [norm_neg,norm_smul,Real.norm_of_nonneg ht.le]
   exact add_le_add le_rfl ((mul_le_mul_of_nonneg_left he ht.le).trans_eq (by ring))
-end CriticalNS.HarmonicMean
 
-end Shard_HarmonicRemainder
+end
 
-section Shard_HarmonicProfile
+/-!
+## Harmonic Profile
 
-/-! Annular integral representation of rescaled kernels and local averages, retaining the exact scaling before normalizing by volume. -/
-namespace CriticalNS.HarmonicMean
+Annular integral representation of rescaled kernels and local averages, retaining the exact scaling before normalizing by volume.
+-/
+
+section
+
 open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
 open scoped RealInnerProductSpace ContDiff Topology
 
@@ -1003,19 +1023,19 @@ private theorem norm_mean_le_sq (ht : 0 < t) (ht' : t < 1/2)
   have hs0 := Real.sqrt_pos.mpr ht3
   field_simp
   rw [Real.sq_sqrt ht3.le]
-end CriticalNS.HarmonicMean
 
-end Shard_HarmonicProfile
+end
 
-section Shard_HarmonicPatch
+/-!
+## Harmonic Patch
 
-/-! Embed a Euclidean locally harmonic field into a fixed small ball on the unit torus; after translation, take Euclidean derivatives directly inside the ball so the coordinate cutoff never meets the evaluation point. -/
+Embed a Euclidean locally harmonic field into a fixed small ball on the unit torus; after translation, take Euclidean derivatives directly inside the ball so the coordinate cutoff never meets the evaluation point.
+-/
 
-namespace CriticalNS.HarmonicMean
+section
 
 open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier Filter
 open scoped RealInnerProductSpace ContDiff Topology
-
 
 open Radial
 variable {f : Vec → ℝ} {x y : Vec} {t M : ℝ}
@@ -1080,7 +1100,6 @@ theorem euclidean_jets (hf : ContDiff ℝ ∞ f) (ht : 0 < t) (ht' : t < 1/3)
   rw [← he]
   exact harmonic_jets (patch_smooth hf x) ht hh hu js
 
-
 private theorem euclidean_mean (hf : ContDiff ℝ ∞ f) (ht : 0 < t) (ht' : t < 1/3)
     (h : ∀ y : Vec, ‖y‖ < t → euclideanLaplace f (x+y) = 0) :
     (∫ y, weight y * f (x + t • y)) = f x := by
@@ -1100,7 +1119,6 @@ private theorem euclidean_mean (hf : ContDiff ℝ ∞ f) (ht : 0 < t) (ht' : t <
       exact (mul_le_of_le_one_right ht.le hy).trans_lt ht'
     rw [patch_eq f x hty]
   rw [zero_outside weight_tsupport.subset hy,zero_mul,zero_mul]
-
 
 private theorem dir_symm_of_gradient {F : Axis → Vec → ℝ} {G : Vec → ℝ} {c : Axis → ℝ}
     (hG : ContDiff ℝ ∞ G)
@@ -1130,15 +1148,16 @@ private theorem harmonic_of_symm_div {F : Axis → Vec → ℝ} (hf : ∀ i, Con
   rw [dir_comm (hf j)]
   exact congrArg (fun L : Vec →L[ℝ] ℝ => L (axis j)) (hs i j).fderiv_eq
 
+end
 
-end CriticalNS.HarmonicMean
+/-!
+## Harmonic Outer
 
-end Shard_HarmonicPatch
+Deduce velocity and physical gradient bounds on the outer ball from local harmonicity.
+-/
 
-section Shard_HarmonicOuter
+section
 
-/-! Deduce velocity and physical gradient bounds on the outer ball from local harmonicity. -/
-namespace CriticalNS.HarmonicMean
 open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier Radial
 open scoped Real RealInnerProductSpace ContDiff Topology
 
@@ -1255,19 +1274,19 @@ theorem vouter_energy (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hu : SmoothSlice
   rw [outerConstant,mul_pow,Real.sqrt_mul' A hR.le,Real.sqrt_mul (by positivity),
     show R^3 = R^2 * R from pow_succ _ 2,Real.sqrt_mul (sq_nonneg _),Real.sqrt_sq hR.le]
   field_simp
-end CriticalNS.HarmonicMean
 
-end Shard_HarmonicOuter
+end
 
-section Shard_HarmonicAnnulus
+/-!
+## Harmonic Annulus
 
-/-! Two-scale mean: since the fixed kernel is constant on the half-ball, subtracting the dilated kernel yields a nonnegative annular weight of mass 7/8, transmitting upper bounds inward without constant loss. -/
+Two-scale mean: since the fixed kernel is constant on the half-ball, subtracting the dilated kernel yields a nonnegative annular weight of mass 7/8, transmitting upper bounds inward without constant loss.
+-/
 
-namespace CriticalNS.HarmonicMean
+section
 
 open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier Filter
 open scoped RealInnerProductSpace ContDiff Topology
-
 
 private theorem weight_top (x : Vec) : weight x ≤ 1 / ∫ y, unitKernel.raw y := by
   apply div_le_div_of_nonneg_right _ (integral_nonneg unitKernel.nonneg)
@@ -1355,7 +1374,6 @@ private theorem annulus_bound {f : Vec → ℝ} {m C : ℝ} (hf : Continuous f)
     integral_mul_const,annulus_integral] at h
   linarith
 
-
 theorem euclidean_annulus {f : Vec → ℝ} {x : Vec} {C t : ℝ} (hf : ContDiff ℝ ∞ f)
     (ht : 0 < t) (ht' : t < 1/3) (hh : ∀ y : Vec, ‖y‖ < t → euclideanLaplace f (x+y) = 0)
     (hb : ∀ y : Vec, t/4 < ‖y‖ → ‖y‖ < t → ‖f (x+y)‖ ≤ C) : ‖f x‖ ≤ C := by
@@ -1373,15 +1391,16 @@ theorem euclidean_annulus {f : Vec → ℝ} {x : Vec} {C t : ℝ} (hf : ContDiff
   rw [norm_smul,Real.norm_of_nonneg ht.le]
   exact mul_lt_of_lt_one_right ht hy'
 
+end
 
-end CriticalNS.HarmonicMean
+/-!
+## Harmonic Bump
 
-end Shard_HarmonicAnnulus
+Mean-zero Leray projection of the rescaled test kernel, controlled via L² contraction and the local Laplacian.
+-/
 
-section Shard_HarmonicBump
+section
 
-/-! Mean-zero Leray projection of the rescaled test kernel, controlled via L² contraction and the local Laplacian. -/
-namespace CriticalNS.HarmonicMean
 open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
 open scoped Real RealInnerProductSpace ContDiff Topology
 
@@ -1502,14 +1521,17 @@ theorem norm_leray_bump (ht : 0 < t) (ht' : t < 1/2) (hK : ContDiff ℝ ∞ K)
   unfold projectedCost
   field_simp
   ring
-end CriticalNS.HarmonicMean
 
-end Shard_HarmonicBump
+end
 
-section Shard_HarmonicLeray
+/-!
+## Harmonic Leray
 
-/-! Local velocity and arbitrary directional derivatives for general inputs via projected test kernels, separating global L¹ from the double curl on the open ball. -/
-namespace CriticalNS.HarmonicMean
+Local velocity and arbitrary directional derivatives for general inputs via projected test kernels, separating global L¹ from the double curl on the open ball.
+-/
+
+section
+
 open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
 open scoped Real RealInnerProductSpace ContDiff Topology
 
@@ -1562,15 +1584,17 @@ theorem norm_leray_local (ht : 0 < t) (ht' : t < 1/2) (hu : SmoothSlice u)
 
 @[expose] def remainderColumn : Vec := WithLp.toLp 2 (fun j => mass (dir (axis j) potential))
 
+end
+
 end CriticalNS.HarmonicMean
 
-end Shard_HarmonicLeray
-
-section Shard_GreenField
-
-/-! Lift the central-copy error to Euclidean space; since the enlarged cube contains no other copies of the input, the error is a divergence-free gradient plus a constant. -/
-
 namespace CriticalNS.Hill
+
+/-!
+## Green Field
+
+Lift the central-copy error to Euclidean space; since the enlarged cube contains no other copies of the input, the error is a divergence-free gradient plus a constant.
+-/
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -1665,7 +1689,6 @@ private theorem defect_div (ha : 0 < a) (hk : a*K.rOut < 1/2) (hξ : ‖ξ‖ = 
   rw [Finset.sum_sub_distrib,← Finset.mul_sum,average_V_div hξ,mul_zero,sub_zero]
   exact congrFun (periodVelocity_div ha hk ξ) (wrap x)
 
-
 private theorem average_potential_dir (ξ : Vec) (K : Kernel) (i : Axis) (x : Vec) :
     fderiv ℝ (average K (pot ξ)) x (axis i) =
     average K (input ξ) x i - average K (component ξ i) x := by
@@ -1719,12 +1742,14 @@ theorem defect_harmonic (ha : 0 < a) (hk : a*(1+K.rOut) ≤ 1/4) (hξ : ‖ξ‖
 
 end CriticalNS.Hill
 
-end Shard_GreenField
-
-section Shard_HarmonicDecay
-
-/-! Far-field decay of the projected compactly supported test kernel, retaining an optional averaging radius and cubic decay. -/
 namespace CriticalNS.HarmonicMean
+
+/-!
+## Harmonic Decay
+
+Far-field decay of the projected compactly supported test kernel, retaining an optional averaging radius and cubic decay.
+-/
+
 open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
 open scoped Real RealInnerProductSpace ContDiff Topology
 
@@ -1812,6 +1837,6 @@ theorem norm_leray_bump_decay (ht : 0 < t) (ht' : t < 1/2)
   rw [mul_comm _ (5:ℝ),← mul_assoc]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (le_max_right _ _) (by norm_num))
     (norm_nonneg _)
-end CriticalNS.HarmonicMean
 
-end Shard_HarmonicDecay
+
+end CriticalNS.HarmonicMean

@@ -24,14 +24,15 @@ Monograph chapter `CriticalNS.Iteration.PulseFamilies` consolidating 13 topologi
 public section
 noncomputable section
 
-section Shard_PulseEntries
+namespace CriticalNS.Pulse
 
 /-!
+## Pulse Entries
+
 Scalar components of realized pulses. Coordinate errors are retained up to the component bounds needed for interactions,
 without inflating to the full Frobenius norm of the gradient.
 -/
 
-namespace CriticalNS.Pulse
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale
 open scoped Real
 
@@ -222,17 +223,16 @@ private theorem entry_bounds {H₃ H₂ L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' 
 
 end CriticalNS.Pulse
 
-end Shard_PulseEntries
-
-section Shard_ResidualSum
-
-/-! Dual triangle inequality on finite sums of error distributions, without requiring each distribution to have finite norm. -/
-
 namespace CriticalNS.Fourier
+
+/-!
+## Residual Sum
+
+Dual triangle inequality on finite sums of error distributions, without requiring each distribution to have finite norm.
+-/
 
 open MeasureTheory UnitAddTorus Rotations Chart Set Filter
 open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
-
 
 open scoped ENNReal
 variable {ι V E : Type*} [AddCommGroup V] [Module ℝ V] [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -266,19 +266,19 @@ theorem dualSize_sum_bound {S : Finset ι} {F : ι → V →ₗ[ℝ] ℝ} {K : �
   rw [← ENNReal.ofReal_sum_of_nonneg hn]
   exact ENNReal.ofReal_le_ofReal hs
 
-
 end CriticalNS.Fourier
 
-end Shard_ResidualSum
-
-section Shard_PulsePairs
+namespace CriticalNS.Pulse
 
 /-!
+## Pulse Pairs
+
 Interaction of separated pulses from Section 4. Here P and Q control amplitude times radius cubed and squared, respectively,
 and L appears only where velocity mass is needed. Both pulses may have distinct radii and mollifying kernels.
 -/
 
-namespace CriticalNS.Pulse
+section
+
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale
 open scoped Real
 
@@ -365,7 +365,7 @@ theorem prior_moments (hb : 0 < b) (hs : 0 < s) (hs₀ : s ≤ b^(-ρ_s))
     refine (mul_le_mul hB hs₀ hs.le (by positivity)).trans_eq ?_
     rw [mul_assoc, Real.sqrt_eq_rpow, ← Real.rpow_add hb]
     unfold smallSlopeExp
-    ring
+    ring_nf
 
 private theorem prior_entry_bounds (hl : 0 < l) (hb : 0 < b)
     (hs : 0 < s) (hs' : l*s ≤ 1/100) (hK : K.rOut ≤ 1) (hη : ‖η‖ = 1)
@@ -384,7 +384,7 @@ private theorem prior_entry_bounds (hl : 0 < l) (hb : 0 < b)
   have hd : √b * b^(-(2 * ρ_s)) = b^(-smallMassDecay) := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_add hb]
     unfold smallMassDecay
-    ring
+    ring_nf
   rw [← mul_assoc, mul_div_assoc, (prior_core_near hb).1] at hf
   rw [← mul_assoc, mul_div_assoc, (prior_core_near hb).2] at hg
   rw [hd, ← mul_assoc] at hm
@@ -450,19 +450,17 @@ private theorem correction_pair {u : Torus → ℝ} (hl : 0 < l) (hb : 1 ≤ b)
     new_entry_bounds hl hr hr' hK hξ zero_lt_one hA₃ hA₂ hL ha x j i
   exact correction_integral hu hw hb (by positivity : 0 ≤ entryMassCost*L*P) hu₀ hu₁ hwM hwN
 
-end CriticalNS.Pulse
-
-end Shard_PulsePairs
-
-section Shard_PulseStress
+end
 
 /-!
+## Pulse Stress
+
 Estimate each tensor component together with the unique directional derivative appearing in its divergence before summing over components,
 avoiding norm losses on the full third-order tensor.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Pulse
+section
+
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
 open scoped Real
 
@@ -526,9 +524,12 @@ private theorem centered_slope_mass {f : Torus → ℝ} (hl : 0 < l) (hr : 0 < r
   simp_rw [abs_mul, abs_of_pos hl, abs_of_pos hr, integral_const_mul]
   ring
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def shiftedError (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (y : Torus) (A : ℝ) : TensorField :=
   fun i j x => A^2 * periodError (l*r) K ξ i j (x-y)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem smooth_shiftedError (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2) (hξ : ‖ξ‖ = 1)
     (y : Torus) (A : ℝ) : SmoothTensor (shiftedError l r K ξ y A) := by
   intro i j
@@ -537,6 +538,7 @@ theorem smooth_shiftedError (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2) (h
       smooth_translate (smooth_periodError (mul_pos hl hr) hk hξ i j) (-y)
   exact contDiff_const.mul h
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem shifted_error_sharp (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (y : Torus) (A : ℝ) :
     let M := shiftedError l r K ξ y A
@@ -559,18 +561,21 @@ private theorem shifted_error_sharp (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/1
 @[expose] def defectSmoothingCost := 9 * (covarianceValueCost + covarianceFirstCost)
 @[expose] def defectPeriodicCost := 9 * (periodValueCost greenCost + periodFirstCost greenCost)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem defectSmoothingCost_pos : 0 < defectSmoothingCost := by
   have hi := covarianceValueCost_nonneg
   have hj := covarianceFirstCost_pos
   unfold defectSmoothingCost
   positivity
 
+omit [CriticalNS.Scale.Exponents] in
 theorem defectPeriodicCost_pos : 0 < defectPeriodicCost := by
   have hi := greenCost_nonneg 0
   have hj := greenCost_nonneg 1
   unfold defectPeriodicCost periodValueCost periodFirstCost
   positivity
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem shifted_error {L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hL : 1 ≤ L) (hlog : profileLog (l*r) ≤ L)
     (y : Torus) (A : ℝ) :
@@ -587,19 +592,17 @@ private theorem shifted_error {L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤
   field_simp
   ring
 
-end CriticalNS.Pulse
-
-end Shard_PulseStress
-
-section Shard_PulseScale
+end
 
 /-!
+## Pulse Scale
+
 Single-pulse scalings from Section 4. Derive amplitude, velocity, derivative, and viscous prices termwise from a single third-moment bound and radius lower bound.
 Only velocity mass and first moment incur logarithms.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Pulse
+section
+
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
 open scoped Real
 
@@ -646,19 +649,17 @@ theorem wave_laplacian_scale (hl : 0 < l) (hr : 0 < r) (hk : l*r*(1+K.rOut) ≤ 
   exact (wave_laplacian_mass hl hr hk hξ y A).trans
     (mul_le_mul_of_nonneg_left (wave_first_moment hb hr hc hmin h₃) (by positivity))
 
-end CriticalNS.Pulse
-
-end Shard_PulseScale
-
-section Shard_PulseCross
+end
 
 /-!
+## Pulse Cross
+
 Cross terms from Section 4. The product bound on scalar components is shared by both orderings.
 Each tensor component requires only the matching partial derivative in its divergence, and energy requires only the three diagonal components.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Pulse
+section
+
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
 open scoped Real RealInnerProductSpace
 
@@ -734,6 +735,8 @@ theorem new_products (hl : 0 < l) (hb : 0 < b) (hd : 0 < d) (hsep : l*d ≤ flat
     EntryProducts l (A • profile l r K ξ x) (B • profile l s K' η y) (newPairScale b d P Q L) :=
   new_pair hl hb hd hsep hr hr' hK hξ hs hs' hK' hη hA₃ hA₂ hB₃ hB₂ hL ha hc
 
+variable [CriticalNS.Scale.Exponents]
+
 theorem prior_products (hl : 0 < l) (hb : 0 < b) (hsep : l * separation b ≤ flatDist x y)
     (hr : 0 < r) (hr' : l*r ≤ 1/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1)
     (hs : 0 < s) (hs' : l*s ≤ 1/100) (hK' : K'.rOut ≤ 1) (hη : ‖η‖ = 1)
@@ -744,6 +747,7 @@ theorem prior_products (hl : 0 < l) (hb : 0 < b) (hsep : l * separation b ≤ fl
   fun k i j => prior_pair hl hb hsep hr hr' hK hξ hs hs' hK' hη
     hA₃ hA₂ hs₀ hB hL ha hJ hc i k j
 
+omit [CriticalNS.Scale.Exponents] in
 theorem correction_products (hl : 0 < l) (hb : 1 ≤ b)
     (hr : 0 < r) (hr' : l*r ≤ 1/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1)
     (hA₃ : |A| * r^3 ≤ P * τ b) (hA₂ : |A| * r^2 ≤ Q * b^(-(1/2:ℝ)))
@@ -763,6 +767,7 @@ theorem correction_products (hl : 0 < l) (hb : 1 ≤ b)
 
 variable {ι : Type*} {I : Finset ι}
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem mass_sum_le {f : ι → Torus → ℝ} (hf : ∀ j ∈ I, Continuous (f j)) (l : ℝ) :
     mass (boxVolume l) (fun x => ∑ j ∈ I, f j x) ≤ ∑ j ∈ I, mass (boxVolume l) (f j) := by
   have hi := fun j hj => integrable_abs (boxVolume l) (hf j hj)
@@ -770,6 +775,7 @@ private theorem mass_sum_le {f : ι → Torus → ℝ} (hf : ∀ j ∈ I, Contin
   exact integral_mono_of_nonneg (ae_of_all _ fun _ => abs_nonneg _)
     (integrable_finsetSum _ hi) (ae_of_all _ fun x => Finset.abs_sum_le_sum_abs _ _)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem EntryProducts.sum_left {w : ι → Slice} {p : ι → ℝ}
     (hw : ∀ j ∈ I, SmoothSlice (w j)) (hv : SmoothSlice v)
     (h : ∀ j ∈ I, EntryProducts l (w j) v (p j)) :
@@ -792,19 +798,17 @@ theorem EntryProducts.sum_left {w : ι → Slice} {p : ι → ℝ}
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_le_sum (fun n hn => h n hn i k j)
 
-end CriticalNS.Pulse
-
-end Shard_PulseCross
-
-section Shard_PulseDefectScale
+end
 
 /-!
+## Pulse Defect Scale
+
 Amplitude-weighted profile error and self-energy from Section 4. Mollification width b⁻⁴ produces b⁻⁸,
 and period ratio yields b^(-6+γ); only the error tensor retains a logarithm. Exponents needed in the manuscript are listed at the end.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Pulse
+section
+
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
 open scoped Real
 
@@ -892,22 +896,22 @@ theorem defect_rate_le {σ X Y Z : ℝ} (hb : 1 ≤ b) (hX : 0 ≤ X) (hY : 0 �
   exact mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow_of_exponent_le hb (by linarith : -6+γ ≤ -σ)) (by positivity)
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def defectPrice (M D C L : ℝ) :=
   M * (defectSmoothingCost + defectPeriodicCost * (D*C)^3 * L)
 
-end CriticalNS.Pulse
-
-end Shard_PulseDefectScale
-
-section Shard_PulseDrift
+end
 
 /-!
+## Pulse Drift
+
 Subtract from the transport velocity the constant vector absorbed into center motion. Mean estimates are applied only to the remaining drift difference,
 so the mass of the divergence is governed precisely by velocity mass and the center-gradient moment.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Pulse
+section
+
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
 open scoped Real RealInnerProductSpace
 
@@ -1010,8 +1014,11 @@ theorem wave_solenoidal (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
   ext x
   simp
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def waveMassCost (P L : ℝ) := 4*π * velocityCost * P * L
 
+omit [CriticalNS.Scale.Exponents] in
 theorem wave_mass_bound {L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (h₃ : |A| * r^3 ≤ P * τ b)
     (hL : 0 ≤ L) (hlog : profileLog (l*r) ≤ L) (y : Torus) :
@@ -1065,19 +1072,17 @@ theorem wave_drift {L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     rw [← h₁]
     ring
 
-end CriticalNS.Pulse
-
-end Shard_PulseDrift
-
-section Shard_PulsePairing
+end
 
 /-!
+## Pulse Pairing
+
 Energy pairing between a zero-mean divergence-free field and a pulse. Moving the projection onto the test field restricts control to values on the input ball,
 eliminating logarithms from long velocity tails. Kernel radii, amplitudes, and directions of new and prior pulses may all differ.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Pulse
+section
+
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale
 open scoped Real RealInnerProductSpace
 
@@ -1166,13 +1171,17 @@ private theorem separated_energy_gap (hl : 0 < l) (hr : 0 < r) (hk : l*r*(1+K.rO
   exact div_le_div_of_nonneg_left (by positivity) (by positivity)
     (pow_le_pow_left₀ (by positivity) (add_le_add le_rfl hty) 3)
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def crossValueCost : ℝ := 2 * π * (2^3 * valueTailCost greenCost)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem crossValueCost_pos : 0 < crossValueCost := by
   have h := value_cost_pos
   unfold crossValueCost
   positivity
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem separated_energy (hl : 0 < l) (hr : 0 < r) (hk : l*r*(1+K.rOut) < 1/2)
     (hξ : ‖ξ‖ = 1) (hs : 0 < s) (hs' : l*s ≤ 1/100)
     (hK' : K'.rOut ≤ 1) (hη : ‖η‖ = 1)
@@ -1214,19 +1223,18 @@ theorem new_pair_energy (hl : 0 < l) (hb : 0 < b) (hr : 0 < r)
   rw [← pair_value_exponent hb]
   ring
 
-end CriticalNS.Pulse
-
-end Shard_PulsePairing
-
-section Shard_PulseSlope
+end
 
 /-!
+## Pulse Slope
+
 Time derivative of a single pulse at a given instant. Here A' acts only on the amplitude, while translation speed also includes the broad drift at the center;
 l is the reciprocal physical period.
 -/
 
+section
+
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Pulse
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale
 
 @[expose] def inputSlope (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (p : Torus)
@@ -1235,12 +1243,14 @@ open MeasureTheory Chart CriticalNS.Fourier Hill Scale
 
 variable {l r : ℝ} {K : Hill.Kernel}
 
+omit [CriticalNS.Scale.Exponents] in
 theorem smooth_inputSlope (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (ξ : Vec) (p : Torus) (A A' : ℝ) (V : Slice) :
     SmoothSlice (inputSlope l r K ξ p A A' V) := by
   have hi := inputProfile_smooth hl hr hk ξ p
   exact (hi.smul A').sub ((smooth_along (hi.smul A) _).smul l)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem leray_inputSlope (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (ξ : Vec) (p : Torus) (A A' : ℝ) (V : Slice) :
     leray (inputSlope l r K ξ p A A' V) =
@@ -1250,19 +1260,17 @@ private theorem leray_inputSlope (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/
     leray_smul hi, leray_smul (smooth_along (hi.smul A) _), leray_along (hi.smul A),
     leray_smul hi, inputProfile_leray hl hr hk]
 
-end CriticalNS.Pulse
-
-end Shard_PulseSlope
-
-section Shard_PulseEquation
+end
 
 /-!
+## Pulse Equation
+
 Instantaneous equation of a single pulse. The constant vector in the translation speed is isolated inside the transport tensor.
 The periodic travel formula cancels the self-directional derivative, leaving the input amplitude derivative and the divergence of the profile error.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Pulse
+section
+
 open MeasureTheory Chart CriticalNS.Fourier Hill Damped CriticalNS.Scheme
 
 variable {l r A A' : ℝ} {K : Hill.Kernel} {ξ : Vec} {M : TensorField} {u : Slice}
@@ -1330,13 +1338,17 @@ private theorem profile_travel (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
   funext x
   simp only [Pi.smul_apply, Pi.add_apply, smul_add]
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def pulseTransport (u : Slice) (c : Vec) :=
   outerTensor u u + outerTensor u (fun _ => c)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem smooth_pulseTransport (hu : SmoothSlice u) (c : Vec) :
     SmoothTensor (pulseTransport u c) :=
   smoothTensor_add (smooth_outerTensor hu hu) (smooth_outerTensor hu (fun _ => contDiff_const))
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem pulse_transport_div (hu : SmoothSlice u) (l : ℝ) (c : Vec) :
     physicalDiv l⁻¹ (pulseTransport u c) = physicalDiv l⁻¹ (outerTensor u u) + l • along c u := by
   have hc : SmoothSlice (fun _ => c) := fun _ => contDiff_const
@@ -1346,10 +1358,12 @@ private theorem pulse_transport_div (hu : SmoothSlice u) (l : ℝ) (c : Vec) :
   rw [pulseTransport, physicalDiv_add (smooth_outerTensor hu hu) (smooth_outerTensor hu hc), he,
     physicalDiv, physicalDiv, tensorDiv_directionalTensor hu, inv_inv]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem along_add_direction (a c : Vec) (u : Slice) :
     along (a+c) u = along a u + along c u := by
   simp only [along, PiLp.add_apply, add_smul, Finset.sum_add_distrib]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem pulse_equation (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (hξ : ‖ξ‖ = 1) (p : Torus) (A A' : ℝ) (V : Slice) :
     let w := A • profile l r K ξ p
@@ -1372,6 +1386,7 @@ theorem pulse_equation (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
   rw [profile_travel hl hr hk hξ p A]
   abel
 
+omit [CriticalNS.Scale.Exponents] in
 theorem pulse_equation_pair (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (hξ : ‖ξ‖ = 1) (p : Torus) (A A' : ℝ) (V : Slice) (φ : SpatialTest) :
     let w := A • profile l r K ξ p
@@ -1393,21 +1408,19 @@ theorem pulse_equation_pair (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     boxPair_leray (inv_pos.mpr hl) _ hI, boxPair_leray (inv_pos.mpr hl) _ hQ] at he
   exact he
 
-end CriticalNS.Pulse
+end
 
-end Shard_PulseEquation
+/-!
+## Pulse Translate
 
-section Shard_PulseTranslate
+Realized time derivative of a pulse with drift. Translate an arbitrary smooth profile on the torus first,
+then substitute the Euclidean center equation. The length factor l of translated coordinates appears only once.
+-/
 
-/-! Realized time derivative of a pulse with drift. Translate an arbitrary smooth profile on the torus first,
-then substitute the Euclidean center equation. The length factor l of translated coordinates appears only once. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Pulse
+section
 
 open Set Filter
 open scoped Topology ContDiff
-
 
 open Chart CriticalNS.Fourier Rotations Hill
 variable {l r a b t d : ℝ} {u : Slice} {X : ℝ → Vec} {A : ℝ → ℝ}
@@ -1471,9 +1484,12 @@ private theorem scaled_shift_hasDerivAt (hu : SmoothSlice u) {v : Vec} (hX : Has
   rw [along_smul_input (shifted_smooth hu _),Pi.smul_apply,smul_neg,smul_comm (A t)]
   abel
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def movingInput (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (A : ℝ → ℝ) (X : ℝ → Vec)
     (s : ℝ) : Slice := A s • inputProfile l r K ξ (scaledWrap l (X s))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem movingInput_derivative (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (hX : CenterMotion l (Icc a b) V A ξ X) (ht : t ∈ Ioo a b) (hA : HasDerivAt A d t)
     (x : Torus) :
@@ -1481,22 +1497,19 @@ theorem movingInput_derivative (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
       (inputSlope l r K ξ (scaledWrap l (X t)) (A t) d (V t) x) t :=
   scaled_shift_hasDerivAt (smooth_periodInput (mul_pos hl hr) hk ξ) (hX.interior ht) hA l x
 
+end
 
-end CriticalNS.Pulse
+/-!
+## Pulse Extension
 
-end Shard_PulseTranslate
+Zero extension outside windows and local overlap. Global moduli are controlled by the instantaneous overlap of closed windows,
+without summing active sets at both endpoints.
+-/
 
-section Shard_PulseExtension
-
-/-! Zero extension outside windows and local overlap. Global moduli are controlled by the instantaneous overlap of closed windows,
-without summing active sets at both endpoints. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Pulse
+section
 
 open Set Filter
 open scoped Topology ContDiff
-
 
 open scoped NNReal
 
@@ -1518,8 +1531,6 @@ theorem pulse_extension {F : Type*} [NormedAddCommGroup F]
   exact mul_le_mul_of_nonneg_left (by simpa using! (LipschitzWith.projIcc hab).dist_le_mul s t)
     C.coe_nonneg
 
-
+end
 
 end CriticalNS.Pulse
-
-end Shard_PulseExtension

@@ -23,17 +23,16 @@ Monograph chapter `CriticalNS.Transport.DampedTorus` consolidating 14 topologica
 public section
 noncomputable section
 
-section Shard_AtlasFlow
+
+namespace CriticalNS.Flow
 
 /-!
-# Volume Preservation on the Torus via Nonautonomous Variational Equations
+## Volume Preservation on the Torus via Nonautonomous Variational Equations
 
 Here flowOn v a b t s maps from time s to time t. The vector field is assumed
 merely continuous in time, with jointly continuous and uniformly bounded
 first-order spatial derivatives; both times may lie at the endpoints.
 -/
-
-namespace CriticalNS.Flow
 
 open Set MeasureTheory PDE.Analysis.ODE
 open scoped NNReal
@@ -102,14 +101,13 @@ theorem measurePreserving_torusFlow (hv : IsC1FieldOn v Dv a b K)
     (fun y k => flowOn_add_of_periodic hv.isLipschitzFieldOn
       (fun u hu z => hp u hu z k) hs ht y) (measurePreserving_flowOn volume hv htr hs ht)
 
+
 end CriticalNS.Flow
 
-end Shard_AtlasFlow
-
-section Shard_DampedTransport
+namespace CriticalNS.Damped
 
 /-!
-# Characteristic Formula and Full-Order Commutation for Damped Transport
+## Characteristic Formula and Full-Order Commutation for Damped Transport
 
 Jointly continuous spatial smoothness is first established for the characteristic
 formula, and spatial derivatives are then commuted successively along
@@ -117,7 +115,7 @@ trajectories. No second-order time derivatives are needed, nor time
 differentiability of the drift or damping coefficient.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Hill Set PDE.Analysis PDE.Analysis.ODE
 open scoped ContDiff NNReal
@@ -191,7 +189,6 @@ theorem remainder (hu : SpatiallySmooth u I) (hκ : SpatiallySmooth κ I)
       fun j _ => ((hu.coord j).step 1 i).mul (hY.jet w (j :: l))
 
 end SpatiallySmooth
-
 
 /-- Trajectory starting at x at time s with terminal time t. -/
 @[expose] def attenuation (u : ℝ → Vec → Vec) (κ : ℝ → Vec → ℝ) (a b t s : ℝ) (x : Vec) : ℝ :=
@@ -287,7 +284,6 @@ private theorem material_step (hv : IsC1FieldOn u Du a b K) (hu : SpatiallySmoot
     coordinate_contraction (hv.hasFDerivAt _ ht _)]
   rfl
 
-
 /-- The zeroth-order characteristic equation implies explicit equations for every ordered partial derivative. -/
 private theorem jet_equation (hv : IsC1FieldOn u Du a b K) (hu : SpatiallySmooth u (Icc a b))
     (hκ : SpatiallySmooth κ (Icc a b)) (hY : SpatiallySmooth Y (Icc a b))
@@ -327,7 +323,6 @@ private theorem transport_jet_equation (hv : IsC1FieldOn u Du a b K)
   jet_equation hv hu hκ (smooth_transport hv hu hκ hs hf) hs
     (fun x _ ht => transport_deriv hv.isLipschitzFieldOn (hκ 0).continuousOn hs f x ht) w l x
 
-
 /-- Weighted local estimate from the explicit characteristic formula: the
 right-hand side requires only bounds on spatial derivatives of the initial datum
 at the starting time. The original time interval is preserved, allowing
@@ -357,14 +352,10 @@ theorem transport_estimate {c θ d A : ℝ} {S V : ℕ → ℝ} {k : ℕ} {m : �
     rw [transport_self hv.isLipschitzFieldOn _ hs, hv.isLipschitzFieldOn.flowOn_self hs]
     exact hA p hp
 
-end CriticalNS.Damped
-
-end Shard_DampedTransport
-
-section Shard_DampedTorus
+end
 
 /-!
-# Periodic Damped Transport
+## Periodic Damped Transport
 
 The operator is defined on velocity slices for all given representatives.
 Periodicity of the drift and envelope ensures that the characteristic formula
@@ -372,9 +363,9 @@ holds upon lifting to Euclidean space, so the single-trajectory estimate applies
 to every toroidal partial derivative.
 -/
 
-namespace CriticalNS.Damped
+section
 
-open Chart Flow Fourier Set PDE.Analysis PDE.Analysis.ODE
+open Chart Flow CriticalNS.Fourier Set PDE.Analysis PDE.Analysis.ODE
 open scoped ContDiff NNReal
 
 variable {a b s t c d θ : ℝ} {K : ℝ≥0} {k : ℕ} {S V : ℕ → ℝ}
@@ -513,7 +504,6 @@ private theorem advect_decay (hv : IsC1FieldOn u Du a b K) (hu : SpatiallySmooth
   simpa only [U, z, norm_smul, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg (mul_nonneg hθ hd) _),
     abs_of_nonneg (mul_nonneg hJ.le (pow_nonneg (mul_nonneg hθ hd) _))] using hbound
 
-
 theorem MajorizedAt.mono {v : Vec → Vec} {M : Vec → ℝ} {x : Vec}
     (h : MajorizedAt d k S V v M x) {n : ℕ} (hn : n ≤ k) :
     MajorizedAt d n S V v M x :=
@@ -542,23 +532,19 @@ private theorem advect_pointwise (hv : IsC1FieldOn u Du a b K) (hu : SpatiallySm
   have h := mul_le_mul_of_nonneg_left h' (pow_nonneg (inv_pos.mpr hθ).le l.length)
   rwa [← mul_assoc, ← mul_pow, inv_mul_cancel_left₀ hθ.ne'] at h
 
-end CriticalNS.Damped
-
-end Shard_DampedTorus
-
-section Shard_DampedNorm
+end
 
 /-!
-# Simultaneous Lᵖ Estimates from Pointwise Control
+## Simultaneous Lᵖ Estimates from Pointwise Control
 
 Valid for all 1 ≤ p ≤ ∞, including the endpoint p = ∞. Triangle bounds are
 first retained for each individual derivative, followed by an explicit constant
 for the sum over all ordered derivatives.
 -/
 
-namespace CriticalNS.Damped
+section
 
-open Chart Flow Fourier Set MeasureTheory PDE.Analysis.ODE
+open Chart Flow CriticalNS.Fourier Set MeasureTheory PDE.Analysis.ODE
 open scoped ENNReal NNReal
 
 variable {a b s t c d θ : ℝ} {K : ℝ≥0} {k : ℕ} {S V : ℕ → ℝ}
@@ -666,14 +652,10 @@ theorem advect_bound (hv : IsC1FieldOn u Du a b K) (hu : SpatiallySmooth u (Icc 
   weightedNorm_le_of_orders hd hθ1 fun _ hl =>
     advect_order_bound hv hu hm hp hq htr hs ht hst hf hd hc hθ hS hV hcost hmaj hl hp'
 
-end CriticalNS.Damped
-
-end Shard_DampedNorm
-
-section Shard_DampedPeriodic
+end
 
 /-!
-# Periodic Drift on the Unit Torus
+## Periodic Drift on the Unit Torus
 
 Denoting the physical spatial period by L, rescaling position by L⁻¹ rescales
 the drift by L⁻¹ while leaving time and damping unchanged. Derivatives of a
@@ -681,7 +663,7 @@ spatially smooth family are bounded on a period cell, providing the finite
 constant needed for flow existence.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Chart Hill CriticalNS.Fourier Set PDE.Analysis PDE.Analysis.ODE
 open scoped NNReal ContDiff
@@ -754,7 +736,6 @@ private theorem trace_drift {v : Velocity} {r : ℝ} (L : ℝ) (hv : SmoothSlice
   rw [fderiv_const_smul (hV.differentiable (by simp) x), ← trace_wrap hv]
   exact (LinearMap.trace ℝ Vec).map_smul L⁻¹ _
 
-
 section Sum
 
 variable {ι E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {J : Finset ι}
@@ -785,21 +766,17 @@ private theorem trace_family_sum {v : ι → ℝ → Vec → Vec}
 
 end Sum
 
-end CriticalNS.Damped
-
-end Shard_DampedPeriodic
-
-section Shard_DampedSobolev
+end
 
 /-!
-# Damped Transport Bound of Lemma 3.1
+## Damped Transport Bound of Lemma 3.1
 
 For the same family of weak derivatives, sharp order-by-order bounds and
 weighted-sum estimates are obtained simultaneously for 1 ≤ p ≤ ∞, using ordered
 derivatives of length at most k with weighted-sum constant ∑_{j=0}^k (3/θ)^j.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Chart Flow Set MeasureTheory PDE.Analysis.ODE
 open scoped ENNReal NNReal
@@ -834,14 +811,10 @@ private theorem star_reserve {A D : ℝ} (hk : k ≤ 6) (hA : 0 ≤ A) (hD : 0 �
     star A D / 2 ≤ star A D - cost (star A D) (star A D)⁻¹ S V k :=
   half_reserve hk (one_le_star A D) (le_max_right _ _) hA hD hS hV
 
-end CriticalNS.Damped
-
-end Shard_DampedSobolev
-
-section Shard_DampedBands
+end
 
 /-!
-# Envelope Aggregation over Physical Frequency Bands
+## Envelope Aggregation over Physical Frequency Bands
 
 Positions are normalized to period 1: physical wavelength r corresponds to r/L
 on the unit torus with unchanged velocity amplitude, drift v/L in unit
@@ -850,7 +823,7 @@ contributes (d/r)^j to j-th order envelope derivatives and (d/r)^(j−1) to
 j-th order drift derivatives.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Chart CriticalNS.Fourier Set
 open scoped ContDiff
@@ -906,7 +879,6 @@ theorem BandBoundsAt.majorized {v : Velocity} {t : ℝ} {M : Torus → ℝ}
         rw [pow_succ, div_eq_mul_inv]; ring
       _ ≤ V p.length * (r * M (wrap x)) := hb
       _ = _ := mul_left_comm _ _ _
-
 
 theorem MajorizedAt.rescale {v : Vec → Vec} {M : Vec → ℝ}
     (h : MajorizedAt r k S V v M x) (hv : ContDiff ℝ ∞ v) (hM : ContDiff ℝ ∞ M)
@@ -1053,14 +1025,10 @@ private theorem regular_bands
 
 end Assembly
 
-end CriticalNS.Damped
-
-end Shard_DampedBands
-
-section Shard_DampedFrequency
+end
 
 /-!
-# Time Regularity for Finite-Spectrum Families
+## Time Regularity for Finite-Spectrum Families
 
 Only continuity in time of each retained Fourier coefficient is required; joint
 continuity of spatial derivatives of arbitrary order in time follows from finite
@@ -1068,7 +1036,7 @@ summation. For the drift, finite multipliers are first shown to commute with
 divergence, including when the zero frequency is retained.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Chart Hill CriticalNS.Fourier Set MeasureTheory UnitAddTorus PDE.Analysis
 open scoped ContDiff
@@ -1211,14 +1179,10 @@ private theorem continuousOn_vector_multiplier {v : Velocity} (hm : FiniteSymbol
       (fun k hk => hv k hk i)).smul continuousOn_const
   exact (continuousOn_finsetSum _ hZ).congr fun q _ => (axes_sum _).symm
 
-end CriticalNS.Damped
-
-end Shard_DampedFrequency
-
-section Shard_DampedEnvelope
+end
 
 /-!
-# Order-by-Order Derivative Bounds from Band-Limited Positive Envelopes
+## Order-by-Order Derivative Bounds from Band-Limited Positive Envelopes
 
 For a velocity band of wavelength r, the envelope need only be nonnegative, of
 frequency radius Q, slowly varying, and dominating the velocity amplitude.
@@ -1226,7 +1190,7 @@ Constants at each order depend explicitly on Q, the slow-variation constant A,
 the degree p, the domination constant C, and moments of the fixed low-pass kernel.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Chart CriticalNS.Fourier UnitAddTorus
 
@@ -1287,7 +1251,6 @@ private theorem band_coord_support (hh : 0 < h) (v : Slice) (i : Axis) (k : Axis
     (fun y => (scalarMultiplier (bandSymbol h) (fun z => v z i) y : ℂ)) k = 0
   rw [(finite_bandSymbol hh).coeff_scalar, he, zero_mul]
 
-
 /-- Derivative estimates for a single physical band: domination is required only at order zero, with derivatives supplied by low-pass reproduction. -/
 private theorem bounds_of_envelope (hL : 0 < L) (hr : 0 < r) (hQ : 1 ≤ Q)
     (hA : 0 ≤ A) (hC : 0 ≤ C) (hM : SmoothScalar M) (hn : ∀ y, 0 ≤ M y)
@@ -1334,14 +1297,10 @@ private theorem majorized_of_envelopes {ι : Type} {J : Finset ι} {R : ι → �
     hM (fun j hj => bounds_of_envelope hL (hd.trans_le (hR j hj)) hQ hA hC (hM j hj)
       (hn j hj) (hband j hj) (hslow j hj) (hdom j hj) _ _)
 
-end CriticalNS.Damped
-
-end Shard_DampedEnvelope
-
-section Shard_DampedConvolution
+end
 
 /-!
-# Single-Band Envelope from a Positive Convolution Kernel
+## Single-Band Envelope from a Positive Convolution Kernel
 
 At spatial scale r/L, the slow-variation bound of the positive kernel yields that
 of the nonnegative convolution, while pointwise domination by the reproducing
@@ -1349,7 +1308,7 @@ kernel bounds the velocity band. Absolute values enter only the convolution
 input, avoiding spatial differentiation of |v|.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Chart CriticalNS.Fourier Set MeasureTheory UnitAddTorus Rotations
 open scoped Real FourierTransform
@@ -1458,7 +1417,6 @@ private theorem envelope_sup_le (hσ : FiniteSymbol σ) (hr : 0 < r) (hv : Integ
   rw [abs_mul, abs_of_pos (inv_pos.mpr hr), abs_norm]
   exact mul_le_mul_of_nonneg_left hy (inv_pos.mpr hr).le
 
-
 /-- Total mass of the envelope is read directly from the zero frequency. -/
 private theorem envelope_mass (hσ : FiniteSymbol σ) (r : ℝ) (v : Slice) :
     (∫ x, envelope σ r v x ∂dx) =
@@ -1480,21 +1438,17 @@ private theorem smooth_envelope_band {v : Velocity}
     continuousOn_const.mul (continuousOn_vector_multiplier (finite_bandSymbol hh) hv).norm
   exact smooth_scalar_multiplier (f := f) hσ (fun k _ => continuousOn_coeff hf k)
 
-end CriticalNS.Damped
-
-end Shard_DampedConvolution
-
-section Shard_DampedKernel
+end
 
 /-!
-# From Euclidean Positive Kernels to Physical Drift Envelopes
+## From Euclidean Positive Kernels to Physical Drift Envelopes
 
 A single real kernel W serves all wavelengths. The frequency radius R follows
 Mathlib's Fourier convention, kernel moments use scaledFrequency including the
 2π phase, and the slow-variation factor is 1.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Chart CriticalNS.Fourier Set MeasureTheory UnitAddTorus Rotations
 open scoped Real FourierTransform ComplexConjugate
@@ -1565,7 +1519,6 @@ theorem kernel_comparison (hw : EuclideanEnvelope W p c R) (hh : 0 < h) (x : Tor
 
 end EuclideanEnvelope
 
-
 @[expose] def velocityBand (L r : ℝ) (v : Velocity) (t : ℝ) : Slice :=
   vectorMultiplier (bandSymbol (r / L)) (v t)
 
@@ -1604,14 +1557,10 @@ theorem band_nonneg (hw : EuclideanEnvelope W p c R) (hL : 0 < L) (hr : 0 < r)
 
 end EuclideanEnvelope
 
-end CriticalNS.Damped
-
-end Shard_DampedKernel
-
-section Shard_DampedApplication
+end
 
 /-!
-# Application of Lemma 3.1 to the Coarse Drift and Convolution Envelopes
+## Application of Lemma 3.1 to the Coarse Drift and Convolution Envelopes
 
 A single Euclidean kernel determines all constants. The finite wavelength set may
 be empty, and each retained wavelength need only satisfy ρ ≥ d. The old velocity
@@ -1620,7 +1569,7 @@ divergence-free slices. Weighted derivatives with physical length d use weight
 d/L on the unit torus and volume factor L³ in L¹.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Chart CriticalNS.Fourier Set MeasureTheory PDE.Analysis.ODE
 open scoped ENNReal NNReal
@@ -1712,18 +1661,19 @@ theorem regular (hw : EuclideanEnvelope W p c R)
     exact congrFun (divergence_multiplier_zero
       (finite_bandSymbol (div_pos (hρ j hj) hL)) (hvsm r hr) (hdiv r hr)) y
 
-
 end EuclideanEnvelope
+
+end
 
 end CriticalNS.Damped
 
-end Shard_DampedApplication
-
-section Shard_PositiveKernel
-
-/-! Convolves the squared modulus of the low-pass kernel with the three-dimensional product weight, serving both positive weights and damped transport. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Positive Kernel
+
+Convolves the squared modulus of the low-pass kernel with the three-dimensional product weight, serving both positive weights and damped transport.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier
 open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate Convolution SchwartzMap
@@ -1786,15 +1736,16 @@ private theorem kernel_band {ξ : Vec} (h : 4 ≤ ‖ξ‖) :
 theorem actual_kernel : Damped.EuclideanEnvelope positiveKernel 36 lowerMass 4 :=
   ⟨lowerMass_pos, kernel_integrable, kernel_lower, kernel_slow, fun _ h => kernel_band h.le⟩
 
+
 end CriticalNS.Scheme
 
-end Shard_PositiveKernel
-
-section Shard_DampedPhysical
-
-/-! Public reformulation of Lemma 3.1: the old velocity lives on a torus of physical side length L and is given in unit coordinates. -/
-
 namespace CriticalNS.Damped
+
+/-!
+## Damped Physical
+
+Public reformulation of Lemma 3.1: the old velocity lives on a torus of physical side length L and is given in unit coordinates.
+-/
 
 open Set MeasureTheory Chart CriticalNS.Scheme CriticalNS.Fourier
 open scoped ENNReal NNReal
@@ -1847,6 +1798,5 @@ theorem normCost_finite (k : ℕ) : normCost k ≠ ∞ :=
 @[expose] def solution (L : ℝ) (J : Finset ι) (ρ : ι → ℝ) (v : Velocity) (a b t s : ℝ) (f : Slice) :=
   evolve positiveKernel 36 lowerMass 4 L J ρ v a b t s f
 
-end CriticalNS.Damped
 
-end Shard_DampedPhysical
+end CriticalNS.Damped

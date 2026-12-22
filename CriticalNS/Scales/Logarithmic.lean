@@ -19,10 +19,16 @@ Monograph chapter `CriticalNS.Scales.Logarithmic` consolidating 12 topological l
 public section
 noncomputable section
 
-section Shard_TailLog
 
-/-! Near-critical exponent bookkeeping retaining logarithmic corrections and tunable parameter `κ`. -/
 namespace CriticalNS.Tail
+
+/-!
+## Tail Log
+
+Near-critical exponent bookkeeping retaining logarithmic corrections and tunable parameter `κ`.
+-/
+
+section
 
 open Filter
 open scoped Real Topology
@@ -31,14 +37,15 @@ variable {κ x R : ℝ}
 
 abbrev logWeight (R : ℝ) : ℝ := CriticalNS.logWeight R
 
-end CriticalNS.Tail
+end
 
-end Shard_TailLog
+/-!
+## Tail Series
 
-section Shard_TailSeries
+Uniform `Lᵖ` series bounds isolating polynomial losses in a summable sequence outside the `p`-dependent exponential factor.
+-/
 
-/-! Uniform `Lᵖ` series bounds isolating polynomial losses in a summable sequence outside the `p`-dependent exponential factor. -/
-namespace CriticalNS.Tail
+section
 
 open MeasureTheory Filter Scale
 open scoped ENNReal Real Topology
@@ -63,34 +70,18 @@ private theorem polyWeight_summable (hN : 1 ≤ N) (k : ℝ) (hσ : 0 < σ) :
     ((Real.rpow_le_rpow_of_exponent_le (m_ge_one hN n) (Nat.le_ceil k)).trans_eq
       (Real.rpow_natCast _ _)) (Real.exp_pos _).le
 
+end
+
 end CriticalNS.Tail
 
-end Shard_TailSeries
-
-section Shard_ThreeExponent
-
-/-! `Lᵖ` interpolation between finite positive exponents without requiring finite measure or distinct exponents. -/
-namespace CriticalNS
-
-open MeasureTheory
-open scoped ENNReal NNReal
-
-variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F] {μ : Measure X}
-    {f : X → F} {p q r β : ℝ}
-
-end CriticalNS
-
-end Shard_ThreeExponent
-
-section Shard_SlowScales
+namespace CriticalNS.Slow
 
 /-!
-# Parametric Logarithmic Stage Scales
+## Parametric Logarithmic Stage Scales
 
 Defines the slow logarithmic frequency growth `B_n = m_n^{K m_n}` and polynomial residual decay
 `ρ_n = m_n^{-r}` for arbitrary continuous real exponents `K > 0` and `r > 0`.
 -/
-namespace CriticalNS.Slow
 
 open Scale Filter
 open scoped Real Topology
@@ -199,15 +190,17 @@ theorem log_domain_le (hN : 1 ≤ N) (hd : 0 < d) (hg : 0 ≤ g)
 theorem ρ_eq_inv (r : ℝ) (N n : ℕ) : ρ r N n = (m N n ^ r)⁻¹ :=
   Real.rpow_neg (m_nonneg N n) r
 
+
 end CriticalNS.Slow
 
-end Shard_SlowScales
-
-section Shard_TailGrowth
-
-/-! Increment series along a common growth scale `X` with arbitrary real exponents `k, a`, where
-regularity follows from `θ > 0` and a positive limit for `log(1/L)/X`. -/
 namespace CriticalNS.Tail
+
+/-!
+## Tail Growth
+
+Increment series along a common growth scale `X` with arbitrary real exponents `k, a`, where
+regularity follows from `θ > 0` and a positive limit for `log(1/L)/X`.
+-/
 
 open Scale Filter
 open scoped Real Topology
@@ -257,15 +250,19 @@ theorem growth_summable (hN : 1 ≤ N) (hb : ∀ n, 0 < b n) (hl : ∀ n, 0 < l 
   rw [Real.norm_of_nonneg (by positivity)]
   exact mul_le_mul_of_nonneg_left hn (by positivity)
 
+
 end CriticalNS.Tail
 
-end Shard_TailGrowth
-
-section Shard_SlowDepth
-
-/-! True band depth `O(m² log m)` under slow logarithmic parameters; retaining the exact depth and
-logarithmic factor avoids replacing it with `m⁴`, which would obstruct stress absorption via `ρ = m⁻²⁰`. -/
 namespace CriticalNS.Slow
+
+/-!
+## Slow Depth
+
+True band depth `O(m² log m)` under slow logarithmic parameters; retaining the exact depth and
+logarithmic factor avoids replacing it with `m⁴`, which would obstruct stress absorption via `ρ = m⁻²⁰`.
+-/
+
+section
 
 open Scale Filter
 open scoped Real Topology
@@ -336,16 +333,13 @@ theorem depth_le (hN : 1 ≤ N) (hd : 0 < d) (hg : 0 ≤ g) (hq : 0 ≤ q) (hK :
   exact add_le_add (one_le_mul_of_one_le_of_one_le
     (one_le_pow₀ (Tail.m_ge_one hN n)) (logFactor_ge hN n)) ((le_div_iff₀ h₂).mpr h)
 
-end CriticalNS.Slow
-
-end Shard_SlowDepth
-
-section Shard_SlowTransition
+end
 
 /-!
-# Inter-Stage Transition Bounds for Parametric Logarithmic Scales
+## Inter-Stage Transition Bounds for Parametric Logarithmic Scales
 -/
-namespace CriticalNS.Slow
+
+section
 
 open Scale Filter
 open scoped Real Topology
@@ -431,15 +425,16 @@ theorem transition (hr : 0 ≤ r) (hK : 0 ≤ K) (hk : k + r < K) (hθ : 0 < θ)
   exact (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (by positivity))
     (by positivity)).trans (h₅.trans hr₁)
 
-end CriticalNS.Slow
+end
 
-end Shard_SlowTransition
+/-!
+## Slow Sum
 
-section Shard_SlowSum
+Logarithmic partial sums for the slow schedule; termwise application of `log(m/x) ≤ m/x - 1`
+bounds the error by `n(n+1)/2` without integral comparison or Stirling's formula.
+-/
 
-/-! Logarithmic partial sums for the slow schedule; termwise application of `log(m/x) ≤ m/x - 1`
-bounds the error by `n(n+1)/2` without integral comparison or Stirling's formula. -/
-namespace CriticalNS.Slow
+section
 
 open Scale Filter
 open scoped Real Topology
@@ -587,14 +582,16 @@ private theorem log_m_div_log_n (hN : 1 ≤ N) :
   ring
 
 /-! Asymptotic rates normalized by `n² log n` and `n log n` for fixed `N` and `K`, without needing `K > 22`. -/
-end CriticalNS.Slow
 
-end Shard_SlowSum
+end
 
-section Shard_SlowPeak
+/-!
+## Slow Peak
 
-/-! Peak amplitude scales and logarithmic weights in Proposition 4.2, retaining exact multiplicative constants and leading limits. -/
-namespace CriticalNS.Slow
+Peak amplitude scales and logarithmic weights in Proposition 4.2, retaining exact multiplicative constants and leading limits.
+-/
+
+section
 
 open Scale Filter
 open scoped Real Topology
@@ -671,7 +668,6 @@ private theorem peak_weight (hN : 1 ≤ N) (ha : 0 < a) (hd : 0 < d) (hg : 0 < g
       atTop (𝓝 √(g*K)) := by
   simpa using weight_limit hN (by positivity) (peak_log hN ha hd g K)
 
-
 private theorem cubic_log (hN : 1 ≤ N) (hb : 0 < b) (K : ℝ) :
     Tendsto (fun n => Real.log (b * B K N n^3) / (m N n * Real.log (m N n)))
       atTop (𝓝 (3*K)) := by
@@ -702,7 +698,6 @@ private theorem cubic_log_succ (hN : 1 ≤ N) (hb : 0 < b) (K : ℝ) :
   simp only [Pi.div_apply]
   field_simp
 
-
 private theorem cubic_above {c : ℝ} (hN : 1 ≤ N) (ha : 0 < a) (hb : 0 < b) (hd : 0 < d)
     (hg : 0 < g) (hK : 0 < K) (hc : c*√(g*K) < 3*K) :
     ∀ᶠ n in atTop, Real.exp (c * Tail.logWeight (peak a d g K N n)) ≤ b * B K N n^3 := by
@@ -721,15 +716,18 @@ private theorem cubic_below_succ {C : ℝ} (hN : 1 ≤ N) (ha : 0 < a) (hb : 0 <
   rw [← mul_div_assoc, div_lt_div_iff_of_pos_right hn] at ht
   exact (Real.log_lt_iff_lt_exp (by positivity)).mp ht |>.le
 
+end
+
 end CriticalNS.Slow
 
-end Shard_SlowPeak
-
-section Shard_SlowLower
-
-/-! Time-uniform error bounds from `L²` increments alone, converting positive-energy peaks into the
-lower bound of Proposition 4.2 with time-dependent starting stage and subsequence. -/
 namespace CriticalNS
+
+/-!
+## Slow Lower
+
+Time-uniform error bounds from `L²` increments alone, converting positive-energy peaks into the
+lower bound of Proposition 4.2 with time-dependent starting stage and subsequence.
+-/
 
 open MeasureTheory Filter
 open scoped Real Topology
@@ -806,15 +804,19 @@ theorem lower_tail (hN : 1 ≤ N) (hd : 0 < d) (hg : 0 < g) (hK : 0 < K)
 
 end Slow
 
+
 end CriticalNS
 
-end Shard_SlowLower
-
-section Shard_SlowPrefix
-
-/-! Order-theoretic and finite-sum steps for the upper superlevel tail; step selection requires only
-divergent thresholds without monotonicity, with explicit geometric constants under the slow schedule. -/
 namespace CriticalNS.Slow
+
+/-!
+## Slow Prefix
+
+Order-theoretic and finite-sum steps for the upper superlevel tail; step selection requires only
+divergent thresholds without monotonicity, with explicit geometric constants under the slow schedule.
+-/
+
+section
 
 open Scale Filter
 open scoped Real Topology
@@ -905,15 +907,16 @@ private theorem peak_prefix (hN : 1 ≤ N) (hd : 0 < d) (hg : 0 ≤ g) (hK : 0 <
   unfold peak
   ring
 
-end CriticalNS.Slow
+end
 
-end Shard_SlowPrefix
+/-!
+## Slow Upper
 
-section Shard_SlowUpper
+Upper tail of Proposition 4.2 using a time-independent stage and initial threshold, retaining any
+coefficient strictly above `3K / √(gK)` in the final estimate.
+-/
 
-/-! Upper tail of Proposition 4.2 using a time-independent stage and initial threshold, retaining any
-coefficient strictly above `3K / √(gK)` in the final estimate. -/
-namespace CriticalNS.Slow
+section
 
 open MeasureTheory Filter
 open scoped Real Topology
@@ -960,6 +963,6 @@ theorem upper_tail (hN : 1 ≤ N) (hd : 0 < d) (hg : 0 < g) (hK : 0 < K)
   · rw [B_mul_L hN]
     exact ht' t
 
-end CriticalNS.Slow
+end
 
-end Shard_SlowUpper
+end CriticalNS.Slow

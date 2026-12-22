@@ -29,14 +29,17 @@ Monograph chapter `CriticalNS.Uniqueness.LorentzSobolev` consolidating 10 topolo
 public section
 noncomputable section
 
-section Shard_KernelYoungLp
 
-/-! Finite-exponent Young inequality proved by applying measure-weighted exponent comparison with weight `|K|` and Fubini's theorem. -/
 namespace CriticalNS.Fourier
+
+/-!
+## Kernel Young L^p
+
+Finite-exponent Young inequality proved by applying measure-weighted exponent comparison with weight `|K|` and Fubini's theorem.
+-/
 
 open MeasureTheory Set Filter
 open scoped Real ENNReal RealInnerProductSpace Topology
-
 
 section Weighted
 
@@ -118,15 +121,16 @@ private theorem FiniteSymbol.eLpNorm_vector_le {m : (Axis → ℤ) → ℂ} {v :
   rw [funext (hm.vector_eq_integral hv)]
   exact eLpNorm_convolution_le hp ht hm.smooth_kernel.continuous hv
 
+
 end CriticalNS.Fourier
 
-end Shard_KernelYoungLp
-
-section Shard_LayerPower
-
-/-! Layer-cake integration of strict superlevel sets using two weak-type bounds below and above an arbitrary cutoff height. -/
-
 namespace CriticalNS.Distribution
+
+/-!
+## Layer Power
+
+Layer-cake integration of strict superlevel sets using two weak-type bounds below and above an arbitrary cutoff height.
+-/
 
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology Real
@@ -226,18 +230,19 @@ private theorem split_power {s : ℝ} (hμ : FiniteLevels μ f) (hf : AEStrongly
     ENNReal.ofReal_add (by positivity) (by positivity)]
   exact add_le_add (low_layers hμ hq hp hR hA ha) (high_layers hμ hq hs hR hB hb)
 
+
 end CriticalNS.Distribution
 
-end Shard_LayerPower
-
-section Shard_SobolevGrid
-
-/-! `W^{1,1}` Sobolev inequality on the unit 3-torus via midpoint integration by parts along one period (giving factor `1/2` per axis) and the Loomis–Whitney product-grid bound. -/
 namespace CriticalNS.Sobolev
+
+/-!
+## Sobolev Grid
+
+`W^{1,1}` Sobolev inequality on the unit 3-torus via midpoint integration by parts along one period (giving factor `1/2` per axis) and the Loomis–Whitney product-grid bound.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Damped
 open scoped Real ENNReal RealInnerProductSpace Topology
-
 
 variable {f g H : Torus → ℝ} {j : Axis}
 
@@ -349,18 +354,19 @@ private theorem first_order {G : Axis → Torus → ℝ} (hf : Continuous f) (hg
     (Finset.single_le_sum (f := fun i => |G i y|) (fun _ _ => abs_nonneg _)
       (Finset.mem_univ j)) (by norm_num))
 
+
 end CriticalNS.Sobolev
 
-end Shard_SobolevGrid
-
-section Shard_SobolevLowLp
-
-/-! Strong convergence of low-pass approximations across all finite `Lᵖ` exponents; the kernel mass and first moment enter only the error bound, not the final Sobolev constant. -/
 namespace CriticalNS.Fourier
+
+/-!
+## Sobolev Low L^p
+
+Strong convergence of low-pass approximations across all finite `Lᵖ` exponents; the kernel mass and first moment enter only the error bound, not the final Sobolev constant.
+-/
 
 open MeasureTheory Set Filter
 open scoped Real ENNReal RealInnerProductSpace Topology FourierTransform
-
 
 variable {p : ℝ≥0∞} {u v : Slice}
 
@@ -452,15 +458,16 @@ private theorem gradient_limit {q c : ℝ≥0∞} {g : Axis → Slice}
     (liminf_le_liminf (.of_forall fun n => hs _ (hY n)))).trans_eq
       (hf'.add (ENNReal.Tendsto.const_mul (a := c) hl (.inr hc))).liminf_eq
 
+
 end CriticalNS.Fourier
 
-end Shard_SobolevLowLp
-
-section Shard_WeakBalance
-
-/-! Marcinkiewicz-style interpolation by splitting at the crossover threshold of two weak-type bounds, covering arbitrary endpoint exponents and zero-norm cases. -/
-
 namespace CriticalNS.Distribution
+
+/-!
+## Weak Balance
+
+Marcinkiewicz-style interpolation by splitting at the crossover threshold of two weak-type bounds, covering arbitrary endpoint exponents and zero-norm cases.
+-/
 
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology Real
@@ -525,18 +532,19 @@ theorem weak_power (hμ : FiniteLevels μ f) (hf : AEStronglyMeasurable f μ) (h
     (fun r hr => (ha r hr).trans (le_add_of_nonneg_right ht₀.le))
     (fun r hr => (hb r hr).trans (le_add_of_nonneg_right ht₀.le))).2
 
+
 end CriticalNS.Distribution
 
-end Shard_WeakBalance
-
-section Shard_SobolevVector
-
-/-! Critical Sobolev inequality for periodic 3D vector fields, handling the `L¹` norm via support functionals and real powers via `C¹` regularity of `‖·‖^q` away from zero. -/
 namespace CriticalNS.Sobolev
+
+/-!
+## Sobolev Vector
+
+Critical Sobolev inequality for periodic 3D vector fields, handling the `L¹` norm via support functionals and real powers via `C¹` regularity of `‖·‖^q` away from zero.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Damped CriticalNS.Fourier
 open scoped Real ENNReal RealInnerProductSpace Topology
-
 
 variable {u : Slice}
 
@@ -701,15 +709,16 @@ private theorem smooth_embedding (hp : 1 ≤ p) (ht : p < 3) (hu : SmoothSlice u
   simpa only [show 2*p/(3-p)/2 = p/(3-p) by ring] using
     smooth_power ha hsp.symm hsq hqa hu
 
+
 end CriticalNS.Sobolev
 
-end Shard_SobolevVector
-
-section Shard_WeakInterpolation
-
-/-! Interpolation between an `L²` bound and a weak-`L³` bound on finite-measure spaces, where `C` denotes the cube of the weak-`L³` quasinorm. -/
-
 namespace CriticalNS.Distribution
+
+/-!
+## Weak Interpolation
+
+Interpolation between an `L²` bound and a weak-`L³` bound on finite-measure spaces, where `C` denotes the cube of the weak-`L³` quasinorm.
+-/
 
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology Real
@@ -752,18 +761,20 @@ theorem weak_memLp {v : Slice} (hf : WeakThree v) (hq : 0 < q) (hs : q < 3) :
   exact (finite_volume_power hm (torus_cubic.mpr hc) hq hs).1
 
 /-! The exponent `(q - 2) / q` on `C` corresponds to `3(1 - λ)` for the weak-`L³` quasinorm. -/
+
+
 end CriticalNS.Distribution
 
-end Shard_WeakInterpolation
-
-section Shard_SobolevTorus
-
-/-! Critical Sobolev embedding `W^{1,p}(𝕋³) ↪ L^{3p/(3-p)}(𝕋³)` for weak partial derivatives, with sharp exponent `3p/(3-p)` and coefficient `p/(3-p)`. -/
 namespace CriticalNS.Sobolev
+
+/-!
+## Sobolev Torus
+
+Critical Sobolev embedding `W^{1,p}(𝕋³) ↪ L^{3p/(3-p)}(𝕋³)` for weak partial derivatives, with sharp exponent `3p/(3-p)` and coefficient `p/(3-p)`.
+-/
 
 open CriticalNS.Fourier MeasureTheory Set Filter
 open scoped Real ENNReal RealInnerProductSpace Topology
-
 
 variable {u : Slice} {g : Axis → Slice} {p : ℝ}
 
@@ -790,18 +801,21 @@ theorem two_to_six (hu : MemLp u 2 dx) (hg : ∀ j, MemLp (g j) 2 dx)
     ENNReal.ofReal_ofNat] using embedding (p := 2) (g := g) (by norm_num) (by norm_num)
     (by simpa using hu) (by simpa using hg) hd
 
+
 end CriticalNS.Sobolev
 
-end Shard_SobolevTorus
-
-section Shard_WeakSize
-
-/-! Weak-`L³` quasinorm via strict superlevel sets in `ℝ≥0∞`, accommodating infinite-measure spaces and agreeing pointwise with the cubic distribution budget. -/
 namespace CriticalNS.Distribution
+
+/-!
+## Weak Size
+
+Weak-`L³` quasinorm via strict superlevel sets in `ℝ≥0∞`, accommodating infinite-measure spaces and agreeing pointwise with the cubic distribution budget.
+-/
+
+section
 
 open MeasureTheory Set Filter
 open scoped Real ENNReal RealInnerProductSpace Topology
-
 
 variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
   {μ : Measure X} {f g : X → F} {C : ℝ}
@@ -846,15 +860,15 @@ theorem weakSize_congr (he : f =ᵐ[μ] g) : weakSize μ f = weakSize μ g := by
     simp [hx]
   rw [measure_congr hs]
 
-end CriticalNS.Distribution
+end
 
-end Shard_WeakSize
+/-!
+## Weak Time
 
-section Shard_WeakTime
+Extension of essential-supremum time bounds to the closed endpoints `[a, b]` for both Euclidean and torus spaces.
+-/
 
-/-! Extension of essential-supremum time bounds to the closed endpoints `[a, b]` for both Euclidean and torus spaces. -/
-
-namespace CriticalNS.Distribution
+section
 
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology Real
@@ -867,6 +881,6 @@ variable {u : ℝ → X → F} {J : Set ℝ} {t : ℝ}
   (∀ t ∈ J, MemLp (u t) p μ) ∧
   ∀ t ∈ J, Tendsto (fun s => eLpNorm (u s-u t) p μ) (𝓝[J] t) (𝓝 0)
 
-end CriticalNS.Distribution
+end
 
-end Shard_WeakTime
+end CriticalNS.Distribution

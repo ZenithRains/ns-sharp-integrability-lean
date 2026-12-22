@@ -21,16 +21,19 @@ Monograph chapter `CriticalNS.Uniqueness.NegativeEvolution` consolidating 2 topo
 public section
 noncomputable section
 
-section Shard_NegativeOperator
+
+namespace CriticalNS
 
 /-!
+## Negative Operator
+
 Spatial `L²` theory of the inverse negative-Laplacian `𝒢 = (-Δ)⁻¹` on the three-dimensional
 unit torus `𝕋³`: the `Ḣ⁻¹` homogeneous negative-Sobolev seminorm, `H¹` and `L⁶` convergence
 bounds for frequency-cube truncations of `∇𝒢`, and uniform `L²` projection convergence
 over compact time images.
 -/
 
-namespace CriticalNS
+section
 
 open MeasureTheory Filter Set UnitAddTorus
 open scoped Real ENNReal Topology RealInnerProductSpace ComplexConjugate
@@ -756,13 +759,11 @@ theorem tendstoUniformlyOn_project_L2 {K : Set ℝ} {u : Velocity}
     abs_of_nonneg ENNReal.toReal_nonneg]
   linarith
 
-end CriticalNS
-
-end Shard_NegativeOperator
-
-section Shard_IntervalEvolution
+end
 
 /-!
+## Interval Evolution
+
 Evolution theory on the closed interval `[0, T]` for weak Navier–Stokes solutions
 with continuous weak-`L³` trajectories:
 1. Strong `L^q` continuity and uniform norm bounds on `[0, T]` for every `0 < q < 3`;
@@ -772,7 +773,7 @@ with continuous weak-`L³` trajectories:
    and the frequency-truncated `Ḣ⁻¹` negative-Sobolev energy identity.
 -/
 
-namespace CriticalNS
+section
 
 open MeasureTheory Filter Set UnitAddTorus
 open scoped Real ENNReal NNReal Topology ContDiff Convolution RealInnerProductSpace ComplexConjugate
@@ -1952,6 +1953,6 @@ theorem truncated_negative_energy_identity {T : ℝ} (hT : 0 < T) {u : Velocity}
   dsimp only [E, D₁, D₂] at hftc
   linarith
 
-end CriticalNS
+end
 
-end Shard_IntervalEvolution
+end CriticalNS

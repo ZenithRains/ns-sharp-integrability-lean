@@ -34,15 +34,17 @@ Monograph chapter `CriticalNS.Vortex.BandStress` consolidating 10 topological la
 public section
 noncomputable section
 
-section Shard_DirectionMoment
-
-/-! Reflecting along directions orthogonal to the frequency annihilates the spherical average of every divergence-free Fourier mode. -/
 
 namespace CriticalNS.Directions
 
+/-!
+## Direction Moment
+
+Reflecting along directions orthogonal to the frequency annihilates the spherical average of every divergence-free Fourier mode.
+-/
+
 open MeasureTheory Set Filter Metric CriticalNS.Fourier Chart Rotations
 open scoped Real RealInnerProductSpace Topology ContDiff ENNReal
-
 
 open UnitAddTorus
 
@@ -132,7 +134,6 @@ private theorem character (r : ℝ) (x : Vec) (k : Axis → ℤ) :
   congr 3
   ring
 
-
 @[expose] def mode (r : ℝ) (φ : SpatialTest) (k : Axis → ℤ) (x : Vec) : ℂ :=
   (∑ i, (x i : ℂ) * sliceCoeff φ.val k i) * mFourier k (wrap (r • x))
 
@@ -203,17 +204,16 @@ theorem flux_zero (r : ℝ) (φ : SpatialTest) :
 
 end CriticalNS.Directions
 
-end Shard_DirectionMoment
-
-section Shard_RadialJets
-
-/-! Higher-order Euclidean differentiation on transition annuli; homogeneous rescaling is used only on the punctured domain, with the origin handled locally as a constant. -/
-
 namespace CriticalNS.Radial
+
+/-!
+## Radial Jets
+
+Higher-order Euclidean differentiation on transition annuli; homogeneous rescaling is used only on the punctured domain, with the origin handled locally as a constant.
+-/
 
 open MeasureTheory Set Filter Metric
 open scoped Real Topology ContDiff
-
 
 @[expose] def profile (t : ℝ) := 1 - Real.smoothTransition t
 
@@ -327,12 +327,10 @@ private theorem affine_norm_jet (n : ℕ) (a b : ℝ) {x : Vec} (hx : x ≠ 0) :
 
 end CriticalNS.Radial
 
-end Shard_RadialJets
-
-section Shard_RotationVolume
+namespace CriticalNS.Rotations
 
 /-!
-# Bad Translations for Rectilinear Ideal Paths
+## Bad Translations for Rectilinear Ideal Paths
 
 Here ℓ is the radius of the ball of admissible translations and d is the required
 minimal separation. Both classes of ideal paths have the form x + s(t)ξ.
@@ -340,8 +338,6 @@ Choosing a unit normal orthogonal to ξ inside the orthogonal complement of the
 rotation axis and testing separation along that normal eliminates the entire
 parameter s, requiring no length, continuity, or measurability hypotheses on s.
 -/
-
-namespace CriticalNS.Rotations
 
 open Module Submodule MeasureTheory Metric Set
 open scoped RealInnerProductSpace ENNReal
@@ -626,21 +622,21 @@ theorem exists_separated_translation :
     exact le_of_not_gt fun hlt => he (Or.inr (Or.inr
       (mem_iUnion₂.mpr ⟨i, hi, hy, s, t, g, k, hlt⟩)))
 
+
 end CriticalNS.Rotations
-
-end Shard_RotationVolume
-
-section Shard_RadialShell
-
-/-! Radial cutoff with fixed profile, extracting s⁻ᵏ order by order on a
-transition annulus of radius a and width b, where 0 < s ≤ min a b; for narrow
-annuli one may take s = b directly. -/
 
 namespace CriticalNS.Radial
 
+/-!
+## Radial Shell
+
+Radial cutoff with fixed profile, extracting s⁻ᵏ order by order on a
+transition annulus of radius a and width b, where 0 < s ≤ min a b; for narrow
+annuli one may take s = b directly.
+-/
+
 open MeasureTheory Set Filter Metric
 open scoped Real Topology ContDiff
-
 
 variable {a b : ℝ}
 
@@ -730,7 +726,6 @@ private theorem argument_bound_scaled {s : ℝ} (hs : 0 < s) (hsb : s ≤ b) {x 
     convert hb' using 1
     field_simp
 
-
 /-! Setting t^n = s/b ensures that each lower-order derivative of the inner function retains at least one factor of s/b. -/
 theorem shell_bound_scaled {s : ℝ} (hs₀ : 0 < s) (hsa : s ≤ a) (hsb : s ≤ b)
     (x : Vec) {n : ℕ} (hn₀ : n ≠ 0) :
@@ -787,15 +782,17 @@ private theorem shell_bound_of_le {s : ℝ} (hs₀ : 0 < s) (hsa : s ≤ a) (hsb
 theorem shell_bound (hb : 0 < b) (hba : b ≤ a) (x : Vec) (n : ℕ) :
     ‖iteratedFDeriv ℝ n (shell a b) x‖ ≤ cost n / b^n :=
   shell_bound_of_le hb hba le_rfl x n
+
+
 end CriticalNS.Radial
 
-end Shard_RadialShell
-
-section Shard_BandTests
-
-/-! All frequency bands share a single finite-dimensional projected test space; point selection preserves only linear functionals on this space. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Band Tests
+
+All frequency bands share a single finite-dimensional projected test space; point selection preserves only linear functionals on this space.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -861,19 +858,19 @@ theorem band_centered {G : Residual} {D d r : ℝ} (hd : 0 < d) (hD : 0 < D) (hr
     residualBand hd hD G = 0 := by
   rw [residualBand,FiniteSymbol.physicalResidual,symbol_centered _ (band_outside hD hr h) hg,smul_zero]
 
+
 end CriticalNS.Scheme
-
-end Shard_BandTests
-
-section Shard_RadialCutoff
-
-/-! Toroidal cutoff of physical radius a and width b, separating unit-torus derivatives from physical derivatives order by order. -/
 
 namespace CriticalNS.Radial
 
+/-!
+## Radial Cutoff
+
+Toroidal cutoff of physical radius a and width b, separating unit-torus derivatives from physical derivatives order by order.
+-/
+
 open MeasureTheory Set Filter Metric
 open scoped Real Topology ContDiff
-
 
 open Bogovskii Chart Rotations
 variable {D a b : ℝ}
@@ -974,21 +971,18 @@ theorem min_width_ge {R : ℝ} (hb : 0 ≤ b) (ha : R/3 ≤ a) (hout : a+b ≤ 9
     (10/17)*b ≤ min a b := by
   exact le_min (by linarith) (by linarith)
 
+
 end CriticalNS.Radial
 
-end Shard_RadialCutoff
-
-section Shard_DampedOrders
+namespace CriticalNS.Damped
 
 /-!
-# Physical Norms and Normalized Partial-Derivative Components
+## Physical Norms and Normalized Partial-Derivative Components
 
 With physical period L and wavelength d, unit-torus derivatives carry the
 factor r = d/L. Almost-everywhere L∞ control is upgraded to pointwise control
 by continuity, and L¹ estimates retain the volume factor L³.
 -/
-
-namespace CriticalNS.Damped
 
 open CriticalNS.Fourier Set MeasureTheory
 open scoped ENNReal
@@ -1119,15 +1113,16 @@ theorem sliceNorm_top_of_entries (hL : 0 < L) (hd : 0 ≤ d) (hf : SmoothSlice f
   rw [norm_smul, Real.norm_of_nonneg (by positivity), div_pow, div_eq_mul_inv, mul_assoc] at h
   exact h
 
+
 end CriticalNS.Damped
 
-end Shard_DampedOrders
-
-section Shard_ShellScale
-
-/-! All concentric shells in Section 5 share a common grid of radii spaced by ζR, allowing transition annuli of arbitrary real grid width. -/
-
 namespace CriticalNS.Radial
+
+/-!
+## Shell Scale
+
+All concentric shells in Section 5 share a common grid of radii spaced by ζR, allowing transition annuli of arbitrary real grid width.
+-/
 
 open MeasureTheory Set Filter Metric
 open scoped Real Topology ContDiff
@@ -1307,19 +1302,20 @@ theorem layer_distance (n : ℕ) (hD : 0 < D) {x y : Torus}
 
 end CriticalNS.Radial
 
-end Shard_ShellScale
-
-section Shard_Radius
-
-/-! Physical time and unit-torus coordinates in Section 5, where b is B, a is
-the current-step energy δ, and D = b/a. The squared radius is Lipschitz on the
-whole line; radial derivatives are subsequently taken only at times of positive radius. -/
-
 namespace CriticalNS.Scale
+
+/-!
+## Radius
+
+Physical time and unit-torus coordinates in Section 5, where b is B, a is
+the current-step energy δ, and D = b/a. The squared radius is Lipschitz on the
+whole line; radial derivatives are subsequently taken only at times of positive radius.
+-/
+
+section
 
 open Set Filter
 open scoped Topology NNReal
-
 
 open Radial
 variable {b a c d g s t : ℝ} {E : ℝ → ℝ} {K : ℝ≥0}
@@ -1374,7 +1370,6 @@ theorem shellRadius_sq_lip (he : ∀ t, 0 ≤ E t) (hK : LipschitzWith K E)
   rw [← time_viscosity hb (div_pos ha hb)]
   field_simp
 
-
 theorem shellRadius_sq_energy (he : ∀ t, 0 ≤ E t) (ha : 0 < a) (c b t : ℝ) :
     shellRadius E c b a t ^ 2 = c^2 * b^2 / a * energyTime E b a t := by
   rw [shellRadius_sq he, energyTime]
@@ -1407,22 +1402,20 @@ theorem shellRadius_pos (he : ∀ t, 0 ≤ E t) (hc : 0 < c) (hb : 0 < b) (ha : 
     (ht : 2 * η b g ≤ energyTime E b a t) : 0 < shellRadius E c b a t :=
   lt_of_lt_of_le (by positivity) (shellRadius_lower he hc hb ha ht)
 
+end
 
-end CriticalNS.Scale
+/-!
+## Radius Rate
 
-end Shard_Radius
-
-section Shard_RadiusRate
-
-/-! Derives relative derivative control for R on the entire positivity set from
+Derives relative derivative control for R on the entire positivity set from
 the global Lipschitz constant of R². A single full-measure set serves all layers
-and spatial points without requiring √E to be differentiable at zero. -/
+and spatial points without requiring √E to be differentiable at zero.
+-/
 
-namespace CriticalNS.Scale
+section
 
 open Set Filter
 open scoped Topology NNReal
-
 
 open Radial MeasureTheory
 variable {b a c s t g : ℝ} {E : ℝ → ℝ} {K : ℝ≥0}
@@ -1452,6 +1445,6 @@ theorem shellRadius_rate (he : ∀ t, 0 ≤ E t) (hK : LipschitzWith K E)
     rw [Real.dist_eq,Real.dist_eq]
     exact shellRadius_sq_lip he hK hb ha c s t
 
-end CriticalNS.Scale
+end
 
-end Shard_RadiusRate
+end CriticalNS.Scale

@@ -26,17 +26,16 @@ Monograph chapter `CriticalNS.Vortex.PrimaryWindows` consolidating 11 topologica
 public section
 noncomputable section
 
-section Shard_DampedPrefixNorm
+
+namespace CriticalNS.Damped
 
 /-!
-# Physical Integral Estimates for Two-Time Prefixes
+## Physical Integral Estimates for Two-Time Prefixes
 
 The heat terminal time t need not lie in the transport window. Both the spacing
 and heat decay rate are kept as independent parameters, and if the time weight
 vanishes where the heat age is below D, the exponential retains the cutoff gain.
 -/
-
-namespace CriticalNS.Damped
 
 open Chart CriticalNS.Fourier Set MeasureTheory
 open scoped ENNReal
@@ -154,7 +153,6 @@ private theorem TransportOn.prefix_heat_one (hv : TransportOn v a b) (hL : 0 < L
       (sigma_pos hd).le) hW hw hD (fun j hj hσ => (h j hj hσ).1)
       (fun j hj hσ => (h j hj hσ).2.1)
 
-
 variable {B γ : ℝ}
 
 private theorem bandTime_scale (B d : ℝ) : bandTime d (√B)⁻¹ = √B * d^2 := by
@@ -210,14 +208,19 @@ theorem TransportOn.prefix_Aone (hv : TransportOn v a b) (hL : 0 < L)
   rw [bandTime_scale]
   ring
 
+
 end CriticalNS.Damped
 
-end Shard_DampedPrefixNorm
-
-section Shard_BogovskiiCurlAdj
-
-/-! Transpose of the curl preimage: with displacement z = u − y, one has (y − u) × f(y) = f(y) × z. -/
 namespace CriticalNS.Bogovskii
+
+/-!
+## Bogovskii Curl Adj
+
+Transpose of the curl preimage: with displacement z = u − y, one has (y − u) × f(y) = f(y) × z.
+-/
+
+section
+
 open Set Metric MeasureTheory
 open scoped ContDiff
 
@@ -306,17 +309,18 @@ theorem norm_dirs_curlAdj_apply (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ �
   rw [dirs_curlAdj_apply hρ hf hsρ hsf]
   exact (norm_sub_le _ _).trans (add_le_add (PiLp.norm_apply_le _ _) (PiLp.norm_apply_le _ _))
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiCurlAdj
+/-!
+## Bogovskii Leibniz
 
-section Shard_BogovskiiLeibniz
-
-/-! Groups terms of ordered directional derivatives according to the number
+Groups terms of ordered directional derivatives according to the number
 of derivatives falling on the input; constants may vary independently with both
-orders. -/
+orders.
+-/
 
-namespace CriticalNS.Bogovskii
+section
+
 open Set Metric MeasureTheory
 open scoped ContDiff
 
@@ -390,19 +394,20 @@ private theorem dirs_weighted_le_on (E : Set Vec) [CompleteSpace F] {K : Vec →
         (by simp only [List.forall_mem_append,List.mem_singleton,forall_eq]; exact ⟨ha,hv⟩) hb
       rwa [dirs_append,dirs_cons,dirs_nil,List.length_append,List.length_singleton] at h
 
+end
+
 end CriticalNS.Bogovskii
 
-end Shard_BogovskiiLeibniz
-
-section Shard_TensorRotation
+namespace CriticalNS.Fourier
 
 /-!
+## Tensor Rotation
+
 Rotation acts on both spatial indices of a physical tensor. Directional signs
 cancel in the contraction of row divergence, and symmetry, tracelessness,
 ball support, and both total norms are compatible with rotation.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory Rotations Chart
 open scoped Real ENNReal RealInnerProductSpace
 
@@ -591,21 +596,18 @@ theorem EquivariantTensor.residual (h : EquivariantTensor F) (hD : 0 < D)
   ext φ
   rw [stressResidual_apply, stressResidual_apply, h g]
 
+
 end CriticalNS.Fourier
 
-end Shard_TensorRotation
-
-section Shard_DampedResidual
+namespace CriticalNS.Damped
 
 /-!
-# Physical Heat Impulses from Residual Dual Norms
+## Physical Heat Impulses from Residual Dual Norms
 
 Force and stress each admit polar-decomposition representatives agreeing on
 mean-zero divergence-free test fields. Differentiating in heat age does not
 increase the spatial derivative order required in subsequent transport estimates.
 -/
-
-namespace CriticalNS.Damped
 
 open CriticalNS.Fourier Set MeasureTheory
 open scoped ENNReal
@@ -644,18 +646,21 @@ theorem HeatImpulse.hasDerivAt (h : HeatImpulse L d ν s R Y) (hd : 0 < d) (hL :
   simpa only [one_smul, Function.comp_def] using
     h'.scomp t ((hasDerivAt_id' t).sub_const s)
 
-
 @[expose] def derivativeConstant (hc : c < 1/4) (k : ℕ) := (mixed_norm_estimates hc 1 k).choose
 
 /-! Each heat derivative incurs T₀⁻¹, while spatial estimates still require only the same order k. -/
+
+
 end CriticalNS.Damped
 
-end Shard_DampedResidual
-
-section Shard_BogovskiiHigher
-
-/-! Arbitrary-order endpoint estimates for the normalized derivative density, retaining the density constant and number of directions at each order. -/
 namespace CriticalNS.Bogovskii
+
+/-!
+## Bogovskii Higher
+
+Arbitrary-order endpoint estimates for the normalized derivative density, retaining the density constant and number of directions at each order.
+-/
+
 open Set Metric MeasureTheory
 open scoped ContDiff Real
 
@@ -739,20 +744,20 @@ theorem mass_higher_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
       gcongr
     _ = _ := by ring
 
+
 end CriticalNS.Bogovskii
 
-end Shard_BogovskiiHigher
-
-section Shard_TensorAverage
+namespace CriticalNS.Fourier
 
 /-!
+## Tensor Average
+
 Group-averages an arbitrary tensor, preserving symmetry and ball support without
 increasing the mass or gradient total. Both the pointwise row divergence and the
 projected row divergence in the sense of tests commute with averaging, without
 requiring equivariance of the original tensor.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory Rotations Chart
 open scoped Real ENNReal RealInnerProductSpace
 
@@ -923,15 +928,17 @@ theorem tensorAverage_mass_gradient_le (hD : 0 < D) (hF : SmoothTensor F) :
   add_le_add (tensorMass_average_le hD ((continuous_tensorValue hF).integrable_of_hasCompactSupport
     (.of_compactSpace _))) (tensorGradientMass_average_le hD hF)
 
+
 end CriticalNS.Fourier
 
-end Shard_TensorAverage
-
-section Shard_BogovskiiHigherLog
-
-/-! Leaves one input derivative to integration by parts in displacement, counting all remaining directional derivatives at their exact orders. -/
-
 namespace CriticalNS.Bogovskii
+
+/-!
+## Bogovskii Higher Log
+
+Leaves one input derivative to integration by parts in displacement, counting all remaining directional derivatives at their exact orders.
+-/
+
 open Set Metric MeasureTheory ContinuousLinearMap
 open scoped ContDiff
 
@@ -1036,15 +1043,18 @@ theorem mass_higher_input_log_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
   have hL := Real.log_nonneg ((one_le_div hs).2 hsR)
   gcongr
 
+
 end CriticalNS.Bogovskii
 
-end Shard_BogovskiiHigherLog
-
-section Shard_HeatCenter
-
-/-! After centering the original distribution, the finite options remain exactly centered on the band-limited potential at any heat age. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Heat Center
+
+After centering the original distribution, the finite options remain exactly centered on the band-limited potential at any heat age.
+-/
+
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -1096,19 +1106,18 @@ theorem weighted_heat_center (hd : 0 < d) (hD : 0 < D) (hr : 0 < r) (hrd : r ≤
   rw [← weighted_potential hd hD ν (t-s) p hf, residualPotential,
     symbol_centered hm hz hc, vectorPotential_zero, smul_zero]
 
-end CriticalNS.Scheme
+end
 
-end Shard_HeatCenter
+/-!
+## Mean Residual
 
-section Shard_MeanResidual
+Test-by-test expectation and centering of projected sources over the probability space, avoiding any choice of topology on the full distribution space.
+-/
 
-/-! Test-by-test expectation and centering of projected sources over the probability space, avoiding any choice of topology on the full distribution space. -/
-
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open scoped ENNReal
 variable {X : Type*} [MeasurableSpace X] [TopologicalSpace X] [OpensMeasurableSpace X]
@@ -1159,22 +1168,22 @@ theorem continuous_average (hc : ∀ φ : SpatialTest, Continuous fun x => q x �
   simp only [residualAverage_apply, LinearMap.smul_apply, LinearMap.sum_apply, pushResidual_apply, smul_eq_mul]
   exact continuous_const.mul (continuous_finsetSum _ fun _ _ => hc _)
 
+end
 
 end CriticalNS.Scheme
 
-end Shard_MeanResidual
-
-section Shard_SphereImpulse
-
-/-! Compensating pulse of Section 5: starting from the ball center, averages
-the amplitude derivative over the entire time window. Given the primary option,
-both amplitude and travel are independent of direction. -/
-
 namespace CriticalNS.Directions
+
+/-!
+## Sphere Impulse
+
+Compensating pulse of Section 5: starting from the ball center, averages
+the amplitude derivative over the entire time window. Given the primary option,
+both amplitude and travel are independent of direction.
+-/
 
 open MeasureTheory Set Filter Metric CriticalNS.Fourier Chart Rotations
 open scoped Real RealInnerProductSpace Topology ContDiff ENNReal
-
 
 open Pulse CriticalNS.Scheme
 variable {A : ℝ → ℝ} {a b : ℝ}
@@ -1225,7 +1234,6 @@ theorem radialImpulse_zero (hab : a ≤ b) (hA : Continuous A)
   rw [flux_integral (r := fun t => D⁻¹ * ∫ r in a..t, A r) hac.intervalIntegrable_deriv.1
     (measurable_const.mul (continuous_distance hA a).measurable) φ,mul_zero]
 
-
 theorem radialImpulse_continuous (hab : a ≤ b) (hA : Continuous A)
     (hac : AbsolutelyContinuousOnInterval A a b) (ha : A a = 0) (hb : A b = 0)
     (D R : ℝ) (φ : SpatialTest) :
@@ -1247,5 +1255,3 @@ theorem radialImpulse_continuous (hab : a ≤ b) (hA : Continuous A)
 
 
 end CriticalNS.Directions
-
-end Shard_SphereImpulse

@@ -19,15 +19,19 @@ Monograph chapter `CriticalNS.Foundation.BandMultipliers` consolidating 4 topolo
 public section
 noncomputable section
 
-section Shard_FiniteMultiplier
+
+namespace CriticalNS.Fourier
 
 /-!
+## Finite Multiplier
+
 Finite Fourier multipliers from Section 2.2. Complex symbols are permitted, retaining the
 conjugate symmetry required for real-valued functions. Convolutions use the unit-volume
 Haar measure `dx`, and spatial derivatives act in unit-torus coordinates.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory UnitAddTorus Rotations
 open scoped Real ComplexConjugate
 
@@ -329,19 +333,18 @@ theorem FiniteSymbol.modeEnergy_vector (hm : FiniteSymbol m) (u : Slice) (k : Ax
     modeEnergy (vectorMultiplier m u) k = ‖m k‖ ^ 2 * modeEnergy u k := by
   simp only [modeEnergy, hm.coeff_vector, Pi.smul_apply, norm_smul, mul_pow, Finset.mul_sum]
 
-end CriticalNS.Fourier
-
-end Shard_FiniteMultiplier
-
-section Shard_DyadicBands
+end
 
 /-!
+## Dyadic Bands
+
 Radial cutoffs and finite dyadic decompositions from Section 2.2. The unit-torus scale `r`
 corresponds to `d / D`. `lowSymbol` retains the zero mode so it reproduces band-limited functions,
 whereas `lowPassSymbol` removes the mean as in the paper's low-pass filter.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory UnitAddTorus Rotations Set
 open scoped Real ContDiff ComplexConjugate
 
@@ -462,7 +465,6 @@ theorem norm_scaledFrequency_sq (r : ℝ) (k : Axis → ℤ) :
   rw [scaledFrequency, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, frequencySquare_norm]
   ring
 
-
 private theorem mem_frequencyCube_floor {k : Axis → ℤ} {R : ℝ} (h : ‖k‖ ≤ R) :
     k ∈ frequencyCube ⌊R⌋₊ := by
   refine mem_frequencyCube.mpr ((pi_norm_le_iff_of_nonempty k).mpr fun i => ?_)
@@ -557,8 +559,6 @@ theorem finite_lowPassSymbol {r : ℝ} (hr : 0 < r) : FiniteSymbol (lowPassSymbo
   · simp [hk, lowPassSymbol_zero]
   simp only [lowPassSymbol, neg_eq_zero, ite_eq_right hk, (finite_lowSymbol hr).2]
 
-
-
 private theorem lowSymbol_eq_mean {r : ℝ} (hr : 1 ≤ π*r) (k : Axis → ℤ) :
     lowSymbol r k = if k = 0 then 1 else 0 := by
   by_cases hk : k = 0
@@ -607,20 +607,18 @@ theorem dyadicVector {r : ℝ} (hr : 0 < r) {n : ℕ} (h : 2^n * r = 1) (u : Sli
   exact vectorMultiplier_sum _ (a := fun j => bandSymbol (2^j * r))
     (fun _ _ => finite_bandSymbol (by positivity)) _
 
-
-end CriticalNS.Fourier
-
-end Shard_DyadicBands
-
-section Shard_KernelTransfer
+end
 
 /-!
+## Kernel Transfer
+
 Periodization transfer from Section 2.2. Uniqueness of Fourier coefficients against continuous
 test functions replaces pointwise periodization sums, requiring only integrability of the
 Euclidean kernel. Weights pull back along the quotient map with constant `1`.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory UnitAddTorus Rotations Chart Set
 open scoped Real FourierTransform RealInnerProductSpace
 
@@ -756,19 +754,18 @@ theorem FiniteSymbol.weighted_transfer (hm : FiniteSymbol m)
     (wrap_continuous.comp (continuous_id.const_smul a)).measurable
     (fun k => (fourier_scaled_wrap K a k).trans (hs k)) hw hw0 hg hle
 
-end CriticalNS.Fourier
-
-end Shard_KernelTransfer
-
-section Shard_BandPotential
+end
 
 /-!
+## Band Potential
+
 Band-limited vector potential from Section 2.2 for physical period `D` and wavelength `d`, with
 kernels expressed in unit-torus coordinates. Since the physical curl is `D⁻¹ • curlX`, the vector
 potential carries a factor `D`; applying the band multiplier first allows arbitrary inputs.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory UnitAddTorus Rotations
 open scoped Real ComplexConjugate
 
@@ -809,9 +806,6 @@ theorem partialSlice_smul (hu : SmoothSlice u) (c : ℝ) (j : Axis) :
   simp only [partialSlice_apply, Pi.smul_apply, PiLp.smul_apply, smul_eq_mul,
     partialX_const_mul (hu _)]
 
-
-
-
 theorem smooth_laplacianSlice (hu : SmoothSlice u) : SmoothSlice (laplacianSlice u) :=
   smoothSlice_sum _ (w := fun j => partialSlice j (partialSlice j u))
     (fun j _ => smooth_partialSlice (smooth_partialSlice hu j) j)
@@ -847,7 +841,6 @@ theorem FiniteSymbol.leray_apply (hm : FiniteSymbol m) (hz : m 0 = 0)
     (fun j _ => (h j).partialX j)]
   simp only [vectorMultiplier_apply, hm.green.partialX_scalar, (hm.green.deriv _).partialX_scalar]
 
+end
 
 end CriticalNS.Fourier
-
-end Shard_BandPotential

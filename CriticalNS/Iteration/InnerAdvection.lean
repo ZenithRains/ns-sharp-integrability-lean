@@ -24,12 +24,14 @@ Monograph chapter `CriticalNS.Iteration.InnerAdvection` consolidating 15 topolog
 public section
 noncomputable section
 
-section Shard_AdvectionCommutator
-
-/-! Cancellation in the mixed-stress localization from Section 5; the test field need only be constant on the closed inner ball. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
+
+/-!
+## Advection Commutator
+
+Cancellation in the mixed-stress localization from Section 5; the test field need only be constant on the closed inner ball.
+-/
+
 open Set MeasureTheory Chart Radial Damped Rotations
 open scoped Real RealInnerProductSpace ENNReal
 
@@ -52,6 +54,8 @@ private theorem stressResidual_agree (D : ℝ) (hF : SmoothTensor F)
   · rw [h x hx]
   · rw [tensorDiv_outside hs hx,smul_zero,inner_zero_right,inner_zero_right]
 
+variable [CriticalNS.Scale.Exponents]
+
 private theorem layerLocalize_stress_inside (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20)
     (hF : SmoothTensor F) (hb : b ≤ layer n R i / D)
@@ -60,6 +64,7 @@ private theorem layerLocalize_stress_inside (n : ℕ) (hR : 0 < R) (hD : R ≤ D
   ext φ
   exact layerLocalize_apply_of_agree n hR hD hi hij hj hb (stressResidual_agree D hF hs) φ
 
+omit [CriticalNS.Scale.Exponents] in
 theorem outerTensor_push (g : Gamma) (v z : Slice) :
     pushTensor g (outerTensor v z) = outerTensor (push g v) (push g z) := by
   ext i j x
@@ -67,27 +72,32 @@ theorem outerTensor_push (g : Gamma) (v z : Slice) :
   simp only [outerTensor,push,rotate_apply]
   ring
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem advectiveStress_push (g : Gamma) (v z : Slice) :
     pushTensor g (advectiveStress v z) = advectiveStress (push g v) (push g z) := by
   rw [advectiveStress,map_add,outerTensor_push,outerTensor_push,advectiveStress]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem equivariant_advectiveStress (hv : Equivariant v) (hz : Equivariant z) :
     EquivariantTensor (advectiveStress v z) := by
   intro g
   rw [advectiveStress_push,(equivariant_iff_push _).mp hv g,(equivariant_iff_push _).mp hz g]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem advectiveStress_sub (v w z : Slice) :
     advectiveStress v (w-z) = advectiveStress v w - advectiveStress v z := by
   ext i j x
   simp only [advectiveStress,outerTensor,Pi.add_apply,Pi.sub_apply,PiLp.sub_apply]
   ring
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem cutoffTensor_compl (χ : Torus → ℝ) (F : TensorField) :
     cutoffTensor (1-χ) F = F - cutoffTensor χ F := by
   ext i j x
   simp only [cutoffTensor,Pi.sub_apply,Pi.one_apply]
   ring
 
+omit [CriticalNS.Scale.Exponents] in
 theorem smooth_compl_cutoff (hχ : SmoothScalar χ) : SmoothScalar (1-χ) :=
   (contDiff_const (c := (1:ℝ))).sub hχ
 
@@ -153,12 +163,14 @@ theorem advectionCommutator_split (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
 
 end CriticalNS.Fourier
 
-end Shard_AdvectionCommutator
-
-section Shard_BogovskiiDecay
-
-/-! For test fields decaying along the segment, the displacement length is replaced by the decay scale while keeping the arctan endpoint. -/
 namespace CriticalNS.Bogovskii
+
+/-!
+## Bogovskii Decay
+
+For test fields decaying along the segment, the displacement length is replaced by the decay scale while keeping the arctan endpoint.
+-/
+
 open Set Metric MeasureTheory CriticalNS.Fourier
 open scoped Real ContDiff
 
@@ -219,15 +231,17 @@ private theorem norm_curlLift_decay (hr : 0 < r) (hb : r/16 ≤ b) (ht : 0 < t)
   refine norm_density_average hr (fun u hu => ?_)
   exact (norm_rayIntegral_decay_exact ht (hu.trans hb) hy hφ).trans
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (angleSpan_le _ _ _) ht.le) hM)
+
 end CriticalNS.Bogovskii
 
-end Shard_BogovskiiDecay
-
-section Shard_InnerInput
-
-/-! Pre-projection localization difference across layers 13 through 17. Separation is used only at the inputs of the line-segment operator. -/
-
 namespace CriticalNS.Fourier
+
+/-!
+## Inner Input
+
+Pre-projection localization difference across layers 13 through 17. Separation is used only at the inputs of the line-segment operator.
+-/
+
 open MeasureTheory Chart Bogovskii Radial
 open scoped Real
 
@@ -288,19 +302,17 @@ private theorem innerInput_smooth (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz :
 
 end CriticalNS.Fourier
 
-end Shard_InnerInput
-
-section Shard_LocalGain
-
-/-! Retain the bandwise mass, band-free bound, and powers of the realized radius lower bound for the linear commutator.
-Only the coefficients are handled here; verifying the commutator estimate for the field itself is a separate analytic proposition. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
+
+/-!
+## Local Gain
+
+Retain the bandwise mass, band-free bound, and powers of the realized radius lower bound for the linear commutator.
+Only the coefficients are handled here; verifying the commutator estimate for the field itself is a separate analytic proposition.
+-/
 
 open Set Filter
 open scoped Topology NNReal
-
 
 open Damped
 variable {b R d p c : ℝ}
@@ -315,17 +327,15 @@ private theorem linearStress_uniform (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
 
 end CriticalNS.Scale
 
-end Shard_LocalGain
-
-section Shard_LocalVelocity
+namespace CriticalNS.Fourier
 
 /-!
+## Local Velocity
+
 Torus proof of the relation vlocalone. For any splitting scale r, short waves use only the Laplacian mass,
 while long waves use the vorticity support radius R. Setting r = R confines the band count solely to the zeroth-order velocity mass.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Fourier
 open MeasureTheory Chart Damped
 open scoped Real
 
@@ -369,6 +379,8 @@ private theorem local_derivative_split (hL : 0 < L) (hr : 0 < r) (hb : R/L < 1/2
   exact (physicalL1_split hL hv r [j]).trans (add_le_add (fine_gradient_L1 hL hr hv hz hΔ j)
     (ht.trans (mul_le_mul_of_nonneg_left (sum_retained_inv hL hr) (by positivity))))
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def localVelocityCost (L R : ℝ) : ℝ :=
   4/3 * kernelMoment (greenProfile bandProfile) 0 + greenTaylorCost [] *
     (1 + Real.log (L/R) / Real.log 2)
@@ -378,6 +390,7 @@ private theorem local_derivative_split (hL : 0 < L) (hr : 0 < r) (hb : R/L < 1/2
 
 @[expose] def velocityGradientCost : ℝ := ∑ j, localDerivativeCost j
 
+omit [CriticalNS.Scale.Exponents] in
 theorem localVelocityCost_nonneg (hR : 0 < R) (hRL : R ≤ L) : 0 ≤ localVelocityCost L R := by
   have h := Real.log_nonneg ((one_le_div hR).mpr hRL)
   have hl := Real.log_pos (by norm_num : (1:ℝ) < 2)
@@ -386,12 +399,15 @@ theorem localVelocityCost_nonneg (hR : 0 < R) (hRL : R ≤ L) : 0 ≤ localVeloc
   unfold localVelocityCost
   positivity
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem localDerivativeCost_nonneg (j : Axis) : 0 ≤ localDerivativeCost j :=
   mul_nonneg (by norm_num) (add_nonneg (kernelMoment_nonneg _ _) (greenTaylorCost_nonneg [j]))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem velocityGradientCost_nonneg : 0 ≤ velocityGradientCost :=
   Finset.sum_nonneg fun j _ => localDerivativeCost_nonneg j
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem local_velocity_L1 (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
     (hv : SmoothSlice v) (hz : (∫ x, v x ∂dx) = 0) (hd : divergenceX v = 0)
     (hs : ∀ x, R/L < flatDist x 0 → curlX v x = 0)
@@ -404,6 +420,7 @@ private theorem local_velocity_L1 (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
   unfold localVelocityCost
   ring
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem local_derivative_L1 (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
     (hv : SmoothSlice v) (hz : (∫ x, v x ∂dx) = 0) (hd : divergenceX v = 0)
     (hs : ∀ x, R/L < flatDist x 0 → curlX v x = 0)
@@ -413,6 +430,7 @@ private theorem local_derivative_L1 (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
   unfold localDerivativeCost
   field_simp
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem local_directionalMass (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
     (hv : SmoothSlice v) (hz : (∫ x, v x ∂dx) = 0) (hd : divergenceX v = 0)
     (hs : ∀ x, R/L < flatDist x 0 → curlX v x = 0)
@@ -423,11 +441,13 @@ private theorem local_directionalMass (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
   simpa only [physicalPartial, List.length_singleton, pow_one, partialsSlice_cons,
     partialsSlice_nil, physicalDiff] using local_derivative_L1 hL hR hb hv hz hd hs hΔ j
 
+omit [CriticalNS.Scale.Exponents] in
 theorem physicalL1_laplace (hL : 0 < L) (v : Slice) :
     physicalL1 L (physicalLaplace L v) = L * ∫ x, ‖laplacianSlice v x‖ ∂dx := by
   rw [physicalLaplace, physicalL1_smul, abs_of_pos (inv_pos.mpr (pow_pos hL 2))]
   field_simp
 
+omit [CriticalNS.Scale.Exponents] in
 theorem vlocalone (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
     (hv : SmoothSlice v) (hz : (∫ x, v x ∂dx) = 0) (hd : divergenceX v = 0)
     (hs : ∀ x, R/L < flatDist x 0 → curlX v x = 0)
@@ -441,12 +461,16 @@ theorem vlocalone (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
 
 end CriticalNS.Fourier
 
-end Shard_LocalVelocity
-
-section Shard_MeanControl
-
-/-! Four smooth averages suffice to close the physical-scale estimates for local velocity and its gradient. -/
 namespace CriticalNS.HarmonicMean
+
+/-!
+## Mean Control
+
+Four smooth averages suffice to close the physical-scale estimates for local velocity and its gradient.
+-/
+
+section
+
 open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
 open scoped Real RealInnerProductSpace ContDiff Topology
 
@@ -476,14 +500,16 @@ private theorem gradient_of_means (hD : 0 < D) (ht : 0 < t) (hu : SmoothSlice u)
     Real.norm_of_nonneg (by positivity : 0 ≤ t^2 * M)]
   ring
 
-end CriticalNS.HarmonicMean
+end
 
-end Shard_MeanControl
+/-!
+## Unit Test Decay
 
-section Shard_UnitTestDecay
+When the cutoff acts on the projected test kernel, the cost involves only the test radius times the cutoff gradient.
+-/
 
-/-! When the cutoff acts on the projected test kernel, the cost involves only the test radius times the cutoff gradient. -/
-namespace CriticalNS.HarmonicMean
+section
+
 open Set Metric MeasureTheory Hill Bogovskii Chart CriticalNS.Fourier
 open scoped Real RealInnerProductSpace ContDiff Topology
 
@@ -583,14 +609,19 @@ private theorem norm_mean_leray_unitLocal_sub (hr : 0 < r) (h₀ : r/16 ≤ b) (
         (norm_nonneg _)).trans_eq (mul_comm _ _))
   rw [← mul_div_assoc,le_div_iff₀ ht3,mul_comm]
   simpa only [v,norm_smul,Real.norm_of_nonneg ht3.le] using hmain
+
+end
+
 end CriticalNS.HarmonicMean
 
-end Shard_UnitTestDecay
-
-section Shard_InnerSeparation
-
-/-! Inner second-derivative bound for velocity localization. The intermediate layer a remains optional, and an arbitrary-direction version is also given beyond the first two orders. -/
 namespace CriticalNS.Fourier
+
+/-!
+## Inner Separation
+
+Inner second-derivative bound for velocity localization. The intermediate layer a remains optional, and an arbitrary-direction version is also given beyond the first two orders.
+-/
+
 open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
 open scoped ContDiff Real
 
@@ -693,21 +724,22 @@ private theorem innerInput_laplacian_bound (n : ℕ) (hR : 0 < R) (hD : R ≤ D/
   rw [physicalL1,div_pow]
   norm_num
   field_simp
+
 end CriticalNS.Fourier
 
-end Shard_InnerSeparation
-
-section Shard_LocalAdvection
-
-/-! Scaling for nonlinear localization. Comparing d with R/√B equates the inner-ball derivative term and the long-wavelength bound
-at √B/R. When the prior field is nonzero, e > 2 gives the stronger bound R ≥ √(2c²/δ) B. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
+
+/-!
+## Local Advection
+
+Scaling for nonlinear localization. Comparing d with R/√B equates the inner-ball derivative term and the long-wavelength bound
+at √B/R. When the prior field is nonzero, e > 2 gives the stronger bound R ≥ √(2c²/δ) B.
+-/
+
+section
 
 open Set Filter
 open scoped Topology NNReal
-
 
 open Damped
 variable {b R d a c : ℝ}
@@ -730,29 +762,25 @@ theorem advection_large (hb : 0 < b) (hd : 0 < d) (R : ℝ) :
   unfold bandPeak τ
   field_simp
 
-
 theorem radius_active {E : ℝ → ℝ} {t : ℝ} (he : ∀ t, 0 ≤ E t) (hc : 0 < c)
     (hb : 0 < b) (ha : 0 < a) (ht : 2 ≤ energyTime E b a t) :
     √(2*c^2 / a) * b ≤ shellRadius E c b a t := by
   have h : 2 * η b 0 ≤ energyTime E b a t := by simpa [η] using ht
   simpa using shellRadius_lower he hc hb ha h
 
+end
 
-end CriticalNS.Scale
+/-!
+## Local Dyadic
 
-end Shard_LocalAdvection
+The stress coefficient on each band lies below two geometric curves. Summing the decreasing and increasing sides separately
+yields total constant 2 + 8/7, independent of the ratio of maximum to minimum frequency.
+-/
 
-section Shard_LocalDyadic
-
-/-! The stress coefficient on each band lies below two geometric curves. Summing the decreasing and increasing sides separately
-yields total constant 2 + 8/7, independent of the ratio of maximum to minimum frequency. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scale
+section
 
 open Set Filter
 open scoped Topology NNReal
-
 
 open Damped
 variable {b d D R : ℝ}
@@ -772,7 +800,6 @@ private theorem min_profiles (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
 private theorem linearStress_profiles (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
     linearStress b R d ≤ d/R ∧ linearStress b R d ≤ R^2 / (b^2*d^3) :=
   ⟨linearStress_le hb hr hd,linearStress_peak hb hr hd⟩
-
 
 theorem sum_two_profiles {α : Type*} (I : Finset α) {f g u : α → ℝ} {A B M : ℝ}
     (hf : ∀ J : Finset α, J ⊆ I → (∀ j ∈ J, f j ≤ M) → ∑ j ∈ J, f j ≤ A*M)
@@ -806,7 +833,6 @@ theorem sum_linearStress (hb : 0 < b) (hr : 0 < R) (hD : 0 < D) (I : Finset ℕ)
       (fun i => by have hi := wavelength_pos hD i; positivity)
       (fun i => by have hi := wavelength_pos hD i; rw [wavelength_succ]; field_simp; norm_num)
       (by positivity) hJ
-
 
 private theorem linearStress_diff (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
     linearStress b R d / d ≤ d / R ∧
@@ -858,15 +884,18 @@ theorem sum_linearForce (hb : 0 < b) (hr : 0 < R) (hD : 0 < D) (I : Finset ℕ) 
       exact (div_le_div_of_nonneg_right (linearStress_le hb hr hi) hi.le).trans_eq (by field_simp)
     _ = _ := by rw [Finset.sum_const,nsmul_eq_mul,mul_one_div]
 
+end
 
 end CriticalNS.Scale
 
-end Shard_LocalDyadic
-
-section Shard_InnerDifference
-
-/-! Projection difference on the closed ball of layer 8. For any 8 < a < 13, local remainder and global mass are priced separately. -/
 namespace CriticalNS.Fourier
+
+/-!
+## Inner Difference
+
+Projection difference on the closed ball of layer 8. For any 8 < a < 13, local remainder and global mass are priced separately.
+-/
+
 open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
 open scoped ContDiff Real
 
@@ -900,14 +929,13 @@ private theorem leray_innerInput (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : 
 
 end CriticalNS.Fourier
 
-end Shard_InnerDifference
-
-section Shard_AdvectionBalance
-
-/-! Choose the threshold at the intersection of the short- and long-band scaling curves on the positive half-line. Retain the full denominator and active-radius dependence alongside separate exponents. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
+
+/-!
+## Advection Balance
+
+Choose the threshold at the intersection of the short- and long-band scaling curves on the positive half-line. Retain the full denominator and active-radius dependence alongside separate exponents.
+-/
 
 open Set Filter
 open scoped Topology NNReal
@@ -1055,12 +1083,16 @@ theorem active_crossing_bound {b R κ : ℝ} (hb : 0 < b) (hk : 0 < κ) (hr : κ
 
 end CriticalNS.Scale
 
-end Shard_AdvectionBalance
-
-section Shard_InnerDecay
-
-/-! Integrate the projected test kernel along the segment first, avoiding charging the full cost of the cutoff gradient to the global mass. -/
 namespace CriticalNS.Fourier
+
+/-!
+## Inner Decay
+
+Integrate the projected test kernel along the segment first, avoiding charging the full cost of the cutoff gradient to the global mass.
+-/
+
+section
+
 open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
 open scoped ContDiff Real
 
@@ -1110,15 +1142,17 @@ private theorem innerInput_mean (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : S
   rw [physicalL1,div_pow]
   field_simp
 
-end CriticalNS.Fourier
+end
 
-end Shard_InnerDecay
+/-!
+## Inner Decay Scale
 
-section Shard_InnerDecayScale
+Two refined constants and a uniform quartic inverse-width bound at layer 11.
+-/
 
-/-! Two refined constants and a uniform quartic inverse-width bound at layer 11. -/
+section
+
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Fourier
 open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
 open scoped ContDiff Real
 
@@ -1165,6 +1199,7 @@ private theorem gapMoment_eleven_le (n : ℕ) :
         (by linarith : innerSpan n/2 ≤ (13:ℝ)/32) 4
       linarith
 
+omit [CriticalNS.Scale.Exponents] in
 theorem jetLeading_nonneg : 0 ≤ jetLeading := by
   have hc := Radial.cost_nonneg 1
   have h₁ := densityTop_nonneg 1
@@ -1191,15 +1226,16 @@ private theorem innerJet_scaled_le (n : ℕ) : (zeta n)^5 * innerJetCost n 11 2 
   exact mul_le_mul (mul_le_mul_of_nonneg_left (gapMoment_eleven_le n) (by positivity))
     (add_le_add (mul_le_mul_of_nonneg_right hs'.le h₂) le_rfl) (by positivity) (by positivity)
 
-end CriticalNS.Fourier
+end
 
-end Shard_InnerDecayScale
+/-!
+## Inner Components
 
-section Shard_InnerComponents
+On layer 8, the velocity difference requires only the cubed inverse width, while the physical gradient loses one additional power.
+-/
 
-/-! On layer 8, the velocity difference requires only the cubed inverse width, while the physical gradient loses one additional power. -/
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Fourier
+section
+
 open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
 open scoped ContDiff Real
 
@@ -1221,6 +1257,8 @@ theorem innerVelocityFactor_nonneg {J : ℝ} (hJ : 0 ≤ J) : 0 ≤ innerVelocit
 theorem innerGradientFactor_nonneg {J : ℝ} (hJ : 0 ≤ J) : 0 ≤ innerGradientFactor J := by
   unfold innerGradientFactor
   positivity
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem innerComponents_scaled (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSlice z)
     (hx : D * flatDist x 0 ≤ layer n R 8) :
@@ -1285,6 +1323,6 @@ theorem innerComponents (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSli
     exact h.2.trans (mul_le_mul_of_nonneg_right
       (add_le_add le_rfl (mul_le_mul_of_nonneg_left (innerJet_scaled_le n) (by positivity))) hZ)
 
-end CriticalNS.Fourier
+end
 
-end Shard_InnerComponents
+end CriticalNS.Fourier

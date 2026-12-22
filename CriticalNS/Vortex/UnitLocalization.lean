@@ -18,15 +18,19 @@ Monograph chapter `CriticalNS.Vortex.UnitLocalization` consolidating 7 topologic
 public section
 noncomputable section
 
-section Shard_TensorCutoff
+
+namespace CriticalNS.Fourier
 
 /-!
+## Tensor Cutoff
+
 Spatial cutoff and row divergence of a tensor. The second term in the product
 gradient is the outer product of the gradient vector with the original tensor,
 whose Frobenius norm equals the product of their norms exactly.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Rotations
 open scoped Real
 
@@ -161,19 +165,18 @@ theorem equivariant_gradient (hχ : SmoothScalar χ) (he : ∀ g : Gamma, ∀ x,
   intro g
   rw [← gradientX_act_inv hχ, funext (he g⁻¹)]
 
-end CriticalNS.Fourier
-
-end Shard_TensorCutoff
-
-section Shard_TensorSums
+end
 
 /-!
+## Tensor Sums
+
 Sums finitely many localized tensors and averages over the group of
 orientation-preserving rotations. Totals are measured in the physical W¹,¹ norm,
 and projected residuals superpose linearly.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Rotations
 open scoped Real RealInnerProductSpace
 
@@ -272,19 +275,18 @@ theorem tensorW11_cutoff_le {χ : Torus → ℝ} {A B : ℝ} (hχ : SmoothScalar
   (add_le_add (tensorMass_cutoff_le hF D ha) (tensorGradientMass_cutoff_le hχ hF ha hb)).trans_eq
     (by ring)
 
-end CriticalNS.Fourier
-
-end Shard_TensorSums
-
-section Shard_CompactPatch
+end
 
 /-!
+## Compact Patch
+
 One band of the localized stress. In unit coordinates, W denotes the transpose
 of the curl preimage. Converting to physical divergence introduces a single
 factor of D⁻¹, and the product term F∇χ is canceled pointwise by the corrector.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Rotations
 open scoped Real ENNReal
 
@@ -365,20 +367,19 @@ theorem compactPatch_bound {A : ℝ} (hD : 0 < D) (hR : 1 ≤ R)
     (compactCorrection_smooth D _ h₀ hb hu hs)).trans
     (add_le_add_right (compactCorrection_band hD hR h₀ hb hbr hu hs hd hA hU) _)
 
-end CriticalNS.Fourier
-
-end Shard_CompactPatch
-
-section Shard_UnitCurlAdj
+end
 
 /-!
+## Unit Curl Adj
+
 Transfers the transpose of the Euclidean curl preimage to the unit torus,
 computing spatial gains in unit coordinates. For each rotated scalar column,
 both integration variables are rotated simultaneously before invoking the
 orientation-preserving property of the cross product.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Bogovskii Rotations Set Metric
 open scoped Real ContDiff
 
@@ -535,20 +536,19 @@ theorem compactVectorLift_apply (u : Slice) (x : Vec) :
   split <;> simp only [compactVectorLift, compactLift, PiLp.zero_apply] <;>
     first | rw [ite_eq_left (by assumption)] | rw [ite_eq_right (by assumption)]
 
-end CriticalNS.Fourier
-
-end Shard_UnitCurlAdj
-
-section Shard_UnitLocalization
+end
 
 /-!
+## Unit Localization
+
 Spatially localized operators on the torus: the physical gradient factor D⁻¹
 cancels the length D in the curl preimage. Operators are formulated first for
 general input fields, and the divergence of the bandwise stress corrector is
 then expressed via the local operator action.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Bogovskii Rotations
 open scoped Real ENNReal
 
@@ -675,15 +675,16 @@ theorem localBand_div (hD : 0 < D) (hd : 0 < d) (hr : 0 < r) (h₀ : r/16 ≤ b)
     (he.bandStress_eq hd hD hf), ← unitLocal_smul, bandStress_div hd hD hf,
     ← neg_one_smul ℝ (residualBand hd hD G), unitLocal_smul, neg_one_smul]
 
-end CriticalNS.Fourier
+end
 
-end Shard_UnitLocalization
+/-!
+## Bogovskii Linear
 
-section Shard_BogovskiiLinear
+Commutes the local segment operator with finite sums solely for smooth inputs supported inside the ball.
+-/
 
-/-! Commutes the local segment operator with finite sums solely for smooth inputs supported inside the ball. -/
+section
 
-namespace CriticalNS.Fourier
 open MeasureTheory Chart Bogovskii
 open scoped ContDiff
 
@@ -794,19 +795,18 @@ theorem unitLocal_sum {ι : Type*} (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/
     rw [Finset.sum_insert ha, Finset.sum_insert ha, unitLocal_add hr h₀ hb hχ hc
       (hV a (by simp)) (smoothSlice_sum _ hVs), ih hVs]
 
-end CriticalNS.Fourier
-
-end Shard_BogovskiiLinear
-
-section Shard_SliceMass
+end
 
 /-!
+## Slice Mass
+
 Vector partial derivatives are measured via the L¹ mass of their Euclidean norm.
 The transpose of the curl preimage sums cross products along coordinate axes,
 counting the vector mass of the segment operator once per scalar input.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Bogovskii
 open scoped Real
 
@@ -880,6 +880,6 @@ theorem sliceMass_unitCurlAdj (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
   exact (norm_crossVec_le _ _).trans_eq (by rw [Hill.axis_norm, one_mul])
 
-end CriticalNS.Fourier
+end
 
-end Shard_SliceMass
+end CriticalNS.Fourier

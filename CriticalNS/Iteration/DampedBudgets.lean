@@ -22,11 +22,15 @@ Monograph chapter `CriticalNS.Iteration.DampedBudgets` consolidating 12 topologi
 public section
 noncomputable section
 
-section Shard_BogovskiiRateZero
-
-/-! The total integral of the derivative kernel vanishes. Differentiate the total mass along a bounded smooth path at unit radius,
-and obtain the result for all positive radii by scaling. -/
 namespace CriticalNS.Bogovskii
+
+/-!
+## Bogovskii Rate Zero
+
+The total integral of the derivative kernel vanishes. Differentiate the total mass along a bounded smooth path at unit radius,
+and obtain the result for all positive radii by scaling.
+-/
+
 open Set MeasureTheory Metric
 open scoped ContDiff
 
@@ -44,20 +48,18 @@ theorem density_path_smooth {R : ℝ → ℝ} (hR : ∀ s, 0 < R s) (hc : ContDi
 
 end CriticalNS.Bogovskii
 
-end Shard_BogovskiiRateZero
-
-section Shard_DampedJointMass
+namespace CriticalNS.Damped
 
 /-!
-# Joint Budget for Zeroth- and First-Order Local Masses
+## Joint Budget for Zeroth- and First-Order Local Masses
 
 Sum the velocity and three directional derivatives within a single norm. After weighting the distinct commutator terms, only the
 maximum of the corresponding coefficients is paid, and the ball-volume constant is retained until the final step.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
+variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Fourier Chart MeasureTheory Scale
 open scoped Real ENNReal
 
@@ -66,12 +68,14 @@ variable {D R d B P Q r : ℝ} {u : Slice}
 @[expose] def localBandBudget (B R d P Q : ℝ) : ℝ :=
   min (Q * bandMass B d) (π*4/3*P * (R^3 * bandPeak B d))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem localBandBudget_le (hB : 0 < B) (hR : 0 < R) (hd : 0 < d) (P : ℝ) (hQ : 0 ≤ Q) :
     localBandBudget B R d P Q ≤ max Q (π*4/3*P) * localMass B R d := by
   rw [localBandBudget,localMass,mul_min_of_nonneg _ _ (le_max_of_le_left hQ)]
   exact min_le_min (mul_le_mul_of_nonneg_right (le_max_left _ _) (bandMass_pos hB hd).le)
     (mul_le_mul_of_nonneg_right (le_max_right _ _) (mul_nonneg (by positivity) (bandPeak_pos hB hd).le))
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem localBoxMass_jet (D : ℝ) (hd : 0 ≤ d) (hu : SmoothSlice u) (r : ℝ) :
     localBoxMass D r u + d * (∑ j, localBoxMass D r (physicalDiff D j u)) =
       ∫ x in {x | flatDist x 0 ≤ r}, jetMass (d/D) 1 (fun l => partialsSlice l u) x
@@ -84,6 +88,7 @@ private theorem localBoxMass_jet (D : ℝ) (hd : 0 ≤ d) (hu : SmoothSlice u) (
       ((integrable_finsetSum _ fun j _ => hi j).const_mul _),
     integral_const_mul,integral_finsetSum _ (fun j _ => hi j)]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem VelocityBounds.localBox_jet (h : VelocityBounds D d B P Q u)
     (hD : 0 < D) (hd : 0 < d) (hB : 0 < B) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
     (hR : 0 < R) (hs : R/D < 1/2) :
@@ -104,6 +109,7 @@ private theorem VelocityBounds.localBox_jet (h : VelocityBounds D d B P Q u)
   rw [setIntegral_const,Scheme.box_ball hD hR.le hs,smul_eq_mul,bandPeak]
   ring
 
+omit [CriticalNS.Scale.Exponents] in
 theorem VelocityBounds.localBox_linear (h : VelocityBounds D d B P Q u)
     (hD : 0 < D) (hd : 0 < d) (hB : 0 < B) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
     (hR : 0 < R) (hs : R/D < 1/2) {A : ℝ} (hA : 0 ≤ A) (C : ℝ) :
@@ -116,21 +122,16 @@ theorem VelocityBounds.localBox_linear (h : VelocityBounds D d B P Q u)
     (mul_le_mul_of_nonneg_right ((div_le_iff₀ hd).mp (le_max_right _ _))
       (Finset.sum_nonneg fun _ _ => localBoxMass_nonneg _ _ _))
 
-end CriticalNS.Damped
-
-end Shard_DampedJointMass
-
-section Shard_DampedLogBudget
+end
 
 /-!
-# Logarithmic Constants for Simultaneous Selection
+## Logarithmic Constants for Simultaneous Selection
 
 Here D is the total scale selectionP in the simultaneous selection. The L∞ coefficients of the third-order potential and second-order velocity
 lose at most (log D)^11, while the L¹ coefficients incur no logarithmic loss. The truncated high-frequency term carries a separate log B.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
 open scoped ENNReal Real
@@ -176,6 +177,8 @@ private theorem stepTop_log (hD : 4 ≤ D) (hA : 0 ≤ A) (hp : 0 < p) (hc : c <
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
     (mul_le_of_le_one_left h (by linarith)) hA) (by positivity)
 
+variable [CriticalNS.Scale.Exponents]
+
 private theorem prefixOne_log (hB : 1 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hc : c < 1/4) :
     prefixOneConstant B Scale.γ₂ A W hc 3 ≤
       prefixOneConstant 1 Scale.γ₂ 1 W hc 3 * A := by
@@ -193,12 +196,14 @@ private theorem prefixOne_log (hB : 1 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hc :
 @[expose] def oneFactor (hc : c < 1/4) :=
   max (prefixOneConstant 1 Scale.γ₂ 1 1 hc 3) (shortConstant 1)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem topFactor_nonneg (p : ℝ) (hc : c < 1/4) : 0 ≤ topFactor p hc :=
   (shortConstant_nonneg zero_le_one).trans (le_max_right _ _)
 
 theorem oneFactor_nonneg (hc : c < 1/4) : 0 ≤ oneFactor hc :=
   (shortConstant_nonneg zero_le_one).trans (le_max_right _ _)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem potentialTop_log (hD : 4 ≤ D) (hA : 0 ≤ A) (hU : 0 ≤ U) (hp : 0 < p)
     (hc : c < 1/4) (T : Option ℝ) :
     potentialTop D A p hc T U ≤ topFactor p hc * (A+U) * Real.log D ^ 11 := by
@@ -225,22 +230,18 @@ theorem potentialOne_log (hB : 1 ≤ B) (hA : 0 ≤ A) (hU : 0 ≤ U) (hc : c < 
   rw [show shortConstant U = shortConstant 1 * U by unfold shortConstant; ring]
   exact mul_le_mul_of_nonneg_right (le_max_right _ _) hU
 
-end CriticalNS.Damped
-
-end Shard_DampedLogBudget
-
-section Shard_DampedPublic
+end
 
 /-!
-# Public Exponents and Margins for the Time Correction
+## Public Exponents and Margins for the Time Correction
 
 Mass, divergence, pairing, and energy still admit their sharper individual estimates; here they are combined for the iteration.
 The quadratic terms retain −99/100 and −49/50; the worst exponent −2/25 comes from the zeroth-order complementary drift term multiplied by the correction gradient.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
+variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
 open scoped ENNReal RealInnerProductSpace
 
@@ -300,21 +301,18 @@ theorem bandPrice_public (hB : 1 ≤ B) (hρ : 0 ≤ ρ)
   unfold publicBandConstant
   ring
 
+end
+
 end CriticalNS.Damped
 
-end Shard_DampedPublic
-
-section Shard_DampedRescale
+namespace CriticalNS.Scale
 
 /-!
-# Physical Prior Velocity in Current Step Units
+## Physical Prior Velocity in Current Step Units
 
 Here l is the length unit of the current step, with physical box side length D = 1/l. The torus keeps unit-period coordinates:
 velocity is divided by U, time is multiplied by timeUnit, and each physical spatial derivative is multiplied by l.
 -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scale
 
 open CriticalNS.Damped CriticalNS.Fourier Chart MeasureTheory Set
 
@@ -351,19 +349,14 @@ theorem rescaledVelocity_energy (hB : 0 < B) (hl : 0 < l) (u : Velocity) (t : �
 
 end CriticalNS.Scale
 
-end Shard_DampedRescale
-
-section Shard_DampedRotate
+namespace CriticalNS.Damped
 
 /-!
-# Signed Rotations and the Time Correction
+## Signed Rotations and the Time Correction
 
 Apply rotations to the constructed bands. Ordered partial derivatives of any order undergo only sign changes and permutations,
 so the full sliceNorm is rotation-invariant and orbit averaging does not increase it. No drift or damping equivariance is needed here.
 -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
 
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter Rotations
 open scoped ENNReal NNReal RealInnerProductSpace
@@ -435,8 +428,11 @@ theorem PotentialBounds.average (h : PotentialBounds L d B P Q u) :
   ⟨smooth_average h.smooth,(sliceNorm_average h.smooth L d 3 le_top).trans h.top,
     (sliceNorm_average h.smooth L d 3 le_rfl).trans h.one⟩
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def averageVelocity (V : Velocity) (t : ℝ) : Slice := Rotations.average (V t)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem partialsSlice_average (hu : SmoothSlice u) (l : List Axis) (x : Torus) :
     partialsSlice l (Rotations.average u) x =
       (24 : ℝ)⁻¹ • ∑ g : Gamma,
@@ -447,6 +443,7 @@ theorem partialsSlice_average (hu : SmoothSlice u) (l : List Axis) (x : Torus) :
 
 variable {a b : ℝ} {V H : Velocity}
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem timePrimitive_average (hV : ∀ t ∈ Icc a b, SmoothSlice (V t))
     (hH : ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (H t))
     (h : ∀ l x, TimePrimitive (fun t => partialsSlice l (V t) x)
@@ -459,6 +456,7 @@ private theorem timePrimitive_average (hV : ∀ t ∈ Icc a b, SmoothSlice (V t)
   · exact fun t ht => (partialsSlice_average (hV t ht) l x).symm
   exact hH.mono fun _ ht => (partialsSlice_average ht l x).symm
 
+omit [CriticalNS.Scale.Exponents] in
 theorem TimeLipschitzOn.average (h : TimeLipschitzOn V a b)
     (hs : ∀ t ∈ Icc a b, SmoothSlice (V t)) :
     TimeLipschitzOn (averageVelocity V) a b := by
@@ -482,19 +480,14 @@ theorem TimeLipschitzOn.average (h : TimeLipschitzOn V a b)
 
 end CriticalNS.Damped
 
-end Shard_DampedRotate
-
-section Shard_DampedSpatialTest
+namespace CriticalNS.Scheme
 
 /-!
-# Spatial Integration by Parts in Physical Coordinates
+## Spatial Integration by Parts in Physical Coordinates
 
 Preserve the component ordering of the time slope and nonlinear terms. Divergence-free test fields may carry a constant vector,
 which is annihilated by the zero-mean property of the slope without imposing a zero-mean assumption on the test.
 -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
 
 open CriticalNS.Fourier Damped Chart MeasureTheory
 open scoped RealInnerProductSpace
@@ -605,19 +598,16 @@ theorem StepEquation.solenoidal_test (h : StepEquation 1 1 u X F)
 
 end CriticalNS.Scheme
 
-end Shard_DampedSpatialTest
-
-section Shard_DampedLongBudget
+namespace CriticalNS.Damped
 
 /-!
-# Logarithmic Dependence of Long-Time Terms
+## Logarithmic Dependence of Long-Time Terms
 
 The eleventh-power logarithmic loss in the L∞ coefficient becomes (log D)^(22/3) under 2/3-interpolation.
 Constants for cross terms, commutators, and damping are listed separately here without combining A + U into the long-time term.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
 open scoped ENNReal Real
@@ -654,6 +644,8 @@ private theorem balanced_log (hD : 4 ≤ D) (hρ : 0 ≤ ρ)
   unfold balancedConstant
   exact (mul_le_mul_of_nonneg_left (mixed_log hD hA hX hY hP hQ h₀ h₁)
     (by positivity)).trans_eq (by ring)
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem curlPrice_log (hD : 4 ≤ D) (hρ : 0 ≤ ρ) (hB : 1 ≤ B)
     (hA : 0 ≤ A) (hU : 0 ≤ U) (hp : 0 < p) (hc₀ : 0 < c) (hc : c < 1/4) (T : Option ℝ) :
@@ -715,21 +707,16 @@ private theorem longConstant_log (hD : 4 ≤ D) (hρ : 0 ≤ ρ) (hB : 1 ≤ B) 
   dsimp only
   ring
 
-end CriticalNS.Damped
-
-end Shard_DampedLongBudget
-
-section Shard_DampedRotatePDE
+end
 
 /-!
-# Rotational Averaging and the Physical Transport Term
+## Rotational Averaging and the Physical Transport Term
 
 When the prior velocity is already equivariant, averaging commutes with the truncated physical transport operator.
 The proof requires only orientation-preserving signed coordinate permutations and the rotational invariance of each band symbol.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter Rotations
 open scoped ENNReal NNReal RealInnerProductSpace
@@ -909,22 +896,18 @@ private theorem equivariant_correction_div (hL : 0 < L) (hv : SmoothSlice v) (hz
   intro g
   rw [push_add,(equivariant_iff_push _).mp hc,(equivariant_iff_push _).mp hq]
 
-end CriticalNS.Damped
-
-end Shard_DampedRotatePDE
-
-section Shard_DampedPriceBudget
+end
 
 /-!
-# Explicit Total Budget for Bandwise and Quadratic Costs
+## Explicit Total Budget for Bandwise and Quadratic Costs
 
 Here H and J bound the two truncation coefficients and vanish when untruncated; J may include an extra log B.
 Quadratic terms incur no band-count loss, while linear terms count bands via log D with D = selectionP.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
+variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
 open scoped ENNReal Real
 
@@ -932,6 +915,7 @@ variable {L ℓ B D ρ A U P Q M N H J p c : ℝ}
 
 @[expose] def shortErrorFactor := shortConstant 1 * (16*(3/π)^3+1)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem shortErrorFactor_nonneg : 0 ≤ shortErrorFactor :=
   mul_nonneg (shortConstant_nonneg zero_le_one) (by positivity)
 
@@ -943,6 +927,7 @@ private theorem errorFactor_nonneg (hp : 0 < p) (hc₀ : 0 < c) (hc : c < 1/4)
   add_nonneg (add_nonneg (hH.trans (le_max_left _ _)) (longFactor_nonneg hp hc₀ hc hρ))
     shortErrorFactor_nonneg
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem power_log_le (hD : 4 ≤ D) : Real.log D ^ (22/3 : ℝ) ≤ Real.log D ^ 11 := by
   rw [← Real.rpow_natCast _ 11]
   exact Real.rpow_le_rpow_of_exponent_le (log_ge_one hD) (by norm_num)
@@ -1011,21 +996,16 @@ theorem publicBandConstant_log (hD : 4 ≤ D) (hB : 1 ≤ B) (hρ : 0 ≤ ρ)
   unfold bandFactor publicBandConstant
   ring
 
-end CriticalNS.Damped
-
-end Shard_DampedPriceBudget
-
-section Shard_DampedAverage
+end
 
 /-!
-# Equivariant Selection of the Time Correction
+## Equivariant Selection of the Time Correction
 
 Group-average the potential, its time derivative, and the potential error on each band. Equivariance of the prior velocity commutes transport with averaging.
 The final quadratic stress is formed directly from the averaged velocity, preserving the same quantitative constants.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter Rotations
 open scoped ENNReal NNReal RealInnerProductSpace
@@ -1062,6 +1042,8 @@ theorem BandEvolution.average (h : BandEvolution L ν r a b v V H E J)
     (show SmoothSlice (averageVelocity E t) from smooth_average hE),
     ha,physicalCurl_average hd,h₀,hJ.average_eq_self]
 
+variable [CriticalNS.Scale.Exponents]
+
 theorem BandPrices.average {V E : Bands L ℓ → Velocity} {t : ℝ}
     (h : BandPrices L ℓ B P Q K V E t) :
     BandPrices L ℓ B P Q K (fun w => averageVelocity (V w)) (fun w => averageVelocity (E w)) t := by
@@ -1071,6 +1053,7 @@ theorem BandPrices.average {V E : Bands L ℓ → Velocity} {t : ℝ}
 
 variable {ι : Type} [Fintype ι] {F G : ℝ → Residual}
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem equivariant_velocitySource (hL : 0 < L) {t : ℝ}
     (hF : EquivariantResidual (F t)) (hG : EquivariantResidual (G t))
     (ℓ : ℝ) (w : Bands L ℓ) : Equivariant (velocitySource hL F G ℓ w t) := by
@@ -1079,6 +1062,7 @@ private theorem equivariant_velocitySource (hL : 0 < L) {t : ℝ}
   rw [push_add,(equivariant_iff_push _).mp (hF.band (wavelength_pos hL w) hL),
     (equivariant_iff_push _).mp (hG.band (wavelength_pos hL w) hL)]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem equivariant_sum {U : ι → Slice} (h : ∀ j, Equivariant (U j)) :
     Equivariant (∑ j, U j) := by
   rw [equivariant_iff_push]
@@ -1086,11 +1070,13 @@ theorem equivariant_sum {U : ι → Slice} (h : ∀ j, Equivariant (U j)) :
   rw [push_sum]
   exact Finset.sum_congr rfl fun j _ => (equivariant_iff_push _).mp (h j) g
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem equivariant_totalVelocity {V : ι → Velocity} {t : ℝ}
     (h : ∀ i, SmoothSlice (V i t)) (he : ∀ i, Equivariant (V i t)) (L : ℝ) :
     Equivariant (totalVelocity L V t) :=
   equivariant_sum fun i => equivariant_physicalCurl (h i) (he i) L
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem equivariant_totalDiv {V E : ι → Velocity} {t : ℝ}
     (hL : 0 < L) (hv : SmoothSlice (v t)) (hz : divergenceX (v t) = 0)
     (hu : Equivariant (v t)) (hf : ∀ i, SmoothSlice (V i t)) (hE : ∀ i, SmoothSlice (E i t))
@@ -1107,7 +1093,7 @@ private theorem equivariant_totalDiv {V E : ι → Velocity} {t : ℝ}
   intro g
   rw [push_add,(equivariant_iff_push _).mp h₁,(equivariant_iff_push _).mp h₂]
 
-
+omit [CriticalNS.Scale.Exponents] in
 private theorem equivariant_stressResidual {R : TensorField}
     (hL : 0 < L) (hR : SmoothTensor R) (he : Equivariant (physicalDiv L R)) :
     EquivariantResidual (stressResidual L hR) := by
@@ -1175,16 +1161,18 @@ theorem TimeCorrection.average_equivariant
   exact ⟨fun t ht => ⟨(he.1 t ht).1,(he.1 t ht).2.1⟩,he.2⟩
 
 end Correction
+
+end
+
 end CriticalNS.Damped
 
-end Shard_DampedAverage
-
-section Shard_RawSupport
-
-/-! Time derivative of the pre-projected input on the moving support and quiet times. Remove at most countably many right-isolated points of the quiet set; the resulting null set is uniform across all spatial points. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
+
+/-!
+## Raw Support
+
+Time derivative of the pre-projected input on the moving support and quiet times. Remove at most countably many right-isolated points of the quiet set; the resulting null set is uniform across all spatial points.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -1250,6 +1238,7 @@ theorem StepEquation.equivariant (h : StepEquation D ν u X F)
   change boxPair D φ (push g (momentum D ν u X)) = boxPair D φ (momentum D ν u X)
   rw [(equivariant_iff_push _).mp (momentum_equivariant hu hd he hx D ν) g]
 
+variable [CriticalNS.Scale.Exponents]
 
 theorem LocalSource.of_input {n : ℕ} {E : ℝ → ℝ} {c b a : ℝ}
     {F : ℝ → Residual} {Y : Velocity}
@@ -1279,7 +1268,4 @@ theorem LocalSource.of_input {n : ℕ} {E : ℝ → ℝ} {c b a : ℝ}
   funext x
   exact hz hq' (fun s => W s x) (Y t x) (fun s hs => congrFun (hq s hs) x) (h.2 x)
 
-
 end CriticalNS.Scheme
-
-end Shard_RawSupport

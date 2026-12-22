@@ -24,13 +24,18 @@ Monograph chapter `CriticalNS.Iteration.StageLimit` consolidating 9 topological 
 public section
 noncomputable section
 
-section Shard_PriorHistory
 
-/-! Prior-generation history stores only realized velocity increments and their decompositions. At each step, fields in current units are recovered from this finite sum. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
+/-!
+## Prior History
+
+Prior-generation history stores only realized velocity increments and their decompositions. At each step, fields in current units are recovered from this finite sum.
+-/
+
+section
+
+variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
@@ -91,9 +96,11 @@ variable {w : Fin n → SavedWave} {Z : Fin n → Velocity} {V : Velocity}
 
 @[expose] def velocityCost (Q : ℝ) := 1 + SavedWave.peakCost Q
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem velocityCost_pos (Q : ℝ) : 0 < velocityCost Q :=
   add_pos one_pos (SavedWave.peakCost_pos Q)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem correction_peak {Y : Velocity} (h : GoodCorrection (1/l) Y)
     (hb : 1 ≤ b) (hl : 0 < l) (t : ℝ) (x : Torus) :
     ‖restoreVelocity b l Y t x‖ ≤ U b l ∧ U b l ≤ b^2/l := by
@@ -135,17 +142,17 @@ theorem History.top {pace : Pace} (h : History pace w Z Q d g N V) (hd : 0 < d) 
 
 end Prior
 
-end CriticalNS.Scheme
+end
 
-end Shard_PriorHistory
+/-!
+## Prior Motion
 
-section Shard_PriorMotion
+Select new centers simultaneously within the drift determined by the realized history. Drift constants are independent of band, option, generation, and time.
+-/
 
-/-! Select new centers simultaneously within the drift determined by the realized history. Drift constants are independent of band, option, generation, and time. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
@@ -156,7 +163,6 @@ open scoped NNReal ENNReal
 variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 variable {ι : Type} {z : ↥J → OptionSpace ι} {e G E : ℝ → ℝ}
     {D a c ℓ M : ℝ} {u : ι → ℝ} {V : Velocity} {w : Fin n → SavedWave}
-
 
 namespace Prior
 
@@ -199,17 +205,17 @@ private theorem eventual_motion {K : ℝ≥0} (hE : LipEnergy E) (hK : Lipschitz
 
 end Prior
 
-end CriticalNS.Scheme
+end
 
-end Shard_PriorMotion
+/-!
+## Iterate Data
 
-section Shard_IterateData
+Inductive state records only the preimage, remainder, and generation history actually read at the next step. Integral bounds and peak lower bounds of increments are verified between states.
+-/
 
-/-! Inductive state records only the preimage, remainder, and generation history actually read at the next step. Integral bounds and peak lower bounds of increments are verified between states. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
@@ -252,6 +258,7 @@ theorem Stage.top {pace : Pace} (hE : LipEnergy E) (s : Stage pace E c N n) (t :
     ‖s.velocity t x‖ ≤ velocityCost 2 * pace.peakLevel (1+supEnergy E) γ₁ N n :=
   s.history.top (start_pos hE) γ₁_pos.le t x
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem window_order {b a : ℝ} (hT : 0 ≤ T) (hb : 0 < b) (ha : 0 < a) :
     -gridEnd b (T / spacing b a) ≤ gridEnd b (T / spacing b a) := by
   have := div_nonneg hT (spacing_pos hb ha).le
@@ -259,23 +266,24 @@ private theorem window_order {b a : ℝ} (hT : 0 ≤ T) (hb : 0 < b) (ha : 0 < a
   unfold gridEnd
   exact neg_le_self (by positivity)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem grid_kernel {b : ℝ} (hb : 0 < b) :
     ∃ W : Hill.Kernel, W.rOut ≤ 1/b^4 ∧
       ∀ g y, W.normed volume (rotate g y) = W.normed volume y := by
   have hk : 0 < 1/b^4 := by positivity
   exact ⟨Hill.bump hk,le_rfl,fun g => bump_normed_isometry hk (rotate g)⟩
 
-end CriticalNS.Scheme
+end
 
-end Shard_IterateData
+/-!
+## Iterate Series
 
-section Shard_IterateSeries
+Iterate single-step existence into a single sequence of increments. Finite partial sums satisfy the energy, zero-mean, and curl-support conditions simultaneously.
+-/
 
-/-! Iterate single-step existence into a single sequence of increments. Finite partial sums satisfy the energy, zero-mean, and curl-support conditions simultaneously. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
@@ -319,19 +327,19 @@ theorem Stage.localized {pace : Pace} (s : Stage pace E c N n) (hc : 0 < c) (t :
   exact (mul_le_mul_of_nonneg_right (beta_mem n).2.le (by positivity)).trans_lt
     (lt_of_not_ge hx)
 
-end CriticalNS.Scheme
+end
 
-end Shard_IterateSeries
+/-!
+## Iterate Step
 
-section Shard_IterateStep
-
-/-! Uniform base-frequency selection across all stages: each inductive step constructs
+Uniform base-frequency selection across all stages: each inductive step constructs
 the velocity perturbation, transported orbits, energy profile, and next-stage state
-from a single synchronized grid choice. -/
+from a single synchronized grid choice.
+-/
+
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
@@ -386,21 +394,17 @@ theorem eventual_stage_step (hE : LipEnergy E) (hK : LipschitzWith K E)
   have hnext := s.history.next hvalid hgood hu
   exact ⟨⟨_,_,_,_,_,h',g',hnext⟩,_,hu,hx,hi⟩
 
-end CriticalNS.Scheme
-
-end Shard_IterateStep
-
-section Shard_DampedStageTest
+end
 
 /-!
-# Solenoidal Testing and Compact-Support Time Integration for Inductive Stages
+## Solenoidal Testing and Compact-Support Time Integration for Inductive Stages
 
 Residual errors are charged strictly to the measure of the compact time support `K`.
 An enclosing interval is chosen solely to apply the fundamental theorem of calculus
 to absolutely continuous time pairings, allowing `K` to be empty.
 -/
 
-namespace CriticalNS.Scheme
+section
 
 open CriticalNS.Fourier Damped MeasureTheory Set Filter
 open scoped Topology ContDiff
@@ -469,18 +473,18 @@ private theorem compact_derivative_error (hf : ∀ a b, AbsolutelyContinuousOnIn
     norm_neg,Real.norm_eq_abs,mul_comm] at h
   exact h
 
-end CriticalNS.Scheme
+end
 
-end Shard_DampedStageTest
+/-!
+## Weak Time Test
 
-section Shard_WeakTimeTest
+Time pairing for space-time weak formulations: difference quotients rely solely on
+time Lipschitz continuity and the first time derivative of test fields.
+-/
 
-/-! Time pairing for space-time weak formulations: difference quotients rely solely on
-time Lipschitz continuity and the first time derivative of test fields. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -501,6 +505,7 @@ private theorem time_section_bound (h : Test univ ψ) :
   obtain ⟨L,hL⟩ := h.compact.exists_bound_of_continuous h.continuous
   exact ⟨L.toNNReal,fun t x => (hL (t,x)).trans (Real.le_coe_toNNReal _)⟩
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem time_section_lip (h : Test univ ψ) :
     ∃ L : ℝ≥0, ∀ x, LipschitzWith L (fun t => ψ t x) := by
   obtain ⟨L,hL⟩ := time_section_bound h.timeDeriv
@@ -513,12 +518,14 @@ private theorem time_section_lip (h : Test univ ψ) :
 @[expose] def pairRate (V H φ : Velocity) (t : ℝ) (x : Torus) :=
   ∑ i, (H t x i * φ t x i + V t x i * deriv (fun s => φ s x i) t)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem pairValue_deriv (hφ : Test univ φ) (hd : ∀ x, HasDerivAt (fun s => V s x) (H t x) t)
     (x : Torus) : HasDerivAt (fun s => pairValue V φ s x) (pairRate V H φ t x) t := by
   refine HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => ?_)
   have hv : HasDerivAt (fun s => V s x i) (H t x i) t :=
     (EuclideanSpace.proj i : Vec →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt t (hd x)
   exact hv.mul (time_section_diff (hφ.component i) x t).hasDerivAt
+omit [CriticalNS.Scale.Exponents] in
 private theorem pairValue_lip (h : GlobalTrace V H) (hφ : Test univ φ)
     (hb : ∀ t x, ‖V t x‖ ≤ M) (a b : ℝ) :
     ∃ C : ℝ≥0, ∀ x, LipschitzOnWith C (fun t => pairValue V φ t x) (Icc a b) := by
@@ -561,6 +568,7 @@ private theorem pairRate_cont (hv : SmoothSlice (V t)) (hh : SmoothSlice (H t)) 
 
 @[expose] def timePair (V φ : Velocity) (t : ℝ) := ∫ x, pairValue V φ t x ∂dx
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem timePair_ac (h : GlobalTrace V H) (hφ : Test univ φ)
     (hb : ∀ t x, ‖V t x‖ ≤ M) (a b : ℝ) :
     AbsolutelyContinuousOnInterval (timePair V φ) a b := by
@@ -577,6 +585,7 @@ private theorem timePair_ac (h : GlobalTrace V H) (hφ : Test univ φ)
     (ae_of_all dx hsub)).trans_eq ?_
   rw [integral_const,volume_one,one_smul]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem timePair_deriv (h : GlobalTrace V H) (hφ : Test univ φ)
     (hb : ∀ t x, ‖V t x‖ ≤ M) :
     ∀ᵐ t, deriv (timePair V φ) t = ∫ x, pairRate V H φ t x ∂dx := by
@@ -593,23 +602,19 @@ private theorem timePair_deriv (h : GlobalTrace V H) (hφ : Test univ φ)
     (pairRate_cont (h.smooth t) hh hφ).aestronglyMeasurable hl
     (integrable_const (C:ℝ)) (ae_of_all dx (pairValue_deriv hφ hd))).2.deriv
 
-end CriticalNS.Scheme
-
-end Shard_WeakTimeTest
-
-section Shard_IterateConstruction
+end
 
 /-!
-# Inductive Stage-Increment Sequence Construction
+## Inductive Stage-Increment Sequence Construction
 
 Constructs the infinite sequence of smooth stage velocity increments `{w_n}_{n ≥ 0}` from any
 admissible compactly supported Lipschitz energy profile `E`, together with core peak lower bounds
 and scale-sharp increment norm bounds.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
+variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
@@ -648,18 +653,18 @@ theorem Iterates.peaks {pace : Pace} (h : Iterates pace E c N w) (hE : LipEnergy
   exact hasPeaks_of_steps (pace := pace) (start_pos hE) hC.le (fun n => (hb n).top)
     (Eventually.of_forall h.step_peaks) ht
 
-end CriticalNS.Scheme
+end
 
-end Shard_IterateConstruction
+/-!
+## Weak Time Equation
 
-section Shard_WeakTimeEquation
+Evaluates the physical residual on zero-mean Leray projections of test slices to recover
+the space-time weak momentum pairing against arbitrary solenoidal test fields.
+-/
 
-/-! Evaluates the physical residual on zero-mean Leray projections of test slices to recover
-the space-time weak momentum pairing against arbitrary solenoidal test fields. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
@@ -672,6 +677,7 @@ variable {V H φ : Velocity} {a b t M : ℝ} {ψ : ℝ → Torus → ℝ}
 
 @[expose] def weakTime (V φ : Velocity) (t : ℝ) := ∫ x, momentumPair V φ (t,x) ∂dx
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem equation_at {F : Residual} (h : StepEquation 1 1 (V t) (H t) F)
     (hv : SmoothSlice (V t)) (hh : SmoothSlice (H t)) (hm : (∫ x, H t x ∂dx) = 0)
     (hφ : Test univ φ) (hd : SolenoidalTest φ)
@@ -746,6 +752,6 @@ theorem stage_residual (hE : LipEnergy E) (hφ : Test univ φ) (hd : SolenoidalT
   exact compact_derivative_error (timePair_ac s.located.trace.leray hφ (s.top hE))
     hi hJ (timePair_zero hz _) (weakTime_zero hJ hz _) hbd
 
-end CriticalNS.Scheme
+end
 
-end Shard_WeakTimeEquation
+end CriticalNS.Scheme

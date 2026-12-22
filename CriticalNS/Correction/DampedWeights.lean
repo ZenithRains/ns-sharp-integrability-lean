@@ -22,16 +22,16 @@ Monograph chapter `CriticalNS.Correction.DampedWeights` consolidating 8 topologi
 public section
 noncomputable section
 
-section Shard_DampedAbel
+namespace CriticalNS.Damped
 
 /-!
-# Abel Summation for Signed Prefixes
+## Abel Summation for Signed Prefixes
 
 Weights may be specified after selection. The constant uses the absolute value of the final weight plus the discrete total variation,
 with zero cost on an empty prefix; norms are taken solely on merged prefixes throughout.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier Finset
 open scoped ENNReal
@@ -117,21 +117,17 @@ theorem sliceNorm_abel {Z : ℤ → Slice} {L d C : ℝ} {k : ℕ} {r : ℝ≥0�
   rw [sliceNorm_smul _ _ _ _ (hs i hi), ENNReal.ofReal_mul (abs_nonneg _)]
   exact mul_le_mul_right (hb i hi) _
 
-end CriticalNS.Damped
-
-end Shard_DampedAbel
-
-section Shard_DampedAge
+end
 
 /-!
-# Compressing Unbounded Heat Age onto a Closed Interval
+## Compressing Unbounded Heat Age onto a Closed Interval
 
 Let w be the additional physical heat age, T the physical heat time, and z = exp(−p w / T).
 Divide the heat response by z, setting it to zero at z = 0. The transformed first derivative comprises the T/p heat-equation term
 and the denominator derivative term, requiring precisely the decay margin 2p ≤ c.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier Set MeasureTheory
 
@@ -338,21 +334,16 @@ private theorem ageProfile_diff (hL : 0 < L) (hd : 0 < d) (hT : 0 < T) (hp : 0 <
       (fun z hz => ageSlope_size hL hd hT hp hc hA hu
         ⟨hx.trans_lt hz.1,hz.2.trans hy⟩ hf hg)
 
-end CriticalNS.Damped
-
-end Shard_DampedAge
-
-section Shard_DampedGain
+end
 
 /-!
-# Damped Pairing Gain from a Free Splitting Scale
+## Damped Pairing Gain from a Free Splitting Scale
 
 The two endpoint bounds multiply with exponents 2/3 and 1/3. The splitting parameter drops out of the scaling formula,
 retaining the long-wave factor and the cost per additional spatial derivative; only the damped pairing term is improved here.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier MeasureTheory
 
@@ -405,7 +396,6 @@ theorem pairing_balanced {β : ℝ} (hL : 0 < L) (h₀ : 0 < r₀)
   rw [mul_assoc, balanced_scale hB hd hP hQ hs, balancedConstant]
   ring
 
-
 /-! For each fixed splitting scale, the balanced cost is the weighted geometric mean of the two original scale bounds. -/
 /-- Recover the loss for spatial derivatives of arbitrary order using d ≥ B^(−γ). -/
 private theorem balanced_uniform (hB : 0 < B) (hd : B ^ (-γ) ≤ d) (β : ℝ) (j : ℕ) :
@@ -435,6 +425,8 @@ private theorem balanced_uniform (hB : 0 < B) (hd : B ^ (-γ) ≤ d) (β : ℝ) 
         (by positivity)
     _ = _ := (Real.rpow_add hB _ _).symm
 
+variable [CriticalNS.Scale.Exponents]
+
 theorem balanced_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) :
     balancedCost B d (3 / 2) (sigma d) ≤ B ^ (-Scale.commutatorDecay) ∧
     d⁻¹ * balancedCost B d (3 / 2) (sigma d) ≤ B ^ (-Scale.commutatorForceDecay) := by
@@ -446,20 +438,18 @@ theorem balanced_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) :
       -Scale.commutatorForceDecay by unfold Scale.commutatorForceDecay; push_cast; ring] at h₁
   exact ⟨h₀, h₁⟩
 
+end
+
 end CriticalNS.Damped
 
-end Shard_DampedGain
-
-section Shard_DyadicIntervals
+namespace CriticalNS.DyadicIntervals
 
 /-!
-# Dyadic Intervals on the Integer Lattice
+## Dyadic Intervals on the Integer Lattice
 
 An index (h, m) denotes the m-th block of length 2^h shifted from origin o, which may be negative.
 These intervals index both pulses and the four sampling axes; each lattice point belongs to at most one block at each level.
 -/
-
-namespace CriticalNS.DyadicIntervals
 
 open Finset
 
@@ -543,7 +533,6 @@ theorem Covers.union (hs : Covers o S (Ico p r)) (hu : Covers o U (Ico r q))
   · rw [coe_union]
     exact hs.disjoint.union hu.disjoint fun _ hz _ hz' _ =>
       (Ico_disjoint_Ico_consecutive p r q).mono (hs.subset hz) (hu.subset hz')
-
 
 /-- Each match with the left or right endpoint of the parent block saves one height factor. -/
 @[expose] def budget (h : ℕ) (a b p q : ℤ) : ℕ :=
@@ -651,18 +640,16 @@ theorem sum_containing_le {n : ℕ} {F : Index → ℝ} {C : ℝ} (o j : ℤ)
 
 end CriticalNS.DyadicIntervals
 
-end Shard_DyadicIntervals
-
-section Shard_DampedWeight
+namespace CriticalNS.Damped
 
 /-!
-# Time Cutoffs and Free Weights
+## Time Cutoffs and Free Weights
 
 The same error operator accepts an arbitrary time weight. The truncated version uses a monotone smooth transition whose derivatives
 vanish at both endpoints of the window; the untruncated version simply uses the constant 1, introducing no artificial time scale.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Set Filter
 open scoped ContDiff Topology
@@ -747,20 +734,16 @@ theorem abelMass_timeWeight (hT : 0 < T) {s : ℤ → ℝ}
         (mul_one _))
   · simp [abelMass, Finset.Ico_eq_empty_of_le hpq]
 
-end CriticalNS.Damped
-
-end Shard_DampedWeight
-
-section Shard_DampedAgeInput
+end
 
 /-!
-# Compressed-Heat-Age Inputs and Order-by-Order Bounds
+## Compressed-Heat-Age Inputs and Order-by-Order Bounds
 
 Integrate the heat-time variation on each ordered partial derivative first, then sum with physical weights.
 The spatial order remains k throughout, without introducing order-(k+2) transport estimates.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier Set MeasureTheory
 open scoped ENNReal
@@ -818,7 +801,6 @@ private theorem weightedMixed_size [SFinite μ] [SFinite η] (hd : 0 < d) (hL : 
       (div_nonneg hh (pow_pos hd _).le)) hC).trans_eq ?_
     rw [heatFactor_bandTime _ _ _ _ hν.le, pow_zero, div_one, he']
     ring
-
 
 private theorem weightedMixed_hasDerivAt (hd : 0 < d) (hL : 0 < L) (ν t : ℝ) (hG : Integrable G μ)
     (i : ℕ) (l : List Axis) (a : Torus) :
@@ -930,20 +912,18 @@ theorem HeatImpulse.age_diff (h : HeatImpulse L d ν s R Y)
   exact SliceSize.of_orders hL hd ((hs y).sub (hs x)) fun l _ =>
     h.age_order hd hL hν hR hp hc hc' hu hx hxy hy l
 
+end
+
 end CriticalNS.Damped
 
-end Shard_DampedAgeInput
-
-section Shard_DyadicSampling
+namespace CriticalNS.DyadicIntervals
 
 /-!
-# Finite Differences and Variation on Dyadic Grids
+## Finite Differences and Variation on Dyadic Grids
 
 The total cost over all blocks along one axis is (n+1) times the uniaxial variation, and recovering a prefix requires only n+1 blocks.
 Multiplying the spatial axis by a linear coordinate kills the left-face contribution while retaining lower-order terms in integral bounds.
 -/
-
-namespace CriticalNS.DyadicIntervals
 
 open MeasureTheory
 
@@ -1052,7 +1032,6 @@ theorem reconstruct_ramp {f : ℝ → ℝ} (hC : 0 ≤ C)
   rw [abs_mul, abs_of_pos (zero_lt_one.trans_le hi')] at h
   exact (le_mul_of_one_le_left (abs_nonneg _) hi').trans h
 
-
 private theorem sum_rampDiff_le {f g : ℝ → ℝ} (n : ℕ)
     (h : ∀ t, HasDerivAt f (g t) t) (hg : Continuous g) :
     (∑ z ∈ indices n, |rampDiff n z f|) ≤
@@ -1128,18 +1107,14 @@ theorem point_above (ha : 0 < a) (hx : x ∈ Set.Icc 0 a) (n : ℕ) :
 
 end CriticalNS.DyadicIntervals
 
-end Shard_DyadicSampling
-
-section Shard_DampedAxis
+namespace CriticalNS.Damped
 
 /-!
-# Axis-Wise Weighted Dyadic Differences on the Torus
+## Axis-Wise Weighted Dyadic Differences on the Torus
 
 Multiplying the function by the shifted coordinate automatically kills the left face. The two-period integral along one axis
 is converted via Haar translation averaging into an integral over the whole torus, yielding an exact factor of 2.
 -/
-
-namespace CriticalNS.Damped
 
 open CriticalNS.Fourier CriticalNS.DyadicIntervals Set MeasureTheory
 open scoped ContDiff
@@ -1246,5 +1221,3 @@ theorem sum_axisDiff_mass (hf : SmoothScalar f) (j : Axis) (n : ℕ) :
     ring
 
 end CriticalNS.Damped
-
-end Shard_DampedAxis

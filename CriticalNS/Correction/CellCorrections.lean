@@ -23,15 +23,15 @@ Monograph chapter `CriticalNS.Correction.CellCorrections` consolidating 11 topol
 public section
 noncomputable section
 
-section Shard_PulseNorms
+namespace CriticalNS.Pulse
 
 /-!
+## Pulse Norms
+
 Velocity moments, gradients, and viscous terms for the actual pulses in §4.
 Periodic-copy errors are harmonic and vanish upon taking the Laplacian, so the second-order mass uses only the central copy.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Pulse
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale Bogovskii Damped HarmonicMean
 open scoped Real ContDiff
 
@@ -123,11 +123,15 @@ private theorem profile_mass_moment (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/1
   unfold velocityCost
   field_simp
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def profileSlopeCost := 4*π/3 * gradientTailCost greenCost
 
+omit [CriticalNS.Scale.Exponents] in
 theorem profileSlopeCost_pos : 0 < profileSlopeCost :=
   mul_pos (by positivity) gradient_cost_pos
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem profile_gradient_mass (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (y : Torus) :
     (∫ x, ‖spatialGradient l⁻¹ (profile l r K ξ y) x‖ ∂boxVolume l) ≤
@@ -143,12 +147,14 @@ private theorem profile_gradient_mass (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1
   unfold profileSlopeCost
   field_simp
 
+omit [CriticalNS.Scale.Exponents] in
 theorem spatialGradient_smul {u : Slice} (hu : SmoothSlice u) (D A : ℝ) (x : Torus) :
     spatialGradient D (A • u) x = A • spatialGradient D u x := by
   ext i : 1
   rw [PiLp.smul_apply, spatialGradient_apply, spatialGradient_apply, partialSlice_smul hu,
     Pi.smul_apply, smul_comm]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem wave_mass_moment (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (y : Torus) (A : ℝ) :
     let u := A • profile l r K ξ y
@@ -164,6 +170,7 @@ theorem wave_mass_moment (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
   exact (mul_le_mul_of_nonneg_left (profile_mass_moment hl hr hr' hK hξ y)
     (abs_nonneg A)).trans_eq (by ring)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem wave_gradient_mass (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (y : Torus) (A : ℝ) :
     (∫ x, ‖spatialGradient l⁻¹ (A • profile l r K ξ y) x‖ ∂boxVolume l) ≤
@@ -174,6 +181,7 @@ theorem wave_gradient_mass (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
   exact (mul_le_mul_of_nonneg_left (profile_gradient_mass hl hr hr' hK hξ y)
     (abs_nonneg A)).trans_eq (by ring)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem wave_laplacian_mass (hl : 0 < l) (hr : 0 < r)
     (hk : l*r*(1+K.rOut) ≤ 1/4) (hξ : ‖ξ‖ = 1) (y : Torus) (A : ℝ) :
     (∫ x, ‖physicalLaplace l⁻¹ (A • profile l r K ξ y) x‖ ∂boxVolume l) ≤
@@ -188,6 +196,7 @@ theorem wave_laplacian_mass (hl : 0 < l) (hr : 0 < r)
   exact (mul_le_mul_of_nonneg_left (profile_laplacian_mass hl hr hk hξ y)
     (abs_nonneg A)).trans_eq (by ring)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem wave_top (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (y : Torus) (A : ℝ) (x : Torus) :
     let u := A • profile l r K ξ y
@@ -204,19 +213,19 @@ theorem wave_top (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
 
 end CriticalNS.Pulse
 
-end Shard_PulseNorms
-
-section Shard_OrbitAmplitude
-
-/-! The compensatory amplitude is independent of direction and starting point. Nonempty types for empty primary laws lie outside the support of the probability measure;
-extending such invalid inputs by zero primary weight preserves continuity over the whole option space. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
+
+/-!
+## Orbit Amplitude
+
+The compensatory amplitude is independent of direction and starting point. Nonempty types for empty primary laws lie outside the support of the probability measure;
+extending such invalid inputs by zero primary weight preserves continuity over the whole option space.
+-/
+
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Pulse Directions
 open scoped NNReal ENNReal
@@ -262,15 +271,19 @@ private theorem cellWeight_exact {i : Unit ⊕ ι} (h : activeCell e j ∨ i = S
   · simp [cellWeight,h]
   · simp [cellWeight,choiceLength,Pulse.weight]
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def orbitHeight := Pulse.coefficient orbitCount CV * √10
 @[expose] def orbitLip (T K Lₑ L₀ η L : ℝ) :=
   ampCost orbitCount CV T (fillCost K Lₑ L₀ η (1/16) L)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem cellAmp_size (ht : 0 < τ) (hη : 0 < η) (hd : ∀ i, 0 < d i)
     (hg : ∀ s, g s ≤ 10) (Q : ℝ) (e : ℝ → ℝ) (j : ℤ) (i : Unit ⊕ ι) (t : ℝ) :
     0 ≤ cellAmp Q d τ η e g j i t ∧ |cellAmp Q d τ η e g j i t| ≤ orbitHeight/τ :=
   localAmp_bound orbitCount_pos CV_pos ht hη (cellWeight_small Q hd e j i).1 e j hg t
 
+omit [CriticalNS.Scale.Exponents] in
 theorem cellAmp_lip (ht : 0 < τ) (hη : 0 < η) (hs : η ≤ 1/16)
     (hk : 0 ≤ K) (hK : ∀ s t, |Real.smoothTransition s - Real.smoothTransition t| ≤ K * |s-t|)
     (hL : LipschitzWith L (fun s => primaryWindow s ^ 2)) (hT : LipschitzWith T window)
@@ -290,7 +303,7 @@ theorem cellAmp_lip (ht : 0 < τ) (hη : 0 < η) (hs : η ≤ 1/16)
   gcongr
   exact hw.2
 
-
+omit [CriticalNS.Scale.Exponents] in
 private theorem cellAmp_ends (ht : 0 < τ) (Q η : ℝ) (d : ι → ℝ) (e g : ℝ → ℝ) (j : ℤ)
     (i : Unit ⊕ ι) :
     cellAmp Q d τ η e g j i (τ*j - 2*τ/3) = 0 ∧
@@ -298,6 +311,7 @@ private theorem cellAmp_ends (ht : 0 < τ) (Q η : ℝ) (d : ι → ℝ) (e g : 
 
 open ChoiceSpace
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem blank_support [Fintype ι] [MeasurableSpace ι] [TopologicalSpace ι]
     [DiscreteTopology ι] [BorelSpace ι] {o : OptionSpace ι}
     (ho : o ∈ (optionLaw (Measure.dirac blank)).support) : kind o.1 = Sum.inl () := by
@@ -313,6 +327,7 @@ private theorem blank_support [Fintype ι] [MeasurableSpace ι] [TopologicalSpac
   exact Measure.support_subset_of_isClosed (hc.preimage continuous_fst)
     ((ae_map_iff measurable_fst.aemeasurable hm).mp h) ho
 
+omit [CriticalNS.Scale.Exponents] in
 theorem supported_weight [Fintype ι] [MeasurableSpace ι] [TopologicalSpace ι]
     [DiscreteTopology ι] [BorelSpace ι] {o : OptionSpace ι} {μ : Measure (Primary ι)}
     (hblank : ¬activeCell e j → μ = Measure.dirac blank)
@@ -325,22 +340,19 @@ theorem supported_weight [Fintype ι] [MeasurableSpace ι] [TopologicalSpace ι]
   · rw [hblank h] at ho
     exact Or.inr (blank_support ho)
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Cell Ideal
 
-end Shard_OrbitAmplitude
+Pointwise-in-time, integrated, and expectation bounds for the actual compensatory amplitude and the same option family. The amplitude vanishes at the closed endpoints of the window;
+time integrals run over half-open intervals (a, b] centered at τj.
+-/
 
-section Shard_CellIdeal
-
-/-! Pointwise-in-time, integrated, and expectation bounds for the actual compensatory amplitude and the same option family. The amplitude vanishes at the closed endpoints of the window;
-time integrals run over half-open intervals (a, b] centered at τj. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Pulse Scale
 open scoped ENNReal NNReal
@@ -357,6 +369,8 @@ theorem edge_order (hb : 0 < B) (s : ℝ) : lowerEdge B s ≤ upperEdge B s := b
   rawOption (lowerEdge B (midpoint B j)) (upperEdge B (midpoint B j))
     (midpoint B j) D amplitudeFactor Q (τ B) B⁻¹ (cellAmp Q d (τ B) η e g j) d
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def idealCell (D : ℝ) (hb : 0 < B)
     (hl : ∀ i, LipschitzWith (U/(τ B)^2).toNNReal (cellAmp Q d (τ B) η e g j i)) :=
   orbitOption (edge_order hb (midpoint B j)) (fun i => (hl i).continuous)
@@ -365,6 +379,7 @@ theorem edge_order (hb : 0 < B) (s : ℝ) : lowerEdge B s ≤ upperEdge B s := b
 
 @[expose] def rawBudget (U : ℝ) := 24 * (2*π*(amplitudeFactor*primaryPeak) + 2*π*U)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem rawCell_bound (hb : 0 < B) (hd : ∀ i, 0 < d i)
     (hU : 0 ≤ U)
     (hl : ∀ i, LipschitzWith (U/(τ B)^2).toNNReal (cellAmp Q d (τ B) η e g j i))
@@ -377,6 +392,7 @@ theorem rawCell_bound (hb : 0 < B) (hd : ∀ i, 0 < d i)
     (inv_pos.mpr hb).le hd (by unfold lowerEdge; linarith) (by unfold upperEdge; linarith)
     D Q o (hl _) (radius_rate_eq ht (τ_sq hb) hU).le
 
+omit [CriticalNS.Scale.Exponents] in
 theorem idealCell_bound (hD : 0 < D) (hb : 0 < B) (hd : ∀ i, 0 < d i)
     (hη : 0 < η) (hg : ∀ s, g s ≤ 10) (hU : 0 ≤ U)
     (hl : ∀ i, LipschitzWith (U/(τ B)^2).toNNReal (cellAmp Q d (τ B) η e g j i))
@@ -397,9 +413,9 @@ theorem idealCell_bound (hD : 0 < D) (hb : 0 < B) (hd : ∀ i, 0 < d i)
     (fun i => (he i).1) (fun i => (he i).2) hD amplitudeFactor_pos Q ht (inv_pos.mpr hb).le hd o
   exact ⟨h.1.trans (ENNReal.ofReal_le_ofReal hm.1),h.2.trans (ENNReal.ofReal_le_ofReal hm.2)⟩
 
-
 variable [TopologicalSpace ι] [DiscreteTopology ι]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem idealCell_continuous (hb : 0 < B)
     (hl : ∀ i, LipschitzWith (U/(τ B)^2).toNNReal (cellAmp Q d (τ B) η e g j i))
     (D : ℝ) (φ : SpatialTest) : Continuous fun o => idealCell D hb hl o φ := by
@@ -411,6 +427,7 @@ theorem idealCell_continuous (hb : 0 < B)
 open ChoiceSpace
 variable [Fintype ι] [MeasurableSpace ι] [BorelSpace ι]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem idealCell_mean (μ : Measure (Primary ι)) [IsProbabilityMeasure μ] (hb : 0 < B)
     (hl : ∀ i, LipschitzWith (U/(τ B)^2).toNNReal (cellAmp Q d (τ B) η e g j i))
     (D : ℝ) :
@@ -422,23 +439,21 @@ theorem idealCell_mean (μ : Measure (Primary ι)) [IsProbabilityMeasure μ] (hb
     (fun i => (hl i).lipschitzOnWith.absolutelyContinuousOnInterval)
     (fun i => (he i).1) (fun i => (he i).2) μ D amplitudeFactor Q (τ B) B⁻¹ d
 
+end
 
 end CriticalNS.Scheme
 
-end Shard_CellIdeal
-
-section Shard_DampedMargins
+namespace CriticalNS.Damped
 
 /-!
-# Public Remainders Under Both Time Schemes
+## Public Remainders Under Both Time Schemes
 
 Before and after dividing by d, the leading exponents are B^(−33/100) and B^(−8/25), respectively.
 The truncated heat tail incurs no d⁻¹ loss, while the spatial cap and short terms retain their own powers.
 Full constants depend only on admissible parameters, with no dependence on bands, specific times, or spatial support radii.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier CriticalNS.Scheme MeasureTheory Set
 open scoped ENNReal Real
@@ -463,6 +478,8 @@ private theorem capRate_loss (hH : 0 ≤ H) (hJ : 0 ≤ J)
   rw [← mul_assoc,mul_left_comm r J]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
     ((mul_le_of_le_one_right hr (sigma_le_one d)).trans hrX) hJ) (by positivity)
+
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def errorEnvelope (B U H J D X : ℝ) :=
   max (H * (B ^ 10)⁻¹) (J * X * (B ^ 2)⁻¹) +
@@ -509,7 +526,7 @@ private theorem shortTransportRate_public (hB : 1 ≤ B) (hU : 0 ≤ U) :
     (by linarith [Scale.α_lt_one] : -(1 - Scale.α) ≤ 0)
   have h₂ : (B ^ 2)⁻¹ ≤ B ^ (-(2 - Scale.α)) := by
     rw [← Real.rpow_ofNat, ← Real.rpow_neg hb.le]
-    exact Real.rpow_le_rpow_of_exponent_le hB (by push_cast; linarith [Scale.half_lt_α])
+    exact Real.rpow_le_rpow_of_exponent_le hB (by linarith [Scale.half_lt_α])
   rw [shortTransportRate,mul_assoc (shortConstant U),add_mul (16*(3/π)^3),one_mul]
   apply mul_le_mul_of_nonneg_left _ (shortConstant_nonneg hU)
   refine add_le_add (mul_le_mul_of_nonneg_right ?_ (by positivity)) h₂
@@ -529,13 +546,13 @@ private theorem errorEnvelope_bound (hB : 1 ≤ B) (hU : 0 ≤ U) (hH : 0 ≤ H)
   · apply mul_le_mul (le_max_left _ _) _ (by positivity) (le_max_of_le_left hH)
     rw [← Real.rpow_ofNat, ← Real.rpow_neg hB'.le, ← Real.rpow_add hB']
     exact Real.rpow_le_rpow_of_exponent_le hB
-      (by unfold Scale.commutatorDecay; push_cast; linarith [Scale.γ₂_pos])
+      (by unfold Scale.commutatorDecay; linarith [Scale.γ₂_pos])
   · rw [mul_assoc J]
     apply mul_le_mul (le_max_right _ _) _ (by positivity) (le_max_of_le_right hJ)
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     rw [← Real.rpow_ofNat, ← Real.rpow_neg hB'.le]
     exact Real.rpow_le_rpow_of_exponent_le hB
-      (by unfold Scale.commutatorDecay; push_cast; linarith [Scale.γ₂_pos])
+      (by unfold Scale.commutatorDecay; linarith [Scale.γ₂_pos])
   refine (mul_le_mul_of_nonneg_right (shortTransportRate_public hB hU) (by positivity)).trans ?_
   rw [mul_assoc (shortConstant U * _), ← Real.rpow_add hB', ← Real.rpow_add hB',
     ← Real.rpow_add hB']
@@ -559,10 +576,12 @@ private theorem dampingProductCost_scale (hd : 0 < d) (B : ℝ) :
   simp only [dampingProductCost,coarseRadius,mul_one]
   rw [mul_comm _ d,div_mul_eq_div_div,div_self hd.ne']
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem sliceNorm_zero (L d : ℝ) (k : ℕ) (p : ℝ≥0∞) : sliceNorm L d k p 0 = 0 := by
   have h : SmoothSlice 0 := fun _ => contDiff_const
   simpa using sliceNorm_smul L d k p h 0
 
+omit [CriticalNS.Scale.Exponents] in
 theorem cutoff_free_bound (L d r₀ B : ℝ) (v : Velocity) (a b : ℝ)
     (I : Finset ℤ) (s : ℤ → ℝ) (Y : ℤ → ℝ → Slice) (t : ℝ) :
     sliceNorm L d 1 1 (cutoffError L r₀ v a b I s (timeWeights none s) Y t) ≤
@@ -626,21 +645,16 @@ theorem JointBound.error_public (hy : JointBound o q L ℓ B A p hc v a b s w Y)
   obtain ⟨hm₀,hm₁⟩ := errorEnvelope_public hB hU hH hJ (longConstant B P A p hc T z)
   exact ⟨he₀.trans (ENNReal.ofReal_le_ofReal hm₀),he₁.trans (ENNReal.ofReal_le_ofReal hm₁)⟩
 
-end CriticalNS.Damped
-
-end Shard_DampedMargins
-
-section Shard_DampedStress
+end
 
 /-!
-# Commutator Tensor of Curl and Physical Advection
+## Commutator Tensor of Curl and Physical Advection
 
 Using cyclic coordinates to write a matrix B, the full commutator tensor is B + Bᵀ.
 In div B, second-order terms cancel by symmetry of mixed partials, while the transpose part uses the divergence-free condition on the drift.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier MeasureTheory
 
@@ -720,11 +734,14 @@ private theorem physicalDiff_advect (hu : SmoothSlice u) (hf : SmoothSlice f) (L
   ring
 
 /-! Curl commutator vector involving only first-order partial derivatives. -/
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def curlDefect (L : ℝ) (u f : Slice) : Slice := fun x => WithLp.toLp 2 fun i =>
   ∑ j, (physicalCurl L f x j * physicalDiff L j u x i +
     (physicalDiff L (i+2) u x j * physicalDiff L j f x (i+1) -
       physicalDiff L (i+1) u x j * physicalDiff L j f x (i+2)))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem curlDefect_eq (hu : SmoothSlice u) (hf : SmoothSlice f) (L : ℝ) :
     curlDefect L u f =
       physicalAdvection L u (physicalCurl L f) + physicalAdvection L (physicalCurl L f) u -
@@ -754,15 +771,18 @@ theorem curlDefect_eq (hu : SmoothSlice u) (hf : SmoothSlice f) (L : ℝ) :
 @[expose] def curlStress (L : ℝ) (u f : Slice) : TensorField :=
   curlRow L u f + (fun i j => curlRow L u f j i)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem smooth_curlRow (hu : SmoothSlice u) (hf : SmoothSlice f) (L : ℝ) :
     SmoothTensor (curlRow L u f) := fun i _ =>
   ContDiff.sub (ContDiff.mul (hf _) (smooth_physicalDiff hu L _ i))
     (ContDiff.mul (hf _) (smooth_physicalDiff hu L _ i))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem smooth_curlStress (hu : SmoothSlice u) (hf : SmoothSlice f) (L : ℝ) :
     SmoothTensor (curlStress L u f) :=
   smoothTensor_add (smooth_curlRow hu hf L) (fun i j => smooth_curlRow hu hf L j i)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem curlRow_diff (hu : SmoothSlice u) (hf : SmoothSlice f) (L : ℝ)
     (x : Torus) (i j k : Axis) :
     L⁻¹ * partialX k (curlRow L u f i j) x =
@@ -777,6 +797,7 @@ private theorem curlRow_diff (hu : SmoothSlice u) (hf : SmoothSlice f) (L : ℝ)
   simp only [physicalDiff_apply]
   ring
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem cyclic_product (A : Axis → Axis → ℝ) (B : Axis → ℝ) :
     (∑ j, A j (j+1) * B (j+2) - ∑ j, A j (j+2) * B (j+1)) =
     ∑ j, (A (j+1) (j+2) - A (j+2) (j+1)) * B j := by
@@ -784,6 +805,7 @@ private theorem cyclic_product (A : Axis → Axis → ℝ) (B : Axis → ℝ) :
   norm_num
   ring
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem cyclic_mixed (A : Axis → Axis → ℝ) (hA : ∀ i j, A i j = A j i)
     (B : Axis → ℝ) :
     (∑ j, B (j+1) * A j (j+2) - ∑ j, B (j+2) * A j (j+1)) = 0 := by
@@ -792,6 +814,7 @@ private theorem cyclic_mixed (A : Axis → Axis → ℝ) (hA : ∀ i j, A i j = 
   rw [hA 0 1,hA 0 2,hA 1 2]
   ring
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem div_curlRow (hu : SmoothSlice u) (hf : SmoothSlice f) (L : ℝ)
     (x : Torus) (i : Axis) :
     physicalDiv L (curlRow L u f) x i =
@@ -803,6 +826,7 @@ private theorem div_curlRow (hu : SmoothSlice u) (hf : SmoothSlice f) (L : ℝ)
   rw [hm,add_zero]
   exact cyclic_product (fun j k => physicalDiff L j f x k) (fun j => physicalDiff L j u x i)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem div_curlRow_transpose (hu : SmoothSlice u) (hf : SmoothSlice f) (hz : divergenceX u = 0)
     (L : ℝ) (x : Torus) (i : Axis) :
     physicalDiv L (fun j k => curlRow L u f k j) x i =
@@ -815,6 +839,7 @@ private theorem div_curlRow_transpose (hu : SmoothSlice u) (hf : SmoothSlice f) 
   congr 1
   all_goals exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
 
+omit [CriticalNS.Scale.Exponents] in
 theorem div_curlStress (hu : SmoothSlice u) (hf : SmoothSlice f) (hz : divergenceX u = 0)
     (L : ℝ) : physicalDiv L (curlStress L u f) = curlDefect L u f := by
   rw [curlStress,physicalDiv_add (smooth_curlRow hu hf L) (fun i j => smooth_curlRow hu hf L j i)]
@@ -823,21 +848,23 @@ theorem div_curlStress (hu : SmoothSlice u) (hf : SmoothSlice f) (hz : divergenc
     ← Finset.sum_add_distrib]
   rfl
 
+end
+
 end CriticalNS.Damped
 
-end Shard_DampedStress
-
-section Shard_CellAverage
-
-/-! Cell averages defined against smooth divergence-free test fields. Averaged forces, stresses, and spatial localizations require only
-testwise integrability on the time cell, without Bochner integration into a space of distributions. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
+
+/-!
+## Cell Average
+
+Cell averages defined against smooth divergence-free test fields. Averaged forces, stresses, and spatial localizations require only
+testwise integrability on the time cell, without Bochner integration into a space of distributions.
+-/
+
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open scoped ENNReal
 variable {τ s U : ℝ} {F : ℝ → Residual}
@@ -902,22 +929,20 @@ private theorem cellMean_agree {r : ℝ} (h : CellIntegrable τ s F)
     cellMean h φ = cellMean h ψ :=
   congrArg (τ⁻¹ * ·) (integral_congr_ae (ha.mono fun _ h => h φ ψ hφ))
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Cell Corrected
 
-end Shard_CellAverage
+Construct the correction source from cell averages and expectations over full options. Half-open cells (a, b] are pointwise disjoint,
+allowing the source to be set to zero outside the grid.
+-/
 
-section Shard_CellCorrected
-
-/-! Construct the correction source from cell averages and expectations over full options. Half-open cells (a, b] are pointwise disjoint,
-allowing the source to be set to zero outside the grid. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open scoped ENNReal
 variable {ι : Type} {I : Finset ι} {s : ι → ℝ} {τ t U P : ℝ}
@@ -926,15 +951,18 @@ variable {ι : Type} {I : Finset ι} {s : ι → ℝ} {τ t U P : ℝ}
 @[expose] def corrected (τ : ℝ) (s : ι → ℝ) (F : ℝ → Residual) (A : ↥I → Residual) (t : ℝ) :
     Residual := ∑ j : ↥I, (cell τ (s j)).indicator (fun t => F t - A j) t
 
+omit [CriticalNS.Scale.Exponents] in
 theorem corrected_on (h : Spaced I s τ) (i : ↥I) (hi : t ∈ cell τ (s i)) :
     corrected τ s F A t = F t - A i := by
   rw [corrected,Finset.sum_eq_single_of_mem i (Finset.mem_univ i),indicator_of_mem hi]
   exact fun j _ hj => indicator_of_notMem (fun hx => hj (h.unique_cell hx hi)) _
 
+omit [CriticalNS.Scale.Exponents] in
 theorem corrected_off (ht : ∀ j : ↥I, t ∉ cell τ (s j)) :
     corrected τ s F A t = 0 :=
   Finset.sum_eq_zero fun j _ => indicator_of_notMem (ht j) _
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem corrected_action (τ : ℝ) (s : ι → ℝ) (F : ℝ → Residual) (A : ↥I → Residual)
     (φ : SpatialTest) :
     (fun t => corrected τ s F A t φ) =
@@ -944,6 +972,7 @@ private theorem corrected_action (τ : ℝ) (s : ι → ℝ) (F : ℝ → Residu
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases h : t ∈ cell τ (s i) <;> simp [h]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem corrected_measurable {φ : SpatialTest}
     (hm : AEStronglyMeasurable (fun t => F t φ) volume) (τ : ℝ) (s : ι → ℝ)
     (A : ↥I → Residual) :
@@ -952,6 +981,7 @@ theorem corrected_measurable {φ : SpatialTest}
   exact Finset.aestronglyMeasurable_sum _ fun j _ =>
     (hm.sub aestronglyMeasurable_const).indicator measurableSet_Ioc
 
+omit [CriticalNS.Scale.Exponents] in
 theorem corrected_dual {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     {L : SpatialTest →ₗ[ℝ] X} (h : Spaced I s τ) (hU : 0 ≤ U) (hP : 0 ≤ P)
     (hf : dualSize L (F t) ≤ ENNReal.ofReal U)
@@ -965,6 +995,7 @@ theorem corrected_dual {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   rw [corrected_off ht]
   exact (dualSize_le_iff (add_nonneg hU hP)).mpr fun φ _ => by simp [add_nonneg hU hP]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem corrected_equivariant (he : EquivariantResidual (F t))
     (ha : ∀ i, EquivariantResidual (A i)) : EquivariantResidual (corrected τ s F A t) := by
   intro g
@@ -974,7 +1005,7 @@ theorem corrected_equivariant (he : EquivariantResidual (F t))
   · rw [indicator_of_mem h,map_sub,he g,ha i g]
   · rw [indicator_of_notMem h,map_zero]
 
-
+omit [CriticalNS.Scale.Exponents] in
 theorem corrected_mean (ht : 0 < τ) (h : Spaced I s τ) (i : ↥I)
     (hi : CellIntegrable τ (s i) F) (ha : A i = cellMean hi + τ⁻¹ • J i) (φ : SpatialTest) :
     J i φ = -(∫ r in cell τ (s i), corrected τ s F A r φ) := by
@@ -991,25 +1022,23 @@ theorem corrected_mean (ht : 0 < τ) (h : Spaced I s τ) (i : ↥I)
   field_simp
   ring
 
+omit [CriticalNS.Scale.Exponents] in
 theorem corrected_off_grid (τ : ℝ) (s : ι → ℝ) (F : ℝ → Residual) (A : ↥I → Residual) :
     ∀ᵐ r, (∀ j : ↥I, r ∉ cell τ (s j)) → corrected τ s F A r = 0 :=
   ae_of_all _ fun _ ht => corrected_off ht
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Cell Grid
 
-end Shard_CellCorrected
+A single grid carries adjacent amplitudes, discrete selections, and half-open cell source averages simultaneously, with full margins at both ends.
+-/
 
-section Shard_CellGrid
-
-/-! A single grid carries adjacent amplitudes, discrete selections, and half-open cell source averages simultaneously, with full margins at both ends. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Scale Pulse Radial
 variable {B T t : ℝ} {j : ℤ}
@@ -1049,8 +1078,11 @@ theorem midpoint_mono (hb : 0 < B) : Monotone (midpoint B) := by
   intro i j hij
   exact mul_le_mul_of_nonneg_left (by exact_mod_cast hij : (i:ℝ) ≤ j) (τ_pos hb).le
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def gridEnd (B T : ℝ) := τ B * (T+4)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem timeCells_range (hb : 0 < B) (hj : j ∈ timeCells T) :
     midpoint B j ∈ Icc (-gridEnd B T) (gridEnd B T) ∧
     Ioc (lowerEdge B (midpoint B j)) (upperEdge B (midpoint B j)) ⊆
@@ -1065,6 +1097,7 @@ theorem timeCells_range (hb : 0 < B) (hj : j ∈ timeCells T) :
   unfold gridEnd midpoint lowerEdge upperEdge
   exact ⟨⟨by linarith,by linarith⟩,Ioc_subset_Ioc (by linarith) (by linarith)⟩
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem cell_distance (hb : 0 < B) (ht : t ∈ cell (τ B) (midpoint B j)) :
     |t/τ B - j| ≤ 1/2 := by
   unfold cell midpoint at ht
@@ -1072,21 +1105,18 @@ private theorem cell_distance (hb : 0 < B) (ht : t ∈ cell (τ B) (midpoint B j
   rw [abs_le,le_sub_iff_add_le,sub_le_iff_le_add,le_div_iff₀ h,div_le_iff₀ h]
   constructor <;> linarith [ht.1,ht.2]
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Cell Window
 
-end Shard_CellGrid
+Cellwise support checks for the source: time averages use half-open cells, while activity and orbit windows use closed intervals.
+-/
 
-section Shard_CellWindow
-
-/-! Cellwise support checks for the source: time averages use half-open cells, while activity and orbit windows use closed intervals. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Scale Pulse Radial
 open scoped ENNReal NNReal
@@ -1120,6 +1150,8 @@ private theorem wide_active (hb : 0 < B) (ha : 0 < a) (h : activeCell (energyAt 
   obtain ⟨hl,hr⟩ := abs_le.mp hs
   constructor <;> linarith [mul_le_mul_of_nonneg_left hl ht.le,mul_le_mul_of_nonneg_left hr ht.le]
 
+variable [CriticalNS.Scale.Exponents]
+
 private theorem wide_bounds (he : ∀ s, 0 ≤ E s) (hK : LipschitzWith K E)
     (hc : 0 < c) (hb : 0 < B) (ha : 0 < a)
     (hη : 6 * η B g ≤ 2) (hw : windowRate K B a g < zeta n/20)
@@ -1143,6 +1175,7 @@ theorem layer_moving {R S i : ℝ} (hS : 0 < S) (hi : 0 ≤ i) (hi' : i ≤ 20)
   unfold layer
   linarith
 
+omit [CriticalNS.Scale.Exponents] in
 theorem inactive_mean (hb : 0 < B) (ha : 0 < a)
     (hi : CellIntegrable (τ B) (midpoint B j) F)
     (hz : ∀ᵐ s, energyTime E B a s ≤ 2 → F s = 0)
@@ -1153,11 +1186,11 @@ theorem inactive_mean (hb : 0 < B) (ha : 0 < a)
   rw [energyTime_eq E hb ha]
   exact le_of_not_gt fun he => h ⟨s/τ B,cell_distance hb hm,he⟩
 
-
 /-! Equality on balls tested against all divergence-free fields, without imposing pointwise support on projected distributions. -/
 @[expose] def LocalResidualAt (r : ℝ) (G : Residual) : Prop :=
   ∀ φ ψ : SpatialTest, (∀ x, flatDist x 0 ≤ r → φ.val x = ψ.val x) → G φ = G ψ
 
+omit [CriticalNS.Scale.Exponents] in
 theorem LocalResidualAt.mono {r s : ℝ} {G : Residual} (h : LocalResidualAt r G) (hrs : r ≤ s) :
     LocalResidualAt s G :=
   fun φ ψ he => h φ ψ fun x hx => he x (hx.trans hrs)
@@ -1183,21 +1216,18 @@ private theorem mean_support (he : ∀ s, 0 ≤ E s) (hK : LipschitzWith K E)
     (hr s (cell_subset_wide hb j hmem) _ hm)).le.trans
       ((layer_strict n hp).monotone (by norm_num))
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Actual Cell Law
 
-end Shard_CellWindow
+A single probabilistic selection rule covers both active and empty cells; at radius zero only the empty primary option is used.
+-/
 
-section Shard_ActualCellLaw
-
-/-! A single probabilistic selection rule covers both active and empty cells; at radius zero only the empty primary option is used. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Scale Pulse Radial ChoiceSpace
 open scoped ENNReal NNReal
@@ -1218,6 +1248,8 @@ private theorem blank_misfit (D γ d₀ t : ℝ) (k : ℕ) :
       ).stronglyMeasurable]
     rfl
   rw [cellMisfit,h,map_zero,smul_zero,add_zero]
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem blank_law (n k : ℕ) (D γ d₀ P S : ℝ) (hR : 0 ≤ R) :
     CellLaw n k D γ d₀ R 0 P S := by
@@ -1255,21 +1287,19 @@ private theorem actual_cell_law (he : ∀ s, 0 ≤ E s) (hK : LipschitzWith K E)
   · rw [inactive_mean hb ha hi hz h]
     exact blank_law n k D γ d₀ P S (shellRadius_nonneg hc.le hb ha E _)
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Local Source
 
-end Shard_ActualCellLaw
+Old residual interface for the localization induction step, using only the true radius, the sum of the two dual norms from the paper, and the action of the distribution on divergence-free test fields.
+-/
 
-section Shard_LocalSource
-
-/-! Old residual interface for the localization induction step, using only the true radius, the sum of the two dual norms from the paper, and the action of the distribution on divergence-free test fields. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Scale Pulse Radial ChoiceSpace
 open scoped ENNReal NNReal
@@ -1324,7 +1354,6 @@ theorem LocalSource.cell_law (h : LocalSource n E c b a D r F) (hr : 0 ≤ r)
       (cellMean (h.integrable hr j)) P S :=
   actual_cell_law he hK hc hb ha hD hη hw _ h.localAt h.quiet hr h.force h.stress h.equiv hpos
 
+end
 
 end CriticalNS.Scheme
-
-end Shard_LocalSource

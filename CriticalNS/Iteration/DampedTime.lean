@@ -28,11 +28,13 @@ Monograph chapter `CriticalNS.Iteration.DampedTime` consolidating 19 topological
 public section
 noncomputable section
 
-section Shard_ResidualScaling
-
-/-! Exact scaling when an error acts on the divergence-free test space; infinite dual norms and zero multiples are allowed. -/
-
 namespace CriticalNS.Fourier
+
+/-!
+## Residual Scaling
+
+Exact scaling when an error acts on the divergence-free test space; infinite dual norms and zero multiples are allowed.
+-/
 
 open MeasureTheory UnitAddTorus Rotations Chart Set Filter
 open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
@@ -95,19 +97,16 @@ theorem stressNorm_restore {D : ℝ} (hD : 0 < D) (c : ℝ) (G : Residual) :
 
 end CriticalNS.Fourier
 
-end Shard_ResidualScaling
-
-section Shard_SlowLayer
+namespace CriticalNS.Slow
 
 /-!
-# Dyadic Patch and Occupation Layer Decay for Arbitrary `r > 16`
+## Dyadic Patch and Occupation Layer Decay for Arbitrary `r > 16`
 
 For any residual exponent `r > 16`, both the cell patch gain `m_n^{14} (1 + log m_n)^3 m_n^{-r}`
 and the 4D position occupation gain `m_n^{16} (1 + log m_n)^4 m_n^{-r}` decay to zero as `m_n → ∞`.
 -/
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Slow
 
+variable [CriticalNS.Scale.Exponents]
 open Scale Filter CriticalNS.Fourier Radial CriticalNS.Scheme
 open scoped Real Topology
 
@@ -119,6 +118,7 @@ variable {r A γ R : ℝ} {N n k l : ℕ}
 
 @[expose] def occupationGain (r x : ℝ) := x ^ occupationExp * logFactor x ^ 4 * (x ^ r)⁻¹
 
+omit [CriticalNS.Scale.Exponents] in
 theorem ρ_pos (hN : 1 ≤ N) (r : ℝ) (n : ℕ) : 0 < ρ r N n :=
   Real.rpow_pos_of_pos (m_pos hN n) (-r)
 
@@ -134,6 +134,7 @@ private theorem patchWeight_le (hN : 1 ≤ N) {j : ℕ} (hj : j ≤ 10) :
   exact le_mul_of_one_le_right (Real.rpow_nonneg (m_nonneg N n) _)
     (one_le_pow₀ (logFactor_ge hN n))
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem logFactor_div_rpow {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun x : ℝ => logFactor x / x ^ ε) atTop (𝓝 0) := by
   have h₁ : Tendsto (fun x : ℝ => 1 / x ^ ε) atTop (𝓝 0) :=
@@ -198,8 +199,7 @@ private theorem layerPatchCost_scale (hN : 1 ≤ N) (hR : 1 ≤ R)
     _ = patchScale A * patchWeight (m N n) := by
       rw [← Real.rpow_mul_natCast hm.le, ← Real.rpow_natCast (m N n) 6, ← Real.rpow_add hm]
       unfold patchWeight patchWeightExp
-      push_cast
-      ring
+      ring_nf
 
 private theorem layerOccupation_scale (hN : 1 ≤ N) (hR : 1 ≤ R) (hγ : 0 < γ) (r : ℝ)
     (hk : (k : ℝ) + 1 ≤ A * m N n ^ 2 * logFactor (m N n)) (hl : l ≤ k) :
@@ -227,8 +227,7 @@ private theorem layerOccupation_scale (hN : 1 ≤ N) (hR : 1 ≤ R) (hγ : 0 < �
     _ = _ := by
       rw [← Real.rpow_natCast (m N n) 2, ← Real.rpow_add hm']
       unfold occupationGain occupationExp patchWeightExp
-      push_cast
-      ring
+      ring_nf
 
 private theorem eventual_layer_budget (hr : occupationExp < r) (A : ℝ) (hγ : 0 < γ)
     {εH εP : ℝ} (hH : 0 < εH) (hP : 0 < εP) :
@@ -252,21 +251,14 @@ private theorem eventual_layer_budget (hr : occupationExp < r) (A : ℝ) (hγ : 
 
 end CriticalNS.Slow
 
-end Shard_SlowLayer
-
-section Shard_DampedGridBudget
+namespace CriticalNS.Scale
 
 /-!
-# Joint Scales for the Realized Grid
+## Joint Scales for the Realized Grid
 
 Select a grid on the time half-length T in original coordinates, adding two cells at each end. Both the cell count and spatial coverage
 are controlled by 1/spacing, without inserting the cell count itself into the error coefficient.
 -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scale
-
-variable (pace : Pace)
 
 open CriticalNS.Damped CriticalNS.Scheme Set Filter
 
@@ -276,6 +268,9 @@ private theorem spacing_inverse (hb : 0 < b) (hl : 0 < l) :
     (spacing b (b*l))⁻¹ = (b * (1/l))^2 := by
   unfold spacing
   field_simp
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 private theorem grid_selection_le (hb : 1 ≤ b) (hl : 0 < l) (hl₁ : l ≤ 1) (hT : 0 ≤ T)
     (hℓ : b ^ (-γ₂) ≤ ℓ) :
@@ -298,6 +293,7 @@ private theorem grid_selection_le (hb : 1 ≤ b) (hl : 0 < l) (hl₁ : l ≤ 1) 
 @[expose] def selectionScale (T d g : ℝ) :=
   |Real.log (20+2*T)| + 2*|Real.log d| + 2*g + 4
 
+omit [CriticalNS.Scale.Exponents] in
 theorem selectionScale_pos (T d : ℝ) (hg : 0 ≤ g) : 0 < selectionScale T d g := by
   unfold selectionScale
   positivity
@@ -342,16 +338,13 @@ theorem eventually_log_selection (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g) :
 
 end CriticalNS.Scale
 
-end Shard_DampedGridBudget
-
-section Shard_SlowCellLaw
-
-/-!
-# Cell Probability Law under Parametric Logarithmic Scales
--/
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Slow
 
+/-!
+## Cell Probability Law under Parametric Logarithmic Scales
+-/
+
+variable [CriticalNS.Scale.Exponents]
 open Scale Filter MeasureTheory Damped Radial ChoiceSpace CriticalNS.Scheme CriticalNS.Fourier
 open scoped Real ENNReal Topology
 
@@ -472,15 +465,15 @@ private theorem eventual_cell_misfit_uniform (hr : occupationExp < r) (hK : 0 < 
 
 end CriticalNS.Slow
 
-end Shard_SlowCellLaw
-
-section Shard_RateCell
-
-/-! Single-cell probability preserves the m⁻⁶(1+log m)³ correction bound for the slow pace; the quartic coarse depth is used only in the output. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Pace
 
+/-!
+## Rate Cell
+
+Single-cell probability preserves the m⁻⁶(1+log m)³ correction bound for the slow pace; the quartic coarse depth is used only in the output.
+-/
+
+variable [CriticalNS.Scale.Exponents]
 open Scale Filter
 open scoped Real Topology
 
@@ -575,16 +568,14 @@ private theorem eventual_cell_misfit (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 < γ) 
 
 end CriticalNS.Pace
 
-end Shard_RateCell
-
-section Shard_DampedPolynomial
-
 /-!
-# Polynomial Losses for the Time Correction
+## Polynomial Losses for the Time Correction
 
 If the grid input A + U has degree k, the quadratic term loses degree 2k + 44 and the bandwise sum loses degree k + 48.
 Under time truncation, the extra log B adds only 3 to the latter degree. The shifts apply uniformly to all steps and final wavelengths.
 -/
+
+section
 
 variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
@@ -638,20 +629,21 @@ variable {d g T θ ε ρ₀ W H J p c : ℝ}
 
 end CriticalNS.Scale
 
-end Shard_DampedPolynomial
+end
 
-section Shard_UniformCellLaw
-
-/-! Choose N once for a given energy; at any step, fix the total band depth and the first band of the position first, then select the main probability across all cells. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
+/-!
+## Uniform Cell Law
+
+Choose N once for a given energy; at any step, fix the total band depth and the first band of the position first, then select the main probability across all cells.
+-/
+
+variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Scale Pulse Radial ChoiceSpace
 open scoped ENNReal NNReal
@@ -693,23 +685,18 @@ theorem eventual_actual_cells (hE : LipEnergy E) (hd : 0 < d) (hc : 0 < c)
     exact hR.le
   exact hp _ (hr n t ht.le) hu G hg hf hs _ le_rfl hl
 
-
 end CriticalNS.Scheme
 
-end Shard_UniformCellLaw
-
-section Shard_DampedEventual
+namespace CriticalNS.Scale
 
 /-!
-# Uniform Margin for the Time Correction on the Realized Grid
+## Uniform Margin for the Time Correction on the Realized Grid
 
 For any fixed time-truncation parameter, both untruncated and truncated cases yield an arbitrary positive coefficient times B^(−7/100).
 Band depth and cell count require only the upper bounds from the realized grid, while the velocity-derivative prefactor retains its polynomial degree separately.
 -/
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scale
-
 variable (pace : Pace)
 
 open CriticalNS.Damped CriticalNS.Scheme Set Filter
@@ -766,18 +753,19 @@ theorem eventual_time_coefficients (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
 
 end CriticalNS.Scale
 
-end Shard_DampedEventual
-
-section Shard_CellChoice
-
-/-! Construct the raw probability independently from each cell average. Orbit impulses, correction sources, and energy weights share the same probability, and the empty option retains the compensating sphere. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
+/-!
+## Cell Choice
+
+Construct the raw probability independently from each cell average. Orbit impulses, correction sources, and energy weights share the same probability, and the empty option retains the compensating sphere.
+-/
+
+section
+
+variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Pulse Scale Radial ChoiceSpace
 open scoped ENNReal NNReal
@@ -802,6 +790,7 @@ theorem LocalSource.choose_law (h : LocalSource n E c b a D r F)
     (cellMean (h.integrable hr j)) (μ j),fun i => ?_⟩
   exact ⟨hx i,fun hi => hz i (inactive_mean hb ha _ h.quiet hi),rfl,hm i _ (τ_pos hb)⟩
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem ideal_misfit (hb : 0 < b) {e : ℝ → ℝ} {j : ℤ} (D : ℝ)
     (hl : ∀ i, LipschitzWith (U/(τ b)^2).toNNReal
       (cellAmp 2 (gridBand d₀ k) (τ b) m₀ e g j i))
@@ -812,6 +801,7 @@ private theorem ideal_misfit (hb : 0 < b) {e : ℝ → ℝ} {j : ℤ} (D : ℝ)
   rw [idealCell_mean]
   rfl
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem grid_mean (hb : 0 < b) (D : ℝ) {e : ℝ → ℝ}
     (hl : ∀ (j : ↥I) i, LipschitzWith (U/(τ b)^2).toNNReal
       (cellAmp 2 (gridBand d₀ k) (τ b) m₀ e g j i))
@@ -827,21 +817,18 @@ private theorem grid_mean (hb : 0 < b) (D : ℝ) {e : ℝ → ℝ}
   exact corrected_mean (J := J) (τ_pos hb) (midpoint_spaced hb I) j (hi j)
     ((he j).trans (ideal_misfit hb D (hl j) _ _)) φ
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Cell Difference
 
-end Shard_CellChoice
+Source data (fdata in the manuscript). On the realized grid, the difference between the old force and corrected force equals the cell error pointwise, and vanishes almost everywhere outside the grid.
+-/
 
-section Shard_CellDifference
-
-/-! Source data (fdata in the manuscript). On the realized grid, the difference between the old force and corrected force equals the cell error pointwise, and vanishes almost everywhere outside the grid. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Pulse Scale Radial ChoiceSpace
 open scoped ENNReal NNReal
@@ -867,6 +854,8 @@ private theorem difference_dual {X : Type*} [NormedAddCommGroup X] [NormedSpace 
   rw [ht h,corrected_off h,sub_zero]
   exact (dualSize_le_iff hP).mpr fun _ _ => by simp [hP]
 
+variable [CriticalNS.Scale.Exponents]
+
 theorem LocalSource.fdata (h : LocalSource n E c b a D r F)
     (hb : 0 < b) (ha : 0 < a) (hT : ∀ t, E t ≠ 0 → |t| ≤ T-1)
     (hr : 0 ≤ r) (hp : 0 ≤ P) (hs : 0 ≤ S)
@@ -886,21 +875,19 @@ theorem LocalSource.fdata (h : LocalSource n E c b a D r F)
     h.force.mono fun _ hx => corrected_dual (midpoint_spaced hb _) hr hp hx hf,
     difference_dual hb hp hf ho,difference_dual hb hs ht ho⟩
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Cell Evolution
 
-end Shard_CellDifference
+Every active band shares a single selection. The time weight is identically one, and all pre-projection inputs other than correction sources come from realized amplitudes.
+-/
 
-section Shard_CellEvolution
-
-/-! Every active band shares a single selection. The time weight is identically one, and all pre-projection inputs other than correction sources come from realized amplitudes. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Pulse Scale Radial ChoiceSpace
 open scoped ENNReal NNReal
@@ -908,6 +895,7 @@ open scoped ENNReal NNReal
 @[expose] def orbitBudget (U : ℝ) :=
   max (orbitForce amplitudeFactor U) (orbitStress amplitudeFactor 2 orbitHeight)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem orbitBudget_nonneg {U : ℝ} (hu : 0 ≤ U) : 0 ≤ orbitBudget U :=
   (orbitForce_nonneg amplitudeFactor_pos.le hu).trans (le_max_left _ _)
 
@@ -955,23 +943,18 @@ private theorem EvolvedCellBand.of_primitive (hD : 0 < D) (hc : c < 1/4)
     EvolvedCellBand hD hc b ℓ T A p α β v F G w Y hs :=
   ⟨hy,hy.evolution hv hb hD ht hs (J := velocitySource hD F G ℓ w) he none hp⟩
 
-
-end CriticalNS.Scheme
-
-end Shard_CellEvolution
-
-section Shard_DampedOrbitBudget
+end
 
 /-!
-# Realized Coefficients for Grid Sources and Compensating Amplitudes
+## Realized Coefficients for Grid Sources and Compensating Amplitudes
 
 Each placement contains a full orbit of 24 rotations. The normalized Lipschitz constant U of the amplitude
 contributes 128πU in the centered atom and 48πU in the pre-projection grid source.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
+variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
 open CriticalNS.Damped CriticalNS.Scale Set Filter
@@ -979,16 +962,19 @@ open scoped Real
 
 variable {U M U₀ M₀ x : ℝ} {i j : ℕ}
 
+omit [CriticalNS.Scale.Exponents] in
 theorem rawBudget_nonneg (hU : 0 ≤ U) : 0 ≤ rawBudget U := by
   have ha := amplitudeFactor_pos
   have hp := primaryPeak_nonneg
   unfold rawBudget
   positivity
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem rawBudget_eq (U : ℝ) : rawBudget U = rawBudget 0 + 48*π*U := by
   unfold rawBudget
   ring
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem orbitBudget_le (hU : 0 ≤ U) : orbitBudget U ≤ orbitBudget 0 + 64*π*U := by
   have hh : orbitForce amplitudeFactor U = orbitForce amplitudeFactor 0 + 64*π*U := by
     unfold orbitForce
@@ -999,17 +985,20 @@ private theorem orbitBudget_le (hU : 0 ≤ U) : orbitBudget U ≤ orbitBudget 0 
 
 @[expose] def timeInputCost (U M : ℝ) := 2 * orbitBudget 0 + rawBudget 0 + M + 176*π*U
 
+omit [CriticalNS.Scale.Exponents] in
 theorem timeInputCost_nonneg (hU : 0 ≤ U) (hM : 0 ≤ M) : 0 ≤ timeInputCost U M := by
   have ht := orbitBudget_nonneg (le_refl 0)
   have hr := rawBudget_nonneg (le_refl 0)
   unfold timeInputCost
   positivity
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem timeInput_le (hU : 0 ≤ U) (M : ℝ) :
     2 * orbitBudget U + (M + rawBudget U) ≤ timeInputCost U M := by
   rw [rawBudget_eq U,timeInputCost]
   linarith [orbitBudget_le hU]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem timeInput_polynomial (hx : 1 ≤ x) (hU : 0 ≤ U) (hu : 0 ≤ U₀) (hm : 0 ≤ M₀)
     (h₁ : U ≤ U₀ * x^i) (h₂ : M ≤ M₀ * x^j) :
     2 * orbitBudget U + (M + rawBudget U) ≤ timeInputCost U₀ M₀ * x^max i j := by
@@ -1025,20 +1014,19 @@ theorem timeInput_polynomial (hx : 1 ≤ x) (hU : 0 ≤ U) (hu : 0 ≤ U₀) (hm
 
 variable {d g T ε ρ₀ p c : ℝ}
 
-end CriticalNS.Scheme
+end
 
-end Shard_DampedOrbitBudget
+/-!
+## Grid Selection
 
-section Shard_GridSelection
+Connect the main probability and spherical compensation generated by cell averages to Lemma 3.3 and strong primitives. Only one selection is made per cell, shared across all retained bands.
+-/
 
-/-! Connect the main probability and spherical compensation generated by cell averages to Lemma 3.3 and strong primitives. Only one selection is made per cell, shared across all retained bands. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Pulse Scale Radial ChoiceSpace
 open scoped ENNReal NNReal
@@ -1105,17 +1093,15 @@ private theorem grid_select (hv : TransportOn v α β)
   obtain ⟨hy,hcurl,hprim⟩ := hj w
   exact EvolvedCellBand.of_primitive hD hc' hv hb hs F' (impulseSum V z) h hy hcurl (hprim none)
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Grid Correction
 
-end Shard_GridSelection
+Obtain both realized options and full-history time corrections simultaneously from a single family of cell probabilities. Discrete atoms and distributed sources use the same option, shared across all bands.
+-/
 
-section Shard_GridCorrection
-
-/-! Obtain both realized options and full-history time corrections simultaneously from a single family of cell probabilities. Discrete atoms and distributed sources use the same option, shared across all bands. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology
@@ -1130,6 +1116,8 @@ private theorem impulseSum_finite {I : Finset ℤ} {X : Type} {V : ↥I → X �
     (hr : ∀ i : ↥I, RawImpulse (lo i) (hi i) A (V i (z i)) (G i)) (t : ℝ) :
     forceNorm (impulseSum V z t) ≠ ∞ :=
   forceNorm_sum_finite fun i => ne_top_of_le_ne_top ENNReal.ofReal_ne_top ((hr i).force t)
+
+variable [CriticalNS.Scale.Exponents]
 
 theorem grid_correction (n : ℕ) (hv : TransportOn v α β)
     (hb : 1 ≤ b) (hD : 0 < D) (h₀ : 0 < d₀) (hℓ : b ^ (-γ₂) ≤ wavelength D n) (hm : 0 < m₀)
@@ -1183,23 +1171,18 @@ theorem grid_correction (n : ℕ) (hv : TransportOn v α β)
     hp (by linarith) hρ hm' hs ((midpoint_mono hb').monotoneOn _) (midpoint_spaced hb' _)
     (add_nonneg hM (rawBudget_nonneg hu)) hz hΔ hfin hG h hj
 
-
-end CriticalNS.Scheme
-
-end Shard_GridCorrection
-
-section Shard_DampedRawAverage
+end
 
 /-!
-# Equivariance of Unprojected Ideal Pulses
+## Equivariance of Unprojected Ideal Pulses
 
 Each option already contains all 24 rotations. After summing over a single cell or all windows, equivariance still holds at every instant,
 and the action on constant vector fields vanishes. No averaging over option probabilities is used here.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
+variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Fourier CriticalNS.Damped CriticalNS.Rotations Pulse Scale ChoiceSpace Set
 open scoped ENNReal
 
@@ -1209,12 +1192,14 @@ variable {I : Finset ℤ} {X : Type} {ι : Type} {V : ↥I → X → ℝ → Raw
 @[expose] def rawImpulseSum (V : ↥I → X → ℝ → RawForce) (z : ↥I → X) (t : ℝ) : RawForce :=
   ∑ i : ↥I, V i (z i) t
 
+omit [CriticalNS.Scale.Exponents] in
 theorem rawImpulse_project (V : ↥I → X → ℝ → RawForce) (z : ↥I → X) (t : ℝ) :
     projectForce (rawImpulseSum V z t) = impulseSum V z t := by
   ext φ
   rw [projectForce_apply,rawImpulseSum,LinearMap.sum_apply,impulseSum,LinearMap.sum_apply]
   rfl
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem rawImpulse_equivariant {t : ℝ}
     (hV : ∀ i : ↥I, ∀ h, rawPush h (V i (z i) t) = V i (z i) t) (h : Gamma) :
     rawPush h (rawImpulseSum V z t) = rawImpulseSum V z t := by
@@ -1223,19 +1208,23 @@ private theorem rawImpulse_equivariant {t : ℝ}
   rw [rawImpulseSum,LinearMap.sum_apply,LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun i _ => DFunLike.congr_fun (hV i h) f
 
+omit [CriticalNS.Scale.Exponents] in
 theorem impulseSum_equivariant {t : ℝ}
     (hV : ∀ i : ↥I, ∀ h, rawPush h (V i (z i) t) = V i (z i) t) :
     EquivariantResidual (impulseSum V z t) := by
   intro h
   rw [← rawImpulse_project,← projectForce_push,rawImpulse_equivariant hV]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem rawCell_equivariant (j : ℤ) (o : OptionSpace ι) (t : ℝ) (h : Gamma) :
     rawPush h (rawCell D b Q m₀ d e g j o t) = rawCell D b Q m₀ d e g j o t :=
   rawOrbit_equivariant _ h
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem rawCell_const (j : ℤ) (o : OptionSpace ι) (t : ℝ) (u : Vec) :
     rawCell D b Q m₀ d e g j o t (fun _ => u) = 0 := rawOrbit_const _ u
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem rawCell_sum (I : Finset ℤ) (D b Q m₀ : ℝ) (d : ι → ℝ) (e g : ℝ → ℝ)
     (z : ↥I → OptionSpace ι) (t : ℝ) :
     let V := fun j : ↥I => rawCell D b Q m₀ d e g j
@@ -1250,18 +1239,19 @@ private theorem rawCell_sum (I : Finset ℤ) (D b Q m₀ : ℝ) (d : ι → ℝ)
   exact Finset.sum_eq_zero fun i _ => rawCell_const i (z i) t u
 
 /-! When the window half-length is enlarged to 2τ/3, any point meets at most one window on the left and one on the right. -/
+
+end
+
 end CriticalNS.Scheme
 
-end Shard_DampedRawAverage
-
-section Shard_DampedGridAverage
-
 /-!
-# Untruncated Time Correction from the Local Construction
+## Untruncated Time Correction from the Local Construction
 
 Directly reuse the selected grid points, raw impulses, centered impulse bounds, and AppliedCorrection.
 Averaging is applied to the potential, its time derivative, and the error, without altering the selection or applying another low-pass filter.
 -/
+
+section
 
 variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
@@ -1273,6 +1263,7 @@ variable {L B ρ P Q K a b : ℝ} {hL : 0 < L} {n : ℕ}
   {v : Velocity} {F G : ℝ → Residual}
   {V H E : Bands L (wavelength L n) → Velocity}
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem BoundedPartialsOn.average {X : Velocity}
     (h : BoundedPartialsOn X a b) (hs : ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (X t)) :
     BoundedPartialsOn (averageVelocity X) a b := by
@@ -1330,7 +1321,6 @@ private theorem selectedSlope_bounded {o q : ℤ} {s : ℤ → ℝ} {A U ℓ : �
     hv.continuous hs (R := fun _ => A * Scale.τ B) hY (fun j _ => timeWeights_smooth (T w) s j) hZ l
 
 end CriticalNS.Damped
-
 
 namespace CriticalNS.Scheme
 
@@ -1407,19 +1397,18 @@ theorem grid_average (hD : 0 < D) (hv : TransportOn v α β) (hb : 1 ≤ b)
 
 end CriticalNS.Scheme
 
-end Shard_DampedGridAverage
+end
 
-section Shard_DampedStrongTime
+namespace CriticalNS.Damped
 
 /-!
-# All Spatial Derivatives on the Same Full-Measure Set of Times
+## All Spatial Derivatives on the Same Full-Measure Set of Times
 
 Pointwise primitives are first lifted to primitives valued in continuous function spaces. Applying the differentiation theorem for integrals
 in that space avoids intersecting full-measure sets over uncountably many spatial points.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier MeasureTheory Set Filter
 open scoped Topology NNReal
@@ -1485,9 +1474,12 @@ private theorem strong_time_derivative (hv : ∀ t ∈ Icc a b, SmoothSlice (V t
       ((timePrimitive_uniform hv hc h hb l).derivative hab)
   simp [Icc_eq_empty_of_lt (lt_of_not_ge hab)]
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def SimultaneousDerivAt (V H : Velocity) (t : ℝ) : Prop :=
   ∀ l x, HasDerivAt (fun r => partialsSlice l (V r) x) (partialsSlice l (H t) x) t
 
+omit [CriticalNS.Scale.Exponents] in
 theorem simultaneous_time_derivative (hv : ∀ t ∈ Icc a b, SmoothSlice (V t))
     (hc : ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (H t))
     (h : ∀ l x, TimePrimitive (fun t => partialsSlice l (V t) x)
@@ -1508,9 +1500,11 @@ theorem simultaneous_time_derivative (hv : ∀ t ∈ Icc a b, SmoothSlice (V t))
   exact (sliceMap_apply (V := fun t => partialsSlice l (V t))
     (smooth_partialsSlice (hv r hr) l).continuous x).symm
 
+omit [CriticalNS.Scale.Exponents] in
 theorem SimultaneousDerivAt.value {t : ℝ} (h : SimultaneousDerivAt V H t) (x : Torus) :
     HasDerivAt (fun s => V s x) (H t x) t := h [] x
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem simultaneous_velocity {L : ℝ}
     (hv : ∀ t ∈ Icc a b, SmoothSlice (V t))
     (hc : ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (H t))
@@ -1532,21 +1526,16 @@ theorem TimeCorrection.simultaneous {L B ρ P Q K : ℝ} {hL : 0 < L} {n : ℕ}
   ae_all_iff.mpr fun w => simultaneous_velocity (h.evolution w).smooth (h.evolution w).slope
     (h.evolution w).primitive (hH w)
 
-end CriticalNS.Damped
-
-end Shard_DampedStrongTime
-
-section Shard_DampedTimeControl
+end
 
 /-!
-# Temporal Continuity on a Fixed Step
+## Temporal Continuity on a Fixed Step
 
 Both the displacement parameter of the local operator and the spatial point are absorbed into the index X. A single constant controls both value and temporal
 Lipschitz modulus. Constants here serve only to establish regularity; quantitative estimates follow from local mass bounds.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier MeasureTheory Set Filter
 open scoped Topology NNReal
@@ -1558,8 +1547,10 @@ variable {X Y E : Type*} [NormedAddCommGroup E] {I : Set ℝ}
   ∃ C : ℝ≥0, (∀ t ∈ I, ∀ x, ‖f t x‖ ≤ C) ∧
     ∀ x, LipschitzOnWith C (fun t => f t x) I
 
+variable [CriticalNS.Scale.Exponents]
 namespace TimeControl
 
+omit [CriticalNS.Scale.Exponents] in
 theorem of_bounds {A C : ℝ}
     (hb : ∀ t ∈ I, ∀ x, ‖f t x‖ ≤ A)
     (hl : ∀ s ∈ I, ∀ t ∈ I, ∀ x, ‖f s x - f t x‖ ≤ C * dist s t) :
@@ -1572,6 +1563,7 @@ theorem of_bounds {A C : ℝ}
   rw [dist_eq_norm_sub]
   exact (hl s hs t ht x).trans (mul_le_mul_of_nonneg_right hC dist_nonneg)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem of_compact [TopologicalSpace X] [CompactSpace X] {C : ℝ≥0}
     (hs : ∀ t ∈ Icc a b, Continuous (f t))
     (hl : ∀ x, LipschitzOnWith C (fun t => f t x) (Icc a b)) :
@@ -1583,6 +1575,7 @@ private theorem of_compact [TopologicalSpace X] [CompactSpace X] {C : ℝ≥0}
   exact of_bounds (fun t ht x => hA (t,x) ⟨ht,mem_univ _⟩)
     (fun s hs t ht x => (dist_eq_norm_sub _ _).symm.trans_le ((hl x).dist_le_mul s hs t ht))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem congr (h : TimeControl I f) (he : ∀ t ∈ I, ∀ x, f t x = g t x) :
     TimeControl I g := by
   obtain ⟨C,hb,hl⟩ := h
@@ -1591,11 +1584,13 @@ theorem congr (h : TimeControl I f) (he : ∀ t ∈ I, ∀ x, f t x = g t x) :
   rw [← he s hs,← he t ht]
   exact (hl x).dist_le_mul s hs t ht
 
+omit [CriticalNS.Scale.Exponents] in
 theorem comp (h : TimeControl I f) (p : Y → X) :
     TimeControl I (fun t y => f t (p y)) := by
   obtain ⟨C,hb,hl⟩ := h
   exact ⟨C,fun t ht y => hb t ht (p y),fun y => hl (p y)⟩
 
+omit [CriticalNS.Scale.Exponents] in
 theorem add (hf : TimeControl I f) (hg : TimeControl I g) :
     TimeControl I (fun t x => f t x + g t x) := by
   obtain ⟨A,hA,hf⟩ := hf
@@ -1603,6 +1598,7 @@ theorem add (hf : TimeControl I f) (hg : TimeControl I g) :
   exact ⟨A+B,fun t ht x => (norm_add_le _ _).trans (add_le_add (hA t ht x) (hB t ht x)),
     fun x => (hf x).add (hg x)⟩
 
+omit [CriticalNS.Scale.Exponents] in
 theorem sub (hf : TimeControl I f) (hg : TimeControl I g) :
     TimeControl I (fun t x => f t x - g t x) := by
   obtain ⟨A,hA,hf⟩ := hf
@@ -1610,6 +1606,7 @@ theorem sub (hf : TimeControl I f) (hg : TimeControl I g) :
   exact ⟨A+B,fun t ht x => (norm_sub_le _ _).trans (add_le_add (hA t ht x) (hB t ht x)),
     fun x => (hf x).sub (hg x)⟩
 
+omit [CriticalNS.Scale.Exponents] in
 theorem smul [NormedSpace ℝ E] {u : ℝ → X → ℝ}
     (hu : TimeControl I u) (hf : TimeControl I f) :
     TimeControl I (fun t x => u t x • f t x) := by
@@ -1631,9 +1628,11 @@ theorem smul [NormedSpace ℝ E] {u : ℝ → X → ℝ}
     (mul_le_mul (hA t ht x) ((hb x).dist_le_mul s hs t ht) dist_nonneg A.coe_nonneg)).trans_eq
       (by ring)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem mul {u w : ℝ → X → ℝ} (hu : TimeControl I u) (hw : TimeControl I w) :
     TimeControl I (fun t x => u t x * w t x) := hu.smul hw
 
+omit [CriticalNS.Scale.Exponents] in
 theorem coord {u : ℝ → X → Vec} (hu : TimeControl I u) (i : Axis) :
     TimeControl I (fun t x => u t x i) := by
   obtain ⟨C,hb,hl⟩ := hu
@@ -1641,6 +1640,7 @@ theorem coord {u : ℝ → X → Vec} (hu : TimeControl I u) (i : Axis) :
     (fun s hs t ht x => (PiLp.norm_apply_le (u s x - u t x) i).trans
       ((dist_eq_norm_sub _ _).symm.trans_le ((hl x).dist_le_mul s hs t ht)))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem of_coords {u : ℝ → X → Vec} (h : ∀ i, TimeControl I (fun t x => u t x i)) :
     TimeControl I u := by
   choose C hb hl using h
@@ -1652,12 +1652,14 @@ theorem of_coords {u : ℝ → X → Vec} (h : ∀ i, TimeControl I (fun t x => 
   exact (norm_vec_le_sum _).trans (Finset.sum_le_sum fun i _ =>
     (dist_eq_norm_sub _ _).symm.trans_le ((hl i x).dist_le_mul s hs t ht))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem const {g : X → E} {A : ℝ} (hg : ∀ x, ‖g x‖ ≤ A) :
     TimeControl I (fun _ => g) :=
   of_bounds (C := 0) (fun _ _ => hg) (by simp)
 
 end TimeControl
 
+omit [CriticalNS.Scale.Exponents] in
 theorem TimeLipschitzOn.control {V : Velocity} (h : TimeLipschitzOn V a b)
     (hs : ∀ t ∈ Icc a b, SmoothSlice (V t)) (l : List Axis) :
     TimeControl (Icc a b) (fun t => partialsSlice l (V t)) := by
@@ -1665,21 +1667,18 @@ theorem TimeLipschitzOn.control {V : Velocity} (h : TimeLipschitzOn V a b)
   exact TimeControl.of_compact (fun t ht => (smooth_partialsSlice (hs t ht) l).continuous)
     (hC l le_rfl)
 
+end
+
 end CriticalNS.Damped
 
-end Shard_DampedTimeControl
-
-section Shard_DampedSegmentTime
+namespace CriticalNS.Bogovskii
 
 /-!
-# Temporal Product Rule for the Bilinear Line-Segment Operator
+## Temporal Product Rule for the Bilinear Line-Segment Operator
 
 When both endpoints lie in the ball of radius 1/2 in unit coordinates, the displacement length is at most 1.
 Hence the same integral can be differentiated over a fixed compact set, requiring only temporal Lipschitz regularity and differentiability at the instant in question.
 -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Bogovskii
 
 open CriticalNS.Damped MeasureTheory Set Metric Filter
 open scoped Topology NNReal
@@ -1694,9 +1693,12 @@ private theorem unitParameters_compact : IsCompact unitParameters :=
 private theorem unitParameters_measurable : MeasurableSet unitParameters :=
   unitParameters_compact.measurableSet
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def timeFiber (ρ f : Vec → ℝ) (x : Vec) (p : ℝ × Vec) :=
   p.1 • fiber ρ f id p.1 x p.2
 
+omit [CriticalNS.Scale.Exponents] in
 theorem timeFiber_integrable (hρ : Continuous ρ) (hf : Continuous f) (x : Vec) :
     Integrable (timeFiber ρ f x) (volume.restrict unitParameters) := by
   have hi : Continuous (timeFiber ρ f x) := by
@@ -1704,6 +1706,7 @@ theorem timeFiber_integrable (hρ : Continuous ρ) (hf : Continuous f) (x : Vec)
     fun_prop
   exact hi.continuousOn.integrableOn_compact unitParameters_compact
 
+omit [CriticalNS.Scale.Exponents] in
 theorem weighted_time_eq (hρ : Continuous ρ) (hf : Continuous f)
     (h₀ : tsupport ρ ⊆ closedBall 0 (1/2)) (h₁ : tsupport f ⊆ closedBall 0 (1/2))
     (x : Vec) :
@@ -1715,6 +1718,7 @@ theorem weighted_time_eq (hρ : Continuous ρ) (hf : Continuous f)
   refine integral_congr_ae (ae_of_all _ fun u => ?_)
   simp only [id_eq,timeFiber,integral_smul,slab_eq_setIntegral h₀ h₁,add_halves]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem timeFiber_bound (hF : TimeControl I F) (hG : TimeControl I G) :
     ∃ C : ℝ≥0, ∀ x p, p ∈ unitParameters →
       (∀ s ∈ I, ‖timeFiber (F s) (G s) x p‖ ≤ C) ∧
@@ -1735,6 +1739,7 @@ private theorem timeFiber_bound (hF : TimeControl I F) (hG : TimeControl I G) :
   simp only [timeFiber,fiber,id_eq,← smul_sub,← sub_smul]
   exact (he _).trans ((dist_eq_norm_sub _ _).symm.trans_le ((hL (x,p)).dist_le_mul s hs u hu))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem weighted_time_control (hF : TimeControl I F) (hG : TimeControl I G)
     (hf : ∀ s ∈ I, Continuous (F s)) (hg : ∀ s ∈ I, Continuous (G s))
     (h₀ : ∀ s ∈ I, tsupport (F s) ⊆ closedBall 0 (1/2))
@@ -1755,6 +1760,7 @@ theorem weighted_time_control (hF : TimeControl I F) (hG : TimeControl I G)
   exact norm_integral_le_of_norm_le_const (hm.mono fun p hp =>
     (dist_eq_norm_sub _ _).symm.trans_le ((hC x p hp).2.dist_le_mul s hs u hu))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem weighted_time_deriv (hI : I ∈ 𝓝 t) (hF : TimeControl I F) (hG : TimeControl I G)
     (hf : ∀ s ∈ I, Continuous (F s)) (hg : ∀ s ∈ I, Continuous (G s))
     (h₀ : ∀ s ∈ I, tsupport (F s) ⊆ closedBall 0 (1/2))
@@ -1795,5 +1801,3 @@ theorem weighted_time_deriv (hI : I ∈ 𝓝 t) (hF : TimeControl I F) (hG : Tim
   exact weighted_time_eq (hf s hs) (hg s hs) (h₀ s hs) (h₁ s hs) x
 
 end CriticalNS.Bogovskii
-
-end Shard_DampedSegmentTime

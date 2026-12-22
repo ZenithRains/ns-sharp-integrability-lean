@@ -29,10 +29,16 @@ Monograph chapter `CriticalNS.Correction.BogovskiiRays` consolidating 15 topolog
 public section
 noncomputable section
 
-section Shard_BogovskiiChange
 
-/-! Here t may carry any finite or SFinite measure; the pairing change of variables between endpoints and displacement coordinates uses only absolute integrability. -/
 namespace CriticalNS.Bogovskii
+
+/-!
+## Bogovskii Change
+
+Here t may carry any finite or SFinite measure; the pairing change of variables between endpoints and displacement coordinates uses only absolute integrability.
+-/
+
+section
 
 open Set Filter Metric MeasureTheory
 
@@ -83,15 +89,17 @@ private theorem integrable_time_compact {C : Set (Vec × Vec)} (hC : IsCompact C
   refine (hH.continuousOn.integrableOn_compact (hI.prod hC)).mono_set ?_
   exact fun q hq => ⟨Ioc_subset_Icc_self hq.1.1,hs _ hq.1.1 hq.2⟩
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiChange
+/-!
+## Bogovskii Curl Kernel
 
-section Shard_BogovskiiCurlKernel
+Express the adjoint integrand via the vector cross product, sharing the same orientation convention between component bounds and the adjoint identity.
+-/
 
-/-! Express the adjoint integrand via the vector cross product, sharing the same orientation convention between component bounds and the adjoint identity. -/
-namespace CriticalNS.Bogovskii
-open Set Metric MeasureTheory Fourier
+section
+
+open Set Metric MeasureTheory CriticalNS.Fourier
 open scoped ContDiff RealInnerProductSpace Matrix
 
 variable {ρ : Vec → ℝ} {f : Vec → Vec} {A B : ℝ}
@@ -201,15 +209,17 @@ theorem curlAdj_integral (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
   rw [← smul_sub,curlSlab_apply hρ hf hsρ hsf]
   rfl
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiCurlKernel
+/-!
+## Bogovskii Dual
 
-section Shard_BogovskiiDual
+Exact integral pairing between the averaged curl primitive of a test vector and its adjoint.
+-/
 
-/-! Exact integral pairing between the averaged curl primitive of a test vector and its adjoint. -/
-namespace CriticalNS.Bogovskii
-open Set Metric MeasureTheory Fourier
+section
+
+open Set Metric MeasureTheory CriticalNS.Fourier
 open scoped ContDiff RealInnerProductSpace
 
 variable {ρ : Vec → ℝ} {f φ : Vec → Vec} {A B : ℝ}
@@ -335,15 +345,17 @@ private theorem integral_curlAdj (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ 
   simp_rw [pairing_curlAdj hρ hf hsρ hsf,pairing_curlLift hρ.continuous hφ hρc]
   exact integral_segment_unit (integrable_dualIntegrand hρ hf hφ hρc hfc)
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiDual
+/-!
+## Bogovskii Curl Ray
 
-section Shard_BogovskiiCurlRay
+Three-dimensional curl and time primitives along segments, retaining the divergence term explicitly for general inputs.
+-/
 
-/-! Three-dimensional curl and time primitives along segments, retaining the divergence term explicitly for general inputs. -/
-namespace CriticalNS.Bogovskii
-open Set Metric MeasureTheory Fourier Hill ContinuousLinearMap
+section
+
+open Set Metric MeasureTheory CriticalNS.Fourier Hill ContinuousLinearMap
 open scoped ContDiff RealInnerProductSpace
 
 @[expose] def crossL : Vec →L[ℝ] Vec →L[ℝ] Vec :=
@@ -514,14 +526,16 @@ private theorem curl_curlLift {R : ℝ} (hR : 0 < R)
   rw [curl_curlLift_mass (density_smooth hR) (density_tsupport hR).subset hφ hdiv,
     density_unit,one_smul]
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiCurlRay
+/-!
+## Bogovskii Ray Norm
 
-section Shard_BogovskiiRayNorm
+Displacement and derivative estimates along segments, integrating the two weights separately without invoking t ≤ 1 prematurely.
+-/
 
-/-! Displacement and derivative estimates along segments, integrating the two weights separately without invoking t ≤ 1 prematurely. -/
-namespace CriticalNS.Bogovskii
+section
+
 open Set MeasureTheory Metric CriticalNS.Fourier ContinuousLinearMap
 open scoped ContDiff
 
@@ -655,14 +669,21 @@ private theorem norm_dir_curlLift_le (hR : 0 < R) (hb : R/16 ≤ b)
   exact norm_dir_rayIntegral_le hφ v ((norm_sub_le _ _).trans (add_le_add le_rfl hu))
     (fun _ ht => hM _ (ray_inside hy (hu.trans hb) ht))
     (fun _ ht => hN _ (ray_inside hy (hu.trans hb) ht))
+
+end
+
 end CriticalNS.Bogovskii
 
-end Shard_BogovskiiRayNorm
-
-section Shard_UnitTest
-
-/-! Localization of test fields on the torus: periodize only after multiplying by a compactly supported cutoff, avoiding differentiation across fundamental-domain boundaries. -/
 namespace CriticalNS.Fourier
+
+/-!
+## Unit Test
+
+Localization of test fields on the torus: periodize only after multiplying by a compactly supported cutoff, avoiding differentiation across fundamental-domain boundaries.
+-/
+
+section
+
 open Set MeasureTheory Metric Chart Bogovskii Hill
 open scoped ContDiff RealInnerProductSpace
 
@@ -788,18 +809,18 @@ theorem leray_unitTest (hr : 0 < r) (hb : b < 1/2)
     leray (unitTest hr χ φ) = unitTest hr χ φ := by
   rw [unitTest_eq_curlX hr hb hχ hc hφ hd]
   exact leray_curlX (unitTestPotential_smooth hr hb hχ hc hφ)
-end CriticalNS.Fourier
 
-end Shard_UnitTest
-
-section Shard_TorusTaylor
+end
 
 /-!
+## Torus Taylor
+
 Second-order translation remainder on the torus. Integrate along the shortest displacement first, then apply the first-order translation bound to the gradient;
 the factor 1/2 in the quadratic remainder comes from integrating over the full segment and is independent of the torus size.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Set
 open scoped Real ContDiff RealInnerProductSpace
 
@@ -901,14 +922,16 @@ private theorem integral_torusTaylor_hessian (hf : SmoothScalar f) (a : Torus) :
   intro x
   simpa only [one_mul] using norm_fderiv_wrap_le zero_lt_one (smooth_gradientX hf) x
 
-end CriticalNS.Fourier
+end
 
-end Shard_TorusTaylor
+/-!
+## Unit Test Dual
 
-section Shard_UnitTestDual
+Adjoint and projection of the localization operator; the pairing identity is first proved for general smooth fields.
+-/
 
-/-! Adjoint and projection of the localization operator; the pairing identity is first proved for general smooth fields. -/
-namespace CriticalNS.Fourier
+section
+
 open Set MeasureTheory Metric Chart Bogovskii
 open scoped RealInnerProductSpace
 
@@ -1037,18 +1060,17 @@ theorem unitTest_closed_inside (hr : 0 < r) {a : ℝ} (ha : 0 < a)
   rw [unitTest,hv,one_smul,hg,← crossL_apply,map_zero]
   exact add_zero _
 
-end CriticalNS.Fourier
-
-end Shard_UnitTestDual
-
-section Shard_TorusMoments
+end
 
 /-!
+## Torus Moments
+
 First moments on the local ball. The coordinate branch rep jumps across the boundary of the fundamental cell
 and is differentiated only after multiplication by a compactly supported factor; for the Laplacian of a divergence-free field, killing affine moments requires only vorticity support.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Bogovskii Set Metric
 open scoped Real ContDiff
 
@@ -1161,14 +1183,16 @@ private theorem integral_coord_laplacianSlice (hb : b < 1/2) (hu : SmoothSlice u
   simp_rw [laplacianSlice_eq_neg_curl hu hd, Pi.neg_apply, smul_neg, integral_neg,
     integral_coord_curlX hb (smooth_curlX hu) hs (integral_curlX hu), neg_zero]
 
-end CriticalNS.Fourier
+end
 
-end Shard_TorusMoments
+/-!
+## Unit Residual
 
-section Shard_UnitResidual
+Localization on test spaces, residuals, and measures; the exterior projection is removed solely via the adjoint on the test space.
+-/
 
-/-! Localization on test spaces, residuals, and measures; the exterior projection is removed solely via the adjoint on the test space. -/
-namespace CriticalNS.Fourier
+section
+
 open Set MeasureTheory Metric Chart Bogovskii Rotations
 open scoped RealInnerProductSpace ContDiff
 
@@ -1301,18 +1325,18 @@ theorem EquivariantResidual.localize {G : Residual} (hG : EquivariantResidual G)
     EquivariantResidual (localizeResidual hr hb hχ hc G) := by
   intro g
   rw [← localizeResidual_push hr hb hχ hc he,hG g]
-end CriticalNS.Fourier
 
-end Shard_UnitResidual
-
-section Shard_MomentConvolution
+end
 
 /-!
+## Moment Convolution
+
 Convolution L¹ bound after cancelling constant and linear moments. Retain the actual second moment of the source first,
 then substitute the radius for a Laplacian supported in the ball; only continuity of the coordinate-density product is required.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart
 open scoped Real
 
@@ -1400,14 +1424,16 @@ private theorem FiniteSymbol.vector_laplacian_moment {m : (Axis → ℤ) → ℂ
   exact mul_le_mul_of_nonneg_right (integral_dist_sq_le hu.continuous ht)
     (div_nonneg (integral_nonneg fun _ => norm_nonneg _) (by norm_num))
 
-end CriticalNS.Fourier
+end
 
-end Shard_MomentConvolution
+/-!
+## Unit Test Derivative
 
-section Shard_UnitTestDerivative
+First derivative of torus test localization: differentiate the full formula on the cutoff support, and handle the complement by local vanishing.
+-/
 
-/-! First derivative of torus test localization: differentiate the full formula on the cutoff support, and handle the complement by local vanishing. -/
-namespace CriticalNS.Fourier
+section
+
 open Set MeasureTheory Metric Chart Bogovskii Rotations Filter Hill
 open scoped ContDiff Topology
 
@@ -1533,18 +1559,18 @@ private theorem norm_partialSlice_unitTest (hr : 0 < r) (h₀ : r/16 ≤ b) (hb 
       (mul_le_mul_of_nonneg_left (norm_curlLift_rep hr h₀ hM x hx) (norm_nonneg _))
   · exact (norm_crossVec_le _ _).trans
       (mul_le_mul_of_nonneg_left (norm_dir_curlLift_rep hr h₀ hφ j hM hN x hx) (norm_nonneg _))
-end CriticalNS.Fourier
 
-end Shard_UnitTestDerivative
-
-section Shard_BandMoments
+end
 
 /-!
+## Band Moments
+
 Long-wave Green band kernel for the old velocity. After cancelling affine moments, the squared wavelength is replaced by the squared actual support radius,
 while higher derivatives are still charged at the true wavelength.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Damped
 open scoped Real
 
@@ -1643,14 +1669,16 @@ theorem retained_card_log (hr : 0 < r) (hrL : r ≤ L) :
   exact (show ((retained L r).card : ℝ) ≤ k+1 by exact_mod_cast hu).trans
     (add_le_add_left ht _)
 
-end CriticalNS.Fourier
+end
 
-end Shard_BandMoments
+/-!
+## Unit Test Gradient
 
-section Shard_UnitTestGradient
+First-order test bound in physical coordinates: take column norms before applying the triangle inequality, preserving the coefficient of the original field gradient.
+-/
 
-/-! First-order test bound in physical coordinates: take column norms before applying the triangle inequality, preserving the coefficient of the original field gradient. -/
-namespace CriticalNS.Fourier
+section
+
 open Set MeasureTheory Chart Bogovskii Rotations
 
 @[expose] def rowSizes {E : Type*} [NormedAddCommGroup E] (A : PiLp 2 (fun _ : Axis => E)) : Vec :=
@@ -1782,14 +1810,17 @@ theorem spatialGradient_unitTest (hD : 0 < D) (hr : 0 < r) (h₀ : r/16 ≤ b)
     rfl
   rw [hz,norm_zero]
   positivity
-end CriticalNS.Fourier
 
-end Shard_UnitTestGradient
+end
 
-section Shard_UnitDualBounds
+/-!
+## Unit Dual Bounds
 
-/-! Dual estimates. The force norm requires no rotation hypothesis; the stress norm uses group averaging only when evaluating the test field at the center. -/
-namespace CriticalNS.Fourier
+Dual estimates. The force norm requires no rotation hypothesis; the stress norm uses group averaging only when evaluating the test field at the center.
+-/
+
+section
+
 open Set MeasureTheory Rotations
 open scoped ENNReal
 
@@ -1897,6 +1928,7 @@ theorem stressNorm_localize (hD : 0 < D) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : 
       ENNReal.ofReal (localStressCost (D*b) (D*(b+r/16)) G H) * stressNorm D F :=
   stressNorm_localize_of_equivariant hD hr h₀ hb hχ hc hA hG hH
     (EquivariantResidual.localize hr hb hχ hc hF hact)
-end CriticalNS.Fourier
 
-end Shard_UnitDualBounds
+end
+
+end CriticalNS.Fourier

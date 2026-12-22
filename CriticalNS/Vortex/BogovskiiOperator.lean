@@ -51,9 +51,10 @@ Monograph chapter `CriticalNS.Vortex.BogovskiiOperator` consolidating 12 topolog
 public section
 noncomputable section
 
-section Shard_BogovskiiKernel
 
 namespace CriticalNS.Bogovskii
+
+/-! ## Bogovskii Kernel -/
 
 open Filter MeasureTheory Metric Set TopologicalSpace
 open scoped ContDiff ENNReal Interval NNReal Real Topology
@@ -133,19 +134,19 @@ lemma isCompact_segJoin {K₁ K₂ : Set (EuclideanSpace ℝ (Fin d))}
 
 end CoreOperator
 
+
 end CriticalNS.Bogovskii
-
-end Shard_BogovskiiKernel
-
-section Shard_CompensationCore
-
-/-! Links the compensating amplitudes on the finite time grid to the lower bound on the peak of the physical increment. -/
 
 namespace CriticalNS.Pulse
 
+/-!
+## Compensation Core
+
+Links the compensating amplitudes on the finite time grid to the lower bound on the peak of the physical increment.
+-/
+
 open Set Filter
 open scoped Topology ContDiff
-
 
 open Scale Energy
 open scoped Real
@@ -189,15 +190,18 @@ theorem core_parameters [Scale.Exponents] (pace : Pace) {d g : ℝ} (hd : 0 < d)
 
 /-! In each nonzero compensating window, an arbitrary rotated copy suffices, while the remaining copies still enter the separation estimates. -/
 
+
 end CriticalNS.Pulse
 
-end Shard_CompensationCore
-
-section Shard_BogovskiiUse
-
-/-! Section 5: support of the nonsingular kernel, three-dimensional normalization, and correction for nonzero mean. -/
-
 namespace CriticalNS.Bogovskii
+
+/-!
+## Bogovskii Use
+
+Section 5: support of the nonsingular kernel, three-dimensional normalization, and correction for nonzero mean.
+-/
+
+section
 
 open Set MeasureTheory Metric
 open scoped ContDiff
@@ -240,17 +244,17 @@ theorem density_rescale (hR : 0 < R) (x : Vec) :
   · congr 2
     field_simp
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiUse
+/-!
+## Bogovskii Shear
 
-section Shard_BogovskiiShear
-
-/-! Segment operator of Section 5, integrated over displacement z and segment
+Segment operator of Section 5, integrated over displacement z and segment
 parameter t with endpoints x + tz and x + (t − 1)z, avoiding division at both
-t = 0 and t = 1. -/
+t = 0 and t = 1.
+-/
 
-namespace CriticalNS.Bogovskii
+section
 
 open Set Filter Metric MeasureTheory
 open scoped ContDiff Topology
@@ -384,17 +388,17 @@ theorem contDiff_weighted (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
   have h := contDiff_slab hρ hf hsρ hsf hK
   exact ((hw.comp contDiff_snd).smul h).parametric_intervalIntegral
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiShear
+/-!
+## Bogovskii Mass
 
-section Shard_BogovskiiMass
-
-/-! Segment coordinates are given by two Lebesgue-measure-preserving
+Segment coordinates are given by two Lebesgue-measure-preserving
 translations. The L¹ and pointwise bounds of the operator retain the supremum
-and integral of K over the displacement ball, respectively. -/
+and integral of K over the displacement ball, respectively.
+-/
 
-namespace CriticalNS.Bogovskii
+section
 
 open Set Filter Metric MeasureTheory
 open scoped ContDiff Topology
@@ -556,15 +560,15 @@ theorem integral_weight_id : (∫ t in (0:ℝ)..1, ‖id t‖) = 1/2 := by
   rw [h,integral_id]
   norm_num
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiMass
+/-!
+## Bogovskii Scale
 
-section Shard_BogovskiiScale
+Exact moments of the displacement ball and endpoint estimates for the three-dimensionally normalized density.
+-/
 
-/-! Exact moments of the displacement ball and endpoint estimates for the three-dimensionally normalized density. -/
-
-namespace CriticalNS.Bogovskii
+section
 
 open Set Filter Metric MeasureTheory
 open scoped ContDiff Topology Real
@@ -609,15 +613,15 @@ theorem integral_norm_density (hR : 0 < R) : (∫ x, ‖density hR x‖) = 1 := 
 @[expose] def densityUpper : ℝ :=
   1 / ∫ y, (Hill.bump (show 0 < (1:ℝ)/16 by norm_num)).raw y
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiScale
+/-!
+## Bogovskii Derivative
 
-section Shard_BogovskiiDerivative
+For fixed t, x-derivatives fall solely on the two endpoint functions, avoiding differentiation of any singular kernel.
+-/
 
-/-! For fixed t, x-derivatives fall solely on the two endpoint functions, avoiding differentiation of any singular kernel. -/
-
-namespace CriticalNS.Bogovskii
+section
 
 open Set Filter Metric MeasureTheory
 open scoped ContDiff Topology
@@ -736,15 +740,16 @@ theorem dir_weighted (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
     ((hw.continuous.smul (continuous_slab_time (contDiff_dir v hρ) hf
       ((tsupport_dir v ρ).trans hsρ) hsf hK x)).intervalIntegrable _ _)
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiDerivative
+/-!
+## Bogovskii Divergence
 
-section Shard_BogovskiiDivergence
+For fixed displacement, the divergence is the t-derivative of the product of endpoint densities, yielding two mass terms at the two endpoints.
+-/
 
-/-! For fixed displacement, the divergence is the t-derivative of the product of endpoint densities, yielding two mass terms at the two endpoints. -/
+section
 
-namespace CriticalNS.Bogovskii
 open Set Metric MeasureTheory
 open scoped ContDiff
 
@@ -830,14 +835,16 @@ theorem div_weighted_one (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
   simp only [sub_self,zero_sub,one_smul,zero_smul,neg_smul,add_zero,← sub_eq_add_neg]
   rw [integral_mul_const,integral_const_mul,integral_add_left_eq_self,integral_sub_left_eq_self]
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiDivergence
+/-!
+## Bogovskii Parts
 
-section Shard_BogovskiiParts
+Integrates by parts solely in the displacement variable z, retaining both factors t and 1 − t.
+-/
 
-/-! Integrates by parts solely in the displacement variable z, retaining both factors t and 1 − t. -/
-namespace CriticalNS.Bogovskii
+section
+
 open Set Filter Metric MeasureTheory
 open scoped ContDiff
 
@@ -980,14 +987,16 @@ private theorem mass_slab_far (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞
       (integrable_supported hf.continuous hsf) hvs hsf hAB (fun _ hz => hz) t
   exact (h.trans (add_le_add hu (mul_le_mul_of_nonneg_left hv ht.1))).trans_eq (by ring)
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiParts
+/-!
+## Bogovskii Directions
 
-section Shard_BogovskiiDirections
+Ordered directional derivatives and scaling of the normalized density, taking the exact derivative mass at unit scale as the constant.
+-/
 
-/-! Ordered directional derivatives and scaling of the normalized density, taking the exact derivative mass at unit scale as the constant. -/
-namespace CriticalNS.Bogovskii
+section
+
 open Set Metric MeasureTheory
 open scoped ContDiff
 
@@ -1113,14 +1122,15 @@ theorem norm_density_dirs (hR : 0 < R) {l : List Vec}
   rw [norm_density_deriv]
   exact mul_le_mul_of_nonneg_left (le_densityTop _ _) (by positivity)
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiDirections
+/-!
+## Bogovskii Log
 
-section Shard_BogovskiiLog
+Split estimate in the time parameter; the far-range integral of t/(1 − t) retains the exact factor log(1/δ) − 1 + δ.
+-/
 
-/-! Split estimate in the time parameter; the far-range integral of t/(1 − t) retains the exact factor log(1/δ) − 1 + δ. -/
-namespace CriticalNS.Bogovskii
+section
 
 open Set Metric MeasureTheory
 open scoped ContDiff Topology
@@ -1274,14 +1284,16 @@ private theorem mass_dir_weighted_log (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff
     ((tsupport_dir v ρ).trans hsρ) hsf hAB hw.continuous
   exact (add_le_add h h').trans_eq (by unfold mass; ring)
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiLog
+/-!
+## Bogovskii First
 
-section Shard_BogovskiiFirst
+Directional-derivative mass after three-dimensional normalization, keeping the lossless and logarithmic bounds separate.
+-/
 
-/-! Directional-derivative mass after three-dimensional normalization, keeping the lossless and logarithmic bounds separate. -/
-namespace CriticalNS.Bogovskii
+section
+
 open Set Metric MeasureTheory
 open scoped ContDiff
 
@@ -1391,6 +1403,6 @@ theorem mass_first_log (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f 
   mass_profile_log hR (density_smooth hR) hf (density_tsupport hR).subset hsf
     hw hw₁ (mass_density_le hR) (mass_density_dir_le hR hv) hv hs hsR
 
-end CriticalNS.Bogovskii
+end
 
-end Shard_BogovskiiFirst
+end CriticalNS.Bogovskii

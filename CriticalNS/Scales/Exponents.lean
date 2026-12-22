@@ -23,15 +23,17 @@ Monograph chapter `CriticalNS.Scales.Exponents` consolidating 11 topological lay
 public section
 noncomputable section
 
-section Shard_Amplitude
-
-/-! Compensating amplitude; where the principal-pulse energy vanishes, the square roots cancel cleanly. -/
 
 namespace CriticalNS.Energy
 
+/-!
+## Amplitude
+
+Compensating amplitude; where the principal-pulse energy vanishes, the square roots cancel cleanly.
+-/
+
 open Set Filter
 open scoped Topology ContDiff
-
 
 variable {a b p q c M : ℝ}
 
@@ -180,13 +182,13 @@ theorem next_gap (hη : 0 < η) (hsmall : η ≤ 1/16) (hl : min e 1 ≤ d)
 
 end CriticalNS.Energy
 
-end Shard_Amplitude
-
-section Shard_Peaks
-
-/-! Published estimates (4.26) and (4.27); the measure-theoretic core is independent of vortex implementation and time scales. -/
-
 namespace CriticalNS
+
+/-!
+## Peaks
+
+Published estimates (4.26) and (4.27); the measure-theoretic core is independent of vortex implementation and time scales.
+-/
 
 open MeasureTheory Set Filter
 open scoped Topology
@@ -268,7 +270,6 @@ theorem cubic_lower {u v : Slice} {a b B L : ℝ} {A : Set Torus}
     (he.trans (mul_le_mul_of_nonneg_left hm (by positivity)))
   exact mul_le_mul_of_nonneg_left ((div_le_div_of_nonneg_right hm (by norm_num)).trans hl)
     (by positivity)
-
 
 /-- Divergence of the cubic superlevel budget at a fixed positive-energy time for concentration
 parameter `B` and box scale `L`; the peak sets `A` may be chosen stagewise without time measurability. -/
@@ -393,13 +394,13 @@ private theorem relative_L2_tail {u : Slice} {v : ℕ → Slice} {δ : ℕ → �
 
 end CriticalNS
 
-end Shard_Peaks
-
-section Shard_Scales
-
-/-! Physical iteration scales, keeping the energy-decay parameter `g` symbolic before specializing to the paper's numerical value. -/
-
 namespace CriticalNS.Scale
+
+/-!
+## Scales
+
+Physical iteration scales, keeping the energy-decay parameter `g` symbolic before specializing to the paper's numerical value.
+-/
 
 open Filter
 open scoped Topology
@@ -879,7 +880,6 @@ theorem gain_summable (hd : 0 < d) (hg : 0 < g) (a : ℝ) {θ : ℝ} (hθ : 0 < 
   simp_rw [fun n => Real.norm_of_nonneg (gain_pos hd g a θ N n).le]
   exact gain_ratio_zero hd hg a hθ N
 
-
 theorem m_le_B (N n : ℕ) : m N n ≤ B N n := by
   rcases le_total (m N n) 1 with h | h
   · exact h.trans (B_ge_one N n)
@@ -920,17 +920,16 @@ theorem gradient_summable (hd : 0 < d) (hg : 0 < g) (N : ℕ) {k p : ℝ}
 
 end CriticalNS.Scale
 
-end Shard_Scales
-
-section Shard_Grid
-
-/-! Grid selection in rescaled time `s`, where at most two adjacent temporal windows overlap at any instant. -/
-
 namespace CriticalNS.Pulse
+
+/-!
+## Grid
+
+Grid selection in rescaled time `s`, where at most two adjacent temporal windows overlap at any instant.
+-/
 
 open Set Filter
 open scoped Topology ContDiff
-
 
 @[expose] def adjacent (s : ℝ) : Finset ℤ := {⌊s⌋, ⌊s⌋ + 1}
 
@@ -994,7 +993,6 @@ theorem adjacent_lower {ψ : ℝ → ℝ} (hn : ∀ t, 0 ≤ ψ t)
   have hb := hbad (⌊s⌋ + 1) (by simp [adjacent])
   nlinarith [hn (s-⌊s⌋), hn (s-((⌊s⌋+1:ℤ):ℝ))]
 
-
 /-! Integer temporal grid covering the padded support of half-length ratio `S`. -/
 @[expose] def grid (S : ℝ) : Finset ℤ := Finset.Icc (-⌈S⌉ - 2) (⌈S⌉ + 2)
 
@@ -1029,13 +1027,13 @@ theorem grid_covers {t T τ : ℝ} (hτ : 0 < τ) (ht : |t| ≤ T) :
 
 end CriticalNS.Pulse
 
-end Shard_Grid
-
-section Shard_SpaceTime
-
-/-! Passage from slice-wise `L²` convergence and an integrable energy bound to spacetime `L²` convergence. -/
-
 namespace CriticalNS
+
+/-!
+## Space Time
+
+Passage from slice-wise `L²` convergence and an integrable energy bound to spacetime `L²` convergence.
+-/
 
 open MeasureTheory Set Filter
 open scoped ENNReal Topology
@@ -1136,15 +1134,16 @@ private theorem strongLimit_spaceTime (hE : Integrable E)
   rw [integral_zero] at ht
   exact ht.congr' (Eventually.of_forall fun n => (integral_prod _ (hi n)).symm)
 
+
 end CriticalNS
 
-end Shard_SpaceTime
-
-section Shard_Budget
-
-/-! Uniform parameter absorption and inductive closure for (4.21)–(4.22). -/
-
 namespace CriticalNS.Scale
+
+/-!
+## Budget
+
+Uniform parameter absorption and inductive closure for (4.21)–(4.22).
+-/
 
 open Filter
 open scoped Topology
@@ -1227,13 +1226,13 @@ theorem next_residual {F S : ℝ} (hd : 0 < d)
 
 end CriticalNS.Scale
 
-end Shard_Budget
-
-section Shard_Closure
-
-/-! Shared stage-limit construction for Sections 4.3 and 5.3. -/
-
 namespace CriticalNS
+
+/-!
+## Closure
+
+Shared stage-limit construction for Sections 4.3 and 5.3.
+-/
 
 open MeasureTheory Set Filter
 open scoped ENNReal Topology
@@ -1359,7 +1358,6 @@ theorem SummableIn.rough (h : SummableIn 2 w)
   exact (cubic_diverges_of_peaks (v := fun n => approx w (n + 1) t) ha hb hB hL
     (Eventually.of_forall fun n => hf.2.1.sub (hf.1 (n + 1))) hpeak ht).2
 
-
 /-- Abstract limit theorem for the localized construction from stage increments, weak-solution bounds, and peak sets. -/
 theorem localized_of_increments {dw : Axis → ℕ → Velocity} {x₀ : Torus} {c G : ℝ}
     (hE : LipEnergy E) (hc : 0 < c)
@@ -1403,17 +1401,16 @@ theorem localized_of_increments {dw : Axis → ℕ → Velocity} {x₀ : Torus} 
 
 end CriticalNS
 
-end Shard_Closure
-
-section Shard_Units
-
-/-! Rescaled velocity, time variable, and physical box scale, normalizing the energy variation rate per grid cell. -/
-
 namespace CriticalNS.Scale
+
+/-!
+## Units
+
+Rescaled velocity, time variable, and physical box scale, normalizing the energy variation rate per grid cell.
+-/
 
 open Set Filter
 open scoped Topology NNReal
-
 
 @[expose] def U (b l : ℝ) : ℝ := √b / l
 @[expose] def timeUnit (b l : ℝ) : ℝ := l / U b l
@@ -1495,7 +1492,6 @@ theorem δ_tendsto (hd : 0 < d) (hg : 0 < g) (N : ℕ) :
     exact mul_le_mul_of_nonneg_right (δ_le_start hd hg.le N n) (η_pos (B_pos N n) g).le
   exact (tendsto_add_atTop_iff_nat 1).mp ht
 
-
 theorem eventually_B {Q : ℝ → Prop} (h : ∀ᶠ b in atTop, Q b) :
     ∀ᶠ N in atTop, ∀ n : ℕ, Q (B N n) :=
   eventually_m ((Real.tendsto_exp_atTop.comp (tendsto_pow_atTop (by decide : 3 ≠ 0))).eventually h)
@@ -1558,16 +1554,15 @@ theorem log_spacing (hd : 0 < d) (g : ℝ) (N n : ℕ) :
   ring
 
 
-
 end CriticalNS.Scale
 
-end Shard_Units
-
-section Shard_Interpolation
-
-/-! Continuity and intermediate-exponent strong-norm bounds from endpoint estimates on the stage increments. -/
-
 namespace CriticalNS
+
+/-!
+## Interpolation
+
+Continuity and intermediate-exponent strong-norm bounds from endpoint estimates on the stage increments.
+-/
 
 open MeasureTheory Set Filter
 open scoped ENNReal Topology
@@ -1615,7 +1610,6 @@ private theorem interpolate_slice {f : Slice} {C B L p q a b s : ℝ}
     hf.memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace f)
   exact lp_interpolate hp hpq (hm _) (by positivity) (by positivity) ha (ae_of_all dx hd) (hm _)
 
-
 open Scale
 
 theorem velocity_gain {f : Slice} {C B L q : ℝ}
@@ -1631,7 +1625,6 @@ theorem velocity_gain {f : Slice} {C B L q : ℝ}
       ← Real.mul_rpow hb.le hl.le, ← Real.sqrt_eq_rpow]
     exact ha
   · simpa only [Real.rpow_ofNat, Real.rpow_neg hl.le, Real.rpow_one, div_eq_mul_inv] using hs
-
 
 variable {w : ℕ → Velocity} {d g C : ℝ} {N : ℕ}
 
@@ -1652,18 +1645,20 @@ theorem summable_velocity (hd : 0 < d) (hg : 0 < g) (hc : 0 < C)
 
 end CriticalNS
 
-end Shard_Interpolation
-
-section Shard_BandDepth
-
-/-! Unified selection of minimum wavelength and occupancy across all stages, preserving the exact logarithmic depth window and quartic loss. -/
-
 namespace CriticalNS.Scale
+
+/-!
+## Band Depth
+
+Unified selection of minimum wavelength and occupancy across all stages, preserving the exact logarithmic depth window and quartic loss.
+-/
+
+section
 
 open Set Filter
 open scoped Topology NNReal
 
-open Fourier
+open CriticalNS.Fourier
 variable {N n k : ℕ} {d g q D a : ℝ}
 
 theorem depth_log (hd : 0 < d) (g q : ℝ) (N n : ℕ) :
@@ -1722,19 +1717,18 @@ theorem eventual_depth (hd : 0 < d) (hg : 0 ≤ g) (hq : 0 ≤ q) :
   subst r
   exact ⟨k,hk,hk',depth_le hd hg hq (hm n) hk⟩
 
-end CriticalNS.Scale
+end
 
-end Shard_BandDepth
+/-!
+## Prior Scale
 
-section Shard_PriorScale
+Full decay of previous scales relative to the current stage; monotone weights telescope along past scales down to the final ratio.
+-/
 
-/-! Full decay of previous scales relative to the current stage; monotone weights telescope along past scales down to the final ratio. -/
-
-namespace CriticalNS.Scale
+section
 
 open Set Filter
 open scoped Topology NNReal
-
 
 open Real
 
@@ -1792,7 +1786,6 @@ theorem earlier_ratio_precise (N n : ℕ) :
 theorem earlier_ratio (N n : ℕ) :
     (∑ i ∈ Finset.range n, B N i / B N n) ≤ 1 :=
   (earlier_ratio_precise N n).trans (sub_le_self _ (div_pos (B_pos N 0) (B_pos N n)).le)
-
 
 theorem prior_jet_factor {b B L l : ℝ}
     (hb : 0 < b) (hbB : b ≤ B) (hl : 0 < l) (hd : B*l ≤ b*L) (k : ℕ) :
@@ -1906,7 +1899,6 @@ theorem earlier_window {b B L l : ℝ}
     exact div_le_div_of_nonneg_right hnum (τ_pos hB).le
   exact ⟨h1, h2, h3, h4, h5⟩
 
-
 variable {N n i : ℕ} {d g : ℝ}
 
 theorem earlier_jet (hd : 0 < d) (hg : 0 ≤ g) (hi : i ≤ n) (k : ℕ) :
@@ -1925,7 +1917,6 @@ theorem earlier_jet (hd : 0 < d) (hg : 0 ≤ g) (hi : i ≤ n) (k : ℕ) :
     (div_pos (B_pos N i) (B_pos N n)).le ((div_le_one (B_pos N n)).mpr (B_monotone N hi))
     (by linarith [Nat.cast_nonneg (α := ℝ) k])⟩
 
+end
 
 end CriticalNS.Scale
-
-end Shard_PriorScale

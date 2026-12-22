@@ -22,13 +22,17 @@ Monograph chapter `CriticalNS.Iteration.GridViscosity` consolidating 17 topologi
 public section
 noncomputable section
 
-section Shard_GridViscosity
-
-/-! Viscous force estimated via the velocity Laplacian mass; the (−1)-norm uses the full Frobenius gradient tensor with constant 1. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
+/-!
+## Grid Viscosity
+
+Viscous force estimated via the velocity Laplacian mass; the (−1)-norm uses the full Frobenius gradient tensor with constant 1.
+-/
+
+section
+
+variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
 open scoped Real ContDiff NNReal
 
@@ -45,19 +49,23 @@ variable {u : Slice} {P S ν : ℝ}
 @[expose] def velocityTensor (D : ℝ) (u : Slice) : TensorField :=
   fun i j x => physicalDiff D j u x i
 
+omit [CriticalNS.Scale.Exponents] in
 theorem velocityTensor_smooth (D : ℝ) (hu : SmoothSlice u) : SmoothTensor (velocityTensor D u) :=
   fun i j => smooth_physicalDiff hu D j i
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem velocityTensor_div (D : ℝ) (hu : SmoothSlice u) :
     physicalDiv D (velocityTensor D u) = physicalLaplace D u := by
   rw [physicalDiv,tensorDiv,Finset.smul_sum,physicalLaplace_eq hu]
   rfl
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem viscosity_stress (D : ℝ) (hu : SmoothSlice u) :
     sliceResidual D (smooth_physicalLaplace hu D) = stressResidual D (velocityTensor_smooth D hu) := by
   ext φ
   rw [sliceResidual_apply,← boxPair_Div,velocityTensor_div D hu]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem viscosity_price (hD : 0 < D) (hu : SmoothSlice u) (hν : 0 ≤ ν)
     (hp : ν * (∫ x, ‖physicalLaplace D u x‖ ∂boxVolume D⁻¹) ≤ P)
     (hs : ν * (∫ x, ‖spatialGradient D u x‖ ∂boxVolume D⁻¹) ≤ S) :
@@ -72,6 +80,7 @@ private theorem viscosity_price (hD : 0 < D) (hu : SmoothSlice u) (hν : 0 ≤ �
   rw [viscosity_stress D hu]
   exact h.mono hp hs
 
+omit [CriticalNS.Scale.Exponents] in
 theorem gridWave_active_sum (hb : 0 < b) :
     gridWave l Q d b m e G z K X t =
       ∑ p : ↥(copies (activeOrbits Q d b m e G z t)), gridCopyWave l Q d b m e G z K X t p.val := by
@@ -79,11 +88,13 @@ theorem gridWave_active_sum (hb : 0 < b) :
   exact ((copies (activeOrbits Q d b m e G z t)).sum_attach
     (gridCopyWave l Q d b m e G z K X t)).symm
 
+omit [CriticalNS.Scale.Exponents] in
 theorem gridCopy_active_mem {p : GridCopy J}
     (hp : p ∈ copies (activeOrbits Q d b m e G z t)) :
     p.1 ∈ selectedOrbits z :=
   (mem_openOrbits.mp (activeOrbits_subset (copies_mem.mp hp))).1
 
+omit [CriticalNS.Scale.Exponents] in
 theorem gridCopy_active_smooth (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
     (hK : K.rOut ≤ 1)
     (hr : ∀ i ∈ activeOrbits Q d b m e G z t, l*gridRadius Q d b z i ≤ 1/100)
@@ -99,13 +110,16 @@ theorem gridCopy_active_smooth (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
 @[expose] def gridGradientCost (Q : ℝ) := profileSlopeCost * (gridMass / gridRadiusLower Q)
 @[expose] def gridLaplaceCost (Q : ℝ) := 3 * hessianConstant * (gridMass / gridRadiusLower Q ^ 2)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem gridGradientCost_pos (Q : ℝ) : 0 < gridGradientCost Q :=
   mul_pos profileSlopeCost_pos (div_pos gridMass_pos (gridRadiusLower_pos Q))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem gridLaplaceCost_pos (Q : ℝ) : 0 < gridLaplaceCost Q :=
   mul_pos (mul_pos (by norm_num) hessianConstant_pos)
     (div_pos gridMass_pos (pow_pos (gridRadiusLower_pos Q) 2))
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem active_integral_bound {W : Type*} [NormedAddCommGroup W] {C : ℝ}
     {f : ↥(copies (activeOrbits Q d b m e G z t)) → Torus → W}
     (hb : 0 < b) (hC : 0 ≤ C) (hf : ∀ j, Continuous (f j))
@@ -117,6 +131,7 @@ private theorem active_integral_bound {W : Type*} [NormedAddCommGroup W] {C : �
   apply mul_le_mul_of_nonneg_right _ hC
   exact_mod_cast activeCopies_card hb
 
+omit [CriticalNS.Scale.Exponents] in
 theorem gridWave_derivatives (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
     (hK : K.rOut ≤ 1)
     (hr : ∀ i ∈ activeOrbits Q d b m e G z t, l*gridRadius Q d b z i ≤ 1/100)
@@ -145,6 +160,7 @@ theorem gridWave_derivatives (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
     exact wave_laplacian_scale hl hp hk (gridCopyDir_norm _ _) hb (gridRadiusLower_pos Q)
       (gridRadius_lower hb hd hi) (gridAmplitude_mass hb hd hm hG hi) _
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem gridWave_viscosity (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
     (hK : K.rOut ≤ 1)
     (hr : ∀ i ∈ activeOrbits Q d b m e G z t, l*gridRadius Q d b z i ≤ 1/100)
@@ -166,9 +182,11 @@ private theorem gridWave_viscosity (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d 
 @[expose] def gridProfileLog (l b Q : ℝ) :=
   1 + max 0 (Real.log (b / (l*gridRadiusLower Q)))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem gridProfileLog_ge (l b Q : ℝ) : 1 ≤ gridProfileLog l b Q :=
   le_add_of_nonneg_right (le_max_left _ _)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem gridProfileLog_bound (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
     (hi : i ∈ selectedOrbits z) (hr : l*gridRadius Q d b z i ≤ 1/100) :
     profileLog (l*gridRadius Q d b z i) ≤ gridProfileLog l b Q := by
@@ -178,6 +196,7 @@ private theorem gridProfileLog_bound (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < 
   rw [div_le_div_iff₀ h (mul_pos hl (gridRadiusLower_pos Q)),one_mul,mul_left_comm b]
   exact mul_le_mul_of_nonneg_left (gridRadius_lower hb hd hi) hl.le
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem gridAmplitude_over_radius (hb : 0 < b) (hd : ∀ k, 0 < d k)
     (hm : 0 < m) (hG : ∀ s, G s ≤ 10) (hi : i ∈ selectedOrbits z) :
     |gridAmplitude Q d b m e G z i t| / gridRadius Q d b z i ≤
@@ -191,6 +210,7 @@ private theorem gridAmplitude_over_radius (hb : 0 < b) (hd : ∀ k, 0 < d k)
   rw [show (5/2:ℝ) = 3/2+1 by norm_num,Real.rpow_add hb,Real.rpow_one]
   field_simp
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem active_pointwise_bound {W : Type*} [NormedAddCommGroup W] {C : ℝ}
     {f : ↥(copies (activeOrbits Q d b m e G z t)) → Torus → W}
     (hb : 0 < b) (hC : 0 ≤ C) {x : Torus} (h : ∀ j, ‖f j x‖ ≤ C) :
@@ -201,6 +221,7 @@ private theorem active_pointwise_bound {W : Type*} [NormedAddCommGroup W] {C : �
   apply mul_le_mul_of_nonneg_right _ hC
   exact_mod_cast activeCopies_card hb
 
+omit [CriticalNS.Scale.Exponents] in
 theorem gridWave_top (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
     (hK : K.rOut ≤ 1)
     (hr : ∀ i ∈ activeOrbits Q d b m e G z t, l*gridRadius Q d b z i ≤ 1/100)
@@ -227,16 +248,15 @@ theorem gridWave_top (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
       (H p).2.trans (mul_le_mul_of_nonneg_left
         (gridAmplitude_over_radius hb hd hm hG (gridCopy_active_mem p.property)) h₁.le)
 
-end CriticalNS.Scheme
+end
 
-end Shard_GridViscosity
+/-!
+## Grid Mix Stress
 
-section Shard_GridMixStress
+Mixed stress on the current grid. Spatial costs are computed only over nonzero copies, retaining the individual radius scale and logarithm of each prior small kernel.
+-/
 
-/-! Mixed stress on the current grid. Spatial costs are computed only over nonzero copies, retaining the individual radius scale and logarithm of each prior small kernel. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
 open scoped Real ContDiff NNReal
@@ -283,6 +303,8 @@ private theorem gridCopy_second_moment (hb : 0 < b) (hd : ∀ k, 0 < d k)
   new_second_moment hb (gridRadiusLower_pos Q) (gridRadius_lower hb hd hi)
     (gridAmplitude_mass hb hd hm hG hi)
 
+variable [CriticalNS.Scale.Exponents]
+
 private theorem gridMixStress_weight (hl : 0 < l) (hb : 1 ≤ b) (hd : ∀ k, 0 < d k)
     (hm : 0 < m) (hG : ∀ s, G s ≤ 10) (hK : K.rOut ≤ 1)
     (hr : ∀ i ∈ activeOrbits Q d b m e G z t, l*gridRadius Q d b z i ≤ 1/100)
@@ -322,6 +344,7 @@ private theorem gridMixStress_weight (hl : 0 < l) (hb : 1 ≤ b) (hd : ∀ k, 0 
     (fun p hp q hq hne => hsep p (ho p hp) q (ho q hq) hne)
     ht hK' hξ hA hL' hxy hu hu₀ hF hH hy hy₀ hy₁
 
+omit [CriticalNS.Scale.Exponents] in
 theorem priorPairCoefficient_nonneg (hP : 0 ≤ P) (hC : 0 ≤ C) (hL : 0 ≤ L)
     (hS : 0 ≤ O) (hJ : 0 ≤ H) : 0 ≤ priorPairCoefficient O H P C L := by
   have hm := entryMassCost_pos
@@ -331,6 +354,7 @@ theorem priorPairCoefficient_nonneg (hP : 0 ≤ P) (hC : 0 ≤ C) (hL : 0 ≤ L)
   unfold priorPairCoefficient
   positivity
 
+omit [CriticalNS.Scale.Exponents] in
 theorem priorPairCoefficient_sum (I : Finset κ) (S J : κ → ℝ) (P C L : ℝ) :
     (∑ j ∈ I, priorPairCoefficient (S j) (J j) P C L) =
       priorPairCoefficient (∑ j ∈ I, S j) 0 P C L +
@@ -344,6 +368,7 @@ theorem priorPairCoefficient_sum (I : Finset κ) (S J : κ → ℝ) (P C L : ℝ
   rw [Finset.sum_mul,Finset.mul_sum,← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun j _ => by unfold priorPairCoefficient; ring
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem mixCoefficient_mono (hP : 0 ≤ P) (hC : 0 ≤ C) (hL : 0 ≤ L)
     (hT : 0 ≤ B₀) (hF : 0 ≤ F) {n N : ℕ} (hn : n ≤ N) :
     mixCoefficient n P C L B₀ F ≤ mixCoefficient N P C L B₀ F := by
@@ -438,17 +463,17 @@ theorem gridMixStress_actual (hl : 0 < l) (hb : 1 ≤ b) (hd : ∀ k, 0 < d k)
   rw [gridMixStress_active]
   exact smooth_mixStress hu hv hy _ (fun p hp => gridCopy_active_smooth hb' hl hd hK hr ⟨p,hp⟩)
 
-end CriticalNS.Scheme
+end
 
-end Shard_GridMixStress
+/-!
+## Grid Self Stress
 
-section Shard_GridSelfStress
+Profile errors priced by the nominal energy of each orbit. Total mass and divergence share a budget while keeping distinct exponents for smooth terms and periodic copies.
+-/
 
-/-! Profile errors priced by the nominal energy of each orbit. Total mass and divergence share a budget while keeping distinct exponents for smooth terms and periodic copies. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
 open scoped Real ContDiff NNReal
 
@@ -465,6 +490,7 @@ variable {M C σ L : ℝ}
 @[expose] def profileDefectFactor (b γ D C L : ℝ) :=
   defectSmoothingCost * b^(-(8:ℝ)) + defectPeriodicCost * ((D*C)^3 * b^(-6+γ)) * L
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem orbit_energy_weight {κ : Type*} (I : Finset κ) (r A : κ → ℝ) :
     (∑ p ∈ copies I, A p.1 ^ 2 * r p.1 ^ 3) =
       (∑ i ∈ I, nominal orbitCount CV (r i) (A i)) / CV := by
@@ -473,6 +499,7 @@ private theorem orbit_energy_weight {κ : Type*} (I : Finset κ) (r A : κ → �
   refine Finset.sum_congr rfl fun p _ => ?_
   field_simp
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem gridSelfStress_weight (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
     (hK : K.rOut ≤ 1/b^4) (hg : 0 ≤ γ) (hd : ∀ k, b^(-γ) ≤ d k)
     (hs : 100*(D*gridRadiusUpper Q) ≤ b^(2-γ/3)) :
@@ -511,6 +538,7 @@ private theorem gridSelfStress_weight (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D
   exact mul_le_mul_of_nonneg_right ((div_le_iff₀' hb').mpr (gridRadius_lower hb' hd' (hi p hp)))
     (physicalL1_nonneg (inv_pos.mpr hl) _)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem stressWeight_price {T : TensorField} (hl : 0 < l) (hb : 0 < b) (hc : 0 < C)
     (hT : SmoothTensor T) (h : stressWeight l 1 (C/b) T ≤ M) :
     StressPrice l⁻¹ T M (M / C * b) := by
@@ -522,6 +550,7 @@ private theorem stressWeight_price {T : TensorField} (hl : 0 < l) (hb : 0 < b) (
   · have hx := (le_add_of_nonneg_left (tensorMass_nonneg _ _)).trans h
     exact ((le_div_iff₀' (div_pos hc hb)).mpr hx).trans_eq (by field_simp)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem gridSelfStress_price (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
     (hK : K.rOut ≤ 1/b^4) (hg : 0 ≤ γ) (hd : ∀ k, b^(-γ) ≤ d k)
     (hs : 100*(D*gridRadiusUpper Q) ≤ b^(2-γ/3))
@@ -565,16 +594,15 @@ private theorem gridSelfStress_price (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/
     rw [sub_eq_add_neg,Real.rpow_add hb',Real.rpow_one]; ring]
   exact stressWeight_price hl hb' (gridRadiusLower_pos _) hT h
 
-end CriticalNS.Scheme
+end
 
-end Shard_GridSelfStress
+/-!
+## Grid Travel
 
-section Shard_GridTravel
+From the cell anchor of the realized time grid to the ideal pulse path, retaining the product of full-window length 4τ/3 and the amplitude upper bound.
+-/
 
-/-! From the cell anchor of the realized time grid to the ideal pulse path, retaining the product of full-window length 4τ/3 and the amplitude upper bound. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -635,7 +663,6 @@ theorem gridCenter_norm (hD : 0 < D) (hb : 0 < b) (hd : ∀ k, 0 < d k) (hm : 0 
   rw [dist_eq_norm] at h
   linarith only [h₁,h,mul_le_mul_of_nonneg_left (gridBase_radial z i) hD.le]
 
-
 private theorem gridPoint_travel (hD : 0 < D) (hb : 0 < b) (hd : ∀ k, 0 < d k) (hm : 0 < m)
     (hG : ∀ s, G s ≤ 10)
     (hA : ContinuousOn (gridAmplitude Q d b m e G z i) (gridWindow b i))
@@ -658,18 +685,16 @@ private theorem gridActual_travel {y : Vec} {M : ℝ}
   exact (hX.radius (gridCenter_motion hA D) hi hv ht).trans
     (add_le_add (add_le_add (gridCenter_norm hD hb hd hm hG hA ht) le_rfl) le_rfl)
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Grid Peak Core
 
-end Shard_GridTravel
+Selection and interference of compensating kernels. Sum only over copies with nonzero amplitude; removing the main kernel leaves at most 47 copies.
+Since the kernels under consideration have radius at most one quarter of the separation distance, all remaining centers are separated by at least three quarters of that distance.
+-/
 
-section Shard_GridPeakCore
-
-/-! Selection and interference of compensating kernels. Sum only over copies with nonzero amplitude; removing the main kernel leaves at most 47 copies.
-Since the kernels under consideration have radius at most one quarter of the separation distance, all remaining centers are separated by at least three quarters of that distance. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace
 open scoped Real Topology ENNReal
@@ -706,6 +731,8 @@ private theorem gridCopy_core (hb : 0 < b) (hl : 0 < l) (hK : K.rOut ≤ 1/4)
   exact mul_le_mul_of_nonneg_left
     (profile_core hl (inv_pos.mpr hb) hr hK (gridCopyDir_norm z p) hf hx) (abs_nonneg _)
 
+variable [CriticalNS.Scale.Exponents]
+
 private theorem grid_far_radius {y z : Torus} (hb : 1 ≤ b) (hl : 0 < l)
     (hsep : l * separation b ≤ flatDist y z) (hx : flatDist x y ≤ l/b/4) :
     3/4 * separation b ≤ flatDist x z/l := by
@@ -717,6 +744,7 @@ private theorem grid_far_radius {y z : Torus} (hb : 1 ≤ b) (hl : 0 < l)
 
 @[expose] def gridOtherCost := (4/3:ℝ)^3 * valueTailCost greenCost * gridMass
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem gridOtherCost_pos : 0 < gridOtherCost :=
   mul_pos (mul_pos (by norm_num) value_cost_pos) gridMass_pos
 
@@ -830,17 +858,17 @@ theorem grid_peak_copy {u : Slice}
     3/2 * |gridAmplitude Q d b (η b γ) e G z (j,true) (τ b*s)| - _ - _
   linarith only [ha,hc,hfine,hu x]
 
-end CriticalNS.Scheme
+end
 
-end Shard_GridPeakCore
+/-!
+## Grid Residual
 
-section Shard_GridResidual
+Advance in one step from the post-time-correction equation by adding the full grid pulse family. Both gated and ungated corrections require only a total budget for the prior residual plus low-pass point forces.
+-/
 
-/-! Advance in one step from the post-time-correction equation by adding the full grid pulse family. Both gated and ungated corrections require only a total budget for the prior residual plus low-pass point forces. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
 open scoped Real ContDiff NNReal
 
@@ -860,6 +888,7 @@ variable {V : Velocity} {v y U w : Slice} {F H M : Residual} {ℓ ν : ℝ}
   H + stressResidual D hR + M - ν • sliceResidual D (smooth_physicalLaplace hw D) +
     stressResidual D hT
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem waveResidual_price (hD : 0 < D) (hH : DualPrice D H A₀ S₀)
     (hR : StressPrice D R S₁ A₁) (hM : DualPrice D M A₂ S₂)
     (hw : SmoothSlice w) (hν : DualPrice D (ν • sliceResidual D
@@ -869,6 +898,7 @@ private theorem waveResidual_price (hD : 0 < D) (hH : DualPrice D H A₀ S₀)
       (A₀+A₁+A₂+A₃+A₄) (S₀+S₁+S₂+S₃+S₄) :=
   (((hH.add (.of_stress hD hR)).add hM).sub hν).add (.of_stress hD hT)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem gridWave_after_correction
     (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
     (hk : ∀ i ∈ openOrbits b z t, l*gridRadius Q d b z i*K.rOut < 1/2) (hℓ : 0 < ℓ)
@@ -970,17 +1000,17 @@ theorem gridWave_step {N c : ℝ}
   exact ⟨_,gridWave_after_correction (X := X) hb' hl hd' h₁ hh hu hv hy hU hH,
     waveResidual_price (inv_pos.mpr hl) hp hMix hM hw hν hT⟩
 
-end CriticalNS.Scheme
+end
 
-end Shard_GridResidual
+/-!
+## Grid Layer
 
-section Shard_GridLayer
+Radius variation from the active-window midpoint to the current instant consumes at most 3/40 of a layer width, leaving 117/40 layer widths available between layers 7 and 10.
+-/
 
-/-! Radius variation from the active-window midpoint to the current instant consumes at most 3/40 of a layer width, leaving 117/40 layer widths available between layers 7 and 10. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -1046,18 +1076,17 @@ private theorem gridInput_layer {y : Vec} {M : ℝ} (he : ∀ s, 0 ≤ E s) (hK 
   dsimp only at hwin
   linarith only [hbase,hbudget,h,hwin]
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Grid Window Layer
 
-end Shard_GridLayer
+Deduce vanishing of all amplitudes at low-energy times from the realized nominal energy, and account for radius margins and displacements along moving time windows.
+-/
 
-section Shard_GridWindowLayer
-
-/-! Deduce vanishing of all amplitudes at low-energy times from the realized nominal energy, and account for radius margins and displacements along moving time windows. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
@@ -1088,10 +1117,12 @@ theorem SupportedOptions.low_amplitude
 
 @[expose] def travelBudget (Q : ℝ) := 4*gridHeight Q/3 + 3 + 2*gridRadiusUpper Q
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem travelBudget_path (Q : ℝ) : 4*gridHeight Q/3 ≤ travelBudget Q := by
   unfold travelBudget
   linarith [gridRadiusUpper_pos Q]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem travelBudget_pos (Q : ℝ) : 0 < travelBudget Q :=
   lt_of_lt_of_le (by have := gridHeight_pos Q; positivity) (travelBudget_path Q)
 
@@ -1136,18 +1167,17 @@ theorem travelBudget_eventual {d₀ : ℝ} (he : ∀ t, 0 ≤ E t) (H : ℝ≥0)
   rw [Real.rpow_zero,mul_one] at h
   exact h.le.trans (le_mul_of_one_le_left ((travelBudget_pos Q).trans h).le (by norm_num))
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Grid Source Fixed
 
-end Shard_GridWindowLayer
+Connect realized amplitudes and support control to the point-force identity. All amplitudes vanish when energy is too low; when nonzero, point forces inside layer 10 are preserved under layer-13 tests.
+-/
 
-section Shard_GridSourceFixed
-
-/-! Connect realized amplitudes and support control to the point-force identity. All amplitudes vanish when energy is too low; when nonzero, point forces inside layer 10 are preserved under layer-13 tests. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -1196,11 +1226,11 @@ theorem grid_source_fixed (he : ∀ s, 0 ≤ E s) (hK : LipschitzWith H E)
   exact (gridPoint_layer he hK hc hb ha hD hw (mem_openOrbits.mp hi).2 hact.le hd hη hG
     (hA i) (hbase i.1) ((travelBudget_path Q).trans (hbudget (by linarith)))).le
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem gridWaveInput_zero (h : ∀ i, gridAmplitude Q d b m e G z i t = 0) :
     gridWaveInput l Q d b m e G z K X t = 0 := by
   funext x
   simp [gridWaveInput,pulseOrbit,h]
-
 
 theorem grid_input_local {y : GridIndex J → Vec} {M ℓ : ℝ}
     (he : ∀ s, 0 ≤ E s) (hK : LipschitzWith H E)
@@ -1237,17 +1267,15 @@ theorem grid_input_local {y : GridIndex J → Vec} {M ℓ : ℝ}
     (hX i hs).2 (hX i hs).1 (hv i hs) (hbase i.1)
     ((travelBudget_bound hb hd hk hs ht hℓ (hy i hs) hm hM).trans (hbudget (by linarith)))).le
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Moving Trace
 
-end Shard_GridSourceFixed
+Extend the localized preimage of the correction field from the selection interval to the whole real line. Both endpoints of the orbit grid already lie outside the time support of the energy, where the gate vanishes.
+-/
 
-section Shard_MovingTrace
-
-/-! Extend the localized preimage of the correction field from the selection interval to the whole real line. Both endpoints of the orbit grid already lie outside the time support of the energy, where the gate vanishes. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -1285,6 +1313,8 @@ theorem equivariant_null : Equivariant 0 := by
   intro g x
   simp
 
+variable [CriticalNS.Scale.Exponents]
+
 variable (m : MovingCut α β σ (relativeRadius D (extendedRadius E c b a q)) R'
     (layerGate n D 13 17 (extendedRadius E c b a q) (gateTime E b a q)) ψ)
 include m
@@ -1314,7 +1344,6 @@ theorem localInput_equivariant (ht : t ∈ Icc α β) (hz : Equivariant (Z t)) :
     Equivariant (m.localInput Z t) :=
   unitLocal_equivariant (m.pos t) (m.smooth t ht)
     (fun g x => by simp only [layerGate,layerCut,cutoff_act]) hz
-
 
 private theorem localInput_global (hb : 0 < b) (ha : 0 < a) (hq : 0 < q)
     (hR : ∀ t, 0 < extendedRadius E c b a q t) (hr : ∀ t, extendedRadius E c b a q t ≤ D/40)
@@ -1355,18 +1384,17 @@ theorem localInput_trace (hb : 0 < b) (ha : 0 < a) (hq : 0 < q)
     (fun hv => hm (Ioo_subset_Icc_self hv))).trans_le (by positivity))]
   exact equivariant_null
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Layer Trace
 
-end Shard_MovingTrace
+Layerwise support of the inductive preimage. Radii are used only on the preimage; the projected velocity retains equivariance while allowing nonlocal tails.
+-/
 
-section Shard_LayerTrace
-
-/-! Layerwise support of the inductive preimage. Radii are used only on the preimage; the projected velocity retains equivariance while allowing nonlocal tails. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -1423,18 +1451,17 @@ private theorem LocatedInput.next_layer {P M : Velocity} (h : LocatedInput n E c
   exact (((h.rescaled_trace hb hl he).mono hc hb ha hd (by norm_num) hsmall).add hz).add
     (hw.mono hc hb ha hd (by norm_num) (by linarith))
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Trace Equation
 
-end Shard_LayerTrace
+Equations on the selection interval yield the full-time equation. Set the residual to zero on the exceptional set of the time slope, and use the actual action of momentum on divergence-free tests at full-measure times.
+-/
 
-section Shard_TraceEquation
-
-/-! Equations on the selection interval yield the full-time equation. Set the residual to zero on the exceptional set of the time slope, and use the actual action of momentum on divergence-free tests at full-measure times. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -1449,6 +1476,7 @@ open Classical in
 @[expose] def momentumResidual (D ν : ℝ) (u y : Slice) : Residual :=
   if h : SmoothSlice (momentum D ν u y) then sliceResidual D h else 0
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem StepEquation.residual_eq (h : StepEquation D ν u y R)
     (hu : SmoothSlice u) (hy : SmoothSlice y) : momentumResidual D ν u y = R := by
   rw [momentumResidual,dite_eq_left (momentum_smooth hu hy D ν)]
@@ -1458,6 +1486,7 @@ private theorem StepEquation.residual_eq (h : StepEquation D ν u y R)
 @[expose] def traceResidual (D ν : ℝ) (W Y : Velocity) (t : ℝ) :=
   momentumResidual D ν (projectVelocity W t) (projectVelocity Y t)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem projected_eqn (h : GlobalTrace W Y) (D ν : ℝ) :
     ∀ᵐ t, StepEquation D ν (projectVelocity W t) (projectVelocity Y t) (traceResidual D ν W Y t) := by
   filter_upwards [h.leray.slope] with t ht
@@ -1513,18 +1542,17 @@ theorem LayerTrace.equation (h : LayerTrace n E c b a D k q W Y)
       DualPrice D (traceResidual D ν W Y t) A S :=
   h.transfer hb ha hq ((DualPrice.zero D).mono hA hS) hT hwin he
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Restore Trace
 
-end Shard_TraceEquation
+Return from normalized single-step coordinates to physical coordinates; the time slope accounts for both amplitude and time scaling factors.
+-/
 
-section Shard_RestoreTrace
-
-/-! Return from normalized single-step coordinates to physical coordinates; the time slope accounts for both amplitude and time scaling factors. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -1538,32 +1566,38 @@ variable {n : ℕ} {E : ℝ → ℝ} {b a c l D q r t k j : ℝ}
 @[expose] def restoreResidual (b l : ℝ) (F : ℝ → Residual) (s : ℝ) :=
   b • F ((timeUnit b l)⁻¹ * s)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem trace_restored (h : GlobalTrace W Y) (hb : 0 < b) (hl : 0 < l) :
     GlobalTrace (restoreVelocity b l W) (restoreSlope b l Y) :=
   h.pull (inv_pos.mpr (timeUnit_pos hb hl)) (U b l)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem restore_project (h : ∀ t, SmoothSlice (W t)) (b l : ℝ) :
     projectVelocity (restoreVelocity b l W) = restoreVelocity b l (projectVelocity W) := by
   funext s
   exact leray_smul (h _) _
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem restore_project_slope (h : GlobalTrace W Y) (hb : 0 < b) (hl : 0 < l) :
     ∀ᵐ s, projectVelocity (restoreSlope b l Y) s = restoreSlope b l (projectVelocity Y) s := by
   filter_upwards [ae_pull_time (inv_pos.mpr (timeUnit_pos hb hl)) h.slope] with s hs
   exact leray_smul hs _
 
+omit [CriticalNS.Scale.Exponents] in
 theorem rescale_restore (hb : 0 < b) (hl : 0 < l) (V : Velocity) :
     rescaledVelocity b l (restoreVelocity b l V) = V := by
   funext t
   rw [rescaledVelocity,restoreVelocity,pullVelocity,inv_mul_cancel_left₀ (timeUnit_pos hb hl).ne',
     inv_smul_smul₀ (U_pos hb hl).ne']
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem restore_rescale (hb : 0 < b) (hl : 0 < l) (V : Velocity) :
     restoreVelocity b l (rescaledVelocity b l V) = V := by
   funext t
   rw [restoreVelocity,pullVelocity,rescaledVelocity,mul_inv_cancel_left₀ (timeUnit_pos hb hl).ne',
     smul_inv_smul₀ (U_pos hb hl).ne']
 
+omit [CriticalNS.Scale.Exponents] in
 theorem restore_add (b l : ℝ) (V W : Velocity) :
     restoreVelocity b l (V+W) = restoreVelocity b l V + restoreVelocity b l W := by
   funext t
@@ -1586,17 +1620,15 @@ private theorem LayerTrace.restore (h : LayerTrace n E c b a (1/l) 17 (2*q) W Y)
   rw [quiet_physical hb hl,mul_inv_cancel_left₀ ht] at hz
   rw [restoreVelocity,pullVelocity,hz (by linarith),smul_zero]
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Restore Equation
 
-end Shard_RestoreTrace
+Inverse rescaling of the physical equation and exact conversion of energy and Laplacian mass.
+-/
 
-section Shard_RestoreEquation
-
-/-! Inverse rescaling of the physical equation and exact conversion of energy and Laplacian mass. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -1628,17 +1660,15 @@ private theorem restore_laplace (h : ∀ t, SmoothSlice (V t)) (hb : 0 < b) (hl 
     Real.norm_of_nonneg (U_pos hb hl).le,integral_const_mul]
   rw [U,div_eq_mul_inv,one_div,mul_assoc]
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Restore Bounds
 
-end Shard_RestoreEquation
+Estimate momentum, energy, and Laplacian only on the selection interval. Outside it, vanishing follows from support, and the full-measure set is rescaled jointly to physical time.
+-/
 
-section Shard_RestoreBounds
-
-/-! Estimate momentum, energy, and Laplacian only on the selection interval. Outside it, vanishing follows from support, and the full-measure set is rescaled jointly to physical time. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -1667,6 +1697,8 @@ private theorem restore_bounds (h : GlobalTrace W Y) (hb : 0 < b) (hl : 0 < l)
   rw [restore_project h.smooth]
   have hi := hg ((timeUnit b l)⁻¹*s)
   rwa [mul_inv_cancel_left₀ (timeUnit_pos hb hl).ne'] at hi
+
+variable [CriticalNS.Scale.Exponents]
 
 theorem LayerTrace.bounds (h : LayerTrace n E c b a (1/l) k q W Y)
     (hb : 0 < b) (hl : 0 < l) (he : b*l = a) (hq : 0 ≤ q) (ha' : 0 ≤ a') (hb' : 0 ≤ b')
@@ -1700,17 +1732,15 @@ theorem LayerTrace.bounds (h : LayerTrace n E c b a (1/l) k q W Y)
     (h.transfer hb ha hq (P := fun R => residualBudget b' a' (b • R) ≤ ENNReal.ofReal r)
       h₀ hT hwin heq) (fun t => (hfull t).1) (fun t => (hfull t).2)
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Next Trace
 
-end Shard_RestoreBounds
+Combine the prior field, localized correction, and realized pulses. Velocity projections add pointwise in time, while slope projections are used only on the common full-measure set.
+-/
 
-section Shard_NextTrace
-
-/-! Combine the prior field, localized correction, and realized pulses. Velocity projections add pointwise in time, while slope projections are used only on the common full-measure set. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -1750,6 +1780,8 @@ private theorem velocity_increment (h : GlobalTrace W Y) (hz : GlobalTrace Z H) 
   rw [restore_project (((h.rescale hb hl).add hz).add hv).smooth,project_new h hz hv hb hl,
     add_assoc,restore_add,restore_rescale hb hl]
 
+variable [CriticalNS.Scale.Exponents]
+
 theorem LocatedInput.next_bounds {M : Velocity} (h : LocatedInput n E c a W Y)
     (hb : 0 < b) (hl : 0 < l) (he : b*l = a) (hc : 0 ≤ c) (hq : 0 < q) (hsmall : 2*q ≤ 2)
     (hb' : 0 ≤ b') (hT : ∀ s, E s ≠ 0 → |s| ≤ T-1)
@@ -1786,17 +1818,15 @@ theorem LocatedInput.next_bounds {M : Velocity} (h : LocatedInput n E c a W Y)
   rw [project_new h.trace hz.trace hv.trace hb hl]
   exact hg t ht
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Grid Laplace
 
-end Shard_NextTrace
+Recover the Laplacian mass budget. Retain the three coefficients for the prior solution, correction field, and grid pulses; only the correction cost carries a step polynomial.
+-/
 
-section Shard_GridLaplace
-
-/-! Recover the Laplacian mass budget. Retain the three coefficients for the prior solution, correction field, and grid pulses; only the correction cost carries a step polynomial. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -1827,6 +1857,8 @@ private theorem laplace_restore_sum (hD : 0 < D) (hb : 0 < b)
     _ = (1+X+Y₀) * (√b)^2 := by ring
     _ = _ := by rw [Real.sq_sqrt hb.le]
 
+variable [CriticalNS.Scale.Exponents]
+
 theorem LocatedInput.laplace (h : LocatedInput n E c a W H)
     (g : PhysicalBounds E b a r (projectVelocity W) (projectVelocity H) F)
     (hb : 0 < b) (hl : 0 < l) (t : ℝ) :
@@ -1848,7 +1880,6 @@ theorem eventual_laplace_factor (Q : ℝ) (hX : 0 ≤ X) (j : ℕ) :
   refine le_trans (mul_le_mul_of_nonneg_right ?_ (B_pos N n).le)
     (absorb_laplacian (by positivity) h)
   nlinarith [mul_nonneg hc.le (sub_nonneg.mpr hx)]
-
 
 open Directions ChoiceSpace
 theorem LocatedInput.grid_laplace {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
@@ -1873,7 +1904,6 @@ theorem LocatedInput.grid_laplace {ι : Type} {J : Finset ℤ} {z : ↥J → Opt
   exact (gridWave_derivatives (X := Z) (t := t) (z := z) (e := e) hb hl hd hK
     (fun i hi => hs i (mem_openOrbits.mp (activeOrbits_subset hi)).1) hm hG).2
 
+end
 
 end CriticalNS.Scheme
-
-end Shard_GridLaplace

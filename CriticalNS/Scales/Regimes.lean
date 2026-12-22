@@ -18,10 +18,8 @@ Monograph chapter `CriticalNS.Scales.Regimes` consolidating 4 topological layer 
 public section
 noncomputable section
 
-section Shard_RateScale
-
 /-!
-# Axiomatic Stage-Scale Regimes (`ScaleRegime`) and Unified Growth Mode (`Pace`)
+## Axiomatic Stage-Scale Regimes (`ScaleRegime`) and Unified Growth Mode (`Pace`)
 
 Defines the abstract `ScaleRegime N` structure encapsulating the 8 core algebraic, monotonic, and
 summability axioms shared by rapid cubic growth (`ScaleRegime.cubic`, `B_n = exp(m_n³)`) and
@@ -30,6 +28,8 @@ for `8 + 4 * shellExp < r` and `r + shellExp < K`, allowing `r → 12⁺` and `K
 `shellDecay → 0⁺`). All regime-generic step calculus (`RateGrowth`, `RateUnits`,
 `RatePeaks`, `RateSeries`) factors cleanly through `ScaleRegime`.
 -/
+
+section
 
 namespace CriticalNS
 
@@ -399,16 +399,16 @@ meta def evalPaceL : PositivityExt where eval {u α} _zα pα? e :=
 
 end Mathlib.Meta.Positivity
 
-end Shard_RateScale
-
-section Shard_RateGrowth
+end
 
 /-!
-# Regime-Generic Growth and Comparison Calculus
+## Regime-Generic Growth and Comparison Calculus
 
 Proves monotonicity, cubic-regime upper/lower comparisons, and polynomial-loss absorption directly
 from the abstract `ScaleRegime` axioms, then specializes to `Pace` in one line per property.
 -/
+
+section
 
 namespace CriticalNS.Pulse
 open Scale Filter
@@ -515,14 +515,18 @@ theorem polynomial_rpow_lt {θ ε C : ℝ} (hθ : 0 < θ) (hc : 0 ≤ C) (k : �
 
 end CriticalNS.Pace
 
-end Shard_RateGrowth
-
-section Shard_RateUnits
-
-/-! Normalized time windows, energy gaps, and single-step margins across scale regimes.
-Negative power rates couple to frequency scales solely through asymptotic divergence at infinity. -/
+end
 
 namespace CriticalNS.Pace
+
+/-!
+## Rate Units
+
+Normalized time windows, energy gaps, and single-step margins across scale regimes.
+Negative power rates couple to frequency scales solely through asymptotic divergence at infinity.
+-/
+
+section
 
 open Scale Filter
 open scoped Real Topology NNReal
@@ -653,15 +657,15 @@ theorem ρ_le_one (ctx : StepContext pace d g₁ g₂ N n) : ctx.ρ ≤ 1 := pac
 end StepContext
 end StepContext
 
-end CriticalNS.Pace
+end
 
-end Shard_RateUnits
+/-!
+## Rate Peaks
 
-section Shard_RatePeaks
+Shared peak-comparison estimates for both frequency regimes, using exact adjacent-peak ratios to control both prior-field perturbations and core volumes.
+-/
 
-/-! Shared peak-comparison estimates for both frequency regimes, using exact adjacent-peak ratios to control both prior-field perturbations and core volumes. -/
-
-namespace CriticalNS.Pace
+section
 
 open Scale Filter
 open scoped Real Topology
@@ -774,6 +778,6 @@ theorem hasPeaks_of_core (hd : 0 < d) (hg : 0 < g) (hC : 0 ≤ C)
     rw [mul_div_assoc]
     linarith
 
-end CriticalNS.Pace
+end
 
-end Shard_RatePeaks
+end CriticalNS.Pace

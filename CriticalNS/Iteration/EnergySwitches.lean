@@ -30,16 +30,17 @@ Monograph chapter `CriticalNS.Iteration.EnergySwitches` consolidating 11 topolog
 public section
 noncomputable section
 
-section Shard_EnergySwitch
-
-/-! Energy switch from Section 5. Switching thresholds are 2 and 5, with vanishing derivatives at both endpoints,
-retaining 5/3 and the derivative bound of the fixed smooth transition function on the positive regime. -/
-
 namespace CriticalNS.Scale
+
+/-!
+## Energy Switch
+
+Energy switch from Section 5. Switching thresholds are 2 and 5, with vanishing derivatives at both endpoints,
+retaining 5/3 and the derivative bound of the fixed smooth transition function on the positive regime.
+-/
 
 open Set Filter
 open scoped Topology NNReal
-
 
 open MeasureTheory
 open Radial
@@ -85,7 +86,6 @@ private theorem switch_rate {e θ : ℝ → ℝ} {m t v K : ℝ}
     field_simp
     linarith only [h2]
 
-
 @[expose] def switch (e : ℝ → ℝ) (m t : ℝ) := Real.smoothTransition ((e t / m - 2)/3)
 
 theorem switch_mem (e : ℝ → ℝ) (m t : ℝ) : switch e m t ∈ Icc (0:ℝ) 1 :=
@@ -112,7 +112,6 @@ theorem transition_bound : ∃ K : ℝ, 0 ≤ K ∧ ∀ r, |deriv Real.smoothTra
     LipschitzWith.of_dist_le_mul fun s t => by rw [Real.dist_eq,Real.dist_eq]; exact h s t
   exact ⟨K,hK,fun r => by rw [← Real.norm_eq_abs]; exact norm_deriv_le_of_lipschitz hl⟩
 
-
 variable {b a c t m : ℝ} {E : ℝ → ℝ} {K : ℝ≥0}
 
 private theorem switch_sq (he : ∀ s, 0 ≤ E s) (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) (m : ℝ) :
@@ -134,19 +133,17 @@ private theorem switch_lip {e : ℝ → ℝ} {L H : ℝ} (hm : 0 < m)
     (div_le_div_of_nonneg_right (he s t) hm.le) (by norm_num : (0:ℝ) ≤ 3)) hH).trans_eq ?_
   ring
 
-
 end CriticalNS.Scale
 
-end Shard_EnergySwitch
-
-section Shard_FinitePulseEnergy
+namespace CriticalNS.Pulse
 
 /-!
+## Finite Pulse Energy
+
 Energy of finitely many pulses. Exact expansion over ordered cross pairs, allowing distinct pairings and diagonal errors.
 The identity also holds on the empty set.
 -/
 
-namespace CriticalNS.Pulse
 open MeasureTheory Chart CriticalNS.Fourier
 open scoped Real RealInnerProductSpace
 
@@ -242,14 +239,13 @@ theorem energy_increment_bound {M : ℝ} (hu : SmoothSlice u) (hv : SmoothSlice 
 
 end CriticalNS.Pulse
 
-end Shard_FinitePulseEnergy
-
-section Shard_KineticRate
-
-/-! Qualitative absolute continuity and realized difference-quotient bound for separated energies. Differentiating the spatial integral requires only almost-everywhere pointwise time derivatives at the given instant and a locally uniform difference-quotient bound. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
+
+/-!
+## Kinetic Rate
+
+Qualitative absolute continuity and realized difference-quotient bound for separated energies. Differentiating the spatial integral requires only almost-everywhere pointwise time derivatives at the given instant and a locally uniform difference-quotient bound.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -323,7 +319,6 @@ private theorem energy_variation {u v : Slice} {μ : Measure Torus} [IsFiniteMea
     0 ≤ ‖u x‖ + ‖v x‖),mul_comm]
   exact mul_le_mul_of_nonneg_right ((abs_norm_sub_norm_le (u x) (v x)).trans (hd x)) (by positivity)
 
-
 private theorem kinetic_ac {μ : Measure Torus} [IsFiniteMeasure μ] (hM : 0 ≤ M)
     (hu : ∀ t, SmoothSlice (u t)) (hb : ∀ t x, ‖u t x‖ ≤ M)
     (hl : ∀ s t, TimeLipschitzOn u s t) (s t : ℝ) :
@@ -358,17 +353,16 @@ private theorem kinetic_derivative {μ : Measure Torus} [IsFiniteMeasure μ] (hM
     (fun r _ => (hu r).continuous.aestronglyMeasurable)
     hX.continuous.aestronglyMeasurable (fun r _ => hb r) (hL [] le_rfl) hd
 
-
 end CriticalNS.Scheme
 
-end Shard_KineticRate
-
-section Shard_MixBounds
-
-/-! Two products for localized interactions. When both fields are divergence-free, the row divergence is estimated via directional derivatives without trace loss. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
+
+/-!
+## Mix Bounds
+
+Two products for localized interactions. When both fields are divergence-free, the row divergence is estimated via directional derivatives without trace loss.
+-/
+
 open Set MeasureTheory Chart Damped
 open scoped Real RealInnerProductSpace ENNReal
 
@@ -504,20 +498,20 @@ private theorem mixSlope_diff (D : ℝ) (hv : SmoothSlice v) (hz : SmoothSlice z
     (hs : MeasurableSet s) (ht : sᶜ ⊆ t) :
     mixSlope D univ v (w-z) ≤ mixSlope D s v (w-z) + (mixSlope D t v w + mixSlope D t v z) :=
   (mixSlope_cover D hv (hw.sub hz) hs ht).trans (add_le_add le_rfl (mixSlope_sub_le D t hv hw hz))
+
 end CriticalNS.Fourier
-
-end Shard_MixBounds
-
-section Shard_RadialMotion
-
-/-! Radial rescaling of Euclidean profiles. Commuting the logarithmic-radius derivative with each ordered partial derivative
-yields the exact order factor. -/
 
 namespace CriticalNS.Radial
 
+/-!
+## Radial Motion
+
+Radial rescaling of Euclidean profiles. Commuting the logarithmic-radius derivative with each ordered partial derivative
+yields the exact order factor.
+-/
+
 open MeasureTheory Set Filter Metric
 open scoped Real Topology ContDiff
-
 
 open Bogovskii ContinuousLinearMap
 variable {f : Vec → ℝ} {r d t : ℝ} {R : ℝ → ℝ}
@@ -584,7 +578,6 @@ theorem dirs_resize (hf : ContDiff ℝ ∞ f) (l : List Vec) (r : ℝ) :
     rw [← h₁]
     exact dirs_smul (smooth_resize h r) _ [v]
 
-
 private theorem resize_hasDerivAt (hf : ContDiff ℝ ∞ f) (hR : 0 < R t)
     (ht : HasDerivAt R d t) (x : Vec) :
     HasDerivAt (fun s => resize f (R s) x) (d / R t * resize (motion f) (R t) x) t := by
@@ -614,7 +607,6 @@ theorem dirs_resize_hasDerivAt (hf : ContDiff ℝ ∞ f) (hR : 0 < R t)
     (resize_hasDerivAt (contDiff_dirs hf l) hR ht x)).congr_deriv ?_
   simp only [dirs_motion hf,resize,Pi.sub_apply,Pi.smul_apply,smul_eq_mul]
   ring
-
 
 private theorem norm_motion_dirs (hf : ContDiff ℝ ∞ f) {l : List Vec}
     (hl : ∀ v ∈ l, ‖v‖ ≤ 1) (x : Vec) :
@@ -654,16 +646,15 @@ theorem motion_shell_bound {a b : ℝ} (hb : 0 < b) (hba : b ≤ a)
   rw [image_eq_zero_of_notMem_tsupport ht, norm_zero]
   positivity
 
-
 end CriticalNS.Radial
 
-end Shard_RadialMotion
-
-section Shard_RateDepth
-
-/-! Compare box length, time grid spacing, and total band count between the two paces. The quartic upper bound is used only in terms that tolerate that loss. -/
-
 namespace CriticalNS.Pace
+
+/-!
+## Rate Depth
+
+Compare box length, time grid spacing, and total band count between the two paces. The quartic upper bound is used only in terms that tolerate that loss.
+-/
 
 open Scale Filter
 open scoped Real Topology
@@ -705,20 +696,19 @@ theorem eventual_depth (hd : 0 < d) (hg : 0 ≤ g) (hq : 0 ≤ q) :
 
 end CriticalNS.Pace
 
-end Shard_RateDepth
-
-section Shard_ExtendedRadius
-
-/-! Full-time localization from Section 5.4. Truncate the target energy from below by a constant, inheriting the Lipschitz constant of the squared radius.
-Because the lower truncation does not affect the time switch, differentiation extends down to zero energy. -/
-
 namespace CriticalNS.Scale
+
+/-!
+## Extended Radius
+
+Full-time localization from Section 5.4. Truncate the target energy from below by a constant, inheriting the Lipschitz constant of the squared radius.
+Because the lower truncation does not affect the time switch, differentiation extends down to zero energy.
+-/
 
 variable [Scale.Exponents] (pace : Pace)
 
 open Set Filter
 open scoped Topology NNReal
-
 
 open MeasureTheory
 variable {b a c s t q : ℝ} {E : ℝ → ℝ} {K : ℝ≥0}
@@ -728,18 +718,21 @@ variable {b a c s t q : ℝ} {E : ℝ → ℝ} {K : ℝ≥0}
 
 @[expose] def gateTime (E : ℝ → ℝ) (b a q : ℝ) := switch (energyTime E b a) q
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem clipEnergy_lip (hK : LipschitzWith K E) (d : ℝ) :
     LipschitzWith K (fun u => max (E u) d) := by
   refine LipschitzWith.of_dist_le_mul fun s t => ?_
   rw [Real.dist_eq]
   exact (abs_max_sub_max_le_abs _ _ d).trans (by rw [← Real.dist_eq]; exact hK.dist_le_mul _ _)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem extendedRadius_floor (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) (hq : 0 < q)
     (E : ℝ → ℝ) (t : ℝ) :
     0 < c*(b/a)*√(a*q) ∧ c*(b/a)*√(a*q) ≤ extendedRadius E c b a q t :=
   ⟨by positivity, mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (le_max_right _ _))
     (by positivity)⟩
 
+omit [CriticalNS.Scale.Exponents] in
 theorem extendedRadius_upper (hE : LipEnergy E) (hc : 0 < c)
     (hsmall : c * √(1+supEnergy E) < 1/40) (hb : 0 < b) (ha : 0 < a)
     (hq : a*q ≤ 1 + supEnergy E) (t : ℝ) :
@@ -749,12 +742,14 @@ theorem extendedRadius_upper (hE : LipEnergy E) (hc : 0 < c)
   · exact (le_supEnergy hE _).trans (le_add_of_nonneg_left zero_le_one)
   · linarith [mul_lt_mul_of_pos_right hsmall (div_pos hb ha)]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem extendedRadius_eq (ha : 0 < a) (ht : q ≤ energyTime E b a t) (c : ℝ) :
     extendedRadius E c b a q t = shellRadius E c b a t := by
   have h := (le_div_iff₀ ha).mp ht
   rw [mul_comm q] at h
   simp only [extendedRadius, shellRadius, max_eq_left h]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem gateTime_clip (E : ℝ → ℝ) (ha : 0 < a) (hq : 0 < q) (b : ℝ) :
     gateTime E b a q = switch (energyTime (fun u => max (E u) (a*q)) b a) q := by
   funext t
@@ -766,7 +761,7 @@ private theorem gateTime_clip (E : ℝ → ℝ) (ha : 0 < a) (hq : 0 < q) (b : �
   · exact (switch_zero hq (ht.trans (by linarith))).trans
       (switch_zero hq (by rw [h, max_eq_right ht]; linarith)).symm
 
-
+omit [CriticalNS.Scale.Exponents] in
 private theorem extendedRadius_lip (hK : LipschitzWith K E)
     (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) (hq : 0 < q) (s t : ℝ) :
     let R := extendedRadius E c b a q
@@ -787,6 +782,7 @@ private theorem extendedRadius_lip (hK : LipschitzWith K E)
   · rw [div_mul_eq_mul_div]
     exact div_le_div_of_nonneg_left (by unfold L; positivity) (by positivity) hsum
 
+omit [CriticalNS.Scale.Exponents] in
 theorem extendedRadius_lipschitz (hK : LipschitzWith K E)
     (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) (hq : 0 < q) :
     LipschitzWith ⟨c^2 * b^(-(1/2:ℝ)) * K / (2*c*(b/a)*√(a*q)), by positivity⟩
@@ -796,6 +792,7 @@ theorem extendedRadius_lipschitz (hK : LipschitzWith K E)
   have h := extendedRadius_lip hK hc hb ha hq s t
   exact h.1.trans h.2
 
+omit [CriticalNS.Scale.Exponents] in
 theorem gateTime_lipschitz (he : ∀ u, 0 ≤ E u) (hK : LipschitzWith K E)
     (hb : 0 < b) (ha : 0 < a) (hq : 0 < q) :
     ∃ C, LipschitzWith C (gateTime E b a q) := by
@@ -829,13 +826,14 @@ theorem extendedRadius_step (hE : LipEnergy E) (hc : 0 < c)
   exact ⟨by unfold D; positivity, fun t => ⟨(extendedRadius_floor hc hb ha hq E t).2,
     extendedRadius_upper hE hc hsmall hb ha hh t⟩⟩
 
-
+omit [CriticalNS.Scale.Exponents] in
 theorem gateTime_on (ha : 0 < a) (hq : 0 < q)
     (ht : gateTime E b a q t ≠ 0) (c : ℝ) :
     2*q < energyTime E b a t ∧ extendedRadius E c b a q t = shellRadius E c b a t := by
   have h : 2*q < energyTime E b a t := lt_of_not_ge (fun he => ht (switch_zero hq he))
   exact ⟨h, extendedRadius_eq ha (by linarith) c⟩
 
+omit [CriticalNS.Scale.Exponents] in
 theorem gateTime_off (hq : 0 < q) (ht : energyTime E b a t ≤ 2*q) :
     gateTime E b a q t = 0 ∧ deriv (gateTime E b a q) t = 0 := by
   have h : gateTime E b a q t = 0 := switch_zero hq ht
@@ -843,6 +841,7 @@ theorem gateTime_off (hq : 0 < q) (ht : energyTime E b a t ≤ 2*q) :
     h.trans_le (switch_mem (energyTime E b a) q s).1)⟩
 
 /-! The constant depends only on the fixed switch. The radius remains differentiable in the quiet region, with no threshold denominator in the switch term. -/
+omit [CriticalNS.Scale.Exponents] in
 theorem extendedRadius_rate (hK : LipschitzWith K E)
     (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) (hq : 0 < q) :
     let G := gateTime E b a q
@@ -883,17 +882,15 @@ theorem extendedRadius_rate (hK : LipschitzWith K E)
   refine ⟨hG.symm ▸ hg.1, hd.1, h₁, h₂, (add_le_add h₁ h₂).trans_eq ?_⟩
   ring
 
-
 end CriticalNS.Scale
 
-end Shard_ExtendedRadius
-
-section Shard_GapRate
-
-/-! Energy difference quotient of the prior solution. Testing against the divergence-free field itself cancels transport pointwise via the cross product of velocity and vorticity, using directly the velocity bound and physical Laplacian mass. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
+
+/-!
+## Gap Rate
+
+Energy difference quotient of the prior solution. Testing against the divergence-free field itself cancels transport pointwise via the cross product of velocity and vorticity, using directly the velocity bound and physical Laplacian mass.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -960,17 +957,18 @@ theorem physicalEnergy_rate {v H : Velocity} {F : ℝ → Residual} (hD : 0 < D)
   exact mul_le_mul_of_nonneg_left (hw.trans (mul_le_mul_of_nonneg_right
     (add_le_add_right h₁ _) hM)) zero_le_two
 
-
 end CriticalNS.Scheme
 
-end Shard_GapRate
-
-section Shard_MixOuter
-
-/-! Row divergence of the outer-region cutoff. The additional mass of the cutoff gradient is counted only across layers 3 through 7. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
+
+/-!
+## Mix Outer
+
+Row divergence of the outer-region cutoff. The additional mass of the cutoff gradient is counted only across layers 3 through 7.
+-/
+
+section
+
 open Set MeasureTheory Chart Radial Damped
 open scoped Real RealInnerProductSpace ENNReal
 
@@ -1007,6 +1005,8 @@ private theorem norm_physicalDiv_cutoff_advectiveStress (D : ℝ) (hχ : SmoothS
   refine (norm_add_le _ _).trans (add_le_add ?_ (norm_tensorApply_advectiveStress D v z _ x))
   rw [norm_smul,Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (norm_physicalDiv_advectiveStress D hv hz hv₀ hz₀ x) (abs_nonneg _)
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem outerCut_abs (n : ℕ) (D R : ℝ) (x : Torus) : |outerCut n D R x| ≤ 1 := by
   have h : layerCut n D R 3 7 x ∈ Icc (0:ℝ) 1 := cutoff_mem _ _ _ x
@@ -1133,17 +1133,18 @@ private theorem forceNorm_outer (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     (add_le_add (outerCut_weight_le n hR hD _ (mixDerivative_nonneg _ _ _) x)
       (outerCut_gradient_weight_le n hR hD _ (mixValue_nonneg _ _) x))
 
-end CriticalNS.Fourier
+end
 
-end Shard_MixOuter
+/-!
+## Advection Bounds
 
-section Shard_AdvectionBounds
+Two independent routes for the interaction commutator: small bands cancel on the inner ball, while large bands are estimated directly on the whole space.
+The frequency threshold between the two routes is left free here for later parameter optimization.
+-/
 
-/-! Two independent routes for the interaction commutator: small bands cancel on the inner ball, while large bands are estimated directly on the whole space.
-The frequency threshold between the two routes is left free here for later parameter optimization. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Fourier
 open Set MeasureTheory Chart Radial Damped Rotations CriticalNS.Scheme
 open scoped Real ENNReal
 
@@ -1284,16 +1285,17 @@ theorem advection_small_force (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
   exact (advection_small_force_annulus n hR hD hv hz hw hv₀ hz₀ hw₀).trans
     (ENNReal.ofReal_le_ofReal (add_le_add le_rfl (mul_le_mul_of_nonneg_left
       (mixMass_mono D hv hz (mixAnnulus_subset n D hR)) (by positivity))))
-end CriticalNS.Fourier
 
-end Shard_AdvectionBounds
+end
 
-section Shard_MixLocal
+/-!
+## Mix Local
 
-/-! Substitute local L¹ and pointwise bounds into the mixed product, keeping separately the costs when the gradient falls on each factor. -/
+Substitute local L¹ and pointwise bounds into the mixed product, keeping separately the costs when the gradient falls on each factor.
+-/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Fourier
+section
+
 open Set MeasureTheory Chart Radial Damped
 open scoped Real
 
@@ -1337,6 +1339,8 @@ private theorem mix_of_peak (hD : 0 < D) (hv : SmoothSlice v) (hz : SmoothSlice 
       (.of_compactSpace _)) (ae_of_all _ fun _ => norm_nonneg _)).trans hH)
     hU hG hu hg
 
+variable [CriticalNS.Scale.Exponents]
+
 private theorem mixInterior_subset (n : ℕ) (hD : 0 < D) (hR : 0 < R) :
     mixInterior n D R ⊆ {x | flatDist x 0 ≤ R/D} := by
   intro x hx
@@ -1370,12 +1374,14 @@ theorem mix_outer (n : ℕ) (hD : 0 < D) (R : ℝ) (hv : SmoothSlice v) (hz : Sm
   rw [mixMass_comm,mixSlope_comm]
   exact mix_of_peak hD hz hv (measurable_mixExterior n D R) hM hH hU hG hu hg
 
+omit [CriticalNS.Scale.Exponents] in
 theorem mix_large (hD : 0 < D) (hv : SmoothSlice v) (hz : SmoothSlice z)
     (hM : physicalL1 D v ≤ M) (hH : (∫ x, ‖spatialGradient D v x‖ ∂boxVolume D⁻¹) ≤ H)
     (hu : ∀ x, ‖z x‖ ≤ U) (hg : ∀ x, ‖spatialGradient D z x‖ ≤ G) :
     mixMass D univ v z ≤ M * U ∧ mixSlope D univ v z ≤ M * G + H * U :=
   mix_of_peak hD hv hz MeasurableSet.univ hM hH ((norm_nonneg _).trans (hu 0))
     ((norm_nonneg _).trans (hg 0)) (fun x _ => hu x) (fun x _ => hg x)
-end CriticalNS.Fourier
 
-end Shard_MixLocal
+end
+
+end CriticalNS.Fourier

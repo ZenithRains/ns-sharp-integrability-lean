@@ -19,9 +19,12 @@ Monograph chapter `CriticalNS.Uniqueness.EndpointUniqueness` consolidating 2 top
 public section
 noncomputable section
 
-section Shard_NegativeBalance
+
+namespace CriticalNS
 
 /-!
+## Negative Balance
+
 Exact `Ḣ⁻¹` negative-Sobolev energy identity on arbitrary subintervals `[s, t] ⊆ [0, T]`,
 obtained by passing to the frequency-cube limit `n → ∞` from the truncated energy balance.
 Uniform `L²` projection convergence over compact time images together with the `H¹ ↪ L⁶`
@@ -29,7 +32,7 @@ torus Sobolev embedding transfers time continuity and interval integrals of the 
 convective flux pairing.
 -/
 
-namespace CriticalNS
+section
 
 open MeasureTheory Filter Set
 open scoped Real ENNReal Topology RealInnerProductSpace
@@ -468,13 +471,11 @@ theorem negative_energy_balance {T : ℝ} (hT : 0 < T) {u : Velocity}
     truncated_negative_energy_identity hT hu hw h0 n hs0 hst htT
   exact tendsto_nhds_unique (hEt.add hD₁) ((hEs.add hD₂).congr' (.of_forall fun n => (htrunc n).symm))
 
-end CriticalNS
-
-end Shard_NegativeBalance
-
-section Shard_EndpointUniqueness
+end
 
 /-!
+## Endpoint Uniqueness
+
 Published Proposition 1.3 (`CriticalNS.proposition13`) and critical-endpoint `L³`, `W^{1,3/2}`
 zero-data uniqueness corollaries. Combining the negative-order energy identity (4.28) with the
 weak-`L³ × H¹` product estimate (4.29) absorbs the dissipation on a right neighborhood of any
@@ -482,7 +483,7 @@ resting time; a continuity argument over the supremum of resting times extends v
 `[0, T]` and yields forward uniqueness from any resting time.
 -/
 
-namespace CriticalNS
+section
 
 open MeasureTheory Filter Set
 open scoped Real ENNReal Topology RealInnerProductSpace
@@ -766,6 +767,6 @@ theorem unique_of_continuousW1p_three_halves {T : ℝ} (hT : 0 < T) {u : Velocit
     (h0 : AtRest (u 0)) : ∀ t ∈ Icc 0 T, AtRest (u t) :=
   unique_of_continuousLp_three hT hu (Sobolev.continuous_three hc) h0
 
-end CriticalNS
+end
 
-end Shard_EndpointUniqueness
+end CriticalNS

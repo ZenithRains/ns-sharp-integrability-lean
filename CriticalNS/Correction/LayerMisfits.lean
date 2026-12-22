@@ -26,11 +26,17 @@ Monograph chapter `CriticalNS.Correction.LayerMisfits` consolidating 12 topologi
 public section
 noncomputable section
 
-section Shard_CutLeibniz
 
-/-! Leibniz rule for partial derivatives shared by cutoff multiplication and gradient cross products,
-charging input mass only on the designated closed ball. -/
 namespace CriticalNS.Fourier
+
+/-!
+## Cut Leibniz
+
+Leibniz rule for partial derivatives shared by cutoff multiplication and gradient cross products,
+charging input mass only on the designated closed ball.
+-/
+
+section
 
 open Set MeasureTheory Bogovskii Chart
 
@@ -143,18 +149,17 @@ theorem CutRule.mass (H : CutRule F G) (hχ : SmoothScalar χ)
     (ae_of_all _ fun x => (H.norm _ _ _).trans
       (mul_le_mul_of_nonneg_right (hA a (by omega) x) (norm_nonneg _)))
 
-end CriticalNS.Fourier
-
-end Shard_CutLeibniz
-
-section Shard_CompactStress
+end
 
 /-!
+## Compact Stress
+
 The finite sum from scale D to D/2^N undergoes group averaging only at the end.
 First establish the unprojected divergence identity, then obtain the exact minus sign for the local low-pass filter on the divergence-free mean-zero test space.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Rotations Damped
 open scoped Real RealInnerProductSpace ENNReal
 
@@ -308,20 +313,20 @@ private theorem patchLog_le_dyadic (hD : 0 < D) (hR : 0 < R) (hRD : R ≤ D) (N 
   rw [wavelength, div_mul_cancel₀ _ (by positivity : (2:ℝ)^N ≠ 0)]
   exact hRD
 
+end
+
 end CriticalNS.Fourier
 
-end Shard_CompactStress
-
-section Shard_DampedWindow
+namespace CriticalNS.Damped
 
 /-!
-# Changing the Ambient Transport Window
+## Changing the Ambient Transport Window
 
 Selection uses only a single compact interval containing all true lattice points. Thereafter, each subinterval may be transferred to
 any window containing its start time and the new transport endpoint, leaving options and constants unchanged.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier CriticalNS.DyadicIntervals Chart Flow PDE.Analysis.ODE Set
 open scoped NNReal
@@ -403,20 +408,16 @@ theorem SelectedBlocks.mono
   fun z hz hsub w hw => (hsel z hz hsub w hw).trans
     (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right hCD (Real.exp_pos _).le))
 
-end CriticalNS.Damped
-
-end Shard_DampedWindow
-
-section Shard_DampedLog
+end
 
 /-!
-# Logarithmic Loss in Joint Selection
+## Logarithmic Loss in Joint Selection
 
 The matrix column bound carries six logarithmic factors, corner reconstruction uses four more,
 and assembling an arbitrary contiguous interval from dyadic blocks uses one more; all constants and step parameters are separated.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier Set
 
@@ -509,18 +510,21 @@ theorem intervalCoefficient_log (hP : 4 ≤ P) (hA : 0 ≤ A) (hp : 0 < p)
   unfold intervalCoefficient
   ring
 
+end
+
 end CriticalNS.Damped
 
-end Shard_DampedLog
-
-section Shard_LayerStress
+namespace CriticalNS.Fourier
 
 /-!
+## Layer Stress
+
 Apply the compactly supported stress to concentric spherical cutoffs separated by (j−i)ζR;
 the cutoff gradient costs one inverse width, while the common error cost is the fourth power of the inverse relative width.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Rotations Damped Radial
 open scoped Real ENNReal
 
@@ -640,20 +644,18 @@ private theorem exists_layerStress (n N : ℕ) (hR : 1 ≤ R) (hD : R ≤ D/40)
       (by positivity : 0 ≤ layerFactor n i j^4) (layerCutCost_le n hi hij hj) Radial.cost_nonneg
       N (patchLog_le_dyadic hd hr (by linarith) N)
 
-end CriticalNS.Fourier
-
-end Shard_LayerStress
-
-section Shard_LayerBudget
+end
 
 /-!
+## Layer Budget
+
 Let X be the total number of retained bands and z the reciprocal of the relative cutoff width.
 The total stress W¹,¹ constant is at most C z⁴ X³, while the rate multiplies further by the number of position bands.
 Substituting X ≤ C m⁴ and z ≤ 80m² gives costs m²⁰ and m²⁴, respectively.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Fourier
+section
+
 open Filter Radial CriticalNS.Scheme
 open scoped Real Topology
 
@@ -696,6 +698,8 @@ private theorem patchCost_polynomial (hx : 1 ≤ x) (hz : 1 ≤ z) (hL : L ≤ R
   refine (add_le_add hv' hw).trans_eq ?_
   unfold patchPolynomial
   ring
+
+variable [CriticalNS.Scale.Exponents]
 
 theorem layerPatchCost_polynomial (n k : ℕ) (hR : 1 ≤ R)
     (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) :
@@ -776,14 +780,17 @@ theorem eventual_layer_budget (A : ℝ) (hγ : 0 < γ)
     (Scale.ρ_pos N n).le).trans_lt (hn n),
     fun _ hl => (layerOccupation_scale hN hR hγ hk hl).trans_lt (hp n)⟩
 
+end
+
 end CriticalNS.Fourier
 
-end Shard_LayerBudget
-
-section Shard_LayerCutJet
-
-/-! The full vector gradient of a radial cutoff is bounded by the dual norm of ordered directional derivatives, avoiding a componentwise √3. -/
 namespace CriticalNS
+
+/-!
+## Layer Cut Jet
+
+The full vector gradient of a radial cutoff is bounded by the dual norm of ordered directional derivatives, avoiding a componentwise √3.
+-/
 
 open Set Metric MeasureTheory Chart Bogovskii CriticalNS.Fourier
 open scoped Real ContDiff
@@ -854,14 +861,19 @@ theorem layerCut_jet [CriticalNS.Scale.Exponents] (n : ℕ) (hR : 0 < R) (hD : R
 
 end Fourier
 
+
 end CriticalNS
 
-end Shard_LayerCutJet
-
-section Shard_LayerDual
-
-/-! Test fields and residuals on actual iteration layers: the inner ball allows a smaller closed ball, while the outer ball controls the test field and its gradient. -/
 namespace CriticalNS.Fourier
+
+/-!
+## Layer Dual
+
+Test fields and residuals on actual iteration layers: the inner ball allows a smaller closed ball, while the outer ball controls the test field and its gradient.
+-/
+
+section
+
 open MeasureTheory Set Rotations Radial
 open scoped ENNReal
 
@@ -952,14 +964,16 @@ theorem EquivariantResidual.layer (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
   exact EquivariantResidual.localize (div_pos hR hd)
     (layer_small n hR hD (hi.trans hij.le) hj) (layerCut_smooth n hR hD hi hij hj)
     (layerCut_outside n hR hd hij) hF (cutoff_act _ _ _)
-end CriticalNS.Fourier
 
-end Shard_LayerDual
+end
 
-section Shard_UnitLocalJet
+/-!
+## Unit Local Jet
 
-/-! Endpoint estimates for the localization operator, retaining the respective differentiation scales of the multiplication, cross-product, and segment terms. -/
-namespace CriticalNS.Fourier
+Endpoint estimates for the localization operator, retaining the respective differentiation scales of the multiplication, cross-product, and segment terms.
+-/
+
+section
 
 open Set MeasureTheory Bogovskii Chart
 
@@ -1021,14 +1035,16 @@ theorem CutJet.mass (H : CutJet r K χ) (hr : 0 < r) (hr' : r < 1/2)
     exact cutoffCross_rule.mass H.smooth H.outside hu b (fun a => K (a+1) / r^(a+1)) N
       (fun a _ => H.grad a) (fun c hc => hN c (hc.trans hb))
 
-end CriticalNS.Fourier
+end
 
-end Shard_UnitLocalJet
+/-!
+## Layer Cost
 
-section Shard_LayerCost
+Layer-width factor q = ((j−i)ζ)⁻¹: at most linear in the force constant and at most quadratic in the stress constant.
+-/
 
-/-! Layer-width factor q = ((j−i)ζ)⁻¹: at most linear in the force constant and at most quadratic in the stress constant. -/
-namespace CriticalNS.Fourier
+section
+
 open Radial
 
 variable {i j : ℝ}
@@ -1084,18 +1100,18 @@ theorem layerStressCost_le [CriticalNS.Scale.Exponents] (n : ℕ) (hi : 0 ≤ i)
       (by positivity))) (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h₂ (Real.sqrt_nonneg _)) hd)
         (sq_nonneg _))
-end CriticalNS.Fourier
 
-end Shard_LayerCost
-
-section Shard_LayerMisfit
+end
 
 /-!
+## Layer Misfit
+
 The difference before and after compact-support patching is precisely the local high-pass filter; the test action requires only that values in the inner ball determine the residual.
 Both error terms use the raw force norm, with the stress norm gaining an extra physical wavelength.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Damped Radial
 open scoped Real ENNReal
 
@@ -1198,15 +1214,16 @@ theorem exists_cellStress (n N : ℕ) (hR : 1 ≤ R) (hD : R ≤ D/40)
       (tensorMass_nonneg _ _)
   · exact layer_misfit_bounds n hp hD hi hij hj hs ha (wavelength_pos hd N) he hf hJ
 
-end CriticalNS.Fourier
+end
 
-end Shard_LayerMisfit
+/-!
+## Raw Jet Factor
 
-section Shard_RawJetFactor
+Termwise scaling and second-order uniform constant: z = h/R counts each cutoff or segment-density derivative,
+and y = h/d counts each input derivative, so the total exponent in each term equals the actual derivative order.
+-/
 
-/-! Termwise scaling and second-order uniform constant: z = h/R counts each cutoff or segment-density derivative,
-and y = h/d counts each input derivative, so the total exponent in each term equals the actual derivative order. -/
-namespace CriticalNS.Fourier
+section
 
 open Bogovskii
 
@@ -1300,6 +1317,6 @@ theorem rawJetMax_layer [CriticalNS.Scale.Exponents] (n : ℕ) {i j : ℝ} (hi :
   exact fun k hk => mul_le_mul_of_nonneg_left
     (pow_le_pow_right₀ (layerFactor_ge_one n hi hij hj) hk) (Radial.cost_nonneg _)
 
-end CriticalNS.Fourier
+end
 
-end Shard_RawJetFactor
+end CriticalNS.Fourier

@@ -25,11 +25,14 @@ Monograph chapter `CriticalNS.Vortex.DirectionEnvelope` consolidating 11 topolog
 public section
 noncomputable section
 
-section Shard_ExteriorTail
-
-/-! Exact exterior integrals of homogeneous kernels for derivatives of various orders of the exterior velocity and tensor. -/
 
 namespace CriticalNS.Chart
+
+/-!
+## Exterior Tail
+
+Exact exterior integrals of homogeneous kernels for derivatives of various orders of the exterior velocity and tensor.
+-/
 
 open Set Filter MeasureTheory
 open scoped Topology ENNReal ContDiff RealInnerProductSpace
@@ -96,13 +99,13 @@ private theorem exterior_integrable {R : ℝ} (hR : 0 < R) (n : ℕ) :
 
 end CriticalNS.Chart
 
-end Shard_ExteriorTail
-
-section Shard_HillTranslation
-
-/-! Global and far-field velocity translation bounds obtained via line integration. -/
-
 namespace CriticalNS.Hill
+
+/-!
+## Hill Translation
+
+Global and far-field velocity translation bounds obtained via line integration.
+-/
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -157,14 +160,16 @@ private theorem R_shift (x y : Vec) (hy : ‖y‖ ≤ 1) : R x ≤ 2 * R (x + y)
   exact max_le (by linarith [R_one (x + y)])
     (by linarith [norm_le_R (x + y), R_one (x + y)])
 
+
 end CriticalNS.Hill
 
-end Shard_HillTranslation
-
-section Shard_LocalPeriod
-
-/-! When the support stays away from the boundary of the fundamental cell, each local representation of the lattice sum requires only a single fixed translation. -/
 namespace CriticalNS.Chart
+
+/-!
+## Local Period
+
+When the support stays away from the boundary of the fundamental cell, each local representation of the lattice sum requires only a single fixed translation.
+-/
 
 open Set Filter MeasureTheory Metric
 open scoped Topology ContDiff
@@ -227,7 +232,6 @@ private theorem periodSum_germ (hr : r < 1/2) (hs : tsupport f ⊆ closedBall 0 
 
 variable [NormedSpace ℝ F]
 
-
 private theorem contDiff_periodSum (hr : r < 1/2) (hs : tsupport f ⊆ closedBall 0 r)
     (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (periodSum f) := by
   refine contDiff_iff_contDiffAt.mpr fun x => ?_
@@ -280,22 +284,19 @@ theorem integral_norm_period_scaled {a : ℝ} (ha : 0 < a) (hr : a*r < 1/2)
     (hf.comp_smul (inv_ne_zero ha.ne'))]
   exact integral_scaled ha (fun y => ‖f y‖)
 
+
 end CriticalNS.Chart
 
-end Shard_LocalPeriod
-
-section Shard_Moments
+namespace CriticalNS
 
 /-!
-# Finite Moment Selection for Positive Weights
+## Finite Moment Selection for Positive Weights
 
 Corresponds to lines 1101–1111 of the public manuscript. Taking dimension plus
 one as the Carathéodory bound over the union of finitely many compact images,
 all retained moments are placed in a single finite-dimensional vector space while
 selected points remain in the original feasible set.
 -/
-
-namespace CriticalNS
 
 open MeasureTheory Set
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -350,22 +351,19 @@ theorem finite_moments {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   choose x hx hx' using (fun i => show ∃ x ∈ s, f x = z i from hz i)
   exact ⟨n, x, w, hn, hx, hw, hsum, by simp_rw [hx']; exact hbar⟩
 
+
 end CriticalNS
 
-end Shard_Moments
-
-section Shard_RotationAxis
+namespace CriticalNS.Rotations
 
 /-!
-# Separation Within a Single Orbit
+## Separation Within a Single Orbit
 
 For each non-identity element, a three-dimensional determinant identity yields a
 fixed axis, and reflection decomposition rules out a two-dimensional fixed
 subspace. The displacement is invertible on the orthogonal complement of the
 axis, with inverse norm uniformly bounded over the finite group.
 -/
-
-namespace CriticalNS.Rotations
 
 open Module Submodule
 open scoped RealInnerProductSpace
@@ -446,7 +444,6 @@ theorem displacement_mem_normalPlane (g : Gamma) (x : Vec) : displacement g x �
   rw [mem_fixedSpace.mp hu] at h
   rw [displacement_apply, inner_sub_right, h, sub_self]
 
-
 /-- Defined uniformly even at the identity element, where the orthogonal complement is trivial. -/
 @[expose] def planeMap (g : Gamma) : normalPlane g →ₗ[ℝ] normalPlane g :=
   (displacement g).restrict (fun x _ => displacement_mem_normalPlane g x)
@@ -495,15 +492,16 @@ theorem dist_rotate_rotate (g h : Gamma) (x : Vec) :
   rw [← (rotate g).symm.isometry.dist_eq, LinearIsometryEquiv.symm_apply_apply,
     displacement_apply, rotate_mul, rotate_inv, dist_eq_norm]
 
+
 end CriticalNS.Rotations
 
-end Shard_RotationAxis
-
-section Shard_OtherCopies
-
-/-! Subtracts the central term from the period sum; contributions of all other lattice points to the L¹ error are controlled by the mass outside the Euclidean fundamental domain. -/
-
 namespace CriticalNS.Chart
+
+/-!
+## Other Copies
+
+Subtracts the central term from the period sum; contributions of all other lattice points to the L¹ error are controlled by the mass outside the Euclidean fundamental domain.
+-/
 
 open Set Filter MeasureTheory
 open scoped Topology ENNReal ContDiff RealInnerProductSpace
@@ -550,7 +548,6 @@ private theorem other_copies_le (hf : Integrable f) :
   simpa only [map_zero, add_zero, Pi.sub_apply, periodSum] using
     norm_tsum_sub_term (g := fun k => f (x + lattice k)) hx 0
 
-
 private theorem cube_compl_ae : cubeᶜ ≤ᵐ[volume] (Metric.closedBall (0 : Vec) (1/2))ᶜ := by
   have hn : ∀ᵐ x ∂volume, x ∉ Metric.sphere (0 : Vec) (1/2) :=
     ae_iff.mpr (by
@@ -594,13 +591,15 @@ theorem other_scaled_decay {C a : ℝ} (ha : 0 < a) (hf : Integrable f)
 
 end CriticalNS.Chart
 
-end Shard_OtherCopies
-
-section Shard_HillCommutator
-
-/-! Unit-scale convolution commutator, keeping derivatives on one factor and estimating only the oscillation of the other. -/
-
 namespace CriticalNS.Hill
+
+/-!
+## Hill Commutator
+
+Unit-scale convolution commutator, keeping derivatives on one factor and estimating only the oscillation of the other.
+-/
+
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -685,7 +684,6 @@ theorem covariance_deriv (hξ : ‖ξ‖ = 1) (K : Kernel) (i j l : Axis) (x : V
   unfold covariance
   ring
 
-
 @[expose] def decayMass (n : ℕ) : ℝ := ∫ x : Vec, 1 / R x ^ n
 
 private theorem decay_integrable {n : ℕ} (hn : 3 < n) :
@@ -708,15 +706,15 @@ private theorem integral_norm_decay {F : Type*} [NormedAddCommGroup F] {f : Vec 
 
 /-! Zeroth- and first-order components of N at unit scale are controlled simultaneously, with constants independent of the axis and kernel shape. -/
 
-end CriticalNS.Hill
+end
 
-end Shard_HillCommutator
+/-!
+## Hill Shell
 
-section Shard_HillShell
+Spherical shell possibly crossed by the translation segment and its exact volume.
+-/
 
-/-! Spherical shell possibly crossed by the translation segment and its exact volume. -/
-
-namespace CriticalNS.Hill
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -761,7 +759,6 @@ private theorem no_crossing {x y : Vec} {h : ℝ} (hd : ‖y - x‖ ≤ h) (hx :
   · have h2 := norm_sub_norm_le x y
     rw [norm_sub_rev x y] at h2
     exact Or.inr ⟨by linarith, by linarith⟩
-
 
 /-! Outside the sphere, the gradient equals a cubic angular polynomial times r⁻⁴, avoiding direct construction of surface measures. -/
 @[expose] def angular (ξ h u : Vec) : Vec :=
@@ -811,16 +808,15 @@ private theorem dV_inside_diff {x y : Vec} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ �
     PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul]
   ring
 
+end
 
-end CriticalNS.Hill
+/-!
+## Hill Second
 
-end Shard_HillShell
+Linear L¹ modulus of translation for the gradient: affine inside the ball, homogeneous of degree −4 outside, with interface crossings incurring only a single shell.
+-/
 
-section Shard_HillSecond
-
-/-! Linear L¹ modulus of translation for the gradient: affine inside the ball, homogeneous of degree −4 outside, with interface crossings incurring only a single shell. -/
-
-namespace CriticalNS.Hill
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -902,7 +898,6 @@ private theorem angular_bound (hξ : ‖ξ‖ = 1) (hh : ‖h‖ = 1) (hx : 1 < 
     inv_mul_eq_div, div_le_div_iff_of_pos_right (by positivity)] at hz
   exact hz
 
-
 /-! Non-crossing translations: the radial difference quotient contributes 30 and the angular part contributes 2K. -/
 private theorem exists_dV_no_crossing :
     ∃ C : ℝ, 0 < C ∧ ∀ {ξ h x y : Vec}, ‖ξ‖ = 1 → ‖h‖ = 1 → ‖y-x‖ ≤ 1 →
@@ -938,16 +933,15 @@ private theorem exists_dV_no_crossing :
     (mul_le_mul_of_nonneg_left hl (by positivity))).trans_eq ?_
   field_simp
 
+end
 
-end CriticalNS.Hill
+/-!
+## Gradient L¹
 
-end Shard_HillSecond
+Bounds the total mass of the gradient jump across the interface, with constants uniform in the direction and displacement.
+-/
 
-section Shard_GradientL1
-
-/-! Bounds the total mass of the gradient jump across the interface, with constants uniform in the direction and displacement. -/
-
-namespace CriticalNS.Hill
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -996,21 +990,19 @@ theorem dV_translation_L1 :
     unfold decayMass
     ring
 
-
-end CriticalNS.Hill
-
-end Shard_GradientL1
-
-section Shard_QuadraticCovariance
+end
 
 /-!
+## Quadratic Covariance
+
 Quadratic error of the convolution commutator in Section 2.4. First using an
 identity that cancels constants, we multiply the oscillation of one factor by
 the L¹ translation modulus of the other; since only differences appear, the
 velocity itself need not be globally integrable.
 -/
 
-namespace CriticalNS.Hill
+section
+
 open MeasureTheory
 open scoped Real ContDiff
 
@@ -1213,6 +1205,6 @@ theorem covariance_deriv_quadratic (hξ : ‖ξ‖ = 1) (hK : K.rOut ≤ 1) (i j
   rw [integral_add hi.norm hj.norm]
   exact (add_le_add h₁ h₂).trans_eq (by unfold covarianceFirstCost; ring)
 
-end CriticalNS.Hill
+end
 
-end Shard_QuadraticCovariance
+end CriticalNS.Hill

@@ -28,18 +28,16 @@ Monograph chapter `CriticalNS.Iteration.DefectBudgets` consolidating 13 topologi
 public section
 noncomputable section
 
-section Shard_DampedLocalResidual
+namespace CriticalNS
 
 /-!
-# Momentum Equation After Localization
+## Momentum Equation After Localization
 
 The prior residual and ideal pulses are each low-pass filtered before localization, whereas the correction error is only localized.
 The advection term enters bilinearly, and the quadratic term uses the tensor square of the total field.
 -/
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS
-
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations CriticalNS.Scheme MeasureTheory Set
 open scoped Real
 
@@ -56,6 +54,7 @@ namespace Fourier
     stressResidual D (smooth_outerTensor hw hw) -
     C (stressResidual D (smooth_outerTensor hz hz))
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem rawMomentum_box (D ν : ℝ) (hv : SmoothSlice v) (hz : SmoothSlice z)
     (hZ : SmoothSlice Z) (φ : SpatialTest) :
     boxPair D φ (rawMomentum D ν v z Z) =
@@ -71,6 +70,7 @@ private theorem rawMomentum_box (D ν : ℝ) (hv : SmoothSlice v) (hz : SmoothSl
       (ha'.add hb'),boxPair_add D φ ha' hb',
     boxPair_Div D φ ha,boxPair_Div D φ hb,add_assoc]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem rawMomentum_residual (D ν : ℝ) (hv : SmoothSlice v) (hz : SmoothSlice z)
     (hZ : SmoothSlice Z) (hℓ : 0 < ℓ)
     (h : ∀ φ : SpatialTest, boxPair D φ (rawMomentum D ν v z Z) =
@@ -123,6 +123,7 @@ end Fourier
 
 namespace Scheme
 
+omit [CriticalNS.Scale.Exponents] in
 theorem momentum_update (D ν : ℝ) (hv : SmoothSlice v) (hw : SmoothSlice w)
     (X W : Slice) :
     momentum D ν (v+w) (X+W) = momentum D ν v X + rawMomentum D ν v w W := by
@@ -136,6 +137,7 @@ theorem momentum_update (D ν : ℝ) (hv : SmoothSlice v) (hw : SmoothSlice w)
       (smoothTensor_add (smooth_advectiveStress hv hw) (smooth_outerTensor hw hw)),smul_add]
   abel
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem StepEquation.add_raw (h : StepEquation D ν v X A)
     (hv : SmoothSlice v) (hw : SmoothSlice w) (hX : SmoothSlice X) (hW : SmoothSlice W)
     (hr : ∀ φ : SpatialTest, boxPair D φ (rawMomentum D ν v w W) = T φ) :
@@ -158,21 +160,17 @@ theorem StepEquation.localres (hold : StepEquation D ν v X A)
   hold.add_raw hv hw hX hW (raw_localres n hR hD hℓ hv hz hw hZ hW hy hg h hl)
 
 end Scheme
+
 end CriticalNS
 
-end Shard_DampedLocalResidual
-
-section Shard_DampedGatePrice
+namespace CriticalNS.Fourier
 
 /-!
-# Two Dual Norms for the Gate Function and Projected Quadratic Term
+## Two Dual Norms for the Gate Function and Projected Quadratic Term
 
 Record force and stress separately. The absolute value of the gate function enters only linearly, with no case split needed when it vanishes.
 The quadratic term requires only the square integrals of velocity and physical gradient.
 -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Fourier
 
 open Damped Rotations CriticalNS.Scheme
 open scoped ENNReal Real
@@ -193,35 +191,43 @@ private theorem equivariant_square (he : Equivariant z) : EquivariantTensor (out
   intro γ
   rw [outerTensor_push,(equivariant_iff_push _).mp he γ]
 
+variable [CriticalNS.Scale.Exponents]
+
 namespace DualPrice
 
+omit [CriticalNS.Scale.Exponents] in
 theorem of_stress (hD : 0 < D) (h : StressPrice D T S A) :
     DualPrice D (stressResidual D h.smooth) A S :=
   ⟨(h.project hD).2,(h.project hD).1,(physicalL1_nonneg hD _).trans h.div,
     (tensorMass_nonneg _ _).trans h.mass⟩
 
+omit [CriticalNS.Scale.Exponents] in
 theorem add (h : DualPrice D F A S) (k : DualPrice D G A' S') :
     DualPrice D (F+G) (A+A') (S+S') :=
   ⟨dual_add h.force_nonneg k.force_nonneg h.force k.force,
     dual_add h.stress_nonneg k.stress_nonneg h.stress k.stress,
     add_nonneg h.force_nonneg k.force_nonneg,add_nonneg h.stress_nonneg k.stress_nonneg⟩
 
+omit [CriticalNS.Scale.Exponents] in
 theorem sub (h : DualPrice D F A S) (k : DualPrice D G A' S') :
     DualPrice D (F-G) (A+A') (S+S') :=
   ⟨dual_sub h.force_nonneg k.force_nonneg h.force k.force,
     dual_sub h.stress_nonneg k.stress_nonneg h.stress k.stress,
     add_nonneg h.force_nonneg k.force_nonneg,add_nonneg h.stress_nonneg k.stress_nonneg⟩
 
+omit [CriticalNS.Scale.Exponents] in
 theorem mono (h : DualPrice D F A S) (ha : A ≤ A') (hs : S ≤ S') :
     DualPrice D F A' S' :=
   ⟨h.force.trans (ENNReal.ofReal_le_ofReal ha),h.stress.trans (ENNReal.ofReal_le_ofReal hs),
     h.force_nonneg.trans ha,h.stress_nonneg.trans hs⟩
 
+omit [CriticalNS.Scale.Exponents] in
 theorem budget (h : DualPrice D F A S) :
     forceNorm F + stressNorm D F ≤ ENNReal.ofReal (A+S) := by
   rw [ENNReal.ofReal_add h.force_nonneg h.stress_nonneg]
   exact add_le_add h.force h.stress
 
+omit [CriticalNS.Scale.Exponents] in
 theorem smul (h : DualPrice D F A S) (g : ℝ) :
     DualPrice D (g • F) (|g| * A) (|g| * S) := by
   refine ⟨?_,?_,mul_nonneg (abs_nonneg g) h.force_nonneg,
@@ -250,6 +256,7 @@ theorem gated_le (h : DualPrice D F A S) (n : ℕ) (hR : 0 < R) (hr : R ≤ D/40
     (mul_le_of_le_one_left (mul_nonneg (activeForce_pos n).le h.force_nonneg) hg)
     (mul_le_of_le_one_left (mul_nonneg (activeStress_pos n).le h.stress_nonneg) hg)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem square (hD : 0 < D) (hb : 0 < b) (hℓ : 0 < ℓ) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
     (hz : SmoothSlice z) (hd : divergenceX z = 0)
     (he : physicalEnergy D z ≤ squareMass b ℓ P Q)
@@ -269,21 +276,19 @@ theorem square (hD : 0 < D) (hb : 0 < b) (hℓ : 0 < ℓ) (hP : 0 ≤ P) (hQ : 0
   exact of_stress hD ht
 
 end DualPrice
+
 end CriticalNS.Fourier
 
-end Shard_DampedGatePrice
-
-section Shard_DampedLocalStep
+namespace CriticalNS
 
 /-!
-# Localized Equation for One Step
+## Localized Equation for One Step
 
 Low-frequency truncation always precedes moving localization, keeping the two cancelling sources separate.
 Both the total-field identity and the bandwise commutator identity use the same time representative.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS
+section
 
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations CriticalNS.Scheme Scale MeasureTheory Set Filter
 open scoped Real ENNReal NNReal
@@ -299,6 +304,7 @@ private theorem Scale.gate_or_quiet {t : ℝ} (hq : 0 < q) (h₀ : 5*q ≤ 2)
   · exact Or.inl (switch_one hq ht)
   exact Or.inr (hv (ht.trans h₀))
 
+variable [CriticalNS.Scale.Exponents]
 namespace Damped.TimeCorrection
 
 theorem localres (h : TimeCorrection hD k b ρ P Q J α β v F G U X Y)
@@ -348,22 +354,19 @@ theorem localres (h : TimeCorrection hD k b ρ P Q J α β v F G U X Y)
   exact ⟨hr,fun _ _ hX hA => hA.add_raw (hv t hm) (hw.smooth t hm) hX hW hr,ht.2.2.2.2⟩
 
 end Damped.TimeCorrection
-end CriticalNS
 
-end Shard_DampedLocalStep
-
-section Shard_DampedLocalPrice
+end
 
 /-!
-# Projection Error and Two Tensor Squares in the Localized Equation
+## Projection Error and Two Tensor Squares in the Localized Equation
 
 After truncation, all bands are summed before taking the tensor square, avoiding band orthogonality after localization.
 The time switch enters quadratically in the new square and linearly in the old square and projection error.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS
+section
 
+variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Chart Radial Rotations Set Pulse
 open scoped Real
 
@@ -384,6 +387,7 @@ theorem projected_active_sum {ι : Type} [Fintype ι] {Z : ι → Slice}
   rw [unitLocal_sum _ h₀ hb hχ hc _ (fun i _ => hZ i),leray_sum _ (fun i _ => hi i),
     Finset.smul_sum]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem DualPrice.localized_square {W : Bands D ℓ → Slice}
     (hD : 0 < D) (hℓ : 0 < ℓ) (hb : 1 ≤ b) (hR : 1 ≤ R)
     (hp : 0 ≤ P) (hq : 0 ≤ Q)
@@ -461,20 +465,22 @@ variable {α β ρ J t : ℝ} {k : ℕ} {hD : 0 < D} {v : Velocity} {F G : ℝ �
   {U X Y : Bands D (wavelength D k) → Velocity}
 
 end Damped.TimeCorrection
+
+end
+
 end CriticalNS
 
-end Shard_DampedLocalPrice
-
-section Shard_LayerSources
-
-/-! Identities for the two source types under moving localization. First use the raw support and zeros of the amplitude, then decompose the filtered residual. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
+/-!
+## Layer Sources
+
+Identities for the two source types under moving localization. First use the raw support and zeros of the amplitude, then decompose the filtered residual.
+-/
+
+variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Pulse Scale Radial Directions ChoiceSpace
 open scoped ENNReal
@@ -502,6 +508,7 @@ theorem LocalSource.fixed (h : LocalSource n E c b a D r F)
   rw [← hr,← layer_zero]
   exact (layer_strict n hR (by norm_num : (0:ℝ) < 13)).le
 
+omit [CriticalNS.Scale.Exponents] in
 theorem filtered_sources {F F₀ G : Residual} {ℓ : ℝ} (hℓ : 0 < ℓ)
     (C : Residual →ₗ[ℝ] Residual) (hf : C F = F) (hg : C G = G) :
     F - C (lowResidual hℓ F₀) = C (F - lowResidual hℓ F₀) ∧
@@ -516,11 +523,13 @@ variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q m l : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec} {V : Velocity}
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem gridPointSource_zero {p : GridCopy J} (hb : 0 < b) (hd : ∀ i, 0 < d i)
     (h : gridAmplitude Q d b m e G z p.1 t = 0) :
     gridPointSource D Q d b m e G z t p = 0 := by
   rw [gridPointSource,gridAmplitude_deriv_zero hb hd h,mul_zero,zero_smul]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem gridPointSource_local {p : GridCopy J} :
     LocalResidualAt (flatDist (scaledWrap D⁻¹ (gridCenter D Q d b m e G z p.1 t)) 0)
       (projectForce (gridPointSource D Q d b m e G z t p)) := by
@@ -550,30 +559,26 @@ theorem impulseSum_fixed (hb : 0 < b) (hd : ∀ i, 0 < d i)
   exact gridPointSource_local.fixed hR hD (hp.trans (div_le_div_of_nonneg_right
     ((layer_strict n hR) (by norm_num : (10:ℝ) < 13)).le hD₀.le))
 
-
 end CriticalNS.Scheme
 
-end Shard_LayerSources
-
-section Shard_DampedDefect
+namespace CriticalNS
 
 /-!
-# Cancellation of the Old Total-Field Square During Localization
+## Cancellation of the Old Total-Field Square During Localization
 
 The old square inside the projection error cancels identically against the old square subtracted in the localization formula.
 The remaining stress is estimated separately on each retained band; only these terms pay the band count.
 -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS
 
 open Damped CriticalNS.Fourier Chart Radial Rotations Set MeasureTheory
 open scoped Real
 
 variable {D R b ℓ g P Q ρ J t : ℝ} {w z : Slice} {v : Velocity}
 
+variable [CriticalNS.Scale.Exponents]
 namespace Fourier
 
+omit [CriticalNS.Scale.Exponents] in
 theorem EquivariantResidual.sub {F G : Residual}
     (hf : EquivariantResidual F) (hg : EquivariantResidual G) :
     EquivariantResidual (F-G) := by
@@ -666,22 +671,18 @@ private theorem local_defect_cancel (h : TimeCorrection hD k b ρ P Q J α β v 
 
 end TimeCorrection
 end Damped
+
 end CriticalNS
 
-end Shard_DampedDefect
-
-section Shard_DampedDefectMargin
+namespace CriticalNS.Damped
 
 /-!
-# Independent Margins for the Two Projection Errors
+## Independent Margins for the Two Projection Errors
 
 After cancelling the old square, the unlocalized part consists solely of bandwise stresses.
 The worst force exponent −2/25 comes from complementary drift against the correction gradient; the stress avoids this derivative and retains −9/100.
 Bands above the final wavelength contribute a single logarithm to the linear price.
 -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
 
 open CriticalNS.Fourier Chart Radial Rotations Set MeasureTheory
 open scoped Real
@@ -694,6 +695,8 @@ private theorem squarePrices_nonneg (hb : 0 < b) (hℓ : 0 < ℓ) (hp : 0 ≤ P)
   have h₁ := sqrtBandFactor_pos 1
   unfold squareForce squareMass
   constructor <;> positivity
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem bandPrices_nonneg (hb : 0 < b) (hρ : 0 ≤ ρ) (hp : 0 ≤ P) (hq : 0 ≤ Q) (hj : 0 ≤ J) :
     0 ≤ bandForcePrice b ρ P Q J ∧ 0 ≤ bandStressPrice b ρ P Q J ∧ 0 ≤ bandPairPrice b ρ P Q := by
@@ -804,12 +807,10 @@ theorem band_count_polynomial {L : ℝ} (hℓ : 0 < ℓ) (hr : L / ℓ ≤ D^2) 
 
 end CriticalNS.Damped
 
-end Shard_DampedDefectMargin
-
-section Shard_DampedDefectScale
+namespace CriticalNS.Scale
 
 /-!
-# Polynomial Losses for the Localization Error
+## Polynomial Losses for the Localization Error
 
 Each truncation and projection adds degree 10 in both peak and total mass.
 When the gate acts on the test, the force increases by degree 2 and the stress by degree 4.
@@ -817,8 +818,6 @@ The old square, bandwise remainder, and new square are recorded separately.
 -/
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scale
-
 open Damped CriticalNS.Fourier Radial
 open scoped Real
 
@@ -948,20 +947,16 @@ private theorem defect_polynomial (hN : 2 ≤ N) (hb : 1 ≤ b)
 
 end CriticalNS.Scale
 
-end Shard_DampedDefectScale
-
-section Shard_DampedLocalSource
+namespace CriticalNS
 
 /-!
-# Separating the Two Main Sources of the Localized Equation
+## Separating the Two Main Sources of the Localized Equation
 
 Low-pass filtering always remains inside the gate. The full prior source A may differ from the F actually used for correction.
 The advection commutator is summed over bands first and vanishes in quiet regions without taking an advection price at small radii.
 -/
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS
-
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set
 open scoped Real ENNReal
 
@@ -988,9 +983,11 @@ theorem localResidual_source (n : ℕ) (hR : 0 < R) (hr : R ≤ D/40) (hℓ : 0 
   unfold localRemainder C
   abel
 
+omit [CriticalNS.Scale.Exponents] in
 theorem DualPrice.zero (D : ℝ) : DualPrice D 0 0 0 := by
   refine ⟨?_,?_,le_rfl,le_rfl⟩ <;> simp [forceNorm,stressNorm,dualSize]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem LinearBounds.dual {s A T : ℝ} (h : LinearBounds D s A T y)
     (hD : 0 < D) (ht : 0 ≤ T) : DualPrice D (sliceResidual D h.smooth) A T :=
   ⟨h.force hD,h.stress,(physicalL1_nonneg hD _).trans h.mass,ht⟩
@@ -1051,18 +1048,17 @@ theorem AdvectionBase.total {Z : Bands D ℓ → Slice} {n : ℕ} (V : Advection
   exact ⟨ha.1,ha.2,hn,hn⟩
 
 end Fourier
+
 end CriticalNS
 
-end Shard_DampedLocalSource
-
-section Shard_DampedDefectGrid
-
 /-!
-# Local Error on the Realized Time Grid
+## Local Error on the Realized Time Grid
 
 Two strict exponent margins and an arbitrarily small prefactor may be specified freely.
 There is no extra degree without time truncation, while time truncation incurs an additional log B in the bandwise sum.
 -/
+
+section
 
 variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
@@ -1181,21 +1177,21 @@ private theorem eventual_defect_uncut (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
 
 end CriticalNS.Scheme
 
-end Shard_DampedDefectGrid
+end
 
-section Shard_DampedRemainder
+namespace CriticalNS
 
 /-!
-# Pointwise-in-Time Bounds for Remainders of the Localized Equation
+## Pointwise-in-Time Bounds for Remainders of the Localized Equation
 
 A nonzero prior velocity can occur only when the normalized energy exceeds 2, where the gate equals 1
 and the extended radius equals the actual radius. At all other times the advection term vanishes identically,
 while the linear term retains derivatives of the gate.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS
+section
 
+variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Chart Radial Rotations Scale MeasureTheory Set
 open scoped Real
 
@@ -1220,6 +1216,7 @@ namespace Scale
   linearStressFactor n c K P Q * linearStressSeries b R +
     localAdvPrice n E c b a D ℓ P Q t + defectStress D ℓ b ρ P Q J n
 
+omit [CriticalNS.Scale.Exponents] in
 theorem active_gate_radius (ha : 0 < a) (hq : 0 < q) (h₀ : 5*q ≤ 2)
     (ht : 2 ≤ energyTime E b a t) (c : ℝ) :
     gateTime E b a q t = 1 ∧ extendedRadius E c b a q t = shellRadius E c b a t := by
@@ -1298,22 +1295,19 @@ private theorem local_remainder_price (h : TimeCorrection hD k b ρ P Q J α β 
   exact (hc₂.add hc₀).add hc₁
 
 end Damped.TimeCorrection
-end CriticalNS
 
-end Shard_DampedRemainder
-
-section Shard_DampedInputResidual
+end
 
 /-!
-# Deriving the Localized Equation from Physical Induction Hypotheses
+## Deriving the Localized Equation from Physical Induction Hypotheses
 
 The prior velocity is Leray-projected before rescaling units. Quiet region, vorticity support, and energy hold at all times.
 The time derivative, localized equation, and both error bounds share a single full-measure set.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS
+section
 
+variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set Filter
 open scoped Real NNReal
 
@@ -1352,6 +1346,7 @@ theorem LocatedInput.rescaled_curl (h : LocatedInput n E c a W H)
   exact curlX_outside (fun x hx => by
     rw [rescaledVelocity,Pi.smul_apply,h.outside _ x hx,smul_zero]) x hx
 
+omit [CriticalNS.Scale.Exponents] in
 theorem PhysicalBounds.rescaled_energy {V Y : Velocity}
     (h : PhysicalBounds E b a r V Y A) (hE : ∀ s, 0 ≤ E s)
     (hb : 0 < b) (hl : 0 < l) (heq : b*l = a) (t : ℝ) :
@@ -1446,23 +1441,20 @@ theorem LocatedInput.localres (h : LocatedInput n E c a W H)
     (moving_projected_at n hE hc hsmall hb₀ ha hq hδ α β hz hR₀ hD hD') hy
 
 end Scheme
-end CriticalNS
 
-end Shard_DampedInputResidual
-
-section Shard_DampedRemainderGrid
+end
 
 /-!
-# Joint Estimate of Localization Remainders Across All Grids
+## Joint Estimate of Localization Remainders Across All Grids
 
 Ensure the extended radius covers the final wavelength, including in quiet regions.
 The sum of the two commutators attains any exponent below 1/2. Combined with the bandwise projection error and local square,
 the force and stress attain any exponents below 2/25 and 9/100, respectively.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS
+section
 
+variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
 open Damped CriticalNS.Fourier CriticalNS.Scheme Scale Filter
@@ -1574,6 +1566,7 @@ theorem eventual_remainder_uncut (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤ K)
   exact ⟨h₄,h₅⟩
 
 end Scheme
-end CriticalNS
 
-end Shard_DampedRemainderGrid
+end
+
+end CriticalNS

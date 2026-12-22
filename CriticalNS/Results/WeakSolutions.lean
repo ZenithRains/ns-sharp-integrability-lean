@@ -26,11 +26,16 @@ Monograph chapter `CriticalNS.Results.WeakSolutions` consolidating 10 topologica
 public section
 noncomputable section
 
-section Shard_DampedBumpExample
-
-/-! Prescribed-energy examples following Theorem 1.1, with zero sets at the closed endpoints and temporal support equal to the closure of the nonvanishing set. -/
 
 namespace CriticalNS
+
+/-!
+## Damped Bump Example
+
+Prescribed-energy examples following Theorem 1.1, with zero sets at the closed endpoints and temporal support equal to the closure of the nonvanishing set.
+-/
+
+section
 
 open MeasureTheory Set
 open scoped ContDiff
@@ -88,21 +93,17 @@ theorem bump_example
   exact ⟨isCompact_Icc,(Icc_subset_Ioo_iff (by linarith : T/4 ≤ 3*T/4)).mpr
     ⟨by linarith,by linarith⟩⟩
 
-end CriticalNS
-
-end Shard_DampedBumpExample
-
-section Shard_DampedIntervalEnergy
+end
 
 /-!
-# Linear Extension of Closed-Interval Energies
+## Linear Extension of Closed-Interval Energies
 
 Both sides decay linearly with slope `L`; taking `L` to be the maximum of the original Lipschitz
 constant and the two endpoint values guarantees vanishing outside `[-1, T + 1]`, allowing simple
 zeros at the endpoints.
 -/
 
-namespace CriticalNS
+section
 
 open MeasureTheory Set Filter
 open scoped Topology NNReal
@@ -247,22 +248,18 @@ theorem joinedEnergy_support_iff (hT : 0 ≤ T) (L : ℝ≥0) (hE : ∀ t ∈ Ic
     tsupport (joinedEnergy hT L E) ⊆ Ioo 0 T ↔ VanishesNearEndpoints T E :=
   ⟨vanishesNearEndpoints_of_support (joinedEnergy_eq hT L hE),fun h => h.support hT L⟩
 
-end CriticalNS
-
-end Shard_DampedIntervalEnergy
-
-section Shard_DampedTestCover
+end
 
 /-!
-# From Locally Compactly Supported Tests to Arbitrary Open Sets
+## From Locally Compactly Supported Tests to Arbitrary Open Sets
 
 Successively subtracting smooth cutoffs on neighborhoods reduces the remaining support to a
 smaller finite cover without passing distributions across coordinate charts.
 -/
 
-namespace CriticalNS
+section
 
-open MeasureTheory Set Filter Fourier
+open MeasureTheory Set Filter CriticalNS.Fourier
 open scoped Topology ContDiff
 
 variable {f : Torus → ℝ} {U : Set Torus} {x : Torus}
@@ -338,16 +335,18 @@ theorem smooth_test_of_local (hf : SmoothScalar f) (hzero : P 0)
   exact smooth_test_of_finset V χ hV hs he hzero hsub
     (fun i g hg htg => h i g hg (htg.trans (ht i))) I hf hI
 
+end
+
 end CriticalNS
 
-end Shard_DampedTestCover
-
-section Shard_PoissonTestKernel
-
-/-! On the 3-torus, `Δ⁻¹` has an absolutely summable symbol; applying this continuous kernel to
-`Δψ` handles all spacetime pressure tests without differentiating the kernel. -/
-
 namespace CriticalNS.Fourier
+
+/-!
+## Poisson Test Kernel
+
+On the 3-torus, `Δ⁻¹` has an absolutely summable symbol; applying this continuous kernel to
+`Δψ` handles all spacetime pressure tests without differentiating the kernel.
+-/
 
 open MeasureTheory UnitAddTorus
 open scoped Real Topology ContDiff ComplexConjugate
@@ -445,15 +444,17 @@ theorem solvePoisson_hessian_abs {A : ℝ} (hf : SmoothScalar f) (i j : Axis)
   rw [← solvePoisson_partialX hf,← solvePoisson_partialX (hf.partialX i)]
   exact solvePoisson_abs ((hf.partialX i).partialX j) h x
 
+
 end CriticalNS.Fourier
 
-end Shard_PoissonTestKernel
-
-section Shard_RegularityHs
-
-/-! Time continuity in `H^s(𝕋³)` obtained purely from low-frequency `L²` convergence and uniform
-high-frequency tail smallness, without using the equation or time support. -/
 namespace CriticalNS.Regularity
+
+/-!
+## Regularity Hs
+
+Time continuity in `H^s(𝕋³)` obtained purely from low-frequency `L²` convergence and uniform
+high-frequency tail smallness, without using the equation or time support.
+-/
 
 open MeasureTheory Filter CriticalNS.Fourier
 open scoped Real Topology
@@ -544,20 +545,19 @@ theorem profile_Hs (h : Profile E u) (hs : 0 ≤ s) (hs' : s < 1/2) :
     ContinuousHs s u :=
   continuous_Hs (h.continuous_lp 2 (by norm_num) (by norm_num)) h.continuous_w1p hs hs'
 
+
 end CriticalNS.Regularity
 
-end Shard_RegularityHs
-
-section Shard_DampedIntervalProfile
+namespace CriticalNS
 
 /-!
-# Prescribed-Energy Solutions on Closed Intervals
+## Prescribed-Energy Solutions on Closed Intervals
 
 Characterizes compact temporal support strictly inside `(0, T)` together with initial traces,
 realizing the weak equation on `(0, T)` and all trace/regularity properties via one global-time solution.
 -/
 
-namespace CriticalNS
+section
 
 open MeasureTheory Set
 open scoped Real NNReal
@@ -695,23 +695,19 @@ theorem zero_initial_iff (h : LocalizedSolver) (hT : 0 ≤ T)
   obtain ⟨u,hu,hsol,he,hrest,_⟩ := interval_solution h hT hE hK 0 zero_lt_one
   exact ⟨u,hsol,hu.continuous_lp _ (by norm_num) (by norm_num),he,hrest.mpr hz⟩
 
-end CriticalNS
-
-end Shard_DampedIntervalProfile
-
-section Shard_DampedHarmonic
+end
 
 /-!
-# Distributional Harmonicity Outside the Vorticity Support
+## Distributional Harmonicity Outside the Vorticity Support
 
 Extends the local curl pairing to the full complement of the vorticity support and commutes
 partial derivatives on smooth test functions, requiring only slice integrability and weak
 solenoidality without slice differentiability.
 -/
 
-namespace CriticalNS
+section
 
-open MeasureTheory Set Fourier
+open MeasureTheory Set CriticalNS.Fourier
 open scoped Real ENNReal
 
 variable {u : Velocity} {v : Slice} {K : Set Torus} {ψ : Torus → ℝ} {E : ℝ → ℝ} {t : ℝ}
@@ -787,15 +783,15 @@ theorem harmonic_localized
   obtain ⟨u,hu,hcurl⟩ := h E hE x₀ hc
   exact ⟨u,hu,fun t => ⟨hcurl t,fun _ => hu.harmonic_off (hcurl t)⟩⟩
 
-end CriticalNS
+end
 
-end Shard_DampedHarmonic
+/-!
+## Space Time Test
 
-section Shard_SpaceTimeTest
+Spatial convolution and mixed derivatives of periodic spacetime test functions; the kernel need only be continuous, with all derivatives placed on the test function.
+-/
 
-/-! Spatial convolution and mixed derivatives of periodic spacetime test functions; the kernel need only be continuous, with all derivatives placed on the test function. -/
-
-namespace CriticalNS
+section
 
 open MeasureTheory Set Filter Chart CriticalNS.Fourier ContinuousLinearMap
 open scoped Topology ENNReal ContDiff
@@ -916,16 +912,16 @@ theorem Test.solenoidalPart (h : Test I φ) :
     divergenceX_gradientX,laplacianX_solvePoisson hd,integral_divergenceX hs]
   simp only [sub_zero,sub_self]
 
-end CriticalNS
+end
 
-end Shard_SpaceTimeTest
+/-!
+## Pressure Equation
 
-section Shard_PressureEquation
+Recovery of the normalized distributional pressure in spacetime. Since `solvePoisson` inverts
+`Δ`, the scalar pressure pairing carries a minus sign; only `LocalL2` regularity is required.
+-/
 
-/-! Recovery of the normalized distributional pressure in spacetime. Since `solvePoisson` inverts
-`Δ`, the scalar pressure pairing carries a minus sign; only `LocalL2` regularity is required. -/
-
-namespace CriticalNS
+section
 
 open MeasureTheory Set CriticalNS.Fourier
 open scoped ContDiff
@@ -1052,15 +1048,15 @@ theorem pressure_unique
   rw [hsub _ _ h hm,hz _ hm,sub_zero] at hp
   simpa only [pressure,pressurePair,integral_neg] using hp
 
-end CriticalNS
+end
 
-end Shard_PressureEquation
+/-!
+## Pressure Distribution
 
-section Shard_PressureDistribution
+Linearity and continuity of the distributional pressure on fixed compact time sets, using only fourth-order spatial derivatives of the test function.
+-/
 
-/-! Linearity and continuity of the distributional pressure on fixed compact time sets, using only fourth-order spatial derivatives of the test function. -/
-
-namespace CriticalNS
+section
 
 open MeasureTheory Set CriticalNS.Fourier
 open scoped Real
@@ -1150,6 +1146,6 @@ theorem LocalL2.pressure_abs (hu : LocalL2 I u) (h : Test I ψ) (hk : IsCompact 
   rw [Real.norm_eq_abs]
   exact pressurePair_abs u (h.smoothScalar z.1) hA (hb _ ht) _
 
-end CriticalNS
+end
 
-end Shard_PressureDistribution
+end CriticalNS

@@ -29,11 +29,14 @@ Monograph chapter `CriticalNS.Transport.HillAveraging` consolidating 10 topologi
 public section
 noncomputable section
 
-section Shard_RadialKernel
-
-/-! Smoothing estimates use only local properties of the kernel; the construction explicitly selects dilations of a single radial function. -/
 
 namespace CriticalNS.Hill
+
+/-!
+## Radial Kernel
+
+Smoothing estimates use only local properties of the kernel; the construction explicitly selects dilations of a single radial function.
+-/
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -158,18 +161,18 @@ theorem normed_dilation {ε : ℝ} (hε : 0 < ε) (x : Vec) :
 
 end CriticalNS.Hill
 
-end Shard_RadialKernel
-
-section Shard_Tensor
-
-/-! Row divergence of a tensor; directional derivatives and projection commute on all smooth vector fields. -/
-
 namespace CriticalNS
+
+/-!
+## Tensor
+
+Row divergence of a tensor; directional derivatives and projection commute on all smooth vector fields.
+-/
 
 open MeasureTheory Set Filter
 open scoped ContDiff
 
-open Fourier
+open CriticalNS.Fourier
 
 abbrev TensorField := Axis → Axis → Torus → ℝ
 
@@ -259,13 +262,13 @@ theorem project_travel (hF : SmoothTensor F) (hu : SmoothSlice u) (hp : SmoothSc
 
 end CriticalNS
 
-end Shard_Tensor
-
-section Shard_KernelCompare
-
-/-! Pointwise comparison of finite-spectrum kernels at two scales by testing against continuous nonnegative functions. -/
-
 namespace CriticalNS.Fourier
+
+/-!
+## Kernel Compare
+
+Pointwise comparison of finite-spectrum kernels at two scales by testing against continuous nonnegative functions.
+-/
 
 open MeasureTheory UnitAddTorus Rotations Chart Set Filter
 open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
@@ -385,13 +388,15 @@ theorem FiniteSymbol.slow_transfer (hm : FiniteSymbol m) (hW : Integrable W) (ha
 
 end CriticalNS.Fourier
 
-end Shard_KernelCompare
-
-section Shard_HillAverage
-
-/-! Unified treatment of compactly supported inputs and velocities on unbounded domains, allowing arbitrary admissible kernels and instantiated with an explicit radial kernel. -/
-
 namespace CriticalNS.Hill
+
+/-!
+## Hill Average
+
+Unified treatment of compactly supported inputs and velocities on unbounded domains, allowing arbitrary admissible kernels and instantiated with an explicit radial kernel.
+-/
+
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -510,16 +515,15 @@ theorem average_V_decay (hξ : ‖ξ‖ = 1) (hK : K.rOut ≤ 1) (x : Vec) :
   simpa only [show (6 : ℝ) * 2 ^ 3 = 48 by norm_num] using average_decay (by norm_num : (0 : ℝ) ≤ 6)
     (V_continuous ξ).locallyIntegrable (V_decay hξ) hK x
 
+end
 
-end CriticalNS.Hill
+/-!
+## Hill Smooth
 
-end Shard_HillAverage
+Smooths the velocity, input, and flux using the same normalized kernel.
+-/
 
-section Shard_HillSmooth
-
-/-! Smooths the velocity, input, and flux using the same normalized kernel. -/
-
-namespace CriticalNS.Hill
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -633,20 +637,20 @@ theorem smooth_tensor {ξ : Vec} (hξ : ‖ξ‖ = 1) (K : Kernel) (i j : Axis) 
       2 * Real.pi * ξ i * ξ j + (2 * Real.pi / 7) * axis i j :=
   (integral_average K (tensor_integrable hξ i j)).trans (integral_tensor hξ i j)
 
+end
 
 end CriticalNS.Hill
 
-end Shard_HillSmooth
-
-section Shard_PulseCore
-
-/-! Single pulse kernel at a positive-energy time; separation is used only to control the remaining new pulses. -/
-
 namespace CriticalNS.Pulse
+
+/-!
+## Pulse Core
+
+Single pulse kernel at a positive-energy time; separation is used only to control the remaining new pulses.
+-/
 
 open Set Filter
 open scoped Topology ContDiff
-
 
 open Scale
 
@@ -695,13 +699,13 @@ theorem inverse_τ_ge (hb : 1 ≤ b) : b ≤ (τ b)⁻¹ := by
 
 end CriticalNS.Pulse
 
-end Shard_PulseCore
-
-section Shard_ScaledAverage
-
-/-! Rescaling, smoothing, and periodization, preserving exact derivatives of convolutions on arbitrary integrable inputs. -/
-
 namespace CriticalNS.Chart
+
+/-!
+## Scaled Average
+
+Rescaling, smoothing, and periodization, preserving exact derivatives of convolutions on arbitrary integrable inputs.
+-/
 
 open Set Filter MeasureTheory
 open scoped Topology ENNReal ContDiff RealInnerProductSpace
@@ -878,17 +882,18 @@ theorem averaged_div {v : Axis → Vec → ℝ} (ha : 0 < a) (hK : a*K.rOut < 1/
 
 end CriticalNS.Chart
 
-end Shard_ScaledAverage
-
-section Shard_InteractionScale
-
-/-! Interaction between new pulses: the exponents of the three quantities are tracked separately before relaxing them uniformly. -/
-
 namespace CriticalNS.Pulse
+
+/-!
+## Interaction Scale
+
+Interaction between new pulses: the exponents of the three quantities are tracked separately before relaxing them uniformly.
+-/
+
+section
 
 open Set Filter
 open scoped Topology ContDiff
-
 
 open Scale
 
@@ -975,20 +980,18 @@ theorem prior_new_exponents (hb : 0 < b) :
 
 end
 
+end
 
-end CriticalNS.Pulse
+/-!
+## Interaction
 
-end Shard_InteractionScale
+Estimates for products of two separated pulses and their first-order partial derivatives in normalized volume and length units.
+-/
 
-section Shard_Interaction
-
-/-! Estimates for products of two separated pulses and their first-order partial derivatives in normalized volume and length units. -/
-
-namespace CriticalNS.Pulse
+section
 
 open Set Filter
 open scoped Topology ContDiff
-
 
 open MeasureTheory Scale
 
@@ -1083,7 +1086,6 @@ theorem pair_integral (hf : SmoothScalar f) (hg : SmoothScalar g) (hl : 0 < l)
     h₁ h₂ h₃ h₄ hM hM' hN hN'
   exact (add_le_add h₀ h₁').trans (le_of_eq (by unfold pairScale; ring))
 
-
 /-- Setting k = 3 and k = 4 gives the far-field conditions for the velocity and its first derivatives, respectively. -/
 theorem farBound_of_decay {r A H : ℝ} {k : ℕ}
     (hd : 0 < d) (hr : 0 < r) (ha : 0 ≤ A) (hc : 0 ≤ F)
@@ -1123,16 +1125,17 @@ theorem bounded_partner (hf : SmoothScalar f) (hg : SmoothScalar g)
   exact add_le_add hv ((mass_add_le (hdf.mul hg.continuous) (hf.continuous.mul hdg) μ).trans
     (add_le_add hd hc))
 
+end
 
 end CriticalNS.Pulse
 
-end Shard_Interaction
-
-section Shard_TorusTail
-
-/-! Recovers normalized region mass and first-derivative integrals from pointwise envelopes on the physical unit torus. -/
-
 namespace CriticalNS.Chart
+
+/-!
+## Torus Tail
+
+Recovers normalized region mass and first-derivative integrals from pointwise envelopes on the physical unit torus.
+-/
 
 open Set Filter MeasureTheory
 open scoped Topology ENNReal ContDiff RealInnerProductSpace
@@ -1182,7 +1185,6 @@ theorem tail_moment (ha : 0 < a) {t : ℝ} (ht : 0 ≤ t) :
   field_simp
   linarith
 
-
 /-- Normalized space of side length 1/l represented on the unit torus. -/
 @[expose] def boxVolume (l : ℝ) : Measure Torus := ENNReal.ofReal (l^3)⁻¹ • dx
 
@@ -1220,7 +1222,6 @@ private theorem scaled_tail_mass_le (hl : 0 < l) (hr : 0 < r)
   unfold tail
   ring
 
-
 theorem scaled_mass (hl : 0 < l) (hr : 0 < r) (hA : 0 ≤ A) (hF : 0 ≤ F)
     (hf : Continuous f)
     (h : ∀ t, |f t| ≤ A * (F * r^3 / (r + flatDist t c / l)^3)) :
@@ -1240,5 +1241,3 @@ theorem scaled_gradient (hl : 0 < l) (hr : 0 < r) (hA : 0 ≤ A) (hF : 0 ≤ F)
 
 
 end CriticalNS.Chart
-
-end Shard_TorusTail

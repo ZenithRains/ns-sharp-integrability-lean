@@ -21,11 +21,14 @@ Monograph chapter `CriticalNS.Vortex.ResidualRotation` consolidating 10 topologi
 public section
 noncomputable section
 
-section Shard_ProductCost
-
-/-! Integral bound for the difference of products of two components, requiring L¹ integrability only of the two integrated factors. -/
 
 namespace CriticalNS.Hill
+
+/-!
+## Product Cost
+
+Integral bound for the difference of products of two components, requiring L¹ integrability only of the two integrated factors.
+-/
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -61,20 +64,22 @@ theorem product_perturbation {u v f g : X → ℝ} {A B : ℝ}
     _ = A * (∫ x, |v x| ∂μ) + B * (∫ x, |f x| ∂μ) := by
         rw [integral_const_mul, integral_const_mul]
 
+
 end CriticalNS.Hill
 
-end Shard_ProductCost
-
-section Shard_ResidualCutoff
+namespace CriticalNS.Fourier
 
 /-!
+## Residual Cutoff
+
 Action of low-pass and high-pass filters on the primal dual norms, transferring
 multipliers to mean-zero divergence-free test fields. The high-pass stress
 estimate uses only the first moment of the low-pass kernel and the Lipschitz
 bound controlled by the gradient.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart
 open scoped Real ContDiff FourierTransform ENNReal NNReal
 
@@ -296,20 +301,19 @@ theorem highResidual_stress_physical {d : ℝ} (hd : 0 < d) (hD : 0 < D) (G : Re
   rw [← show lowMoment * (d / D) * D = lowMoment * d by field_simp]
   exact highResidual_stress (div_pos hd hD) hD G
 
-end CriticalNS.Fourier
-
-end Shard_ResidualCutoff
-
-section Shard_ResidualHeat
+end
 
 /-!
+## Residual Heat
+
 Action of the heat potential on physical frequency bands directly on residuals
 tested against test fields. Force and stress representatives may carry distinct
 underlying measures; verifying equality on mean-zero divergence-free test fields
 yields the same heat potential at every time.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory
 open scoped Real RealInnerProductSpace ENNReal
 
@@ -366,15 +370,15 @@ theorem residualPotential_initial_curl (hd : 0 < d) (hL : 0 < L) (ν : ℝ)
     physicalProjected, heatBandSymbol_initial, residualBand, FiniteSymbol.physicalResidual,
     (finite_bandSymbol (div_pos hd hL)).residual_of_force (bandSymbol_zero _) hu he]
 
-end CriticalNS.Fourier
+end
 
-end Shard_ResidualHeat
+/-!
+## Stress Action
 
-section Shard_StressAction
+Componentwise negative physical gradient; isotropic terms vanish pointwise on every projected test field.
+-/
 
-/-! Componentwise negative physical gradient; isotropic terms vanish pointwise on every projected test field. -/
-
-namespace CriticalNS.Fourier
+section
 
 open MeasureTheory UnitAddTorus Rotations Chart Set Filter
 open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
@@ -442,20 +446,19 @@ theorem stressAction (hD : 0 < D) (hH : SmoothTensor H) (hp : SmoothScalar p) (�
   simp_rw [real_inner_smul_right, real_inner_comm _ (φ.val _), Hill.inner_sum,
     tensorDiv_apply, Finset.sum_mul, Finset.mul_sum]
 
-end CriticalNS.Fourier
-
-end Shard_StressAction
-
-section Shard_ResidualDyadic
+end
 
 /-!
+## Residual Dyadic
+
 Action of band-limited and low-pass residuals in physical volume. Reflecting the
 multiplier gives the transpose of the kernel, and mean-zero divergence-free test
 fields eliminate the Leray projection. Dyadic summation uses the same wavelengths
 and indices as the coarse drift.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Damped
 open scoped Real ENNReal RealInnerProductSpace
 
@@ -540,20 +543,19 @@ theorem residualBand_sum_action (hD : 0 < D) (h : forceNorm G ≠ ∞) (n : ℕ)
     (smooth_integrable_finite (μ := boxVolume D⁻¹) (smooth_residualBand (wavelength_pos hD b.val) hD h)))]
   exact residualBand_action_sum hD h n φ
 
-end CriticalNS.Fourier
-
-end Shard_ResidualDyadic
-
-section Shard_ResidualRotation
+end
 
 /-!
+## Residual Rotation
+
 Action of orientation-preserving signed permutations on primal residuals. Test
 fields transform by the inverse rotation, so both force and stress
 representatives push forward by the same rotation; both norms are strictly
 invariant and group averaging is a contraction.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Rotations
 open scoped Real ENNReal RealInnerProductSpace
 
@@ -766,20 +768,19 @@ theorem EquivariantResidual.band (h : EquivariantResidual G) (hd : 0 < d) (hD : 
   intro g
   rw [← residualBand_push, h g]
 
-end CriticalNS.Fourier
-
-end Shard_ResidualRotation
-
-section Shard_TensorTranslation
+end
 
 /-!
+## Tensor Translation
+
 L¹ translation modulus and first moment on the unit torus. Applying the
 fundamental theorem of calculus pointwise to Banach-space-valued maps and
 integrating via translation invariance, tensors use the Frobenius norm and
 gradients use the Euclidean norm of third-order tensors.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Set
 open scoped Real ContDiff
 
@@ -957,20 +958,19 @@ theorem tensorGradientMass_le_sum (hF : SmoothTensor F) (D : ℝ) :
   exact Finset.sum_sq_le_sq_sum_of_nonneg
     (fun j _ => norm_nonneg (tensorValue (physicalTensorPartial D [j] F) x))
 
-end CriticalNS.Fourier
-
-end Shard_TensorTranslation
-
-section Shard_TensorMultiplier
+end
 
 /-!
+## Tensor Multiplier
+
 Matrix multipliers for finite and radial frequency bands. Convolution is
 performed while preserving the Frobenius norm of each matrix before taking
 physical total mass; gradients are likewise convolved as a whole, avoiding the
 dimensional loss from componentwise absolute values.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart
 open scoped Real FourierTransform
 
@@ -1183,20 +1183,19 @@ private theorem integral_physical_div_le (D : ℝ) (hF : SmoothTensor F) :
     (((continuous_tensorGradient hF D).norm.integrable_of_hasCompactSupport
       (.of_compactSpace _)).const_mul _) (ae_of_all _ (norm_physical_div_le D F))
 
-end CriticalNS.Fourier
-
-end Shard_TensorMultiplier
-
-section Shard_PositionBands
+end
 
 /-!
+## Position Bands
+
 Initial position frequency bands of Section 5, using only d₀ and its successive
 halvings. The leading term includes the constant mode, so the finite sum is
 precisely a mean-preserving low-pass filter; for arbitrary smooth inputs, both
 mass and gradient totals are bounded separately before substituting a uniform bound.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Damped
 open scoped Real
 
@@ -1336,20 +1335,20 @@ theorem positionBand_mass (hD : 0 < D) (h₀ : 1 ≤ d₀) (h₂ : d₀ < 2) (hF
           (wavelength_pos hp _).le))
 
 /-! Summing the mass of fine bands incurs only the difference between the first and last wavelengths, with no factor for the number of bands. -/
-end CriticalNS.Fourier
 
-end Shard_PositionBands
-
-section Shard_PositionResidual
+end
 
 /-!
+## Position Residual
+
 Action of the row divergence of a smooth tensor on projected test fields. Both
 the original tensor and its row divergence are retained as representatives,
 yielding the dual-norm bound for the second error term of Section 5; the minus
 sign on the high-pass operator reflects that the error is low-pass minus original.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Damped
 open scoped Real ENNReal RealInnerProductSpace
 
@@ -1463,6 +1462,6 @@ theorem positionBand_residual_bounds (hD : 0 < D) (h₀ : 0 < d₀) (hF : Smooth
     (stressResidual_stressNorm hD he).trans (ENNReal.ofReal_le_ofReal
       (lowTensor_mass_error hd hD hF))⟩
 
-end CriticalNS.Fourier
+end
 
-end Shard_PositionResidual
+end CriticalNS.Fourier

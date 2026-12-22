@@ -24,12 +24,15 @@ Monograph chapter `CriticalNS.Iteration.ResidualScales` consolidating 11 topolog
 public section
 noncomputable section
 
-section Shard_GridSourcePrice
-
-/-! Force norms of point forces are summed termwise according to switching mass. Apply equivariance to complete orbits first, then apply filtering and localization to the sum. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
+
+/-!
+## Grid Source Price
+
+Force norms of point forces are summed termwise according to switching mass. Apply equivariance to complete orbits first, then apply filtering and localization to the sum.
+-/
+
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -78,6 +81,7 @@ private theorem grid_source_equivariant :
     EquivariantResidual (impulseSum (fun j : ↥J => rawCell D b Q m d e G j) z t) :=
   impulseSum_equivariant (fun _ g => rawCell_equivariant _ _ _ g)
 
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def filteredForce (n : ℕ) (A P M : ℝ) :=
   layerForceCost n 13 17 * ((1+lowMass)*A + lowMass*P) +
@@ -137,19 +141,15 @@ private theorem grid_filtered_price (h : LocalSource n E c b a D A F)
   h.filter_price ha (η_pos hb _) hsmall hD hℓ hA hP (switchBudget_nonneg hU) he hf hs
     (fun _ => grid_source_equivariant) (grid_source_force hD hb hd hU hL)
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Grid Source Scale
 
-end Shard_GridSourcePrice
+Costs of prior sources and point forces, with truncation growths m² and m⁴, respectively. Retain cell errors and realized wavelengths first, then substitute the iteration budget.
+-/
 
-section Shard_GridSourceScale
-
-/-! Costs of prior sources and point forces, with truncation growths m² and m⁴, respectively. Retain cell errors and realized wavelengths first, then substitute the iteration budget. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
-variable (pace : Pace)
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -185,6 +185,9 @@ private theorem filterBase_nonneg {C K : ℝ} (hc : 0 ≤ C) (hK : 0 ≤ K)
   unfold filterBase
   positivity
 
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
+
 @[expose] def priorForceBase (A P M : ℝ) := filterBase activeForceBase (1+lowMass) A P M
 @[expose] def priorStressBase (A P M : ℝ) := filterBase activeStressBase lowMoment A P M
 
@@ -196,7 +199,6 @@ private theorem filtered_scale (hN : 2 ≤ N) (n : ℕ) (hA : 0 ≤ A) (hP : 0 �
     (activeForce_scale_sharp hN n) (add_nonneg zero_le_one lowMass_pos.le) hA hP hM,
     filterBase_scale (one_le_pow₀ hm)
     (activeStress_scale hN n) lowMoment_pos.le hA hP hM⟩
-
 
 @[expose] def switchForceBase (U : ℝ) := priorForceBase 1 1 (switchBudget U)
 @[expose] def switchStressBase (U : ℝ) := 2 * priorStressBase 1 1 (switchBudget U)
@@ -233,6 +235,7 @@ private theorem eventual_filtered_grid (d : ℝ) (hU : 0 ≤ U) :
   unfold switchStressBase
   ring
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem eventual_price_restore {d g h C S : ℝ} (hd : 0 < d) (hgh : g < h)
     (hC : 0 ≤ C) (i j : ℕ) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ F : Residual,
@@ -256,7 +259,6 @@ private theorem eventual_price_restore {d g h C S : ℝ} (hd : 0 < d) (hgh : g <
   exact budget_next hd hf'.force_nonneg hf'.force hf'.stress
     (by simpa only [Real.rpow_natCast] using hb n)
 
-
 private theorem filtered_and_local {R r g A' S' : ℝ} {v z w y : Slice}
     {F F' G T : Residual} (hR : 0 < R) (hr : R ≤ D/40) (h : 0 < r)
     (hv : SmoothSlice v) (hz : SmoothSlice z) (hw : SmoothSlice w) (hy : SmoothSlice y)
@@ -268,23 +270,18 @@ private theorem filtered_and_local {R r g A' S' : ℝ} {v z w y : Slice}
   rw [localResidual_source]
   exact hf.add hl
 
-
-end CriticalNS.Scheme
-
-end Shard_GridSourceScale
-
-section Shard_DampedCorrectedStep
+end
 
 /-!
-# Pre-Pulse Momentum Equation
+## Pre-Pulse Momentum Equation
 
 Here H is the realized momentum residual after localized correction. Both dual norms act on H plus low-pass ideal point forces,
 while the remaining point forces are supplied by pulse modulation terms.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
+variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set Filter
 open scoped Real NNReal
 
@@ -295,6 +292,7 @@ variable {D l b a c q α β r ν A₀ S₀ A₁ S₁ : ℝ} {n k : ℕ} {E : ℝ
   SmoothSlice v ∧ SmoothSlice y ∧ SmoothSlice U ∧
     ∃ H : Residual, StepEquation D ν (v+y) U H ∧ DualPrice D (H + lowResidual hh G) A S
 
+omit [CriticalNS.Scale.Exponents] in
 theorem CorrectedStep.mono {v y U : Slice} {G : Residual} {hh : 0 < r}
     (h : CorrectedStep D ν hh v y U G A₀ S₀) (ha : A₀ ≤ A₁) (hs : S₀ ≤ S₁) :
     CorrectedStep D ν hh v y U G A₁ S₁ := by
@@ -349,22 +347,18 @@ private theorem LocatedInput.corrected_price (h : LocatedInput n E c a W H)
   exact ⟨hv,hu,hs₀.add hu',_,heq',
     filtered_and_local hR₀ hr hh hv hz hu hy.smooth (hf₀ hR₀ hr) hp⟩
 
-end CriticalNS.Scheme
-
-end Shard_DampedCorrectedStep
-
-section Shard_DampedGridSources
+end
 
 /-!
-# Two Main Sources of the Realized Option
+## Two Main Sources of the Realized Option
 
 Recover temporal control of the energy gap from the prior-velocity equation, peak bound, and Laplacian mass,
 and verify from this that full-orbit point forces are preserved under layer-13 tests as well as the mass of the time switch.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
+variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set Filter ChoiceSpace
 open scoped Real NNReal ENNReal
 
@@ -462,22 +456,18 @@ private theorem LocatedInput.filtered_price (h : LocatedInput n E c a W H)
     (one_div_pos.mpr hl) hℓ hη hr hP hC hw hd g.energy_gap he₀
     (h.gap_rate g hb hl heq hC hη hr hr' hK.continuous he₀ htop) hbase hbudget heF hf hs
 
-end CriticalNS.Scheme
-
-end Shard_DampedGridSources
-
-section Shard_DampedSourceBudget
+end
 
 /-!
-# Realized Combination of the Two Main Sources and Local Remainders
+## Realized Combination of the Two Main Sources and Local Remainders
 
 Inputs are the amplitude control and cell errors produced by each step's construction.
 Retain the separate exponents and prefactors of both remainders first, then substitute the one-step price target.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
+variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
 open Damped CriticalNS.Fourier Chart Scale Filter
@@ -556,16 +546,15 @@ private theorem eventual_step_prices (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤
   rw [add_mul,add_mul,one_mul,one_mul]
   exact add_le_add le_rfl (le_mul_of_one_le_left (η_pos (pace.B_pos N n) γ₂).le (one_le_pow₀ hx))
 
-end CriticalNS.Scheme
+end
 
-end Shard_DampedSourceBudget
+/-!
+## Grid Residual Scale
 
-section Shard_GridResidualScale
+Grid budget within the iteration. Realized logarithms are first bounded by a quartic polynomial, followed by the separate exponent margins of profile errors and cross terms.
+-/
 
-/-! Grid budget within the iteration. Realized logarithms are first bounded by a quartic polynomial, followed by the separate exponent margins of profile errors and cross terms. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill
 open scoped Real Topology ENNReal
@@ -601,6 +590,8 @@ theorem gridProfileLog_scale (hd : 0 < d) (hg : 0 ≤ g) (hm : 1 ≤ m N n) (Q :
       (mul_le_mul_of_nonneg_right (by linarith [abs_nonneg (Real.log d),abs_nonneg (Real.log (gridRadiusLower Q))]) (by positivity)))
   · linarith [neg_le_abs (Real.log d),neg_le_abs (Real.log (gridRadiusLower Q)),
       mul_le_mul_of_nonneg_left hp hg]
+
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def gridDefectBase (d Q : ℝ) :=
   defectPrice (10/CV) d (gridRadiusUpper Q) (gridProfileLogBase d γ₁ Q)
@@ -758,22 +749,18 @@ theorem eventual_grid_price_restore (hd : 0 < d) (Q : ℝ) (hU : 0 ≤ U) :
   rw [one_div]
   exact hF.mono (hf.trans (mul_le_mul_of_nonneg_left hx (gridStepForce_nonneg Q hU))) hσ
 
-end CriticalNS.Scheme
-
-end Shard_GridResidualScale
-
-section Shard_DampedCorrectedGrid
+end
 
 /-!
-# Pre-Pulse Momentum Equation on the Realized Grid
+## Pre-Pulse Momentum Equation on the Realized Grid
 
 Uses an arbitrary collection of orbits, correction potentials, and time representatives returned by simultaneous selection. Choosing a common starting point,
 the conclusion holds for every step, every admissible final wavelength, and every integration interval containing all active windows.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
+variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set Filter ChoiceSpace
@@ -860,17 +847,17 @@ theorem eventual_corrected_step (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
   obtain ⟨h₀,h₁⟩ := hpr n k t hℓ hℓ'
   exact ht.mono h₀ h₁
 
+end
+
 end CriticalNS.Scheme
 
-end Shard_DampedCorrectedGrid
-
-section Shard_SlowBudget
+namespace CriticalNS.Slow
 
 /-!
-# Residual Restoration Budget under Parametric Logarithmic Scales
+## Residual Restoration Budget under Parametric Logarithmic Scales
 -/
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Slow
+
+section
 
 open Scale Filter Damped CriticalNS.Fourier CriticalNS.Scheme
 open scoped Real ENNReal Topology
@@ -968,15 +955,15 @@ private theorem eventual_price_restore (hr : 0 ≤ r) (hd : 0 < d) (hgh : g < h)
   intro n F hf
   exact budget_next hN hd hf (hp n)
 
-end CriticalNS.Slow
+end
 
-end Shard_SlowBudget
+/-!
+## Slow Grid
 
-section Shard_SlowGrid
+Compare amplitudes and region scales between the standard and slow paces, allowing direct reuse of the logarithmic losses from the original grid profiles.
+-/
 
-/-! Compare amplitudes and region scales between the standard and slow paces, allowing direct reuse of the logarithmic losses from the original grid profiles. -/
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Slow
+section
 
 open Scale Filter Damped CriticalNS.Fourier CriticalNS.Scheme Pulse Hill
 open scoped Real ENNReal Topology
@@ -1030,6 +1017,8 @@ theorem eventually_polynomial_decay {θ ε C p : ℝ} (hK : 0 < K) (hθ : θ < p
   rw [Real.rpow_natCast] at hh
   refine lt_of_eq_of_lt ?_ (mul_lt_mul_of_pos_right hh (Real.rpow_pos_of_pos hb (-θ)))
   rw [mul_assoc _ (B K N n ^ (-(p-θ))),← Real.rpow_add hb,show -(p-θ) + -θ = -p by ring]
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem gridDefect_scale (hd : 0 < d) (hK : 0 ≤ K) (hN : 1 ≤ N) (hKN : K ≤ N) (hM : M ≤ 10) (Q : ℝ) :
     defectPrice (M/CV) (δ d γ₁ K N n) (gridRadiusUpper Q)
@@ -1116,18 +1105,19 @@ theorem eventual_grid_price_restore {r : ℝ} (hr : 0 ≤ r) (hK : r + shellExp 
   rw [one_div]
   simpa only [show (4 : ℝ) = (↑(4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast] using hF.mono hf hσ
 
+end
 
 end CriticalNS.Slow
 
-end Shard_SlowGrid
-
-section Shard_RateBudget
-
-/-! Cross-step budget for both paces. The force margin for the slow pace is 28 − 20 − 2, and the margin for the realized Laplace step is 28 − 9. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Pace
 
+/-!
+## Rate Budget
+
+Cross-step budget for both paces. The force margin for the slow pace is 28 − 20 − 2, and the margin for the realized Laplace step is 28 − 9.
+-/
+
+variable [CriticalNS.Scale.Exponents]
 open Scale Filter
 open scoped Real Topology
 
@@ -1189,19 +1179,15 @@ theorem eventual_laplace_factor (Q : ℝ) (hX : 0 ≤ X) (j : ℕ) (hj : (j : �
   · simpa only [B, ite_eq_left hs] using hl n
   · simpa only [B, ite_eq_right hs] using hc n
 
-
 end CriticalNS.Pace
 
-end Shard_RateBudget
-
-section Shard_GridMixScale
-
-/-! Prior-kernel budget for mixed stresses, using only the weighted sum of prior amplitudes times radii together with a uniform logarithmic upper bound. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
-variable (pace : Pace)
+/-!
+## Grid Mix Scale
+
+Prior-kernel budget for mixed stresses, using only the weighted sum of prior amplitudes times radii together with a uniform logarithmic upper bound.
+-/
 
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill
 open scoped Real Topology ENNReal
@@ -1222,6 +1208,10 @@ private theorem priorPairCoefficient_le {A A' K K' : ℝ}
   unfold priorPairCoefficient
   gcongr
 
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
+
+omit [CriticalNS.Scale.Exponents] in
 private theorem priorPairCoefficient_sum_le (hP : 0 ≤ P) (hC : 0 ≤ C) (hJ : 0 ≤ J)
     (hj : J ≤ J₀) (hS : ∀ j ∈ I, 0 ≤ S j) (hs : ∑ j ∈ I, S j ≤ Z)
     (hK : ∀ j ∈ I, 0 ≤ J' j ∧ J' j ≤ J₀) :
@@ -1236,6 +1226,7 @@ private theorem priorPairCoefficient_sum_le (hP : 0 ≤ P) (hC : 0 ≤ C) (hJ : 
     _ ≤ _ := priorPairCoefficient_le hP hC (hJ.trans hj) le_rfl (Finset.sum_nonneg hS)
       hs (hJ.trans hj) le_rfl
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem mixCoefficient_le (C : ℝ) (hP : 0 ≤ P) (hR : 0 ≤ R)
     (hj : J ≤ J₀) (ht : T ≤ T₀) :
     mixCoefficient 48 P C J T R ≤ mixCoefficient 48 P C J₀ T₀ R := by
@@ -1250,6 +1241,7 @@ private theorem mixCoefficient_le (C : ℝ) (hP : 0 ≤ P) (hR : 0 ≤ R)
 @[expose] def fixedMix (P C J Z R : ℝ) :=
   mixCoefficient 48 P C J (priorPairCoefficient Z J P C J) R
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem fixedMix_nonneg (hP : 0 ≤ P) (hC : 0 ≤ C) (hJ : 0 ≤ J)
     (hZ : 0 ≤ Z) (hR : 0 ≤ R) : 0 ≤ fixedMix P C J Z R := by
   have hm := entryMassCost_pos
@@ -1261,6 +1253,7 @@ private theorem fixedMix_nonneg (hP : 0 ≤ P) (hC : 0 ≤ C) (hJ : 0 ≤ J)
   unfold fixedMix mixCoefficient waveMassCost newPairCoefficient
   positivity
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem fixedMix_scale {x : ℝ} (hP : 0 ≤ P) (hC : 0 ≤ C) (hZ : 0 ≤ Z) (hR : 0 ≤ R)
     (hx : 1 ≤ x) : fixedMix P C (J*x) Z R ≤ fixedMix P C J Z R * x := by
   have h := fixedMix_nonneg hP hC (le_refl (0:ℝ)) hZ hR
@@ -1322,5 +1315,3 @@ theorem eventual_grid_mix (hd : 0 < d) (Q : ℝ)
     simpa [η] using (hs n).le
 
 end CriticalNS.Scheme
-
-end Shard_GridMixScale

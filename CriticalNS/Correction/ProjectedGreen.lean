@@ -25,16 +25,19 @@ Monograph chapter `CriticalNS.Correction.ProjectedGreen` consolidating 10 topolo
 public section
 noncomputable section
 
-section Shard_PeriodicEnergy
-
-/-! The absolute kinetic energy error on the unit torus equals the sum of diagonal integrals of the periodic error tensor. -/
 
 namespace CriticalNS.Hill
+
+/-!
+## Periodic Energy
+
+The absolute kinetic energy error on the unit torus equals the sum of diagonal integrals of the periodic error tensor.
+-/
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
 
-open Fourier Pulse Scale
+open CriticalNS.Fourier Pulse Scale
 open scoped Real
 
 variable {a : ℝ} {K : Kernel} {ξ : Vec}
@@ -49,13 +52,15 @@ theorem translated_energy_eq {u : Slice} (c : Torus) (A : ℝ) :
 
 end CriticalNS.Hill
 
-end Shard_PeriodicEnergy
-
-section Shard_PrefixAlgebra
-
-/-! §3. Linear differential operators distribute termwise over finite signed sums on smooth data. -/
-
 namespace CriticalNS.Damped
+
+/-!
+## Prefix Algebra
+
+§3. Linear differential operators distribute termwise over finite signed sums on smooth data.
+-/
+
+section
 
 open Set MeasureTheory Chart PDE.Analysis PDE.Analysis.ODE CriticalNS.Fourier CriticalNS.Scheme
 open scoped NNReal
@@ -194,20 +199,16 @@ theorem transportedCommutator_prefix (hL : 0 < L) (h₀ : 0 < r₀)
   have hi := (Finset.mem_filter.mp hj).1
   exact smooth_dyadic_solution hL h₀ hv hr (hs j hi) (hY j hi)
 
-end CriticalNS.Damped
-
-end Shard_PrefixAlgebra
-
-section Shard_DampedChosen
+end
 
 /-!
-# From Selected Signed Dyadic Blocks to Two-Time Prefixes
+## From Selected Signed Dyadic Blocks to Two-Time Prefixes
 
 The only estimate required from selection is the full-block norm at the final cell time; the additional heat-age variable w is arbitrary nonnegative.
 First propagate full blocks, then concatenate intervals, and finally apply Abel summation; all three steps preserve internal cancellations.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier CriticalNS.DyadicIntervals Set
 open scoped ENNReal
@@ -363,7 +364,6 @@ private theorem active_prefix (hpq : p ≤ q) (hmono : MonotoneOn s (↑(Finset.
     have h₃ : j ∈ Finset.Ico p q := Finset.mem_Ico.mpr ⟨h₁, by omega⟩
     exact Finset.mem_filter.mpr ⟨h₃, (hmono h₃ hm' (by omega)).trans hs⟩
 
-
 variable {ω : ℤ → ℝ → ℝ} {W : ℝ}
 
 /-- Prefixes start from the left end of the whole dyadic tree, so only n+1 blocks are needed;
@@ -423,15 +423,15 @@ theorem TransportOn.prefix_Ainf {B K c : ℝ} (hv : TransportOn v a b)
   congr 1
   ring
 
-end CriticalNS.Damped
+end
 
-end Shard_DampedChosen
+/-!
+## Prefix Continuous
 
-section Shard_PrefixContinuous
+§3. With terminal and initial times fixed, joint continuity holds in the intermediate time and spatial position.
+-/
 
-/-! §3. With terminal and initial times fixed, joint continuity holds in the intermediate time and spatial position. -/
-
-namespace CriticalNS.Damped
+section
 
 open Set MeasureTheory Chart PDE.Analysis PDE.Analysis.ODE CriticalNS.Fourier CriticalNS.Scheme
 open scoped NNReal ContDiff
@@ -580,20 +580,16 @@ theorem solutionCommutator_integral (hL : 0 < L) (h₀ : 0 < r₀)
   erw [partialsSlice_smul (smooth_advect hfield hu hκ hp hq hr' ht hD)]
   rfl
 
-end CriticalNS.Damped
-
-end Shard_PrefixContinuous
-
-section Shard_DampedColumn
+end
 
 /-!
-# Actual Columns Prior to Selection
+## Actual Columns Prior to Selection
 
 Compress the heat age at the input end first, with the transport endpoint fixed at the final cell time u of the block.
 The column normalization factor d²/(τ σ(d)) renders the L∞ endpoint scale-free and gives d³ at the L¹ endpoint.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier Set MeasureTheory
 open scoped ENNReal
@@ -757,15 +753,19 @@ theorem scaledEntry_center {ι : Type} [Fintype ι] {F : ι → Slice} {w : ι �
   simpa only [Finset.sum_apply, scaledEntry_smul (hF _), Pi.smul_apply, smul_eq_mul,
     Pi.zero_apply] using congrFun hb.symm x
 
+end
+
 end CriticalNS.Damped
 
-end Shard_DampedColumn
-
-section Shard_GreenExterior
-
-/-! Away from the new pulse center, control the velocity on a source-free ball via projected test functions; the integrated norm of the source equals the mass exactly, with constants uniform in the smoothing scale. -/
-
 namespace CriticalNS.Hill
+
+/-!
+## Green Exterior
+
+Away from the new pulse center, control the velocity on a source-free ball via projected test functions; the integrated norm of the source equals the mass exactly, with constants uniform in the smoothing scale.
+-/
+
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -841,16 +841,15 @@ private theorem defect_exterior (ha : 0 < a) (ha' : a ≤ 1/100) (hK : K.rOut �
   unfold exteriorCost
   ring
 
+end
 
-end CriticalNS.Hill
+/-!
+## Green Estimate
 
-end Shard_GreenExterior
+Periodic comparison for Lemma 2.4: propagate bounds from the source-free region into the core via Euclidean harmonic means on a fixed annulus, with constants depending only on derivative order.
+-/
 
-section Shard_GreenEstimate
-
-/-! Periodic comparison for Lemma 2.4: propagate bounds from the source-free region into the core via Euclidean harmonic means on a fixed annulus, with constants depending only on derivative order. -/
-
-namespace CriticalNS.Hill
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -890,19 +889,17 @@ theorem green_comparison (ha : 0 < a) (ha' : a ≤ 1/100) (hK : K.rOut ≤ 1)
   rw [greenCost,div_mul_eq_mul_div,le_div_iff₀' (by positivity),mul_assoc]
   exact hh
 
-
-end CriticalNS.Hill
-
-end Shard_GreenEstimate
-
-section Shard_ProjectedEnergy
+end
 
 /-!
+## Projected Energy
+
 Compute the energy of a Hill periodic velocity with compactly supported input. Self-adjointness of the projection eliminates the long-tail logarithm,
 and the convolution commutator yields the quadratic remainder in the smoothing width.
 -/
 
-namespace CriticalNS.Hill
+section
+
 open MeasureTheory Chart CriticalNS.Fourier Pulse
 open scoped Real RealInnerProductSpace ContDiff
 
@@ -1107,18 +1104,18 @@ theorem GreenComparison.periodic_energy_nonneg (h : GreenComparison a K ξ H) (h
   positivity
 
 /-! Scale l, amplitude b, and translation center c are all retained; the multiplier A may be any real number. -/
-end CriticalNS.Hill
 
-end Shard_ProjectedEnergy
-
-section Shard_PeriodicLemma
+end
 
 /-!
+## Periodic Lemma
+
 Five conclusions of public Lemma 2.4. Spatial variables lie on the unit torus with physical length scaled by D
 and volume D³ dx; the mollification term retains quadratic order, and the periodic energy term needs no logarithm.
 -/
 
-namespace CriticalNS.Hill
+section
+
 open MeasureTheory Chart CriticalNS.Fourier Pulse
 open scoped Real
 
@@ -1130,18 +1127,19 @@ theorem velocityCost_pos : 0 < velocityCost := by
   unfold velocityCost valueTailCost gradientTailCost
   positivity
 
+end
+
 end CriticalNS.Hill
 
-end Shard_PeriodicLemma
-
-section Shard_PeriodicPulse
+namespace CriticalNS.Pulse
 
 /-!
+## Periodic Pulse
+
 The actual impulse has center y on the unit torus and physical radius r, in length units of l.
 The condition that the Green remainder is less than 1/4 is retained directly inside the kernel of the compensatory window.
 -/
 
-namespace CriticalNS.Pulse
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale Energy
 open scoped Real
 
@@ -1241,6 +1239,5 @@ theorem profile_gradient_top (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
 variable {ι : Type*} {I : Finset ι} {amps rad : ι → ℝ} {center : ι → Torus}
   {dirs : ι → Vec} {z : Slice}
 
-end CriticalNS.Pulse
 
-end Shard_PeriodicPulse
+end CriticalNS.Pulse

@@ -30,16 +30,17 @@ Monograph chapter `CriticalNS.Correction.PositionTails` consolidating 15 topolog
 public section
 noncomputable section
 
-section Shard_OrbitLaw
-
-/-! A single option uses all 24 rotated copies simultaneously; the selection probability is divided by 24, with the remaining mass assigned to the empty primary option.
-Compensatory directions are sampled after choosing the primary type, and the empty primary option samples according to its own compensatory amplitude. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Orbit Law
+
+A single option uses all 24 rotated copies simultaneously; the selection probability is divided by 24, with the remaining mass assigned to the empty primary option.
+Compensatory directions are sampled after choosing the primary type, and the empty primary option samples according to its own compensatory amplitude.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Directions ChoiceSpace
 open scoped ENNReal
@@ -104,19 +105,17 @@ private theorem attach_mean (hc : ∀ φ : SpatialTest, Continuous fun x => q x 
 
 end Orbit
 
-
 end CriticalNS.Scheme
 
-end Shard_OrbitLaw
-
-section Shard_PositionTail
+namespace CriticalNS.Fourier
 
 /-!
+## Position Tail
+
 Spatial tail terms for initial-position multipliers. Weight transfer requires only that the two sets be separated by at least ρ,
 retaining d⁻ᵏ and (1 + ρ/d)⁻ᵖ for arbitrary coordinate derivatives and integer decay orders.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory Chart Damped Set
 open scoped Real
 
@@ -229,13 +228,13 @@ private theorem positionBand_tail (hD : 0 < D) (h₀ : 0 < d₀) (hρ : 0 ≤ ρ
 
 end CriticalNS.Fourier
 
-end Shard_PositionTail
-
-section Shard_PriorInteraction
-
-/-! Product of the old small kernel and the new impulse: differentiate first, then select a controlled factor at each point. -/
-
 namespace CriticalNS.Pulse
+
+/-!
+## Prior Interaction
+
+Product of the old small kernel and the new impulse: differentiate first, then select a controlled factor at each point.
+-/
 
 open Set Filter
 open scoped Topology ContDiff
@@ -349,16 +348,17 @@ theorem drift_exponents [CriticalNS.Scale.Exponents] (hb : 0 < b) :
     (congr 1; dsimp only [driftVelExp, driftGradExp, driftEnergyDecay, driftForceDecay,
       driftSepDecay, separationExp, timeStepExp]; ring)
 
-
 end CriticalNS.Pulse
 
-end Shard_PriorInteraction
-
-section Shard_ProductTail
-
-/-! Tail mass of the product weight: integrate in one dimension first and slice by coordinates, avoiding a coarse three-dimensional isotropic bound. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Product Tail
+
+Tail mass of the product weight: integrate in one dimension first and slice by coordinates, avoiding a coarse three-dimensional isotropic bound.
+-/
+
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -435,7 +435,6 @@ private theorem slab_integral {w : ℝ → ℝ} (i : Axis) {S : Set ℝ} (hs : M
   rw [Fin.prod_univ_three]
   fin_cases i <;> simp [f, integral_indicator hs] <;> ring
 
-
 private theorem radial_union {r : ℝ} (hr : 0 < r) {f : Vec → ℝ} (hf : Integrable f)
     (hp : ∀ x, 0 ≤ f x) :
     (∫ x in {x : Vec | Real.sqrt 3 * r ≤ ‖x‖}, f x) ≤
@@ -503,19 +502,18 @@ private theorem positiveKernel_tail {r : ℝ} (hr : 0 < r) :
   rw [integral_const_mul,mul_div_assoc]
   exact mul_le_mul_of_nonneg_left (product_tail hr) upperMass_nonneg
 
-end CriticalNS.Scheme
+end
 
-end Shard_ProductTail
+/-!
+## Orbit Options
 
-section Shard_OrbitOptions
+Full options in §5. The compensatory amplitude depends only on the discrete primary type; position and continuous orientation do not enter amplitude selection.
+-/
 
-/-! Full options in §5. The compensatory amplitude depends only on the discrete primary type; position and continuous orientation do not enter amplitude selection. -/
-
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Directions ChoiceSpace
 open scoped ENNReal
@@ -585,19 +583,17 @@ theorem option_mean (μ : Measure (Primary ι)) [IsProbabilityMeasure μ]
     (u := fun p => residualOrbit (compensation hab hA hac D R p)) (continuous_orbit hc)
     (continuous_orbit hu) hz φ).trans (orbitLaw_mean hc rfl φ)
 
+end
 
 end CriticalNS.Scheme
 
-end Shard_OrbitOptions
-
-section Shard_PlacementScale
-
-/-! Exact exponents for orbit placement, using only the lower bound on dyadic cell length and retaining the relative travel of the old orbit. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Pulse
 
-variable (pace : Pace)
+/-!
+## Placement Scale
+
+Exact exponents for orbit placement, using only the lower bound on dyadic cell length and retaining the relative travel of the old orbit.
+-/
 
 open Set Filter
 open scoped Topology ContDiff
@@ -611,6 +607,9 @@ private theorem placement_powers (hb : 0 < b) (a c : ℝ) (j k : ℕ) :
   rw [← Real.rpow_mul_natCast hb.le, ← Real.rpow_mul_natCast hb.le, ← Real.rpow_sub hb]
   congr 1
   ring
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 private theorem exclusion_scales (hb : 0 < b) (hℓ : b ^ (-γ₂) ≤ ℓ) :
     separation b ^ 2 / ℓ ^ 3 ≤ b ^ (-pairExclusionDecay) ∧
@@ -693,16 +692,15 @@ theorem window_cost_small (hC : 0 ≤ C) (hH : 0 ≤ H) :
   exact hN n ℓ 5 (6*n) hℓ (by norm_num) le_rfl (by positivity)
     (by rw [Real.rpow_one, m]; linarith [(Nat.cast_nonneg (α := ℝ) N)])
 
-
 end CriticalNS.Pulse
 
-end Shard_PlacementScale
-
-section Shard_KernelTail
-
-/-! The Euclidean pushforward of a positive kernel equals the torus kernel measure; tail bounds hold for arbitrary measurable sets. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Kernel Tail
+
+The Euclidean pushforward of a positive kernel equals the torus kernel measure; tail bounds hold for arbitrary measurable sets.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -764,21 +762,17 @@ private theorem positive_tail (hh : 0 < h) (hr : 0 < r) {s : Set Torus} (hs : Me
 
 end CriticalNS.Scheme
 
-end Shard_KernelTail
-
-section Shard_RadiusWindow
-
-/-! Windows of length 4τ. Since the squared radius is proportional to e, c and the spatial scaling cancel completely in the relative error,
-retaining the step parameter δ; an active threshold of 2η loses a factor of 2, whereas 6η reduces it to 2/3. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
-variable (pace : Pace)
+/-!
+## Radius Window
+
+Windows of length 4τ. Since the squared radius is proportional to e, c and the spatial scaling cancel completely in the relative error,
+retaining the step parameter δ; an active threshold of 2η loses a factor of 2, whereas 6η reduces it to 2/3.
+-/
 
 open Set Filter
 open scoped Topology NNReal
-
 
 open Radial
 variable {E : ℝ → ℝ} {K : ℝ≥0} {b a c d g s t : ℝ}
@@ -794,6 +788,10 @@ private theorem windowRate_eq (K : ℝ) (hb : 0 < b) (a g : ℝ) :
 private theorem windowRate_nonneg (K : ℝ≥0) (hb : 0 < b) (ha : 0 < a) (g : ℝ) :
     0 ≤ windowRate K b a g := by unfold windowRate; positivity
 
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
+
+omit [CriticalNS.Scale.Exponents] in
 private theorem energy_window (hK : LipschitzWith K E) (hb : 0 < b) (ha : 0 < a)
     (hst : |s-t| ≤ 4 * τ b) (g : ℝ) :
     |energyTime E b a s - energyTime E b a t| ≤ 4 * windowRate K b a g * η b g := by
@@ -801,12 +799,14 @@ private theorem energy_window (hK : LipschitzWith K E) (hb : 0 < b) (ha : 0 < a)
   rw [mul_assoc,windowRate_eq _ hb,mul_comm 4]
   exact mul_le_mul_of_nonneg_left ((div_le_iff₀ (τ_pos hb)).mpr hst) (by positivity)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem energy_window_active (hK : LipschitzWith K E) (hb : 0 < b) (ha : 0 < a)
     (hst : |s-t| ≤ 4 * τ b) (h : windowRate K b a g < 1)
     (ht : 6 * η b g ≤ energyTime E b a t) : 2 * η b g < energyTime E b a s := by
   have hm := (abs_le.mp (energy_window hK hb ha hst g)).1
   linarith [mul_lt_mul_of_pos_right h (η_pos hb g)]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem relative_of_square {x y q : ℝ} (hx : 0 ≤ x) (hy : 0 < y)
     (he : |x^2-y^2| ≤ q * y^2) : |x-y| / y ≤ q := by
   rw [sq_sub_sq,abs_mul,abs_of_pos (add_pos_of_nonneg_of_pos hx hy),mul_comm (x+y)] at he
@@ -815,6 +815,7 @@ private theorem relative_of_square {x y q : ℝ} (hx : 0 ≤ x) (hy : 0 < y)
   rw [mul_assoc,← sq]
   exact le_trans (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left hx) (abs_nonneg _)) he
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem radius_window {w : ℝ} (hw : 0 < w) (he : ∀ t, 0 ≤ E t) (hK : LipschitzWith K E)
     (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) (hst : |s-t| ≤ 4 * τ b)
     (ht : w * η b g ≤ energyTime E b a t) :
@@ -836,7 +837,6 @@ private theorem radius_window {w : ℝ} (hw : 0 < w) (he : ∀ t, 0 ≤ E t) (hK
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left ht
     (by positivity : 0 ≤ 4/w * windowRate K b a g))
   field_simp
-
 
 theorem zeta_small (n : ℕ) : zeta n ≤ 1/160 := Radial.zeta_small_base n
 
@@ -895,7 +895,6 @@ theorem eventually_window_rate (K : ℝ≥0) (hd : 0 < d) (hg : 0 ≤ g) (h4 : g
     (mul_le_mul_of_nonneg_left (pace.δ_le_start hd hg N n) K.coe_nonneg)
       (Real.rpow_pos_of_pos (pace.B_pos N n) _).le) h
 
-
 theorem active_window (he : ∀ t, 0 ≤ E t) (hK : LipschitzWith K E)
     (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) {n : ℕ}
     (h : windowRate K b a g < zeta n/20)
@@ -911,7 +910,6 @@ theorem active_window (he : ∀ t, 0 ≤ E t) (hK : LipschitzWith K E)
   intro s hs t ht
   exact (radius_window (by norm_num : (0:ℝ) < 2) he hK hc hb ha
     (hlen s hs t ht) (hp t ht).le).trans_lt (by linarith)
-
 
 theorem eventually_radius_gain (he : ∀ t, 0 ≤ E t) (hc : 0 < c) (hd : 0 < d)
     (hg : 0 ≤ g) {p A : ℝ} (hp : p < 1 - g/2) (hA : 0 ≤ A) :
@@ -940,16 +938,15 @@ theorem eventually_radius_min (he : ∀ t, 0 ≤ E t) (hc : 0 < c) (hd : 0 < d) 
   exact h.le.trans (mul_le_of_le_one_left (shellRadius_nonneg hc.le (pace.B_pos N n)
     (pace.δ_pos hd γ₁ N n) E t) ((zeta_small n).trans (by norm_num)))
 
-
 end CriticalNS.Scale
 
-end Shard_RadiusWindow
-
-section Shard_ConvolutionTail
-
-/-! Separate the two tail terms on the preimage under addition, keeping the respective decays of the positive kernel and the band kernel. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Convolution Tail
+
+Separate the two tail terms on the preimage under addition, keeping the respective decays of the positive kernel and the band kernel.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -1083,21 +1080,17 @@ private theorem positionAverage_tail (hD : 0 < D) (h₀ : 0 < d₀) (hr : 0 < ρ
 
 end CriticalNS.Scheme
 
-end Shard_ConvolutionTail
-
-section Shard_LocalNumbers
+namespace CriticalNS.Scale
 
 /-!
+## Local Numbers
+
 Scalar weights for the §5 localized correction. Retain both bandwise sources first, then eliminate d via three mass bounds
 and one pointwise bound; terms where derivatives fall on the band use a mass bound without losing the minimum wavelength.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scale
-
 open Set Filter
 open scoped Topology NNReal
-
 
 open Damped
 variable {b d R X : ℝ}
@@ -1170,23 +1163,19 @@ theorem linearForce_le (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
   exact add_le_add le_rfl ((div_le_div_of_nonneg_right (linearStress_le hb hr hd) hd.le).trans_eq
     (by field_simp))
 
-
 end CriticalNS.Scale
 
-end Shard_LocalNumbers
-
-section Shard_PositionCost
+namespace CriticalNS.Scheme
 
 /-!
+## Position Cost
+
 Mass of the position cutoff and its quotient by min(d, 1), requiring only finite integral of the compactly supported input.
 Summing in (d/d₀)¹⁰ gives a cost free of both the band count and the reciprocal of the minimum wavelength.
 -/
 
-namespace CriticalNS.Scheme
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 variable {D d d₀ ρ : ℝ} {s : Set Torus} {F : TensorField}
 
@@ -1265,24 +1254,19 @@ private theorem sum_ratio (h₀ : 0 < d₀) (n : ℕ) :
   norm_num at h ⊢
   exact h
 
-
 end CriticalNS.Scheme
 
-end Shard_PositionCost
-
-section Shard_LocalMass
+namespace CriticalNS.Scale
 
 /-!
+## Local Mass
+
 The localized mass retains its original σ(d) decay at h = min d R. When the wavelength exceeds R,
 bound by volume times peak, retaining (R/d)³ and two additional negative powers of b.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scale
-
 open Set Filter
 open scoped Topology NNReal
-
 
 open Damped
 variable {b R d : ℝ}
@@ -1342,7 +1326,6 @@ private theorem localMass_interpolate (hb : 1 ≤ b) (hr : 1 ≤ R) (hd : 0 < d)
     field_simp
   exact ⟨hv,(div_le_div_of_nonneg_right hv (sq_nonneg _)).trans_eq (by field_simp)⟩
 
-
 theorem localMass_energy (hb : 1 ≤ b) (hr : 1 ≤ R) (hd : 0 < d) :
     let V := bandPeak b d * localMass b R d
     V ≤ 1/(b*d) ∧ V / (min d R)^2 ≤ 1/(b*d^3) := by
@@ -1356,20 +1339,20 @@ theorem localMass_energy (hb : 1 ≤ b) (hr : 1 ≤ R) (hd : 0 < d) :
     ((mul_le_of_le_one_left (sigma_pos hd).le h).trans (sigma_le_one _)) (by positivity)),
     h₂.trans (div_le_div_of_nonneg_right (sigma_le_one _) (by positivity))⟩
 
-
 end CriticalNS.Scale
-
-end Shard_LocalMass
-
-section Shard_PositionLoss
-
-/-! Loss from cutting off starting points in physical coordinates, allowing a continuous [0, 1] cutoff that equals 1 in the near region. -/
 
 namespace CriticalNS.Scheme
 
+/-!
+## Position Loss
+
+Loss from cutting off starting points in physical coordinates, allowing a continuous [0, 1] cutoff that equals 1 in the near region.
+-/
+
+section
+
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 variable {D d d₀ ρ Q : ℝ} {s : Set Torus} {F : TensorField}
     {χ : Torus → ℝ} {w : Dir → Torus → ℝ}
@@ -1442,7 +1425,6 @@ private theorem removed_band (hD : 0 < D) (h₀ : 1 ≤ d₀) (hr : 0 < ρ) (j :
       (mul_nonneg hp hm))) (by positivity : 0 ≤ 54 * lowCost (2*π/2))).trans_eq ?_
   ring
 
-
 variable {n : ℕ} {m : Fin (n+1) → Dir → Torus → ℝ}
 
 @[expose] def lossRate (d₀ ρ : ℝ) :=
@@ -1479,19 +1461,18 @@ private theorem weightedLoss_le (hD : 0 < D) (h₀ : 1 ≤ d₀) (hr : 0 < ρ)
   unfold lossRate
   ring
 
-end CriticalNS.Scheme
+end
 
-end Shard_PositionLoss
+/-!
+## Start Change
 
-section Shard_StartChange
+After modifying the starting-point density, the expectation difference over the whole window is controlled by the removed mass; the empty option evaluates to zero.
+-/
 
-/-! After modifying the starting-point density, the expectation difference over the whole window is controlled by the removed mass; the empty option evaluates to zero. -/
-
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Pulse ChoiceSpace
 open scoped ENNReal
@@ -1555,7 +1536,6 @@ private theorem expectation_diff (D : ℝ) (hg : 0 < γ) (Q : ℝ) (hd : ∀ b, 
   exact startWeight_diff D hg (travelLength_pos Q (hd b)) (hw b e) (hχ.mul (hw b e))
     (hp b e) (fun x => mul_nonneg (hc x) (hp b e x))
     (hf.comp (continuous_inr.comp (continuous_const.prodMk continuous_id))) (hb b e)
-
 
 @[expose] def primaryMean (D γ Q τ : ℝ) (d : ι → ℝ) (w : ι → Dir → Torus → ℝ)
     [IsFiniteMeasure (primaryLaw D γ Q d w)] : Residual :=
@@ -1629,22 +1609,19 @@ private theorem removedResidual_bounds (hD : 0 < D) (hγ : 0 < γ) (hτ : 0 < τ
       (single_bounds hD hγ hl hτ e y).2 φ hφ).trans_eq ?_
     ring
 
-end CriticalNS.Scheme
-
-end Shard_StartChange
-
-section Shard_PositionLaw
+end
 
 /-!
+## Position Law
+
 Position bands including the zero mode in the local construction. Choose the starting-point density first so the expectation identity holds for all cell widths;
 the truncated weight need not remain band-limited.
 -/
 
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Pulse ChoiceSpace
 open scoped ENNReal
@@ -1696,7 +1673,6 @@ private theorem position_starts (hD : 0 < D) (h₀ : 1 ≤ d₀) (h₂ : d₀ < 
         (fun b => (hh b).2.1.1) φ, ← positionBand_residual_sum hD h hF n,
       LinearMap.sum_apply]
     rfl
-
 
 private theorem position_zero_law {w : Fin (n+1) → Dir → Torus → ℝ}
     (hD : 0 < D) (h₀ : 0 < d₀) (hg : 0 < γ)
@@ -1759,6 +1735,6 @@ theorem position_law (hD : 0 < D) (h₀ : 1 ≤ d₀) (h₂ : d₀ < 2) (hr : 0 
     primaryMean_apply,he]
   rw [mul_sub, inv_mul_cancel_left₀ ht.ne',sub_sub_cancel]
 
-end CriticalNS.Scheme
+end
 
-end Shard_PositionLaw
+end CriticalNS.Scheme

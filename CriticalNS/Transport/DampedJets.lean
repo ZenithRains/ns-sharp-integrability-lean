@@ -47,18 +47,17 @@ Monograph chapter `CriticalNS.Transport.DampedJets` consolidating 12 topological
 public section
 noncomputable section
 
-section Shard_AtlasHigherEquation
+/-! ## Atlas Higher Equation -/
+
+section
 
 /-
 Extracted from PDEAtlas, PDE/Analysis/ODE/Flow/HigherEstimates.lean at c11d50e04cce483dad4da0d43d70e4bbec6150da.
 Adapted for this project. Kept lines 55 to 214 and selected the required flow modules.
 -/
 
-
-
 open Set Filter Metric ContinuousLinearMap MeasureTheory
 open scoped NNReal Topology Interval
-
 
 namespace PDE.Analysis.ODE
 
@@ -66,18 +65,19 @@ universe u
 
 section Integral
 
-variable {E F : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E F : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] {G : ℝ → E → F} {a b t r : ℝ}
 
-omit [FiniteDimensional ℝ E] in
 /-! For a smooth family of order `m`, the derivatives of order `j ≤ m` at a fixed point are
 continuous in time. -/
-omit [FiniteDimensional ℝ E] in
+
 /-- A smooth family is continuous in time at a fixed point. -/
 theorem continuousOn_slice {m : ℕ} (hG : IsSmoothFamilyOn m G (Icc a b)) (x : E) :
     ContinuousOn (fun ρ ↦ G ρ x) (Icc a b) :=
   hG.continuousOn.comp (continuous_id.prodMk continuous_const).continuousOn
     fun _ hρ ↦ ⟨hρ, mem_univ _⟩
+
+variable [FiniteDimensional ℝ E]
 
 /-- **Differentiation under the integral sign** for a smooth family of order one. -/
 private theorem hasFDerivAt_integral_of_isSmoothFamilyOn
@@ -124,20 +124,18 @@ end Flow
 
 end PDE.Analysis.ODE
 
-end Shard_AtlasHigherEquation
+end
 
-section Shard_DampedBernstein
+namespace CriticalNS.Fourier
 
 /-!
-# Local Weighted Bernstein Bounds for Band-Limited Functions
+## Local Weighted Bernstein Bounds for Band-Limited Functions
 
 Derivative estimates at x use only a polynomially growing upper bound centered
 at x. The low-pass scale r may be smaller than the slow-variation scale h of
 the envelope, with constants given directly by weighted moments of the
 corresponding Euclidean inverse transform.
 -/
-
-namespace CriticalNS.Fourier
 
 open MeasureTheory UnitAddTorus
 
@@ -201,14 +199,13 @@ theorem weighted_bernstein_band {h Q A : ℝ} {p : ℕ} {f : Torus → ℝ}
   have h₂ := mul_le_mul_of_nonneg_left h₁ (pow_pos hQ' l.length).le
   rwa [← mul_assoc, ← mul_pow, mul_div_cancel₀ _ hQ'.ne', ← mul_assoc] at h₂
 
+
 end CriticalNS.Fourier
 
-end Shard_DampedBernstein
-
-section Shard_DampedDyadic
+namespace CriticalNS.Damped
 
 /-!
-# Retained Wavelengths and Geometric Summation for the Coarse Drift
+## Retained Wavelengths and Geometric Summation for the Coarse Drift
 
 The index i starts at 0 with wavelength L/2^i. The intermediate range includes
 the left endpoint and excludes the right endpoint. Geometric sums hold on
@@ -216,7 +213,7 @@ arbitrary finite subsets (including the empty set), with constants independent
 of the number of wavelengths.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Set
 
@@ -364,14 +361,10 @@ theorem sum_retained_inv_sq (hL : 0 < L) (hr : 0 < r) :
   norm_num at h
   exact h
 
-end CriticalNS.Damped
-
-end Shard_DampedDyadic
-
-section Shard_DampedMaximum
+end
 
 /-!
-# Maximum Principle for Finitely Many Components
+## Maximum Principle for Finitely Many Components
 
 The squares of weighted partial derivatives are compared individually along each
 trajectory. Subtracting an arbitrarily small positive slope before taking the
@@ -379,7 +372,7 @@ space-time maximum ensures that the one-sided derivative at the right endpoint
 suffices, avoiding differentiability of the absolute value across zero crossings.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Set Filter
 open scoped Topology
@@ -434,7 +427,6 @@ private theorem finite_maximum {S : Finset ι} {Y : ι → ℝ → ℝ} {A : ℝ
     hder.sub (((hasDerivWithinAt_id _ _).sub_const s).const_mul ε)
   have := slope_at_max ⟨hrs, (hr j hj).2⟩ (hm j hj) hF
   linarith
-
 
 /-- Suppose every component satisfies the equation with the same damping
 coefficient κ. If the remainder has absolute value at most μ times the current
@@ -496,15 +488,17 @@ private theorem damped_integral {S : Finset ι} {Y : ι → ℝ → ℝ} {A : �
     (hc.mono (uIcc_subset_Icc (left_mem_Icc.mpr hst) hr)).intervalIntegrable
     (hc.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc r) (hc r hr)
 
+end
+
 end CriticalNS.Damped
 
-end Shard_DampedMaximum
-
-section Shard_FlowVolume
-
-/-! Volume preservation via the variational equation and vanishing trace alone, allowing arbitrary initial times and degenerate closed intervals. -/
-
 namespace CriticalNS.Flow
+
+/-!
+## Flow Volume
+
+Volume preservation via the variational equation and vanishing trace alone, allowing arbitrary initial times and degenerate closed intervals.
+-/
 
 open Set MeasureTheory
 open scoped Matrix.Norms.Elementwise
@@ -582,15 +576,16 @@ theorem measurePreserving_of_variation (μ : Measure E) [μ.IsAddHaarMeasure]
   rw [det_eq_of_trace_zero hS (hJ x) (htr x) hs ht, hinit,
     show (ContinuousLinearMap.id ℝ E).det = 1 from LinearMap.det_id, abs_one]
 
+
 end CriticalNS.Flow
 
-end Shard_FlowVolume
-
-section Shard_Hill
-
-/-! Unit Hill vortex of Lemma 2.3; the cutoff radius provides a unified expression across the sphere. -/
-
 namespace CriticalNS.Hill
+
+/-!
+## Hill
+
+Unit Hill vortex of Lemma 2.3; the cutoff radius provides a unified expression across the sphere.
+-/
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -729,13 +724,13 @@ theorem norm_input (hξ : ‖ξ‖ = 1) (x : Vec) : ‖input ξ x‖ = k x := by
 
 end CriticalNS.Hill
 
-end Shard_Hill
-
-section Shard_PositiveSpectrum
-
-/-! Taking the squared modulus of the Fourier transform of the low-pass cutoff yields a nonnegative Schwartz function of spectral radius 4. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Positive Spectrum
+
+Taking the squared modulus of the Fourier transform of the low-pass cutoff yields a nonnegative Schwartz function of spectral radius 4.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier
 open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate Convolution SchwartzMap
@@ -802,14 +797,13 @@ theorem seed_band {ξ : Vec} (h : 4 ≤ ‖ξ‖) : 𝓕 (fun y => (seed y : ℂ
   rw [← he]
   exact seedSpectrum_zero (by rwa [norm_neg])
 
+
 end CriticalNS.Scheme
 
-end Shard_PositiveSpectrum
-
-section Shard_DampedFamily
+namespace CriticalNS.Damped
 
 /-!
-# Spatially Smooth Families Continuous in Time
+## Spatially Smooth Families Continuous in Time
 
 Time integration is treated as a linear equation depending on spatial
 parameters, and the inverse variation is likewise governed by a linear equation.
@@ -817,7 +811,7 @@ Both steps rely only on smooth dependence for linear equations, avoiding global
 Lipschitz exponents in quantitative estimates.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Set MeasureTheory ContinuousLinearMap PDE.Analysis PDE.Analysis.ODE
 open scoped NNReal
@@ -979,14 +973,10 @@ theorem material_fderiv {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 end Flow
 
-end CriticalNS.Damped
-
-end Shard_DampedFamily
-
-section Shard_DampedJets
+end
 
 /-!
-# Spatial Commutation Remainder for Damped Transport
+## Spatial Commutation Remainder for Damped Transport
 
 Each spatial derivative is weighted by the same length w. Ordered derivative
 lists record the differentiation order, distributing the product rule step by
@@ -994,7 +984,7 @@ step and bounding all terms at the same point via two local upper bounds,
 without spatial maxima or regularized absolute values.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Hill
 open scoped ContDiff
@@ -1254,7 +1244,6 @@ theorem jet_remainder_le {x : Vec} {S V : ℕ → ℝ} {B : ℝ}
       rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_fin, Nat.cast_ofNat,
         mul_assoc]
 
-
 /-- Reindexing directly exposes the increment in coefficients from order n to order n + 1. -/
 private theorem loss_succ (S V : ℕ → ℝ) (n m : ℕ) :
     loss S V (n + 1) m =
@@ -1291,15 +1280,17 @@ theorem loss_scale (S V : ℕ → ℝ) (c : ℝ) (n m : ℕ) :
     rw [loss, loss, ih, hb, hb]
     ring
 
+end
+
 end CriticalNS.Damped
 
-end Shard_DampedJets
-
-section Shard_PositiveWeight
-
-/-! Slow-variation bound for the three-dimensional product weight; setting n = 6 yields the exponent 36 in the positive-weight lemma. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Positive Weight
+
+Slow-variation bound for the three-dimensional product weight; setting n = 6 yields the exponent 36 in the positive-weight lemma.
+-/
 
 open MeasureTheory Set Filter
 open scoped Real ContDiff
@@ -1371,7 +1362,6 @@ theorem decayWeight_lower (u : Vec) (n : ℕ) :
   rw [div_le_iff₀ hpos]
   linarith
 
-
 private theorem decayWeight_upper (u : Vec) (n : ℕ) :
     decayWeight u n ≤ 1 / (1 + ‖u‖^2)^n := by
   unfold decayWeight
@@ -1419,12 +1409,10 @@ theorem decayWeight_smooth (n : ℕ) : ContDiff ℝ ∞ (fun u : Vec => decayWei
 
 end CriticalNS.Scheme
 
-end Shard_PositiveWeight
-
-section Shard_DampedBounds
+namespace CriticalNS.Damped
 
 /-!
-# Preserving Local Damping Order by Order
+## Preserving Local Damping Order by Order
 
 Here M is the envelope at the current point, and S j, V j control the (j + 1)-st
 derivatives of M and the drift, respectively. Rescaling the weight from d to θd
@@ -1432,8 +1420,6 @@ introduces an extra factor of θ in the damping remainder. Terms are compared
 first via the exact coefficient at each order, and then a single set of
 constants covers all iteration steps, frequency bands, time intervals, and k ≤ 6.
 -/
-
-namespace CriticalNS.Damped
 
 open Set
 open scoped ContDiff
@@ -1583,15 +1569,16 @@ theorem characteristic_estimate {A : ℝ} (hst : s ≤ t)
 
 end Along
 
+
 end CriticalNS.Damped
 
-end Shard_DampedBounds
-
-section Shard_WeightBounds
-
-/-! Smoothing a slowly varying weight by an integrable nonnegative kernel while retaining distinct weighted moments in upper and lower bounds. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Weight Bounds
+
+Smoothing a slowly varying weight by an integrable nonnegative kernel while retaining distinct weighted moments in upper and lower bounds.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier
 open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate Convolution SchwartzMap
@@ -1660,6 +1647,5 @@ theorem decayWeight_integrable {n : ℕ} (hn : 3 < 2*n) :
     Real.rpow_natCast, ← div_eq_mul_inv]
   exact decayWeight_norm_bound _ _
 
-end CriticalNS.Scheme
 
-end Shard_WeightBounds
+end CriticalNS.Scheme

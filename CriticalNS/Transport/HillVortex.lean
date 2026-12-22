@@ -28,15 +28,17 @@ Monograph chapter `CriticalNS.Transport.HillVortex` consolidating 10 topological
 public section
 noncomputable section
 
-section Shard_Period
-
-/-! Defines periodization via lattice sums of integrable functions, changing variables cell by cell while preserving exact integral constants. -/
 
 namespace CriticalNS.Chart
 
+/-!
+## Period
+
+Defines periodization via lattice sums of integrable functions, changing variables cell by cell while preserving exact integral constants.
+-/
+
 open Set Filter MeasureTheory
 open scoped Topology ENNReal ContDiff RealInnerProductSpace
-
 
 @[expose] def latticeEquiv : Index ≃ lattice.range := Equiv.ofInjective lattice lattice_injective
 
@@ -123,13 +125,15 @@ theorem integral_period_scaled {a : ℝ} (ha : 0 < a) (hf : Integrable f) :
 
 end CriticalNS.Chart
 
-end Shard_Period
-
-section Shard_HillDerivative
-
-/-! Directional derivatives of the Hill vortex; the coefficients dk and db yield the directional derivative upon multiplication by ⟪x, h⟫. -/
-
 namespace CriticalNS.Hill
+
+/-!
+## Hill Derivative
+
+Directional derivatives of the Hill vortex; the coefficients dk and db yield the directional derivative upon multiplication by ⟪x, h⟫.
+-/
+
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -257,16 +261,15 @@ private theorem deriv_flux (hu : HasDerivAt u h t) (hx : ‖u t‖ ≠ 1) (ξ : 
   exact (((deriv_coord hv i).mul (deriv_coord hv j)).sub (hi.mul_const (ξ j))).sub
     ((deriv_q hu hx ξ).mul_const (axis i j))
 
+end
 
-end CriticalNS.Hill
+/-!
+## Hill Lines
 
-end Shard_HillDerivative
+Sphere intersections along lines and integration by parts.
+-/
 
-section Shard_HillLines
-
-/-! Sphere intersections along lines and integration by parts. -/
-
-namespace CriticalNS.Hill
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -309,21 +312,21 @@ private theorem integral_axis_zero {f g : Vec → ℝ} (j : Axis)
     (fun x => hf.comp (continuous_const.add hp)) (fun x => ?_)
   exact ⟨_, sphere_finite x j, fun t ht => hd _ t (line_deriv x (axis j) t) ht⟩
 
+end
+
 end CriticalNS.Hill
 
-end Shard_HillLines
-
-section Shard_FlowTorus
+namespace CriticalNS.Chart
 
 /-!
-# Measure-Preserving Torus Maps from Euclidean Measure-Preserving Maps
+## Measure-Preserving Torus Maps from Euclidean Measure-Preserving Maps
 
 The preimage of a fundamental domain is again a fundamental domain. Comparing
 the measures of a periodic measurable set on two fundamental domains avoids
 requiring the map to send the central cube to itself.
 -/
 
-namespace CriticalNS.Chart
+section
 
 open MeasureTheory Set
 
@@ -364,15 +367,15 @@ theorem measurePreserving_torus_map (hF : ∀ x k, F (x + lattice k) = F x + lat
     MeasurePreserving (fun y => wrap (F (rep y))) dx dx :=
   (measurePreserving_wrap_map hF hvol).comp rep_preserving
 
-end CriticalNS.Chart
+end
 
-end Shard_FlowTorus
+/-!
+## Period Convolution
 
-section Shard_PeriodConvolution
+Periodization commutes with convolution when the kernel is compactly supported within half a period and the smoothed function is integrable on ℝ³.
+-/
 
-/-! Periodization commutes with convolution when the kernel is compactly supported within half a period and the smoothed function is integrable on ℝ³. -/
-
-namespace CriticalNS.Chart
+section
 
 open Set Filter MeasureTheory
 open scoped Topology ENNReal ContDiff RealInnerProductSpace
@@ -496,16 +499,19 @@ theorem summable_period_convolution_deriv {r : ℝ} (hf : Integrable f) (hc : Co
     ((hc.continuous_fderiv one_ne_zero).clm_apply continuous_const)
     ((hs.fderiv ℝ).comp_left (g := fun A : Vec →L[ℝ] ℝ => A h) rfl) h₁ x
 
+end
 
 end CriticalNS.Chart
 
-end Shard_PeriodConvolution
-
-section Shard_HillTravel
-
-/-! Pointwise cancellation in Lemma 2.3, treating the interior and exterior of the sphere uniformly via the antisymmetric part of the Jacobian. -/
-
 namespace CriticalNS.Hill
+
+/-!
+## Hill Travel
+
+Pointwise cancellation in Lemma 2.3, treating the interior and exterior of the sphere uniformly via the antisymmetric part of the Jacobian.
+-/
+
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -595,15 +601,15 @@ private theorem div_flux (hξ : ‖ξ‖ = 1) (x : Vec) (i : Axis) :
     dV_contract, ← Finset.mul_sum, div_V, hs, hq, mul_zero, add_zero]
   exact sub_eq_zero.mpr (by simpa only [inner_axis, axis_inner] using travel_direction hξ x (axis i))
 
-end CriticalNS.Hill
+end
 
-end Shard_HillTravel
+/-!
+## Hill Decay
 
-section Shard_HillDecay
+Pointwise decay at infinity in Lemma 2.3; the explicit constant C below is used solely to establish integrability.
+-/
 
-/-! Pointwise decay at infinity in Lemma 2.3; the explicit constant C below is used solely to establish integrability. -/
-
-namespace CriticalNS.Hill
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -797,7 +803,6 @@ private theorem dflux_decay (hξ : ‖ξ‖ = 1) (i j : Axis) (x : Vec) (hh : �
         8 / R x ^ 8 * R x * 1 * 1 + 176 / R x ^ 7 * 1 := by gcongr
     _ = _ := by field_simp; ring
 
-
 theorem integrable_decay {F : Type*} [NormedAddCommGroup F] {f : Vec → F} {C : ℝ} {n : ℕ}
     (hn : 3 < n) (hc : 0 ≤ C) (hm : AEStronglyMeasurable f)
     (hf : ∀ x, ‖f x‖ ≤ C / R x ^ n) : Integrable f := by
@@ -878,16 +883,15 @@ private theorem dflux_integrable (hξ : ‖ξ‖ = 1) (hh : ‖h‖ = 1) (i j : 
   integrable_decay (n := 7) (by decide) (by norm_num : (0 : ℝ) ≤ 448)
     (dflux_measurable ξ h i j).aestronglyMeasurable (fun x => dflux_decay hξ i j x hh)
 
+end
 
-end CriticalNS.Hill
+/-!
+## Hill Distribution
 
-end Shard_HillDecay
+Distributional identity and tensor integrals of Lemma 2.3, integrating by parts along coordinate lines and allowing linear-moment test functions.
+-/
 
-section Shard_HillDistribution
-
-/-! Distributional identity and tensor integrals of Lemma 2.3, integrating by parts along coordinate lines and allowing linear-moment test functions. -/
-
-namespace CriticalNS.Hill
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -1008,16 +1012,15 @@ private theorem integral_flux (hξ : ‖ξ‖ = 1) (i l : Axis) : (∫ x, flux �
   simp_rw [integral_mul_const] at hz
   simpa [mul_ite] using hz
 
+end
 
-end CriticalNS.Hill
+/-!
+## Hill Mass
 
-end Shard_HillDistribution
+Input mass and radial moments of the Hill vortex.
+-/
 
-section Shard_HillMass
-
-/-! Input mass and radial moments of the Hill vortex. -/
-
-namespace CriticalNS.Hill
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -1190,7 +1193,6 @@ theorem integral_cut_s {ξ : Vec} (hξ : ‖ξ‖ = 1) :
     integral_const_mul, integral_const_mul, integral_cut_sq] at he
   linarith
 
-
 variable {ξ : Vec}
 
 private theorem q_from_energy (hξ : ‖ξ‖ = 1) :
@@ -1251,7 +1253,6 @@ theorem integral_tensor (hξ : ‖ξ‖ = 1) (i j : Axis) :
   rw [hi] at he
   linarith
 
-
 theorem pot_weak_gradient (ξ : Vec) (j : Axis) {ψ : Vec → ℝ}
     (hψ : ContDiff ℝ 1 ψ) (hs : HasCompactSupport ψ) :
     (∫ x, pot ξ x * fderiv ℝ ψ x (axis j)) =
@@ -1277,16 +1278,17 @@ theorem pot_weak_gradient (ξ : Vec) (j : Axis) {ψ : Vec → ℝ}
   simp only [Pi.add_apply, integral_add h2i h3i] at h4
   exact eq_neg_of_add_eq_zero_right h4
 
+end
 
 end CriticalNS.Hill
 
-end Shard_HillMass
-
-section Shard_RadialMass
-
-/-! Radial integrals of the three-dimensional velocity and its first derivatives, retaining the exact logarithmic term and finite-radius corrections. -/
-
 namespace CriticalNS.Chart
+
+/-!
+## Radial Mass
+
+Radial integrals of the three-dimensional velocity and its first derivatives, retaining the exact logarithmic term and finite-radius corrections.
+-/
 
 open Set Filter MeasureTheory
 open scoped Topology ENNReal ContDiff RealInnerProductSpace
@@ -1375,5 +1377,3 @@ theorem ball_gradient (ha : 0 < a) (hr : 0 ≤ r) :
 
 
 end CriticalNS.Chart
-
-end Shard_RadialMass

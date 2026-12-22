@@ -21,16 +21,19 @@ Monograph chapter `CriticalNS.Correction.CellMisfits` consolidating 9 topologica
 public section
 noncomputable section
 
-section Shard_CellPosition
-
-/-! Primary law selection on actual spherical shells in §5. Layers 4 to 6 accommodate two tail bounds,
-and every nonempty starting point in the probability support lies in the closed 7th layer. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Cell Position
+
+Primary law selection on actual spherical shells in §5. Layers 4 to 6 accommodate two tail bounds,
+and every nonempty starting point in the probability support lies in the closed 7th layer.
+-/
+
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Radial ChoiceSpace Directions
 open scoped ENNReal
@@ -86,21 +89,19 @@ private theorem cell_position_law [CriticalNS.Scale.Exponents] (n : ℕ) (hR : 0
   exact option_support D γ 2 (gridBand d₀ k) hS h0 hw (fun b e y hy =>
     hz b e y (layerCut_zero n hR (by norm_num : (6:ℝ) < 7) (le_of_not_ge hy))) ho
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Misfit
 
-end Shard_CellPosition
+Mean error of full options in §5. The three sources are separated: the local patch is not assumed zero,
+frequency cutoffs retain the wavelength, and truncated position mass is additionally multiplied by the rate in the force norm.
+-/
 
-section Shard_Misfit
-
-/-! Mean error of full options in §5. The three sources are separated: the local patch is not assumed zero,
-frequency cutoffs retain the wavelength, and truncated position mass is additionally multiplied by the rate in the force norm. -/
-
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open ChoiceSpace Directions
 open scoped ENNReal
@@ -127,7 +128,6 @@ theorem option_mean_residual {ι : Type*} [TopologicalSpace ι] [DiscreteTopolog
         (primarySource_continuous D γ Q τ d)) := by
   ext φ
   exact option_mean hab hA hac ha hb μ D γ Q τ r d φ
-
 
 private theorem misfit_bounds (hD : 0 < D) (h₀ : 0 < d₀) (hF : SmoothTensor F)
     (hG : EquivariantResidual G)
@@ -157,7 +157,6 @@ private theorem misfit_bounds (hD : 0 < D) (h₀ : 0 < d₀) (hF : SmoothTensor 
     (stressNorm_average_le _ _).trans
       (dual_add hs (by positivity) hps (dual_sub (by positivity) hl h.2 hes))⟩
 
-
 variable {ι : Type*} [Fintype ι] [MeasurableSpace ι] [TopologicalSpace ι]
     [DiscreteTopology ι] [BorelSpace ι] {A : Unit ⊕ ι → ℝ → ℝ}
 
@@ -172,7 +171,6 @@ private theorem lossRate_nonneg {ρ : ℝ} (h₀ : 0 ≤ d₀) (hρ : 0 < ρ) :
   have ht := lowCost_nonneg (by positivity : 0 ≤ 2*π/2)
   unfold lossRate
   positivity
-
 
 open Radial
 /-! Primary probability law for full options constructed from the fourth-layer stress; the two budgets P, S enter only the local patch term. -/
@@ -211,22 +209,20 @@ private theorem cell_misfit [CriticalNS.Scale.Exponents] (n : ℕ) {R M P S : �
   ext φ
   exact hJ φ
 
+end
 
 end CriticalNS.Scheme
 
-end Shard_Misfit
-
-section Shard_DampedRaw
+namespace CriticalNS.Damped
 
 /-!
-# Timewise Impulses Prior to Projection
+## Timewise Impulses Prior to Projection
 
 Retain the atomic action and its total variation bound on all vector fields. Upon restriction to smooth mean-zero divergence-free fields,
 the integral equals the residual passed to selection; superposition and full-orbit transforms may be performed before restriction.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier CriticalNS.Scheme CriticalNS.Rotations Pulse Set MeasureTheory Filter
 open scoped ENNReal RealInnerProductSpace Real NNReal
@@ -263,6 +259,8 @@ theorem rawOrbit_apply (U : RawForce) (f : Slice) :
   rw [rawOrbit, LinearMap.sum_apply]
   rfl
 
+variable [CriticalNS.Scale.Exponents]
+
 structure RawImpulse (a b K : ℝ) (U : ℝ → RawForce) (q : Residual) : Prop where
   nonneg : 0 ≤ K
   supported : ∀ t ∉ Ioc a b, U t = 0
@@ -274,10 +272,12 @@ variable {a b K M : ℝ} {U V : ℝ → RawForce} {q p : Residual}
 
 namespace RawImpulse
 
+omit [CriticalNS.Scale.Exponents] in
 theorem force (h : RawImpulse a b K U q) (t : ℝ) :
     forceNorm (projectForce (U t)) ≤ ENNReal.ofReal K :=
   (forceNorm_le_iff h.nonneg).mpr fun φ hφ => h.mass t φ.val hφ
 
+omit [CriticalNS.Scale.Exponents] in
 theorem source (h : RawImpulse a b K U q) (S : Finset Freq) :
     BandSource S a b K (fun t => projectForce (U t)) := by
   refine ⟨h.nonneg,fun φ _ => (h.integrable φ).aestronglyMeasurable,
@@ -285,13 +285,16 @@ theorem source (h : RawImpulse a b K U q) (S : Finset Freq) :
   rw [h.supported t ht]
   rfl
 
+omit [CriticalNS.Scale.Exponents] in
 theorem zero (a b : ℝ) (hK : 0 ≤ K) :
     RawImpulse a b K (fun _ => 0) 0 := by
   refine ⟨hK,fun _ _ => rfl,fun _ _ _ => ?_,fun _ => ?_,fun _ => ?_⟩ <;> simp [hK]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem mono (h : RawImpulse a b K U q) (hm : K ≤ M) : RawImpulse a b M U q :=
   ⟨h.nonneg.trans hm,h.supported,fun t f hf => (h.mass t f hf).trans hm,h.integrable,h.moment⟩
 
+omit [CriticalNS.Scale.Exponents] in
 theorem add (h : RawImpulse a b K U q) (g : RawImpulse a b M V p) :
     RawImpulse a b (K+M) (fun t => U t + V t) (q+p) := by
   refine ⟨add_nonneg h.nonneg g.nonneg,fun t ht => ?_,fun t f hf => ?_,fun φ => ?_,fun φ => ?_⟩
@@ -301,6 +304,7 @@ theorem add (h : RawImpulse a b K U q) (g : RawImpulse a b M V p) :
   · simp only [LinearMap.add_apply]
     rw [integral_add (h.integrable φ).integrableOn (g.integrable φ).integrableOn,h.moment,g.moment]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem orbit (h : RawImpulse a b K U q) :
     RawImpulse a b (24*K) (fun t => rawOrbit (U t)) (residualOrbit q) := by
   have hm (g : Gamma) (φ : SpatialTest) :
@@ -338,6 +342,7 @@ end RawImpulse
 
 variable {D r : ℝ} {ξ : Vec} {X : ℝ → Vec} {A : ℝ → ℝ}
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem pointImpulse_apply (a b D r : ℝ) (y : Torus) (ξ : Vec)
     (X : ℝ → Vec) (A : ℝ → ℝ) (φ : SpatialTest) :
     (fun t => pointImpulse a b D r y ξ X A t φ.val) =
@@ -346,6 +351,7 @@ private theorem pointImpulse_apply (a b D r : ℝ) (y : Torus) (ξ : Vec)
   by_cases ht : t ∈ Ioc a b <;>
     simp [pointImpulse,ht,probe,forceAt,mul_assoc]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem pointImpulse_mass (hr : 0 ≤ r) (hξ : ‖ξ‖ = 1) (y : Torus)
     (ht : t ∈ Ioc a b) (f : Slice) (hf : ∀ x, ‖f x‖ ≤ 1) :
     |pointImpulse a b D r y ξ X A t f| ≤ 2*π * (r^3 * |deriv A t|) := by
@@ -355,6 +361,7 @@ private theorem pointImpulse_mass (hr : 0 ≤ r) (hξ : ‖ξ‖ = 1) (y : Torus
   change |⟪ξ,f _⟫| ≤ 1
   exact (abs_real_inner_le_norm _ _).trans (by rw [hξ,one_mul]; exact hf _)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem pointImpulse_moment (hab : a ≤ b) (hX : IdealMotion (Icc a b) A ξ X)
     (hA : AbsolutelyContinuousOnInterval A a b) (D r : ℝ) (y : Torus) (φ : SpatialTest) :
     (∫ t in Ioc a b, pointImpulse a b D r y ξ X A t φ.val) =
@@ -362,6 +369,7 @@ private theorem pointImpulse_moment (hab : a ≤ b) (hX : IdealMotion (Icc a b) 
   rw [pointImpulse_apply, setIntegral_indicator measurableSet_Ioc, inter_self, integral_const_mul]
   rfl
 
+omit [CriticalNS.Scale.Exponents] in
 theorem pointImpulse_raw (hab : a ≤ b) (hX : IdealMotion (Icc a b) A ξ X)
     (hA : AbsolutelyContinuousOnInterval A a b) (hr : 0 ≤ r) (hξ : ‖ξ‖ = 1)
     (hK : 0 ≤ K) (hd : ∀ t ∈ Ioc a b, r^3 * |deriv A t| ≤ K) (D : ℝ) (y : Torus) :
@@ -377,6 +385,7 @@ theorem pointImpulse_raw (hab : a ≤ b) (hX : IdealMotion (Icc a b) A ξ X)
     exact (integrable_indicator_iff measurableSet_Ioc).mpr
       ((probe_integrable hab hX hA D y φ).const_mul _)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem pointImpulse_lipschitz (hab : a ≤ b) (hX : IdealMotion (Icc a b) A ξ X)
     (hA : AbsolutelyContinuousOnInterval A a b) (hr : 0 ≤ r) (hξ : ‖ξ‖ = 1)
     {K : ℝ≥0} (hl : LipschitzWith K A) (D : ℝ) (y : Torus) :
@@ -386,6 +395,7 @@ theorem pointImpulse_lipschitz (hab : a ≤ b) (hX : IdealMotion (Icc a b) A ξ 
   rw [← Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (norm_deriv_le_of_lipschitz hl) (by positivity)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem rawOrbit_const (U : RawForce) (z : Vec) : rawOrbit U (fun _ => z) = 0 := by
   have he : (∑ g : Gamma, push g⁻¹ (fun _ => z)) = 0 := by
     funext x
@@ -394,6 +404,7 @@ theorem rawOrbit_const (U : RawForce) (z : Vec) : rawOrbit U (fun _ => z) = 0 :=
     exact (Equiv.sum_comp (Equiv.inv Gamma) (fun g => rotate g z)).trans (sum_rotate z)
   rw [rawOrbit_apply,← map_sum, he, map_zero]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem rawOrbit_equivariant (U : RawForce) (g : Gamma) : rawPush g (rawOrbit U) = rawOrbit U := by
   ext f
   change rawOrbit U (push g⁻¹ f) = rawOrbit U f
@@ -401,6 +412,7 @@ theorem rawOrbit_equivariant (U : RawForce) (g : Gamma) : rawPush g (rawOrbit U)
   simp_rw [← push_mul,← mul_inv_rev]
   exact sum_mul_left g (fun h => U (push h⁻¹ f))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem rawPush_pointImpulse (g : Gamma) (a b D r : ℝ) (y : Torus)
     (ξ : Vec) (X : ℝ → Vec) (A : ℝ → ℝ) (t : ℝ) :
     rawPush g (pointImpulse a b D r y ξ X A t) =
@@ -413,22 +425,17 @@ theorem rawPush_pointImpulse (g : Gamma) (a b D r : ℝ) (y : Torus)
     rw [← rotate_inner g ξ,rotate_inv,LinearIsometryEquiv.apply_symm_apply]
   simp [pointImpulse,ht]
 
-end CriticalNS.Damped
-
-end Shard_DampedRaw
-
-section Shard_DampedShort
+end
 
 /-!
-# Short Time Primitives of Temporal Atoms
+## Short Time Primitives of Temporal Atoms
 
 Take minus the integrated part before the onset time, and plus the unintegrated part after it;
 their difference is the total integral of the source. When actual supports overlap, controlling the total variation by the sum of the two remaining times
 retains the half-window length as a uniform factor.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
 open CriticalNS.Fourier CriticalNS.Scheme MeasureTheory Set
 open scoped ENNReal
@@ -443,12 +450,14 @@ private theorem remainderLength_nonneg (ρ t s : ℝ) : 0 ≤ remainderLength ρ
 private theorem remainderLength_le (hρ : 0 ≤ ρ) (t s : ℝ) : remainderLength ρ t s ≤ ρ :=
   max_le (sub_le_self _ (abs_nonneg _)) hρ
 
+variable [CriticalNS.Scale.Exponents]
 namespace BandSource
 
 @[expose] def short (h : BandSource S α β A F) (hd : 0 < d) (hL : 0 < L) (a b s t : ℝ) : Slice :=
   if s ≤ t then bandPotential hd hL (h.integral t b)
   else -bandPotential hd hL (h.integral a t)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem short_smooth (h : BandSource S α β A F) (hd : 0 < d) (hL : 0 < L) (a b s t : ℝ) :
     SmoothSlice (h.short hd hL a b s t) := by
   unfold short
@@ -456,6 +465,7 @@ private theorem short_smooth (h : BandSource S α β A F) (hd : 0 < d) (hL : 0 <
   · exact smooth_bandPotential hd hL (h.integral_finite _ _)
   · exact smooth_negative (smooth_bandPotential hd hL (h.integral_finite _ _))
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem short_bound (h : BandSource S α β A F) (hd : 0 < d) (hL : 0 < L)
     (hα : s-ρ ≤ α) (hβ : β ≤ s+ρ) (a b t : ℝ) (k : ℕ) :
     let C := bandPotentialConstant k
@@ -487,6 +497,7 @@ private theorem short_bound (h : BandSource S α β A F) (hd : 0 < d) (hL : 0 < 
     congr 1
     ring
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem short_primitive (h : BandSource (freqBall (ℓ/L) 2) α β A F)
     (hd : 0 < d) (hL : 0 < L) (hℓ : 0 < ℓ) (hle : ℓ ≤ d)
     (ht : t ∈ Icc a b) (s : ℝ) (l : List Axis) (x : Torus) :
@@ -511,10 +522,10 @@ private theorem short_primitive (h : BandSource (freqBall (ℓ/L) 2) α β A F)
 
 end BandSource
 
-
 section Sum
 variable {ι : Type*} {I : Finset ι} {u : ι → ℝ}
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem remainderLength_pair (hρ : 0 ≤ ρ) (h : ρ ≤ |a-b|) (t : ℝ) :
     remainderLength ρ t a + remainderLength ρ t b ≤ ρ := by
   have hp := h.trans (abs_sub_le a t b)
@@ -531,6 +542,7 @@ private theorem remainderLength_pair (hρ : 0 ≤ ρ) (h : ρ ≤ |a-b|) (t : �
   linarith
 
 /-! On each side only the term nearest to t can be nonzero; when ρ ≤ τ their sum is at most one half-window. -/
+omit [CriticalNS.Scale.Exponents] in
 private theorem Spaced.remainderLength_sum (h : Spaced I u τ) (hρ : 0 ≤ ρ)
     (hle : ρ ≤ τ) (t : ℝ) :
     (∑ j ∈ I, remainderLength ρ t (u j)) ≤ ρ := by
@@ -578,7 +590,6 @@ private theorem Spaced.remainderLength_sum (h : Spaced I u τ) (hρ : 0 ≤ ρ)
 
 end Sum
 
-
 section Family
 
 variable {ι : Type} {I : Finset ι} {u : ι → ℝ} {lo hi : ↥I → ℝ}
@@ -588,11 +599,13 @@ variable {ι : Type} {I : Finset ι} {u : ι → ℝ} {lo hi : ↥I → ℝ}
     (h : ∀ j : ↥I, BandSource S (lo j) (hi j) A (Z j)) (t : ℝ) : Slice :=
   ∑ j : ↥I, (h j).short hd hL a b (u j) t
 
+omit [CriticalNS.Scale.Exponents] in
 theorem shortSum_smooth (hd : 0 < d) (hL : 0 < L) (a b : ℝ) (u : ι → ℝ)
     (h : ∀ j : ↥I, BandSource S (lo j) (hi j) A (Z j)) (t : ℝ) :
     SmoothSlice (shortSum hd hL a b u h t) :=
   smoothSlice_sum _ fun j _ => (h j).short_smooth hd hL a b (u j) t
 
+omit [CriticalNS.Scale.Exponents] in
 theorem shortSum_bounds (hd : 0 < d) (hL : 0 < L)
     (h : ∀ j : ↥I, BandSource S (lo j) (hi j) A (Z j))
     (hA : 0 ≤ A) (hsp : Spaced I u τ) (hρ : 0 ≤ ρ) (hle : ρ ≤ τ)
@@ -623,18 +636,20 @@ theorem shortSum_bounds (hd : 0 < d) (hL : 0 < L)
     he le_top (by positivity) (fun j => (hh j).2)⟩
 
 end Family
+
+end
+
 end CriticalNS.Damped
 
-end Shard_DampedShort
-
-section Shard_CellMisfit
+namespace CriticalNS.Fourier
 
 /-!
+## Cell Misfit
+
 Sample the primary option law once per time cell, yielding mean error bounds simultaneously for all positive cell widths.
 When sharing the overall W¹,¹ budget, it suffices to take the maximum of the mass and derivative coefficients.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory Chart Damped Radial ChoiceSpace CriticalNS.Scheme
 open scoped Real ENNReal
 
@@ -733,19 +748,17 @@ end
 
 end CriticalNS.Fourier
 
-end Shard_CellMisfit
-
-section Shard_PositionGain
-
-/-! Ratio of position tail terms to the target scale. The 11th and 12th powers arise from two distinct tail truncations,
-retaining the respective powers of the shell spacing ζ without paying an extra factor of the minimum wavelength. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
+
+/-!
+## Position Gain
+
+Ratio of position tail terms to the target scale. The 11th and 12th powers arise from two distinct tail truncations,
+retaining the respective powers of the shell spacing ζ without paying an extra factor of the minimum wavelength.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Scale Radial
 variable {b d R c p q ℓ : ℝ} {N n : ℕ}
@@ -795,6 +808,8 @@ private theorem lossRate_eq (d R : ℝ) :
   unfold lossRate positionCost tailEleven tailTwelve
   ring
 
+variable [CriticalNS.Scale.Exponents]
+
 private theorem tail_power (hb : 0 < b) (hc : 0 < c) (hd : 0 ≤ d) (hd' : d ≤ 2)
     (hr : c * b ^ p ≤ R) (hl : b ^ (-q) ≤ ℓ) (hN : 1 ≤ N) (n k : ℕ) :
     (d / (zeta n * R))^k / ℓ ≤ (2 * zetaInvScale / c)^k * m N n ^ (2*k) * b ^ (-(p*k-q)) := by
@@ -823,7 +838,6 @@ theorem lossRate_scale (hb : 0 < b) (hc : 0 < c) (hd : 0 ≤ d) (hd' : d ≤ 2)
   rw [mul_comm p 11,mul_comm p 12]
   simp only [mul_assoc]
 
-
 theorem eventual_lossRate (hc : 0 < c) (h₁ : q < 11*p) (h₂ : q < 12*p) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ d R : ℝ, 0 ≤ d → d ≤ 2 → c * B N n ^ p ≤ R →
       lossRate d (zeta n * R) ≤ B N n ^ (-q) := by
@@ -846,23 +860,18 @@ theorem eventual_lossRate (hc : 0 < c) (h₁ : q < 11*p) (h₂ : q < 12*p) :
   exact (lossRate_scale hb hc hd hd' hr (le_refl _) hN n).trans
     (by linarith only [hA',hB'])
 
-
 end CriticalNS.Scheme
 
-end Shard_PositionGain
-
-section Shard_DampedCancel
+namespace CriticalNS.Damped
 
 /-!
-# Atomic Cancellation Between Two-Time Heat Potentials and Short Primitives
+## Atomic Cancellation Between Two-Time Heat Potentials and Short Primitives
 
 The same option family is used across every band. One only verifies that the integrated cell source equals the chosen heat initial datum,
 without requiring equality outside the finite test subspace; this immediately yields the zero-initial-data time primitive for each partial derivative, including exact values at all onset times.
 -/
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
-
 open CriticalNS.Fourier CriticalNS.Scheme Set MeasureTheory Filter
 open scoped ENNReal
 
@@ -883,6 +892,7 @@ variable {ι : Type} {I : Finset ι} {s : ι → ℝ} {ω : ι → ℝ → ℝ} 
     (Z : ↥I → ℝ → Residual) (t : ℝ) : Slice :=
   prefixSlope ν L r₀ v a b I s ω Y t - bandSourceSum hd hL Z t
 
+omit [CriticalNS.Scale.Exponents] in
 theorem smooth_correctedPotential (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
     (hv : ContinuousOn (Function.uncurry v) (Icc a b ×ˢ univ)) (ht : t ∈ Icc a b)
     (hs : ∀ j ∈ I, s j ∈ Icc a b) (hY : ∀ j ∈ I, SmoothSlice (Y j t))
@@ -890,6 +900,7 @@ theorem smooth_correctedPotential (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
     SmoothSlice (correctedPotential hd hL r₀ v a b s ω Y h t) :=
   (smooth_prefixSolution hL h₀ hv ht hs hY ω).add (shortSum_smooth hd hL a b s h t)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem smooth_prefixSlope (hL : 0 < L) (h₀ : 0 < r₀)
     (hv : ContinuousOn (Function.uncurry v) (Icc a b ×ˢ univ)) (ht : t ∈ Icc a b)
     (hs : ∀ j ∈ I, s j ∈ Icc a b) (hY : ∀ j ∈ I, SmoothSlice (Y j t))
@@ -900,6 +911,7 @@ theorem smooth_prefixSlope (hL : 0 < L) (h₀ : 0 < r₀)
   have hi := (Finset.mem_filter.mp hj).1
   exact (smooth_solutionSlope hL h₀ hv ht (hs j hi) (hY j hi) ν).smul _
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem partialsSlice_shortSum (hd : 0 < d) (hL : 0 < L) (hℓ : 0 < ℓ) (hle : ℓ ≤ d)
     (h : ∀ j : ↥I, BandSource (freqBall (ℓ/L) 2) (lo j) (hi j) A (Z j))
     (hjump : ∀ j : ↥I, bandPotential hd hL ((h j).integral a b) = Y j (s j))
@@ -914,10 +926,12 @@ private theorem partialsSlice_shortSum (hd : 0 < d) (hL : 0 < L) (hℓ : 0 < ℓ
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [(h j).short_primitive hd hL hℓ hle ht, hjump j]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem finite_sources_ae (h : ∀ j : ↥I, BandSource S (lo j) (hi j) A (Z j)) :
     ∀ᵐ t, ∀ j : ↥I, forceNorm (Z j t) ≠ ∞ :=
   ae_all_iff.mpr fun j => (h j).finite_ae
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem correctedSlope_ae (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
     (hv : ContinuousOn (Function.uncurry v) (Icc a b ×ˢ univ))
     (hs : ∀ j ∈ I, s j ∈ Icc a b)
@@ -936,7 +950,7 @@ private theorem correctedSlope_ae (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
     partialsSlice_sub hp (smoothSlice_sum _ (fun j _ => hf j)), Pi.sub_apply,
     partialsSlice_sum hf, Finset.sum_apply]
 
-
+omit [CriticalNS.Scale.Exponents] in
 private theorem corrected_primitive (hd : 0 < d) (hL : 0 < L) (hℓ : 0 < ℓ) (hle : ℓ ≤ d)
     (h₀ : 0 < r₀) (hv : ContinuousOn (Function.uncurry v) (Icc a b ×ˢ univ))
     (hs : ∀ j ∈ I, s j ∈ Icc a b)
@@ -991,6 +1005,7 @@ theorem JointBound.primitive (hy : JointBound o q L ℓ B A p hc v a b s w Y)
     hy.1 (fun j _ => timeWeights_smooth T s j) (fun j _ => timeWeights_self T s j)
     h hjump l x
 
+omit [CriticalNS.Scale.Exponents] in
 theorem selectedInput_jump {X : ↥(Finset.Ico o q) → Type} {G : ∀ j, X j → Residual}
     (hL : 0 < L) (hℓ : 0 < ℓ) (B : ℝ) (s : ℤ → ℝ) (k : ∀ j, X j)
     (h : ∀ j : ↥(Finset.Ico o q), BandSource (freqBall (ℓ/L) 2) (lo j) (hi j) U (Z j))
@@ -1004,19 +1019,21 @@ theorem selectedInput_jump {X : ↥(Finset.Ico o q) → Type} {G : ∀ j, X j �
   exact ((h j).integral_apply a b hφ).trans (he j φ hφ)
 
 end Joint
+
 end CriticalNS.Damped
 
-end Shard_DampedCancel
-
-section Shard_CellMisfitScale
+namespace CriticalNS.Fourier
 
 /-!
+## Cell Misfit Scale
+
 Retain the m² and m⁴ factors from the local high-pass before combining with m²⁰ from W¹,¹.
 Mass truncation requires only lossRate ≤ ℓ; the stress is bounded by the common force scale times ℓ.
 -/
 
+section
+
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Fourier
 open MeasureTheory Damped Radial CriticalNS.Scheme
 open scoped Real ENNReal
 
@@ -1033,11 +1050,13 @@ variable {N n : ℕ} {R d d₀ A ρ M : ℝ}
 
 @[expose] def cellScale (A : ℝ) : ℝ := max (cellForceScale A) (cellStressScale A)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem layerForceConstant_pos : 0 < layerForceConstant := by
   have h := Radial.cost_nonneg 1
   unfold layerForceConstant
   positivity
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem layerStressConstant_pos : 0 < layerStressConstant := by
   have h₁ := Radial.cost_nonneg 1
   have h₂ := Radial.cost_nonneg 2
@@ -1138,19 +1157,18 @@ theorem cellBounds_depth (hN : 1 ≤ N) (hR : 1 ≤ R) (hρ : 0 ≤ ρ) {k : ℕ
     (zero_lt_one.trans_le hR) (by norm_num : (2:ℝ) < 4)) hρ)
     (mul_le_mul_of_nonneg_right (layerPatchCost_scale hN hR hk) hρ) hd hd₁ hl
 
-end CriticalNS.Fourier
-
-end Shard_CellMisfitScale
-
-section Shard_EventualCellMisfit
+end
 
 /-!
+## Eventual Cell Misfit
+
 The total-wavelength cutoff and the first band for starting points can be fixed before selecting any time cell.
 The same primary law applies to all pulse durations; when the original force vanishes, the empty option is taken.
 -/
 
+section
+
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Fourier
 open MeasureTheory Damped Radial ChoiceSpace CriticalNS.Scheme Filter
 open scoped Real ENNReal Topology
 
@@ -1250,6 +1268,6 @@ theorem eventual_cell_misfit (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 < γ) :
   exact ⟨k,j,hj,hk,hl,hu,h₀,h₂,heq,
     he n k hl ht _ h₀ h₂ (k-j) (Nat.sub_le k j) heq⟩
 
-end CriticalNS.Fourier
+end
 
-end Shard_EventualCellMisfit
+end CriticalNS.Fourier

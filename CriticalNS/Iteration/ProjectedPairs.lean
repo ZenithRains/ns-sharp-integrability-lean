@@ -25,17 +25,14 @@ Monograph chapter `CriticalNS.Iteration.ProjectedPairs` consolidating 13 topolog
 public section
 noncomputable section
 
-section Shard_DampedIncrementScale
+namespace CriticalNS.Scheme
 
 /-!
-# Physical Unit Conversion of Increments
+## Physical Unit Conversion of Increments
 
 The box measure is l⁻³ dx. Scaling factors for amplitude, measure, and spatial derivatives are tracked separately,
 so any power margin of the normalized gradient passes unchanged in front of the length factor.
 -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
 
 open CriticalNS.Fourier Damped Chart Pulse Scale MeasureTheory
 open scoped Real ENNReal
@@ -131,18 +128,16 @@ theorem restored_gradient_split (hb : 0 < b) (hl : 0 < l) (hp : 1 ≤ p)
 
 end CriticalNS.Scheme
 
-end Shard_DampedIncrementScale
-
-section Shard_FilteredPrice
-
-/-! Moving localization and the two source classes. Decompose the first via high frequencies of the prior residual and low frequencies of cell errors; apply the cutoff to the second only for full equivariant point sources. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
+
+/-!
+## Filtered Price
+
+Moving localization and the two source classes. Decompose the first via high frequencies of the prior residual and low frequencies of cell errors; apply the cutoff to the second only for full equivariant point sources.
+-/
 
 open MeasureTheory UnitAddTorus Rotations Chart Set Filter
 open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
-
 
 open Damped CriticalNS.Scheme
 open scoped ENNReal
@@ -181,6 +176,8 @@ private theorem DualPrice.prior_filtered (hD : 0 < D) (hr : 0 < r) (hA : 0 ≤ A
   rw [prior_filter_split]
   exact (high_of_force hD hr hA hf).add (hd.low hr)
 
+variable [CriticalNS.Scale.Exponents]
+
 theorem DualPrice.prior_gated (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     (hr : 0 < r) (hA : 0 ≤ A) (hg : |g| ≤ 1) (he : EquivariantResidual F)
     (he₀ : EquivariantResidual F₀) (hfix : gatedLayer n hR hD g F = F)
@@ -203,23 +200,18 @@ theorem DualPrice.impulse_gated (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
   rw [(filtered_sources (F₀ := G) hr _ hfix hfix).2]
   exact (k.sub h).mono (by ring_nf; exact le_rfl) (by ring_nf; exact le_rfl)
 
-
 end CriticalNS.Fourier
 
-end Shard_FilteredPrice
-
-section Shard_DampedProjectedBands
+namespace CriticalNS
 
 /-!
-# Full-Time Decomposition of the Local Correction
+## Full-Time Decomposition of the Local Correction
 
 Even without regularity of the potential outside the selection interval, the switch forces every band projection to vanish identically.
 Decomposing bandwise via the realized moving operator allows spatial estimates to be applied directly at every instant.
 -/
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS
-
 variable (pace : Pace)
 
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale CriticalNS.Scheme MeasureTheory Set
@@ -229,11 +221,13 @@ variable {D R d b ℓ P Q c a q α β T t : ℝ} {n k : ℕ} {E : ℝ → ℝ}
 
 namespace Fourier
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem spatialGradient_null (D : ℝ) : spatialGradient D 0 = 0 := by
   have hs : SmoothSlice 0 := fun _ => contDiff_const
   funext x
   simpa only [zero_smul,Pi.zero_apply] using spatialGradient_smul hs D 0 x
 
+omit [CriticalNS.Scale.Exponents] in
 theorem LocalizedBounds.zero (hd : 0 < d) (hp : 0 ≤ P) (hq : 0 ≤ Q) (D : ℝ) :
     LocalizedBounds D d P Q 0 := by
   have hs : SmoothSlice 0 := fun _ => contDiff_const
@@ -244,6 +238,7 @@ theorem LocalizedBounds.zero (hd : 0 < d) (hp : 0 ≤ P) (hq : 0 ≤ Q) (D : ℝ
   · simpa [spatialGradient_null] using div_nonneg hq hd.le
   simpa [physicalLaplace_zero,physicalL1] using div_nonneg hq (sq_nonneg d)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem projected_top {W : Bands D ℓ → Slice} {u : Slice}
     (hD : 0 < D) (hℓ : 0 < ℓ) (hb : 0 < b) (hr : ℓ ≤ R) (hp : 0 ≤ P)
     (he : u = ∑ i, W i)
@@ -352,21 +347,17 @@ private theorem projected_bands_step {N : ℕ} (h : TimeCorrection hD k (pace.B 
   exact h.projected_bands n hE hc hsmall hb ha (η_pos hb γ₁) hδ hD' hT hwin hp hh t hℓR
 
 end Damped.TimeCorrection
+
 end CriticalNS
 
-end Shard_DampedProjectedBands
-
-section Shard_DampedLocalSeries
+namespace CriticalNS.Damped
 
 /-!
-# Piecewise Geometric Sums for Local Masses
+## Piecewise Geometric Sums for Local Masses
 
 The gradient uses wavelength times σ, whereas the Laplacian uses only σ. Restrict counting intervals to
 1 through R and shortest wavelength through 1, respectively; wavelengths ≥ R yield a geometric tail of volume times peak.
 -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
 
 open CriticalNS.Fourier Scale Set
 open scoped Real
@@ -439,23 +430,28 @@ private theorem sum_mul_sigma_le (hD : 0 < D) (hR : 1 ≤ R) (hr : 0 < r)
     exact (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun i _ _ => (wavelength_pos hD i).le)).trans
       ((sum_middle hD hr zero_le_one).trans_eq (by norm_num))
   exact (add_le_add ht (hs.trans hc)).trans_eq (by ring)
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def clipMass (b R d P Q : ℝ) :=
   min (Q * bandMass b d) (π*4/3*P * (R^3 * bandPeak b d))
 
 @[expose] def clipSeries (D ℓ b R P Q : ℝ) (j : ℕ) :=
   ∑ i : Bands D ℓ, clipMass b R (wavelength D i) P Q / (min (wavelength D i) R)^j
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem clipMass_nonneg (hb : 0 < b) (hR : 0 < R) (hd : 0 < d) (hp : 0 ≤ P) (hq : 0 ≤ Q) :
     0 ≤ clipMass b R d P Q :=
   le_min (mul_nonneg hq (bandMass_pos hb hd).le)
     (mul_nonneg (by positivity) (mul_nonneg (by positivity) (bandPeak_pos hb hd).le))
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem clipSeries_nonneg (hD : 0 < D) (hb : 0 < b) (hR : 0 < R)
     (hp : 0 ≤ P) (hq : 0 ≤ Q) (ℓ : ℝ) (j : ℕ) :
     0 ≤ clipSeries D ℓ b R P Q j :=
   Finset.sum_nonneg fun i _ => div_nonneg (clipMass_nonneg hb hR (wavelength_pos hD i) hp hq)
     (pow_nonneg (lt_min (wavelength_pos hD _) hR).le _)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem clipSeries_bound (hD : 0 < D) (hℓ : 0 < ℓ) (hℓR : ℓ ≤ R) (hb : 0 < b)
     (hp : 0 ≤ P) (Q : ℝ) (j : ℕ) :
     clipSeries D ℓ b R P Q j ≤
@@ -485,6 +481,7 @@ private theorem clipSeries_bound (hD : 0 < D) (hℓ : 0 < ℓ) (hℓR : ℓ ≤ 
   norm_num
   field_simp
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem clipSeries_one (hD : 0 < D) (hℓ : 0 < ℓ) (hℓR : ℓ ≤ R) (hb : 0 < b)
     (hR : 1 ≤ R) (hp : 0 ≤ P) (hq : 0 ≤ Q) :
     clipSeries D ℓ b R P Q 1 ≤
@@ -496,6 +493,7 @@ private theorem clipSeries_one (hD : 0 < D) (hℓ : 0 < ℓ) (hℓR : ℓ ≤ R)
   refine add_le_add (mul_le_mul_of_nonneg_left (le_trans (le_of_eq ?_) h) (by positivity)) le_rfl
   exact Finset.sum_congr rfl fun i _ => by have := wavelength_pos hD i; field_simp
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem clipSeries_two (hD : 0 < D) (hℓR : ℓ ≤ R) (hb : 0 < b)
     (hr : 0 < r) (hr₁ : r ≤ 1) (hrℓ : r ≤ ℓ) (hp : 0 ≤ P) (hq : 0 ≤ Q) :
     clipSeries D ℓ b R P Q 2 ≤
@@ -509,20 +507,16 @@ private theorem clipSeries_two (hD : 0 < D) (hℓR : ℓ ≤ R) (hb : 0 < b)
 
 end CriticalNS.Damped
 
-end Shard_DampedLocalSeries
-
-section Shard_DampedProjectedScale
+namespace CriticalNS.Scale
 
 /-!
-# Two Endpoints of the Correction Velocity and Post-Projection Peaks
+## Two Endpoints of the Correction Velocity and Post-Projection Peaks
 
 The two input coefficients of the realized grid pay degrees 44 and 0, respectively.
 Bandwise projection incurs degree 10, while velocity and physical gradient retain their respective final-wavelength powers.
 -/
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scale
-
 variable (pace : Pace)
 
 open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Radial Filter
@@ -637,20 +631,18 @@ private theorem projected_top_polynomial {D R Q : ℝ} {Z : Bands D ℓ → Slic
 
 end CriticalNS.Scale
 
-end Shard_DampedProjectedScale
-
-section Shard_DampedLocalDerivative
+namespace CriticalNS
 
 /-!
-# Post-Projection Gradient and Laplacian Masses
+## Post-Projection Gradient and Laplacian Masses
 
 Each band uses both the input total mass and closed-ball volume times peak. Writing the second-order combination ΔP
 directly as a second-order differential operator avoids the logarithmic factor of the Leray projection.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS
+section
 
+variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Chart Radial Bogovskii Rotations Scale CriticalNS.Scheme MeasureTheory Set
 open scoped Real
 
@@ -658,6 +650,7 @@ variable {D R d b ℓ P Q c a q α β T t g : ℝ} {n k : ℕ} {E : ℝ → ℝ}
 
 namespace Fourier
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem RawCut.leray_laplace_smul {u : Slice} (h : RawCut D d P Q u)
     (hD : 0 < D) (hg : |g| ≤ 1) :
     physicalL1 D (physicalLaplace D (g • leray u)) ≤ 9 * Q / d^2 := by
@@ -743,22 +736,19 @@ private theorem projected_derivatives (h : TimeCorrection hD k b ρ P Q J α β 
     (mul_nonneg (mul_nonneg (by norm_num : (0:ℝ) ≤ 9) h₁) (h₀ 2))
 
 end Damped.TimeCorrection
-end CriticalNS
 
-end Shard_DampedLocalDerivative
-
-section Shard_DampedKeep
+end
 
 /-!
-# Full-Time Pointwise Control of the Correction Field and Physical Gradient
+## Full-Time Pointwise Control of the Correction Field and Physical Gradient
 
 Velocity and gradient may be evaluated at two distinct spatial points. Retain the wavelength geometric sum and actual polynomial first,
 then compress the sum of the two terms below 1 at the same initial threshold.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS
+section
 
+variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
 open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Radial Rotations Scale MeasureTheory Set Filter
@@ -829,23 +819,24 @@ variable {N n k : ℕ} {ρ J P Q D α β : ℝ} {hD : 0 < D} {v : Velocity}
   {F G : ℝ → Residual} {V X Y : Bands D (wavelength D k) → Velocity}
 
 end Damped.TimeCorrection
+
+end
+
 end CriticalNS
 
-end Shard_DampedKeep
-
-section Shard_DampedDerivativeScale
+namespace CriticalNS.Scale
 
 /-!
-# Mass Prices for the Two Physical Derivatives
+## Mass Prices for the Two Physical Derivatives
 
 The main gradient term pays 6 powers of the cutoff, 4 of the projection depth, and 4 of the long-wave count.
 The main Laplacian term pays 6 powers of the cutoff and 3 of the short-wave count.
 Both long-wavelength tails retain an extra inverse radius.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scale
+section
 
+variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
 open Damped CriticalNS.Fourier Chart Radial Bogovskii Filter
@@ -899,6 +890,7 @@ private theorem laplace_count (hm : 1 ≤ m N n) :
 
 @[expose] def volumeTail (X : ℝ) := 8/7 * (π*4/3*X)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem volumeTail_nonneg (hx : 0 ≤ X) : 0 ≤ volumeTail X := by unfold volumeTail; positivity
 
 private theorem clipSeries_scale (hm : 1 ≤ m N n)
@@ -974,22 +966,18 @@ private theorem projected_derivatives_scale (hN : 2 ≤ N)
   unfold laplaceMain laplaceTail
   ring
 
-end CriticalNS.Scale
-
-end Shard_DampedDerivativeScale
-
-section Shard_DampedDerivativeGrid
+end
 
 /-!
-# Derivative Masses on a Realized Step
+## Derivative Masses on a Realized Step
 
 Any fixed positive margin suffices to absorb the volume term. Holds uniformly for all times in each step
 without incurring an extra wavelength count.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scale
+section
 
+variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
 open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Radial MeasureTheory Set Filter
@@ -1027,6 +1015,7 @@ private theorem eventual_tail_sqrt (hC : 0 ≤ C) (hε : 0 < ε) (j : ℕ) :
   rw [mul_assoc _ (pace.B N n ^ (-(2:ℝ))),Real.sqrt_eq_rpow,← Real.rpow_add hb,τ_rpow hb]
   norm_num
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem derivative_absorb {B F : ℝ} {i : ℕ} (hx : 1 ≤ x) (hb : 0 < b) (hR : 1 ≤ R)
     (hε : 0 ≤ ε) (hB : B ≤ ε * √b) (hF : F ≤ A*x^i*√b + B/R) :
     F ≤ (A+ε)*x^i*√b := by
@@ -1092,22 +1081,18 @@ theorem eventual_projected_derivatives (hE : LipEnergy E) (hc : 0 < c)
   exact ⟨derivative_absorb hm hb (hR t) hε.le (hg' n) (h₁.trans h₃),
     derivative_absorb hm hb (one_le_pow₀ (hR t)) hε.le (hl' n) (h₂.trans h₄)⟩
 
-end CriticalNS.Scale
-
-end Shard_DampedDerivativeGrid
-
-section Shard_DampedProjectedEnergy
+end
 
 /-!
-# Square Integrals of Realized Local Velocity and Gradient
+## Square Integrals of Realized Local Velocity and Gradient
 
 Bandwise sums of squares are interpolated termwise and then summed over wavelengths. Velocity uses one power of the inverse final wavelength
 and gradient uses three, without preserving bandwise support after localization.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scale
+section
 
+variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
 open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Radial Set Filter
@@ -1204,22 +1189,20 @@ theorem eventual_projected_energy (hE : LipEnergy E) (hc : 0 < c)
   dsimp only
   ring
 
+end
+
 end CriticalNS.Scale
 
-end Shard_DampedProjectedEnergy
-
-section Shard_DampedProjectedPair
+namespace CriticalNS
 
 /-!
-# Energy Pairing Between Prior Field and Local Correction
+## Energy Pairing Between Prior Field and Local Correction
 
 In the active regime, take the local mass and far-field harmonic bound of the prior field via a weighted geometric sum of the two routes;
 in the quiet region, the inner product vanishes directly. Holds pointwise in time, including at endpoints of the selection interval.
 -/
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS
-
 open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Pulse Radial Scale MeasureTheory Set
 open scoped Real
 
@@ -1334,22 +1317,19 @@ private theorem LocatedInput.projected_pair (h : LocatedInput n E c a W H)
   rwa [show D⁻¹ = l by rw [show D = 1/l from rfl,one_div,inv_inv]] at hh
 
 end Scheme
+
 end CriticalNS
 
-end Shard_DampedProjectedPair
-
-section Shard_DampedPairScale
+namespace CriticalNS.Scale
 
 /-!
-# Two Distinct Margins for the Prior-Velocity Pairing
+## Two Distinct Margins for the Prior-Velocity Pairing
 
 The unlocalized pairing requires only one bandwise sum. For the localized increment, balance near- and far-field costs
 in a 3:1 ratio first, preserving a fractional exponent of 1/4.
 -/
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scale
-
 variable (pace : Pace)
 
 open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Pulse Radial Filter
@@ -1502,20 +1482,16 @@ private theorem eventual_active_pair (hE : LipEnergy E) (hc : 0 < c)
 
 end CriticalNS.Scale
 
-end Shard_DampedPairScale
-
-section Shard_DampedEnergyGrid
+namespace CriticalNS
 
 /-!
-# Total Energy Contribution of the Local Correction
+## Total Energy Contribution of the Local Correction
 
 Provides uniform pointwise-in-time control of both the prior-velocity pairing and the correction self-energy. Margins may be any positive number,
 and exponents may be any real number strictly less than 9/100.
 -/
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS
-
 variable (pace : Pace)
 
 open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Pulse Radial Scale MeasureTheory Set Filter
@@ -1631,6 +1607,5 @@ theorem eventual_correction_energy (hE : LipEnergy E) (hc : 0 < c)
   exact ((add_le_add hh hn).trans_lt hf).le
 
 end Scheme
-end CriticalNS
 
-end Shard_DampedEnergyGrid
+end CriticalNS

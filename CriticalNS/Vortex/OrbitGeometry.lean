@@ -21,18 +21,17 @@ Monograph chapter `CriticalNS.Vortex.OrbitGeometry` consolidating 7 topological 
 public section
 noncomputable section
 
-section Shard_CurveVolume
+
+namespace CriticalNS.Rotations
 
 /-!
-# Curve Exclusion and Orbit Placement on the Torus
+## Curve Exclusion and Orbit Placement on the Torus
 
 Here l is the physical length per rescaled spatial unit and ℓ is the rescaled
 radius of admissible translations. Relative paths against old centers retain the
 velocity bound and overlap-window length, while new orbits are separated by the
 rectilinear slab estimate.
 -/
-
-namespace CriticalNS.Rotations
 
 open Chart MeasureTheory Metric Set
 open scoped ENNReal
@@ -229,7 +228,6 @@ private theorem curveBad_fraction {l ℓ d K a b : ℝ} {P : ℝ → Torus}
   field_simp
   ring
 
-
 private theorem flatDist_sub_le (x y u v : Torus) :
     flatDist (x - u) (y - v) ≤ flatDist x y + flatDist u v := by
   have h : flatDist (y - u) (y - v) = flatDist u v := by
@@ -411,20 +409,21 @@ private theorem exists_torus_placement :
     rw [← scaledWrap_rotate]
     exact le_of_not_gt fun hbad => hyS (mem_iUnion₂.mpr ⟨j, hj, hy, t, ht, g, h, hbad⟩)
 
+
 end CriticalNS.Rotations
 
-end Shard_CurveVolume
-
-section Shard_HillPeriodic
-
-/-! Smoothed Hill input of physical period 1 and its mean-zero projection, where a is the physical radius Lr. -/
-
 namespace CriticalNS.Hill
+
+/-!
+## Hill Periodic
+
+Smoothed Hill input of physical period 1 and its mean-zero projection, where a is the physical radius Lr.
+-/
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
 
-open Chart Fourier
+open Chart CriticalNS.Fourier
 
 @[expose] def periodInput (a : ℝ) (K : Kernel) (ξ : Vec) : Slice := averaged a K (input ξ)
 @[expose] def periodVelocity (a : ℝ) (K : Kernel) (ξ : Vec) : Slice := leray (periodInput a K ξ)
@@ -495,20 +494,16 @@ theorem periodInput_on_cube (ha : 0 < a) (hK : a*(1+K.rOut) ≤ 1/2) (ξ : Vec) 
 
 end CriticalNS.Hill
 
-end Shard_HillPeriodic
-
-section Shard_OrbitPlacement
+namespace CriticalNS.Rotations
 
 /-!
-# Simultaneous Center Placement by Overlapping Windows for a Finite Orbit Family
+## Simultaneous Center Placement by Overlapping Windows for a Finite Orbit Family
 
 New orbits are added sequentially, excluding only already-placed neighbors with
 overlapping windows. Local hypotheses retain the velocity and window length of
 each old orbit, yielding a sufficient condition depending only on local counts
 and length upper bounds.
 -/
-
-namespace CriticalNS.Rotations
 
 open Metric Set
 open scoped Classical
@@ -699,7 +694,6 @@ theorem exists_family_placement :
   intro i hi k hk hik t ht
   exact hpair i hi k hk hik ⟨t, ht⟩ t ht
 
-
 /-- With old cell length τ₀ ≥ τ, the indices of old cells intersecting a given new window differ by less than 3. -/
 private theorem overlap_count {A : Finset ι} (cell : ι → ℤ) {p base τ τ₀ : ℝ}
     (hτ₀ : 0 < τ₀) (hτ : τ ≤ τ₀) (M : ℕ)
@@ -772,7 +766,6 @@ theorem prior_neighbors_card_le {J : Finset κ} {n : ℕ} (layer : κ → ℕ) (
   obtain ⟨hj', hjk⟩ := Finset.mem_filter.mp hj
   simpa only [hjk] using hwin j hj'
 
-
 private theorem overlap_length_le {a b p τ : ℝ} (hab : a ≤ b)
     (hwin : ∀ t ∈ Icc a b, |t - p| ≤ 2 * τ / 3) : b - a ≤ 4 * τ / 3 := by
   linarith [(abs_le.mp (hwin a (left_mem_Icc.mpr hab))).1,
@@ -794,22 +787,19 @@ theorem placementCost_le_windows {C ℓ dnew dold H p τ : ℝ} {m n : ℕ}
   have hlen := overlap_length_le (hab j hj) (hwin j hj)
   exact (mul_le_mul_of_nonneg_left hlen (hK j hj)).trans (by linarith [hspeed j hj])
 
+
 end CriticalNS.Rotations
 
-end Shard_OrbitPlacement
-
-section Shard_OrbitHill
+namespace CriticalNS
 
 /-!
-# Rotational Equivariance of the Hill Vortex and Its Periodization
+## Rotational Equivariance of the Hill Vortex and Its Periodization
 
 The unit vortex and smoothing step are equivariant under Euclidean orthogonal
 transformations, while periodization requires preserving the integer lattice.
 Lattice sums are reindexed on an arbitrary lift before projecting to the torus,
 avoiding representative choices on the boundary of the half-open cube.
 -/
-
-namespace CriticalNS
 
 open Rotations MeasureTheory
 open scoped RealInnerProductSpace
@@ -883,7 +873,6 @@ private theorem averaged_rotate (g : Gamma) (R : F ≃L[ℝ] G) (a : ℝ) (K : H
 
 end Chart
 
-
 namespace Hill
 
 end Hill
@@ -894,7 +883,7 @@ end Chart
 
 namespace Rotations
 
-open Fourier
+open CriticalNS.Fourier
 
 theorem push_eq_of_rotate {u v : Slice} (g : Gamma)
     (h : ∀ x, v (act g x) = rotate g (u x)) : push g u = v := by
@@ -939,7 +928,7 @@ end Rotations
 
 namespace Hill
 
-open Chart Fourier
+open Chart CriticalNS.Fourier
 
 variable {a : ℝ} {K : Kernel}
 
@@ -963,20 +952,23 @@ variable {ε : ℝ}
 
 end Hill
 
+
 end CriticalNS
 
-end Shard_OrbitHill
-
-section Shard_PeriodicTravel
-
-/-! Traveling-wave identity under periodic projection and the actual error tensor, periodizing only integrable quantities throughout. -/
-
 namespace CriticalNS.Hill
+
+/-!
+## Periodic Travel
+
+Traveling-wave identity under periodic projection and the actual error tensor, periodizing only integrable quantities throughout.
+-/
+
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
 
-open Fourier Chart
+open CriticalNS.Fourier Chart
 
 variable {a : ℝ} {K : Kernel} {ξ : Vec}
 
@@ -1026,16 +1018,15 @@ theorem periodic_travel_error (ha : 0 < a) (hK : a*K.rOut < 1/2) (hξ : ‖ξ‖
   change _ = leray (tensorDiv (squareTensor (periodVelocity a K ξ) - periodTensor a K ξ))
   rw [tensorDiv_sub hs hm, leray_sub hs.div hm.div, periodic_travel ha hK hξ]
 
+end
 
-end CriticalNS.Hill
+/-!
+## Tensor Copies
 
-end Shard_PeriodicTravel
+Error from other copies in the periodic tensor: with physical radius a = Lr, both the zeroth-order a⁶ term and weighted first-order a⁷ term are retained.
+-/
 
-section Shard_TensorCopies
-
-/-! Error from other copies in the periodic tensor: with physical radius a = Lr, both the zeroth-order a⁶ term and weighted first-order a⁷ term are retained. -/
-
-namespace CriticalNS.Hill
+section
 
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
@@ -1085,7 +1076,6 @@ private theorem weighted_partial_averaged {f g : Vec → ℝ} (ha : 0 < a) (hk :
     smul_eq_mul, mul_inv_cancel_left₀ ha.ne', average_weak_partial K hf.locallyIntegrable hd]
   rfl
 
-
 /-! Difference between the central copy and the periodization for a single tensor component, using weighted first-order partial derivatives before rescaling volume. -/
 theorem tensor_copies (ha : 0 < a) (hk : a*K.rOut < 1/2)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (i j l : Axis) :
@@ -1111,17 +1101,19 @@ theorem tensor_copies (ha : 0 < a) (hk : a*K.rOut < 1/2)
     norm_num
     ring
 
+end
 
 end CriticalNS.Hill
 
-end Shard_TensorCopies
-
-section Shard_BogovskiiSecond
-
-/-! The two inversions for the symmetric tensor use the lossless and
-logarithmic bounds, respectively; when the first directional derivative falls on
-the density, the derivative mass still loses only one power of R⁻¹. -/
 namespace CriticalNS.Bogovskii
+
+/-!
+## Bogovskii Second
+
+The two inversions for the symmetric tensor use the lossless and
+logarithmic bounds, respectively; when the first directional derivative falls on
+the density, the derivative mass still loses only one power of R⁻¹.
+-/
 
 open Set Metric MeasureTheory
 open scoped ContDiff
@@ -1210,6 +1202,5 @@ theorem mass_second_log (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f
   unfold inverseCost
   ring
 
-end CriticalNS.Bogovskii
 
-end Shard_BogovskiiSecond
+end CriticalNS.Bogovskii

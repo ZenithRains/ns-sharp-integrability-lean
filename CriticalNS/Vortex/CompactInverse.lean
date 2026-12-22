@@ -21,9 +21,12 @@ Monograph chapter `CriticalNS.Vortex.CompactInverse` consolidating 10 topologica
 public section
 noncomputable section
 
-section Shard_CompactMoments
+
+namespace CriticalNS.Fourier
 
 /-!
+## Compact Moments
+
 Two compatibility conditions for the compactly supported symmetric divergence
 inverse. A row-wise divergence inverse is constructed first and then averaged
 over the group; after averaging, the off-diagonal components have zero mean,
@@ -32,7 +35,8 @@ entirely on the torus avoids branch choices for coordinate moments and local
 integrations by parts.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Rotations Chart
 
 variable {u : Slice} {M : TensorField} {D b : ℝ} {T : (Torus → ℝ) → Slice}
@@ -116,13 +120,11 @@ private theorem averagedRows_outside (D : ℝ)
   exact congrArg (fun A : StressSpace => A j i)
     (tensorAverage_zero_of_radius hr (show b < 1 * flatDist x 0 by rwa [one_mul]))
 
-end CriticalNS.Fourier
-
-end Shard_CompactMoments
-
-section Shard_CompactSymmetry
+end
 
 /-!
+## Compact Symmetry
+
 Permuting indices of the third-order tensor so that its row divergence cancels
 the skew-symmetric part of the first-order potential. Antisymmetry in the last
 two indices ensures that the iterated divergence vanishes. Since the second
@@ -130,7 +132,8 @@ right inverse uses unit coordinates, its preceding physical period factor cancel
 the subsequent physical derivative factor.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Rotations Chart Set
 
 abbrev Tensor3 := Axis → Axis → Axis → Torus → ℝ
@@ -268,20 +271,19 @@ private theorem skewPotential_outside
     (x : Torus) (hx : b < flatDist x 0) (i j k : Axis) : skewPotential T M i j k x = 0 := by
   rw [skewPotential, ht i j x hx, PiLp.zero_apply]
 
-end CriticalNS.Fourier
-
-end Shard_CompactSymmetry
-
-section Shard_CompactLift
+end
 
 /-!
+## Compact Lift
+
 Lifts functions supported in a local ball on the unit torus to Euclidean space,
 inverting local periodization. The lift vanishes outside the ball of radius 1/2
 with closed support strictly separated from its boundary, preserving the L¹
 mass of ordered coordinate derivatives at every order.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Bogovskii Set Metric Filter
 open scoped Real ContDiff Topology
 
@@ -444,13 +446,11 @@ theorem partialsSlice_period_mass (hb : b < 1/2) (hs : tsupport u ⊆ closedBall
     ((contDiff_coordDerivs hu js).continuous.integrable_of_hasCompactSupport
       ((isCompact_closedBall _ b).of_isClosed_subset (isClosed_tsupport _) ht))]
 
-end CriticalNS.Fourier
-
-end Shard_CompactLift
-
-section Shard_CompactInverse
+end
 
 /-!
+## Compact Inverse
+
 Local segment operator on the unit torus, with density radius r/16 and input
 radius b. Requiring only r/16 ≤ b < 1/2 preserves support and yields the
 divergence identity. Mass constants retain the sum of both radii, and time
@@ -458,7 +458,8 @@ weights 1 and t correspond respectively to the divergence inverse and the
 transpose of the curl preimage.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Bogovskii Set Metric
 open scoped Real ContDiff
 
@@ -546,20 +547,19 @@ private theorem segmentInverse_mass (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1
   simpa only [integral_weight_one, one_mul, segmentInverse] using
     localSegment_mass hr h₀ hb (w := fun _ => 1) contDiff_const hf hs
 
-end CriticalNS.Fourier
-
-end Shard_CompactInverse
-
-section Shard_CompactCorrection
+end
 
 /-!
+## Compact Correction
+
 Explicit solution of the local symmetric divergence inverse. The first segment
 integral is applied rowwise, followed by group averaging to eliminate
 off-diagonal means, and the second is applied only to the skew-symmetric part;
 the resulting divergence equals the input pointwise even before projection.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Rotations Chart
 
 variable {D b r : ℝ} {u : Slice}
@@ -653,20 +653,19 @@ theorem compactCorrection_div (hD : 0 < D) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb 
     (compactSkew_smooth D hr h₀ hb hu hs) (compactSkew_antisymmetric D hr u),
     compactRows_div hD hr h₀ hb hu hs he]
 
-end CriticalNS.Fourier
-
-end Shard_CompactCorrection
-
-section Shard_CompactBudget
+end
 
 /-!
+## Compact Budget
+
 Termwise mass of ordered partial derivatives of arbitrary order. Antisymmetry in
 the last two indices of the third-order tensor leaves only two terms in each
 divergence component; integration constants and coordinate-sum factors are kept
 separate.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart
 open scoped Real
 
@@ -849,19 +848,18 @@ private theorem partialMass_correctedStress_le (hM : SmoothTensor M) (hC : Smoot
   (partialMass_correctedStress hM hC hs i j js).trans (add_le_add ha
     (partialMass_cyclic_sum hC hs i j js hb))
 
-end CriticalNS.Fourier
-
-end Shard_CompactBudget
-
-section Shard_CompactEntries
+end
 
 /-!
+## Compact Entries
+
 Averaging the first-order potential permutes ordered partial derivatives while
 preserving the L¹ norm of each term, so uniform termwise estimates transfer
 unaltered through the averaging step to the second divergence inverse.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Rotations
 open scoped Real
 
@@ -1005,20 +1003,19 @@ theorem tensorGradientMass_of_entries (hD : 0 < D) (hM : SmoothTensor M)
   simp [Axis]
   ring
 
-end CriticalNS.Fourier
-
-end Shard_CompactEntries
-
-section Shard_CompactDerivatives
+end
 
 /-!
+## Compact Derivatives
+
 First- and second-order divergence-inverse estimates on the unit torus. The
 first inverse retains the radius gain, while the second uses the logarithmic
 estimate to cancel the ratio of the radius to the small scale; all coordinate
 orders are tracked explicitly.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Bogovskii Set Metric
 open scoped Real ContDiff
 
@@ -1173,19 +1170,18 @@ private theorem compactCorrection_first (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ 
         hp.le)) inverseCost_pos.le
   exact (partialMass_compactCorrection D hr h₀ hb hu hs [l] (ha₁ l) hc i j).trans_eq (by ring)
 
-end CriticalNS.Fourier
-
-end Shard_CompactDerivatives
-
-section Shard_PartialLeibniz
+end
 
 /-!
+## Partial Leibniz
+
 Applies uniform binomial coefficients across ordered coordinate derivatives,
 bounding one factor pointwise and the other in L¹, requiring bounds only up to
 the order actually used.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Bogovskii
 
 variable {f g : Torus → ℝ}
@@ -1275,20 +1271,19 @@ theorem partialMass_mul_scaled {s r : ℝ} (hs : 0 < s) (hr : 0 < r)
   rw [pow_add]
   field_simp
 
-end CriticalNS.Fourier
-
-end Shard_PartialLeibniz
-
-section Shard_CompactScale
+end
 
 /-!
+## Compact Scale
+
 Scaling of the compactly supported symmetric divergence inverse, where r and s
 are two radii on the unit torus. Both b/r and s/r are retained in the first-order
 potential without prematurely replacing s/r by 1; the uniform-constant
 corollary incurs only a single factor of 1 + log(r/s).
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Chart Bogovskii
 open scoped Real
 
@@ -1435,6 +1430,6 @@ theorem compactCorrection_band {d ρ : ℝ} (hD : 0 < D) (hR : 1 ≤ R)
     (mul_le_mul_of_nonneg_right (min_le_min le_rfl hR) (tensorGradientMass_nonneg _ _))).trans
       (h.trans_eq (by ring))
 
-end CriticalNS.Fourier
+end
 
-end Shard_CompactScale
+end CriticalNS.Fourier

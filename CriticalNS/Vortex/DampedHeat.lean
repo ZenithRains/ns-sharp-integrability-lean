@@ -21,16 +21,18 @@ Monograph chapter `CriticalNS.Vortex.DampedHeat` consolidating 9 topological lay
 public section
 noncomputable section
 
-section Shard_PriorBands
+
+namespace CriticalNS.Fourier
 
 /-!
+## Prior Bands
+
 Dyadic frequency-band estimates for the old velocity in Section 3, where L is
 the physical period and r is the physical wavelength. The physical L¹ norm of
 the input Δ is L times its integral over the unit torus, retaining exact
 kernel moments and band radii at all orders.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory
 open scoped Real
 
@@ -133,14 +135,13 @@ private theorem priorBand_LInf (hr : 0 < r) (hL : 0 < L) (hv : SmoothSlice v)
   norm_num [partialsSlice_nil] at h
   exact h.trans (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hΔ (by positivity)) hr.le)
 
+
 end CriticalNS.Fourier
 
-end Shard_PriorBands
-
-section Shard_DampedSplit
+namespace CriticalNS.Damped
 
 /-!
-# Intermediate and Far Ranges of the Envelope
+## Intermediate and Far Ranges of the Envelope
 
 The low-frequency drift uses all bands of physical wavelength at least r₀. The
 intermediate range [r₀, r₁) is estimated in physical L¹ and the far range
@@ -148,7 +149,7 @@ intermediate range [r₀, r₁) is estimated in physical L¹ and the far range
 geometric constants.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Chart CriticalNS.Fourier Set MeasureTheory
 
@@ -292,14 +293,10 @@ private theorem majorant_bound (hL : 0 < L) (hr : 0 < r)
   unfold farConstant
   ring
 
-end CriticalNS.Damped
-
-end Shard_DampedSplit
-
-section Shard_DampedFine
+end
 
 /-!
-# Coarse–Fine Drift Decomposition
+## Coarse–Fine Drift Decomposition
 
 For mean-zero smooth inputs, the full dyadic sum and its derivatives of all
 orders converge in L¹ by low-pass reproduction. Consequently, only finite sums
@@ -307,7 +304,7 @@ over short-wavelength bands are needed, without assuming pointwise convergence
 of the infinite band expansion.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Chart CriticalNS.Fourier Set MeasureTheory Filter
 open scoped Real Topology
@@ -532,14 +529,10 @@ theorem coarse_LInf (hL : 0 < L) (hr : 0 < r) (hv : SmoothSlice v)
   exact mul_le_mul_of_nonneg_left (sum_retained_inv_pow hL hr l.length)
     (mul_nonneg hc (Real.sqrt_nonneg _))
 
-end CriticalNS.Damped
-
-end Shard_DampedFine
-
-section Shard_DampedPairing
+end
 
 /-!
-# Single-Term Damping Pairing
+## Single-Term Damping Pairing
 
 The splitting scale between intermediate and far ranges may be any positive
 number: when it lies below the minimal wavelength of the coarse drift, the
@@ -548,7 +541,7 @@ bound. This allows optimizing the splitting scale without modifying the drift
 or envelope.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Chart CriticalNS.Fourier CriticalNS.Scheme Set MeasureTheory
 open scoped ENNReal
@@ -674,19 +667,19 @@ theorem pairing_interpolation {z : ℝ} (hz : 0 < z)
     have hf := farConstant_nonneg
     positivity
 
+end
+
 end CriticalNS.Damped
 
-end Shard_DampedPairing
-
-section Shard_DampedCost
-
 /-!
-# Raw Exponents of the Damping Pairing
+## Raw Exponents of the Damping Pairing
 
 The splitting wavelength is taken as B^α d and the time-window length as B^(−β).
 Both terms retain separate constants for the envelope and data before
 substituting α = 11/20, β = 3/2, and the minimal wavelength exponent γ₂ = 1/100.
 -/
+
+section
 
 namespace CriticalNS.Damped
 
@@ -702,7 +695,6 @@ theorem sigma_pos (hd : 0 < d) : 0 < sigma d := lt_min zero_lt_one (inv_pos.mpr 
 theorem sigma_le_one (d : ℝ) : sigma d ≤ 1 := min_le_left _ _
 theorem mul_sigma_le_one (hd : 0 < d) : d * sigma d ≤ 1 :=
   (mul_le_mul_of_nonneg_left (min_le_right _ _) hd.le).trans_eq (mul_inv_cancel₀ hd.ne')
-
 
 theorem inv_le_of_cutoff {γ : ℝ} (hB : 0 < B) (hd : B ^ (-γ) ≤ d) :
     d⁻¹ ≤ B ^ γ := by
@@ -730,15 +722,19 @@ meta def evalDampedSigma : PositivityExt where eval {u α} _zα pα? e :=
 
 end Mathlib.Meta.Positivity
 
-end Shard_DampedCost
-
-section Shard_PhysicalPairing
-
-/-! Section 3: sums the moduli of ordered partial derivatives before pairing
-with a shared spatial splitting scale; the total L¹ cost transfers by equality
-without multiplying by the number of derivatives. -/
+end
 
 namespace CriticalNS.Damped
+
+/-!
+## Physical Pairing
+
+Section 3: sums the moduli of ordered partial derivatives before pairing
+with a shared spatial splitting scale; the total L¹ cost transfers by equality
+without multiplying by the number of derivatives.
+-/
+
+section
 
 open Set MeasureTheory CriticalNS.Fourier
 open scoped ENNReal NNReal
@@ -827,15 +823,15 @@ theorem physicalNorm_interpolation (hz : 0 < z) (hL : 0 < L) (hd : 0 ≤ d) (h�
   physicalNorm_pair_of_estimate hL hd ((majorant_smooth hL r₀ v t).memLp ∞)
     hg hU hA htop hone fun _ => pairing_interpolation hz hL h₀ hv hΔ
 
-end CriticalNS.Damped
+end
 
-end Shard_PhysicalPairing
+/-!
+## Physical Commutator
 
-section Shard_PhysicalCommutator
+Section 3: actual low-frequency drift, fixed envelope, and physical diffusion commutator.
+-/
 
-/-! Section 3: actual low-frequency drift, fixed envelope, and physical diffusion commutator. -/
-
-namespace CriticalNS.Damped
+section
 
 open Set MeasureTheory Chart PDE.Analysis CriticalNS.Fourier CriticalNS.Scheme
 open scoped ENNReal NNReal ContDiff
@@ -932,7 +928,6 @@ theorem physicalCommutator_bound (hL : 0 < L) (hd : 0 < d) (h₀ : d ≤ r₀)
     physicalNorm_one hL hd.le, mul_left_comm (commutatorCost k)]
   exact mul_le_mul_right hb _
 
-
 /-- All ordered derivatives share a single optimizable splitting parameter z, including at the zero endpoint. -/
 private theorem physicalCommutator_interpolation (hz : 0 < z) (hL : 0 < L) (hd : 0 < d) (h₀ : d ≤ r₀)
     (hv : SmoothSlice (v t))
@@ -1001,21 +996,17 @@ theorem solution_commutator_bound (hz : 0 < z) (hL : 0 < L) (hd : 0 < d) (h₀ :
   exact mul_le_mul_right
     (physicalCommutator_interpolation hz hL hd h₀ (hvsm s hs) hΔ hf hU hA htop hone) _
 
-end CriticalNS.Damped
-
-end Shard_PhysicalCommutator
-
-section Shard_DampedNormOps
+end
 
 /-!
-# Finite-Sum Operations for Physically Weighted Spatial Norms
+## Finite-Sum Operations for Physically Weighted Spatial Norms
 
 Signed blocks are combined as needed before taking absolute values. The sum
 inequality also applies to L∞, where it is used only to combine distinct blocks
 while preserving cancellation within each block.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Chart CriticalNS.Fourier Set MeasureTheory
 open scoped ENNReal NNReal
@@ -1127,21 +1118,17 @@ theorem sliceNorm_solution (hL : 0 < L) (hd : 0 < d) (hr : d ≤ r₀)
   solution_smooth_bound hL hd (fun _ hj => hr.trans ((mem_retained (hd.trans_le hr)).mp hj))
     hv hvsm hdiv hs ht hst hk hq hf
 
-end CriticalNS.Damped
-
-end Shard_DampedNormOps
-
-section Shard_DampedHeatNorm
+end
 
 /-!
-# Physical Norms of Heat-Evolved Pulses
+## Physical Norms of Heat-Evolved Pulses
 
 Force and stress may be represented by different controlling measures. Taking the
 smaller of the two estimates retains the heat-derivative factor and original
 exponential decay without borrowing extra spatial derivatives from transport.
 -/
 
-namespace CriticalNS.Damped
+section
 
 open Chart CriticalNS.Fourier Set MeasureTheory
 open scoped ENNReal
@@ -1217,7 +1204,6 @@ theorem mixed_order_estimates (hc : c < 1/4) (n j : ℕ) :
       ((mul_le_mul_of_nonneg_left (b' x) hp).trans_eq ?_)
     all_goals rw [← heatFactor_cancel hd _ _ _ _ j]; ring
 
-
 /-- After summing over ordered partial derivatives, both endpoints share a single constant. -/
 theorem mixed_norm_estimates (hc : c < 1/4) (n k : ℕ) :
     ∃ C > (0 : ℝ), ∀ i ≤ n, ∀ {L d ν t : ℝ}, 0 < d → 0 < L → 0 ≤ ν*t →
@@ -1272,6 +1258,6 @@ theorem heat_impulse_bounds (hc : c < 1/4) (k : ℕ) :
       hC.le).trans_eq ?_
     rw [mul_assoc c]; field_simp
 
-end CriticalNS.Damped
+end
 
-end Shard_DampedHeatNorm
+end CriticalNS.Damped

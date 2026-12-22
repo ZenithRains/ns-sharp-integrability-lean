@@ -24,10 +24,11 @@ Monograph chapter `CriticalNS.Foundation.HeatSobolev` consolidating 6 topologica
 public section
 noncomputable section
 
-section Shard_KernelHeat
+
+namespace CriticalNS.Kernel
 
 /-!
-# Compact families of multipliers and annular heat decay
+## Compact families of multipliers and annular heat decay
 
 The target is motivated by TauCetiProject/TauCeti,
 TauCeti/Analysis/PDE/HeatKernel/FrequencyLocalized.lean at
@@ -35,8 +36,6 @@ d91980bdc255e6e50506be147ad9bcb88eb9fcc0, theorem
 `TauCeti.exists_integral_norm_fourierInv_mul_exp_le`.
 Independent proof by smooth compactification of the time parameter.
 -/
-
-namespace CriticalNS.Kernel
 
 open Set MeasureTheory FourierTransform Bornology
 open scoped SchwartzMap ContDiff
@@ -106,7 +105,6 @@ private theorem integral_norm_fourierInv_family {P : Type*} [NormedAddCommGroup 
   rw [SchwartzMap.norm_toLp_one, SchwartzMap.fourierInv_coe] at hb
   exact hb
 
-
 /-! The unnormalized Fourier convention makes inverse Fourier L¹ invariant under dilation. -/
 /-- The normalization removes every exponential rate strictly below the minimum
 of `a` on the support. The remaining time dependence extends smoothly to compact
@@ -167,7 +165,6 @@ theorem integral_norm_fourierInv_damped {χ : E → ℂ} {a : E → ℝ} {c : �
   rw [integral_const_mul, mul_comm]
   exact mul_le_mul_of_nonneg_right ((hC u hu').trans (le_max_left _ _)) (Real.exp_pos _).le
 
-
 open Real
 
 theorem inverse_kernel {m : E → ℂ} (hm : ContDiff ℝ ∞ m) (hm' : HasCompactSupport m) :
@@ -177,21 +174,23 @@ theorem inverse_kernel {m : E → ℂ} (hm : ContDiff ℝ ∞ m) (hm' : HasCompa
   rw [SchwartzMap.fourierInv_coe] at hi
   exact ⟨hi, hm.continuous.fourier_fourierInv_eq f.integrable (𝓕 f).integrable⟩
 
-
 end Fourier
+
+
 end CriticalNS.Kernel
 
-end Shard_KernelHeat
-
-section Shard_LowKernel
+namespace CriticalNS.Fourier
 
 /-!
+## Low Kernel
+
 Weighted moments and arbitrary-order spatial derivatives of torus low-pass kernels, with weights
 normalized by `r = d / D`. The Euclidean moments depend only on the fixed symbol, the derivative
 index list, and the weight exponent; each unit-torus derivative extracts a factor `r⁻¹`.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory UnitAddTorus Rotations Chart Set
 open scoped Real FourierTransform RealInnerProductSpace SchwartzMap ContDiff
 
@@ -415,19 +414,18 @@ theorem first_moment_band {r : ℝ} (hr : 0 < r) :
   simpa only [pow_one] using (finite_bandSymbol hr).flatDist_moment
     smooth_bandProfile compactSupport_bandProfile hr (bandSymbol_eq r) 1
 
-end CriticalNS.Fourier
-
-end Shard_LowKernel
-
-section Shard_KernelYoung
+end
 
 /-!
+## Kernel Young
+
 Endpoint Young inequalities for finite-multiplier kernels. General convolutions of integrable
 densities against a base measure are treated first and then specialized to real scalar and vector
 multipliers; on the unit-volume torus both endpoints have constant `1`.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory UnitAddTorus Rotations
 open scoped Real FourierTransform
 
@@ -553,7 +551,6 @@ theorem norm_low_sub_le {r : ℝ} (hr : 0 < r) (hu : Integrable u dx)
   rw [integral_kernel_low hr, one_smul] at h
   exact h.trans (mul_le_mul_of_nonneg_right (first_moment_low hr) hL)
 
-
 private theorem kernel_lowPass {r : ℝ} (hr : 0 < r) :
     kernel (lowPassSymbol r) = fun x => kernel (lowSymbol r) x - 1 := by
   have h := finite_lowSymbol hr
@@ -581,20 +578,18 @@ theorem vector_lowPass_of_mean_zero {r : ℝ} (hr : 0 < r) (hu : Integrable u dx
   funext x
   rw [vector_lowPass hr hu, hz, sub_zero]
 
-
-end CriticalNS.Fourier
-
-end Shard_KernelYoung
-
-section Shard_MeasureMultiplier
+end
 
 /-!
+## Measure Multiplier
+
 Source representations by integrable densities with respect to an arbitrary base measure on the
 unit torus, unifying smooth inputs, point forces, and mixed measures under one kernel formula.
 The base measure need not be a probability measure, and spatial derivatives fall solely on the kernel.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory UnitAddTorus
 open scoped Real ComplexConjugate
 
@@ -754,21 +749,17 @@ theorem FiniteSymbol.potential_density_apply (hm : FiniteSymbol m) (hu : Integra
     exact hm.green.partials_scalarDensity (integrable_coord hu k) [j]
   rw [h, h]
 
-
-
-end CriticalNS.Fourier
-
-end Shard_MeasureMultiplier
-
-section Shard_SobolevApprox
+end
 
 /-!
+## Sobolev Approx
+
 Approximation of weak derivatives on the torus by zero-mode-preserving low-pass multipliers.
 Strong `L¹` convergence preserves the original constant, while `L∞` incurs only the fixed `L¹`
 norm of the low-pass kernel.
 -/
 
-namespace CriticalNS.Fourier
+section
 
 open MeasureTheory Filter Set UnitAddTorus
 open scoped ENNReal Topology Real FourierTransform
@@ -934,15 +925,16 @@ theorem partialsSlice_sub (hu : SmoothSlice u) (hv : SmoothSlice v) (l : List Ax
     exact congrFun (partialX_sub (smooth_partialsSlice hu l i)
       (smooth_partialsSlice hv l i) j) x
 
-end CriticalNS.Fourier
+end
 
-end Shard_SobolevApprox
+/-!
+## Kernel Test
 
-section Shard_KernelTest
+Reflected-kernel test functions, spatial partial derivatives, and Leray projection kernel identities for finite Fourier symbols.
+-/
 
-/-! Reflected-kernel test functions, spatial partial derivatives, and Leray projection kernel identities for finite Fourier symbols. -/
+section
 
-namespace CriticalNS.Fourier
 open MeasureTheory UnitAddTorus
 open scoped Real RealInnerProductSpace ENNReal ComplexConjugate
 
@@ -1028,6 +1020,6 @@ theorem FiniteSymbol.partial_leray_kernelTest (hm : FiniteSymbol m)
     ← neg_one_smul ℝ (kernelTest _ _ _), leray_smul ((hm.deriv j).smooth_kernelTest _ _),
     neg_one_smul]
 
-end CriticalNS.Fourier
+end
 
-end Shard_KernelTest
+end CriticalNS.Fourier

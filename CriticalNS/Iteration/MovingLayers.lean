@@ -28,16 +28,19 @@ Monograph chapter `CriticalNS.Iteration.MovingLayers` consolidating 15 topologic
 public section
 noncomputable section
 
-section Shard_LocalGrid
-
-/-! Obtain realized options and an equivariant time correction from cell averages of the local residual, exposing only the selected option, initial position, two error norms, and bandwise correction estimates. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
+/-!
+## Local Grid
+
+Obtain realized options and an equivariant time correction from cell averages of the local residual, exposing only the selected option, initial position, two error norms, and bandwise correction estimates.
+-/
+
+section
+
+variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Pulse Scale Radial ChoiceSpace
 open scoped NNReal ENNReal
@@ -154,23 +157,18 @@ theorem LocalSource.grid (h : LocalSource n E c b a D r F)
     hD hv hb hℓ hp (lt_of_lt_of_le (mul_pos zero_lt_two hp) hc) hc'
     hρ hu hM ht hz hΔ he hf heF hw hf₀ hg₀ hZ hc₀
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Uniform Grid
 
-end Shard_LocalGrid
+A single initial threshold applies across all iteration steps. Deduce time-grid options and equivariant corrections directly from the prior velocity, Laplacian, and two residual norms, without assuming a regularity constant on compensating amplitudes.
+-/
 
-section Shard_UniformGrid
-
-/-! A single initial threshold applies across all iteration steps. Deduce time-grid options and equivariant corrections directly from the prior velocity, Laplacian, and two residual norms, without assuming a regularity constant on compensating amplitudes. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
-variable (pace : Pace)
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
-
 
 open Pulse Scale
 open scoped NNReal ENNReal
@@ -185,6 +183,9 @@ private theorem rescaled_top (hb : 0 < b) (hl : 0 < l)
   refine (mul_le_mul_of_nonneg_left (hu _ _) (inv_pos.mpr hp).le).trans_eq ?_
   rw [← U_peak hb l]
   field_simp
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 theorem prior_gap_rate (hb : 0 < b) (hl : 0 < l) (hC : 0 ≤ C)
     (hs : η b γ₁ ≤ 1/16) {r : ℝ} (hr : 0 ≤ r) (hr' : r ≤ 1)
@@ -261,19 +262,15 @@ theorem eventual_local_grid (hE : LipEnergy E) (hd : 0 < d) (hc : 0 < c)
     hp hκ hκ' hρ₀ hab ((ht α β).transport (fun t _ => hu t) (fun t _ => hdiv t))
     (fun t _ => hm t) (fun t _ => hΔ t) (fun t _ => heq t)
 
+end
 
-end CriticalNS.Scheme
+/-!
+## Grid Energy Budget
 
-end Shard_UniformGrid
+Use the two signed pairings separately. The energy budget of the time correction uses only the two velocities, with worst exponent 9/100.
+-/
 
-section Shard_GridEnergyBudget
-
-/-! Use the two signed pairings separately. The energy budget of the time correction uses only the two velocities, with worst exponent 9/100. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
-variable (pace : Pace)
+section
 
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill
 open scoped Real RealInnerProductSpace Topology
@@ -293,6 +290,10 @@ private theorem energy_two_increments (hv : SmoothSlice v) (hy : SmoothSlice y) 
   congr 1
   ring
 
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
+
+omit [CriticalNS.Scale.Exponents] in
 private theorem energy_two_prices (hv : SmoothSlice v) (hy : SmoothSlice y)
     (hc : 2*|energyPair l v y| + physicalEnergy l⁻¹ y ≤ C)
     (hw : SmoothSlice w) (h : |energyPair l (v+y) w| + |(∫ x, ‖w x‖^2 ∂boxVolume l) - M| ≤ F) :
@@ -335,6 +336,7 @@ theorem eventual_grid_energy_budget {p q : ℝ} (hC : 0 ≤ C) (hF : 0 ≤ F)
   unfold η
   linarith
 
+omit [CriticalNS.Scale.Exponents] in
 theorem restored_energy_slice (hb : 0 < b) (hl : 0 < l) (u : Slice) :
     (∫ x, ‖(Scale.U b l • u) x‖^2 ∂dx) / (b*l) = physicalEnergy l⁻¹ u := by
   rw [physicalEnergy,inv_inv,integral_boxVolume hl]
@@ -343,6 +345,7 @@ theorem restored_energy_slice (hb : 0 < b) (hl : 0 < l) (u : Slice) :
   have hu := U_pos hb hl
   field_simp
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem energy_gap_physical {r o a : ℝ} (hb : 0 < b) (hl : 0 < l)
     (ha : 0 < a) (hs : a ≤ 1/16)
     (hg : gap r (b*l) o) (ho : o / (b*l) = physicalEnergy l⁻¹ v)
@@ -360,16 +363,15 @@ private theorem energy_gap_physical {r o a : ℝ} (hb : 0 < b) (hl : 0 < l)
     rw [sub_div,restored_energy_slice hb hl,ho]
     exact (energy_two_prices hv hy hc hw hf).trans he
 
-end CriticalNS.Scheme
+end
 
-end Shard_GridEnergyBudget
+/-!
+## Grid Energy Step
 
-section Shard_GridEnergyStep
+Single-step energy gap of the selected realized grid in restored units. The time correction inputs only the required velocity, pairings, and low-energy vanishing.
+-/
 
-/-! Single-step energy gap of the selected realized grid in restored units. The time correction inputs only the required velocity, pairings, and low-energy vanishing. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill
 open scoped Real RealInnerProductSpace Topology
@@ -409,6 +411,8 @@ theorem gridSolenoidal_add (hu : SmoothSlice u) (hy : SmoothSlice y)
 
 theorem gridEquivariant_add (hu : Equivariant u) (hy : Equivariant y) : Equivariant (u+y) :=
   fun g x => by simp only [Pi.add_apply,hu g x,hy g x,map_add]
+
+variable [CriticalNS.Scale.Exponents]
 
 theorem SupportedOptions.nominal {z : ↥(timeCells (T/spacing b a)) → OptionSpace (Fin (k+1))}
     (hz : SupportedOptions (energyAt E b a) z)
@@ -476,19 +480,18 @@ theorem SupportedOptions.gap_step
   have hw₀ : w = 0 := gridWave_low hb' hd' hp (show energyAt E b (b*l) s ≤ 6*η b γ₁ by linarith) hn
   rw [hw₀,hu₀,hy₀ hx,add_zero,add_zero]
 
+end
+
 end CriticalNS.Scheme
 
-end Shard_GridEnergyStep
-
-section Shard_DampedCurlTime
-
 /-!
-# Time Differentiation Through the Adjoint Curl Operator
+## Time Differentiation Through the Adjoint Curl Operator
 
 Keep the logarithmic radius rate R'/R separate from input derivatives. Mass and support of the derivative kernel can be used independently.
 -/
 
-variable [CriticalNS.Scale.Exponents]
+section
+
 namespace CriticalNS.Bogovskii
 
 open CriticalNS.Damped CriticalNS.Fourier Chart MeasureTheory Set Metric Filter
@@ -541,7 +544,6 @@ private theorem curlAdj_time_deriv (hI : I ∈ 𝓝 t) (hF : TimeControl I F) (h
   rfl
 
 end CriticalNS.Bogovskii
-
 
 namespace CriticalNS.Fourier
 
@@ -642,19 +644,16 @@ private theorem unitCurlAdj_time_deriv (hI : I ∈ 𝓝 t) (hR : ∀ s, 0 < R s)
 
 end CriticalNS.Fourier
 
-end Shard_DampedCurlTime
+end
 
-section Shard_DampedAdjKernel
+namespace CriticalNS.Fourier
 
 /-!
-# Common Central Kernel for Moving Cutoff and Diffusion
+## Common Central Kernel for Moving Cutoff and Diffusion
 
 The original density, radius-derivative kernel, and spatial-derivative kernels of all orders are supported in the ball of radius r/16.
 Retaining the actual support radius b of the input gives a segment mass gain of (r/16 + b)/2.
 -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Fourier
 
 open Damped Chart Bogovskii MeasureTheory Set Metric
 open scoped ContDiff
@@ -668,20 +667,26 @@ structure AdjKernel (r : ℝ) (ρ : Vec → ℝ) : Prop where
   smooth : ContDiff ℝ ∞ ρ
   support : tsupport ρ ⊆ closedBall 0 (r/16)
 
+variable [CriticalNS.Scale.Exponents]
 namespace AdjKernel
 
+omit [CriticalNS.Scale.Exponents] in
 theorem center (hr : 0 < r) : AdjKernel r (density hr) :=
   ⟨density_smooth hr,(density_tsupport hr).subset⟩
 
+omit [CriticalNS.Scale.Exponents] in
 theorem rate (hr : 0 < r) : AdjKernel r (densityRate hr) :=
   ⟨densityRate_smooth hr,densityRate_tsupport hr⟩
 
+omit [CriticalNS.Scale.Exponents] in
 theorem deriv (h : AdjKernel r ρ) (j : Axis) : AdjKernel r (dir (Hill.axis j) ρ) :=
   ⟨contDiff_dir _ h.smooth,(tsupport_dir _ _).trans h.support⟩
 
+omit [CriticalNS.Scale.Exponents] in
 theorem compact (h : AdjKernel r ρ) : HasCompactSupport ρ :=
   (isCompact_closedBall _ _).of_isClosed_subset (isClosed_tsupport _) h.support
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem lifted_support (h : AdjKernel r ρ) (h₀ : r/16 ≤ b)
     (hs : ∀ x, b < flatDist x 0 → u x = 0) :
     tsupport (curlAdj ρ (compactVectorLift u)) ⊆ closedBall 0 b := by
@@ -691,16 +696,19 @@ private theorem lifted_support (h : AdjKernel r ρ) (h₀ : r/16 ≤ b)
     (segJoin_subset_convex (convex_closedBall _ _)
       (h.support.trans (closedBall_subset_closedBall h₀)) hu)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem value (h : AdjKernel r ρ) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hs : ∀ x, b < flatDist x 0 → u x = 0) (x : Torus) :
     unitAdj ρ u x = curlAdj ρ (compactVectorLift u) (rep x) :=
   period_eq_rep hb (h.lifted_support h₀ hs) x
 
+omit [CriticalNS.Scale.Exponents] in
 theorem outside (h : AdjKernel r ρ) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hs : ∀ x, b < flatDist x 0 → u x = 0) (x : Torus) (hx : b < flatDist x 0) :
     unitAdj ρ u x = 0 :=
   period_zero_of_dist_gt hb (h.lifted_support h₀ hs) hx
 
+omit [CriticalNS.Scale.Exponents] in
 theorem output (h : AdjKernel r ρ) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hu : SmoothSlice u) (hs : ∀ x, b < flatDist x 0 → u x = 0) :
     SmoothSlice (unitAdj ρ u) :=
@@ -708,6 +716,7 @@ theorem output (h : AdjKernel r ρ) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (contDiff_curlAdj h.smooth (compactVectorLift_smooth hb hu hs) h.support
       (compactVectorLift_support hs))
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem mass_bound (h : AdjKernel r ρ) (hD : 0 < D) (hr : 0 < r)
     (h₀ : r/16 ≤ b) (hb : b < 1/2) (hu : SmoothSlice u)
     (hs : ∀ x, b < flatDist x 0 → u x = 0) :
@@ -724,14 +733,17 @@ private theorem mass_bound (h : AdjKernel r ρ) (hD : 0 < D) (hr : 0 < r)
 
 end AdjKernel
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem unitCurlAdj_eq_adj (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hs : ∀ x, b < flatDist x 0 → u x = 0) :
     unitCurlAdj hr u = unitAdj (density hr) u :=
   unitCurlAdj_eq_period hr h₀ hb hs
 
+omit [CriticalNS.Scale.Exponents] in
 theorem unitCurlAdjRate_eq_adj (hr : 0 < r) (u : Slice) :
     unitCurlAdjRate hr u = unitAdj (densityRate hr) u := rfl
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem dir_compactVectorLift (hb : b < 1/2) (hu : SmoothSlice u)
     (hs : ∀ x, b < flatDist x 0 → u x = 0) (j : Axis) :
     dir (Hill.axis j) (compactVectorLift u) = compactVectorLift (partialSlice j u) := by
@@ -741,6 +753,7 @@ private theorem dir_compactVectorLift (hb : b < 1/2) (hu : SmoothSlice u)
   rw [← he]
   exact congrFun (dir_compactLift hb (hu i) (component_outside hs i) j) x
 
+omit [CriticalNS.Scale.Exponents] in
 theorem AdjKernel.partial (h : AdjKernel r ρ) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hu : SmoothSlice u) (hs : ∀ x, b < flatDist x 0 → u x = 0) (j : Axis) :
     partialSlice j (unitAdj ρ u) =
@@ -758,6 +771,7 @@ theorem AdjKernel.partial (h : AdjKernel r ρ) (h₀ : r/16 ≤ b) (hb : b < 1/2
     Pi.add_apply,Pi.add_apply,h.value h₀ hb (partialSlice_outside hs j),
     (h.deriv j).value h₀ hb hs]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem weighted_id_add {f g : Vec → ℝ} (hρ : Continuous ρ)
     (hf : Continuous f) (hg : Continuous g)
     (hsρ : tsupport ρ ⊆ closedBall 0 (1/2))
@@ -772,6 +786,7 @@ private theorem weighted_id_add {f g : Vec → ℝ} (hρ : Continuous ρ)
   refine integral_congr_ae (.of_forall fun p => ?_)
   simp only [timeFiber,fiber,Pi.add_apply,mul_add,add_smul,smul_add]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem AdjKernel.add (h : AdjKernel r ρ) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hu : SmoothSlice u) (hv : SmoothSlice v)
     (hs : ∀ x, b < flatDist x 0 → u x = 0)
@@ -804,19 +819,14 @@ theorem AdjKernel.add (h : AdjKernel r ρ) (h₀ : r/16 ≤ b) (hb : b < 1/2)
 
 end CriticalNS.Fourier
 
-end Shard_DampedAdjKernel
-
-section Shard_DampedDensityControl
+namespace CriticalNS.Damped
 
 /-!
-# Spatial Smoothness of Positive Radii Along Lipschitz Paths
+## Spatial Smoothness of Positive Radii Along Lipschitz Paths
 
 First rewrite the positive radius in logarithmic coordinates as a smooth parameter on the whole real line. Applying a single finite Lipschitz bound
 to this parameter and the compact ball avoids requiring second time derivatives of the radius.
 -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
 
 open MeasureTheory Set Metric Filter Bogovskii
 open scoped Topology NNReal ContDiff
@@ -903,19 +913,16 @@ private theorem density_time_control (hR : ∀ s, 0 < R s)
 
 end CriticalNS.Damped
 
-end Shard_DampedDensityControl
-
-section Shard_DampedDiffusion
+namespace CriticalNS.Fourier
 
 /-!
-# Diffusion Commutators of the Moving Local Operator
+## Diffusion Commutators of the Moving Local Operator
 
 Differentiating the central kernel and spatial cutoff separately yields single and double commutators.
 The same diffusion error admits two expansions, the second passing the outer derivative of the single commutator onto the test field.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Fourier
+section
 
 open Damped Chart Bogovskii MeasureTheory Set Metric
 open scoped ContDiff
@@ -953,6 +960,8 @@ private theorem AdjKernel.partial_cross (h : AdjKernel r ρ) (h₀ : r/16 ≤ b)
       (cutoffCross_smooth (hχ.partialX j) hu) (cutoffCross_outside hc _)
       (cutoffCross_outside (fun _ hx => partialX_outside hc hx j) u)]
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def cutCommutator (hr : 0 < r) (χ : Torus → ℝ) (j : Axis) (u : Slice) : Slice :=
   unitLocal hr (partialX j χ) u +
   unitAdj (dir (Hill.axis j) (density hr)) (cutoffCross χ u)
@@ -965,6 +974,7 @@ private theorem AdjKernel.partial_cross (h : AdjKernel r ρ) (h₀ : r/16 ≤ b)
 @[expose] def diffusionInput (D : ℝ) (hr : 0 < r) (χ : Torus → ℝ) (u : Slice) : Slice :=
   physicalLaplace D (unitLocal hr χ u) - unitLocal hr χ (physicalLaplace D u)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem cutCommutator_smooth (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
     (hu : SmoothSlice u) (j : Axis) : SmoothSlice (cutCommutator hr χ j u) :=
@@ -972,6 +982,7 @@ theorem cutCommutator_smooth (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (((AdjKernel.center hr).deriv j).output h₀ hb (cutoffCross_smooth hχ hu)
       (cutoffCross_outside hc u))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem cutDouble_smooth (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
     (hu : SmoothSlice u) (j : Axis) : SmoothSlice (cutDouble hr χ j u) := by
@@ -983,12 +994,14 @@ theorem cutDouble_smooth (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
       (cutoffCross_outside hx u)).smul 2)).add
     ((hk.deriv j).output h₀ hb (cutoffCross_smooth hχ hu) (cutoffCross_outside hc u))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem diffusionInput_smooth (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
     (hu : SmoothSlice u) : SmoothSlice (diffusionInput D hr χ u) :=
   (smooth_physicalLaplace (unitLocal_smooth hr h₀ hb hχ hc hu) D).sub
     (unitLocal_smooth hr h₀ hb hχ hc (smooth_physicalLaplace hu D))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem cutDouble_outside (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hc : ∀ x, b < flatDist x 0 → χ x = 0) (j : Axis) (u : Slice)
     (x : Torus) (hx : b < flatDist x 0) : cutDouble hr χ j u x = 0 := by
@@ -999,6 +1012,7 @@ theorem cutDouble_outside (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     hk.outside h₀ hb (cutoffCross_outside hp u) x hx,
     (hk.deriv j).outside h₀ hb (cutoffCross_outside hc u) x hx,smul_zero,zero_add,zero_add]
 
+omit [CriticalNS.Scale.Exponents] in
 theorem diffusionInput_outside (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hc : ∀ x, b < flatDist x 0 → χ x = 0) (u : Slice)
     (x : Torus) (hx : b < flatDist x 0) : diffusionInput D hr χ u x = 0 := by
@@ -1008,6 +1022,7 @@ theorem diffusionInput_outside (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : 
     Finset.sum_eq_zero (fun j _ => partialSlice_outside (partialSlice_outside he j) j x hx),
     smul_zero]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem cutCommutator_eq (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
     (hu : SmoothSlice u) (j : Axis) :
@@ -1026,6 +1041,7 @@ private theorem cutCommutator_eq (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
   simp only [unitLocal,cutCommutator,Pi.add_apply]
   abel
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem cutDouble_eq (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
     (hu : SmoothSlice u) (j : Axis) :
@@ -1040,6 +1056,7 @@ private theorem cutDouble_eq (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
   unfold cutCommutator
   abel
 
+omit [CriticalNS.Scale.Exponents] in
 theorem diffusion_force_form (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0) (hu : SmoothSlice u) :
     diffusionInput D hr χ u =
@@ -1058,6 +1075,7 @@ theorem diffusion_force_form (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b 
     cutDouble_eq hr h₀ hb hχ hc hu j,two_smul]
   abel
 
+omit [CriticalNS.Scale.Exponents] in
 theorem diffusion_stress_form (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0) (hu : SmoothSlice u) :
     diffusionInput D hr χ u =
@@ -1068,22 +1086,18 @@ theorem diffusion_stress_form (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b
   rw [cutDouble_eq hr h₀ hb hχ hc hu j,two_smul,two_smul]
   abel
 
-end CriticalNS.Fourier
-
-end Shard_DampedDiffusion
-
-section Shard_DampedLocalTime
+end
 
 /-!
-# Time-Dependent Localization and Product Rule
+## Time-Dependent Localization and Product Rule
 
 Here χ may depend on both time and space, with χ' required to be the actual time derivative together with its first spatial derivative.
 Since R is normalized on the unit torus, the radial term carries coefficient R'/R. Temporal cutoff factors may be absorbed directly into χ.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Fourier
+section
 
+variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Damped Bogovskii Chart MeasureTheory Set Filter Metric
 open scoped Topology NNReal
 
@@ -1093,6 +1107,7 @@ variable {a b r σ t c : ℝ} {R : ℝ → ℝ} {K : ℝ≥0} {U : Velocity} {u 
 @[expose] def unitLocalMotion (hr : 0 < r) (χ ψ : Torus → ℝ) (q : ℝ) (u : Slice) : Slice :=
   unitLocal hr ψ u + q • unitCurlAdjRate hr (cutoffCross χ u)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem unitLocalMotion_smooth (hr : 0 < r) (h₀ : r/16 ≤ σ) (hσ : σ < 1/2)
     {φ : Torus → ℝ} (hφ : SmoothScalar φ) (hψ : SmoothScalar ψ)
     (hs : ∀ x, σ < flatDist x 0 → φ x = 0) (ht : ∀ x, σ < flatDist x 0 → ψ x = 0)
@@ -1101,6 +1116,7 @@ theorem unitLocalMotion_smooth (hr : 0 < r) (h₀ : r/16 ≤ σ) (hσ : σ < 1/2
     ((unitCurlAdjRate_smooth hr h₀ hσ (cutoffCross_smooth hφ hu)
       (cutoffCross_outside hs u)).smul q)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem cutoffCross_time_control (hU : TimeControl (Icc a b) U)
     (hχ : ∀ j, TimeControl (Icc a b) (fun s => partialX j (χ s))) :
     TimeControl (Icc a b) (fun s => cutoffCross (χ s) (U s)) := by
@@ -1108,6 +1124,7 @@ private theorem cutoffCross_time_control (hU : TimeControl (Icc a b) U)
   simp only [cutoffCross_apply]
   exact ((hU.coord (i+1)).mul (hχ (i+2))).sub ((hU.coord (i+2)).mul (hχ (i+1)))
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem cutoffCross_time_deriv (hU : ∀ x, HasDerivAt (fun s => U s x) (u x) t)
     (hχ : ∀ j x, HasDerivAt (fun s => partialX j (χ s) x) (partialX j ψ x) t) (x : Torus) :
     HasDerivAt (fun s => cutoffCross (χ s) (U s) x)
@@ -1120,6 +1137,7 @@ private theorem cutoffCross_time_deriv (hU : ∀ x, HasDerivAt (fun s => U s x) 
   exact (((he (i+1)).fun_mul (hχ (i+2) x)).fun_sub
     ((he (i+2)).fun_mul (hχ (i+1) x))).congr_deriv (add_sub_add_comm _ _ _ _)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem unitLocal_time_control (hR : ∀ s, 0 < R s) (hr : LipschitzOnWith K R (Icc a b))
     (h₀ : ∀ s ∈ Icc a b, R s/16 ≤ σ) (hσ : σ < 1/2)
     (hv : TimeControl (Icc a b) U) (hs : ∀ s ∈ Icc a b, SmoothSlice (U s))
@@ -1132,6 +1150,7 @@ private theorem unitLocal_time_control (hR : ∀ s, 0 < R s) (hr : LipschitzOnWi
     (cutoffCross_time_control hv hp) (fun s h => cutoffCross_smooth (hsm s h) (hs s h))
     (fun s h => cutoffCross_outside (hm s h) (U s)))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem unitLocal_time_deriv (ht : t ∈ Ioo a b)
     (hR : ∀ s, 0 < R s) (hr : LipschitzOnWith K R (Icc a b))
     (h₀ : ∀ s ∈ Icc a b, R s/16 ≤ σ) (hσ : σ < 1/2)
@@ -1167,21 +1186,16 @@ theorem unitLocal_time_deriv (ht : t ∈ Ioo a b)
   simp only [unitLocal,unitLocalMotion,Pi.add_apply,Pi.smul_apply]
   abel
 
-end CriticalNS.Fourier
-
-end Shard_DampedLocalTime
-
-section Shard_DampedMotionMass
+end
 
 /-!
-# Mass Bounds for the Moving Local Operator
+## Mass Bounds for the Moving Local Operator
 
 Here r, b, and gradients are in unit coordinates, while integrals always use the physical volume of the D-box.
 Let ψ be the time derivative of the cutoff and q the logarithmic radius rate; the two variations are priced separately.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Fourier
+section
 
 open Damped Chart Bogovskii MeasureTheory Set Metric
 open scoped ContDiff
@@ -1271,21 +1285,16 @@ theorem unitLocalMotion_ball (hD : 0 < D) (hr : 0 < r) (hb : r < 1/2)
     hχ hψ hc hd hu hA hG hH q).trans_eq ?_
   ring
 
-end CriticalNS.Fourier
-
-end Shard_DampedMotionMass
-
-section Shard_DampedMoving
+end
 
 /-!
-# Moving Window of Localization
+## Moving Window of Localization
 
 Here R is the radius on the unit torus, σ is a uniform support upper bound across the whole window, and ψ represents the time derivative of χ.
 The temporal product rule requires only pointwise identities for ψ and its first spatial derivative.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Fourier
+section
 
 open CriticalNS.Damped Bogovskii Chart MeasureTheory Set Filter Metric
 open scoped Topology NNReal
@@ -1305,6 +1314,7 @@ structure MovingCut (a b σ : ℝ) (R R' : ℝ → ℝ) (χ ψ : ℝ → Torus �
 
 variable {a b σ : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ} {V H : Velocity}
 
+variable [CriticalNS.Scale.Exponents]
 namespace MovingCut
 
 @[expose] def localInput (h : MovingCut a b σ R R' χ ψ) (V : Velocity) (t : ℝ) : Slice :=
@@ -1316,10 +1326,12 @@ namespace MovingCut
 @[expose] def slope (h : MovingCut a b σ R R' χ ψ) (V H : Velocity) (t : ℝ) : Slice :=
   h.localInput H t + h.motion V t
 
+omit [CriticalNS.Scale.Exponents] in
 theorem smooth_input (h : MovingCut a b σ R R' χ ψ) {t : ℝ}
     (ht : t ∈ Icc a b) (hv : SmoothSlice (V t)) : SmoothSlice (h.localInput V t) :=
   unitLocal_smooth (h.pos t) (h.radius t ht) h.small (h.smooth t ht) (h.support t ht) hv
 
+omit [CriticalNS.Scale.Exponents] in
 theorem input_control (h : MovingCut a b σ R R' χ ψ)
     (hv : TimeControl (Icc a b) V) (hs : ∀ s ∈ Icc a b, SmoothSlice (V s)) :
     TimeControl (Icc a b) (h.localInput V) := by
@@ -1327,10 +1339,12 @@ theorem input_control (h : MovingCut a b σ R R' χ ψ)
   exact unitLocal_time_control h.pos hr h.radius h.small hv hs (h.control [])
     (fun j => h.control [j]) h.smooth h.support
 
+omit [CriticalNS.Scale.Exponents] in
 theorem interior_ae (a b : ℝ) : ∀ᵐ t ∂volume.restrict (Icc a b), t ∈ Ioo a b := by
   rw [← Measure.restrict_congr_set Ioo_ae_eq_Icc]
   exact ae_restrict_mem measurableSet_Ioo
 
+omit [CriticalNS.Scale.Exponents] in
 theorem smooth_motion (h : MovingCut a b σ R R' χ ψ)
     (hs : ∀ s ∈ Icc a b, SmoothSlice (V s)) :
     ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (h.motion V t) := by
@@ -1344,6 +1358,7 @@ theorem smooth_motion (h : MovingCut a b σ R R' χ ψ)
   exact unitLocalMotion_smooth (h.pos t) (h.radius t ht') h.small (h.smooth t ht') hd.2.1
     (h.support t ht') hm (hs t ht') _
 
+omit [CriticalNS.Scale.Exponents] in
 theorem smooth_slope (h : MovingCut a b σ R R' χ ψ)
     (hs : ∀ s ∈ Icc a b, SmoothSlice (V s))
     (hh : ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (H t)) :
@@ -1351,6 +1366,7 @@ theorem smooth_slope (h : MovingCut a b σ R R' χ ψ)
   filter_upwards [h.smooth_motion hs,hh,ae_restrict_mem measurableSet_Icc] with t hm hH ht
   exact (h.smooth_input ht hH).add hm
 
+omit [CriticalNS.Scale.Exponents] in
 theorem hasDeriv (h : MovingCut a b σ R R' χ ψ)
     (hv : TimeControl (Icc a b) V) (hs : ∀ s ∈ Icc a b, SmoothSlice (V s))
     (hh : ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (H t))
@@ -1363,21 +1379,24 @@ theorem hasDeriv (h : MovingCut a b σ R R' χ ψ)
     h.smooth h.support hH ht.2.1 ht.1 hV ht.2.2.1 ht.2.2.2
 
 end MovingCut
+
+end
+
 end CriticalNS.Fourier
 
-end Shard_DampedMoving
-
-section Shard_RadialPath
-
-/-! Transport an arbitrary smooth unit-ball profile onto a time-rescaled small ball. Retain difference quotients of all orders first,
-obtaining derivatives of all ordered partial derivatives simultaneously at every instant where the radius is differentiable. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Radial
+
+/-!
+## Radial Path
+
+Transport an arbitrary smooth unit-ball profile onto a time-rescaled small ball. Retain difference quotients of all orders first,
+obtaining derivatives of all ordered partial derivatives simultaneously at every instant where the radius is differentiable.
+-/
+
+section
 
 open MeasureTheory Set Filter Metric
 open scoped Real Topology ContDiff
-
 
 open Chart Bogovskii Damped CriticalNS.Fourier
 open scoped NNReal
@@ -1442,8 +1461,9 @@ private theorem placed_control (hf : ContDiff ℝ ∞ f) (hs : tsupport f ⊆ cl
   refine ((hc hh).comp rep).congr fun s _ x => ?_
   rw [he,placed_partials hf hs (hr s) (hr' s)]
 
-
 variable {G : ℝ → ℝ} {C : ℝ≥0}
+
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def gated (f : Vec → ℝ) (R G : ℝ → ℝ) (t : ℝ) (x : Torus) :=
   G t * placed f (R t) x
@@ -1452,12 +1472,14 @@ variable {G : ℝ → ℝ} {C : ℝ≥0}
   (fun x => deriv G t * placed f (R t) x) +
   (fun x => (G t * (deriv R t / R t)) * placed (motion f) (R t) x)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem gatedSlope_smooth (hf : ContDiff ℝ ∞ f) (hs : tsupport f ⊆ closedBall 0 1)
     (hr : 0 < R t) (hr' : R t < 1/2) (G : ℝ → ℝ) : SmoothScalar (gatedSlope f R G t) :=
   ContDiff.add (ContDiff.mul contDiff_const (placed_smooth hf hs hr hr'))
     (ContDiff.mul contDiff_const
       (placed_smooth (smooth_motion hf) ((tsupport_motion f).trans hs) hr hr'))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem gatedSlope_partials (hf : ContDiff ℝ ∞ f) (hs : tsupport f ⊆ closedBall 0 1)
     (hr : 0 < R t) (hr' : R t < 1/2) (G : ℝ → ℝ) (l : List Axis) (x : Torus) :
     partials l (gatedSlope f R G t) x =
@@ -1474,6 +1496,7 @@ theorem gatedSlope_partials (hf : ContDiff ℝ ∞ f) (hs : tsupport f ⊆ close
     partials_const_mul h₁,partials_const_mul h₂]
   rfl
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem gated_hasDerivAt (hf : ContDiff ℝ ∞ f) (hs : tsupport f ⊆ closedBall 0 1)
     (hr : ∀ s, 0 < R s) (hr' : ∀ s, R s < 1/2)
     (hR : DifferentiableAt ℝ R t) (hG : DifferentiableAt ℝ G t)
@@ -1486,6 +1509,7 @@ private theorem gated_hasDerivAt (hf : ContDiff ℝ ∞ f) (hs : tsupport f ⊆ 
   rw [gatedSlope_partials hf hs (hr t) (hr' t)]
   ring
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem gated_moving (hf : ContDiff ℝ ∞ f) (hs : tsupport f ⊆ closedBall 0 1)
     (hr : ∀ s, 0 < R s) (hr' : ∀ s, R s ≤ σ) (hσ : σ < 1/2)
     (hg : ∀ s, |G s| ≤ 1) (hR : LipschitzWith K R) (hG : LipschitzWith C G) (a b : ℝ) :
@@ -1509,22 +1533,20 @@ private theorem gated_moving (hf : ContDiff ℝ ∞ f) (hs : tsupport f ⊆ clos
     exact ⟨h₁.hasDerivAt, gatedSlope_smooth hf hs (hr t) (hlt t) G,
       gated_hasDerivAt hf hs hr hlt h₁ h₂ [], fun j => gated_hasDerivAt hf hs hr hlt h₁ h₂ [j]⟩
 
+end
 
-end CriticalNS.Radial
+/-!
+## Layer Path
 
-end Shard_RadialPath
+Radii are expressed in physical length R, and torus coordinates use R/D. For transition layers i to j, the two coefficients
+are β + iζ and (j − i)ζ, respectively. Positive profile radii are retained on quiet intervals.
+-/
 
-section Shard_LayerPath
-
-/-! Radii are expressed in physical length R, and torus coordinates use R/D. For transition layers i to j, the two coefficients
-are β + iζ and (j − i)ζ, respectively. Positive profile radii are retained on quiet intervals. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Radial
-
 open MeasureTheory Set Filter Metric
 open scoped Real Topology ContDiff
-
 
 open Bogovskii Chart CriticalNS.Fourier
 open scoped NNReal
@@ -1565,6 +1587,7 @@ theorem placed_layerProfile (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
 
 @[expose] def relativeRadius (D : ℝ) (r : ℝ → ℝ) (s : ℝ) := r s / D
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem relativeRadius_lip {r : ℝ → ℝ} {K : ℝ≥0} (hr : LipschitzWith K r) (hD : 0 < D) :
     LipschitzWith ⟨K / D, by positivity⟩ (relativeRadius D r) := by
   refine LipschitzWith.of_dist_le_mul fun s t => ?_
@@ -1573,6 +1596,7 @@ private theorem relativeRadius_lip {r : ℝ → ℝ} {K : ℝ≥0} (hr : Lipschi
   rw [div_mul_eq_mul_div,← Real.dist_eq]
   exact div_le_div_of_nonneg_right (hr.dist_le_mul s t) hD.le
 
+omit [CriticalNS.Scale.Exponents] in
 theorem relativeRadius_rate {r : ℝ → ℝ} {t : ℝ} (hr : DifferentiableAt ℝ r t) (hD : 0 < D) :
     deriv (relativeRadius D r) t / relativeRadius D r t = deriv r t / r t := by
   rw [show deriv (relativeRadius D r) t = deriv r t / D from
@@ -1601,22 +1625,20 @@ theorem layer_moving {r G : ℝ → ℝ} {K H : ℝ≥0} (n : ℕ)
     (fun s => (div_le_iff₀ hD).mpr (by linarith [hd s])) (by norm_num) hg
     (relativeRadius_lip hR hD) hG a b
 
+end
 
-end CriticalNS.Radial
+/-!
+## Layer Motion
 
-end Shard_LayerPath
+Ordered partial derivative bounds for the time-dependent cutoff. The temporal variation of a kth-order partial splits into switching and radial motion,
+the latter using precisely the static estimate of order k + 1.
+-/
 
-section Shard_LayerMotion
-
-/-! Ordered partial derivative bounds for the time-dependent cutoff. The temporal variation of a kth-order partial splits into switching and radial motion,
-the latter using precisely the static estimate of order k + 1. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Radial
-
 open MeasureTheory Set Filter Metric
 open scoped Real Topology ContDiff
-
 
 open Chart Bogovskii CriticalNS.Fourier
 variable {D r i j : ℝ} {R G : ℝ → ℝ} {t : ℝ}
@@ -1682,24 +1704,24 @@ private theorem layerMotion_partials (n : ℕ) (hr : 0 < R t) (hd : R t ≤ D/40
   exact add_le_add (mul_le_mul_of_nonneg_left (layerCut_all n hr hd hi hij hj l x) (abs_nonneg _))
     (mul_le_mul_of_nonneg_left (placed_layerMotion n hp hp' hi hij hj l x) (by positivity))
 
+end
 
 end CriticalNS.Radial
 
-end Shard_LayerMotion
-
-section Shard_MovingStep
-
-/-! Connect realized parameters to the time-dependent local operator. The time switch spans endpoints 2η and 5η,
-and the spatial cutoff uses layers 13 through 17. The full-measure set is independent of spatial order. -/
-
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
+/-!
+## Moving Step
+
+Connect realized parameters to the time-dependent local operator. The time switch spans endpoints 2η and 5η,
+and the spatial cutoff uses layers 13 through 17. The full-measure set is independent of spatial order.
+-/
+
+variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
 open Set Filter
 open scoped Topology NNReal
-
 
 open Radial CriticalNS.Fourier MeasureTheory
 variable {E : ℝ → ℝ} {b a c q t : ℝ} {K : ℝ≥0}
@@ -1710,6 +1732,7 @@ variable {E : ℝ → ℝ} {b a c q t : ℝ} {K : ℝ≥0}
 @[expose] def movingSlope (n : ℕ) (E : ℝ → ℝ) (c b a q : ℝ) :=
   layerMotion n (b/a) 13 17 (extendedRadius E c b a q) (gateTime E b a q)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem gateTime_abs (E : ℝ → ℝ) (b a q t : ℝ) : |gateTime E b a q t| ≤ 1 := by
   have hh := switch_mem (energyTime E b a) q t
   rw [gateTime,abs_of_nonneg hh.1]
@@ -1744,7 +1767,6 @@ theorem moving_off (n : ℕ) (hq : 0 < q) (ht : energyTime E b a t ≤ 2*q) (c :
     movingGate n E c b a q t = 0 ∧ movingSlope n E c b a q t = 0 := by
   obtain ⟨hg,hd⟩ := gateTime_off hq ht
   constructor <;> ext x <;> simp [movingGate,layerGate,movingSlope,layerMotion,gatedSlope,hg,hd]
-
 
 @[expose] def movingCost (n k : ℕ) :=
   5/3 * transition_bound.choose * layerCutCost n 13 17 k +
@@ -1788,7 +1810,4 @@ theorem movingSlope_all (n : ℕ) (hE : LipEnergy E) (hK : LipschitzWith K E) (h
   unfold movingCost R L
   ring
 
-
 end CriticalNS.Scale
-
-end Shard_MovingStep

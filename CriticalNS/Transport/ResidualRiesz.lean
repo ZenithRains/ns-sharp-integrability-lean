@@ -23,9 +23,12 @@ Monograph chapter `CriticalNS.Transport.ResidualRiesz` consolidating 4 topologic
 public section
 noncomputable section
 
-section Shard_ResidualNorms
+
+namespace CriticalNS.Fourier
 
 /-!
+## Residual Norms
+
 Two primal error norms from Section 2.1, allowed to take the value ∞. A
 projected distribution is determined by its action on real, smooth, mean-zero,
 divergence-free test fields. The test space is required only to be ℝ-linear, and
@@ -33,7 +36,8 @@ finiteness of the norm implies continuity; Hahn–Banach extension from the imag
 of the test map preserves the minimal norm.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory
 open scoped Real RealInnerProductSpace ENNReal
 
@@ -191,7 +195,6 @@ theorem continuous_spatialGradient (D : ℝ) {φ : Slice} (hφ : SmoothSlice φ)
 
 @[expose] def stressNorm (D : ℝ) (G : Residual) : ℝ≥0∞ := dualSize (stressTest D) G
 
-
 variable {D B C : ℝ} {G : Residual}
 
 theorem stressTest_apply (D : ℝ) (φ : SpatialTest) (x : Torus) :
@@ -239,14 +242,11 @@ theorem stressNorm_bound (hB : 0 ≤ B) (h : stressNorm D G ≤ ENNReal.ofReal B
   (dualSize_bound (J := stressTest D) hB h φ).trans
     (mul_le_mul_of_nonneg_left ((stressTest_norm_le_iff D φ).mpr hb) hB)
 
-
-end CriticalNS.Fourier
-
-end Shard_ResidualNorms
-
-section Shard_RieszDomination
+end
 
 /-!
+## Riesz Domination
+
 A linear functional on continuous vector fields is dominated by a positive
 measure of equal mass. Adjoining a continuous scalar variable, we extend from
 the vector subspace via the sublinear bound ‖L‖ sup (a + ‖v‖); setting a equal
@@ -254,7 +254,8 @@ to the negative norm yields the domination inequality directly without
 coordinate decomposition.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Set
 open scoped ENNReal
 
@@ -415,7 +416,6 @@ private theorem density_of_domination (L : C(Torus, H) →L[ℝ] ℝ)
 
 end Hilbert
 
-
 section Polar
 open scoped RealInnerProductSpace
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -497,20 +497,19 @@ private theorem dualSize_polar_rep [CompleteSpace H] (h : dualSize J G ≠ ∞) 
 
 end Polar
 
-end CriticalNS.Fourier
-
-end Shard_RieszDomination
-
-section Shard_MeasureRepresentation
+end
 
 /-!
+## Measure Representation
+
 Isometric minima for the force and stress of Section 2.1, using Mathlib's vector
 measures, variation, and bilinear pairing integrals. Vector-measure integration
 is first reduced to scalar integration for a unit density and then applied
 simultaneously to both test maps.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory Set
 open scoped ENNReal RealInnerProductSpace
 section Pairing
@@ -567,20 +566,19 @@ theorem stressNorm_density {G : Residual} {D : ℝ} (h : stressNorm D G ≠ ∞)
   · rw [hR]
     exact hi
 
-end CriticalNS.Fourier
-
-end Shard_MeasureRepresentation
-
-section Shard_ResidualBands
+end
 
 /-!
+## Residual Bands
+
 Action of a finite frequency band on a primal distribution, defined first via
 testing against the projection kernel and then shown to agree with convolution
 against any force or stress representative. The two representatives may be
 chosen independently and need not be measurable in time.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory UnitAddTorus
 open scoped Real RealInnerProductSpace ENNReal ComplexConjugate
 
@@ -593,8 +591,6 @@ variable {m : (Axis → ℤ) → ℂ} {μ : Measure Torus} {u : Slice} {R : Tens
 theorem FiniteSymbol.residual_apply (hm : FiniteSymbol m) (G : Residual) (x : Torus) (i : Axis) :
     hm.residual G x i =
       G (projectTest (kernelTest m x i) (hm.smooth_kernelTest x i)) := rfl
-
-
 
 private theorem FiniteSymbol.inner_leray_kernelTest (hm : FiniteSymbol m) (hz : m 0 = 0)
     (x y : Torus) (i : Axis) (a : Vec) :
@@ -683,7 +679,6 @@ theorem FiniteSymbol.residual_projected (hm : FiniteSymbol m) (hz : m 0 = 0)
   obtain ⟨μ, _, _, u, hu, _, he⟩ := forceNorm_density h
   rw [hm.residual_of_force hz hu he, leray_idempotent (hm.smooth_vectorDensity hu)]
 
-
 @[expose] def FiniteSymbol.physicalResidual (hm : FiniteSymbol m) (D : ℝ) (G : Residual) : Slice :=
   (D^3)⁻¹ • hm.residual G
 
@@ -722,11 +717,10 @@ theorem FiniteSymbol.residual_stress_L1 (hm : FiniteSymbol m) (hD : 0 < D)
           (integral_nonneg fun _ => norm_nonneg _))) (inv_pos.mpr hD).le
     _ ≤ _ := mul_le_mul_of_nonneg_left (sum_integral_column_le hR) (mul_nonneg (inv_pos.mpr hD).le hc)
 
-
 /-- Action of the physical band on a projected distribution; the definition is independent of any representing measure. -/
 @[expose] def residualBand {D d : ℝ} (hd : 0 < d) (hD : 0 < D) (G : Residual) : Slice :=
   (finite_bandSymbol (div_pos hd hD)).physicalResidual D G
 
-end CriticalNS.Fourier
+end
 
-end Shard_ResidualBands
+end CriticalNS.Fourier

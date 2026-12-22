@@ -23,17 +23,18 @@ Monograph chapter `CriticalNS.Results.Nonuniqueness` consolidating 6 topological
 public section
 noncomputable section
 
-section Shard_Existence
+
+namespace CriticalNS
 
 /-!
-# Vorticity-Localized and Smooth Prescribed-Energy Weak Solutions
+## Vorticity-Localized and Smooth Prescribed-Energy Weak Solutions
 
 Instantiates the unified localized convex-integration iteration under standard cubic frequency
 growth (`Pace.cubic`), closes the stage-increment series at the origin, and translates spatially
 to any center `x₀ ∈ 𝕋³` and any arbitrary positive localization scale `c > 0`.
 -/
 
-namespace CriticalNS
+section
 
 open MeasureTheory Set Filter
 open scoped Real ENNReal Topology ContDiff
@@ -107,14 +108,10 @@ theorem exists_prescribed_energy (E : ℝ → ℝ) (h0 : ∀ t, 0 ≤ E t)
   obtain ⟨u, hu, _⟩ := exists_localized_prescribed_energy E (.of_smooth h0 hs hc) 0 zero_lt_one
   exact ⟨u, hu⟩
 
-end CriticalNS
-
-end Shard_Existence
-
-section Shard_Quantitative
+end
 
 /-!
-# Parametric Critical Logarithmic Superlevel Rates and Non-Equimeasurable Continuum
+## Parametric Critical Logarithmic Superlevel Rates and Non-Equimeasurable Continuum
 
 Proves that every critical superlevel growth rate `a > 3 √91` (`≈ 28.6182`, improving on `9 √30 ≈ 49.295`)
 on the logarithmic scale `W(R) = √(log R · log log R)` is realized by a vorticity-localized weak
@@ -125,7 +122,7 @@ functions at every positive-energy time (hence are mutually non-equimeasurable u
 volume-preserving rearrangement of `𝕋³`).
 -/
 
-namespace CriticalNS
+section
 
 open MeasureTheory Set Filter Scale
 open scoped Real Topology ContDiff
@@ -380,15 +377,15 @@ theorem exists_quantitative_superlevel_bounds (E : ℝ → ℝ) (he : ∀ t, 0 �
     positivity
   exact ⟨u, hu, hr.bounds h91⟩
 
-end CriticalNS
+end
 
-end Shard_Quantitative
+/-!
+## Uncountable Profiles
 
-section Shard_UncountableProfiles
+Translation orbits of nontrivial solutions, comparing `L²(𝕋³)` equivalence classes at a fixed positive-energy time so null-set modifications are not double-counted.
+-/
 
-/-! Translation orbits of nontrivial solutions, comparing `L²(𝕋³)` equivalence classes at a fixed positive-energy time so null-set modifications are not double-counted. -/
-
-namespace CriticalNS
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier UnitAddTorus
 open scoped Topology ENNReal ContDiff
@@ -497,18 +494,18 @@ theorem uncountable_slices_of_positive (he : LipEnergy E) (ht : 0 < E t) :
   obtain ⟨_,hu,_⟩ := exists_localized_prescribed_energy E he 0 zero_lt_one
   exact hu.uncountable_slices ht
 
-end CriticalNS
+end
 
-end Shard_UncountableProfiles
+/-!
+## Translation Orbit
 
-section Shard_TranslationOrbit
+Translation-and-scaling orbits; allowing simultaneous velocity rescaling and spatial translation makes the single-time slice orbit a compact path-connected set.
+-/
 
-/-! Translation-and-scaling orbits; allowing simultaneous velocity rescaling and spatial translation makes the single-time slice orbit a compact path-connected set. -/
-namespace CriticalNS
+section
 
 open MeasureTheory Set Filter
 open scoped Real ENNReal RealInnerProductSpace Topology
-
 
 variable {T : Type*} [TopologicalSpace T] {p : ℝ≥0∞} [Fact (1 ≤ p)] {a : T → Torus}
     {v : T → Slice} {u : Velocity} {E : ℝ → ℝ} {f : Slice} {t : ℝ}
@@ -549,17 +546,13 @@ theorem Profile.translation_orbit (hu : Profile E u) (ht : 0 < E t) :
   rintro _ ⟨a,rfl⟩
   exact ⟨_,hu.translate a,translatedL2_ae (hu.memLp_two t) a⟩
 
-end CriticalNS
-
-end Shard_TranslationOrbit
-
-section Shard_Applications
+end
 
 /-!
-# Finite-Interval Traces, Exterior Harmonicity, Pressure Recovery, and Fractional Regularity
+## Finite-Interval Traces, Exterior Harmonicity, Pressure Recovery, and Fractional Regularity
 -/
 
-namespace CriticalNS
+section
 
 open MeasureTheory Set
 open scoped Real NNReal
@@ -609,15 +602,15 @@ theorem Profile.with_pressure_and_sobolev (h : Profile E u) :
   ⟨fun _ ht => (h.solves.with_pressure ht).2.2,
     fun _ hs hs' => Regularity.profile_Hs h hs hs'⟩
 
-end CriticalNS
+end
 
-end Shard_Applications
+/-!
+## Periodic Application
 
-section Shard_PeriodicApplication
+Distinct weak solutions on `[0, T]` with zero initial and terminal traces, sharing membership in `C([0, T]; L^q(𝕋³))` for all `1 ≤ q < 3`.
+-/
 
-/-! Distinct weak solutions on `[0, T]` with zero initial and terminal traces, sharing membership in `C([0, T]; L^q(𝕋³))` for all `1 ≤ q < 3`. -/
-
-namespace CriticalNS
+section
 
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology Real ContDiff
@@ -684,6 +677,6 @@ theorem periodic_zero_trace_pair (hT : 0 < T) :
   apply (bump_positive_on hT hu ht).2
   exact (ha t).symm.trans (heq.symm ▸ hb t : ⇑(a t) =ᵐ[dx] (0 : Velocity) t)
 
-end CriticalNS
+end
 
-end Shard_PeriodicApplication
+end CriticalNS

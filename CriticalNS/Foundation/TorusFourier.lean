@@ -29,11 +29,14 @@ Monograph chapter `CriticalNS.Foundation.TorusFourier` consolidating 6 topologic
 public section
 noncomputable section
 
-section Shard_LineIntegral
-
-/-! Integral identity for continuous functions piecewise differentiable along translation paths, allowing a path-dependent finite exceptional set. -/
 
 namespace CriticalNS
+
+/-!
+## Line Integral
+
+Integral identity for continuous functions piecewise differentiable along translation paths, allowing a path-dependent finite exceptional set.
+-/
 
 open MeasureTheory Set Filter
 open scoped ENNReal Topology
@@ -111,19 +114,21 @@ theorem integral_translation_deriv_zero (hp : Measurable p)
 
 end
 
+
 end CriticalNS
 
-end Shard_LineIntegral
-
-section Shard_TorusFourier
+namespace CriticalNS.Fourier
 
 /-!
+## Torus Fourier
+
 Fourier coefficients on the unit 3-torus indexed by integer triples `Axis → ℤ`, with `2π` factors
 in differentiation. Treating real and imaginary parts via real-linear functionals preserves the
 real-valued test-function formulation of weak derivatives.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory UnitAddTorus Set
 open scoped Real ContDiff
 
@@ -317,19 +322,18 @@ theorem hasDerivAt_vec {F : ℝ → Vec} {v : Vec} {t : ℝ}
   have hp : HasDerivAt (fun s => (F s).ofLp) v.ofLp t := hasDerivAt_pi.mpr h
   exact L.hasFDerivAt.comp_hasDerivAt t hp
 
-end CriticalNS.Fourier
-
-end Shard_TorusFourier
-
-section Shard_FourierDecay
+end
 
 /-!
+## Fourier Decay
+
 Fourier inversion on the unit 3-torus using the supremum norm on `Axis → ℤ`. Counting lattice
 points on concentric cubic shells and applying Parseval's identity controls `p`-th frequency
 weights using only pure partial derivatives of order `p + 2`.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory UnitAddTorus
 open scoped Real
 
@@ -540,15 +544,17 @@ theorem hasSum_mFourier_apply {f : Torus → ℝ} (hf : SmoothScalar f) (x : Tor
     (f := ⟨fun y => (f y : ℂ), Complex.continuous_ofReal.comp hf.continuous⟩)
     (summable_mFourierCoeff hf) x
 
+end
+
 end CriticalNS.Fourier
 
-end Shard_FourierDecay
-
-section Shard_TorusAxis
-
-/-! One-dimensional coordinate slices on the torus, translation identities, and directional derivatives. -/
-
 namespace CriticalNS.Damped
+
+/-!
+## Torus Axis
+
+One-dimensional coordinate slices on the torus, translation identities, and directional derivatives.
+-/
 
 open CriticalNS.Fourier Set MeasureTheory
 open scoped ContDiff
@@ -604,18 +610,20 @@ theorem axisSet_idem (i : Axis) (x : Torus) (s t : ℝ) :
     axisSet i (axisSet i x s) t = axisSet i x t :=
   Function.update_idem _ _ _
 
+
 end CriticalNS.Damped
 
-end Shard_TorusAxis
-
-section Shard_FourierSynthesis
+namespace CriticalNS.Fourier
 
 /-!
+## Fourier Synthesis
+
 Fourier synthesis on the torus. Absolute summability recovers the prescribed coefficients, summable
 moments of all orders ensure smoothness of the periodic lift, and conjugate symmetry guarantees real values.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory UnitAddTorus
 open scoped Real ContDiff ComplexConjugate
 
@@ -826,20 +834,19 @@ theorem SummableMoments.sum {ι : Type*} {b : ι → (Axis → ℤ) → ℂ}
   rw [← Finset.mul_sum]
   exact mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)
 
-end CriticalNS.Fourier
-
-end Shard_FourierSynthesis
-
-section Shard_Projection
+end
 
 /-!
+## Projection
+
 Poisson equation and zero-mean Leray projection on the three-dimensional unit torus `𝕋³`.
 The inverse Laplacian is constructed from the negative eigenvalues of `Δ`, annihilating
 the zero frequency mode; the Leray projector subtracts both the irrotational gradient
 and the spatial mean.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory UnitAddTorus
 open scoped Real ContDiff ComplexConjugate RealInnerProductSpace
 
@@ -1357,6 +1364,6 @@ theorem leray_const (c : Vec) : leray (fun _ => c) = 0 := by
   simp only [leray, integral_const, volume_one, one_smul, sub_self, h, solvePoisson_zero,
     gradientX_zero, Pi.zero_apply]
 
-end CriticalNS.Fourier
+end
 
-end Shard_Projection
+end CriticalNS.Fourier

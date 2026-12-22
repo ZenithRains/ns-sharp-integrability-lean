@@ -19,15 +19,19 @@ Monograph chapter `CriticalNS.Transport.AnnularHeat` consolidating 6 topological
 public section
 noncomputable section
 
-section Shard_HeatProjection
+
+namespace CriticalNS.Fourier
 
 /-!
+## Heat Projection
+
 The vector potential and Leray projection on finite frequency bands commute with
 space-time differentiation. All time derivatives hold over the real variable and
 thus apply directly at time zero and to signed time increments.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory
 open scoped RealInnerProductSpace Matrix
 
@@ -188,20 +192,19 @@ private theorem FiniteSymbol.norm_mixed_leray (hm : FiniteSymbol m) (hz : m 0 = 
   rw [PiLp.sub_apply, hm.mixed_leray_apply hz hu, add_sub_cancel_left]
   exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun l _ => PiLp.norm_apply_le _ _)
 
-end CriticalNS.Fourier
-
-end Shard_HeatProjection
-
-section Shard_ProjectionKernel
+end
 
 /-!
+## Projection Kernel
+
 Nonnegative kernel upper bounds for the projection and vector potential.
 Pointwise convolution estimates for arbitrary integrable densities yield both the
 L¹ and L∞ endpoints and transfer to test fields. The row-wise Leray estimate
 requires only that the symbol vanish at zero frequency.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory
 
 variable {m : (Axis → ℤ) → ℂ} {μ : Measure Torus} {u v : Slice} {K : Torus → ℝ}
@@ -286,9 +289,6 @@ private theorem norm_majorized_of_kernel (hu : Integrable u μ)
   exact (hv x).trans (integral_mono (integrable_smul_convolution hK hu.norm x)
     (hu.norm.const_mul _) fun y => mul_le_mul_of_nonneg_right (hb _) (norm_nonneg _))
 
-
-
-
 theorem FiniteSymbol.integral_potential [SFinite μ] (hm : FiniteSymbol m) (hu : Integrable u μ) :
     (∫ x, ‖vectorPotential (vectorDensity m μ u) x‖ ∂dx) ≤
       (∫ z, potentialMajorant m z ∂dx) * ∫ y, ‖u y‖ ∂μ :=
@@ -360,21 +360,19 @@ private theorem FiniteSymbol.integral_lerayMajorant (hm : FiniteSymbol m)
   congr 1
   exact Finset.sum_congr rfl fun j _ => integral_finsetSum _ (fun l _ => hi j l)
 
-
-end CriticalNS.Fourier
-
-end Shard_ProjectionKernel
-
-section Shard_AnnularEstimates
+end
 
 /-!
+## Annular Estimates
+
 Projection and vector potential estimates for arbitrary smooth annular symbols.
 The L¹ constant of the kernel depends only on the symbol, the strict decay rate,
 and the derivative order, while the pointwise bound retains the frequency count,
 coordinate sum, and exact powers.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory
 open scoped Real ContDiff
 
@@ -450,8 +448,6 @@ theorem AnnularSupport.leray_L1 (h : AnnularSupport χ) (hχ : ContDiff ℝ ∞ 
   rw [List.length_cons, List.length_cons, abs_mul, abs_of_nonneg (sq_nonneg r),
     ← mul_assoc, mul_assoc (K j l * |A|), heatFactor_green_two hr]
 
-
-
 private theorem FiniteSymbol.kernel_LInf (hm : FiniteSymbol m) (h : AnnularSupport χ)
     (hr : 0 < r) (ht : 0 ≤ b*t) (hs : ∀ k, m k = A • χ (scaledFrequency r k))
     (i : ℕ) (js : List Axis) (hb : ∀ ξ, ‖derivsProfile js (timeProfile i χ) ξ‖ ≤ M)
@@ -485,7 +481,6 @@ private theorem FiniteSymbol.potential_LInf (hm : FiniteSymbol m) (h : AnnularSu
       unfold C
       push_cast
       ring
-
 
 private theorem heatFactor_scale (d D b t c : ℝ) (i j : ℕ) :
     heatFactor (d/D) b t c i j = D^j * heatFactor d b t c i j := by
@@ -521,13 +516,11 @@ theorem uniform_derivative_constants {P : ℕ → List Axis → ℝ → Prop}
     (⟨i, Nat.lt_succ_of_le hi⟩, ⟨js, hj⟩))
   exact hp i js (hle.trans (le_max_left _ _)) (hK i js)
 
-end CriticalNS.Fourier
-
-end Shard_AnnularEstimates
-
-section Shard_PhysicalHeat
+end
 
 /-!
+## Physical Heat
+
 Heat evolution with physical period D. The base measure μ is the pushforward
 of the original measure under rescaling of physical coordinates by D⁻¹, preserving
 the density u and total mass. Unit-volume Fourier kernels acquire a factor of
@@ -536,7 +529,8 @@ L¹ norm scales by D³, each spatial derivative by D⁻¹, and the time variable
 retains physical units.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory
 open scoped Real
 
@@ -649,7 +643,6 @@ theorem vectorDensity_boxVolume (hD : 0 < D) (m : (Axis → ℤ) → ℂ) (u : S
     ENNReal.toReal_ofReal (by positivity), Pi.smul_apply]
   rfl
 
-
 theorem sliceCoeff_sum {ι : Type*} [Fintype ι] {V : ι → Slice} (hV : ∀ l, SmoothSlice (V l))
     (k : Axis → ℤ) : sliceCoeff (∑ l, V l) k = ∑ l, sliceCoeff (V l) k := by
   funext i
@@ -709,13 +702,11 @@ theorem physicalPotential_heat_equation (hd : 0 < d) (hD : 0 < D)
   rw [smul_comm]
   exact ht.const_smul (D/D^3)
 
-end CriticalNS.Fourier
-
-end Shard_PhysicalHeat
-
-section Shard_PhysicalEstimates
+end
 
 /-!
+## Physical Estimates
+
 Band estimates for finite-measure sources from Section 2.2, with r = d / D and
 τ = (ν/d²)t. All norms below are taken with respect to physical volume. Spatial
 derivatives retain their specific coordinate axes, and time derivatives are
@@ -723,7 +714,8 @@ allowed to arbitrary order. The decay rate may be any c < 1/4 in L¹ and c = 1/4
 in L∞.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory
 open scoped Real
 
@@ -765,8 +757,6 @@ private theorem physicalPotential_LInf (hd : 0 < d) (hD : 0 < D) (ht : 0 ≤ ν*
   refine (mul_le_mul_of_nonneg_left hw (abs_nonneg _)).trans_eq ?_
   rw [abs_of_pos (by positivity : 0 < (D^js.length)⁻¹ * (D/D^3)), abs_one, heatFactor_scale]
   field_simp
-
-
 
 private theorem heatFactor_antitone (hd : 0 < d) {b : ℝ} (ht : 0 ≤ b*t) (i j : ℕ) :
     Antitone (fun c => heatFactor d b t c i j) := by
@@ -828,20 +818,19 @@ theorem physicalPotential_estimates (hc : c < 1/4) (n j : ℕ) :
       (heatFactor_antitone hd hτ i j hc.le) (heatFactor_nonneg hd.le _ _ _ _ _)
       (mul_nonneg (hB.le.trans (le_max_left _ _)) (by positivity))) hmass)
 
-end CriticalNS.Fourier
-
-end Shard_PhysicalEstimates
-
-section Shard_HeatStress
+end
 
 /-!
+## Heat Stress
+
 Row divergence of a matrix-valued measure as a heat-kernel source. Spatial
 derivatives act columnwise on an arbitrary integrable density without symmetry
 assumptions. Columnwise total mass is preserved alongside the conversion to
 Frobenius total variation.
 -/
 
-namespace CriticalNS.Fourier
+section
+
 open MeasureTheory
 open scoped Real RealInnerProductSpace
 
@@ -977,7 +966,6 @@ theorem FiniteSymbol.vectorDensity_sum {m : (Axis → ℤ) → ℂ} (hm : Finite
 theorem smooth_integrable_finite {μ : Measure Torus} [IsFiniteMeasure μ] (hu : SmoothSlice u) :
     Integrable u μ := hu.continuous.integrable_of_hasCompactSupport (.of_compactSpace _)
 
-
 theorem physicalL1_sum_le (hD : 0 < D) {ι : Type*} [Fintype ι] {V : ι → Slice}
     (hV : ∀ j, Integrable (V j) dx) :
     physicalL1 D (∑ j, V j) ≤ ∑ j, physicalL1 D (V j) := by
@@ -1036,6 +1024,6 @@ theorem physicalStress_estimates {c : ℝ} (hc : c < 1/4) (n j : ℕ) :
     exact (hmax x).trans ((mul_le_mul_of_nonneg_left (sum_integral_column_le hR)
       (mul_nonneg (div_nonneg hC.le (by positivity)) hf)).trans_eq (by ring))
 
-end CriticalNS.Fourier
+end
 
-end Shard_HeatStress
+end CriticalNS.Fourier

@@ -29,9 +29,14 @@ Monograph chapter `CriticalNS.Correction.FourDRounding` consolidating 10 topolog
 public section
 noncomputable section
 
-section Shard_Preliminary
+/-!
+## Preliminary
 
-/-! Small independent checks for §§3–5. No PDE conclusion is assumed or declared. -/
+Small independent checks for §§3–5. No PDE conclusion is assumed or declared.
+-/
+
+section
+
 open Std Lean.Grind
 namespace CriticalNS
 
@@ -56,13 +61,15 @@ variable {R : Type} [Lean.Grind.CommRing R]
 end
 end CriticalNS
 
-end Shard_Preliminary
-
-section Shard_WeightedIntegral
-
-/-! Integral bounds for the weighted physical L¹ norm; representations of spatial partials are given separately and apply at jump times. -/
+end
 
 namespace CriticalNS.Damped
+
+/-!
+## Weighted Integral
+
+Integral bounds for the weighted physical L¹ norm; representations of spatial partials are given separately and apply at jump times.
+-/
 
 open Set MeasureTheory Chart CriticalNS.Fourier
 open scoped ENNReal
@@ -133,20 +140,17 @@ private theorem physicalNorm_integral_le {C : α → ℝ} (hL : 0 < L) (hd : 0 �
         rw [physicalNorm_one_jetMass hL hd hr, ← ENNReal.ofReal_mul hD] at h₁
         exact (ENNReal.ofReal_le_ofReal_iff h₂).mp h₁
 
+
 end CriticalNS.Damped
 
-end Shard_WeightedIntegral
-
-section Shard_Rounding
+namespace CriticalNS.Rounding
 
 /-!
-# Grouped Rounding for Lemma 3.2
+## Grouped Rounding for Lemma 3.2
 
 Here I indexes all columns, g : I → J assigns groups, and R indexes rows.
 Moving along a conservative direction until some weight hits zero preserves unit group sums, which automatically bound weights above.
 -/
-
-namespace CriticalNS.Rounding
 
 open Finset
 variable {I J R : Type*} [Fintype I] [DecidableEq J] [Fintype R]
@@ -204,8 +208,8 @@ private theorem Prob.active_group_count (hp : Prob g p) :
       exact one_lt_card.mpr ⟨k, mem_filter.mpr ⟨hka, hk⟩, i, mem_filter.mpr ⟨hi, rfl⟩, hki⟩
     _ = _ := (card_eq_sum_card_image _ _).symm
 
-omit [Fintype I] in
 /-! Rows whose mass strictly exceeds the threshold number fewer than half the active columns; zero threshold is also allowed. -/
+omit [Fintype I] in
 private theorem protected_count (hΛ : 0 ≤ Λ) (hc : ∀ i, ∑ r, |c i r| ≤ Λ)
     (s : Finset I) : (protectedRows c Λ s).card = 0 ∨
       2 * (protectedRows c Λ s).card < s.card := by
@@ -286,7 +290,6 @@ theorem direction (s : Finset I) (g : I → J) (c : I → R → ℝ) (T : Finset
   · simpa [A, sum_filter] using hA (.inr (.inl ⟨j, hj⟩))
   · exact sum_eq_zero fun i hi => hz i fun hsi =>
       hj (mem_image.mpr ⟨i, hsi, (mem_filter.mp hi).2⟩)
-
 
 omit [Fintype R] in
 /-- The step size is the minimum ratio required for a positively oriented coordinate to reach zero;
@@ -373,7 +376,6 @@ private theorem round_weights {p : I → ℝ} (hp : Prob g p) (hΛ : 0 ≤ Λ)
 termination_by (active p).card
 decreasing_by exact card_lt_card hsub
 
-
 section
 variable [Fintype J] {L : J → Type*} [∀ j, Fintype (L j)]
 
@@ -427,16 +429,17 @@ theorem grouped_rounding (c : ∀ j, L j → R → ℝ) (p : ∀ j, L j → ℝ)
 end
 
 
-
 end CriticalNS.Rounding
 
-end Shard_Rounding
-
-section Shard_HeatTransport
-
-/-! §3. Terminal-time derivative of transport with a varying heat input. -/
-
 namespace CriticalNS.Damped
+
+/-!
+## Heat Transport
+
+§3. Terminal-time derivative of transport with a varying heat input.
+-/
+
+section
 
 open Set MeasureTheory Chart PDE.Analysis PDE.Analysis.ODE CriticalNS.Fourier CriticalNS.Scheme
 open scoped NNReal ContDiff
@@ -610,15 +613,15 @@ theorem HeatImpulse.solution_deriv (h : HeatImpulse L d ν s R Y)
     (fun i => h.spatial hd hL i _) (h.spatial_laplacian hd hL)
     (fun y r _ => (h.hasDerivAt hd hL r y).hasDerivWithinAt) l x
 
-end CriticalNS.Damped
+end
 
-end Shard_HeatTransport
+/-!
+## Prefix Integral
 
-section Shard_PrefixIntegral
+§3. Commute the signed finite sum with the time integral before bounding the sum at intermediate times.
+-/
 
-/-! §3. Commute the signed finite sum with the time integral before bounding the sum at intermediate times. -/
-
-namespace CriticalNS.Damped
+section
 
 open Set MeasureTheory Chart CriticalNS.Fourier CriticalNS.Scheme
 
@@ -739,15 +742,15 @@ private theorem commutatorError_integral (hL : 0 < L) (h₀ : 0 < r₀)
         rw [integral_smul, Pi.smul_apply, solutionCommutator_integral hL h₀ hv ht (hs j hi)
           hst (hY j hi), neg_smul, smul_neg]
 
-end CriticalNS.Damped
+end
 
-end Shard_PrefixIntegral
+/-!
+## Prefix Bound
 
-section Shard_PrefixBound
+§3. Time integral of the commutator term, retaining the finite time window and distinct decay rates at the two endpoints.
+-/
 
-/-! §3. Time integral of the commutator term, retaining the finite time window and distinct decay rates at the two endpoints. -/
-
-namespace CriticalNS.Damped
+section
 
 open Set MeasureTheory Chart CriticalNS.Fourier CriticalNS.Scheme
 open scoped ENNReal
@@ -921,15 +924,15 @@ private theorem TransportOn.commutator_heat_bound (hv : TransportOn v a b)
   unfold bandTime
   field_simp
 
-end CriticalNS.Damped
+end
 
-end Shard_PrefixBound
+/-!
+## Time Atoms
 
-section Shard_TimeAtoms
+§3. Record atoms produced by activated sources against C¹ test functions on a closed time window.
+-/
 
-/-! §3. Record atoms produced by activated sources against C¹ test functions on a closed time window. -/
-
-namespace CriticalNS.Damped
+section
 
 open Set MeasureTheory
 
@@ -1000,16 +1003,15 @@ private theorem integrableOn_time_prefix {ι : Type} {I : Finset ι} {G : ι →
   refine (integrable_finsetSum I hH).congr (.of_forall fun r => ?_)
   simp only [Finset.sum_filter, H, Set.indicator, mem_Ici]
 
-end CriticalNS.Damped
+end
 
-end Shard_TimeAtoms
+/-!
+## Prefix Gain
 
-section Shard_PrefixGain
+§3. Both endpoints of the two-time prefix carry σ(d), so the factor passes directly through interpolation.
+-/
 
-/-! §3. Both endpoints of the two-time prefix carry σ(d), so the factor passes directly through interpolation. -/
-
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
 open Set MeasureTheory Chart CriticalNS.Fourier
 open scoped ENNReal
@@ -1032,6 +1034,8 @@ private theorem commutatorScale_le (hB : 0 < B) (hd : 0 < d) (β : ℝ) :
   exact mul_le_of_le_one_right (by unfold balancedCost; positivity)
     (Real.rpow_le_one hs.le (sigma_le_one d) (by norm_num))
 
+variable [CriticalNS.Scale.Exponents]
+
 theorem commutatorScale_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) :
     commutatorScale B d (3 / 2) ≤ B ^ (-Scale.commutatorDecay) ∧
     d⁻¹ * commutatorScale B d (3 / 2) ≤ B ^ (-Scale.commutatorForceDecay) := by
@@ -1040,6 +1044,7 @@ theorem commutatorScale_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) :
   obtain ⟨hu, hu'⟩ := balanced_public hB hd
   exact ⟨h.trans hu, (mul_le_mul_of_nonneg_left h (inv_nonneg.mpr hd'.le)).trans hu'⟩
 
+omit [CriticalNS.Scale.Exponents] in
 theorem commutatorScale_interpolation (hB : 0 < B) (hd : 0 < d)
     (hP : 0 ≤ P) (hQ : 0 ≤ Q) (β : ℝ) :
     Real.sqrt B * ((P * B ^ (-β) * (d ^ 2)⁻¹ * sigma d) ^ (2/3 : ℝ) *
@@ -1056,6 +1061,7 @@ theorem commutatorScale_interpolation (hB : 0 < B) (hd : 0 < d)
 @[expose] def prefixOneConstant (B γ A W : ℝ) (hq : q < 1/4) (k : ℕ) : ℝ :=
   (normCost k).toReal * impulseConstant hq k * A * W * (B ^ (2*γ-2) + q⁻¹)
 
+omit [CriticalNS.Scale.Exponents] in
 theorem prefixOneConstant_nonneg (hB : 0 < B) (hA : 0 ≤ A) (hW : 0 ≤ W)
     (hq : 0 < q) (hq' : q < 1/4) (γ : ℝ) (k : ℕ) :
     0 ≤ prefixOneConstant B γ A W hq' k := by
@@ -1063,6 +1069,7 @@ theorem prefixOneConstant_nonneg (hB : 0 < B) (hA : 0 ≤ A) (hW : 0 ≤ W)
   have hc := impulseConstant_pos hq' k
   positivity
 
+omit [CriticalNS.Scale.Exponents] in
 /-- Substitute spaced heat impulses and L¹ summation. The only remaining prefix hypothesis is the signed L∞ bound,
 without taking L∞ absolute values on individual atoms beforehand. -/
 theorem TransportOn.commutator_heat_impulses (hv : TransportOn v a b)
@@ -1101,15 +1108,15 @@ theorem TransportOn.commutator_heat_impulses (hv : TransportOn v a b)
     mul_assoc (commutatorConstant k z) (√B),
     commutatorScale_interpolation hB hd' hP hQ (3/2), ← mul_assoc]
 
-end CriticalNS.Damped
+end
 
-end Shard_PrefixGain
+/-!
+## Prefix Equation
 
-section Shard_PrefixEquation
+§3. Distributional time equation along the diagonal for the two-time prefix.
+-/
 
-/-! §3. Distributional time equation along the diagonal for the two-time prefix. -/
-
-namespace CriticalNS.Damped
+section
 
 open Set MeasureTheory Chart CriticalNS.Fourier
 open scoped ENNReal
@@ -1271,18 +1278,13 @@ theorem residualInput_at_time (hd : 0 < d) (hL : 0 < L) (ν t : ℝ) (G : Residu
   rw [he (finite_heatBandSymbol hd hL ν 0) (finite_bandSymbol (div_pos hd hL))
     (heatBandSymbol_initial L d ν)]
 
-end CriticalNS.Damped
-
-end Shard_PrefixEquation
-
-section Shard_DampedCutoff
+end
 
 /-!
-# Prefix Supremum Constant for Time-Cutoff Errors
+## Prefix Supremum Constant for Time-Cutoff Errors
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Damped
+section
 
 open scoped ENNReal
 
@@ -1294,6 +1296,6 @@ theorem prefixTopConstant_nonneg {K W : ℝ} (hK : 0 ≤ K) (hW : 0 ≤ W) (n k 
   unfold prefixTopConstant
   positivity
 
-end CriticalNS.Damped
+end
 
-end Shard_DampedCutoff
+end CriticalNS.Damped

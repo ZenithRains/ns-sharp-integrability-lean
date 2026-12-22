@@ -19,14 +19,17 @@ Monograph chapter `CriticalNS.Uniqueness.WeakProduct` consolidating 1 topologica
 public section
 noncomputable section
 
-section Shard_WeakProduct
-
-/-! Endpoint Lorentz–Sobolev product estimate `L^{3,∞}(𝕋³) · H¹(𝕋³) → L²(𝕋³)` and trilinear
-convective flux pairing bound. Smooth vector families are decomposed into dyadic level shells
-whose spatial gradients have pairwise disjoint supports, then extended to general `H¹` families
-via uniform low-pass approximation and Fatou's lemma. -/
 
 namespace CriticalNS.Distribution
+
+/-!
+## Weak Product
+
+Endpoint Lorentz–Sobolev product estimate `L^{3,∞}(𝕋³) · H¹(𝕋³) → L²(𝕋³)` and trilinear
+convective flux pairing bound. Smooth vector families are decomposed into dyadic level shells
+whose spatial gradients have pairwise disjoint supports, then extended to general `H¹` families
+via uniform low-pass approximation and Fatou's lemma.
+-/
 
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology Real RealInnerProductSpace
@@ -1066,6 +1069,5 @@ theorem flux_pairing_le {u : Slice} {C : ℝ}
           Real.sqrt ((∑ j : Axis, (eLpNorm (g j) 2 dx).toReal ^ 2) +
             ∑ l : Axis, ∑ j : Axis, (eLpNorm (dg l j) 2 dx).toReal ^ 2) := by ring
 
-end CriticalNS.Distribution
 
-end Shard_WeakProduct
+end CriticalNS.Distribution

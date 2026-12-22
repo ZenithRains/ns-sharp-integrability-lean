@@ -28,11 +28,17 @@ Monograph chapter `CriticalNS.Uniqueness.WeakRegularity` consolidating 10 topolo
 public section
 noncomputable section
 
-section Shard_RegularityAverage
 
-/-! Conversion of distributional estimates against nonnegative, unit-mass temporal test functions
-into pointwise-in-time bounds without introducing auxiliary distributional representatives. -/
 namespace CriticalNS.Regularity
+
+/-!
+## Regularity Average
+
+Conversion of distributional estimates against nonnegative, unit-mass temporal test functions
+into pointwise-in-time bounds without introducing auxiliary distributional representatives.
+-/
+
+section
 
 open MeasureTheory ContinuousLinearMap Set Filter
 open scoped Topology ContDiff Convolution
@@ -77,15 +83,16 @@ theorem bump_derivative (φ : ContDiffBump (0:ℝ)) (hA : Continuous A) (x : ℝ
     convolution_def] at hd
   exact hd
 
-end CriticalNS.Regularity
+end
 
-end Shard_RegularityAverage
+/-!
+## Regularity Project
 
-section Shard_RegularityProject
+Orthogonal projection onto frequency cubes. Establishing the pairing identity for arbitrary
+real `L¹` inputs avoids presupposing `L²` integrability of the weak gradient.
+-/
 
-/-! Orthogonal projection onto frequency cubes. Establishing the pairing identity for arbitrary
-real `L¹` inputs avoids presupposing `L²` integrability of the weak gradient. -/
-namespace CriticalNS.Regularity
+section
 
 open CriticalNS.Fourier MeasureTheory UnitAddTorus
 open scoped Real RealInnerProductSpace ComplexConjugate
@@ -148,7 +155,6 @@ private theorem scalar_point (n : ℕ) (f : Torus → ℝ) (x : Torus) :
   simpa using Finset.sum_mul_sq_le_sq_mul_sq (frequencyCube n) (fun _ => (1:ℝ))
     (fun k => ‖mFourierCoeff (fun z => (f z : ℂ)) k‖)
 
-
 @[expose] def squareMass (n : ℕ) (u : Slice) := ∑ k ∈ frequencyCube n, modeEnergy u k
 
 theorem squareMass_nonneg (n : ℕ) (u : Slice) : 0 ≤ squareMass n u :=
@@ -178,7 +184,6 @@ private theorem mass_point (n : ℕ) (u : Slice) (x : Torus) :
   rw [Finset.sum_comm (s:=frequencyCube n), Finset.mul_sum]
   exact Finset.sum_le_sum fun i _ => scalar_point n (fun y => u y i) x
 
-
 theorem project_L2 (n : ℕ) (u : Slice) :
     (eLpNorm (project n u) 2 dx).toReal = √(squareMass n u) := by
   have h := lp_rpow_eq_integral (by norm_num : (0:ℝ) < 2)
@@ -191,15 +196,16 @@ private theorem project_sup (n : ℕ) (u : Slice) (x : Torus) :
   rw [← Real.sqrt_mul (Nat.cast_nonneg _)]
   exact Real.le_sqrt_of_sq_le (mass_point n u x)
 
-end CriticalNS.Regularity
+end
 
-end Shard_RegularityProject
+/-!
+## Regularity Band
 
-section Shard_RegularityBand
+Finite Fourier projections on the unit 3-torus. The frequency cube contains `(2n + 1)³` modes,
+and the `Lᵖ`-to-`L²` Bernstein loss is precisely `(2n + 1)³` to the power `1/p - 1/2`.
+-/
 
-/-! Finite Fourier projections on the unit 3-torus. The frequency cube contains `(2n + 1)³` modes,
-and the `Lᵖ`-to-`L²` Bernstein loss is precisely `(2n + 1)³` to the power `1/p - 1/2`. -/
-namespace CriticalNS.Regularity
+section
 
 open CriticalNS.Fourier MeasureTheory Filter
 open scoped Real RealInnerProductSpace ENNReal Topology
@@ -268,14 +274,15 @@ private theorem project_Lp_L2 (n : ℕ) (hp : 1 < p) (hp' : p ≤ 2)
   rw [← sq, Real.sq_sqrt hm, mul_assoc, mul_left_comm]
   exact hh.trans (mul_le_mul_of_nonneg_left (project_Lq n hq hp' u) ENNReal.toReal_nonneg)
 
-end CriticalNS.Regularity
+end
 
-end Shard_RegularityBand
+/-!
+## Regularity Modes
 
-section Shard_RegularityModes
+Projected energy and high-frequency bounds for weak gradients assuming only a uniform `Lᵖ` ball bound.
+-/
 
-/-! Projected energy and high-frequency bounds for weak gradients assuming only a uniform `Lᵖ` ball bound. -/
-namespace CriticalNS.Regularity
+section
 
 open CriticalNS.Fourier MeasureTheory Filter
 open scoped Real RealInnerProductSpace ENNReal
@@ -327,7 +334,6 @@ private theorem frequency_le (hk : k ∈ frequencyCube n) :
     exact (sq_abs _).symm.trans_le (pow_le_pow_left₀ (abs_nonneg _) hj 2)
   · simp [Axis]
 
-
 @[expose] def highFactor (s : ℝ) := (1+((2*π)^2)⁻¹)^s * ((2*π)^2)^(s-1)
 
 private theorem highFactor_pos (s : ℝ) : 0 < highFactor s := by unfold highFactor; positivity
@@ -367,15 +373,16 @@ private theorem mode_high (hs : 0 ≤ s) (hs' : s ≤ 1) (hn : 1 ≤ n)
   rw [mul_assoc,Real.rpow_sub_one h₃.ne',div_mul_cancel₀ _ h₃.ne',
     ← Real.mul_rpow (by positivity) h₃.le,add_mul,one_mul,inv_mul_cancel₀ h₃.ne',add_comm]
 
-end CriticalNS.Regularity
+end
 
-end Shard_RegularityModes
+/-!
+## Regularity Control
 
-section Shard_RegularityControl
+Uniform `Lᵖ` control for time-continuous families; compact time support is used only for the
+global bound, and weak derivatives may be chosen to vanish whenever the velocity does.
+-/
 
-/-! Uniform `Lᵖ` control for time-continuous families; compact time support is used only for the
-global bound, and weak derivatives may be chosen to vanish whenever the velocity does. -/
-namespace CriticalNS.Regularity
+section
 
 open MeasureTheory Filter CriticalNS.Fourier
 open scoped ENNReal Topology Real
@@ -451,15 +458,16 @@ theorem compact_control (h : ContinuousW1p p u) (hp : 1 ≤ p)
   exact ⟨A,(hM 0).trans_le (hm 0),fun t ht i =>
     ⟨v i t,hg i t,(hv i).memLp t,(hb i t ht).trans (hm i)⟩⟩
 
-end CriticalNS.Regularity
+end
 
-end Shard_RegularityControl
+/-!
+## Regularity Cubes
 
-section Shard_RegularityCubes
+Exact geometric tail bound for nonnegative frequency sums outside a cube, yielding
+`C n^(-a) / (1 - 2^(-a))`.
+-/
 
-/-! Exact geometric tail bound for nonnegative frequency sums outside a cube, yielding
-`C n^(-a) / (1 - 2^(-a))`. -/
-namespace CriticalNS.Regularity
+section
 
 open CriticalNS.Fourier Filter MeasureTheory
 open scoped Real Topology
@@ -514,7 +522,6 @@ private theorem cube_geometric (hf : ∀ k, 0 ≤ f k) (ha : 0 < a) (hC : 0 ≤ 
     exact (le_add_of_nonneg_right (mul_nonneg (tailCost_nonneg ha hC)
       (Real.rpow_nonneg (Nat.cast_nonneg _) _))).trans (bound j)
   exact ⟨summable_of_sum_le hf hb,Real.tsum_le_of_sum_le hf hb⟩
-
 
 @[expose] def decay (p s : ℝ) := 2*(1-s-loss p)
 
@@ -587,14 +594,15 @@ theorem mode_low_sum (hs : 0 ≤ s) (hu : MemLp u 2 dx) (n : ℕ) :
   exact mul_le_mul_of_nonneg_left ((ht.summable.sum_le_tsum _
     (fun k _ => modeEnergy_nonneg _ _)).trans_eq ht.tsum_eq) (by positivity)
 
-end CriticalNS.Regularity
+end
 
-end Shard_RegularityCubes
+/-!
+## Regularity Test
 
-section Shard_RegularityTest
+Tensor-product spacetime testing, recovering the pointwise-in-time divergence-free condition by continuity.
+-/
 
-/-! Tensor-product spacetime testing, recovering the pointwise-in-time divergence-free condition by continuity. -/
-namespace CriticalNS.Regularity
+section
 
 open MeasureTheory Filter CriticalNS.Fourier Set
 open scoped ENNReal Topology Real RealInnerProductSpace ContDiff
@@ -647,18 +655,20 @@ theorem solenoidal_multiplier {m : (Axis → ℤ) → ℂ} (hm : FiniteSymbol m)
     (hm.deriv i).scalar_eq_integral (integrable_coord hf i),← integral_neg]
   exact integral_congr_ae (ae_of_all _ fun y => by simp only [hder,mul_neg,neg_neg,mul_comm])
 
+end
+
 end CriticalNS.Regularity
 
-end Shard_RegularityTest
-
-section Shard_SobolevContinuity
-
-/-! Time continuity in Sobolev embeddings and exclusion of critical regularity at positive-energy times, using limits in the subspace topology of arbitrary time sets. -/
 namespace CriticalNS.Sobolev
+
+/-!
+## Sobolev Continuity
+
+Time continuity in Sobolev embeddings and exclusion of critical regularity at positive-energy times, using limits in the subspace topology of arbitrary time sets.
+-/
 
 open CriticalNS.Distribution MeasureTheory Set Filter
 open scoped Real ENNReal RealInnerProductSpace Topology
-
 
 variable {J : Set ℝ} {u : Velocity} {p : ℝ}
 
@@ -735,14 +745,18 @@ theorem continuous_weakThree (hu : ContinuousLp 3 u) (J : Set ℝ) : ContinuousW
     simpa only [h3] using hu.tendsto t
   exact ht.mono_left nhdsWithin_le_nhds
 
+
 end CriticalNS.Sobolev
 
-end Shard_SobolevContinuity
-
-section Shard_RegularityFlux
-
-/-! Combining the viscous and convective terms along a single spatial direction, with constant depending only on `‖u‖_{L^{2p}}^2` and `‖∇u‖_{L^p}`. -/
 namespace CriticalNS.Regularity
+
+/-!
+## Regularity Flux
+
+Combining the viscous and convective terms along a single spatial direction, with constant depending only on `‖u‖_{L^{2p}}^2` and `‖∇u‖_{L^p}`.
+-/
+
+section
 
 open MeasureTheory Filter CriticalNS.Fourier Set
 open scoped ENNReal Topology Real RealInnerProductSpace ContDiff
@@ -774,16 +788,17 @@ theorem flux_norm (hp : 0 < p) (hf : MemLp f (ENNReal.ofReal (2*p)) dx) (j : Axi
 @[expose] def directionalPair (f w : Slice) (j : Axis) : ℝ :=
   pair f (partialSlice j (partialSlice j w)) + pair (flux f j) (partialSlice j w)
 
-end CriticalNS.Regularity
+end
 
-end Shard_RegularityFlux
+/-!
+## Regularity Momentum
 
-section Shard_RegularityMomentum
-
-/-! Tensor-product spacetime testing directly from the weak Navier–Stokes equation; after spatial
+Tensor-product spacetime testing directly from the weak Navier–Stokes equation; after spatial
 integration the resulting time function is integrable, avoiding joint measurability assumptions on
-slice-wise weak gradients. -/
-namespace CriticalNS.Regularity
+slice-wise weak gradients.
+-/
+
+section
 
 open MeasureTheory Filter CriticalNS.Fourier Set
 open scoped ENNReal Topology Real RealInnerProductSpace ContDiff
@@ -793,6 +808,6 @@ variable {u : Velocity} {w : Slice} {p q M U N : ℝ} {ψ : ℝ → ℝ}
 @[expose] def directionalValue (f w : Slice) (j : Axis) (x : Torus) : ℝ :=
   ⟪f x,partialSlice j (partialSlice j w) x⟫ + ⟪flux f j x,partialSlice j w x⟫
 
-end CriticalNS.Regularity
+end
 
-end Shard_RegularityMomentum
+end CriticalNS.Regularity

@@ -22,18 +22,19 @@ Monograph chapter `CriticalNS.Iteration.GridAdvance` consolidating 12 topologica
 public section
 noncomputable section
 
-section Shard_DampedIncrement
+
+namespace CriticalNS.Scheme
 
 /-!
-# Increment Formed by Realized Pulses and Local Corrections
+## Increment Formed by Realized Pulses and Local Corrections
 
 Interpolation exponents for gradients are preserved termwise and merged at the end via p ≤ 3/2. Both L² and pointwise bounds
 for the restored velocity use only Q, free of constants or polynomials from the prior velocity.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
+variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Fourier Damped Chart Pulse Scale MeasureTheory
 open scoped Real ENNReal
 
@@ -46,8 +47,10 @@ namespace SavedWave
 
 @[expose] def slopeMax (Q : ℝ) := max (48*gridGradientCost Q) (slopeCost Q)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem slopeMax_pos (Q : ℝ) : 0 < slopeMax Q := (slopeCost_pos Q).trans_le (le_max_right _ _)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem slopeLp_le (Q : ℝ) (hp : 1 ≤ p) : slopeLp Q p ≤ slopeMax Q := by
   have hp₀ := zero_lt_one.trans_le hp
   have h₀ : 0 < 48*gridGradientCost Q := mul_pos (by norm_num) (gridGradientCost_pos Q)
@@ -59,6 +62,7 @@ private theorem slopeLp_le (Q : ℝ) (hp : 1 ≤ p) : slopeLp Q p ≤ slopeMax Q
     (Real.rpow_nonneg (slopeCost_pos Q).le _) (Real.rpow_nonneg (slopeMax_pos Q).le _)).trans_eq ?_
   rw [← Real.rpow_add (slopeMax_pos Q),add_sub_cancel,Real.rpow_one]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem Valid.gradient_lp (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (hp : 1 ≤ p) (t : ℝ) :
     (eLpNorm (spatialGradient l⁻¹ (w.wave Q b l t)) (ENNReal.ofReal p) (boxVolume l)).toReal ≤
       slopeLp Q p * b^(5/2-3/p) := by
@@ -67,6 +71,7 @@ private theorem Valid.gradient_lp (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) 
     (mul_nonneg (by norm_num) (gridGradientCost_pos Q).le) (slopeCost_pos Q).le
     (h.derivatives hb hl t).1 (fun x => (h.top hb hl t x).2)).trans_eq (by rw [he]; rfl)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem Valid.increment_two (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l)
     (hz : SmoothSlice z) (he : physicalEnergy l⁻¹ z ≤ 1) (t : ℝ) :
     (eLpNorm (U b l • (z+w.wave Q b l t)) 2 dx).toReal ≤ (1+48*√(energyCost Q)) * √(b*l) := by
@@ -79,6 +84,7 @@ private theorem Valid.increment_two (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l
     (mul_le_mul_of_nonneg_right ((Real.sqrt_le_sqrt he).trans_eq Real.sqrt_one) (by positivity))
     (mul_le_mul_of_nonneg_right (h.energy_bound hb hl t) (by positivity)))
 
+omit [CriticalNS.Scale.Exponents] in
 theorem Valid.increment_top (h : w.Valid Q b l) (hb : 1 ≤ b) (hl : 0 < l)
     (hz : ∀ x, ‖z x‖ ≤ 1) (t : ℝ) (x : Torus) :
     ‖(U b l • (z+w.wave Q b l t)) x‖ ≤ (1+peakCost Q) * (b^2/l) := by
@@ -91,6 +97,7 @@ end SavedWave
 
 open SavedWave
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem normalized_correction_gradient (hb : 0 < b) (hz : SmoothSlice z)
     (hp : 1 ≤ p) (hA : 0 ≤ A)
     (h₁ : (∫ x, ‖spatialGradient l⁻¹ z x‖ ∂boxVolume l) ≤ A * √b)
@@ -102,6 +109,7 @@ private theorem normalized_correction_gradient (hb : 0 < b) (hz : SmoothSlice z)
   refine (normalized_interpolation (continuous_spatialGradient _ hz) hb hp hA zero_le_one h₁ hh).trans_eq ?_
   rw [Real.one_rpow,mul_one,zero_mul,add_zero,div_mul_eq_div_div,← div_eq_mul_one_div]
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem SavedWave.Valid.increment_gradient (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l)
     (hz : SmoothSlice z) (hA : 0 ≤ A)
     (h₁ : (∫ x, ‖spatialGradient l⁻¹ z x‖ ∂boxVolume l) ≤ A * √b)
@@ -116,14 +124,17 @@ private theorem SavedWave.Valid.increment_gradient (h : w.Valid Q b l) (hb : 0 <
 @[expose] def incrementCost (Q A : ℝ) :=
   max (max (1+48*√(energyCost Q)) (1+peakCost Q)) (max 1 A + slopeMax Q)
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem incrementCost_pos (Q A : ℝ) : 0 < incrementCost Q A :=
   (add_pos zero_lt_one (peakCost_pos Q)).trans_le ((le_max_right _ _).trans (le_max_left _ _))
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem increment_powers (hp : 1 ≤ p) (hp' : p ≤ 3/2) :
     1/2+1/(2*p) ≤ 1 ∧ 3-3/p ≤ 1 := by
   have hp₀ := zero_lt_one.trans_le hp
   constructor <;> field_simp <;> linarith
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem increment_unify (hb : 1 ≤ b) (hM : 1 ≤ M) (hA : 0 ≤ A)
     (hp : 1 ≤ p) (hp' : p ≤ 3/2) (Q : ℝ) :
     (A*M^14)^(1/p) * b^(1/2+1/(2*p)) + slopeLp Q p * b^(3-3/p) ≤
@@ -148,6 +159,7 @@ private theorem increment_unify (hb : 1 ≤ b) (hM : 1 ≤ M) (hA : 0 ≤ A)
   rw [← add_mul,← add_mul]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_right _ _) hx) hb₀
 
+omit [CriticalNS.Scale.Exponents] in
 theorem SavedWave.Valid.increment (h : w.Valid Q b l) (hb : 1 ≤ b) (hl : 0 < l)
     (hM : 1 ≤ M) {Z W : Velocity} (htrace : GlobalTrace (Z+w.wave Q b l) W)
     (h₀ : ∀ t, SmoothSlice (Z t))
@@ -176,22 +188,18 @@ theorem SavedWave.Valid.increment (h : w.Valid Q b l) (hb : 1 ≤ b) (hl : 0 < l
     rw [← mul_assoc]
     exact hg.trans (mul_le_mul_of_nonneg_right (increment_unify hb hM hA hp hp' Q) (by positivity))
 
-end CriticalNS.Scheme
-
-end Shard_DampedIncrement
-
-section Shard_DampedIncrementGrid
+end
 
 /-!
-# Increment for Double Time Corrections and Realized Grid Waves
+## Increment for Double Time Corrections and Realized Grid Waves
 
 Inputs consist of the constructed correction, two time primitives, and the single saved pulse.
 Increment constants are independent of iteration step, band depth, time window, sampling outcome, and interpolation exponent.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
+section
 
+variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
 open CriticalNS.Fourier Damped Chart Pulse Radial Scale MeasureTheory Filter Set
@@ -263,17 +271,17 @@ theorem eventual_grid_increment (hE : LipEnergy E) (hc : 0 < c)
   rw [← one_div]
   exact (ht t x x).2.2
 
-end CriticalNS.Scheme
+end
 
-end Shard_DampedIncrementGrid
+/-!
+## Grid Step Equation
 
-section Shard_GridStepEquation
+Single-time momentum update. The pre-grid equation is required only at the given instant, with null exceptions handled by the time layer.
+-/
 
-/-! Single-time momentum update. The pre-grid equation is required only at the given instant, with null exceptions handled by the time layer. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace
@@ -389,18 +397,18 @@ private theorem eventual_grid_equation (hd : 0 < d) (Q : ℝ) (hC : 0 ≤ C) (hF
   rw [pace.δ_succ] at hh
   exact hh
 
-end CriticalNS.Scheme
+end
 
-end Shard_GridStepEquation
+/-!
+## Grid Step Gap
 
-section Shard_GridStepGap
+Pointwise-in-time inductive bounds for kinetic energy and Laplacian L¹ mass,
+evaluated at grid coordinate `t / τ` for arbitrary real times `t`.
+-/
 
-/-! Pointwise-in-time inductive bounds for kinetic energy and Laplacian L¹ mass,
-evaluated at grid coordinate `t / τ` for arbitrary real times `t`. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
@@ -410,6 +418,7 @@ variable {d Q F H R C b l a c t T r₀ θ : ℝ} {n k : ℕ}
     {E : ℝ → ℝ} {W Y Z H₀ v : Velocity} {u y : Slice} {G : ℝ → Residual}
     {K : Hill.Kernel} {w : Fin (k+1) → ℝ}
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem gridEnergyConstant_nonneg (Q : ℝ) (hd : 0 ≤ d)
     (hF : 0 ≤ F) (hH : 0 ≤ H) (hR : 0 ≤ R) : 0 ≤ gridEnergyConstant Q d F H R := by
   have hc := crossValueCost_pos
@@ -552,18 +561,18 @@ private theorem eventual_grid_gap {P : ℝ} {A : ℝ≥0}
     rw [hsplit]
     exact ho.open_core hd hxy hV hy
 
-end CriticalNS.Scheme
+end
 
-end Shard_GridStepGap
+/-!
+## Grid Advance
 
-section Shard_GridAdvance
+Inductive grid advancement step. Each time slice may witness separation against its own
+finite set of prior Hill vortex cores without splicing index sets across window transitions.
+-/
 
-/-! Inductive grid advancement step. Each time slice may witness separation against its own
-finite set of prior Hill vortex cores without splicing index sets across window transitions. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
@@ -678,17 +687,17 @@ private theorem eventual_grid_advance {A : ℝ≥0} {c : ℝ}
     exact hgap n k h hphys hz hZ hsmall hsplit hw hk (hsep t ht) hxy (h₀ t ht) (hy₀ t ht)
       (hyLap t ht) (hyEnergy t ht)
 
-end CriticalNS.Scheme
+end
 
-end Shard_GridAdvance
+/-!
+## Grid Correction Trace
 
-section Shard_GridCorrectionTrace
+Realized primitive and derivative of the band-limited time correction. The derivative on the interval is extended by zero for the full-time update.
+-/
 
-/-! Realized primitive and derivative of the band-limited time correction. The derivative on the interval is extended by zero for the full-time update. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
@@ -725,6 +734,7 @@ private theorem correction_trace (hE : LipEnergy E) (hc : 0 < c)
     (fun t => (h₁ t).2.1.trans (h₁ t).2.2.le) hbound hwin hab (h.trace_total hX)
     (fun t ht => equivariant_sum (he t ht))
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem project_extendZero_on {σ : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ}
     (M : MovingCut α β σ R R' χ ψ) (u u' : Velocity) {t : ℝ} (ht : t ∈ Icc α β) :
     projectVelocity (extendZero α β (M.slope u u')) t = M.projectedSlope u u' t := by
@@ -741,17 +751,17 @@ private theorem correction_laplace_nonneg (hU : 0 ≤ U) (hκ : κ < 1/4) :
   unfold laplaceMain
   positivity
 
-end CriticalNS.Scheme
+end
 
-end Shard_GridCorrectionTrace
+/-!
+## Grid Wave Layer
 
-section Shard_GridWaveLayer
+Orbits generated by the center equation simultaneously provide full-time derivatives and support for the current step, together with the prior-wave data needed at subsequent steps.
+-/
 
-/-! Orbits generated by the center equation simultaneously provide full-time derivatives and support for the current step, together with the prior-wave data needed at subsequent steps. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
@@ -838,17 +848,17 @@ private theorem eventual_grid_layer (hE : LipEnergy E) (hK : LipschitzWith K E) 
     hlow hbase ((ht n).2 t) hk hrot hℓ hy hm (hdrift n) hX (fun _ _ s _ => hV s _)
   simpa only [M,D,one_div,inv_inv] using hh
 
-end CriticalNS.Scheme
+end
 
-end Shard_GridWaveLayer
+/-!
+## Prior Separation
 
-section Shard_PriorSeparation
+Restrict orbit avoidance to those prior pulses that genuinely participate in far-field estimates at each instant.
+-/
 
-/-! Restrict orbit avoidance to those prior pulses that genuinely participate in far-field estimates at each instant. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
@@ -890,17 +900,17 @@ private theorem Motion.prior_separated {pace : Pace} (h : Motion pace w d γ₁ 
 
 end Prior
 
-end CriticalNS.Scheme
+end
 
-end Shard_PriorSeparation
+/-!
+## Prior Correction
 
-section Shard_PriorCorrection
+Rescale prior-generation corrections back to current units: velocity scales by α, and first spatial derivatives scale by α/Λ.
+-/
 
-/-! Rescale prior-generation corrections back to current units: velocity scales by α, and first spatial derivatives scale by α/Λ. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
@@ -977,17 +987,17 @@ private theorem GoodCorrection.pull_ratio {pace : Pace} (h : GoodCorrection (1/p
 
 end Prior
 
-end CriticalNS.Scheme
+end
 
-end Shard_PriorCorrection
+/-!
+## Grid Corrected Advance
 
-section Shard_GridCorrectedAdvance
+Single-step update combining the time correction and new wave. Fix the selection and two error sources first, then supply the centers and time correction.
+-/
 
-/-! Single-step update combining the time correction and new wave. Fix the selection and two error sources first, then supply the centers and time correction. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
@@ -1117,17 +1127,17 @@ theorem eventual_grid_corrected (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
       exact ht)
   exact ⟨h',g',hp',hvalid,hproj,hM,hZ,hZ.goodCorrection (fun t x x' => (ht t x x').2.2)⟩
 
-end CriticalNS.Scheme
+end
 
-end Shard_GridCorrectedAdvance
+/-!
+## Grid Peak Step
 
-section Shard_GridPeakStep
+Physical peak at positive-energy times. The one-step conclusion requires only E(t) to reach the current energy scale δ, after which δ converges to zero.
+-/
 
-/-! Physical peak at positive-energy times. The one-step conclusion requires only E(t) to reach the current energy scale δ, after which δ converges to zero. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace
@@ -1141,6 +1151,7 @@ variable {d b l a C Q T t : ℝ} {N n : ℕ} {E : ℝ → ℝ} {u v : Velocity}
   ∀ t, pace.δ d γ₁ N n ≤ E t → ∃ y : Torus, ∀ x, flatDist x y ≤ pace.coreRadius d γ₁ N n →
     coreFactor * pace.peakLevel d γ₁ N n ≤ ‖w t x‖
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem peak_grid_time (hb : 0 < b) (hl : 0 < l) (heq : b*l = a) (t : ℝ) :
     (timeUnit b l)⁻¹ * t = τ b * (t / spacing b a) := by
   subst a
@@ -1226,17 +1237,17 @@ theorem hasPeaks_of_steps {W : ℕ → Velocity} (hd : 0 < d) (hC : 0 ≤ C)
   filter_upwards [h,(pace.δ_tendsto hd γ₁_pos N).eventually_le_const ht] with n hn hs
   exact hn t hs
 
-end CriticalNS.Scheme
+end
 
-end Shard_GridPeakStep
+/-!
+## Prior Drift
 
-section Shard_PriorDrift
+Rescaling and summation of corrections across generations. Unit bounds are merged first before combining with broad kernels from prior generations into the actual drift of the characteristic flow.
+-/
 
-/-! Rescaling and summation of corrections across generations. Unit bounds are merged first before combining with broad kernels from prior generations into the actual drift of the characteristic flow. -/
+section
 
 variable [CriticalNS.Scale.Exponents]
-namespace CriticalNS.Scheme
-
 variable (pace : Pace)
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
@@ -1300,6 +1311,7 @@ variable {w : Fin n → SavedWave} {Z : Fin n → Velocity} {V : Velocity}
     (Q d g : ℝ) (N : ℕ) (t : ℝ) : Slice :=
   corrections pace Z d g N t + broadField pace w Q d g N t
 
+omit [CriticalNS.Scale.Exponents] in
 private theorem grad_add {v u : Slice} (hv : SmoothSlice v) (hu : SmoothSlice u)
     (D : ℝ) (x : Torus) :
     spatialGradient D (v + u) x = spatialGradient D v x + spatialGradient D u x := by
@@ -1336,6 +1348,6 @@ theorem drift_good (hw : Valid pace w Q d g N)
 
 end Prior
 
-end CriticalNS.Scheme
+end
 
-end Shard_PriorDrift
+end CriticalNS.Scheme

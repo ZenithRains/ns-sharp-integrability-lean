@@ -23,16 +23,18 @@ Monograph chapter `CriticalNS.Vortex.GreenTails` consolidating 7 topological lay
 public section
 noncomputable section
 
-section Shard_BogovskiiCoords
+
+namespace CriticalNS.Fourier
 
 /-!
+## Bogovskii Coords
+
 Transfers segment estimates back to the unit torus. Input mass bounds require only
 ordered coordinate partial derivatives without decomposing arbitrary unit vectors
 along coordinate axes, retaining the exact differentiation scale and density
 constant of each term.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory Chart Bogovskii Set Metric
 open scoped ContDiff Real
 
@@ -136,19 +138,21 @@ theorem localSegment_id_input_scaled (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 
   field_simp
   ring
 
+
 end CriticalNS.Fourier
-
-end Shard_BogovskiiCoords
-
-section Shard_GreenComparison
-
-/-! Central-copy error of Lemma 2.4 with a = r/D; coordinate derivatives are taken on the unit torus, with physical space incurring D⁻¹ per order. -/
 
 namespace CriticalNS.Hill
 
+/-!
+## Green Comparison
+
+Central-copy error of Lemma 2.4 with a = r/D; coordinate derivatives are taken on the unit torus, with physical space incurring D⁻¹ per order.
+-/
+
+section
+
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace Topology ENNReal ContDiff
-
 
 open Chart Bogovskii
 
@@ -168,20 +172,18 @@ theorem GreenComparison.first {a : ℝ} {K : Kernel} {ξ : Vec} {H : ℕ → ℝ
       fderiv ℝ (scaled a (average K (component ξ i))) x (axis j)‖ ≤ H 1 * a^3 :=
   h [j] i x hx
 
-
-end CriticalNS.Hill
-
-end Shard_GreenComparison
-
-section Shard_GreenTail
+end
 
 /-!
+## Green Tail
+
 Comparison between the central copy and the periodic projection, rescaling
 directional derivatives order by order. On the convolution support, 1 + ‖x‖ and
 max(1, ‖x − y‖) are compared in one step, retaining the outer kernel radius.
 -/
 
-namespace CriticalNS.Hill
+section
+
 open MeasureTheory Chart Bogovskii CriticalNS.Fourier
 open scoped Real ContDiff
 
@@ -382,19 +384,18 @@ theorem GreenComparison.tail_physical {r D : ℝ} (h : GreenComparison (r/D) K �
   rw [show 1 + D * flatDist x 0 / r = (r/D + flatDist x 0)/(r/D) by field_simp,
     inv_div]
 
-end CriticalNS.Hill
-
-end Shard_GreenTail
-
-section Shard_GreenMass
+end
 
 /-!
+## Green Mass
+
 Mass and gradient mass of the periodic velocity in Section 2.4, integrating the
 central copy and Green error separately while retaining the spherical-integral
 remainder.
 -/
 
-namespace CriticalNS.Hill
+section
+
 open MeasureTheory Chart Bogovskii CriticalNS.Fourier
 open scoped Real ContDiff
 
@@ -509,19 +510,18 @@ theorem GreenComparison.gradient_mass (h : GreenComparison (r/D) K ξ H)
     (by positivity)).trans_eq ?_
   field_simp
 
-end CriticalNS.Hill
-
-end Shard_GreenMass
-
-section Shard_GreenProducts
+end
 
 /-!
+## Green Products
+
 Quadratic difference of the central copy in Section 2.4, estimated separately at
 order zero and radius-weighted order one. The central copy is differentiated only
 on the half-open cube, avoiding treating seam jumps as periodic derivatives.
 -/
 
-namespace CriticalNS.Hill
+section
+
 open MeasureTheory Chart CriticalNS.Fourier
 open scoped Real ContDiff
 
@@ -681,19 +681,18 @@ private theorem GreenComparison.square_first (h : GreenComparison a K ξ H) (ha 
   rw [integral_add hi.abs hj.abs]
   exact (add_le_add h₁ h₂).trans_eq (by ring)
 
-end CriticalNS.Hill
-
-end Shard_GreenProducts
-
-section Shard_PeriodicErrorEntries
+end
 
 /-!
+## Periodic Error Entries
+
 Decomposes the periodic error into the central quadratic difference, the central
 convolution commutator, and the remaining copies, retaining distinct copy
 exponents at order zero and radius-weighted order one.
 -/
 
-namespace CriticalNS.Hill
+section
+
 open MeasureTheory Chart CriticalNS.Fourier
 open scoped Real ContDiff
 
@@ -793,19 +792,18 @@ theorem GreenComparison.error_first (h : GreenComparison a K ξ H) (ha : 0 < a)
   unfold Z
   ring
 
-end CriticalNS.Hill
-
-end Shard_PeriodicErrorEntries
-
-section Shard_PeriodicCost
+end
 
 /-!
+## Periodic Cost
+
 Combines the central and outer-copy estimates into a unified function of the
 radius. Taking L = 1 + log(D/r), the upper bound still lists the smoothing and
 periodization coefficients separately.
 -/
 
-namespace CriticalNS.Hill
+section
+
 open MeasureTheory Chart CriticalNS.Fourier
 open scoped Real
 
@@ -942,6 +940,6 @@ theorem GreenComparison.errorw (h : GreenComparison (r/D) K ξ H)
   field_simp
   ring
 
-end CriticalNS.Hill
+end
 
-end Shard_PeriodicCost
+end CriticalNS.Hill

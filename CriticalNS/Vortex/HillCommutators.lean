@@ -25,10 +25,11 @@ Monograph chapter `CriticalNS.Vortex.HillCommutators` consolidating 10 topologic
 public section
 noncomputable section
 
-section Shard_PositiveFrame
+
+namespace CriticalNS.Scheme
 
 /-!
-# Nine Directions for the Positive-Weight Lemma
+## Nine Directions for the Positive-Weight Lemma
 
 Ordered index pairs simultaneously label unit directions and linear
 coefficients: diagonal pairs give coordinate directions, upper-triangular pairs
@@ -36,8 +37,6 @@ give sums, and lower-triangular pairs give differences ordered by increasing
 indices. Swapping indices pairs terms automatically without enumerating nine
 cases.
 -/
-
-namespace CriticalNS.Scheme
 
 open Hill MeasureTheory
 open scoped RealInnerProductSpace
@@ -197,15 +196,16 @@ private theorem target_mass_bounds {H : Mat} (hs : ∀ i j, H i j = H j i) {A B 
   simpa [Axis] using Finset.sum_le_card_nsmul Finset.univ (fun i : Axis => |H i i|) B
     (fun i _ => hb i)
 
+
 end CriticalNS.Scheme
 
-end Shard_PositiveFrame
-
-section Shard_ChoiceSum
-
-/-! Places discrete types, continuous positions, and the empty option in a single measurable space. -/
-
 namespace CriticalNS
+
+/-!
+## Choice Sum
+
+Places discrete types, continuous positions, and the empty option in a single measurable space.
+-/
 
 open MeasureTheory Set Filter
 open scoped ENNReal Topology
@@ -262,21 +262,18 @@ private theorem occupied_integral [NormedSpace ℝ F] (hg : StronglyMeasurable g
 
 end ChoiceSpace
 
+
 end CriticalNS
 
-end Shard_ChoiceSum
-
-section Shard_WeightedInverse
+namespace CriticalNS.Scheme
 
 /-!
-# Finite-Dimensional Inverse Estimate for the Positive-Weight Lemma
+## Finite-Dimensional Inverse Estimate for the Positive-Weight Lemma
 
 Inverts on the subspace dominated by a constant multiple of A without dividing
 by A, allowing A to vanish. Iterating the scalar upper bound gives injectivity
 and an inverse norm bound; finite dimensionality then yields surjectivity.
 -/
-
-namespace CriticalNS.Scheme
 
 open Filter
 open scoped Topology
@@ -464,15 +461,16 @@ private theorem exists_positive_weights [FiniteDimensional ℝ V] {H : X → Mat
     simp_rw [he]
     exact target_identity (hs x) _ _ _
 
+
 end CriticalNS.Scheme
 
-end Shard_WeightedInverse
-
-section Shard_ChoiceLaw
-
-/-! Supplements the empty option by the remaining mass; on compact spaces, finitely many representatives are chosen within the probability support. -/
-
 namespace CriticalNS
+
+/-!
+## Choice Law
+
+Supplements the empty option by the remaining mass; on compact spaces, finitely many representatives are chosen within the probability support.
+-/
 
 open MeasureTheory Set Filter
 open scoped ENNReal Topology
@@ -533,14 +531,13 @@ theorem law_integral {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [Com
 
 end ChoiceSpace
 
+
 end CriticalNS
 
-end Shard_ChoiceLaw
-
-section Shard_PathAverage
+namespace CriticalNS.Scheme
 
 /-!
-# Finite Frequency Bands and Path-Translation Averages
+## Finite Frequency Bands and Path-Translation Averages
 
 The translation distribution may be any finite positive measure on the torus.
 Finite Fourier expansion shows that the frequency band does not expand, and a
@@ -548,9 +545,9 @@ probability measure has unit zero-frequency multiplier, preserving the integral
 of each weight.
 -/
 
-namespace CriticalNS.Scheme
+section
 
-open Fourier MeasureTheory UnitAddTorus
+open CriticalNS.Fourier MeasureTheory UnitAddTorus
 open scoped ComplexConjugate
 
 abbrev Freq := Axis → ℤ
@@ -675,15 +672,15 @@ theorem shifted_integrable (μ : Measure Torus) [IsFiniteMeasure μ] (hf : Conti
     funext x
     exact integral_const_mul c (fun y => f.val (x - y))
 
-end CriticalNS.Scheme
+end
 
-end Shard_PathAverage
+/-!
+## Short Paths
 
-section Shard_ShortPaths
+Controls short translations directly via the weighted Bernstein inequality, keeping the distance loss linear and retaining the local slow-variation factor.
+-/
 
-/-! Controls short translations directly via the weighted Bernstein inequality, keeping the distance loss linear and retaining the local slow-variation factor. -/
-
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -770,7 +767,6 @@ private theorem short_shift (hh : 0 < h) (hQ : 1 ≤ Q) (hA : ∀ x, 0 ≤ A x) 
     ← dist_eq_norm, hdist] at he
   exact he.trans_eq (by unfold M; ring)
 
-
 @[expose] def shiftCost (Q : ℝ) (p : ℕ) (r : ℝ) := 3 * (Q * momentMax p 1) * (1+r)^p * r
 
 private theorem path_close (hh : 0 < h) (hQ : 1 ≤ Q) (hA : ∀ x, 0 ≤ A x) (hs : Slow A h p)
@@ -793,7 +789,6 @@ private theorem path_close (hh : 0 < h) (hQ : 1 ≤ Q) (hA : ∀ x, 0 ≤ A x) (
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left ((div_le_iff₀ hh).mpr hy) (by positivity)) hC) (hA x))
   · rw [probReal_univ, mul_one]
-
 
 @[expose] def allowedShift (Q : ℝ) (p : ℕ) := (1/6:ℝ) / (1 + 3 * (Q * momentMax p 1) * 2^p)
 
@@ -825,14 +820,15 @@ private theorem short_path_close (hh : 0 < h) (hQ : 1 ≤ Q) (hA : ∀ x, 0 ≤ 
     CloseToId (pathMap (freqBall h Q) μ) A (1/6) :=
   (path_close hh hQ hA hs (allowedShift_pos hQ p).le hμ).mono hA (shiftCost_small hQ p).le
 
+end
 
 end CriticalNS.Scheme
 
-end Shard_ShortPaths
-
-section Shard_BandStress
+namespace CriticalNS.Fourier
 
 /-!
+## Band Stress
+
 Projects and band-limits the residual on the unit torus before inverting −Δ
 componentwise. Divergence at physical period D brings a factor D⁻¹, giving
 coefficient D / D³ in front of the symmetrized gradient. The second term in the
@@ -840,7 +836,6 @@ row divergence vanishes by divergence-freeness, and the frequency support
 remains the original open annulus.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory UnitAddTorus
 open scoped Real ENNReal
 
@@ -973,15 +968,16 @@ theorem bandStress_div (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞) :
     inv_mul_cancel_left₀ hD.ne', smul_neg]
   rfl
 
+
 end CriticalNS.Fourier
 
-end Shard_BandStress
-
-section Shard_WeightMajorant
-
-/-! Common upper bound for the positive-weight lemma, comparing reproducing kernels on arbitrary frequency balls and allowing the zero mode. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Weight Majorant
+
+Common upper bound for the positive-weight lemma, comparing reproducing kernels on arbitrary frequency balls and allowing the zero mode.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -1120,17 +1116,16 @@ private theorem integral_majorant (hh : 0 < h) (Q : ℝ) (H : TensorField) :
 
 end CriticalNS.Scheme
 
-end Shard_WeightMajorant
-
-section Shard_BandStressMass
+namespace CriticalNS.Fourier
 
 /-!
+## Band Stress Mass
+
 Physical Frobenius mass of the band stress. Force and stress representatives
 yield gains of d and 1, respectively. Kernel bounds for coordinate
 multi-derivatives are proved first, and constants are then unified by order.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory Chart
 open scoped Real ENNReal
 
@@ -1364,15 +1359,16 @@ theorem bandStress_mass :
   intro D d ρ hd hD G hρ hf hs
   simpa only [physicalTensorPartial_nil, pow_zero, div_one] using hb hd hD hρ hf hs [] rfl
 
+
 end CriticalNS.Fourier
 
-end Shard_BandStressMass
-
-section Shard_PositivePaths
-
-/-! Exact decomposition of the nine short-translation averages using only probability normalization and the displacement bound; the output remains in the common frequency ball. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Positive Paths
+
+Exact decomposition of the nine short-translation averages using only probability normalization and the displacement bound; the output remains in the common frequency ball.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -1443,6 +1439,5 @@ theorem starts_mass_bound (hh : 0 < h) (hQ : 0 < Q)
       linarith [(abs_le.mp htrace).2]
     _ = _ := by rw [integral_const_mul, integral_majorant hh, densityCost]; ring
 
-end CriticalNS.Scheme
 
-end Shard_PositivePaths
+end CriticalNS.Scheme

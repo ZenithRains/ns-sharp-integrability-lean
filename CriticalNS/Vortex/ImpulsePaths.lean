@@ -33,18 +33,17 @@ Monograph chapter `CriticalNS.Vortex.ImpulsePaths` consolidating 14 topological 
 public section
 noncomputable section
 
-section Shard_OrbitFlow
+
+namespace CriticalNS.Rotations
 
 /-!
-# Ideal Paths and Drifted Centers on Closed Windows
+## Ideal Paths and Drifted Centers on Closed Windows
 
 Paths are lifted to Euclidean space while the drift is evaluated on the torus
 at scale l. Time derivatives are taken within the closed interval, so the
 equation constrains intervals of vanishing amplitude as well; drift errors are
 estimated separately to cancel the principal velocity.
 -/
-
-namespace CriticalNS.Rotations
 
 open Set Metric
 open scoped NNReal Topology
@@ -224,7 +223,6 @@ theorem CenterMotion.unique {K : ℝ≥0} (hX : CenterMotion l (Icc a b) V A ξ 
   window_solution_unique (f := fun t z => A t • ξ + V t (scaledWrap l z))
     (fun t ht => translated_lipschitz (hK t ht) _) hX hY hinit
 
-
 /-- Recovers the rectilinear image directly from the differential equation without requiring monotonicity of the time parameter of the amplitude. -/
 theorem IdealMotion.straightOn (h : IdealMotion (Icc a b) A ξ X) :
     StraightOn X (Icc a b) := by
@@ -297,7 +295,6 @@ theorem FamilyApart.exists_centers {ι κ : Type*} {S : Finset ι} {J : ι → F
   · simpa only [mul_add] using mul_le_mul_of_nonneg_left hnew hl.le
   · simpa only [mul_add] using mul_le_mul_of_nonneg_left hold hl.le
 
-
 /-- Converts from the spatial and temporal units of the previous step to the current units. -/
 private theorem scaledWrap_smul (l σ : ℝ) (x : Vec) :
     scaledWrap l (σ • x) = scaledWrap (l * σ) x := by
@@ -315,15 +312,16 @@ theorem CenterMotion.rescale {σ r : ℝ} {T : Set ℝ}
   rw [scaledWrap_smul, mul_smul, ← smul_add, mul_smul]
   exact hd
 
+
 end CriticalNS.Rotations
 
-end Shard_OrbitFlow
-
-section Shard_PulseImpulse
-
-/-! Measurable representative of the amplitude derivative and integration by parts along the ideal orbit. -/
-
 namespace CriticalNS.Pulse
+
+/-!
+## Pulse Impulse
+
+Measurable representative of the amplitude derivative and integration by parts along the ideal orbit.
+-/
 
 open MeasureTheory Set Filter Rotations
 open scoped NNReal Topology RealInnerProductSpace ContDiff
@@ -368,13 +366,13 @@ private theorem ideal_impulse (hab : a ≤ b) (hX : IdealMotion (Icc a b) A ξ X
 
 end CriticalNS.Pulse
 
-end Shard_PulseImpulse
-
-section Shard_PrimaryPaths
-
-/-! Translated distribution of the actual primary pulse along the ideal trajectory, where D is the spatial period and d, ℓ are physical lengths. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Primary Paths
+
+Translated distribution of the actual primary pulse along the ideal trajectory, where D is the spatial period and d, ℓ are physical lengths.
+-/
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -465,13 +463,13 @@ theorem wave_initial (hτ : 0 < τ) (ℓ s₀ : ℝ) (e : Dir) (y : Vec)
 
 end CriticalNS.Scheme
 
-end Shard_PrimaryPaths
-
-section Shard_PulseAction
-
-/-! Transfers Euclidean integration by parts along the ideal orbit to the physical torus, separating the shifted basepoint y from the actual trajectory. -/
-
 namespace CriticalNS.Pulse
+
+/-!
+## Pulse Action
+
+Transfers Euclidean integration by parts along the ideal orbit to the physical torus, separating the shifted basepoint y from the actual trajectory.
+-/
 
 open Set Filter
 open scoped Topology ContDiff
@@ -572,15 +570,18 @@ theorem probe_integrable (hab : a ≤ b) (hX : IdealMotion (Icc a b) A ξ X)
     simp only [he, mul_left_comm (deriv _ _) c, integral_const_mul, RingHom.id_apply, smul_eq_mul]
     ring
 
+
 end CriticalNS.Pulse
 
-end Shard_PulseAction
-
-section Shard_PathDual
-
-/-! Dual pairing of translation averages: the test function is translated forward while the initial-point density is translated backward. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Path Dual
+
+Dual pairing of translation averages: the test function is translated forward while the initial-point density is translated backward.
+-/
+
+section
 
 open MeasureTheory Set Filter
 open scoped ENNReal Topology
@@ -619,15 +620,15 @@ private theorem path_dual_physical {D : ℝ} (hD : 0 < D) (ℓ : ℝ) (e : Dir)
   simp_rw [← hx]
   exact congrArg (fun z => _ * z) (path_dual hm hf)
 
-end CriticalNS.Scheme
+end
 
-end Shard_PathDual
+/-!
+## Positive Lemma
 
-section Shard_PositiveLemma
+Public version of Lemma 2.5, representing the torus of physical side length D in normalized coordinates with h = d/D.
+-/
 
-/-! Public version of Lemma 2.5, representing the torus of physical side length D in normalized coordinates with h = d/D. -/
-
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -683,15 +684,15 @@ theorem lemma_2_5 (hQ : 0 < Q) (hd : 0 < d) (hD : 0 < D)
     unfold pressurePart
     ring
 
-end CriticalNS.Scheme
+end
 
-end Shard_PositiveLemma
+/-!
+## Primary Budget
 
-section Shard_PrimaryBudget
+Uniformly bounds the primary-pulse occupancy on every time cell for any fixed γ > 0, simultaneously accommodating all 24 copies.
+-/
 
-/-! Uniformly bounds the primary-pulse occupancy on every time cell for any fixed γ > 0, simultaneously accommodating all 24 copies. -/
-
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -712,15 +713,17 @@ theorem amplitudeFactor_pos : 0 < amplitudeFactor := by
 theorem gridBand_pos (hD : 0 < D) (k : ℕ) (b : Fin (k+1)) : 0 < gridBand D k b :=
   wavelength_pos hD _
 
+end
+
 end CriticalNS.Scheme
 
-end Shard_PrimaryBudget
-
-section Shard_ImpulseBudget
-
-/-! Force and stress budgets on a single window for an arbitrary absolutely continuous amplitude; the tensor bound requires only that the amplitude vanish at both endpoints. -/
-
 namespace CriticalNS.Pulse
+
+/-!
+## Impulse Budget
+
+Force and stress budgets on a single window for an arbitrary absolutely continuous amplitude; the tensor bound requires only that the amplitude vanish at both endpoints.
+-/
 
 open Set Filter
 open scoped Topology ContDiff
@@ -766,15 +769,18 @@ theorem windowImpulse_stress_le (ha : A a = 0) (hb : A b = 0)
   exact mul_le_of_le_one_right (sq_nonneg _) ((rankPair_le hD ξ φ _).trans
     (by rw [hξ,one_pow,one_mul]; exact hφ _))
 
+
 end CriticalNS.Pulse
 
-end Shard_ImpulseBudget
-
-section Shard_PrimaryLaw
-
-/-! Physical initial-point measure of the primary pulse and time integral of the ideal tensor. -/
-
 namespace CriticalNS.Scheme
+
+/-!
+## Primary Law
+
+Physical initial-point measure of the primary pulse and time integral of the ideal tensor.
+-/
+
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -907,15 +913,15 @@ private theorem impulse_continuous (D γ ℓ τ : ℝ) (e : Dir) (i j : Axis) (h
   simp_rw [he, mul_inv_cancel_left₀ c₂_pos.ne'] at h'
   exact continuous_const.mul h'
 
-end CriticalNS.Scheme
+end
 
-end Shard_PrimaryLaw
+/-!
+## Primary Options
 
-section Shard_PrimaryOptions
+Simultaneously selects the primary-pulse type and initial point over a finite wavelength family, allowing empty families and zero-mass bands.
+-/
 
-/-! Simultaneously selects the primary-pulse type and initial point over a finite wavelength family, allowing empty families and zero-mass bands. -/
-
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -986,15 +992,15 @@ private theorem primaryImpulse_mean {S : ι → Finset Freq} {p : ι → Torus �
   exact Finset.sum_congr rfl fun b _ =>
     bandImpulse_eq hD hg (travelLength_pos _ (hd b)) τ (hw b) (hp b) (he b) i j hf
 
-end CriticalNS.Scheme
+end
 
-end Shard_PrimaryOptions
+/-!
+## Primary Source
 
-section Shard_PrimarySource
+The primary pulse viewed as a projected distribution; each option pairs with the same physical negative gradient and impulse tensor.
+-/
 
-/-! The primary pulse viewed as a projected distribution; each option pairs with the same physical negative gradient and impulse tensor. -/
-
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -1080,15 +1086,15 @@ theorem primarySource_mean {S : ι → Finset Freq} {p : ι → Torus → ℝ} {
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun b _ => stressAction hD (hH b) (hsm b) φ
 
-end CriticalNS.Scheme
+end
 
-end Shard_PrimarySource
+/-!
+## Primary Window
 
-section Shard_PrimaryWindow
+Amplitude, time derivative, and both costs of the primary pulse; the window need only cover the support of the amplitude.
+-/
 
-/-! Amplitude, time derivative, and both costs of the primary pulse; the window need only cover the support of the amplitude. -/
-
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -1133,7 +1139,6 @@ private theorem wave_outside (hτ : 0 < τ) (ℓ : ℝ) (ha : a ≤ s-τ/4) (hb 
 
 theorem primaryVariation_nonneg : 0 ≤ primaryVariation := integral_nonneg fun _ => abs_nonneg _
 
-
 private theorem wave_deriv_total (hτ : 0 < τ) (hl : 0 < ℓ) (s : ℝ) :
     (∫ t, |deriv (waveAmplitude ℓ τ s) t|) = ℓ/τ * primaryVariation := by
   simp_rw [wave_deriv,abs_mul,abs_of_pos (by positivity : 0 < ℓ/τ^2)]
@@ -1174,15 +1179,15 @@ private theorem wave_force_window (hτ : 0 < τ) (hl : 0 < ℓ) (hg : 0 < γ)
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun t ht => by
     simp [wave_deriv_outside hτ ℓ ha hb t ht]), wave_force_cost hτ hl hg]
 
-end CriticalNS.Scheme
+end
 
-end Shard_PrimaryWindow
+/-!
+## Primary Impulse
 
-section Shard_PrimaryImpulse
+Identifies the ideal source of the actual primary pulse; the window-wide amplitude derivative and position probability share a single trajectory.
+-/
 
-/-! Identifies the ideal source of the actual primary pulse; the window-wide amplitude derivative and position probability share a single trajectory. -/
-
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -1265,15 +1270,15 @@ theorem primary_bounds (hD : 0 < D) (hγ : 0 < γ) (hτ : 0 < τ) (Q : ℝ)
   unfold travelLength
   gcongr
 
-end CriticalNS.Scheme
+end
 
-end Shard_PrimaryImpulse
+/-!
+## Finite Options
 
-section Shard_FiniteOptions
+Finitization of positive weights: points are selected within the joint support and shared across all frequency bands.
+-/
 
-/-! Finitization of positive weights: points are selected within the joint support and shared across all frequency bands. -/
-
-namespace CriticalNS.Scheme
+section
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
@@ -1327,6 +1332,6 @@ theorem finite_band_options {D r : ℝ} (hD : 0 < D) (hr : 0 < r)
     (fun φ => (hc φ).sub continuous_const) hz
   exact ⟨n,o,p,hn,ho,hp,hs,he',fun d h => band_centered _ hD hr h he'⟩
 
-end CriticalNS.Scheme
+end
 
-end Shard_FiniteOptions
+end CriticalNS.Scheme

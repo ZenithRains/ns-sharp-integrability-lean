@@ -19,14 +19,16 @@ Monograph chapter `CriticalNS.Foundation.VectorCalculus` consolidating 6 topolog
 public section
 noncomputable section
 
-section Shard_ProjectionSymmetry
+
+namespace CriticalNS.Fourier
 
 /-!
+## Projection Symmetry
+
 Zero-mean Leray projection, spatial translations and partial derivatives, and equivariance under the
 orientation-preserving signed permutation group from Section 5.1.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory UnitAddTorus Rotations
 open scoped Real ContDiff
 
@@ -353,22 +355,21 @@ theorem frequencySquare_act (g : Gamma) (k : Axis → ℤ) :
   refine Finset.sum_congr rfl fun i _ => ?_
   rcases Int.units_eq_one_or (g.ε i) with h | h <;> simp [act, h]
 
+
 end CriticalNS.Fourier
 
-end Shard_ProjectionSymmetry
-
-section Shard_SliceDivergence
+namespace CriticalNS
 
 /-!
-# Time-Slice Divergence-Free Property from Spacetime Testing
+## Time-Slice Divergence-Free Property from Spacetime Testing
 
 For each fixed spatial test function, `L¹`-continuity in time makes the pairing continuous. Product
 tests force it to vanish a.e., and continuity removes the null set uniformly across times and tests.
 -/
 
-namespace CriticalNS
+section
 
-open MeasureTheory Set Filter Fourier
+open MeasureTheory Set Filter CriticalNS.Fourier
 open scoped Topology ContDiff ENNReal
 
 variable {u : Velocity} {E : ℝ → ℝ} {ψ : Torus → ℝ} {p : ℝ}
@@ -423,17 +424,17 @@ theorem Profile.solenoidal_slice (h : Profile E u) (t : ℝ) (hψ : SmoothScalar
     (∫ x, ∑ i, u t x i * partialX i ψ x ∂dx) = 0 :=
   h.solves.solenoidal_slice (h.continuous_lp 1 le_rfl (by norm_num)) le_rfl t hψ
 
-end CriticalNS
+end
 
-end Shard_SliceDivergence
+/-!
+## List Partials
 
-section Shard_ListPartials
+Iterated torus partial derivatives applied right-to-left, matching sequential weak derivatives.
+-/
 
-/-! Iterated torus partial derivatives applied right-to-left, matching sequential weak derivatives. -/
+section
 
-namespace CriticalNS
-
-open Fourier
+open CriticalNS.Fourier
 
 @[expose] def partials : List Axis → (Torus → ℝ) → Torus → ℝ
   | [] => id
@@ -475,17 +476,17 @@ private theorem weakPartial_partialsSlice {u : Slice} (hu : SmoothSlice u) (j : 
     WeakPartial j (partialsSlice l u) (partialsSlice (j :: l) u) :=
   weakPartial_partialSlice (smooth_partialsSlice hu l) j
 
-end CriticalNS
+end
 
-end Shard_ListPartials
+/-!
+## Profile Translate
 
-section Shard_ProfileTranslate
+Spatial translation invariance of local integrability, time support, weak partial derivatives, weak solutions, and distribution functions.
+-/
 
-/-! Spatial translation invariance of local integrability, time support, weak partial derivatives, weak solutions, and distribution functions. -/
+section
 
-namespace CriticalNS
-
-open MeasureTheory Set Filter Fourier
+open MeasureTheory Set Filter CriticalNS.Fourier
 open scoped Topology ENNReal ContDiff
 
 variable {E : ℝ → ℝ} {u v : Velocity} {f g : Slice} {p c : ℝ} {I : Set ℝ}
@@ -658,19 +659,20 @@ theorem localized_of_centered
   refine ⟨_, hu', fun t => (hcurl' t).trans (closure_mono ?_)⟩
   exact fun _ hx => lt_of_lt_of_le hx (mul_le_mul_of_nonneg_right hbc (Real.sqrt_nonneg _))
 
+end
+
 end CriticalNS
 
-end Shard_ProfileTranslate
-
-section Shard_VectorPotential
+namespace CriticalNS.Fourier
 
 /-!
+## Vector Potential
+
 Curl and Biot–Savart vector potential on the three-dimensional unit torus `𝕋³`.
 Curl is defined in positively oriented cyclic coordinates, and the zero-mean solenoidal
 vector potential is given by `curl (-Δ)⁻¹`, vanishing on the zero frequency mode.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory UnitAddTorus Rotations
 open scoped Real ContDiff RealInnerProductSpace Matrix ComplexConjugate
 
@@ -1085,18 +1087,17 @@ theorem hasSum_modeEnergy (hu : MemLp u 2 dx) :
   exact hasSum_sum (f := fun i k => ‖sliceCoeff u k i‖ ^ 2)
     (fun i _ => hasSum_sq_mFourierCoeff_real (memLp_component hu i))
 
+
 end CriticalNS.Fourier
 
-end Shard_VectorPotential
-
-section Shard_SobolevLimit
+namespace CriticalNS
 
 /-!
+## Sobolev Limit
+
 Endpoint Sobolev bounds on finite-measure spaces via strong `L¹` limits and `StrongLimit.weakPartial`.
 Passing the weighted sum first avoids any dimensional loss before extracting individual terms.
 -/
-
-namespace CriticalNS
 
 open MeasureTheory Filter Set
 open scoped ENNReal Topology
@@ -1174,7 +1175,7 @@ theorem StrongLimit.damped_pullback (h : StrongLimit μ p f u)
 end Pullback
 
 section Family
-open Fourier
+open CriticalNS.Fourier
 
 /-- Difference estimate on smooth approximations yielding `L¹` convergence for any fixed collection
 of spatial partial derivatives, with constant `A` independent of `n`. -/
@@ -1216,7 +1217,7 @@ private theorem strongLimit_of_difference {ι : Type*} {s : Finset ι}
 end Family
 
 section Sobolev
-open Fourier
+open CriticalNS.Fourier
 
 /-- Limit step for Lemma 3.1. Here `s` is a finite family of derivative index lists (typically with
 weights `w l = d ^ l.length`), smooth approximations need only converge in `L¹`, the zeroth-order
@@ -1272,6 +1273,5 @@ theorem exists_weak_partials_of_smooth_estimate
 
 end Sobolev
 
-end CriticalNS
 
-end Shard_SobolevLimit
+end CriticalNS

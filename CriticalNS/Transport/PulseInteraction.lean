@@ -24,15 +24,17 @@ Monograph chapter `CriticalNS.Transport.PulseInteraction` consolidating 9 topolo
 public section
 noncomputable section
 
-section Shard_AmplitudeRate
-
-/-! Controls global difference quotients of amplitudes using distinct rates of change for the target energy and the old gap. -/
 
 namespace CriticalNS.Energy
 
+/-!
+## Amplitude Rate
+
+Controls global difference quotients of amplitudes using distinct rates of change for the target energy and the old gap.
+-/
+
 open Set Filter
 open scoped Topology ContDiff
-
 
 variable {η e f d d' p q K : ℝ}
 
@@ -163,7 +165,6 @@ private theorem fill_lip (hη : 0 < η) (hsmall : η ≤ 1/16)
     hp hq (residual_clearance hη hsmall hl hp' hs) (residual_clearance hη hsmall hl' hq' hs')
   exact hh.trans (le_of_eq (by ring))
 
-
 /-- Incurs only a half-power loss in η for the rate of change of the target energy, while the old gap and primary pulse energy retain their original rates. -/
 theorem fill_rate {I : Set ℝ} {E D P : ℝ → ℝ} {Lₑ L₀ Lₚ : ℝ}
     (hη : 0 < η) (hsmall : η ≤ 1/16) (hk : 0 ≤ K)
@@ -190,18 +191,17 @@ theorem fill_rate {I : Set ℝ} {E D P : ℝ → ℝ} {Lₑ L₀ Lₚ : ℝ}
 
 end CriticalNS.Energy
 
-end Shard_AmplitudeRate
-
-section Shard_AnnularHeat
+namespace CriticalNS.Fourier
 
 /-!
+## Annular Heat
+
 Normalized band-limited heat kernel of Section 2.2, with variables
 ξ = 2π(d/D)k and τ = νt/d². Estimates are first proved for arbitrary annular
 symbols and then specialized to band-pass, Leray, vector potential, and
 derivatives of all orders.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory UnitAddTorus Rotations
 open scoped Real ContDiff FourierTransform ComplexConjugate
 
@@ -470,21 +470,18 @@ theorem AnnularSupport.derivs_green_bound (h : AnnularSupport χ)
     exact pow_le_pow_left₀ (inv_nonneg.mpr hp.le) ((inv_le_iff_one_le_mul₀ hp).mpr
       (by linarith)) _
 
+
 end CriticalNS.Fourier
 
-end Shard_AnnularHeat
-
-section Shard_DampedComparison
+namespace CriticalNS.Damped
 
 /-!
-# Comparison Between the Euclidean Reproducing Kernel and Lower Envelope
+## Comparison Between the Euclidean Reproducing Kernel and Lower Envelope
 
 Writing h for the physical bandwidth on the unit torus, the low-pass symbol has
 radius h/2, so πh appears in the Euclidean scale of the inverse transform.
 Comparison against a positive kernel of scale h introduces a volume factor of π³.
 -/
-
-namespace CriticalNS.Damped
 
 open CriticalNS.Fourier
 open scoped Real FourierTransform SchwartzMap
@@ -536,19 +533,21 @@ theorem low_dominated {p : ℕ} {c : ℝ} {W : Vec → ℝ} (hc : 0 < c)
     _ ≤ _ := mul_le_mul_of_nonneg_left
       (mul_le_mul_of_nonneg_left (hW _) (by positivity)) (comparisonCost_nonneg p hc.le)
 
+
 end CriticalNS.Damped
-
-end Shard_DampedComparison
-
-section Shard_PulseEnergy
-
-/-! Energies of the primary and compensating pulses, handling both single copies and multiplicity-weighted trajectories. -/
 
 namespace CriticalNS.Pulse
 
+/-!
+## Pulse Energy
+
+Energies of the primary and compensating pulses, handling both single copies and multiplicity-weighted trajectories.
+-/
+
+section
+
 open Set Filter
 open scoped Topology ContDiff
-
 
 open Energy
 
@@ -642,20 +641,18 @@ theorem primary_mass (hγ : 0 < γ) (ht : 0 < τ) (hl : 0 < ℓ) (z : ℝ) :
   rw [primaryAmp, primary_cube hγ ht hl]
   field_simp
 
+end
 
-end CriticalNS.Pulse
+/-!
+## Window
 
-end Shard_PulseEnergy
+Compactly supported smooth partition of unity of squares via complementary angles; two windows suffice, avoiding infinite-sum normalization.
+-/
 
-section Shard_Window
-
-/-! Compactly supported smooth partition of unity of squares via complementary angles; two windows suffice, avoiding infinite-sum normalization. -/
-
-namespace CriticalNS.Pulse
+section
 
 open Set Filter
 open scoped Topology ContDiff
-
 
 @[expose] def wing (t : ℝ) : ℝ :=
   Real.cos (Real.pi / 2 * Real.smoothTransition (4 * t - 3/2))
@@ -743,7 +740,6 @@ theorem primaryWindow_zero {t : ℝ} (ht : 1/4 ≤ |t|) : primaryWindow t = 0 :=
   rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 3)]
   linarith
 
-
 theorem window_off {t : ℝ} (ht : 2/3 ≤ |t|) : window t = 0 :=
   window_zero (by linarith)
 
@@ -756,20 +752,20 @@ theorem primaryWindow_sq_lipschitz : ∃ C, LipschitzWith C (fun t => primaryWin
     (by simp only [sq]; exact primaryWindow_compact.mul_right (f' := primaryWindow))
     (primaryWindow_smooth.pow 2) (by simp)
 
+end
 
 end CriticalNS.Pulse
 
-end Shard_Window
-
-section Shard_HeatDerivative
+namespace CriticalNS.Fourier
 
 /-!
+## Heat Derivative
+
 Termwise time differentiation of finite Fourier series to arbitrary
 natural-number order. Here b denotes the time scaling ν/d², so τ = b t;
 the actual derivative is verified first and its kernel is estimated next.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory UnitAddTorus Rotations
 open scoped Real ContDiff FourierTransform ComplexConjugate
 
@@ -867,8 +863,6 @@ private theorem FiniteSymbol.iteratedDeriv_heat_partials (hm : FiniteSymbol m)
   simp_rw [(hm.heat _ _).partialXs_kernel, ((hm.time _ _ _).heat _ _).partialXs_kernel,
     ← heatSymbol_derivs, (hm.derivs _).iteratedDeriv_heat, timeSymbol_derivs]
 
-
-
 private theorem FiniteSymbol.heat_time_laplacian (hm : FiniteSymbol m) (r b t : ℝ) :
     kernel (heatSymbol r (b*t) (timeSymbol r b 1 m)) =
       fun x => (r^2 * b) * laplacianX (kernel (heatSymbol r (b*t) m)) x := by
@@ -926,7 +920,6 @@ private theorem AnnularSupport.time_bound (h : AnnularSupport χ)
   exact mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) (h ξ hz).2.le _) (hb ξ)
     (norm_nonneg _) (by positivity)
 
-
 private theorem derivsProfile_neg (js : List Axis) (χ : Vec → ℂ) :
     derivsProfile js (-χ) = -derivsProfile js χ := by
   induction js with
@@ -966,19 +959,19 @@ theorem AnnularSupport.derivs_time_green_bound (h : AnnularSupport χ)
       show js.length + 2*(i+1) - 2 + (2 - (js.length + 2*(i+1))) = js.length + 2*i by omega]
     exact h.derivs_time_bound hb i js ξ
 
+
 end CriticalNS.Fourier
-
-end Shard_HeatDerivative
-
-section Shard_PrimaryEnergy
-
-/-! Primary pulse energies on distinct time cells; non-overlapping supports make the difference-quotient constant independent of the number of cells. -/
 
 namespace CriticalNS.Pulse
 
+/-!
+## Primary Energy
+
+Primary pulse energies on distinct time cells; non-overlapping supports make the difference-quotient constant independent of the number of cells.
+-/
+
 open Set Filter
 open scoped Topology ContDiff
-
 
 @[expose] def weight (m : ℕ) (C γ ℓ : ℝ) := m * C * γ * ℓ
 
@@ -1038,7 +1031,6 @@ private theorem primary_clearance {e : ℝ → ℝ}
   rw [abs_sub_comm (j:ℝ) t] at hst
   linarith [abs_le.mp (he s t)]
 
-
 theorem primary_conditions {e : ℝ → ℝ} (hw : ∀ j ∈ J, w j ∈ Icc (0:ℝ) (1/16))
     (he : ∀ s t, |e s - e t| ≤ (1/4) * |s-t|)
     (hj : ∀ j ∈ J, w j ≠ 0 → ∃ t : ℝ, |t-j| ≤ 1/2 ∧ 2 < e t) (s : ℝ) :
@@ -1063,18 +1055,17 @@ theorem primary_summed (hm : 0 < γ) {τ : ℝ} (ht : 0 < τ) (m : ℕ) (C : ℝ
 
 end CriticalNS.Pulse
 
-end Shard_PrimaryEnergy
-
-section Shard_HeatDensity
+namespace CriticalNS.Fourier
 
 /-!
+## Heat Density
+
 Action of the band-limited heat operator on measures with density.
 Differentiation is performed on the finite spectrum without requiring temporal
 or spatial smoothness of the source; the source is fixed and t ∈ ℝ is the heat
 evolution time.
 -/
 
-namespace CriticalNS.Fourier
 open MeasureTheory UnitAddTorus
 open scoped Real ContDiff FourierTransform
 
@@ -1108,8 +1099,6 @@ theorem FiniteSymbol.hasDerivAt_vectorDensity (hm : FiniteSymbol m) (hu : Integr
   intro j
   simp_rw [((hm.time _ _ _).heat _ _).vectorDensity_apply hu]
   exact hm.hasDerivAt_scalarDensity (integrable_coord hu j) r b t i x
-
-
 
 private theorem FiniteSymbol.heat_equation_scalarDensity (hm : FiniteSymbol m) (hf : Integrable f μ)
     (r b t : ℝ) (x : Torus) :
@@ -1163,19 +1152,19 @@ theorem FiniteSymbol.abs_kernel_mixed (hm : FiniteSymbol m) (h : AnnularSupport 
   rw [hm.kernel_mixed]
   exact hm.abs_heat_deriv h hr ht hs i js hb x
 
+
 end CriticalNS.Fourier
-
-end Shard_HeatDensity
-
-section Shard_EnergyStep
-
-/-! Links cell energies, normalized gaps, and step-by-step energies on the original torus by induction. -/
 
 namespace CriticalNS.Scale
 
+/-!
+## Energy Step
+
+Links cell energies, normalized gaps, and step-by-step energies on the original torus by induction.
+-/
+
 open Set Filter
 open scoped Topology NNReal
-
 
 open Pulse Energy
 
@@ -1245,7 +1234,6 @@ theorem gap_next (ha : 0 < a) (hη : 0 < η') (hs : η' ≤ 1/16)
   refine ⟨hz, (div_le_div_iff_of_pos_right ha).mp h'.1, ?_⟩
   linarith [(div_le_iff₀ ha).mp h'.2]
 
-
 /-- Arbitrary s, including outside the retained time interval; primary and compensating terms use the same time grid.
     Here d₀ is the actual energy of the old velocity at that time, and w is the energy coefficient of the primary pulse on each cell. -/
 theorem cell_balance {T C d₀ s e₀ : ℝ} {M : ℕ} {w : ℤ → ℝ}
@@ -1281,5 +1269,3 @@ theorem active_compensation {T C p s e₀ : ℝ} {M : ℕ}
 
 
 end CriticalNS.Scale
-
-end Shard_EnergyStep
