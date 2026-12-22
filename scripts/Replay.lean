@@ -6,14 +6,14 @@ public import Lean.Replay
 Replay every local and vendored module through the Lean kernel in topological
 dependency order inside a single shared external environment. Only external
 libraries (`Init`, `Std`, `Lean`, `Mathlib`) are imported as precompiled base
-modules; every declaration in `Hexagon.*` and `PDE.*` is re-checked from scratch.
+modules; every declaration in `CriticalNS.*` and `PDE.*` is re-checked from scratch.
 -/
 
 @[expose] public section
 
 open Lean
 
-def projectName (n : Name) := (`Hexagon).isPrefixOf n || (`PDE).isPrefixOf n
+def projectName (n : Name) := (`CriticalNS).isPrefixOf n || (`PDE).isPrefixOf n
 
 def loadParts (n : Name) : IO ModuleData := do
   let file ← findOLean n

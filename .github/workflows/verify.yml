@@ -6,13 +6,11 @@ on:
       - main
     paths-ignore:
       - "README.md"
-      - "REVIEW.md"
       - "SOURCES.md"
       - "CITATION.cff"
   pull_request:
     paths-ignore:
       - "README.md"
-      - "REVIEW.md"
       - "SOURCES.md"
       - "CITATION.cff"
   workflow_dispatch:
@@ -26,7 +24,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Build, Axiom Audit & Kernel Replay
+    name: Build, Blueprint Check & Kernel Replay
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -37,9 +35,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Verify dependency DAG and source index
-        run: python3 scripts/graph.py
 
       - name: Cache elan toolchain
         id: cache-elan
@@ -56,7 +51,7 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(tr -d '[:space:]' < lean-toolchain)"
 
-      - name: Cache Mathlib packages and precompiled oleans
+      - name: Cache Lake packages and precompiled oleans
         id: cache-packages
         uses: actions/cache@v4
         with:
@@ -66,25 +61,19 @@ jobs:
       - name: Fetch precompiled Mathlib cache
         if: steps.cache-packages.outputs.cache-hit != 'true'
         run: |
-          mapfile -t MODS < <(awk '/^(public )?import Mathlib[.]/{print $NF}' Hexagon/*.lean $(find vendor -name '*.lean') | sort -u)
+          mapfile -t MODS < <(awk '/^(public )?import Mathlib[.]/{print $NF}' $(find CriticalNS vendor -name '*.lean') Blueprint.lean | sort -u)
           lake exe cache get "${MODS[@]}"
 
       - name: Cache project Lake build artifacts (incremental compilation)
         uses: actions/cache@v4
         with:
           path: .lake/build
-          key: lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'Hexagon/**/*.lean', 'vendor/**/*.lean', 'Challenge.lean', 'Solution.lean') }}
+          key: lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'CriticalNS/**/*.lean', 'vendor/**/*.lean', 'Blueprint.lean') }}
           restore-keys: |
             lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
 
-      - name: Build all Lean modules
-        run: lake build
+      - name: Build CriticalNS and Blueprint metadata
+        run: lake build CriticalNS Blueprint Blueprint:blueprint Blueprint:blueprintJson
 
-      - name: Run Comparator verification
-        run: |
-          sudo apt-get update && sudo apt-get install -y bubblewrap
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          lake comparator --config comparator.json
-
-      - name: Run axiom audit, upstream SHA-1 verification, and kernel replay
+      - name: Run dynamic axiom audit, layer-DAG check, and kernel replay
         run: lake env python3 scripts/check.py

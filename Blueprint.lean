@@ -1,6 +1,6 @@
 module
 
-public import Hexagon
+public import CriticalNS
 public import Architect
 
 /-!
@@ -23,12 +23,12 @@ attribute [blueprint "def:weak-solution"
   (latexEnv := "definition")
   (statement := /-- Let $I \subseteq \mathbb{R}$ be a time domain and $\mathbb{T}^3 = (\mathbb{R}/\mathbb{Z})^3$.
   A measurable vector field $u : \mathbb{R} \to \mathbb{T}^3 \to \mathbb{R}^3$ is a weak Navier--Stokes
-  solution on $I$ (\texttt{Hexagon.SolvesOn}) if $u \in L^2_{\mathrm{loc}}(I \times \mathbb{T}^3)$,
+  solution on $I$ (\texttt{CriticalNS.SolvesOn}) if $u \in L^2_{\mathrm{loc}}(I \times \mathbb{T}^3)$,
   $\int_{I \times \mathbb{T}^3} u \cdot \nabla \psi = 0$ for every smooth compactly supported scalar test
   $\psi$ on $I \times \mathbb{T}^3$, and
   $\int_{I \times \mathbb{T}^3} \bigl(u \cdot (\partial_t \varphi + \Delta \varphi) + (u \otimes u) : \nabla \varphi\bigr) = 0$
   for every smooth compactly supported divergence-free test field $\varphi$ on $I \times \mathbb{T}^3$. -/)]
-  Hexagon.SolvesOn
+  CriticalNS.SolvesOn
 
 attribute [blueprint "def:energy-profile"
   (title := "Subcritical Prescribed-Energy Solution Profile")
@@ -39,7 +39,7 @@ attribute [blueprint "def:energy-profile"
   and $\mathrm{supp}_t(u) = \overline{\{t : E(t) \neq 0\}}$, belongs to
   $C(\mathbb{R}; L^q(\mathbb{T}^3)) \cap C(\mathbb{R}; W^{1,p}(\mathbb{T}^3))$ for all $1 \le q < 3$ and $1 \le p < 3/2$,
   and fails to belong to weak $L^{3,\infty}(\mathbb{T}^3)$ at every time $t$ with $E(t) > 0$. -/)]
-  Hexagon.Profile
+  CriticalNS.Profile
 
 attribute [blueprint "thm:biot-savart-leray"
   (title := "Periodic Leray Projection and Poisson Regularity on the Torus")
@@ -48,7 +48,7 @@ attribute [blueprint "thm:biot-savart-leray"
   $\mathbb{P}u = u - \int_{\mathbb{T}^3} u - \nabla(-\Delta)^{-1}(\operatorname{div} u)$ is smooth, divergence-free,
   mean-zero, orthogonal to gradients in $L^2(\mathbb{T}^3)$, and satisfies $\operatorname{curl}(-\Delta)^{-1}\operatorname{curl} u = \mathbb{P}u$. -/)
   (proof := /-- Solves the periodic Poisson equation mode-by-mode on $\mathbb{Z}^3 \setminus \{0\}$ with rapid Fourier decay and differentiates termwise. -/)]
-  Hexagon.Fourier.smooth_leray
+  CriticalNS.Fourier.smooth_leray
 
 attribute [blueprint "thm:lowpass-mollification"
   (title := "Low-Pass Fourier Multiplier Commutation with Weak Partials")
@@ -57,7 +57,7 @@ attribute [blueprint "thm:lowpass-mollification"
   Every band-limited radial Fourier multiplier $T_m$ with finite symbol $m$ produces smooth fields satisfying
   $\partial_j (T_m u) = T_m v$ classically, with uniform $L^p$ operator bounds via Schwartz Poisson summation. -/)
   (proof := /-- Pairs finite trigonometric syntheses against periodic test functions and exchanges weak differentiation with finite mode summation. -/)]
-  Hexagon.Fourier.FiniteSymbol.vector_weakPartial
+  CriticalNS.Fourier.FiniteSymbol.vector_weakPartial
 
 -- ============================================================================
 -- Chapter 2 (L2 Uniqueness): Critical Endpoint Uniqueness (Proposition 1.3)
@@ -72,7 +72,7 @@ attribute [blueprint "thm:critical-sobolev-torus"
   (proof := /-- Integrates along one-dimensional coordinate circles centered at the midpoint (\texttt{TorusAxis}), applies the
   Loomis--Whitney product grid inequality on $\mathbb{T}^3$ to obtain $W^{1,1} \hookrightarrow L^{3/2}$, raises smooth
   fields to real powers via norm-power differentiability, and closes on general weak derivatives by low-pass approximation. -/)]
-  Hexagon.Sobolev.embedding
+  CriticalNS.Sobolev.embedding
 
 attribute [blueprint "thm:weak-l3-h1-pairing"
   (title := "Weak-$L^3$ by $H^1$ Trilinear Convective Flux Estimate")
@@ -85,7 +85,7 @@ attribute [blueprint "thm:weak-l3-h1-pairing"
   \] -/)
   (proof := /-- Splits $v$ at an optimized threshold via layer-cake integration (\texttt{LayerPower}, \texttt{WeakInterpolation}) and pairs
   low/high pieces against $H^1(\mathbb{T}^3) \hookrightarrow L^6(\mathbb{T}^3)$. -/)]
-  Hexagon.Distribution.flux_pairing_le
+  CriticalNS.Distribution.flux_pairing_le
 
 attribute [blueprint "thm:h-minus-one-balance"
   (title := "Negative-Sobolev $H^{-1}$ Energy Equality")
@@ -99,7 +99,7 @@ attribute [blueprint "thm:h-minus-one-balance"
   \] -/)
   (proof := /-- Tests the weak momentum equation against finite frequency-cube truncations $P_{\le n}(-\Delta)^{-1}\mathbb{P}u$
   smoothed in time (\texttt{IntervalEvolution}) and passes to $n \to \infty$ using uniform $L^{12/5}$ and $H^1 \hookrightarrow L^6$ bounds. -/)]
-  Hexagon.negative_energy_balance
+  CriticalNS.negative_energy_balance
 
 attribute [blueprint "thm:proposition-1-3"
   (title := "Proposition 1.3: Endpoint Weak-$L^3$ Uniqueness from Rest")
@@ -110,7 +110,7 @@ attribute [blueprint "thm:proposition-1-3"
   (proof := /-- At any rest time $t_0 \in [0,T)$, right-continuity in $L^{3,\infty}$ makes $\|u(\tau)\|_{L^{3,\infty}} = \|u(\tau) - u(t_0)\|_{L^{3,\infty}}$
   small enough on $[t_0, t_0 + \delta]$ that the trilinear convective bound absorbs into $2\int_{t_0}^t \|\mathbb{P}u\|_{L^2}^2$ in the
   $\dot H^{-1}$ energy balance, forcing $\mathbb{P}u = 0$ and hence $u = 0$ across $[0,T]$ by connectedness. -/)]
-  Hexagon.proposition13
+  CriticalNS.proposition13
 
 attribute [blueprint "cor:critical-w1p-uniqueness"
   (title := "Critical $W^{1,3/2}$ and $L^3$ Uniqueness from Rest")
@@ -120,7 +120,7 @@ attribute [blueprint "cor:critical-w1p-uniqueness"
   $q < 3$ and $p < 3/2$ in Theorems 1.1 and 1.2 are sharp. -/)
   (proof := /-- Combines the critical embedding $W^{1,3/2}(\mathbb{T}^3) \hookrightarrow L^3(\mathbb{T}^3) \hookrightarrow L^{3,\infty}(\mathbb{T}^3)$
   with Proposition 1.3. -/)]
-  Hexagon.unique_of_continuousW1p_three_halves
+  CriticalNS.unique_of_continuousW1p_three_halves
 
 -- ============================================================================
 -- Chapter 3 (L3 Scales): Unified Pace Hierarchy, Peak Blowup & Series Closure
@@ -133,7 +133,7 @@ attribute [blueprint "def:unified-pace"
   (\texttt{Pace.cubic}, $\log B_n \sim m_n^3$) for Theorems 1.1--1.2 and slow logarithmic growth
   (\texttt{Pace.logarithmic}, $B_n = m_n^{28 m_n}$ for $N \ge 28$) for Proposition 4.2, sharing a single
   stage-iteration relation $L_n = \delta_n / B_n$ throughout all stages. -/)]
-  Hexagon.Pace
+  CriticalNS.Pace
 
 attribute [blueprint "thm:increment-limit-closure"
   (title := "Localized Weak-Solution Closure from Stage Increments")
@@ -144,7 +144,7 @@ attribute [blueprint "thm:increment-limit-closure"
   $u = \sum_{n=0}^\infty w_n$ satisfies $\mathrm{Profile}(E, u)$ and $\operatorname{supp}\operatorname{curl} u(t) \subseteq \overline{B(x_0, c\sqrt{E(t)})}$. -/)
   (proof := /-- Passes nonlinear momentum pairings, kinetic energy, distributional curl vanishing, and core $L^{3,\infty}$ peak blowup
   to the uniform-in-time $L^2$ and $W^{1,p}$ series limit. -/)]
-  Hexagon.localized_of_increments
+  CriticalNS.localized_of_increments
 
 attribute [blueprint "thm:pace-core-peaks"
   (title := "Core Concentration Peaks Excluding Weak-$L^3$")
@@ -153,7 +153,7 @@ attribute [blueprint "thm:pace-core-peaks"
   and concentrate above $a B_n^2 / L_n$ on a ball of radius $r_{\mathrm{core}}(n)$ at time $t$ with $E(t) > 0$, then the partial sums
   retain concentrated peaks that force $\lim_{n \to \infty} u_n(t) \notin L^{3,\infty}(\mathbb{T}^3)$. -/)
   (proof := /-- Controls prior stages in $L^\infty$ via peak-level growth ratios and tail stages in $L^2$ via Chebyshev's inequality. -/)]
-  Hexagon.Pace.hasPeaks_of_core
+  CriticalNS.Pace.hasPeaks_of_core
 
 -- ============================================================================
 -- Chapter 4 (L4 Transport): Characteristic Flows, Damped Advection & Dual Residual
@@ -167,16 +167,16 @@ attribute [blueprint "thm:torus-characteristic-flow"
   Haar-measure-preserving maps $\Phi_{t,s} : \mathbb{T}^3 \to \mathbb{T}^3$. -/)
   (proof := /-- Bridges nonautonomous ODE flows and first-variation determinant evolution ($\partial_t \det D\Phi = (\operatorname{tr} Du)\det D\Phi = 0$)
   from \texttt{PDEAtlas} to the quotient torus chart. -/)]
-  Hexagon.Flow.measurePreserving_torusFlow
+  CriticalNS.Flow.measurePreserving_torusFlow
 
 attribute [blueprint "thm:positive-band-envelope"
-  (title := "Strictly Positive Band-Limited Envelope Kernel")
+  (title := "Strictly Scheme Band-Limited Envelope Kernel")
   (latexEnv := "lemma")
   (statement := /-- There exists a smooth, integrable, strictly positive band-limited radial kernel $W : \mathbb{R}^3 \to (0,\infty)$
   whose rescaled convolutions majorize all spatial derivatives up to sixth order of every retained dyadic velocity band while remaining
   slowly varying along characteristic trajectories. -/)
   (proof := /-- Constructs $W$ as an algebraic-decay square of compactly supported frequency packets and verifies sixth-order derivative domination. -/)]
-  Hexagon.Positive.actual_kernel
+  CriticalNS.Scheme.actual_kernel
 
 attribute [blueprint "thm:damped-advection-decay"
   (title := "Weighted Jet Lyapunov Estimate for Damped Transport")
@@ -185,7 +185,7 @@ attribute [blueprint "thm:damped-advection-decay"
   majorizes spatial derivatives of $u$ and $m$ up to order $k \le 6$, the weighted spatial derivative jet sum along characteristic flow lines
   decays by $\exp\bigl(-(c - \mathrm{cost}(c,\theta))\int_s^t m(r,\Phi_{r,s}(x))\,dr\bigr)$. -/)
   (proof := /-- Differentiates the weighted multi-index jet norm along characteristic trajectories and absorbs all commutator terms into the damping reserve. -/)]
-  Hexagon.Damped.transport_estimate
+  CriticalNS.Damped.transport_estimate
 
 attribute [blueprint "thm:dual-residual-bands"
   (title := "Dual Measure Representation and Band-Projected Residual $L^1$ Bounds")
@@ -194,7 +194,7 @@ attribute [blueprint "thm:dual-residual-bands"
   representations via Hahn--Banach and Riesz representation, yielding smooth finite-band projections $T_m G$ whose $L^1(\mathbb{T}^3)$ norm is controlled
   by the kernel gradient $L^1$ norm times $\|G\|_{\mathrm{stress}, D}$. -/)
   (proof := /-- Represents $G$ on divergence-free tests by a finite symmetric matrix Radon measure and applies Fubini's theorem against reflected Leray test kernels. -/)]
-  Hexagon.Fourier.FiniteSymbol.residual_stress_L1
+  CriticalNS.Fourier.FiniteSymbol.residual_stress_L1
 
 -- ============================================================================
 -- Chapter 5 (L5 Vortex): Hill Vortices, Octahedral Orbits & Bogovskii Kernels
@@ -206,7 +206,7 @@ attribute [blueprint "thm:periodic-hill-ring"
   (statement := /-- The rescaled Hill spherical vortex ring periodized onto $\mathbb{T}^3$ is smooth on the fundamental cube away from the matching sphere,
   strictly divergence-free ($\operatorname{div} v_{\mathrm{Hill}} = 0$), mean-zero, satisfies the traveling-wave Euler stress identity, and has curl supported inside the core ball. -/)
   (proof := /-- Matches interior rotational Hill flow with exterior dipole potential flow across the unit sphere and lifts to $\mathbb{T}^3$ via fundamental-cube wrapping. -/)]
-  Hexagon.Hill.periodVelocity_div
+  CriticalNS.Hill.periodVelocity_div
 
 attribute [blueprint "thm:octahedral-orbit-cancellation"
   (title := "Octahedral Orbit Impulse Cancellation and Stress Spanning")
@@ -215,7 +215,7 @@ attribute [blueprint "thm:octahedral-orbit-cancellation"
   $\Gamma \subset SO(3)$ (and unit-sphere directions) cancels net linear momentum identically while spanning arbitrary positive-definite isotropic
   and traceless symmetric Reynolds stresses. -/)
   (proof := /-- Applies antipodal and octahedral equivariance on $S^2$ and decomposes symmetric $3\times 3$ tensors into nine rank-one edge/axis dyads. -/)]
-  Hexagon.Directions.radialImpulse_zero
+  CriticalNS.Directions.radialImpulse_zero
 
 attribute [blueprint "thm:bogovskii-segment-inverse"
   (title := "Bogovskii-Localized Solenoidal Cutoff Vanishing Outside Core Ball")
@@ -223,7 +223,7 @@ attribute [blueprint "thm:bogovskii-segment-inverse"
   (statement := /-- Applying the nonsingular three-dimensional Bogovskii segment curl- and divergence-inverse operator inside radial shell cutoffs produces
   a smooth divergence-free localized field $\mathrm{unitLocal}$ on $\mathbb{T}^3$ that agrees with the band potential in the inner core and vanishes identically outside the outer localization ball. -/)
   (proof := /-- Combines affine segment ray integration toward an interior bump (\texttt{SegmentUse}) with compact convex-hull support containment on the torus chart. -/)]
-  Hexagon.Fourier.unitLocal_outside
+  CriticalNS.Fourier.unitLocal_outside
 
 attribute [blueprint "thm:dynamic-shell-radius"
   (title := "Dynamic Spatial Shell Radius and Relative Derivative Control")
@@ -231,7 +231,7 @@ attribute [blueprint "thm:dynamic-shell-radius"
   (statement := /-- For a nonnegative Lipschitz energy profile $E$, the spatial localization shell radius $R(t)$ tracking $c\sqrt{E(t)}$ is
   differentiable a.e. on $\{t : R(t) > 0\}$ and satisfies $|\dot R(t)| / R(t) \le c^2 b^{-1/2} \mathrm{Lip}(E) / (2 R(t)^2)$ uniformly across all nested radial shells. -/)
   (proof := /-- Differentiates $R(t) = \sqrt{R(t)^2}$ a.e. via Rademacher's theorem applied to the globally Lipschitz square $R^2$. -/)]
-  Hexagon.Scale.shellRadius_rate
+  CriticalNS.Scale.shellRadius_rate
 
 -- ============================================================================
 -- Chapter 6 (L6 Correction): 4D Dyadic Rounding & Localized Lamb Equation
@@ -243,7 +243,7 @@ attribute [blueprint "thm:untruncated-temporal-correction"
   (statement := /-- Across all retained spatial frequency bands on the compact stage window $[-r, r]$, deterministic 4D dyadic grouped rounding
   selects discrete pulse centers whose damped advection-diffusion temporal correction cancels the low-frequency cell misfit with polynomial logarithmic loss and zero time-truncation error. -/)
   (proof := /-- Combines dyadic 4D jet sampling (\texttt{DampedJets}), grouped rounding (\texttt{Rounding}), and untruncated Duhamel heat-advection prefix bounds (\texttt{DampedSelection}). -/)]
-  Hexagon.Damped.correction_uncut
+  CriticalNS.Damped.correction_uncut
 
 attribute [blueprint "thm:localized-lamb-equation"
   (title := "Localized Lamb-Form Stage Momentum and Residual Decomposition")
@@ -251,7 +251,7 @@ attribute [blueprint "thm:localized-lamb-equation"
   (statement := /-- Applying nested radial shell cutoffs and Bogovskii segment corrections to the stage velocity perturbation yields an exact
   localized weak step equation $\partial_t V - \Delta V + \operatorname{div}(V \otimes V) = -\nabla p + F_{\mathrm{res}}$ whose curl vanishes outside the prescribed ball around the origin. -/)
   (proof := /-- Rewrites convective self-interactions in Lamb vector form $(\operatorname{curl} v) \times v + \frac{1}{2}\nabla|v|^2$ so exterior irrotational tails become pure pressure gradients. -/)]
-  Hexagon.Positive.StepEquation.localAt
+  CriticalNS.Scheme.StepEquation.localAt
 
 -- ============================================================================
 -- Chapter 7 (L7 Iteration): Multi-Scale Grid Assembly & Unified Inductive Step
@@ -263,7 +263,7 @@ attribute [blueprint "def:inductive-stage"
   (statement := /-- At generation $n$ with base threshold $N$ and scale mode $\mathrm{pace} \in \{\mathrm{cubic}, \mathrm{logarithmic}\}$,
   $\mathrm{Stage}(\mathrm{pace}, E, c, N, n)$ packages the pre-projected velocity potential $W$, temporal slope $Y$, time-indexed residual functional $A(t)$,
   and finite history of prior waves and corrections together with their spatial curl localization and physical norm budgets. -/)]
-  Hexagon.Positive.Stage
+  CriticalNS.Scheme.Stage
 
 attribute [blueprint "thm:inductive-stage-step"
   (title := "Uniform Threshold and Single-Step Inductive Stage Advance")
@@ -274,7 +274,7 @@ attribute [blueprint "thm:inductive-stage-step"
   $u = s'.\mathrm{velocity} - s.\mathrm{velocity}$ satisfying the core peak lower bound $\mathrm{StepPeak}$ and scale-sharp $L^2$, $L^\infty$, and $W^{1,p}$ increment bounds. -/)
   (proof := /-- Assembles the space-time grid options (\texttt{UniformGrid}), avoids prior-generation vortex tubes along characteristic trajectories (\texttt{PriorMotion}),
   adds the damped temporal correction (\texttt{GridCorrectedAdvance}), and verifies kinetic-energy pumping, curl localization, and residual contraction. -/)]
-  Hexagon.Positive.eventual_stage_step
+  CriticalNS.Scheme.eventual_stage_step
 
 attribute [blueprint "thm:slow-tail-asymptotics"
   (title := "Two-Sided Critical Logarithmic Superlevel Asymptotics")
@@ -286,7 +286,7 @@ attribute [blueprint "thm:slow-tail-asymptotics"
   (ii) for every $c < a_*$ and every $t$ with $E(t) > 0$, there exists $r_j \to \infty$ such that
   $r_j^3 |\{|u(t)| > r_j\}| \ge \exp\bigl(c\sqrt{\log r_j \log\log r_j}\bigr)$. -/)
   (proof := /-- Combines Chebyshev moment summation over prefix/tail stages (\texttt{SlowUpper}) with single-generation core ball concentration at $r_n \asymp B_n^2 / L_n$ (\texttt{SlowLower}). -/)]
-  Hexagon.Slow.tails
+  CriticalNS.Slow.tails
 
 -- ============================================================================
 -- Chapter 8 (L8 Results): Main Theorems (1.1, 1.2, Prop. 4.2) & Corollaries
@@ -299,9 +299,9 @@ attribute [blueprint "thm:theorem-1-2"
   and $0 < c$ satisfying $c\sqrt{1 + \sup E} < 1/40$, there exists a weak Navier--Stokes solution $u$ on $\mathbb{R} \times \mathbb{T}^3$
   satisfying $\mathrm{Profile}(E, u)$ (in particular $u \in C_t L^q \cap C_t W^{1,p}$ for all $q < 3$, $p < 3/2$, and $u(t) \notin L^{3,\infty}$ whenever $E(t) > 0$)
   such that $\operatorname{supp}\operatorname{curl} u(t) \subseteq \overline{\{x \in \mathbb{T}^3 : \mathrm{dist}(x, x_0) < c\sqrt{E(t)}\}}$ for all $t \in \mathbb{R}$. -/)
-  (proof := /-- Runs the inductive construction with $\mathrm{Pace.cubic}$ centered at the origin (\texttt{Positive.construct}), closes the series via
+  (proof := /-- Runs the inductive construction with $\mathrm{Pace.cubic}$ centered at the origin (\texttt{Scheme.construct}), closes the series via
   \texttt{Iterates.localized} and \texttt{WeakTimeEquation.stage\_residual}, and translates spatially to $x_0$. -/)]
-  Hexagon.theorem12
+  CriticalNS.theorem12
 
 attribute [blueprint "thm:theorem-1-1"
   (title := "Theorem 1.1: Sharp Spatial Integrability for Navier-Stokes Nonuniqueness")
@@ -312,7 +312,7 @@ attribute [blueprint "thm:theorem-1-1"
   weak $L^{3,\infty}(\mathbb{T}^3)$ at every time $t$ with $E(t) > 0$. -/)
   (proof := /-- Deduces Lipschitz continuity of $E$ from smoothness and compact support, chooses a valid localization factor $b \le 1$ via
   \texttt{small\_coefficient}, and applies Theorem 1.2. -/)]
-  Hexagon.theorem11
+  CriticalNS.theorem11
 
 attribute [blueprint "thm:localized-distribution"
   (title := "Joint Vorticity Localization and Sharp Superlevel Tail Rate")
@@ -323,7 +323,7 @@ attribute [blueprint "thm:localized-distribution"
   superlevel rate $\mathrm{DistributionRate}(E, u, a_*)$ with $a_* = \mathrm{Slow.tailCoefficient}(\gamma_1, 28) > 0$. -/)
   (proof := /-- Runs the unified inductive construction with $\mathrm{Pace.logarithmic}$ and $N \ge 28$, combining \texttt{Iterates.localized}
   and \texttt{Iterates.distribution} on the same limit field. -/)]
-  Hexagon.localized_with_distribution
+  CriticalNS.localized_with_distribution
 
 attribute [blueprint "thm:proposition-4-2"
   (title := "Proposition 4.2: Quantitative Near-Weak-$L^3$ Superlevel Bounds")
@@ -333,7 +333,7 @@ attribute [blueprint "thm:proposition-4-2"
   while at every time $t$ with $E(t) > 0$ there exists a sequence $r_j \to \infty$ (which may depend on $t$) with
   $r_j^3 |\{|u(t)| > r_j\}| \ge \exp\bigl(c\sqrt{\log r_j \log\log r_j}\bigr)$. -/)
   (proof := /-- Specializes \texttt{localized\_with\_distribution} to smooth compactly supported $E$ with $c = a_*/2$ and $H = 2a_*$. -/)]
-  Hexagon.proposition42
+  CriticalNS.proposition42
 
 attribute [blueprint "cor:zero-trace-continuum"
   (title := "Zero-Initial-Trace Nonuniqueness, Energy Inequality Failure and Continuum Orbits")
@@ -342,6 +342,6 @@ attribute [blueprint "cor:zero-trace-continuum"
   that define continuous paths in $C([0,T]; L^q(\mathbb{T}^3))$ for all $1 \le q < 3$, violate the energy inequality from $t = 0$, and generate continuum-many
   ($|\mathbb{R}|$) distinct $L^2(\mathbb{T}^3)$ spatial equivalence classes at every positive-energy time via torus translation. -/)
   (proof := /-- Applies Theorem 1.1 to a smooth compactly supported bump profile inside $(T/4, 3T/4)$ and evaluates non-zero Fourier modes along $\mathbb{T}^3$ translations. -/)]
-  Hexagon.periodic_zero_trace_pair
+  CriticalNS.periodic_zero_trace_pair
 
 end
