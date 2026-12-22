@@ -4,10 +4,17 @@ on:
   push:
     branches:
       - main
-      - "formalization/**"
-    tags:
-      - "v*"
+    paths-ignore:
+      - "README.md"
+      - "REVIEW.md"
+      - "SOURCES.md"
+      - "CITATION.cff"
   pull_request:
+    paths-ignore:
+      - "README.md"
+      - "REVIEW.md"
+      - "SOURCES.md"
+      - "CITATION.cff"
   workflow_dispatch:
 
 permissions:
@@ -34,16 +41,41 @@ jobs:
       - name: Verify dependency DAG and source index
         run: python3 scripts/graph.py
 
+      - name: Cache elan toolchain
+        id: cache-elan
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}
+
       - name: Install elan and pinned Lean toolchain
         run: |
-          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          fi
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(tr -d '[:space:]' < lean-toolchain)"
 
+      - name: Cache Mathlib packages and precompiled oleans
+        id: cache-packages
+        uses: actions/cache@v4
+        with:
+          path: .lake/packages
+          key: lake-packages-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+
       - name: Fetch precompiled Mathlib cache
+        if: steps.cache-packages.outputs.cache-hit != 'true'
         run: |
           mapfile -t MODS < <(awk '/^(public )?import Mathlib[.]/{print $NF}' Hexagon/*.lean $(find vendor -name '*.lean') | sort -u)
           lake exe cache get "${MODS[@]}"
+
+      - name: Cache project Lake build artifacts (incremental compilation)
+        uses: actions/cache@v4
+        with:
+          path: .lake/build
+          key: lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'Hexagon/**/*.lean', 'vendor/**/*.lean', 'Challenge.lean', 'Solution.lean') }}
+          restore-keys: |
+            lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
 
       - name: Build all Lean modules
         run: lake build

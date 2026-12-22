@@ -8,7 +8,7 @@ This repository contains the complete Lean 4 formalization of the paper:
 > Ruiyi Zhang and Xiaoxin Zheng  
 > [Hexagon 2612.03896v1](https://hexagonmath.org/2612.03896v1)
 
-Every numbered theorem, proposition, and lemma in the paper (**16/16 results**) is formalized and proved unconditionally on **Lean `v4.36.0`** and **Mathlib `v4.36.0`**, with zero `sorry`, zero custom axioms, and full independent kernel replay across all **849 local modules** (`Hexagon.*`) and **13 vendored upstream ODE modules** (`PDE.*`).
+Every numbered theorem, proposition, and lemma in the paper (**16/16 results**) is formalized and proved unconditionally on **Lean `v4.36.0`** and **Mathlib `v4.36.0`**, with zero `sorry` in the proof development, zero custom axioms, repository-wide fresh-environment replay through **Lean's kernel** across all **849 local modules** (`Hexagon.*`) and **13 vendored upstream ODE modules** (`PDE.*`), and `Comparator` verification of the proof export for the four advertised theorems in [`Challenge.lean`](Challenge.lean) under Lean's kernel, `con-ron`, and `NanoDa`.
 
 ---
 
@@ -22,7 +22,7 @@ The definitions of the three Section 1 target propositions (`Theorem11`, `Theore
 | **Theorem 1.2** | `Hexagon.Theorem12` | `Hexagon.theorem12` | [`Hexagon/Existence.lean`](Hexagon/Existence.lean) | Prescribed nonnegative compactly supported Lipschitz energy $E$ with distributional vorticity support confined at every time $t$ to $\overline{B(x_0, c\sqrt{E(t)})}$ (arbitrary-$c > 0$ corollary: `Hexagon.theorem12_chinese`). |
 | **Proposition 1.3** | `Hexagon.Proposition13` | `Hexagon.proposition13` | [`Hexagon/EndpointUniqueness.lean`](Hexagon/EndpointUniqueness.lean) | Uniqueness from rest on $[0, T]$ for any distributional solution on $(0, T)$ strongly continuous into weak $L^3$ on $[0, T]$ (without zero-mean, pressure, or energy-inequality assumptions); critical $C_t L^3_x$ and $C_t W^{1,3/2}_x$ corollaries included. |
 | **Proposition 2.1** | — | `Hexagon.proposition21` | [`Hexagon/DampedSingleIteration.lean`](Hexagon/DampedSingleIteration.lean) | General torus single convex-integration iteration step for arbitrary prior velocity histories satisfying the inductive residual and energy-gap bounds. |
-| **Proposition 4.2** | — | `Hexagon.proposition42` | [`Hexagon/Quantitative.lean`](Hexagon/Quantitative.lean) | Quantitative two-sided weak-$L^3$ tail rate $\exp(\Theta(\sqrt{\log R \log \log R}))$ realized by a single localized solution with constants chosen prior to time. |
+| **Proposition 4.2** | — | `Hexagon.proposition42` | [`Hexagon/Quantitative.lean`](Hexagon/Quantitative.lean) | For nonnegative $E \in C^\infty_c(\mathbb{R})$, existence of one velocity field $u$ satisfying `Profile E u` and constants $0 < c < H$ (chosen prior to time) giving an upper bound $\sup_t R^3 |\{|u(t)| > R\}| \le \exp(H\sqrt{\log R \log \log R})$ uniform in time for all sufficiently large thresholds $R$, and at each positive-energy time $t$ ($E(t) > 0$) a lower bound $\exp(c\sqrt{\log r_j \log \log r_j}) \le r_j^3 |\{|u(t)| > r_j\}|$ along a sequence of thresholds $r_j \to \infty$ that may depend on $t$ (joint vorticity-support localization and these tail bounds for Lipschitz $E$: `Hexagon.localized_with_distribution`). |
 
 ### Supporting Numbered Propositions and Lemmas
 
@@ -45,7 +45,7 @@ The definitions of the three Section 1 target propositions (`Theorem11`, `Theore
 ## Quick Referee Audit
 
 1. **Read the standalone Mathlib-only problem statements**: Inspect [`Challenge.lean`](Challenge.lean) (or [`Hexagon/Statement.lean`](Hexagon/Statement.lean)) together with the definition and quantifier checklist in [`REVIEW.md`](REVIEW.md). Both `Challenge.lean` and `Hexagon/Statement.lean` import **only four standard Mathlib modules**, so verifying statement fidelity requires no familiarity with the 800+ internal proof files.
-2. **Verify with `lake comparator` (Palomar Registry layout)**: [`comparator.json`](comparator.json) compares `Hexagon.theorem11`, `Hexagon.theorem12`, `Hexagon.proposition13`, and `Hexagon.proposition42` between [`Challenge.lean`](Challenge.lean) and [`Solution.lean`](Solution.lean) under Lean's kernel and independent external kernels (`con-ron`, `nanoda`), permitting only `{propext, Quot.sound, Classical.choice}`; project metadata is recorded in [`formalization.yaml`](formalization.yaml).
+2. **Verify with `lake comparator` (Palomar Registry layout)**: [`comparator.json`](comparator.json) compares the four selected theorems (`Hexagon.theorem11`, `Hexagon.theorem12`, `Hexagon.proposition13`, and `Hexagon.proposition42`) between [`Challenge.lean`](Challenge.lean) and [`Solution.lean`](Solution.lean) and checks their exported proof graph under Lean's kernel and the independent external kernels `con-ron` and `NanoDa`, permitting only `{propext, Quot.sound, Classical.choice}`; project metadata is recorded in [`formalization.yaml`](formalization.yaml). Repository-wide replay across all 862 modules (including standalone results not imported by `Solution.lean`, such as `Hexagon.proposition21`) is performed separately through Lean's kernel by `scripts/check.py`.
 3. **Inspect types and transitive axioms interactively**:
    ```lean
    import Hexagon.Quantitative

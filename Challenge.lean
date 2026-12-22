@@ -24,8 +24,13 @@ Nonuniqueness* ([Hexagon 2612.03896v1](https://hexagonmath.org/2612.03896v1)):
   distributional solution on $(0, T) \times \mathbb{T}^3$ that is strongly continuous from $[0, T]$
   into weak $L^3$, without assuming spatial mean zero, pressure regularity, mild formulations, or
   any energy inequality.
-* `Hexagon.proposition42` (**Proposition 4.2**): quantitative two-sided weak-$L^3$ superlevel rate
-  $\exp(\Theta(\sqrt{\log R \log \log R}))$ realized by a single solution.
+* `Hexagon.proposition42` (**Proposition 4.2**): for any nonnegative smooth compactly supported
+  energy $E$, existence of a single solution $u$ with `Profile E u` and constants $0 < c < H$
+  (chosen prior to time) satisfying a time-uniform upper bound
+  $\sup_t R^3 |\{|u(t)| > R\}| \le \exp(H\sqrt{\log R \log \log R})$ for all sufficiently large
+  thresholds $R$, and at each positive-energy time $t$ ($E(t) > 0$) a lower bound
+  $\exp(c\sqrt{\log r_j \log \log r_j}) \le r_j^3 |\{|u(t)| > r_j\}|$ along a sequence of
+  thresholds $r_j \to \infty$ that may depend on $t$.
 -/
 
 @[expose] public section
@@ -221,9 +226,12 @@ solutions strongly continuous into weak `L³`. -/
 theorem proposition13 : Proposition13 := by
   sorry
 
-/-- **Proposition 4.2**: quantitative two-sided weak-`L³` superlevel tail growth
-`exp(Θ(√(log R log log R)))` realized by a single solution `u` with constants `0 < c < H` chosen
-prior to time. -/
+/-- **Proposition 4.2**: for nonnegative smooth compactly supported `E`, one solution `u` with
+`Profile E u` and constants `0 < c < H` (chosen prior to time) satisfies an upper superlevel bound
+`sup_t R³ |{|u(t)| > R}| ≤ exp(H √(log R log log R))` uniform in time for all sufficiently large
+thresholds `R`, and at each time `t` with `E(t) > 0` a lower bound
+`exp(c √(log r_j log log r_j)) ≤ r_j³ |{|u(t)| > r_j}|` along a sequence of thresholds `r_j → ∞`
+that may depend on `t`. -/
 theorem proposition42 (E : ℝ → ℝ) (he : ∀ t, 0 ≤ E t) (hs : ContDiff ℝ ∞ E)
     (hc : HasCompactSupport E) :
     ∃ u : Velocity, Profile E u ∧ ∃ c H : ℝ, 0 < c ∧ c < H ∧

@@ -1,6 +1,6 @@
 # Statement and Definition Audit Guide
 
-This guide compares the standalone formal definitions in [`Hexagon/Statement.lean`](Hexagon/Statement.lean) line-by-line against Section 1 (pages 1–3) of [Hexagon 2612.03896v1](https://hexagonmath.org/2612.03896v1).
+This guide compares the standalone formal definitions in [`Challenge.lean`](Challenge.lean) and [`Hexagon/Statement.lean`](Hexagon/Statement.lean) line-by-line against Section 1 (pages 1–3) and Proposition 4.2 of [Hexagon 2612.03896v1](https://hexagonmath.org/2612.03896v1).
 
 `Hexagon/Statement.lean` imports **only four Mathlib modules** (`AddCircleMulti`, `ContDiff.Deriv`, `PiL2`, `Integral.Prod`) and defines `Theorem11`, `Theorem12`, and `Proposition13` as pure `Prop` targets at the bottom of the file.
 
@@ -27,6 +27,12 @@ This guide compares the standalone formal definitions in [`Hexagon/Statement.lea
   2. $u$ is strongly continuous into weak $L^3$ on the closed interval $[0, T]$ (`ContinuousWeakThreeOn (Icc 0 T) u`), and
   3. the initial slice vanishes almost everywhere (`AtRest (u 0)`),
   it follows that `AtRest (u t)` ($u(t, \cdot) = 0$ a.e. on $\mathbb{T}^3$) holds for **every $t \in [0, T]$**, including the right endpoint $T$. No spatial zero-mean hypothesis, pressure hypothesis, mild-solution assumption, energy inequality, or extension outside $[0, T]$ is assumed.
+
+* **Proposition 4.2** (Section 4.3, TeX lines 2318–2328; `Hexagon.proposition42` in `Challenge.lean` and `Hexagon/Quantitative.lean`):
+  Given any nonnegative $E \in C^\infty_c(\mathbb{R})$, there exist **a single** velocity field $u$ satisfying `Profile E u` and constants $0 < c < H$ (chosen prior to time) such that:
+  1. **Time-uniform upper bound for all sufficiently large thresholds**: eventually as $R \to +\infty$ (`∀ᶠ R : ℝ in atTop`), $\sup_{t \in \mathbb{R}} R^3 \, |\{x \in \mathbb{T}^3 : |u(t, x)| > R\}| \le \exp\bigl(H \sqrt{\log R \log \log R}\bigr)$ (note that for fixed $R > 0$, `superlevel (u t) R ≤ 1`, so the real supremum `⨆ t : ℝ` is bounded above and exact);
+  2. **Sequence lower bound at each positive-energy time**: for every $t \in \mathbb{R}$ with $E(t) > 0$, there exists a sequence of positive thresholds $r_j \to +\infty$ (which may depend on $t$) such that $\exp\bigl(c \sqrt{\log r_j \log \log r_j}\bigr) \le r_j^3 \, |\{x \in \mathbb{T}^3 : |u(t, x)| > r_j\}|$ for all $j \in \mathbb{N}$.
+  Matching Proposition 4.2 of the paper, `Hexagon.proposition42` does not assert vorticity-support localization in its stated conclusion; the stronger Lipschitz-energy theorem combining `Profile E u`, vorticity-support localization `(1.7)`, and these quantitative superlevel bounds is proved separately as `Hexagon.localized_with_distribution` in [`Hexagon/Quantitative.lean`](Hexagon/Quantitative.lean).
 
 ---
 

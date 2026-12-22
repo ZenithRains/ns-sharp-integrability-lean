@@ -15,9 +15,17 @@ project:
     outside weak L^3 whenever E(t) > 0, and confining the spatial distributional
     vorticity support at each time t to the closure of the ball of radius
     c * sqrt(E(t)) around any prescribed center x_0 when c * sqrt(1 + ||E||_infty) < 1/40.
-    Under a logarithmic frequency schedule, a single solution also realizes the
-    quantitative two-sided weak-L^3 superlevel rate exp(Theta(sqrt(log R log log R)))
-    (Proposition 4.2). Complementarily, we prove that any distributional solution
+    Under a logarithmic frequency schedule, for any nonnegative smooth compactly
+    supported energy profile E, a single solution with Profile E u also satisfies
+    quantitative weak-L^3 superlevel bounds with constants 0 < c < H chosen prior
+    to time: an upper bound sup_t R^3 |{|u(t)| > R}| <= exp(H * sqrt(log R log log R))
+    uniform in time for all sufficiently large thresholds R, and at each
+    positive-energy time t (E(t) > 0) a lower bound
+    exp(c * sqrt(log r_j log log r_j)) <= r_j^3 |{|u(t)| > r_j}| along a sequence
+    of thresholds r_j -> infty that may depend on t (Proposition 4.2; the joint
+    vorticity-support localization and tail-rate theorem for Lipschitz E is proved
+    separately as Hexagon.localized_with_distribution). Complementarily, we prove
+    that any distributional solution
     on (0, T) x T^3 that is strongly continuous from [0, T] into weak L^3 and starts
     from rest vanishes almost everywhere on T^3 at every t in [0, T], without
     spatial zero-mean, pressure, mild-solution, or energy-inequality assumptions
@@ -162,10 +170,17 @@ fidelity:
     Architecturally, Theorem 1.1 (Hexagon.theorem11) is deduced from Theorem 1.2
     (Hexagon.theorem12) via C^infty_c -> Lipschitz regularity (main_of_localized),
     while the unlocalized Section 2.1 single iteration step (Proposition 2.1) is
-    also proved independently as Hexagon.proposition21. Proposition 4.2
-    (Hexagon.proposition42) instantiates the same localized iteration engine with
-    a logarithmic frequency schedule (Pace.logarithmic) so that one single velocity
-    field realizes Profile E u and both upper and lower superlevel tail bounds.
+    also proved independently as Hexagon.proposition21. Instantiating the same
+    localized iteration engine with a logarithmic frequency schedule
+    (Pace.logarithmic) yields Hexagon.localized_with_distribution (joint Profile E u,
+    vorticity-support localization, and weak-L^3 tail bounds for Lipschitz E), from
+    which Proposition 4.2 (Hexagon.proposition42) deduces for smooth compactly
+    supported nonnegative E a single velocity field realizing Profile E u together
+    with a time-uniform upper superlevel bound for all sufficiently large thresholds
+    R and, at each positive-energy time t, a lower bound along a sequence of
+    thresholds r_j -> infty that may depend on t (leaving the vorticity-support
+    condition out of the stated conclusion of Hexagon.proposition42, matching
+    Proposition 4.2 of the paper).
     In Theorem 1.2, equation (1.7) literally uses the closure of the open ball
     {x | flatDist x x_0 < c * sqrt(E t)}, which is empty when E(t) = 0 (forcing
     curl u(t) = 0 everywhere at rest times); an arbitrary-radius closed-ball
@@ -182,9 +197,15 @@ review:
     - "Xiaoxin Zheng"
   notes: >-
     Every definition and quantifier in Challenge.lean and Hexagon/Statement.lean
-    was audited line-by-line against Section 1 of Hexagon 2612.03896v1 (recorded
-    in REVIEW.md), and all modules pass Audit.lean, scripts/Replay.lean, and
-    Comparator replay under Lean's kernel, con-ron, and NanoDa.
+    was audited line-by-line against Section 1 and Proposition 4.2 of Hexagon
+    2612.03896v1 (recorded in REVIEW.md). Repository-wide verification uses Lean's
+    kernel: Audit.lean checks #print axioms across 8,095 declarations and
+    scripts/Replay.lean replays all 849 Hexagon modules and 13 vendored PDEAtlas
+    modules in a fresh Lean kernel environment. Comparator (comparator.json)
+    checks the proof export corresponding to the four selected theorems
+    (Hexagon.theorem11, Hexagon.theorem12, Hexagon.proposition13, and
+    Hexagon.proposition42) against Challenge.lean under Lean's kernel, con-ron,
+    and NanoDa.
 
 alignment:
   namespace: "Hexagon"
@@ -258,7 +279,12 @@ alignment:
       lean: "Hexagon.proposition42"
       module: "Hexagon.Quantitative"
       status: "proved"
-      note: "Compared in Challenge.lean / Solution.lean via comparator.json; two-sided superlevel rate."
+      note: >-
+        Compared in Challenge.lean / Solution.lean via comparator.json: gives one
+        solution with Profile E u, a time-uniform upper superlevel bound for all
+        sufficiently large R, and at each positive-energy time t a lower bound
+        along a sequence r_j -> infty that may depend on t (joint vorticity
+        localization and tail bounds for Lipschitz E: Hexagon.localized_with_distribution).
     - source: "Lemma 5.1"
       lean: "Hexagon.Segment.mass_higher"
       module: "Hexagon.SegmentHigher"
