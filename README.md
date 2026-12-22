@@ -11,7 +11,7 @@ Every theorem, proposition, and lemma is machine-checked unconditionally on **Le
 
 ## 10-Minute Referee & Reader Guide
 
-The library (`CriticalNS`, **80 `.lean` modules**: `Statement`, `Overview`, 8 layer barrels, 69 monograph chapters, and root aggregator, every file $\le 2,100$ lines) is organized so a mathematician or referee can audit the statements and traverse the complete proof chain in ten minutes:
+The library (`CriticalNS`, **80 `.lean` modules** totaling **78,152 lines**: `Statement`, `Overview`, 8 layer barrels, 69 monograph chapters, and root aggregator; **11,677** kernel-verified project constants across **82,693** declarations, every file $\le 2,110$ lines and 67 of 69 chapters $< 1,500$ lines) is organized so a mathematician or referee can audit the statements and traverse the complete proof chain in ten minutes:
 
 1. **Read the standalone Mathlib-only PDE specification — [`CriticalNS/Statement.lean`](CriticalNS/Statement.lean) (~325 lines)**  
    Imports **only five standard Mathlib modules** (zero internal proof files) and declares the native scoped PDE notations (`∫𝕋`, `‖·‖_{L[p]}`, `‖·‖_{L[3,∞]}`, `∂[j]`, `Δₓ`). Defines the flat three-torus `Torus = Fin 3 → UnitAddCircle` with normalized Haar measure `dx`, weak Navier–Stokes solutions (`SolvesOn`), subcritical Lebesgue/Sobolev spaces (`ContinuousLp`, `ContinuousW1p`), the scale-critical Lorentz endpoint (`WeakThree`, `eWeakLpNorm`, `MemWeakLp`, `ContinuousWeakThreeOn`), prescribed-energy solution profiles (`Profile`), distributional spatial vorticity support (`curlSupport`), and two-sided critical logarithmic superlevel asymptotics (`SuperlevelRate`).
