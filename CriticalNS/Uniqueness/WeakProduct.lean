@@ -117,23 +117,6 @@ abbrev ScalarWeakPartial (j : Axis) (w dw : Torus → ℝ) : Prop :=
   ∀ ψ : Torus → ℝ, SmoothScalar ψ →
     (∫ x, dw x * ψ x ∂dx) = -(∫ x, w x * partialX j ψ x ∂dx)
 
-private theorem weakPartial_liftScalar {j : Axis} {w dw : Torus → ℝ}
-    (h : ScalarWeakPartial j w dw) :
-    WeakPartial j (liftScalar w) (liftScalar dw) := by
-  intro i ψ hψ
-  simp only [liftScalar, PiLp.smul_apply, smul_eq_mul]
-  calc
-    (∫ x, dw x * unitVec0 i * ψ x ∂dx)
-      = unitVec0 i * ∫ x, dw x * ψ x ∂dx := by
-        rw [← integral_const_mul]
-        exact integral_congr_ae (ae_of_all _ fun x => by ring)
-    _ = -(unitVec0 i * ∫ x, w x * partialX j ψ x ∂dx) := by
-        rw [h ψ hψ, mul_neg]
-    _ = -(∫ x, w x * unitVec0 i * partialX j ψ x ∂dx) := by
-        congr 1
-        rw [← integral_const_mul]
-        exact integral_congr_ae (ae_of_all _ fun x => by ring)
-
 private theorem scalar_two_to_six_sq {ψ : Torus → ℝ} (hψ : SmoothScalar ψ) :
     (eLpNorm ψ 6 dx).toReal ^ 2 ≤
       13 * ((eLpNorm ψ 2 dx).toReal ^ 2 +
@@ -997,77 +980,6 @@ private theorem weak_product_family {ι : Type*} [Fintype ι] {f : Slice} {C : �
     norm_num
   rw [← ht_sq] at hsq_le
   exact (pow_le_pow_iff_left₀ ENNReal.toReal_nonneg ht_nonneg (by norm_num : 2 ≠ 0)).mp hsq_le
-
-/-- Endpoint `L²` product bound between a single `H¹` slice and a weak-`L³` field. -/
-private theorem weak_product_slice {f g : Slice} {dg : Axis → Slice} {C : ℝ}
-    (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C)
-    (hg : MemLp g 2 dx) (hdg : ∀ l : Axis, MemLp (dg l) 2 dx)
-    (hw : ∀ l : Axis, WeakPartial l g (dg l)) :
-    MemLp (fun x => ‖f x‖ * ‖g x‖) 2 dx ∧
-      (eLpNorm (fun x => ‖f x‖ * ‖g x‖) 2 dx).toReal ≤
-        productConst * C ^ (1 / 3 : ℝ) *
-          Real.sqrt ((eLpNorm g 2 dx).toReal ^ 2 +
-            ∑ l : Axis, (eLpNorm (dg l) 2 dx).toReal ^ 2) := by
-  have h := weak_product_family (ι := Unit) hf hc (fun _ => hg) (fun l _ => hdg l)
-    (fun l _ => hw l)
-  have hcongr : (fun x => ‖f x‖ * Real.sqrt (∑ _ : Unit, ‖g x‖ ^ 2)) =
-      fun x => ‖f x‖ * ‖g x‖ := by
-    funext x
-    rw [Finset.univ_unique, Finset.sum_singleton, Real.sqrt_sq (norm_nonneg _)]
-  rw [← hcongr]
-  simpa only [Finset.univ_unique, Finset.sum_singleton] using h
-
-/-- Endpoint `L²` product bound for scalar `H¹` multiplication of a weak-`L³` vector field. -/
-private theorem weak_product_scalar {f : Slice} {w : Torus → ℝ} {dw : Axis → Torus → ℝ} {C : ℝ}
-    (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C)
-    (hw : MemLp w 2 dx) (hdw : ∀ l : Axis, MemLp (dw l) 2 dx)
-    (hweak : ∀ l : Axis, ScalarWeakPartial l w (dw l)) :
-    MemLp (fun x => w x • f x) 2 dx ∧
-      (eLpNorm (fun x => w x • f x) 2 dx).toReal ≤
-        productConst * C ^ (1 / 3 : ℝ) *
-          Real.sqrt ((eLpNorm w 2 dx).toReal ^ 2 +
-            ∑ l : Axis, (eLpNorm (dw l) 2 dx).toReal ^ 2) := by
-  obtain ⟨hmem_norm, hle⟩ := weak_product_slice hf hc
-    (memLp_liftScalar hw) (fun l => memLp_liftScalar (hdw l))
-    (fun l => weakPartial_liftScalar (hweak l))
-  simp_rw [norm_liftScalar, eLpNorm_liftScalar] at hmem_norm hle
-  have hsmul_meas : AEStronglyMeasurable (fun x => w x • f x) dx :=
-    hw.aestronglyMeasurable.smul hf
-  have heq_norm : eLpNorm (fun x => w x • f x) 2 dx =
-      eLpNorm (fun x => ‖f x‖ * ‖w x‖) 2 dx := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hsmul_meas,
-      eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
-        hmem_norm.aestronglyMeasurable]
-    refine congrArg (· ^ _) (lintegral_congr fun x => ?_)
-    have hnorm : ‖w x • f x‖ = ‖‖f x‖ * ‖w x‖‖ := by
-      rw [norm_smul, mul_comm, Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _))]
-    simp_rw [eNorm_eq_nnNorm, ← norm_toNNReal, hnorm]
-  rw [← heq_norm] at hle
-  exact ⟨heq_norm.trans_lt hmem_norm.eLpNorm_lt_top, hle⟩
-
-/-- Scalar-valued `L^{3,∞}(𝕋³) · H¹(𝕋³) → L²(𝕋³)` endpoint product bound. -/
-private theorem weak_product_scalar_real {f w : Torus → ℝ} {dw : Axis → Torus → ℝ} {C : ℝ}
-    (hf : AEStronglyMeasurable f dx) (hc : Cubic dx f C)
-    (hw : MemLp w 2 dx) (hdw : ∀ l : Axis, MemLp (dw l) 2 dx)
-    (hweak : ∀ l : Axis, ScalarWeakPartial l w (dw l)) :
-    MemLp (fun x => f x * w x) 2 dx ∧
-      (eLpNorm (fun x => f x * w x) 2 dx).toReal ≤
-        productConst * C ^ (1 / 3 : ℝ) *
-          Real.sqrt ((eLpNorm w 2 dx).toReal ^ 2 +
-            ∑ l : Axis, (eLpNorm (dw l) 2 dx).toReal ^ 2) := by
-  have hwt : WeakThreeBound (liftScalar f) C := by
-    intro r hr
-    simpa only [superlevel, norm_liftScalar] using hc.bound r hr
-  obtain ⟨hmem, hle⟩ := weak_product_scalar (aestronglyMeasurable_liftScalar_iff.mpr hf)
-    hwt hw hdw hweak
-  have heq : (fun x => w x • liftScalar f x) = liftScalar (fun x => f x * w x) := by
-    funext x
-    simp only [liftScalar, smul_smul, mul_comm (w x)]
-  rw [heq, eLpNorm_liftScalar] at hle
-  have hlt : eLpNorm (fun x => f x * w x) 2 dx < ∞ := by
-    rw [← eLpNorm_liftScalar, ← heq]
-    exact hmem.eLpNorm_lt_top
-  exact ⟨hlt, hle⟩
 
 /-- Spatial trilinear pairing bound between the convective flux `u_j u` and an `H¹` column family `g_j`. -/
 theorem flux_pairing_le {u : Slice} {C : ℝ}

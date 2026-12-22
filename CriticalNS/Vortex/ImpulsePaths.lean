@@ -64,10 +64,6 @@ variable {a b l M U : ℝ} {I : Set ℝ} {x ξ y : Vec}
 @[simp] theorem idealPath_initial (a : ℝ) (x ξ : Vec) (A : ℝ → ℝ) :
     idealPath a x ξ A a = x := by simp [idealPath]
 
-private theorem idealPath_straight (a : ℝ) (x ξ : Vec) (A : ℝ → ℝ) (I : Set ℝ) :
-    StraightOn (idealPath a x ξ A) I :=
-  ⟨x, ξ, fun t _ => ⟨∫ r in a..t, A r, rfl⟩⟩
-
 theorem idealPath_motion (hA : ContinuousOn A (Icc a b)) (x ξ : Vec) :
     IdealMotion (Icc a b) A ξ (idealPath a x ξ A) := by
   intro t ht
@@ -228,14 +224,6 @@ theorem CenterMotion.unique {K : ℝ≥0} (hX : CenterMotion l (Icc a b) V A ξ 
   window_solution_unique (f := fun t z => A t • ξ + V t (scaledWrap l z))
     (fun t ht => translated_lipschitz (hK t ht) _) hX hY hinit
 
-private theorem CenterMotion.rotated_unique {K : ℝ≥0} (hX : CenterMotion l (Icc a b) V A ξ X)
-    (g : Gamma) (hY : CenterMotion l (Icc a b) V A (rotate g ξ) Y)
-    (he : ∀ t ∈ Icc a b, Equivariant (V t))
-    (hK : ∀ t ∈ Ico a b, LipschitzWith K (fun x => V t (scaledWrap l x)))
-    (hinit : Y a = rotate g (X a)) :
-    EqOn Y (fun t => rotate g (X t)) (Icc a b) :=
-  hY.unique (hX.rotated he g) hK hinit
-
 
 /-- Recovers the rectilinear image directly from the differential equation without requiring monotonicity of the time parameter of the amplitude. -/
 theorem IdealMotion.straightOn (h : IdealMotion (Icc a b) A ξ X) :
@@ -327,22 +315,6 @@ theorem CenterMotion.rescale {σ r : ℝ} {T : Set ℝ}
   rw [scaledWrap_smul, mul_smul, ← smul_add, mul_smul]
   exact hd
 
-private theorem rescaled_speed_bound {σ r K : ℝ} {T : Set ℝ}
-    (h : ∀ s ∈ I, ∀ t ∈ I, dist (X s) (X t) ≤ K * |s - t|)
-    (ht : MapsTo (fun t => r * t) T I) :
-    ∀ s ∈ T, ∀ t ∈ T,
-      dist (σ • X (r * s)) (σ • X (r * t)) ≤ |σ * r| * K * |s - t| := by
-  intro s hs t ht'
-  rw [dist_smul₀, Real.norm_eq_abs]
-  refine (mul_le_mul_of_nonneg_left (h _ (ht hs) _ (ht ht')) (abs_nonneg _)).trans ?_
-  rw [← mul_sub, abs_mul, abs_mul, mul_left_comm K, ← mul_assoc, ← mul_assoc]
-
-private theorem rescaled_torus_speed {σ r K : ℝ} {T : Set ℝ} (hl : 0 < l)
-    (h : ∀ s ∈ I, ∀ t ∈ I, dist (X s) (X t) ≤ K * |s - t|)
-    (ht : MapsTo (fun t => r * t) T I) :
-    TorusLipschitzOn l (|σ * r| * K) T (fun t => scaledWrap l (σ • X (r * t))) :=
-  torusLipschitzOn_scaledWrap hl (rescaled_speed_bound h ht)
-
 end CriticalNS.Rotations
 
 end Shard_OrbitFlow
@@ -359,24 +331,6 @@ open scoped NNReal Topology RealInnerProductSpace ContDiff
 variable {A : ℝ → ℝ} {K : ℝ≥0} {a b : ℝ} {ξ : Vec} {X : ℝ → Vec}
 
 /-! Uses Mathlib's derivative representative directly for the nonnegative amplitude, including at zeros and points of non-differentiability. -/
-private theorem amplitude_deriv_spec (hA : LipschitzWith K A) (hpos : ∀ t, 0 ≤ A t) :
-    Measurable (deriv A) ∧ (∀ t, |deriv A t| ≤ K) ∧
-    (∀ t, A t = 0 → deriv A t = 0) ∧
-    (∀ t, ¬ DifferentiableAt ℝ A t → deriv A t = 0) ∧
-    (∀ᵐ t, HasDerivAt A (deriv A t) t) := by
-  refine ⟨measurable_deriv _, fun t => ?_, fun t ht => ?_,
-    fun _ ht => deriv_zero_of_not_differentiableAt ht,
-    hA.ae_differentiableAt_real.mono fun _ ht => ht.hasDerivAt⟩
-  · rw [← Real.norm_eq_abs]
-    exact norm_deriv_le_of_lipschitz hA
-  · have hmin : IsLocalMin A t :=
-      Eventually.of_forall fun s => ht.le.trans (hpos s)
-    exact hmin.deriv_eq_zero
-
-private theorem amplitude_deriv_rescale (A : ℝ → ℝ) (c d t : ℝ) :
-    deriv (fun s => A (c*s+d)) t = c * deriv A (c*t+d) := by
-  rw [deriv_comp_mul_left c (fun x => A (x+d)), deriv_comp_add_const, smul_eq_mul]
-
 
 private theorem ideal_contDiffOn (hab : a < b) (hX : IdealMotion (Icc a b) A ξ X)
     (hA : ContinuousOn A (Icc a b)) : ContDiffOn ℝ 1 X (Icc a b) := by
@@ -508,11 +462,6 @@ theorem wave_initial (hτ : 0 < τ) (ℓ s₀ : ℝ) (e : Dir) (y : Vec)
   have h : (t-s₀)/τ ≤ -(1/4:ℝ) := (div_le_iff₀ hτ).mpr (by linarith)
   simp [wavePath, excursion, primitive_zero h]
 
-private theorem wave_in_box (ℓ τ D s₀ : ℝ) (e : Dir) (y : Vec) (t : ℝ) :
-    scaledWrap D⁻¹ (wavePath ℓ τ s₀ e y t) =
-      scaledWrap D⁻¹ y + shift D ℓ e ((t-s₀)/τ) :=
-  scaledWrap_add _ _ _
-
 
 end CriticalNS.Scheme
 
@@ -560,11 +509,6 @@ private theorem probe_deriv (D : ℝ) (y : Torus) (ξ : Vec) (φ : SpatialTest) 
 
 @[expose] def rankPair (D : ℝ) (ξ : Vec) (φ : SpatialTest) (z : Torus) :=
   ∑ i, ∑ j, ξ i * ξ j * stressEntry D φ i j z
-
-private theorem rankPair_continuous (D : ℝ) (ξ : Vec) (φ : SpatialTest) :
-    Continuous (rankPair D ξ φ) :=
-  continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ =>
-    continuous_const.mul (stressEntry_smooth _ _ i j).continuous
 
 private theorem probe_rank (D : ℝ) (y : Torus) (ξ : Vec) (φ : SpatialTest) (x : Vec) :
     -fderiv ℝ (probe D y ξ φ) x ξ = rankPair D ξ φ (y + scaledWrap D⁻¹ x) := by
@@ -701,11 +645,6 @@ private theorem pressure_mem {h : ℝ} (hh : 0 < h) (Q : ℝ) (H : TensorField) 
     pressurePart h Q H ∈ band (freqBall h (majorantRadius Q)) :=
   (band _).smul_mem (3 : ℝ) (majorant_mem hh Q H)
 
-private theorem pressure_zero {h : ℝ} (hh : 0 < h) (Q : ℝ) (H : TensorField) :
-    leray (tensorDiv (isotropic (pressurePart h Q H))) = 0 := by
-  have hp := (pressure_mem hh Q H).1
-  rw [tensorDiv_isotropic hp, leray_gradientX hp]
-
 private theorem mass_physical {m : Dir → Torus → ℝ} {C : ℝ}
     (hD : 0 < D) (hb : (∑ e, ∫ x, |m e x| ∂dx) ≤ C * tensorMass dx H) :
     (∑ e, ∫ x, |m e x| ∂boxVolume D⁻¹) ≤ C * tensorMass (boxVolume D⁻¹) H := by
@@ -767,10 +706,6 @@ theorem amplitudeFactor_pos : 0 < amplitudeFactor := by
   have h := CV_pos
   unfold amplitudeFactor
   positivity
-
-private theorem primaryWeight_le {r : ℕ} (hr : r ≤ 24) (Q : ℝ) (hd : 0 < d) :
-    weight r CV amplitudeFactor (travelLength Q d) ∈ Icc (0:ℝ) (1/16) :=
-  small_weight hr CV_pos (travelLength_unit _ hd) ⟨amplitudeFactor_pos.le, le_rfl⟩
 
 @[expose] def gridBand (D : ℝ) (k : ℕ) (b : Fin (k+1)) := wavelength D b.val
 
@@ -1196,10 +1131,6 @@ private theorem wave_outside (hτ : 0 < τ) (ℓ : ℝ) (ha : a ≤ s-τ/4) (hb 
 
 @[expose] def primaryVariation := ∫ t, |deriv primaryWindow t|
 
-private theorem primaryVariation_int : Integrable (fun t => |deriv primaryWindow t|) :=
-  ((primaryWindow_smooth.continuous_deriv (by simp)).integrable_of_hasCompactSupport
-    primaryWindow_compact.deriv).abs
-
 theorem primaryVariation_nonneg : 0 ≤ primaryVariation := integral_nonneg fun _ => abs_nonneg _
 
 
@@ -1263,9 +1194,6 @@ variable {D γ τ ℓ s a b : ℝ} {ι : Type*}
 
 @[expose] def singleSource (D γ ℓ τ : ℝ) (e : Dir) (y : Torus) : Residual :=
   ∑ i, ∑ j, componentImpulse D γ ℓ τ e i j y
-
-private theorem primarySource_place (D γ Q τ : ℝ) (d : ι → ℝ) (k : ι) (e : Dir) (y : Torus) :
-    primarySource D γ Q τ d (place (k,e) y) = singleSource D γ (travelLength Q (d k)) τ e y := rfl
 
 private theorem single_tensor (D : ℝ) (hγ : 0 < γ) (hl : 0 < ℓ) (hτ : 0 < τ) (e : Dir) (y : Torus)
     (ha : a ≤ s-τ/4) (hb : s+τ/4 ≤ b) (φ : SpatialTest) :

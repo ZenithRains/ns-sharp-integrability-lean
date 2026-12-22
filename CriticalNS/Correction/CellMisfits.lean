@@ -161,19 +161,6 @@ private theorem misfit_bounds (hD : 0 < D) (h₀ : 0 < d₀) (hF : SmoothTensor 
 variable {ι : Type*} [Fintype ι] [MeasurableSpace ι] [TopologicalSpace ι]
     [DiscreteTopology ι] [BorelSpace ι] {A : Unit ⊕ ι → ℝ → ℝ}
 
-private theorem blank_mean (hab : a ≤ b) (hA : ∀ i, Continuous (A i))
-    (hac : ∀ i, AbsolutelyContinuousOnInterval (A i) a b)
-    (ha : ∀ i, A i a = 0) (hb : ∀ i, A i b = 0)
-    (D γ Q τ r : ℝ) (d : ι → ℝ) :
-    meanResidual (optionLaw (Measure.dirac blank)) (orbitOption hab hA hac D γ Q τ r d)
-      (option_continuous hab hA hac ha hb D γ Q τ r d) = 0 := by
-  rw [option_mean_residual hab hA hac ha hb]
-  suffices meanResidual (Measure.dirac blank) (primarySource D γ Q τ d)
-      (primarySource_continuous D γ Q τ d) = 0 by rw [this, map_zero]
-  ext φ
-  rw [mean_apply, integral_dirac' _ _ (primarySource_continuous D γ Q τ d φ).stronglyMeasurable]
-  rfl
-
 private theorem misfit_equivariant (hG : EquivariantResidual G) (τ : ℝ) (J : Residual) :
     EquivariantResidual (G + τ⁻¹ • residualAverage J) := by
   intro g
@@ -522,21 +509,6 @@ private theorem short_primitive (h : BandSource (freqBall (ℓ/L) 2) α β A F)
       (h.integral_finite _ _)), neg_one_smul, Pi.neg_apply, zero_sub,
       h.integral_bandPotential hd hL hℓ hle]
 
-private theorem short_zero (h : BandSource (freqBall (ℓ/L) 2) α β A F)
-    (hd : 0 < d) (hL : 0 < L) (hℓ : 0 < ℓ) (hle : ℓ ≤ d)
-    (hs : s ∈ Icc α β) (ht : t ∉ Ico α β) (a b : ℝ) :
-    h.short hd hL a b s t = 0 := by
-  unfold short
-  split
-  · next hst =>
-    have hbt : β ≤ t := le_of_not_gt fun h' => ht ⟨hs.1.trans hst, h'⟩
-    exact h.potential_disjoint hd hL hℓ hle (Set.disjoint_left.mpr
-      fun r hr hr' => (not_lt_of_ge (hr'.2.trans hbt)) hr.1)
-  · next hst =>
-    have hta : t < α := lt_of_not_ge fun h' => ht ⟨h', (lt_of_not_ge hst).trans_le hs.2⟩
-    rw [h.potential_disjoint hd hL hℓ hle (Set.disjoint_left.mpr
-      fun r hr hr' => (not_lt_of_ge (hr.2.trans hta.le)) hr'.1), neg_zero]
-
 end BandSource
 
 
@@ -757,22 +729,6 @@ theorem cell_misfit_budget (n N : ℕ) (hR : 1 ≤ R) (hD : R ≤ D/40)
     rw [hscale]
     exact add_le_add_right (tensorW11_weighted (by positivity) hm) _
 
-private theorem cellForceBound_nonneg (n : ℕ) (R d₀ : ℝ) (hρ : 0 ≤ ρ) (hM : 0 ≤ M) :
-    0 ≤ cellForceBound n R d₀ ρ M := by
-  have hp := layerForceLoss_pos n (by norm_num : (0:ℝ) ≤ 2)
-    (by norm_num : (2:ℝ) < 4) (by norm_num)
-  have hm := lowMass_pos
-  unfold cellForceBound
-  positivity
-
-private theorem cellStressBound_nonneg (n : ℕ) (R d₀ : ℝ) (hd : 0 ≤ d) (hρ : 0 ≤ ρ) (hM : 0 ≤ M) :
-    0 ≤ cellStressBound n R d₀ d ρ M := by
-  have hp := layerStressLoss_pos n (by norm_num : (0:ℝ) ≤ 2)
-    (by norm_num : (2:ℝ) < 4) (by norm_num)
-  have hm := lowMoment_pos
-  unfold cellStressBound
-  positivity
-
 end
 
 end CriticalNS.Fourier
@@ -889,12 +845,6 @@ theorem eventual_lossRate (hc : 0 < c) (h₁ : q < 11*p) (h₂ : q < 12*p) :
   apply (div_le_one (Real.rpow_pos_of_pos hb (-q))).mp
   exact (lossRate_scale hb hc hd hd' hr (le_refl _) hN n).trans
     (by linarith only [hA',hB'])
-
-private theorem eventual_lossRate_cell :
-    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ d R : ℝ, 0 ≤ d → d ≤ 2 → B N n ^ driftVelExp ≤ R →
-      lossRate d (zeta n * R) ≤ η (B N n) γ₂ := by
-  simpa only [one_mul, η] using eventual_lossRate zero_lt_one
-    γ₂_lt_eleven_mul_driftVelExp γ₂_lt_twelve_mul_driftVelExp
 
 
 end CriticalNS.Scheme
@@ -1299,32 +1249,6 @@ theorem eventual_cell_misfit (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 < γ) :
   obtain ⟨j,hj,h₀,h₂,heq,_⟩ := position_depth hD ht
   exact ⟨k,j,hj,hk,hl,hu,h₀,h₂,heq,
     he n k hl ht _ h₀ h₂ (k-j) (Nat.sub_le k j) heq⟩
-
-private theorem eventual_cell_misfit_small (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 < γ) (hε : 0 < ε) :
-    ∀ᶠ N in atTop, ∀ n : ℕ,
-      let D := 1 / Scale.L d g N n
-      let r := Scale.ρ N n
-      let a := Scale.η (Scale.B N n) Scale.γ₂
-      let A := Scale.depthCost d g Scale.γ₂
-      ∃ k j : ℕ, j ≤ k ∧ (k:ℝ)+1 ≤ A * Scale.m N n ^ 4 ∧
-        a ≤ wavelength D k ∧ wavelength D k < 2*a ∧
-        1 ≤ wavelength D j ∧ wavelength D j < 2 ∧
-        wavelength (wavelength D j) (k-j) = wavelength D k ∧
-        ∀ R : ℝ, Scale.B N n ^ Scale.driftVelExp ≤ R → R ≤ D/40 →
-        ∀ G : Residual, EquivariantResidual G → forceNorm G ≤ ENNReal.ofReal r →
-          stressNorm D G ≤ ENNReal.ofReal r →
-        ∀ s ≤ layer n R 2 / D,
-          (∀ φ ψ : SpatialTest, (∀ x, flatDist x 0 ≤ s → φ.val x = ψ.val x) → G φ = G ψ) →
-          CellLaw n (k-j) D γ (wavelength D j) R G ε (ε * wavelength D k) := by
-  filter_upwards [eventual_cell_misfit hd hg hγ,
-    Scale.polynomial_ρ_small (cellScale (Scale.depthCost d g Scale.γ₂)) 20 hε] with N he hsmall
-  intro n
-  obtain ⟨k,j,hj,hk,hl,hu,h₀,h₂,heq,hm⟩ := he n
-  refine ⟨k,j,hj,hk,hl,hu,h₀,h₂,heq,?_⟩
-  intro R hr hD G hG hf ht s hs ha
-  have h := (hsmall n).le
-  exact (hm R hr hD G hG hf ht s hs ha).mono h
-    (mul_le_mul_of_nonneg_right h (wavelength_pos (one_div_pos.mpr (Scale.L_pos hd g N n)) k).le)
 
 end CriticalNS.Fourier
 

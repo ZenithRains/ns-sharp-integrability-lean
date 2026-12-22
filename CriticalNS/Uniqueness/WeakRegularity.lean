@@ -77,25 +77,6 @@ theorem bump_derivative (φ : ContDiffBump (0:ℝ)) (hA : Continuous A) (x : ℝ
     convolution_def] at hd
   exact hd
 
-private theorem tested_zero (hA : Continuous A)
-    (h : ∀ ψ, average ψ → (∫ x, ψ x * A x) = 0) (x : ℝ) :
-    A x = 0 := by
-  refine tendsto_nhds_unique (tendsto_bump hA x) ?_
-  simp_rw [bump_value,fun n => h _ (bump_average (bumpSeq n) x)]
-  exact tendsto_const_nhds
-
-private theorem tested_lip (hA : Continuous A)
-    (h : ∀ ψ, average ψ → |∫ x, deriv ψ x * A x| ≤ M) (x y : ℝ) :
-    |A y - A x| ≤ M * |y - x| := by
-  refine le_of_tendsto (((tendsto_bump hA y).sub (tendsto_bump hA x)).abs) ?_
-  filter_upwards with n
-  simp only [← Real.norm_eq_abs]
-  refine (convex_univ : Convex ℝ (univ : Set ℝ)).norm_image_sub_le_of_norm_deriv_le
-    (fun z _ => (bump_derivative (bumpSeq n) hA z).differentiableAt) ?_ (mem_univ x) (mem_univ y)
-  intro z _
-  rw [(bump_derivative (bumpSeq n) hA z).deriv, norm_neg,Real.norm_eq_abs]
-  exact h _ (bump_average (bumpSeq n) z)
-
 end CriticalNS.Regularity
 
 end Shard_RegularityAverage
@@ -287,14 +268,6 @@ private theorem project_Lp_L2 (n : ℕ) (hp : 1 < p) (hp' : p ≤ 2)
   rw [← sq, Real.sq_sqrt hm, mul_assoc, mul_left_comm]
   exact hh.trans (mul_le_mul_of_nonneg_left (project_Lq n hq hp' u) ENNReal.toReal_nonneg)
 
-private theorem project_Lp_Lq (n : ℕ) (hpq : Real.HolderConjugate p q) (hp : p ≤ 2)
-    (hu : MemLp u (ENNReal.ofReal p) dx) :
-    (eLpNorm (project n u) (ENNReal.ofReal q) dx).toReal ≤
-      (2*(n:ℝ)+1)^(2*loss p) * (eLpNorm u (ENNReal.ofReal p) dx).toReal := by
-  refine (project_Lq n hpq hp u).trans ?_
-  refine (mul_le_mul_of_nonneg_left (project_Lp_L2 n hpq.lt hp hu) (by positivity)).trans_eq ?_
-  rw [← mul_assoc,← Real.rpow_add (by positivity),two_mul (loss p)]
-
 end CriticalNS.Regularity
 
 end Shard_RegularityBand
@@ -313,11 +286,6 @@ variable {u v : Slice} {p q s M : ℝ} {n : ℕ} {k : Axis → ℤ}
   ∀ j : Axis, ∃ v : Slice, WeakPartial j u v ∧ MemLp v (ENNReal.ofReal p) dx ∧
     (eLpNorm v (ENNReal.ofReal p) dx).toReal ≤ M
 
-private theorem project_weak (n : ℕ) (hu : Integrable u dx) (hv : Integrable v dx)
-    {j : Axis} (h : WeakPartial j u v) :
-    partialSlice j (project n u) = project n v :=
-  (cube_finite n).vector_weakPartial hu hv h
-
 private theorem derivative_mass (n : ℕ) (hu : Integrable u dx) (hv : Integrable v dx)
     {j : Axis} (h : WeakPartial j u v) :
     (∑ k ∈ frequencyCube n, (2*π*(k j:ℝ))^2 * modeEnergy u k) = squareMass n v := by
@@ -325,14 +293,6 @@ private theorem derivative_mass (n : ℕ) (hu : Integrable u dx) (hv : Integrabl
   simp only [modeEnergy, Finset.mul_sum,sliceCoeff,mFourierCoeff_weakPartial hu hv h,
     norm_mul,Complex.norm_ofNat,Complex.norm_of_nonneg Real.pi_pos.le,
     Complex.norm_I,mul_one,Complex.norm_intCast,mul_pow,sq_abs]
-
-private theorem derivative_Lq (n : ℕ) (hu : Integrable u dx)
-    (hpq : Real.HolderConjugate p q) (hp' : p ≤ 2) (h : gradientControl p M u) (j : Axis) :
-    (eLpNorm (partialSlice j (project n u)) (ENNReal.ofReal q) dx).toReal ≤
-      (2*(n:ℝ)+1)^(2*loss p) * M := by
-  obtain ⟨v,hv,hm,hM⟩ := h j
-  rw [project_weak n hu (hm.integrable (by simpa using ENNReal.ofReal_le_ofReal hpq.lt.le)) hv]
-  exact (project_Lp_Lq n hpq hp' hm).trans (mul_le_mul_of_nonneg_left hM (by positivity))
 
 private theorem gradient_mass (n : ℕ) (hu : Integrable u dx) (hp : 1 < p) (hp' : p ≤ 2)
     (h : gradientControl p M u) :
@@ -356,10 +316,6 @@ theorem mode_nonneg (s : ℝ) (u : Slice) (k : Axis → ℤ) : 0 ≤ mode s u k 
   mul_nonneg (Real.rpow_nonneg (add_nonneg zero_le_one (frequencySquare_nonneg k)) _)
     (modeEnergy_nonneg _ _)
 
-private theorem mode_zero (u : Slice) : mode 0 u = modeEnergy u := by
-  funext k
-  simp [mode]
-
 private theorem frequency_le (hk : k ∈ frequencyCube n) :
     frequencySquare k ≤ (2*π)^2 * (3*(n:ℝ)^2) := by
   rw [frequencySquare_eq]
@@ -370,12 +326,6 @@ private theorem frequency_le (hk : k ∈ frequencyCube n) :
     rw [Int.norm_eq_abs] at hj
     exact (sq_abs _).symm.trans_le (pow_le_pow_left₀ (abs_nonneg _) hj 2)
   · simp [Axis]
-
-private theorem frequency_high (hk : k ∉ frequencyCube n) : (n:ℝ)^2 ≤ frequencySquare k := by
-  have hl := (not_le.mp (mt mem_frequencyCube.mpr hk)).le
-  exact (pow_le_pow_left₀ (Nat.cast_nonneg _) (hl.trans (le_mul_of_one_le_left
-    (norm_nonneg _) (by linarith [Real.two_le_pi] : 1 ≤ 2*π))) 2).trans
-    (frequencySquare_lower k)
 
 
 @[expose] def highFactor (s : ℝ) := (1+((2*π)^2)⁻¹)^s * ((2*π)^2)^(s-1)
@@ -467,14 +417,6 @@ theorem gradientControl.sub (h : gradientControl p M f) (h' : gradientControl p 
   exact ⟨v-w,weak_sub hf hg (hm.integrable hp') (hn.integrable hp') hv hw,
     hm.sub hn,(sub_lp hm hn hp).trans (add_le_add hM hC)⟩
 
-private theorem gradient_zero (h : AtRest f) (hM : 0 ≤ M) : gradientControl p M f := by
-  intro i
-  refine ⟨0,?_,MemLp.zero,by simpa using hM⟩
-  intro j ψ _
-  rw [show (∫ x, f x j * partialX i ψ x ∂dx) = ∫ _ : Torus, (0:ℝ) ∂dx from ?_]
-  · simp
-  exact integral_congr_ae (h.mono fun x hx => by simp [hx])
-
 theorem diff_norm_limit (h : ContinuousLp p u) (t : ℝ) :
     Tendsto (fun s => (eLpNorm (u s - u t) (ENNReal.ofReal p) dx).toReal)
       (𝓝 t) (𝓝 0) := by
@@ -498,19 +440,6 @@ private theorem compact_norm (h : ContinuousLp p u) (hp : 1 ≤ p)
   exact ⟨max M 1,zero_lt_one.trans_le (le_max_right _ _),fun t ht =>
     (le_abs_self _).trans ((hM t ht).trans (le_max_left _ _))⟩
 
-private theorem uniform_norm (h : ContinuousLp p u) (hp : 1 ≤ p)
-    (hS : IsCompact (timeSupport u)) :
-    ∃ M : ℝ, 0 < M ∧ ∀ t, (eLpNorm (u t) (ENNReal.ofReal p) dx).toReal ≤ M := by
-  obtain ⟨M,hM,hb⟩ := compact_norm h hp hS
-  refine ⟨M,hM,fun t => ?_⟩
-  by_cases ht : t ∈ timeSupport u
-  · exact hb t ht
-  have hz : AtRest (u t) := by
-    by_contra h
-    exact ht (subset_closure h)
-  rw [eLpNorm_congr_ae hz]
-  simpa using hM.le
-
 theorem compact_control (h : ContinuousW1p p u) (hp : 1 ≤ p)
     {S : Set ℝ} (hS : IsCompact S) :
     ∃ M : ℝ, 0 < M ∧ ∀ t ∈ S, gradientControl p M (u t) := by
@@ -521,16 +450,6 @@ theorem compact_control (h : ContinuousW1p p u) (hp : 1 ≤ p)
     Finset.le_sup' M (Finset.mem_univ j)
   exact ⟨A,(hM 0).trans_le (hm 0),fun t ht i =>
     ⟨v i t,hg i t,(hv i).memLp t,(hb i t ht).trans (hm i)⟩⟩
-
-private theorem uniform_control (h : ContinuousW1p p u) (hp : 1 ≤ p) (hS : IsCompact (timeSupport u)) :
-    ∃ M : ℝ, 0 < M ∧ ∀ t, gradientControl p M (u t) := by
-  obtain ⟨M,hM,hb⟩ := compact_control h hp hS
-  refine ⟨M,hM,fun t => ?_⟩
-  by_cases ht : t ∈ timeSupport u
-  · exact hb t ht
-  exact gradient_zero (by
-    by_contra h'
-    exact ht (subset_closure h')) hM.le
 
 end CriticalNS.Regularity
 
@@ -668,14 +587,6 @@ theorem mode_low_sum (hs : 0 ≤ s) (hu : MemLp u 2 dx) (n : ℕ) :
   exact mul_le_mul_of_nonneg_left ((ht.summable.sum_le_tsum _
     (fun k _ => modeEnergy_nonneg _ _)).trans_eq ht.tsum_eq) (by positivity)
 
-private theorem L2_tail (ha : 0 < decay p 0) (hn : 1 ≤ n)
-    (hu : MemLp u 2 dx) (hp : 1 < p) (hp' : p ≤ 2) (h : gradientControl p M u) :
-    (eLpNorm u 2 dx).toReal^2 ≤ squareMass n u +
-      tailCost (decay p 0) (shellCost p 0 M) * (n:ℝ)^(-decay p 0) := by
-  have ht := (mode_bound le_rfl ha hn (hu.integrable (by norm_num)) hp hp' h).2
-  rw [mode_zero, (hasSum_L2 hu).tsum_eq] at ht
-  exact ht
-
 end CriticalNS.Regularity
 
 end Shard_RegularityCubes
@@ -712,31 +623,12 @@ theorem pair_sub (hf : Integrable f dx) (hg : Integrable g dx) (hw : SmoothSlice
   simp_rw [Pi.sub_apply,inner_sub_left]
   exact integral_sub (integrable_pair hf hw) (integrable_pair hg hw)
 
-private theorem continuous_pair {p : ℝ} (h : ContinuousLp p u) (hp : 1 ≤ p) (hw : SmoothSlice w) :
-    Continuous (fun t => pair (u t) w) := by
-  have hu (t : ℝ) := (h.memLp t).integrable (by simpa using ENNReal.ofReal_le_ofReal hp)
-  simp_rw [pair_sum (hu _) hw]
-  exact continuous_finsetSum _ fun i _ => h.scalar_pair hp (hw i) i
-
-private theorem average.test_vector (h : average ψ) (hw : SmoothSlice w) :
-    Test univ (fun t x => ψ t • w x) := by
-  have hs : ContDiff ℝ ∞ (fun y => w (CriticalNS.project y)) := (contDiff_piLp 2).mpr hw
-  refine ⟨(h.1.comp contDiff_fst).smul (hs.comp contDiff_snd),
-    tsupport ψ,h.2.1,subset_univ _,fun t ht x => ?_⟩
-  simp [image_eq_zero_of_notMem_tsupport ht]
-
 theorem test_solenoidal (ψ : ℝ → ℝ) (hw : SmoothSlice w) (hd : divergenceX w = 0) :
     SolenoidalTest (fun t x => ψ t • w x) := by
   intro t x
   simp only [PiLp.smul_apply,smul_eq_mul,partialX_const_mul (hw _),← Finset.mul_sum]
   change ψ t * divergenceX w x = 0
   rw [hd,Pi.zero_apply,mul_zero]
-
-private theorem divergence_pair {p : ℝ} (hu : SolvesOn univ u) (hc : ContinuousLp p u)
-    (hp : 1 ≤ p) (ha : SmoothScalar a) (t : ℝ) : pair (u t) (gradientX a) = 0 := by
-  unfold pair
-  simp_rw [inner_coords]
-  exact hu.solenoidal_slice hc hp t ha
 
 theorem solenoidal_multiplier {m : (Axis → ℤ) → ℂ} (hm : FiniteSymbol m)
     (hf : Integrable f dx) (hd : ∀ b : Torus → ℝ, SmoothScalar b → pair f (gradientX b) = 0) :
@@ -754,14 +646,6 @@ theorem solenoidal_multiplier {m : (Axis → ℤ) → ℂ} (hm : FiniteSymbol m)
   rw [hm.partialSlice_vector,vectorMultiplier_apply,
     (hm.deriv i).scalar_eq_integral (integrable_coord hf i),← integral_neg]
   exact integral_congr_ae (ae_of_all _ fun y => by simp only [hder,mul_neg,neg_neg,mul_comm])
-
-private theorem solenoidal_project_sub {p : ℝ} (hu : SolvesOn univ u) (hc : ContinuousLp p u)
-    (hp : 1 ≤ p) (n : ℕ) (x y : ℝ) : divergenceX (project n (u y - u x)) = 0 := by
-  have hi (t : ℝ) := (hc.memLp t).integrable (by simpa using ENNReal.ofReal_le_ofReal hp)
-  apply solenoidal_multiplier (cube_finite n) ((hi y).sub (hi x))
-  intro b hb
-  rw [pair_sub (hi y) (hi x) (smooth_gradientX hb),divergence_pair hu hc hp hb,
-    divergence_pair hu hc hp hb,sub_zero]
 
 end CriticalNS.Regularity
 
@@ -840,25 +724,6 @@ theorem endpoint (hu : StrongOn dx J u (3/2))
   rw [show (3:ℝ)*(3/2)/(3-3/2)=3 by norm_num, ENNReal.ofReal_ofNat] at hs
   exact strongOn_weakThree hs
 
-private theorem not_critical_at_positive {E : ℝ → ℝ} {t : ℝ} (hu : Profile E u) (ht : 0 < E t) :
-    ¬ ∀ j, ∃ g, MemLp g (3/2) dx ∧ WeakPartial j (u t) g := by
-  intro hg
-  choose g hm hd using hg
-  have he : ENNReal.ofReal (3/2) = 3/2 := by norm_num [ENNReal.ofReal_div_of_pos]
-  have hf := (hu.continuous_lp (3/2) (by norm_num) (by norm_num)).memLp t
-  rw [← he] at hm
-  have h := embedded_memLp (p := 3/2) (by norm_num) (by norm_num) hf hm hd
-  rw [show (3:ℝ)*(3/2)/(3-3/2)=3 by norm_num, ENNReal.ofReal_ofNat] at h
-  exact hu.not_weakThree t ht ⟨h.aestronglyMeasurable, _, cubic_level h⟩
-
-private theorem missing_direction_at_positive {E : ℝ → ℝ} {t : ℝ} (hu : Profile E u)
-    (ht : 0 < E t) :
-    ∃ j : Axis, ∀ p : ℝ≥0∞, 3/2 ≤ p → ∀ g, WeakPartial j (u t) g → ¬ MemLp g p dx := by
-  by_contra! h
-  refine not_critical_at_positive hu ht fun j => ?_
-  obtain ⟨p,hp,g,hd,hg⟩ := h j
-  exact ⟨g, hg.mono_exponent hp, hd⟩
-
 theorem continuous_three (hu : ContinuousW1p (3/2) u) : ContinuousLp 3 u := by
   simpa only [show (3:ℝ)*(3/2)/(3-3/2)=3 by norm_num] using
     continuous_embedding (by norm_num) (by norm_num) hu
@@ -906,50 +771,8 @@ theorem flux_norm (hp : 0 < p) (hf : MemLp f (ENNReal.ofReal (2*p)) dx) (j : Axi
     (memLp_component hf j).aestronglyMeasurable hf.aestronglyMeasurable).trans
   exact mul_le_mul_left (eLpNorm_mono (memLp_component hf j).aestronglyMeasurable fun x => PiLp.norm_apply_le (f x) j) _
 
-private theorem pair_partial (hf : Integrable f dx) (hg : Integrable g dx)
-    (hd : WeakPartial j f g) (hw : SmoothSlice w) :
-    pair f (partialSlice j w) = -pair g w := by
-  rw [pair_sum hf (smooth_partialSlice hw j),pair_sum hg hw,← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [hd i _ (hw i),neg_neg]
-  rfl
-
 @[expose] def directionalPair (f w : Slice) (j : Axis) : ℝ :=
   pair f (partialSlice j (partialSlice j w)) + pair (flux f j) (partialSlice j w)
-
-private theorem directional_eq (hf : Integrable f dx) (hg : Integrable g dx)
-    (hi : Integrable (flux f j) dx) (hd : WeakPartial j f g) (hw : SmoothSlice w) :
-    directionalPair f w j = pair (flux f j - g) (partialSlice j w) := by
-  rw [directionalPair,pair_partial hf hg hd (smooth_partialSlice hw j),
-    pair_sub hi hg (smooth_partialSlice hw j),sub_eq_add_neg,add_comm]
-
-private theorem directional_le (hpq : Real.HolderConjugate p q)
-    (hf : MemLp f (ENNReal.ofReal (2*p)) dx) (hU : (eLpNorm f (ENNReal.ofReal (2*p)) dx).toReal ≤ U)
-    (hM : gradientControl p M f) (hw : SmoothSlice w) (j : Axis) :
-    |directionalPair f w j| ≤
-      (U^2+M) * (eLpNorm (partialSlice j w) (ENNReal.ofReal q) dx).toReal := by
-  have hp := hpq.lt
-  have h₁ : 1 ≤ ENNReal.ofReal p := by simpa using ENNReal.ofReal_le_ofReal hp.le
-  have h₂ : 1 ≤ ENNReal.ofReal (2*p) := by simpa using ENNReal.ofReal_le_ofReal (show 1 ≤ 2*p by linarith)
-  obtain ⟨g,hd,hg,hb⟩ := hM j
-  have hF := flux_mem hpq.pos hf j
-  rw [directional_eq (hf.integrable h₂) (hg.integrable h₁) (hF.integrable h₁) hd hw]
-  apply (integral_inner_le hpq (hF.sub hg) ((smooth_partialSlice hw j).memLp _)).trans
-  exact mul_le_mul_of_nonneg_right ((sub_lp hF hg hp.le).trans
-    (add_le_add ((flux_norm hpq.pos hf j).trans (pow_le_pow_left₀ ENNReal.toReal_nonneg hU _)) hb))
-    ENNReal.toReal_nonneg
-
-private theorem directions_le (hpq : Real.HolderConjugate p q)
-    (hf : MemLp f (ENNReal.ofReal (2*p)) dx) (hU : (eLpNorm f (ENNReal.ofReal (2*p)) dx).toReal ≤ U)
-    (hM : gradientControl p M f) (hw : SmoothSlice w)
-    (hN : ∀ j, (eLpNorm (partialSlice j w) (ENNReal.ofReal q) dx).toReal ≤ N) :
-    |∑ j, directionalPair f w j| ≤ 3*(U^2+M)*N := by
-  obtain ⟨g,_,_,hb⟩ := hM 0
-  have hm : 0 ≤ M := ENNReal.toReal_nonneg.trans hb
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (le_trans (b := ∑ _j : Axis, (U^2+M)*N)
-    (Finset.sum_le_sum fun j _ => (directional_le hpq hf hU hM hw j).trans
-      (mul_le_mul_of_nonneg_left (hN j) (by positivity))) ?_)
-  simp [Axis,mul_assoc]
 
 end CriticalNS.Regularity
 
@@ -969,71 +792,6 @@ variable {u : Velocity} {w : Slice} {p q M U N : ℝ} {ψ : ℝ → ℝ}
 
 @[expose] def directionalValue (f w : Slice) (j : Axis) (x : Torus) : ℝ :=
   ⟪f x,partialSlice j (partialSlice j w) x⟫ + ⟪flux f j x,partialSlice j w x⟫
-
-private theorem momentum_product (u : Velocity) (hψ : average ψ) (hw : SmoothSlice w)
-    (t : ℝ) (x : Torus) :
-    momentumPair u (fun s y => ψ s • w y) (t,x) =
-      deriv ψ t * ⟪u t x,w x⟫ + ψ t * ∑ j, directionalValue (u t) w j x := by
-  have hd (i : Axis) : deriv (fun s => ψ s * w x i) t = deriv ψ t * w x i :=
-    (((hψ.1.differentiable (by simp)) t).hasDerivAt.mul_const _).deriv
-  simp only [momentumPair,PiLp.smul_apply,smul_eq_mul,hd,laplacianX,
-    partialX_const_mul (hw _),partialX_const_mul ((hw _).partialX _),
-    directionalValue,inner_coords,partialSlice_apply,show ∀ (f : Slice) (j : Axis) (x : Torus), flux f j x = f x j • f x from fun _ _ _ => rfl]
-  simp only [← Finset.sum_add_distrib]
-  rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)
-    (f := fun j i => u t x i * partialX j (partialX j (fun y => w y i)) x +
-      (u t x j * u t x i) * partialX j (fun y => w y i) x)]
-  rw [Finset.mul_sum,Finset.mul_sum,← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [mul_add,add_assoc,Finset.mul_sum,Finset.mul_sum,← Finset.sum_add_distrib]
-  exact congrArg₂ (· + ·) (by ring) (Finset.sum_congr rfl fun j _ => by ring)
-
-private theorem momentum_integral (hψ : average ψ) (hw : SmoothSlice w)
-    (t : ℝ) (hf : Integrable (u t) dx) (hi : ∀ j, Integrable (flux (u t) j) dx) :
-    (∫ x, momentumPair u (fun s y => ψ s • w y) (t,x) ∂dx) =
-      deriv ψ t * pair (u t) w + ψ t * ∑ j, directionalPair (u t) w j := by
-  have h₁ (j : Axis) := integrable_pair hf (smooth_partialSlice (smooth_partialSlice hw j) j)
-  have h₂ (j : Axis) := integrable_pair (hi j) (smooth_partialSlice hw j)
-  have h₃ (j : Axis) : Integrable (directionalValue (u t) w j) dx := (h₁ j).add (h₂ j)
-  simp_rw [momentum_product u hψ hw]
-  rw [integral_add ((integrable_pair hf hw).const_mul _)
-      ((integrable_finsetSum _ (fun j _ => h₃ j)).const_mul _),
-    integral_const_mul,integral_const_mul,integral_finsetSum _ (fun j _ => h₃ j)]
-  congr 2
-  exact Finset.sum_congr rfl fun j _ => integral_add (h₁ j) (h₂ j)
-
-private theorem average.integral_estimate (hψ : average ψ)
-    {A F : ℝ → ℝ} (ha : Continuous A) (hf : Integrable F) (he : (∫ t, F t) = 0)
-    (hb : ∀ t, |F t - deriv ψ t * A t| ≤ ψ t * M) :
-    |∫ t, deriv ψ t * A t| ≤ M := by
-  have hi : Integrable (fun t => deriv ψ t * A t) :=
-    ((hψ.1.continuous_deriv (by simp)).mul ha).integrable_of_hasCompactSupport
-      (hψ.2.1.deriv.mul_right (f' := A))
-  have hi' := (hψ.1.continuous.integrable_of_hasCompactSupport (μ := volume) hψ.2.1).mul_const M
-  have h := norm_integral_le_of_norm_le (f := fun t => F t - deriv ψ t * A t) hi'
-    (ae_of_all _ fun t => by simpa only [Real.norm_eq_abs] using hb t)
-  rwa [integral_sub hf hi,he,zero_sub,norm_neg,Real.norm_eq_abs,integral_mul_const,
-    hψ.2.2.2,one_mul] at h
-
-private theorem temporal_pair_le (hu : SolvesOn univ u) (hpq : Real.HolderConjugate p q)
-    (hc : ContinuousLp (2*p) u)
-    (hU : ∀ t, (eLpNorm (u t) (ENNReal.ofReal (2*p)) dx).toReal ≤ U)
-    (hM : ∀ t, gradientControl p M (u t)) (hw : SmoothSlice w) (hd : divergenceX w = 0)
-    (hN : ∀ j, (eLpNorm (partialSlice j w) (ENNReal.ofReal q) dx).toReal ≤ N)
-    (x y : ℝ) : |pair (u y) w - pair (u x) w| ≤ 3*(U^2+M)*N*|y-x| := by
-  have hp : 1 ≤ 2*p := by linarith [hpq.lt]
-  have hp₁ : 1 ≤ ENNReal.ofReal p := by simpa using ENNReal.ofReal_le_ofReal hpq.lt.le
-  have hp₂ : 1 ≤ ENNReal.ofReal (2*p) := by simpa using ENNReal.ofReal_le_ofReal hp
-  refine tested_lip (continuous_pair hc hp hw) (fun ψ hψ => ?_) x y
-  obtain ⟨hi,he⟩ := hu.momentum _ (hψ.test_vector hw) (test_solenoidal _ hw hd)
-  rw [timeSpace,Measure.restrict_univ] at hi he
-  rw [integral_prod _ hi] at he
-  apply hψ.integral_estimate (continuous_pair hc hp hw) hi.integral_prod_left he
-  intro t
-  rw [momentum_integral hψ hw t ((hc.memLp t).integrable hp₂)
-    (fun j => (flux_mem hpq.pos (hc.memLp t) j).integrable hp₁),add_sub_cancel_left,
-    abs_mul,abs_of_nonneg (hψ.2.2.1 t)]
-  exact mul_le_mul_of_nonneg_left (directions_le hpq (hc.memLp t) (hU t) (hM t) hw hN) (hψ.2.2.1 t)
 
 end CriticalNS.Regularity
 

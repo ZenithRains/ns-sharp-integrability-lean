@@ -39,68 +39,12 @@ open scoped Real
 
 variable {a : ℝ} {K : Kernel} {ξ : Vec}
 
-private theorem integral_periodTensor_trace (ha : 0 < a) (K : Kernel) (hξ : ‖ξ‖ = 1) :
-    (∑ i, ∫ x, periodTensor a K ξ i i x ∂dx) = a^3 * CV := by
-  have ht (i : Axis) : (∫ x, periodTensor a K ξ i i x ∂dx) =
-      a^3 * (2*π*ξ i^2 + 2*π/7) := by
-    rw [integral_periodTensor ha K hξ, axis_apply, ite_eq_left rfl]
-    ring
-  simp_rw [ht]
-  rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum,
-    ← EuclideanSpace.real_norm_sq_eq, hξ]
-  refine congrArg (fun z : ℝ => a^3 * z) ?_
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, CV]
-  norm_num
-  ring
-
-private theorem integral_squareTensor_trace {u : Slice} (hu : SmoothSlice u) :
-    (∑ i, ∫ x, squareTensor u i i x ∂dx) = ∫ x, ‖u x‖^2 ∂dx := by
-  have hi (i : Axis) : Integrable (squareTensor u i i) dx :=
-    (smooth_squareTensor hu i i).continuous.integrable_of_hasCompactSupport
-      (isClosed_tsupport _).isCompact
-  rw [← integral_finsetSum _ (fun i _ => hi i)]
-  exact integral_congr_ae (ae_of_all _ fun x => by
-    dsimp only
-    rw [EuclideanSpace.real_norm_sq_eq]
-    simp only [squareTensor, sq])
-
-private theorem periodEnergy_error_eq (ha : 0 < a) (hK : a*K.rOut < 1/2) (hξ : ‖ξ‖ = 1) :
-    (∫ x, ‖periodVelocity a K ξ x‖^2 ∂dx) - a^3 * CV =
-      ∑ i, ∫ x, periodError a K ξ i i x ∂dx := by
-  have hu := smooth_periodVelocity ha hK ξ
-  rw [← integral_squareTensor_trace hu, ← integral_periodTensor_trace ha K hξ,
-    ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hs := (smooth_squareTensor hu i i).continuous.integrable_of_hasCompactSupport
-    (μ := dx) (isClosed_tsupport _).isCompact
-  have hm := (smooth_periodTensor ha hK hξ i i).continuous.integrable_of_hasCompactSupport
-    (μ := dx) (isClosed_tsupport _).isCompact
-  exact (integral_sub hs hm).symm
-
-private theorem periodEnergy_error_le (ha : 0 < a) (hK : a*K.rOut < 1/2) (hξ : ‖ξ‖ = 1) :
-    |(∫ x, ‖periodVelocity a K ξ x‖^2 ∂dx) - a^3 * CV| ≤
-      ∑ i, ∫ x, |periodError a K ξ i i x| ∂dx := by
-  rw [periodEnergy_error_eq ha hK hξ]
-  exact (Finset.abs_sum_le_sum_abs _ _).trans
-    (Finset.sum_le_sum fun i _ => abs_integral_le_integral_abs)
-
 /-! Absolute energy difference of a single impulse with center translation and real amplitude, after restoring physical velocity units. -/
 theorem translated_energy_eq {u : Slice} (c : Torus) (A : ℝ) :
     (∫ x, ‖A • u (x-c)‖^2 ∂dx) = A^2 * ∫ x, ‖u x‖^2 ∂dx := by
   let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   simp_rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, sub_eq_add_neg]
   rw [integral_const_mul, integral_add_right_eq_self (fun x => ‖u x‖^2)]
-
-private theorem physical_energy_error {l b r : ℝ} (hl : 0 < l) (hb : 0 < b) (hr : 0 < r)
-    (hK : (l*r)*K.rOut < 1/2) (hξ : ‖ξ‖ = 1) (c : Torus) (A : ℝ) :
-    |(∫ x, ‖(U b l * A) • periodVelocity (l*r) K ξ (x-c)‖^2 ∂dx) -
-      b*l*(CV*r^3*A^2)| ≤
-      (U b l * A)^2 * ∑ i, ∫ x, |periodError (l*r) K ξ i i x| ∂dx := by
-  have he : b*l*(CV*r^3*A^2) = (U b l*A)^2*((l*r)^3*CV) := by
-    rw [← U_energy hb hl]
-    ring
-  rw [translated_energy_eq, he, ← mul_sub, abs_mul, abs_of_nonneg (sq_nonneg _)]
-  exact mul_le_mul_of_nonneg_left (periodEnergy_error_le (mul_pos hl hr) hK hξ) (sq_nonneg _)
 
 
 end CriticalNS.Hill
@@ -946,17 +890,6 @@ theorem green_comparison (ha : 0 < a) (ha' : a ≤ 1/100) (hK : K.rOut ≤ 1)
   rw [greenCost,div_mul_eq_mul_div,le_div_iff₀' (by positivity),mul_assoc]
   exact hh
 
-private theorem green_physical {r D : ℝ} (hr : 0 < r) (hD : 0 < D) (hr' : r ≤ D/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (js : List Axis) (i : Axis) (hx : x ∈ cube) :
-    ‖D⁻¹^js.length * (partials js (fun z => periodVelocity (r/D) K ξ z i) (wrap x) -
-      dirs (js.map axis) (scaled (r/D) (average K (component ξ i))) x)‖ ≤
-      greenCost js.length * r^3 / D^(3+js.length) := by
-  have h := green_comparison (div_pos hr hD) ((div_le_iff₀ hD).mpr (by linarith)) hK hξ js i x hx
-  rw [norm_mul,Real.norm_of_nonneg (by positivity : 0 ≤ D⁻¹^js.length)]
-  refine (mul_le_mul_of_nonneg_left h (by positivity)).trans_eq ?_
-  rw [pow_add,div_pow,inv_pow]
-  field_simp
-
 
 end CriticalNS.Hill
 
@@ -1167,50 +1100,13 @@ theorem GreenComparison.energyw_unit (h : GreenComparison a K ξ H)
   refine (abs_sub_le _ _ _).trans ((add_le_add (h.energy_defect ha hk hξ) hs).trans_eq ?_)
   ring
 
-private theorem GreenComparison.energyw (h : GreenComparison (r/D) K ξ H)
-    (hD : 0 < D) (hr : 0 < r) (hk : (r/D)*(1+K.rOut) < 1/2) (hξ : ‖ξ‖ = 1) :
-    |(∫ x, ‖periodVelocity (r/D) K ξ x‖^2 ∂boxVolume D⁻¹) - CV * r^3| ≤
-      r^3 * (smoothingEnergyCost * K.rOut^2 + periodicEnergyCost H * (r/D)^3) := by
-  have ha := div_pos hr hD
-  rw [integral_boxVolume (inv_pos.mpr hD), inv_pow, inv_inv,
-    show CV * r^3 = D^3 * ((r/D)^3 * CV) by field_simp, ← mul_sub, abs_mul,
-    abs_of_pos (pow_pos hD _)]
-  exact (mul_le_mul_of_nonneg_left (h.energyw_unit ha hk hξ) (pow_pos hD _).le).trans_eq
-    (by field_simp)
-
 theorem GreenComparison.periodic_energy_nonneg (h : GreenComparison a K ξ H) (ha : 0 < a) :
     0 ≤ periodicEnergyCost H := by
   have h₀ := h.nonneg ha 0
   unfold periodicEnergyCost
   positivity
 
-private theorem GreenComparison.energyw_linear (h : GreenComparison (r/D) K ξ H)
-    (hD : 0 < D) (hr : 0 < r) (hr' : r ≤ D/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) :
-    |(∫ x, ‖periodVelocity (r/D) K ξ x‖^2 ∂boxVolume D⁻¹) - CV * r^3| ≤
-      r^3 * (smoothingEnergyCost * K.rOut + periodicEnergyCost H * (r/D)^3) := by
-  have ha := div_pos hr hD
-  have ha' : r/D ≤ 1/100 := (div_le_iff₀ hD).mpr (by linarith)
-  have hk : r/D * (1+K.rOut) < 1/2 := by nlinarith
-  exact (h.energyw hD hr hk hξ).trans (mul_le_mul_of_nonneg_left
-    (add_le_add (mul_le_mul_of_nonneg_left (sq_le K.rOut_pos.le hK)
-      smoothingEnergyCost_nonneg) le_rfl) (by positivity))
-
 /-! Scale l, amplitude b, and translation center c are all retained; the multiplier A may be any real number. -/
-private theorem GreenComparison.energyw_amplitude {l b : ℝ} (h : GreenComparison (l*r) K ξ H)
-    (hl : 0 < l) (hb : 0 < b) (hr : 0 < r) (hk : (l*r)*(1+K.rOut) < 1/2) (hξ : ‖ξ‖ = 1)
-    (c : Torus) (A : ℝ) :
-    |(∫ x, ‖(Scale.U b l * A) • periodVelocity (l*r) K ξ (x-c)‖^2 ∂dx) -
-      b*l*(CV*r^3*A^2)| ≤
-      b*l*(r^3*A^2) * (smoothingEnergyCost * K.rOut^2 + periodicEnergyCost H * (l*r)^3) := by
-  have he : b*l*(CV*r^3*A^2) = (Scale.U b l*A)^2*((l*r)^3*CV) := by
-    rw [← Scale.U_energy hb hl]
-    ring
-  rw [translated_energy_eq, he, ← mul_sub, abs_mul, abs_of_nonneg (sq_nonneg _)]
-  refine (mul_le_mul_of_nonneg_left (h.energyw_unit (mul_pos hl hr) hk hξ)
-    (sq_nonneg (Scale.U b l*A))).trans_eq ?_
-  rw [← Scale.U_energy hb hl]
-  ring
-
 end CriticalNS.Hill
 
 end Shard_ProjectedEnergy
@@ -1233,29 +1129,6 @@ theorem velocityCost_pos : 0 < velocityCost := by
   have h₁ := greenCost_nonneg 1
   unfold velocityCost valueTailCost gradientTailCost
   positivity
-
-private theorem periodic_lemma {r D : ℝ} {K : Kernel} {ξ : Vec}
-    (hD : 0 < D) (hr : 0 < r) (hr' : r ≤ D/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) :
-    let W := periodVelocity (r/D) K ξ
-    let Q := periodError (r/D) K ξ
-    let μ := boxVolume D⁻¹
-    let s := fun x => D * flatDist x 0
-    let L := 1 + Real.log (D/r)
-    (∀ x, ‖W x‖ + (r + s x) * ‖spatialGradient D W x‖ ≤
-      velocityCost * (1 + s x / r)⁻¹ ^ 3) ∧
-    (∫ x, ‖W x‖ ∂μ) + (∫ x, s x * ‖spatialGradient D W x‖ ∂μ) ≤
-      4*π * velocityCost * r^3 * L ∧
-    (∫ x, ‖spatialGradient D W x‖ ∂μ) + r * (∫ x, ‖velocityHessian D W x‖ ∂μ) ≤
-      gradientMassCost greenCost * r^2 ∧
-    tensorMass μ Q + r * tensorGradientMass D Q ≤
-      r^3 * (smoothingErrorCost * K.rOut^2 + periodicErrorCost greenCost * (r/D)^3 * L) ∧
-    |(∫ x, ‖W x‖^2 ∂μ) - CV * r^3| ≤
-      r^3 * (smoothingEnergyCost * K.rOut^2 + periodicEnergyCost greenCost * (r/D)^3) := by
-  have ha := div_pos hr hD
-  have ha' : r/D ≤ 1/100 := (div_le_iff₀ hD).mpr (by linarith)
-  have h := green_comparison ha ha' hK hξ
-  exact ⟨h.tail_physical hD hr hr' hK hξ, h.massw hD hr hr' hK hξ, h.gradw hD hr hr' hK hξ,
-    h.errorw hD hr hr' hK hξ, h.energyw hD hr (by nlinarith) hξ⟩
 
 end CriticalNS.Hill
 
@@ -1335,13 +1208,6 @@ theorem partialSlice_center (u : Slice) (y : Torus) (j : Axis) :
   simp only [partialSlice_apply, sub_eq_add_neg]
   exact congrFun (partialX_translate (fun t => u t i) (-y) j) x
 
-private theorem partialsSlice_center (u : Slice) (y : Torus) (js : List Axis) :
-    partialsSlice js (fun x => u (x-y)) = fun x => partialsSlice js u (x-y) := by
-  induction js with
-  | nil => rfl
-  | cons j js ih =>
-    rw [partialsSlice_cons, ih, partialSlice_center, partialsSlice_cons]
-
 theorem profile_gradient_eq (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (y x : Torus) :
     spatialGradient l⁻¹ (profile l r K ξ y) x =
       l • spatialGradient 1 (periodVelocity (l*r) K ξ) (x-y) := by
@@ -1374,47 +1240,6 @@ theorem profile_gradient_top (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
 
 variable {ι : Type*} {I : Finset ι} {amps rad : ι → ℝ} {center : ι → Torus}
   {dirs : ι → Vec} {z : Slice}
-
-theorem profile_packet_upper (hb : 1 ≤ b) (hl : 0 < l) (hK : K.rOut ≤ 1)
-    (hc : valueTailCost greenCost ≤ C) (hcount : I.card ≤ 96)
-    (hr : ∀ j ∈ I, 0 < rad j ∧ l * rad j ≤ 1/100)
-    (hξ : ∀ j ∈ I, ‖dirs j‖ = 1)
-    (hamp : ∀ j ∈ I, 0 ≤ amps j ∧ amps j ≤ C * (τ b)⁻¹)
-    (hz : ‖z x‖ ≤ C) :
-    ‖packet b l I amps (fun j => profile l (rad j) K (dirs j) (center j)) z x‖ ≤
-      (96*C^2+C) * (b^2/l) := by
-  refine packet_upper hb hl (value_cost_pos.le.trans hc) hcount hamp ?_ hz
-  exact fun j hj => (profile_top hl (hr j hj).1 (hr j hj).2 hK (hξ j hj) (center j) x).trans hc
-
-theorem profile_compensation_core [Scale.Exponents] [DecidableEq ι] {s e d η p : ℝ} {J : Finset ℤ}
-    (hb : 1 ≤ b) (hl : 0 < l) (hK : K.rOut ≤ 1/4)
-    (hc : valueTailCost greenCost ≤ C) (hsize : 2*loss C/coreFactor ≤ b)
-    (hfine : √3 * greenCost 0 * (l/b)^3 ≤ 1/4)
-    (hη : 0 < η) (hs : η ≤ 1/16) (he : 1 ≤ e) (hd : min e 1 ≤ d)
-    (hp : p ≤ 1/16) (hg : adjacent s ⊆ J) (hcount : I.card ≤ 96)
-    (hr : ∀ j ∈ I, l * rad j ≤ 1/100) (hξ : ∀ j ∈ I, ‖dirs j‖ = 1)
-    (hamp : ∀ j ∈ I, 0 ≤ amps j ∧ 0 < rad j ∧ amps j * rad j ^ 3 ≤ C * τ b)
-    (hsep : ∀ i ∈ I, ∀ j ∈ I, j ≠ i → l * separation b ≤ flatDist (center i) (center j))
-    (hz : ∀ x, ‖z x‖ ≤ C)
-    (hcomp : ∀ j ∈ J, let u := compAmp orbitCount CV (τ b) (fill η e d p) window s j
-      0 < u → ∃ i ∈ I, amps i = u ∧ rad i = b⁻¹) :
-    ∃ y : Torus, ∀ x, flatDist x y ≤ l/b/4 →
-      coreFactor * (b^2/l) ≤
-      ‖packet b l I amps (fun j => profile l (rad j) K (dirs j) (center j)) z x‖ := by
-  refine compensation_core hb hl (value_cost_pos.le.trans hc) hsize hη hs he hd hp hg hcount
-    hamp hsep ?_ hz ?_
-  · intro x j hj
-    have hrad := (hamp j hj).2.1
-    refine (profile_tail hl hrad (hr j hj) (by linarith : K.rOut ≤ 1)
-      (hξ j hj) (center j) x).trans ?_
-    have hs₀ := div_nonneg (flatDist_nonneg x (center j)) hl.le
-    exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hc (by positivity)) (by positivity)
-  · intro j hj u hu
-    obtain ⟨i, hi, ha, heq⟩ := hcomp j hj hu
-    refine ⟨i, hi, ha, fun x hx => profile_core hl (hamp i hi).2.1 (hr i hi)
-      hK (hξ i hi) ?_ ?_⟩
-    · rwa [heq, ← div_eq_mul_inv]
-    · rwa [heq, ← div_eq_mul_inv]
 
 end CriticalNS.Pulse
 

@@ -182,18 +182,6 @@ theorem ae_pull_time {P : ℝ → Prop} {s : ℝ} (hs : 0 < s)
   change volume ((fun t => s * t) ⁻¹' {t | ¬P t}) = 0
   rw [Real.volume_preimage_mul_left hs.ne', hp, mul_zero]
 
-private theorem ae_slope_pull {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {ι : Type*} {u v : ℝ → ι → F} {s : ℝ} (hs : 0 < s) (A : ℝ)
-    (hp : ∀ᵐ t : ℝ, ∀ x : ι, HasDerivAt (fun r => u r x) (v t x) t) :
-    ∀ᵐ t : ℝ, ∀ x : ι, HasDerivAt (fun r => A • u (s*r) x) ((A*s) • v (s*t) x) t := by
-  refine (ae_pull_time hs hp).mono fun t ht x => ?_
-  have h1 : HasDerivAt (fun r => s * r) s t := by
-    simpa using (hasDerivAt_id t).const_mul s
-  have h2 : HasDerivAt (fun r => u (s * r) x) (s • v (s * t) x) t :=
-    (ht x).scomp t h1
-  rw [mul_smul]
-  exact h2.const_smul A
-
 
 variable {s a b : ℝ} {V H : Velocity}
 
@@ -316,10 +304,6 @@ theorem slope (h : GlobalTrace V H) : ∀ᵐ t, SmoothSlice (H t) :=
 theorem derivative (h : GlobalTrace V H) :
     ∀ᵐ t, ∀ x, HasDerivAt (fun s => V s x) (H t x) t :=
   ae_from_intervals fun a b hab => (h a b hab).derivative
-
-private theorem strong_derivative (h : GlobalTrace V H) :
-    ∀ᵐ t, HasDerivAt (sliceMap V) (sliceMap H t) t :=
-  ae_from_intervals fun a b hab => (h a b hab).strong_derivative hab
 
 theorem lip (h : GlobalTrace V H) (a b : ℝ) : TimeLipschitzOn V a b := by
   rcases le_or_gt a b with hab|hab
@@ -957,18 +941,6 @@ private theorem summable_partial (h : ∀ n, IncrementBounds C (pace.B N n) (pac
   intro n t
   simpa only [mul_assoc,Real.rpow_ofNat] using (h n).partial_bound p hp hp'.le i t
 
-theorem rough_of_core (hd : 0 < d) (hg : 0 < g) (hC : 0 < C)
-    (hw : ∀ n, Continuous (Function.uncurry (w n)))
-    (ha : ∀ n t, (eLpNorm (w n t) 2 dx).toReal ≤ C * Real.sqrt (pace.δ d g N n))
-    (hs : ∀ n t x, ‖w n t x‖ ≤ C * pace.peakLevel d g N n)
-    {t a : ℝ} (ha' : 0 < a)
-    (hp : ∀ᶠ n in atTop, ∃ y : Torus, ∀ x, flatDist x y ≤ pace.coreRadius d g N n →
-      a * pace.peakLevel d g N n ≤ ‖w n t x‖) : ¬ WeakThree (limitField w t) := by
-  have h₂ := pace.summable_velocity hd hg hC hw ha hs 2 le_rfl (by norm_num)
-  exact h₂.rough (pace.B_tendsto N) (Eventually.of_forall (pace.L_pos hd g N)) (pace.δ_ratio_zero hd hg N)
-    hC.le (Eventually.of_forall fun n t => by rw [pace.B_mul_L]; exact ha n t)
-    (pace.hasPeaks_of_core hd hg hC.le hs ha' hp)
-
 theorem localized (h : ∀ n, IncrementBounds C (pace.B N n) (pace.L d g N n) (m N n) (w n))
     {E : ℝ → ℝ} {x₀ : Torus} {c G : ℝ}
     (hd : 0 < d) (hg : 0 < g) (hC : 0 < C) (hE : LipEnergy E) (hc : 0 < c)
@@ -1030,23 +1002,6 @@ theorem tails (hN : 1 ≤ N) (hd : 0 < d) (hg : 0 < g) (hK : 0 < K) (hC : 0 < C)
     fun t ht => lower_tail hN hd hg hK hh hC.le hi (hs t ht) ((lt_div_iff₀ hp).mp hc)⟩
 
 /-! Original formulation from the manuscript. Both constants are fixed prior to selecting the time, whereas the subsequence may depend on time. -/
-theorem distribution (hN : 1 ≤ N) (hd : 0 < d) (hg : 0 < g) (hK : 0 < K) (hC : 0 < C)
-    (h : ∀ n, IncrementBounds C (B K N n) (L d g K N n) (m N n) (w n))
-    (hs : ∀ t, 0 < E t → HasPeaks (B K N) (L d g K N) w t) :
-    ∃ c H : ℝ, 0 < c ∧ c < H ∧
-      (∀ᶠ R : ℝ in atTop,
-        (⨆ t : ℝ, R^3 * superlevel (limitField w t) R) ≤
-          Real.exp (H * √(Real.log R * Real.log (Real.log R)))) ∧
-      ∀ t, 0 < E t → ∃ r : ℕ → ℝ, Tendsto r atTop atTop ∧ ∀ j : ℕ, 0 < r j ∧
-        Real.exp (c * √(Real.log (r j) * Real.log (Real.log (r j)))) ≤
-          (r j)^3 * superlevel (limitField w t) (r j) := by
-  have hp := tailCoefficient_pos hg hK
-  obtain ⟨hu,hl⟩ := tails hN hd hg hK hC h hs (half_lt_self hp)
-    (show tailCoefficient g K < 2*tailCoefficient g K by linarith)
-  refine ⟨tailCoefficient g K/2, 2*tailCoefficient g K, half_pos hp, by linarith,?_,hl⟩
-  filter_upwards [hu] with R hR
-  exact ciSup_le hR
-
 end CriticalNS.Slow
 
 end Shard_SlowDistribution

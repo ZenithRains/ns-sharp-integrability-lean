@@ -72,15 +72,6 @@ private theorem flatDist_scaledWrap_eq {l : ℝ} (hl : 0 < l) {x y : Vec}
     rw [dist_smul₀, Real.norm_of_nonneg hl.le]
   exact (flatDist_wrap_eq (hd.trans_le h)).trans hd
 
-private theorem flatDist_scaledWrap_ball {l ℓ : ℝ} (hl : 0 < l) (hℓ : l * ℓ ≤ 1 / 4)
-    {x y : Vec} (hx : x ∈ closedBall (0 : Vec) ℓ) (hy : y ∈ closedBall (0 : Vec) ℓ) :
-    flatDist (scaledWrap l x) (scaledWrap l y) = l * dist x y := by
-  apply flatDist_scaledWrap_eq hl
-  rw [mem_closedBall, dist_zero_right] at hx hy
-  rw [dist_eq_norm]
-  exact (mul_le_mul_of_nonneg_left ((norm_sub_le x y).trans (add_le_add hx hy)) hl.le).trans
-    (by linarith)
-
 /-- A torus ball of arbitrary radius is given by a Euclidean ball inside the half-open fundamental cube. -/
 private theorem flatBall_volume (q : Torus) (r : ℝ) :
     dx.real {z | flatDist z q ≤ r} = volume.real (closedBall (0 : Vec) r ∩ cube) := by
@@ -285,19 +276,6 @@ private theorem priorOrbitBad_subset (l ℓ d a b : ℝ) (X : ℝ → Vec) (Y : 
   rw [offset_distance] at hdist
   exact mem_iUnion₂.mpr ⟨g⁻¹ * h, Finset.mem_univ _, hy, t, ht, hdist⟩
 
-private theorem priorOrbitBad_fraction_grid {l ℓ d a b Knew Kold δ : ℝ}
-    {X : ℝ → Vec} {Y : ℝ → Torus} (hl : 0 < l) (hℓ : 0 < ℓ)
-    (hsmall : l * ℓ < 1 / 2) (hd : 0 < d) (hK : 0 ≤ Knew + Kold)
-    (hX : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, dist (X s) (X t) ≤ Knew * |s - t|)
-    (hY : TorusLipschitzOn l Kold (Icc a b) Y) (hδ : 0 < δ) :
-    fraction ℓ (priorOrbitBad l ℓ d a b X Y) ≤
-      24 * (curveCount (Knew + Kold) a b δ * ((d + δ) ^ 3 / ℓ ^ 3)) := by
-  refine (fraction_mono (priorOrbitBad_subset _ _ _ _ _ _ _)
-    (iUnion₂_subset fun _ _ _ hy => hy.1)).trans ?_
-  have h := fraction_biUnion_le Finset.univ (fun g => curveBad l ℓ d a b (offset l g X Y)) _
-    fun g _ => curveBad_fraction_grid hl hℓ hsmall hd hK (offset_lipschitz hl hX hY g) hδ
-  simpa only [Finset.card_univ, card_gamma, Nat.cast_ofNat] using h
-
 private theorem priorOrbitBad_fraction {l ℓ d a b Knew Kold : ℝ}
     {X : ℝ → Vec} {Y : ℝ → Torus} (hl : 0 < l) (hℓ : 0 < ℓ)
     (hsmall : l * ℓ < 1 / 2) (hd : 0 < d) (hK : 0 ≤ Knew + Kold)
@@ -489,10 +467,6 @@ theorem integral_periodTensor (ha : 0 < a) (K : Kernel) (hξ : ‖ξ‖ = 1) (i 
       a^3 * (2*Real.pi*ξ i*ξ j + (2*Real.pi/7)*axis i j) := by
   rw [periodTensor, integral_averaged ha K (tensor_integrable hξ i j), integral_tensor hξ, smul_eq_mul]
 
-private theorem integral_periodPressure (ha : 0 < a) (K : Kernel) (hξ : ‖ξ‖ = 1) :
-    (∫ x, periodPressure a K ξ x ∂dx) = a^3 * (2*Real.pi/7) := by
-  rw [periodPressure, integral_averaged ha K (q_integrable hξ), integral_q hξ, smul_eq_mul]
-
 theorem periodInput_zero (ha : 0 < a) (K : Kernel) (ξ : Vec) {x : Torus}
     (hx : a * (1+K.rOut) ≤ flatDist x 0) : periodInput a K ξ x = 0 := by
   have hz (k : Index) : scaled a (average K (input ξ)) (rep x + lattice k) = 0 := by
@@ -503,10 +477,6 @@ theorem periodInput_zero (ha : 0 < a) (K : Kernel) (ξ : Vec) {x : Torus}
     exact hx.trans hd
   unfold periodInput averaged period periodSum
   simp_rw [hz, tsum_zero]
-
-private theorem periodVelocity_curlOff (ha : 0 < a) (hK : a*K.rOut < 1/2) (ξ : Vec) (c : Torus) :
-    CurlOff {x | flatDist x c ≤ a * (1+K.rOut)} (fun x => periodVelocity a K ξ (x-c)) :=
-  curlOff_leray_centered (smooth_periodInput ha hK ξ) (fun _ h => periodInput_zero ha K ξ h.le) c
 
 theorem periodInput_on_cube (ha : 0 < a) (hK : a*(1+K.rOut) ≤ 1/2) (ξ : Vec) {x : Vec}
     (hx : x ∈ cube) :
@@ -850,48 +820,6 @@ private theorem input_isometry (O : Vec ≃ₗᵢ[ℝ] Vec) (ξ x : Vec) :
     input (O ξ) (O x) = O (input ξ x) := by
   simp [input, k, cut]
 
-private theorem V_isometry (O : Vec ≃ₗᵢ[ℝ] Vec) (ξ x : Vec) :
-    V (O ξ) (O x) = O (V ξ x) := by
-  simp [V, a, b, cut, R, z, O.inner_map_map]
-
-private theorem pot_isometry (O : Vec ≃ₗᵢ[ℝ] Vec) (ξ x : Vec) :
-    pot (O ξ) (O x) = pot ξ x := by
-  simp [pot, k, a, cut, R, z, O.inner_map_map]
-
-private theorem q_isometry (O : Vec ≃ₗᵢ[ℝ] Vec) (ξ x : Vec) :
-    q (O ξ) (O x) = q ξ x := by
-  simp [q, V_isometry, k, cut, s, z, O.inner_map_map]
-
-private theorem dV_isometry (O : Vec ≃ₗᵢ[ℝ] Vec) (ξ x h : Vec) :
-    dV (O ξ) (O x) (O h) = O (dV ξ x h) := by
-  simp [dV, dk, db, b, R, z, O.inner_map_map]
-
-private theorem dq_isometry (O : Vec ≃ₗᵢ[ℝ] Vec) (ξ x h : Vec) :
-    dq (O ξ) (O x) (O h) = dq ξ x h := by
-  simp [dq, V_isometry, dV_isometry, dk, s, z, k, cut, O.inner_map_map]
-
-private theorem axis_sign (g : Gamma) (i j : Axis) :
-    ((g.ε i : ℤ) : ℝ) * (g.ε j : ℤ) * axis (g.perm i) (g.perm j) = axis i j := by
-  by_cases hij : i = j
-  · subst j
-    rcases Int.units_eq_one_or (g.ε i) with h | h <;> simp [h]
-  · simp [hij]
-
-private theorem flux_rotate (g : Gamma) (ξ x : Vec) (i j : Axis) :
-    flux (rotate g ξ) i j (rotate g x) =
-      ((g.ε i : ℤ) : ℝ) * (g.ε j : ℤ) * flux ξ (g.perm i) (g.perm j) x := by
-  simp only [flux, input_isometry, V_isometry, q_isometry, rotate_apply]
-  rw [← axis_sign g i j]
-  ring
-
-private theorem dflux_rotate (g : Gamma) (ξ x h : Vec) (i j : Axis) :
-    dflux (rotate g ξ) i j (rotate g x) (rotate g h) =
-      ((g.ε i : ℤ) : ℝ) * (g.ε j : ℤ) * dflux ξ (g.perm i) (g.perm j) x h := by
-  simp only [dflux, dV_isometry, V_isometry, dq_isometry, rotate_apply,
-    rotate_inner, dk, LinearIsometryEquiv.norm_map]
-  rw [← axis_sign g i j]
-  ring
-
 /-! Both convolution variables rotate simultaneously; R may be the vector action, scalar identity, or tensor action. -/
 private theorem average_covariant {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [NormedAddCommGroup G] [NormedSpace ℝ G]
@@ -911,26 +839,6 @@ end Hill
 
 namespace Rotations
 
-/-- Matrix rotation action matches the signs on both output coordinates. -/
-private theorem conjugate_apply (g : Gamma) (M : Matrix Axis Axis ℝ) (i j : Axis) :
-    (matrix g * M * (matrix g).transpose) i j =
-      ((g.ε i : ℤ) : ℝ) * (g.ε j : ℤ) * M (g.perm i) (g.perm j) := by
-  simp [Matrix.mul_apply, Matrix.transpose_apply, matrix_apply]
-  ring
-
-private theorem conjugate_outer (g : Gamma) (u v : Vec) :
-    matrix g * Matrix.of (fun i j => u i * v j) * (matrix g).transpose =
-      Matrix.of (fun i j => rotate g u i * rotate g v j) := by
-  ext i j
-  simp only [conjugate_apply, Matrix.of_apply, rotate_apply]
-  ring
-
-private theorem conjugate_flux (g : Gamma) (ξ x : Vec) :
-    matrix g * Matrix.of (fun i j => Hill.flux ξ i j x) * (matrix g).transpose =
-      Matrix.of (fun i j => Hill.flux (rotate g ξ) i j (rotate g x)) := by
-  ext i j
-  simp only [conjugate_apply, Matrix.of_apply, Hill.flux_rotate]
-
 end Rotations
 
 namespace Chart
@@ -944,24 +852,6 @@ theorem wrap_rotate (g : Gamma) (x : Vec) : wrap (rotate g x) = act g (wrap x) :
 variable {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [NormedAddCommGroup G] [NormedSpace ℝ G]
     {f : Vec → F} {f' : Vec → G}
-
-private theorem period_hasSum_iff (g : Gamma) (R : F ≃L[ℝ] G)
-    (hf : ∀ y, f' (rotate g y) = R (f y)) (x : Vec) (v : F) :
-    HasSum (fun k : Index => f' (rotate g x + lattice k)) (R v) ↔
-      HasSum (fun k : Index => f (x + lattice k)) v := by
-  rw [← (actEquiv (A := ℤ) g).toEquiv.hasSum_iff]
-  change HasSum (fun k : Index => f' (rotate g x + lattice (act g k))) (R v) ↔ _
-  simp_rw [lattice_act, ← map_add, hf]
-  exact R.hasSum'
-
-private theorem period_summable_iff (g : Gamma) (R : F ≃L[ℝ] G)
-    (hf : ∀ y, f' (rotate g y) = R (f y)) (x : Vec) :
-    Summable (fun k : Index => f' (rotate g x + lattice k)) ↔
-      Summable (fun k : Index => f (x + lattice k)) := by
-  rw [← (actEquiv (A := ℤ) g).toEquiv.summable_iff]
-  change Summable (fun k : Index => f' (rotate g x + lattice (act g k))) ↔ _
-  simp_rw [lattice_act, ← map_add, hf]
-  exact R.summable
 
 private theorem periodSum_rotate (g : Gamma) (R : F ≃L[ℝ] G)
     (hf : ∀ y, f' (rotate g y) = R (f y)) (x : Vec) :
@@ -996,46 +886,9 @@ end Chart
 
 namespace Hill
 
-private theorem average_input_isometry (O : Vec ≃ₗᵢ[ℝ] Vec) (K : Kernel)
-    (hK : ∀ y, K.normed volume (O y) = K.normed volume y) (ξ x : Vec) :
-    average K (input (O ξ)) (O x) = O (average K (input ξ) x) :=
-  average_covariant O O.toContinuousLinearEquiv K hK (input_isometry O ξ) x
-
-private theorem average_V_isometry (O : Vec ≃ₗᵢ[ℝ] Vec) (K : Kernel)
-    (hK : ∀ y, K.normed volume (O y) = K.normed volume y) (ξ x : Vec) :
-    average K (V (O ξ)) (O x) = O (average K (V ξ) x) :=
-  average_covariant O O.toContinuousLinearEquiv K hK (V_isometry O ξ) x
-
-private theorem average_q_isometry (O : Vec ≃ₗᵢ[ℝ] Vec) (K : Kernel)
-    (hK : ∀ y, K.normed volume (O y) = K.normed volume y) (ξ x : Vec) :
-    average K (q (O ξ)) (O x) = average K (q ξ) x :=
-  average_covariant O (ContinuousLinearEquiv.refl ℝ ℝ) K hK (q_isometry O ξ) x
-
 end Hill
 
 namespace Chart
-
-private theorem averaged_rotate_factor (g : Gamma) (a : ℝ) (K : Hill.Kernel)
-    (hK : ∀ y, K.normed volume (rotate g y) = K.normed volume y)
-    {f f' : Vec → ℝ} {c : ℝ} (hf : ∀ y, f' (rotate g y) = c * f y) (p : Torus) :
-    averaged a K f' (act g p) = c * averaged a K f p := by
-  have h : ∀ y, f' (rotate g y) =
-      ContinuousLinearEquiv.refl ℝ ℝ (f y * c) := by
-    intro y
-    rw [hf, mul_comm]
-    rfl
-  have he := averaged_rotate (f := fun y => f y * c) g (ContinuousLinearEquiv.refl ℝ ℝ)
-    a K hK h p
-  rw [averaged_mul_const] at he
-  exact he.trans (mul_comm _ _)
-
-private theorem averaged_flux_rotate (g : Gamma) (a : ℝ) (K : Hill.Kernel)
-    (hK : ∀ y, K.normed volume (rotate g y) = K.normed volume y)
-    (ξ : Vec) (i j : Axis) (p : Torus) :
-    averaged a K (Hill.flux (rotate g ξ) i j) (act g p) =
-      ((g.ε i : ℤ) : ℝ) * (g.ε j : ℤ) *
-        averaged a K (Hill.flux ξ (g.perm i) (g.perm j)) p :=
-  averaged_rotate_factor g a K hK (fun y => Hill.flux_rotate g ξ y i j) p
 
 end Chart
 
@@ -1068,27 +921,6 @@ theorem pulseOrbit_equivariant {u : Vec → Slice} {ξ : Vec}
   rw [pulseOrbit_eq hu]
   exact orbit_equivariant _
 
-private theorem pulseOrbit_leray {u : Vec → Slice} {ξ : Vec}
-    (hu : ∀ g, push g (u ξ) = u (rotate g ξ)) (hs : SmoothSlice (u ξ))
-    (p : Torus) (A : ℝ) :
-    leray (pulseOrbit u ξ p A) = pulseOrbit (fun η => leray (u η)) ξ p A := by
-  have ht : SmoothSlice (fun x => u ξ (x + -p)) := fun i => smooth_translate (hs i) (-p)
-  have hp (g : Gamma) : push g (leray (u ξ)) = leray (u (rotate g ξ)) := by
-    rw [← leray_push hs, hu]
-  rw [pulseOrbit_eq hu, pulseOrbit_eq (u := fun η => leray (u η)) hp]
-  simp only [sub_eq_add_neg]
-  change leray (orbit (A • fun x => u ξ (x + -p))) =
-    orbit (A • fun x => leray (u ξ) (x + -p))
-  rw [leray_orbit (ht.smul A), leray_smul ht, leray_translate hs]
-
-private theorem pulseOrbit_smooth {u : Vec → Slice} {ξ : Vec}
-    (hu : ∀ g, push g (u ξ) = u (rotate g ξ)) (hs : SmoothSlice (u ξ))
-    (p : Torus) (A : ℝ) : SmoothSlice (pulseOrbit u ξ p A) := by
-  rw [pulseOrbit_eq hu]
-  simp only [sub_eq_add_neg]
-  have ht : SmoothSlice (fun x => u ξ (x + -p)) := fun i => smooth_translate (hs i) (-p)
-  exact smooth_orbit (ht.smul A)
-
 theorem pulseOrbit_zero {u : Vec → Slice} {ξ : Vec}
     (hu : ∀ g, push g (u ξ) = u (rotate g ξ)) {r : ℝ}
     (hs : ∀ x, r ≤ flatDist x 0 → u ξ x = 0) (p : Torus) (A : ℝ) {x : Torus}
@@ -1102,14 +934,6 @@ theorem pulseOrbit_zero {u : Vec → Slice} {ξ : Vec}
   have hdist : flatDist (act g⁻¹ x - p) 0 = flatDist (act g⁻¹ x) p := by
     simpa only [sub_self] using flatDist_sub (act g⁻¹ x) p p
   linarith
-
-private theorem pulseOrbit_curlOff {u : Vec → Slice} {ξ : Vec}
-    (hu : ∀ g, push g (u ξ) = u (rotate g ξ)) (hs : SmoothSlice (u ξ)) {r : ℝ}
-    (hz : ∀ x, r ≤ flatDist x 0 → u ξ x = 0) (p : Torus) (A : ℝ) :
-    CurlOff {x | flatDist x 0 ≤ flatDist p 0 + r}
-      (pulseOrbit (fun η => leray (u η)) ξ p A) := by
-  rw [← pulseOrbit_leray hu hs, curlOff_leray_iff (pulseOrbit_smooth hu hs p A)]
-  exact curlOff_of_compact fun _ hx => pulseOrbit_zero hu hz p A (le_of_not_ge hx)
 
 end Rotations
 
@@ -1135,76 +959,7 @@ theorem periodVelocity_push (g : Gamma) (ha : 0 < a) (hs : a * K.rOut < 1 / 2)
   rw [periodVelocity, ← leray_push (smooth_periodInput ha hs ξ), periodInput_push g a K hK]
   rfl
 
-private theorem periodVelocity_rotate (g : Gamma) (ha : 0 < a) (hs : a * K.rOut < 1 / 2)
-    (hK : ∀ y, K.normed volume (rotate g y) = K.normed volume y) (ξ : Vec) (p : Torus) :
-    periodVelocity a K (rotate g ξ) (act g p) = rotate g (periodVelocity a K ξ p) := by
-  rw [← periodVelocity_push g ha hs hK, push, act_inv_act]
-
-private theorem periodPressure_rotate (g : Gamma) (a : ℝ) (K : Kernel)
-    (hK : ∀ y, K.normed volume (rotate g y) = K.normed volume y) (ξ : Vec) (p : Torus) :
-    periodPressure a K (rotate g ξ) (act g p) = periodPressure a K ξ p :=
-  averaged_rotate g (ContinuousLinearEquiv.refl ℝ ℝ) a K hK (q_isometry (rotate g) ξ) p
-
-private theorem periodTensor_rotate (g : Gamma) (a : ℝ) (K : Kernel)
-    (hK : ∀ y, K.normed volume (rotate g y) = K.normed volume y)
-    (ξ : Vec) (i j : Axis) (p : Torus) :
-    periodTensor a K (rotate g ξ) i j (act g p) =
-      ((g.ε i : ℤ) : ℝ) * (g.ε j : ℤ) * periodTensor a K ξ (g.perm i) (g.perm j) p := by
-  apply averaged_rotate_factor g a K hK
-  intro y
-  rw [V_isometry, rotate_apply, rotate_apply]
-  ring
-
-private theorem periodError_rotate (g : Gamma) (ha : 0 < a) (hs : a * K.rOut < 1 / 2)
-    (hK : ∀ y, K.normed volume (rotate g y) = K.normed volume y)
-    (ξ : Vec) (i j : Axis) (p : Torus) :
-    periodError a K (rotate g ξ) i j (act g p) =
-      ((g.ε i : ℤ) : ℝ) * (g.ε j : ℤ) * periodError a K ξ (g.perm i) (g.perm j) p := by
-  simp only [periodError, Pi.sub_apply, squareTensor, periodVelocity_rotate g ha hs hK,
-    periodTensor_rotate g a K hK, rotate_apply]
-  ring
-
 variable {ε : ℝ}
-
-/-- The explicit radial kernel provides the common smoothing required for all rotated copies. -/
-private theorem bump_periodInput_push (hε : 0 < ε) (a : ℝ) (ξ : Vec) (g : Gamma) :
-    push g (periodInput a (bump hε) ξ) = periodInput a (bump hε) (rotate g ξ) :=
-  periodInput_push g a (bump hε) (bump_normed_isometry hε (rotate g)) ξ
-
-private theorem bump_periodVelocity_push (hε : 0 < ε) (ha : 0 < a) (hs : a * ε < 1 / 2)
-    (ξ : Vec) (g : Gamma) :
-    push g (periodVelocity a (bump hε) ξ) = periodVelocity a (bump hε) (rotate g ξ) :=
-  periodVelocity_push (K := bump hε) g ha hs (bump_normed_isometry hε (rotate g)) ξ
-
-private theorem input_orbit_equivariant (hε : 0 < ε) (a : ℝ) (ξ : Vec) (p : Torus) (A : ℝ) :
-    Equivariant (pulseOrbit (periodInput a (bump hε)) ξ p A) :=
-  pulseOrbit_equivariant (bump_periodInput_push hε a ξ) p A
-
-private theorem velocity_orbit_equivariant (hε : 0 < ε) (ha : 0 < a) (hs : a * ε < 1 / 2)
-    (ξ : Vec) (p : Torus) (A : ℝ) :
-    Equivariant (pulseOrbit (periodVelocity a (bump hε)) ξ p A) :=
-  pulseOrbit_equivariant (bump_periodVelocity_push hε ha hs ξ) p A
-
-private theorem leray_input_orbit (hε : 0 < ε) (ha : 0 < a) (hs : a * ε < 1 / 2)
-    (ξ : Vec) (p : Torus) (A : ℝ) :
-    leray (pulseOrbit (periodInput a (bump hε)) ξ p A) =
-      pulseOrbit (periodVelocity a (bump hε)) ξ p A :=
-  pulseOrbit_leray (bump_periodInput_push hε a ξ)
-    (smooth_periodInput (K := bump hε) ha hs ξ) p A
-
-private theorem input_orbit_zero (hε : 0 < ε) (ha : 0 < a) (ξ : Vec) (p : Torus) (A : ℝ)
-    {x : Torus} (hx : flatDist p 0 + a * (1 + ε) ≤ flatDist x 0) :
-    pulseOrbit (periodInput a (bump hε)) ξ p A x = 0 :=
-  pulseOrbit_zero (bump_periodInput_push hε a ξ) (r := a * (1 + ε))
-    (fun _ hy => periodInput_zero ha (bump hε) ξ hy) p A hx
-
-private theorem velocity_orbit_curlOff (hε : 0 < ε) (ha : 0 < a) (hs : a * ε < 1 / 2)
-    (ξ : Vec) (p : Torus) (A : ℝ) :
-    CurlOff {x | flatDist x 0 ≤ flatDist p 0 + a * (1 + ε)}
-      (pulseOrbit (periodVelocity a (bump hε)) ξ p A) :=
-  pulseOrbit_curlOff (bump_periodInput_push hε a ξ)
-    (smooth_periodInput (K := bump hε) ha hs ξ) (r := a * (1 + ε))
-    (fun _ hy => periodInput_zero ha (bump hε) ξ hy) p A
 
 end Hill
 

@@ -358,25 +358,6 @@ theorem residualPotential_stress (hd : 0 < d) (hL : 0 < L) (ν : ℝ)
   rw [partialsSlice_cons, partialsSlice_nil, derivsSymbol, derivsSymbol] at hp
   rw [hp]
 
-private theorem physicalPotential_eq_stress (hd : 0 < d) (hL : 0 < L) (ν : ℝ)
-    (hu : Integrable u μ) (hR : Integrable (tensorValue R) η)
-    (h : ∀ φ : SpatialTest, (∫ x, ⟪φ.val x, u x⟫ ∂μ) =
-      ∫ x, ⟪-spatialGradient L φ.val x, tensorValue R x⟫ ∂η) (t : ℝ) :
-    physicalPotential L d ν μ u t = physicalStressPotential L d ν η R t := by
-  let G := forceAction μ u hu
-  have hf : ∀ φ : SpatialTest, (∫ x, ⟪φ.val x, u x⟫ ∂μ) = G φ := fun _ => rfl
-  exact congrFun ((residualPotential_force hd hL ν hu hf).symm.trans
-    (residualPotential_stress hd hL ν hR fun φ => (h φ).symm.trans (hf φ))) t
-
-private theorem residualPotential_curl (hd : 0 < d) (hL : 0 < L) (ν t : ℝ)
-    (h : forceNorm G ≠ ∞) :
-    L⁻¹ • curlX (residualPotential hd hL ν G t) =
-      (finite_heatBandSymbol hd hL ν t).physicalResidual L G := by
-  obtain ⟨μ, _, _, u, hu, _, he⟩ := forceNorm_density h
-  rw [residualPotential_force hd hL ν hu he, physicalPotential_curl hd hL ν t hu,
-    physicalProjected, FiniteSymbol.physicalResidual,
-    (finite_heatBandSymbol hd hL ν t).residual_of_force (heatBandSymbol_zero L d ν t) hu he]
-
 theorem residualPotential_initial_curl (hd : 0 < d) (hL : 0 < L) (ν : ℝ)
     (h : forceNorm G ≠ ∞) :
     L⁻¹ • curlX (residualPotential hd hL ν G 0) = residualBand hd hL G := by
@@ -384,14 +365,6 @@ theorem residualPotential_initial_curl (hd : 0 < d) (hL : 0 < L) (ν : ℝ)
   rw [residualPotential_force hd hL ν hu he, physicalPotential_curl hd hL ν 0 hu,
     physicalProjected, heatBandSymbol_initial, residualBand, FiniteSymbol.physicalResidual,
     (finite_bandSymbol (div_pos hd hL)).residual_of_force (bandSymbol_zero _) hu he]
-
-private theorem residualPotential_heat_equation (hd : 0 < d) (hL : 0 < L) (ν t : ℝ)
-    (h : forceNorm G ≠ ∞) (x : Torus) :
-    HasDerivAt (fun s => residualPotential hd hL ν G s x)
-      ((ν/L^2) • laplacianSlice (residualPotential hd hL ν G t) x) t := by
-  obtain ⟨μ, _, _, u, hu, _, he⟩ := forceNorm_density h
-  rw [residualPotential_force hd hL ν hu he]
-  exact physicalPotential_heat_equation hd hL ν t hu x
 
 end CriticalNS.Fourier
 
@@ -525,11 +498,6 @@ private theorem bandSymbol_reflect (r : ℝ) : reflectedSymbol (bandSymbol r) = 
   funext k
   simp only [reflectedSymbol, bandSymbol, lowSymbol, scaledFrequency_neg, cutoff_eq, norm_neg]
 
-private theorem lowPassSymbol_reflect (r : ℝ) : reflectedSymbol (lowPassSymbol r) = lowPassSymbol r := by
-  funext k
-  simp only [reflectedSymbol, lowPassSymbol, neg_eq_zero, lowSymbol, scaledFrequency_neg,
-    cutoff_eq, norm_neg]
-
 private theorem residualBand_action (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞)
     (φ : SpatialTest) :
     (∫ x, ⟪φ.val x, residualBand hd hD G x⟫ ∂boxVolume D⁻¹) =
@@ -541,19 +509,6 @@ private theorem residualBand_action (hd : 0 < d) (hD : 0 < D) (h : forceNorm G �
   change vectorMultiplier (reflectedSymbol (bandSymbol (d/D))) φ.val =
     vectorMultiplier (bandSymbol (d/D)) φ.val
   rw [bandSymbol_reflect]
-
-private theorem lowResidual_action (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞)
-    (φ : SpatialTest) :
-    (∫ x, ⟪φ.val x, (finite_lowPassSymbol (div_pos hd hD)).physicalResidual D G x⟫
-      ∂boxVolume D⁻¹) = lowResidual (div_pos hd hD) G φ := by
-  have hm := finite_lowPassSymbol (div_pos hd hD)
-  rw [hm.physicalResidual_action (lowPassSymbol_zero _) hD h]
-  change G (hm.reflect.testMap φ) = G (hm.testMap φ)
-  congr 1
-  apply Subtype.ext
-  change vectorMultiplier (reflectedSymbol (lowPassSymbol (d/D))) φ.val =
-    vectorMultiplier (lowPassSymbol (d/D)) φ.val
-  rw [lowPassSymbol_reflect]
 
 private theorem bandTest_sum (hD : 0 < D) (n : ℕ) (φ : SpatialTest) :
     (∑ b : Fin (n+1), (finite_bandSymbol (div_pos (wavelength_pos hD b.val) hD)).testMap φ) =
@@ -656,8 +611,6 @@ theorem spatialGradient_push (hu : SmoothSlice u) (g : Gamma) (D : ℝ) (x : Tor
 
 theorem pushTest_apply (g : Gamma) (φ : SpatialTest) : (pushTest g φ).val = push g φ.val := rfl
 
-private theorem pushTest_one (φ : SpatialTest) : pushTest 1 φ = φ := Subtype.ext (push_one φ.val)
-
 theorem pushTest_mul (g h : Gamma) (φ : SpatialTest) :
     pushTest (g*h) φ = pushTest g (pushTest h φ) := Subtype.ext (push_mul g h φ.val)
 
@@ -668,10 +621,6 @@ theorem pushTest_mul (g h : Gamma) (φ : SpatialTest) :
 
 theorem pushResidual_apply (g : Gamma) (G : Residual) (φ : SpatialTest) :
     pushResidual g G φ = G (pushTest g⁻¹ φ) := rfl
-
-private theorem pushResidual_one (G : Residual) : pushResidual 1 G = G := by
-  ext φ
-  rw [pushResidual_apply, inv_one, pushTest_one]
 
 private theorem pushResidual_mul (g h : Gamma) (G : Residual) :
     pushResidual (g*h) G = pushResidual g (pushResidual h G) := by
@@ -718,25 +667,6 @@ theorem stressTest_push_le (D : ℝ) (g : Gamma) (φ : SpatialTest) (h : ‖stre
   intro x
   rw [spatialGradient_push (test_smooth φ), LinearIsometry.norm_map]
   exact (stressTest_norm_le_iff D φ).mp h _
-
-private theorem dualSize_push {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {J : SpatialTest →ₗ[ℝ] E}
-    (hJ : ∀ g φ, ‖J φ‖ ≤ 1 → ‖J (pushTest g φ)‖ ≤ 1) (g : Gamma) (G : Residual) :
-    dualSize J (pushResidual g G) = dualSize J G := by
-  have h (a : Gamma) (H : Residual) : dualSize J (pushResidual a H) ≤ dualSize J H := by
-    change dualSize J (H.comp (pushTest a⁻¹)) ≤ dualSize J H
-    simpa only [ENNReal.ofReal_one, one_mul] using dualSize_transfer
-      (J := J) (K := J) (pushTest a⁻¹) zero_lt_one (hJ a⁻¹) H
-  refine le_antisymm (h g G) ?_
-  have hi := h g⁻¹ (pushResidual g G)
-  rw [← pushResidual_mul, inv_mul_cancel, pushResidual_one] at hi
-  exact hi
-
-private theorem forceNorm_push (g : Gamma) (G : Residual) :
-    forceNorm (pushResidual g G) = forceNorm G := dualSize_push forceTest_push_le g G
-
-private theorem stressNorm_push (D : ℝ) (g : Gamma) (G : Residual) :
-    stressNorm D (pushResidual g G) = stressNorm D G := dualSize_push (stressTest_push_le D) g G
 
 private theorem dualSize_average_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {J : SpatialTest →ₗ[ℝ] E}
@@ -823,16 +753,6 @@ theorem FiniteSymbol.residual_push (hm : FiniteSymbol m) (g : Gamma)
   rw [hm.residual_apply, pushResidual_apply, hp, map_smul, push, rotate_apply, smul_eq_mul]
   rfl
 
-private theorem FiniteSymbol.residual_average (hm : FiniteSymbol m)
-    (he : ∀ g k, m (act g k) = m k) (G : Residual) :
-    hm.residual (residualAverage G) = Rotations.average (hm.residual G) := by
-  rw [residualAverage_apply, Rotations.average, orbit_eq_sum]
-  simp_rw [← hm.residual_push _ (he _)]
-  ext x i
-  rw [hm.residual_apply, LinearMap.smul_apply, LinearMap.sum_apply, Pi.smul_apply,
-    PiLp.smul_apply, Finset.sum_apply]
-  congr 1
-
 private theorem residualBand_push (hd : 0 < d) (hD : 0 < D) (g : Gamma) (G : Residual) :
     residualBand hd hD (pushResidual g G) = push g (residualBand hd hD G) := by
   have hm := finite_bandSymbol (div_pos hd hD)
@@ -845,31 +765,6 @@ theorem EquivariantResidual.band (h : EquivariantResidual G) (hd : 0 < d) (hD : 
   rw [equivariant_iff_push]
   intro g
   rw [← residualBand_push, h g]
-
-private theorem residualOrbit_push (g : Gamma) (G : Residual) :
-    residualOrbit (pushResidual g G) = residualOrbit G := by
-  rw [residualOrbit_apply, residualOrbit_apply]
-  simp_rw [← pushResidual_mul]
-  exact Rotations.sum_mul_right g (fun h => pushResidual h G)
-
-private theorem residualAverage_push (g : Gamma) (G : Residual) :
-    residualAverage (pushResidual g G) = residualAverage G := by
-  rw [residualAverage, LinearMap.smul_apply, LinearMap.smul_apply, residualOrbit_push]
-
-private theorem residualAverage_idempotent (G : Residual) :
-    residualAverage (residualAverage G) = residualAverage G :=
-  (residualAverage_equivariant G).average_eq_self
-
-private theorem lowResidual_average (hr : 0 < r) (G : Residual) :
-    lowResidual hr (residualAverage G) = residualAverage (lowResidual hr G) := by
-  rw [residualAverage_apply, residualAverage_apply]
-  simp_rw [← lowResidual_push hr]
-  ext φ
-  simp only [lowResidual, LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.sum_apply]
-
-private theorem highResidual_average (hr : 0 < r) (G : Residual) :
-    highResidual hr (residualAverage G) = residualAverage (highResidual hr G) := by
-  rw [highResidual_eq, lowResidual_average, highResidual_eq, map_sub]
 
 end CriticalNS.Fourier
 
@@ -1062,12 +957,6 @@ theorem tensorGradientMass_le_sum (hF : SmoothTensor F) (D : ℝ) :
   exact Finset.sum_sq_le_sq_sum_of_nonneg
     (fun j _ => norm_nonneg (tensorValue (physicalTensorPartial D [j] F) x))
 
-private theorem tensorPartial_mass_le (hF : SmoothTensor F) (D : ℝ) (j : Axis) :
-    tensorMass (boxVolume D⁻¹) (physicalTensorPartial D [j] F) ≤ tensorGradientMass D F :=
-  integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
-    ((continuous_tensorGradient hF D).norm.integrable_of_hasCompactSupport (.of_compactSpace _))
-    (ae_of_all _ fun x => PiLp.norm_apply_le (tensorGradient D F x) j)
-
 end CriticalNS.Fourier
 
 end Shard_TensorTranslation
@@ -1214,11 +1103,6 @@ private theorem tensorGradientMass_sub_le (hF : SmoothTensor F) (hH : SmoothTens
 
 @[expose] def bandMoment : ℝ := 2 * π * ∫ y, ‖y‖ * ‖𝓕⁻ bandProfile y‖
 
-private theorem bandMassKernel_nonneg : 0 ≤ bandMassKernel := integral_nonneg fun _ => norm_nonneg _
-
-private theorem bandMoment_nonneg : 0 ≤ bandMoment :=
-  mul_nonneg (by positivity) (integral_nonneg fun _ => by positivity)
-
 private theorem lowTensor_mass (hd : 0 < d) (hD : 0 < D) (hF : Integrable (tensorValue F) dx) :
     tensorMass (boxVolume D⁻¹) (tensorMultiplier (lowSymbol (d/D)) F) ≤
       lowMass * tensorMass (boxVolume D⁻¹) F :=
@@ -1236,12 +1120,6 @@ private theorem lowTensor_gradientMass (hd : 0 < d) (hD : 0 < D) (hF : SmoothTen
       lowMass * tensorGradientMass D F :=
   ((finite_lowSymbol (div_pos hd hD)).tensorGradientMass_le hD hF).trans
     (mul_le_mul_of_nonneg_right (integral_abs_low (div_pos hd hD)) (tensorGradientMass_nonneg _ _))
-
-private theorem bandTensor_gradientMass (hd : 0 < d) (hD : 0 < D) (hF : SmoothTensor F) :
-    tensorGradientMass D (tensorMultiplier (bandSymbol (d/D)) F) ≤
-      bandMassKernel * tensorGradientMass D F :=
-  ((finite_bandSymbol (div_pos hd hD)).tensorGradientMass_le hD hF).trans
-    (mul_le_mul_of_nonneg_right (integral_abs_band (div_pos hd hD)) (tensorGradientMass_nonneg _ _))
 
 private theorem lowTensor_mass_error (hd : 0 < d) (hD : 0 < D) (hF : SmoothTensor F) :
     tensorMass (boxVolume D⁻¹) (tensorMultiplier (lowSymbol (d/D)) F - F) ≤
@@ -1357,16 +1235,6 @@ theorem position_depth (hD : 1 ≤ D) (hN : wavelength D N ≤ 1) :
     rw [wavelength_succ] at h
     linarith
 
-private theorem position_indices (hD : 0 < D) {k N : ℕ} (hk : k ≤ N) (i : ℕ) :
-    wavelength D N ≤ wavelength D i ∧ wavelength D i ≤ wavelength D k ↔
-      ∃ j : Fin (N-k+1), i = k+j.val := by
-  rw [(wavelength_strictAnti hD).le_iff_ge, (wavelength_strictAnti hD).le_iff_ge]
-  constructor
-  · intro hi
-    exact ⟨⟨i-k, by omega⟩, (Nat.add_sub_of_le hi.2).symm⟩
-  · rintro ⟨j, rfl⟩
-    omega
-
 @[expose] def positionSymbol (D d₀ : ℝ) (j : ℕ) : (Axis → ℤ) → ℂ :=
   if j = 0 then lowSymbol (d₀/D) else bandSymbol (wavelength d₀ j / D)
 
@@ -1378,10 +1246,6 @@ theorem positionSymbol_zero (D d₀ : ℝ) :
 
 theorem positionSymbol_succ (D d₀ : ℝ) (j : ℕ) :
     positionSymbol D d₀ (j+1) = bandSymbol (wavelength d₀ (j+1) / D) := ite_eq_right (Nat.succ_ne_zero _)
-
-private theorem positionSymbol_mean (D d₀ : ℝ) (j : ℕ) :
-    positionSymbol D d₀ j 0 = if j = 0 then 1 else 0 := by
-  cases j <;> simp [positionSymbol_zero, positionSymbol_succ, lowSymbol_zero, bandSymbol_zero]
 
 theorem finite_positionSymbol (hD : 0 < D) (h₀ : 0 < d₀) (j : ℕ) :
     FiniteSymbol (positionSymbol D d₀ j) := by
@@ -1471,49 +1335,7 @@ theorem positionBand_mass (hD : 0 < D) (h₀ : 1 ≤ d₀) (h₂ : d₀ < 2) (hF
         hG (tensorGradientMass_nonneg _ _) (mul_nonneg (lowMass_pos.le.trans (le_max_left _ _))
           (wavelength_pos hp _).le))
 
-private theorem positionBand_error (hD : 0 < D) (h₀ : 0 < d₀) (hF : SmoothTensor F) (n : ℕ) :
-    let H := ∑ j : Fin (n+1), positionBand D d₀ j.val F
-    tensorMass (boxVolume D⁻¹) (H - F) ≤ lowMoment * wavelength d₀ n * tensorGradientMass D F ∧
-    tensorGradientMass D (H - F) ≤ (1 + lowMass) * tensorGradientMass D F := by
-  rw [positionBand_sum hD h₀]
-  exact ⟨lowTensor_mass_error (wavelength_pos h₀ n) hD hF,
-    lowTensor_gradient_error (wavelength_pos h₀ n) hD hF⟩
-
 /-! Summing the mass of fine bands incurs only the difference between the first and last wavelengths, with no factor for the number of bands. -/
-private theorem positionBand_mass_sum (hD : 0 < D) (h₀ : 0 < d₀) (hF : SmoothTensor F) (n : ℕ) :
-    (∑ j : Fin (n+1), tensorMass (boxVolume D⁻¹) (positionBand D d₀ j.val F)) ≤
-      lowMass * tensorMass (boxVolume D⁻¹) F +
-      bandMoment * (d₀ - wavelength d₀ n) * tensorGradientMass D F := by
-  induction n with
-  | zero =>
-    rw [Fin.sum_univ_castSucc]
-    simpa only [Finset.univ_eq_empty, Finset.sum_empty, zero_add, Fin.val_last, wavelength, pow_zero, div_one, sub_self,
-      mul_zero, zero_mul, add_zero] using positionBand_top_mass hD h₀ hF
-  | succ n ih =>
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.val_castSucc, Fin.val_last]
-    refine (add_le_add ih ((positionBand_fine_mass hD h₀ hF n).trans (min_le_right _ _))).trans_eq ?_
-    rw [wavelength_succ]
-    ring
-
-private theorem positionBand_inverse_mass_sum (hD : 0 < D) (h₀ : 0 < d₀) (hF : SmoothTensor F) (n : ℕ) :
-    (∑ j : Fin (n+1), (wavelength d₀ j.val)⁻¹ *
-      tensorMass (boxVolume D⁻¹) (positionBand D d₀ j.val F)) ≤
-      d₀⁻¹ * (lowMass * tensorMass (boxVolume D⁻¹) F) +
-      n * (bandMoment * tensorGradientMass D F) := by
-  induction n with
-  | zero =>
-    rw [Fin.sum_univ_castSucc]
-    simp only [Finset.univ_eq_empty, Finset.sum_empty, zero_add, Fin.val_last, wavelength, pow_zero, div_one, Nat.cast_zero,
-      zero_mul, add_zero]
-    exact mul_le_mul_of_nonneg_left (positionBand_top_mass hD h₀ hF) (inv_pos.mpr h₀).le
-  | succ n ih =>
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.val_castSucc, Fin.val_last, Nat.cast_succ, add_mul, one_mul, ← add_assoc]
-    refine add_le_add ih ?_
-    rw [inv_mul_le_iff₀ (wavelength_pos h₀ _), ← mul_assoc, mul_comm (wavelength d₀ (n+1))]
-    exact (positionBand_fine_mass hD h₀ hF n).trans (min_le_right _ _)
-
 end CriticalNS.Fourier
 
 end Shard_PositionBands
@@ -1625,11 +1447,6 @@ theorem positionBand_residual_sum (hD : 0 < D) (h₀ : 0 < d₀) (hF : SmoothTen
   rw [← stressResidual_low hD _ hF]
   exact stressResidual_sum_of_eq hD (fun j : Fin (n+1) => positionBand_smooth hD h₀ j.val F)
     _ (positionBand_sum hD h₀ n F)
-
-private theorem positionBand_residual_error (hD : 0 < D) (h₀ : 0 < d₀) (hF : SmoothTensor F) (n : ℕ) :
-    (∑ j : Fin (n+1), stressResidual D (positionBand_smooth hD h₀ j.val F)) - stressResidual D hF =
-      -highResidual (div_pos (wavelength_pos h₀ n) hD) (stressResidual D hF) := by
-  rw [positionBand_residual_sum hD h₀ hF, highResidual_eq, neg_sub]
 
 theorem positionBand_residual_bounds (hD : 0 < D) (h₀ : 0 < d₀) (hF : SmoothTensor F) (n : ℕ) :
     let G := (∑ j : Fin (n+1), stressResidual D (positionBand_smooth hD h₀ j.val F)) -

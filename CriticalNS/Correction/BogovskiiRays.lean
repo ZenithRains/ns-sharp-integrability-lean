@@ -753,11 +753,6 @@ private theorem gradientX_inside {a : ℝ} (hi : ∀ x, flatDist x 0 < a → χ 
   rw [partialX_sub_const] at h
   exact h
 
-private theorem unitTest_inside (hr : 0 < r) {a : ℝ} (hi : ∀ x, flatDist x 0 < a → χ x = 1)
-    (φ : Slice) (x : Torus) (hx : flatDist x 0 < a) : unitTest hr χ φ x = φ x := by
-  rw [unitTest,hi x hx,one_smul,gradientX_inside hi hx,← crossL_apply,map_zero]
-  exact add_zero _
-
 @[expose] def unitTestPotential (hr : 0 < r) (χ : Torus → ℝ) (φ : Slice) : Slice :=
   period (compactLift χ • curlLift (density hr) (φ ∘ wrap))
 
@@ -786,20 +781,6 @@ private theorem unitTest_eq_curlX (hr : 0 < r) (hb : b < 1/2)
     curl_smul_euclidean hη hU,compactLift_rep hb hc,gradient_compactLift hb hχ hc,
     curl_curlLift hr (smooth_slice_wrap hφ) (solenoidal_wrap hφ hd),Function.comp_apply,wrap_rep]
   rfl
-
-private theorem unitTest_divergence (hr : 0 < r) (hb : b < 1/2)
-    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
-    (hφ : SmoothSlice φ) (hd : divergenceX φ = 0) :
-    divergenceX (unitTest hr χ φ) = 0 := by
-  rw [unitTest_eq_curlX hr hb hχ hc hφ hd]
-  exact divergenceX_curlX (unitTestPotential_smooth hr hb hχ hc hφ)
-
-private theorem unitTest_integral (hr : 0 < r) (hb : b < 1/2)
-    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
-    (hφ : SmoothSlice φ) (hd : divergenceX φ = 0) :
-    (∫ x, unitTest hr χ φ x ∂dx) = 0 := by
-  rw [unitTest_eq_curlX hr hb hχ hc hφ hd]
-  exact integral_curlX (unitTestPotential_smooth hr hb hχ hc hφ)
 
 theorem leray_unitTest (hr : 0 < r) (hb : b < 1/2)
     (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
@@ -1015,52 +996,8 @@ private theorem eq_of_inner_slice (hu : SmoothSlice u) (hv : SmoothSlice v)
   let _ : dx.IsOpenPosMeasure := by unfold dx; infer_instance
   exact Measure.eq_of_ae_eq hz hd.continuous continuous_const
 
-private theorem leray_unitLocal_leray (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
-    (hu : SmoothSlice u) :
-    leray (unitLocal hr χ (leray u)) = leray (unitLocal hr χ u) := by
-  have hL := unitLocal_smooth hr h₀ hb hχ hc (smooth_leray hu)
-  have hR := unitLocal_smooth hr h₀ hb hχ hc hu
-  refine eq_of_inner_slice (smooth_leray hL) (smooth_leray hR) (fun φ hφ => ?_)
-  have hv := smooth_leray hφ
-  have hd := divergenceX_leray hφ
-  rw [integral_inner_leray_self_adjoint hL hφ, integral_inner_leray_self_adjoint hR hφ,
-    integral_unitLocal hr h₀ hb hχ hc (smooth_leray hu) hv,integral_unitLocal hr h₀ hb hχ hc hu hv,
-    integral_inner_leray_eq hu (unitTest_smooth hr hb hχ hc hv)
-      (unitTest_integral hr hb hχ hc hv hd) (unitTest_divergence hr hb hχ hc hv hd)]
-
 theorem unitCurlAdj_zero (hr : 0 < r) : unitCurlAdj hr 0 = 0 := by
   simpa only [zero_smul] using unitCurlAdj_smul hr 0 0
-
-private theorem unitLocal_of_support (hr : 0 < r)
-    (h : ∀ x, u x ≠ 0 → χ x = 1 ∧ gradientX χ x = 0) : unitLocal hr χ u = u := by
-  have he : cutoffCross χ u = 0 := by
-    funext x
-    rw [cutoffCross,← crossL_apply]
-    by_cases hz : u x = 0
-    · rw [hz,map_zero]
-      rfl
-    · rw [(h x hz).2,map_zero]
-      rfl
-  funext x
-  rw [unitLocal,he,unitCurlAdj_zero,Pi.zero_apply,add_zero]
-  by_cases hz : u x = 0
-  · rw [hz,smul_zero]
-  · rw [(h x hz).1,one_smul]
-
-private theorem unitLocal_inside (hr : 0 < r) {a : ℝ}
-    (hi : ∀ x, flatDist x 0 < a → χ x = 1)
-    (hs : ∀ x, a ≤ flatDist x 0 → u x = 0) : unitLocal hr χ u = u := by
-  refine unitLocal_of_support hr (fun x hx => ?_)
-  have h := lt_of_not_ge (fun he => hx (hs x he))
-  exact ⟨hi x h,gradientX_inside hi h⟩
-
-private theorem leray_unitLocal_inside (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
-    {a : ℝ} (hi : ∀ x, flatDist x 0 < a → χ x = 1)
-    (hu : SmoothSlice u) (hs : ∀ x, a ≤ flatDist x 0 → u x = 0) :
-    leray (unitLocal hr χ (leray u)) = leray u := by
-  rw [leray_unitLocal_leray hr h₀ hb hχ hc hu,unitLocal_inside hr hi hs]
 
 theorem curlX_outside (hs : ∀ x, b < flatDist x 0 → u x = 0) (x : Torus)
     (hx : b < flatDist x 0) : curlX u x = 0 := by
@@ -1068,13 +1005,6 @@ theorem curlX_outside (hs : ∀ x, b < flatDist x 0 → u x = 0) (x : Torus)
   rw [curlX_apply,partialX_outside (component_outside hs _) hx,
     partialX_outside (component_outside hs _) hx,sub_zero]
   rfl
-
-private theorem curlX_leray_unitLocal_outside (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
-    (hu : SmoothSlice u) (x : Torus) (hx : b < flatDist x 0) :
-    curlX (leray (unitLocal hr χ u)) x = 0 := by
-  rw [curlX_leray (unitLocal_smooth hr h₀ hb hχ hc hu)]
-  exact curlX_outside (unitLocal_outside hr h₀ hb hc u) x hx
 
 private theorem eq_on_flat_closedBall {a : ℝ} (ha : 0 < a)
     {E : Type*} [TopologicalSpace E] [T2Space E] {f g : Torus → E}
@@ -1107,18 +1037,6 @@ theorem unitTest_closed_inside (hr : 0 < r) {a : ℝ} (ha : 0 < a)
   rw [unitTest,hv,one_smul,hg,← crossL_apply,map_zero]
   exact add_zero _
 
-private theorem unitLocal_closed_inside (hr : 0 < r) {a : ℝ} (ha : 0 < a)
-    (hχ : SmoothScalar χ) (hi : ∀ x, flatDist x 0 < a → χ x = 1)
-    (hs : ∀ x, a < flatDist x 0 → u x = 0) : unitLocal hr χ u = u :=
-  unitLocal_of_support hr fun x hx =>
-    cutoff_closed_inside ha hχ hi x (le_of_not_gt fun he => hx (hs x he))
-
-private theorem leray_unitLocal_closed_inside (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
-    {a : ℝ} (ha : 0 < a) (hi : ∀ x, flatDist x 0 < a → χ x = 1)
-    (hu : SmoothSlice u) (hs : ∀ x, a < flatDist x 0 → u x = 0) :
-    leray (unitLocal hr χ (leray u)) = leray u := by
-  rw [leray_unitLocal_leray hr h₀ hb hχ hc hu,unitLocal_closed_inside hr ha hχ hi hs]
 end CriticalNS.Fourier
 
 end Shard_UnitTestDual
@@ -1316,18 +1234,6 @@ theorem localizeResidual_eq_of_agree {a : ℝ} (ha : 0 < a)
   ext φ
   exact hG _ _ (unitTest_closed_inside hr ha hχ hi φ.val)
 
-private theorem localizeResidual_force_inside {a : ℝ} (ha : 0 < a)
-    (hi : ∀ x, flatDist x 0 < a → χ x = 1)
-    {μ : Measure Torus} (hu : Integrable u μ) (hs : ∀ᵐ x ∂μ, a < flatDist x 0 → u x = 0) :
-    localizeResidual hr hb hχ hc (forceAction μ u hu) = forceAction μ u hu := by
-  refine localizeResidual_eq_of_agree hr hb hχ hc ha hi (fun φ ψ he => ?_)
-  change (∫ x, ⟪φ.val x,u x⟫ ∂μ) = ∫ x, ⟪ψ.val x,u x⟫ ∂μ
-  refine integral_congr_ae ?_
-  filter_upwards [hs] with x hx
-  rcases le_or_gt (flatDist x 0) a with h | h
-  · rw [he x h]
-  · rw [hx h,inner_zero_right,inner_zero_right]
-
 theorem localizeResidual_force (h₀ : r/16 ≤ b) (hu : SmoothSlice u) :
     localizeResidual hr hb hχ hc (forceAction dx u hu.integrable) =
       forceAction dx (unitLocal hr χ u) (unitLocal_smooth hr h₀ hb hχ hc hu).integrable := by
@@ -1335,18 +1241,6 @@ theorem localizeResidual_force (h₀ : r/16 ≤ b) (hu : SmoothSlice u) :
   change (∫ x, ⟪unitTest hr χ φ.val x,u x⟫ ∂dx) = ∫ x, ⟪φ.val x,unitLocal hr χ u x⟫ ∂dx
   simp_rw [real_inner_comm _ (unitTest _ _ _ _),real_inner_comm (unitLocal _ _ _ _)]
   exact (integral_unitLocal hr h₀ hb hχ hc hu (test_smooth φ)).symm
-
-private theorem localizeResidual_project (h₀ : r/16 ≤ b) (hu : SmoothSlice u) :
-    localizeResidual hr hb hχ hc (forceAction dx u hu.integrable) =
-      forceAction dx (leray (unitLocal hr χ u))
-        (smooth_leray (unitLocal_smooth hr h₀ hb hχ hc hu)).integrable := by
-  rw [localizeResidual_force hr hb hχ hc h₀ hu]
-  ext φ
-  change (∫ x, ⟪φ.val x,unitLocal hr χ u x⟫ ∂dx) =
-    ∫ x, ⟪φ.val x,leray (unitLocal hr χ u) x⟫ ∂dx
-  simp_rw [real_inner_comm _ (φ.val _)]
-  exact (integral_inner_leray_eq (unitLocal_smooth hr h₀ hb hχ hc hu)
-    (test_smooth φ) (test_mean_zero φ) (test_divergence_zero φ)).symm
 
 private theorem rayIntegral_push (g : Gamma) (φ : Slice) (y u : Vec) :
     rayIntegral (push g φ ∘ wrap) (rotate g y) (rotate g u) =
@@ -1611,14 +1505,6 @@ private theorem norm_dir_curlLift_rep (hr : 0 < r) (h₀ : r/16 ≤ b)
       rw [dir,fderiv_wrap_axis hφ]
       exact hN _ (hh y hy)) (by rwa [rep_norm])
   simpa only [axis_norm,mul_one,rep_norm] using h
-
-private theorem norm_unitTest_remainder (hr : 0 < r) (h₀ : r/16 ≤ b)
-    (χ : Torus → ℝ) (hM : ∀ z, flatDist z 0 ≤ b → ‖φ z‖ ≤ M)
-    (x : Torus) (hx : flatDist x 0 ≤ b) :
-    ‖unitTest hr χ φ x - χ x • φ x‖ ≤ ‖gradientX χ x‖ * (M*(flatDist x 0+r/16)/2) := by
-  rw [unitTest,add_sub_cancel_left]
-  exact (norm_crossVec_le _ _).trans
-    (mul_le_mul_of_nonneg_left (norm_curlLift_rep hr h₀ hM x hx) (norm_nonneg _))
 
 private theorem norm_unitTest_le (hr : 0 < r) (h₀ : r/16 ≤ b)
     (χ : Torus → ℝ) (hM : ∀ z, flatDist z 0 ≤ b → ‖φ z‖ ≤ M)

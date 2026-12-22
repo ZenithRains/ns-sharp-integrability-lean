@@ -119,29 +119,6 @@ private theorem raw_localres (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hℓ : 0 
     LinearMap.add_apply]
   abel
 
-private theorem sliceResidual_sum_of_eq {ι : Type} [Fintype ι] {Y : ι → Slice}
-    (D : ℝ) (hY : ∀ i, SmoothSlice (Y i)) (hy : SmoothSlice y) (he : ∑ i, Y i = y) :
-    (∑ i, sliceResidual D (hY i)) = sliceResidual D hy := by
-  ext φ
-  rw [LinearMap.sum_apply,sliceResidual_apply,← he,boxPair_finset D φ (fun i _ => hY i)]
-  rfl
-
-private theorem localResidual_sum {ι : Type} [Fintype ι] {Z W Y : ι → Slice}
-    (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hℓ : 0 < ℓ) (g : ℝ)
-    (hv : SmoothSlice v) (hz : SmoothSlice z) (hw : SmoothSlice w) (hy : SmoothSlice y)
-    (hZ : ∀ i, SmoothSlice (Z i)) (hW : ∀ i, SmoothSlice (W i)) (hY : ∀ i, SmoothSlice (Y i))
-    (ez : ∑ i, Z i = z) (ew : ∑ i, W i = w) (ey : ∑ i, Y i = y) (F G T : Residual) :
-    let C := gatedLayer n hR hD g
-    localResidual n hR hD hℓ g hv hz hw hy F G T =
-      -C (lowResidual hℓ F) - C (lowResidual hℓ G) + C T +
-        (∑ i, sliceResidual D (hY i)) +
-        (∑ i, advectionCommutator n hR hD hv (hZ i) (hW i)) +
-        stressResidual D (smooth_outerTensor hw hw) -
-        C (stressResidual D (smooth_outerTensor hz hz)) := by
-  subst z w y
-  rw [sliceResidual_sum_of_eq D hY hy rfl,← advectionCommutator_sum n hR hD hv hZ hW]
-  rfl
-
 end Fourier
 
 namespace Scheme
@@ -370,42 +347,6 @@ theorem localres (h : TimeCorrection hD k b ρ P Q J α β v F G U X Y)
       hg' h₀ ht.2.2.1
   exact ⟨hr,fun _ _ hX hA => hA.add_raw (hv t hm) (hw.smooth t hm) hX hW hr,ht.2.2.2.2⟩
 
-private theorem localres_sum {σ : ℝ} {R G₀ : ℝ → ℝ} {ψ : ℝ → Torus → ℝ}
-    (h : TimeCorrection hD k b ρ P Q J α β v F G U X Y)
-    (hX : ∀ w, BoundedPartialsOn (X w) α β) (hab : α ≤ β)
-    (m : MovingCut α β σ (relativeRadius D R) (deriv (relativeRadius D R))
-      (layerGate n D 13 17 R G₀) ψ) (ν : ℝ) :
-    let Z := fun w t => physicalCurl D (U w t)
-    let W := fun w => m.projected (Z w)
-    let A := fun w => m.linear D ν (Z w)
-    let z := totalVelocity D U
-    let hℓ := div_pos (wavelength_pos hD k) hD
-    ∀ᵐ t ∂volume.restrict (Icc α β),
-      ∃ (hZ : ∀ w, SmoothSlice (Z w t)) (hW : ∀ w, SmoothSlice (W w t))
-        (hA : ∀ w, SmoothSlice (A w t)),
-        ∀ (hR : 0 < R t) (hL : R t ≤ D/40) (hv₀ : SmoothSlice (v t))
-          (hz : SmoothSlice (z t)) (hw : SmoothSlice (m.projected z t))
-          (hy : SmoothSlice (m.linear D ν z t)),
-          let C := gatedLayer n hR hL (G₀ t)
-          localResidual n hR hL hℓ (G₀ t) hv₀ hz hw hy (F t) (G t) (h.residual t) =
-            -C (lowResidual hℓ (F t)) - C (lowResidual hℓ (G t)) + C (h.residual t) +
-            (∑ w, sliceResidual D (hA w)) +
-            (∑ w, advectionCommutator n hR hL hv₀ (hZ w) (hW w)) +
-            stressResidual D (smooth_outerTensor hw hw) -
-            C (stressResidual D (smooth_outerTensor hz hz)) := by
-  intro Z W A z hℓ
-  filter_upwards [h.linear_sum hX hab m ν,m.slope_outside,
-    ae_restrict_mem measurableSet_Icc] with t ha hd ht
-  have hZ (w) : SmoothSlice (Z w t) := (h.trace_band hX w).smooth t ht
-  have hW (w) : SmoothSlice (W w t) := smooth_leray (m.smooth_input ht (hZ w))
-  have hA (w) : SmoothSlice (A w t) :=
-    linearInput_smooth D ν (m.pos t) (m.radius t ht) m.small (m.smooth t ht)
-      hd.1 (m.support t ht) hd.2 (hZ w) _
-  refine ⟨hZ,hW,hA,?_⟩
-  intro hr hL hv hz hw hy
-  exact localResidual_sum n hr hL hℓ _ hv hz hw hy hZ hW hA rfl
-    ((h.moving_sum hX hab m).2.1 t ht).symm ha.symm _ _ _
-
 end Damped.TimeCorrection
 end CriticalNS
 
@@ -518,64 +459,6 @@ namespace Damped.TimeCorrection
 
 variable {α β ρ J t : ℝ} {k : ℕ} {hD : 0 < D} {v : Velocity} {F G : ℝ → Residual}
   {U X Y : Bands D (wavelength D k) → Velocity}
-
-private theorem residual_price (h : TimeCorrection hD k b ρ P Q J α β v F G U X Y)
-    (ht : t ∈ Icc α β) :
-    DualPrice D (h.residual t) (totalForcePrice D (wavelength D k) b ρ P Q J)
-      (totalMassPrice D (wavelength D k) b ρ P Q J) := by
-  rw [h.residual_eq ht]
-  exact DualPrice.of_stress hD (h.total t ht).stress
-
-private theorem local_prices (h : TimeCorrection hD k b ρ P Q J α β v F G U X Y)
-    (ht : t ∈ Icc α β) (n : ℕ) (hb : 1 ≤ b) (hR : 1 ≤ R) (hr : R ≤ D/40)
-    (hℓR : wavelength D k ≤ R) (hp : 0 ≤ P) (hq : 0 ≤ Q)
-    (he : EquivariantResidual (h.residual t)) (hz : Equivariant (totalVelocity D U t))
-    (hw : SmoothSlice w)
-    (hw' : w = g • leray (unitLocal (div_pos (zero_lt_one.trans_le hR) hD)
-      (layerCut n D R 13 17) (totalVelocity D U t))) :
-    let C := gatedLayer n (zero_lt_one.trans_le hR) hr g
-    let ℓ := wavelength D k
-    let p := loczPeakCost D ℓ P (layerCutCost n 13 17)
-    let q := loczMassCost D ℓ P Q (layerCutCost n 13 17)
-    let f := layerForceCost n 13 17
-    let s := layerStressCost n 13 17
-    let hZ := (h.total t ht).smooth
-    DualPrice D (C (h.residual t)) (|g| * (f * totalForcePrice D ℓ b ρ P Q J))
-      (|g| * (s * totalMassPrice D ℓ b ρ P Q J)) ∧
-    DualPrice D (C (stressResidual D (smooth_outerTensor hZ hZ)))
-      (|g| * (f * squareForce b ℓ P Q)) (|g| * (s * squareMass b ℓ P Q)) ∧
-    DualPrice D (stressResidual D (smooth_outerTensor hw hw))
-      (g^2 * squareForce b ℓ p q) (g^2 * squareMass b ℓ p q) := by
-  intro C ℓ p q f s hZ
-  have hR₀ := zero_lt_one.trans_le hR
-  have hB := zero_lt_one.trans_le hb
-  have hℓ := wavelength_pos hD k
-  have ht' := h.total t ht
-  have hs := DualPrice.square hD hB hℓ hp hq hZ ht'.solenoidal ht'.energy ht'.gradient
-  exact ⟨(h.residual_price ht).gated n hR₀ hr he g,
-    hs.gated n hR₀ hr ((equivariant_square hz).residual hD _) g,
-    DualPrice.projected_square n hD hℓ hb hR hr hℓR hp hq
-      (fun i => (h.zall i ht).2) hw hw'⟩
-
-private theorem local_defect_price (h : TimeCorrection hD k b ρ P Q J α β v F G U X Y)
-    (ht : t ∈ Icc α β) (n : ℕ) (hb : 1 ≤ b) (hR : 1 ≤ R) (hr : R ≤ D/40)
-    (hℓR : wavelength D k ≤ R) (hp : 0 ≤ P) (hq : 0 ≤ Q)
-    (he : EquivariantResidual (h.residual t)) (hz : Equivariant (totalVelocity D U t))
-    (hw : SmoothSlice w)
-    (hw' : w = g • leray (unitLocal (div_pos (zero_lt_one.trans_le hR) hD)
-      (layerCut n D R 13 17) (totalVelocity D U t))) :
-    let ℓ := wavelength D k
-    let p := loczPeakCost D ℓ P (layerCutCost n 13 17)
-    let q := loczMassCost D ℓ P Q (layerCutCost n 13 17)
-    let f := layerForceCost n 13 17
-    let s := layerStressCost n 13 17
-    DualPrice D (localDefect n (zero_lt_one.trans_le hR) hr g (h.residual t) (h.total t ht).smooth hw)
-      (|g| * (f * totalForcePrice D ℓ b ρ P Q J) + g^2 * squareForce b ℓ p q +
-        |g| * (f * squareForce b ℓ P Q))
-      (|g| * (s * totalMassPrice D ℓ b ρ P Q J) + g^2 * squareMass b ℓ p q +
-        |g| * (s * squareMass b ℓ P Q)) := by
-  obtain ⟨hT,hz',hw₂⟩ := h.local_prices ht n hb hR hr hℓR hp hq he hz hw hw'
-  exact (hT.add hw₂).sub hz'
 
 end Damped.TimeCorrection
 end CriticalNS
@@ -970,17 +853,6 @@ private theorem gated_polynomial {F S B₀ B₁ θ η₀ : ℝ} (hN : 2 ≤ N)
   rw [pow_add]
   ring
 
-private theorem gated_square_polynomial (hN : 2 ≤ N)
-    (hb : 0 < b) (hℓ : b^(-γ₂) ≤ ℓ) (hp : 0 ≤ P) (hq : 0 ≤ Q)
-    (hc : P*Q ≤ C * m N n ^ j) :
-    layerForceCost n 13 17 * squareForce b ℓ P Q ≤
-      activeForceBase * (C * sqrtBandFactor 0 * sqrtBandFactor 1) * m N n ^ (j + 2) * b ^ (-squareForceDecay) ∧
-    layerStressCost n 13 17 * squareMass b ℓ P Q ≤
-      activeStressBase * (C * (sqrtBandFactor 0) ^ 2) * m N n ^ (j + 4) * b ^ (-squareMassDecay) := by
-  obtain ⟨hf,hs⟩ := squarePrices_nonneg hb ((Real.rpow_pos_of_pos hb _).trans_le hℓ) hp hq
-  obtain ⟨hF,hS⟩ := square_polynomial hb hℓ hp hq hc
-  exact gated_polynomial hN hf hs hF hS
-
 private theorem gated_band_polynomial (hN : 2 ≤ N)
     (hb : 1 ≤ b) (hρ : 0 ≤ ρ) (hp : 0 ≤ P) (hq : 0 ≤ Q) (hj : 0 ≤ J)
     (hc : Fintype.card (Bands D ℓ) * publicBandConstant ρ P Q J ≤ C * m N n ^ j) :
@@ -1000,21 +872,6 @@ private theorem gated_band_polynomial (hN : 2 ≤ N)
   refine (mul_le_mul_of_nonneg_left (bandStress_margin hb hρ hp hq hj) hI).trans ?_
   rw [← mul_assoc]
   exact mul_le_mul_of_nonneg_right hc (by positivity)
-
-private theorem gated_total_polynomial (hN : 2 ≤ N)
-    (hb : 1 ≤ b) (hℓ : b^(-γ₂) ≤ ℓ) (hρ : 0 ≤ ρ) (hp : 0 ≤ P) (hq : 0 ≤ Q) (hj : 0 ≤ J)
-    (ha : P*Q ≤ A * m N n ^ i)
-    (hc : Fintype.card (Bands D ℓ) * publicBandConstant ρ P Q J ≤ C * m N n ^ j) :
-    layerForceCost n 13 17 * totalForcePrice D ℓ b ρ P Q J ≤
-      activeForceBase * (A * sqrtBandFactor 0 * sqrtBandFactor 1) * m N n ^ (i + 2) * b ^ (-squareForceDecay) +
-      activeForceBase * C * m N n ^ (j + 2) * b ^ (-forceDecay) ∧
-    layerStressCost n 13 17 * totalMassPrice D ℓ b ρ P Q J ≤
-      activeStressBase * (A * (sqrtBandFactor 0) ^ 2) * m N n ^ (i + 4) * b ^ (-squareMassDecay) +
-      activeStressBase * C * m N n ^ (j + 4) * b ^ (-stressDecay) := by
-  obtain ⟨hf,hs⟩ := gated_square_polynomial hN (zero_lt_one.trans_le hb) hℓ hp hq ha
-  obtain ⟨hF,hS⟩ := gated_band_polynomial hN hb hρ hp hq hj hc
-  simp only [totalForcePrice,totalMassPrice,mul_add]
-  exact ⟨add_le_add hf hF,add_le_add hs hS⟩
 
 @[expose] def projectedProduct (A X Y : ℝ) :=
   (loczPeakBase * A * Scale.refLayerScale^3 * X) * (loczMassBase * A * Scale.refLayerScale^3 * Y)

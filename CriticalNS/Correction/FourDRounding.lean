@@ -44,70 +44,15 @@ private theorem freeDirectionCount (s groups rows : Nat) (hs : 0 < s)
 section
 variable {E : Type} [IntModule E]
 
-/-- (3.15)–(3.17). The impulse is centered with the original mean.
-B only has to be additive and to factor through the projection. -/
-private theorem midpointJump (P B : E → E)
-    (add : ∀ x y, B (x + y) = B x + B y)
-    (factor : ∀ x, B (P x) = B x)
-    (source q mean : E) (balance : source + P mean = 0) :
-    B (source + q) - B (q - mean) = 0 := by
-  have hz := add 0 0
-  have h0 : B 0 = 0 := by simp only [AddCommMonoid.add_zero] at hz; grind
-  have h := add source (P mean)
-  rw [balance, h0, factor] at h
-  have hd := add (q - mean) mean
-  rw [AddCommGroup.sub_add_cancel] at hd
-  rw [add]
-  grind
-
-/-- (5.27). No commutativity or idempotence of the filters. -/
-private theorem orderedFilters (C S : E → E)
-    (sub : ∀ x y, C (x - y) = C x - C y)
-    (F target projected : E) (hF : C F = F) (hμ : C projected = projected) :
-    F - C (S target) = C ((F - target) + (target - S target)) ∧
-    S projected - C (S projected) =
-      (S projected - projected) - C (S projected - projected) := by
-  have : (F - target) + (target - S target) = F - S target := by grind
-  rw [this, sub, hF, sub, hμ]
-  grind
 end
 
 section
 variable {R : Type} [Lean.Grind.CommRing R] [LE R] [LT R] [IsLinearOrder R]
     [LawfulOrderLT R] [OrderedRing R]
 
-/-- §4.1. D is the old gap, θ is the *squared* cutoff, δ the next
-energy scale. In the high branch no upper bound on D is needed. -/
-private theorem nominalGap (D θ δ κ κ₂ : R) (hδ : 0 ≤ δ) (hk : κ ≤ κ₂)
-    (hθ : 0 ≤ θ) (hθ' : θ ≤ 1)
-    (branch : θ = 1 ∨ (κ * δ ≤ D ∧ D ≤ κ₂ * δ)) :
-    κ * δ ≤ D - θ * (D - κ * δ) ∧ D - θ * (D - κ * δ) ≤ κ₂ * δ := by
-  rcases branch with he | ⟨hl, hu⟩
-  · have hm := OrderedRing.mul_le_mul_of_nonneg_right hk hδ
-    rw [he]; grind
-  · have h₁ : 0 ≤ (1 - θ) * (D - κ * δ) := OrderedRing.mul_nonneg (by grind) (by grind)
-    have h₂ : 0 ≤ θ * (D - κ * δ) := OrderedRing.mul_nonneg hθ (by grind)
-    grind
-
-/-- §4.1. Both margins matter. Lower margin is κ−1, upper margin k−κ₂. -/
-private theorem actualGap (nominal error δ κ κ₂ k : R)
-    (lo : κ * δ ≤ nominal) (hi : nominal ≤ κ₂ * δ)
-    (loss : error ≤ (κ - 1) * δ) (gain : -(k - κ₂) * δ ≤ error) :
-    δ ≤ nominal - error ∧ nominal - error ≤ k * δ := by grind
-
 end
 section
 variable {R : Type} [Lean.Grind.CommRing R]
-/-- §5.2. Tensor symmetrization without dividing by two. -/
-private theorem antisymmetry (C : Nat → Nat → Nat → R)
-    (skew : ∀ i j k, C i j k = -C j i k) (i j k : Nat) :
-    let T := fun i j k => C i j k - C j k i + C k i j
-    T i j k + T i k j = 0 ∧ T i j k - T j i k = 2 * C i j k := by
-  have h₁ := skew i j k
-  have h₂ := skew j k i
-  have h₃ := skew k i j
-  dsimp
-  grind
 end
 end CriticalNS
 
@@ -481,32 +426,6 @@ theorem grouped_rounding (c : ∀ j, L j → R → ℝ) (p : ∀ j, L j → ℝ)
 
 end
 
-
-/-- Nonnegativity of Λ for a nonempty family of groups follows from the column bound and probability normalization. -/
-private theorem grouped_rounding_nonempty [Fintype J] [Nonempty J] {L : J → Type*}
-    [∀ j, Fintype (L j)] (c : ∀ j, L j → R → ℝ) (p : ∀ j, L j → ℝ)
-    (hp : ∀ j l, 0 ≤ p j l) (hs : ∀ j, ∑ l, p j l = 1)
-    (hc : ∀ j l, ∑ r, |c j l r| ≤ Λ) :
-    ∃ k : ∀ j, L j, ∀ r, |∑ j, (c j (k j) r - ∑ l, p j l * c j l r)| ≤ 2 * Λ := by
-  obtain ⟨j⟩ := ‹Nonempty J›
-  obtain ⟨l, _, _⟩ := exists_ne_zero_of_sum_ne_zero (show ∑ l, p j l ≠ 0 by rw [hs j]; norm_num)
-  exact grouped_rounding c p hp hs ((sum_nonneg fun _ _ => abs_nonneg _).trans (hc j l)) hc
-
-/-- Simultaneous selection for finitely many centered observables, allowing a distinct positive scale for each row. -/
-private theorem scaled_selection [Fintype J] {L : J → Type*} [∀ j, Fintype (L j)]
-    (c : ∀ j, L j → R → ℝ) (p : ∀ j, L j → ℝ) (s : R → ℝ)
-    (hp : ∀ j l, 0 ≤ p j l) (hs : ∀ j, ∑ l, p j l = 1)
-    (h0 : ∀ j r, ∑ l, p j l * c j l r = 0) (hscale : ∀ r, 0 < s r)
-    (hΛ : 0 ≤ Λ) (hc : ∀ j l, ∑ r, |c j l r| / s r ≤ Λ) :
-    ∃ k : ∀ j, L j, ∀ r, |∑ j, c j (k j) r| ≤ 2 * Λ * s r := by
-  obtain ⟨k, hk⟩ := grouped_rounding (fun j l r => c j l r / s r) p hp hs hΛ
-    (fun j l => by simpa only [abs_div, abs_of_pos (hscale _)] using hc j l)
-  refine ⟨k, fun r => ?_⟩
-  have hr := hk r
-  simp only [div_eq_mul_inv, ← mul_assoc, ← sum_mul, h0, zero_mul, sub_zero, abs_mul,
-    abs_inv, abs_of_pos (hscale r)] at hr
-  rw [← div_eq_mul_inv] at hr
-  exact (div_le_iff₀ (hscale r)).mp hr
 
 
 end CriticalNS.Rounding
@@ -1113,13 +1032,6 @@ private theorem commutatorScale_le (hB : 0 < B) (hd : 0 < d) (β : ℝ) :
   exact mul_le_of_le_one_right (by unfold balancedCost; positivity)
     (Real.rpow_le_one hs.le (sigma_le_one d) (by norm_num))
 
-private theorem commutatorScale_long (hd : 1 ≤ d) (B β : ℝ) :
-    commutatorScale B d β = B ^ ((2-2*β)/3) * d ^ (-(4/3 : ℝ)) := by
-  have hd' := zero_lt_one.trans_le hd
-  rw [commutatorScale, sigma, min_eq_right (inv_le_one_of_one_le₀ hd), mul_assoc,
-    ← Real.rpow_neg_one, ← Real.rpow_add hd']
-  norm_num
-
 theorem commutatorScale_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) :
     commutatorScale B d (3 / 2) ≤ B ^ (-Scale.commutatorDecay) ∧
     d⁻¹ * commutatorScale B d (3 / 2) ≤ B ^ (-Scale.commutatorForceDecay) := by
@@ -1188,26 +1100,6 @@ theorem TransportOn.commutator_heat_impulses (hv : TransportOn v a b)
   rw [Scale.τ_rpow hB, show Q * (√B * d^3 * sigma d) = Q * √B * d^3 * sigma d by ring,
     mul_assoc (commutatorConstant k z) (√B),
     commutatorScale_interpolation hB hd' hP hQ (3/2), ← mul_assoc]
-
-/-- Uniform powers for the total weighted error and its quotient by d; C may absorb actual
-selection losses, weight variations, discrete sampling terms, and low-frequency kernel constants. -/
-theorem commutator_public_bound {Z : ℝ≥0∞} {C c ν : ℝ}
-    (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) (hc : 0 < c) (hC : 0 ≤ C)
-    (hZ : Z ≤ ENNReal.ofReal (C * commutatorScale B d (3 / 2) * heatWindow d ν c a t)) :
-    Z ≤ ENNReal.ofReal (C * B ^ (-Scale.commutatorDecay) * c⁻¹) ∧
-    ENNReal.ofReal d⁻¹ * Z ≤ ENNReal.ofReal (C * B ^ (-Scale.commutatorForceDecay) * c⁻¹) := by
-  have hd' := (Real.rpow_pos_of_pos hB _).trans_le hd
-  have hs := sigma_pos hd'
-  have hm : 0 ≤ commutatorScale B d (3/2) := by unfold commutatorScale; positivity
-  obtain ⟨h₀, h₁⟩ := commutatorScale_public hB hd
-  have h := hZ.trans <| ENNReal.ofReal_le_ofReal <| mul_le_mul_of_nonneg_left
-    (heatWindow_le_inv hc d ν a t) (mul_nonneg hC hm)
-  refine ⟨h.trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left h₀ hC) (inv_nonneg.mpr hc.le))),
-    (mul_le_mul_right h (ENNReal.ofReal d⁻¹)).trans ?_⟩
-  rw [← ENNReal.ofReal_mul (inv_nonneg.mpr hd'.le), ← mul_assoc, mul_left_comm d⁻¹ C]
-  exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left h₁ hC) (inv_nonneg.mpr hc.le))
 
 end CriticalNS.Damped
 
@@ -1378,34 +1270,6 @@ theorem residualInput_at_time (hd : 0 < d) (hL : 0 < L) (ν t : ℝ) (G : Residu
     rfl
   rw [he (finite_heatBandSymbol hd hL ν 0) (finite_bandSymbol (div_pos hd hL))
     (heatBandSymbol_initial L d ν)]
-
-/-- Express atoms directly via band potentials of residuals; only columnwise finiteness is needed, with no uniform norm bound. -/
-private theorem residual_prefix_distribution {G : ι → Residual}
-    (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
-    (hv : ContinuousOn (Function.uncurry v) (Icc a b ×ˢ univ))
-    (hs : ∀ j ∈ I, s j ∈ Icc a b)
-    (hf : ∀ j ∈ I, forceNorm (G j) ≠ ∞) (hm : ∀ j ∈ I, stressNorm L (G j) ≠ ∞)
-    (hw : ∀ j ∈ I, ContDiff ℝ 1 (ω j)) (hw₀ : ∀ j ∈ I, ω j (s j) = 1)
-    (ν : ℝ) (l : List Axis) (x : Torus) :
-    let Y := fun j => residualInput hd hL ν (s j) (G j)
-    let P := fun r => partialsSlice l (prefixSolution L r₀ v a b I s ω Y r r) x
-    let D := fun r => partialsSlice l (prefixSlope ν L r₀ v a b I s ω Y r) x
-    IntegrableOn P (Icc a b) ∧ IntegrableOn D (Icc a b) ∧
-      ∀ φ : ℝ → ℝ, ContDiff ℝ 1 φ → φ b = 0 →
-        (∫ r in Icc a b, φ r • D r + deriv φ r • P r) =
-          ∑ j ∈ I, φ (s j) • partialsSlice l ((L / L^3) • vectorPotential
-            ((finite_bandSymbol (div_pos hd hL)).residual (G j))) x := by
-  let Y := fun j => residualInput hd hL ν (s j) (G j)
-  let R := fun j => max (forceNorm (G j)).toReal (stressNorm L (G j)).toReal
-  have hY (j : ι) (hj : j ∈ I) : HeatImpulse L d ν (s j) (R j) (Y j) := by
-    refine heatImpulse_of_residual hd hL ν _ (le_max_of_le_left ENNReal.toReal_nonneg) ?_ ?_
-    · exact (ENNReal.ofReal_toReal (hf j hj)).symm.le.trans
-        (ENNReal.ofReal_le_ofReal (le_max_left _ _))
-    · exact (ENNReal.ofReal_toReal (hm j hj)).symm.le.trans
-        (ENNReal.ofReal_le_ofReal (le_max_right _ _))
-  obtain ⟨hP, hD, he⟩ := prefix_distribution hd hL h₀ hv hs hY hw hw₀ l x
-  refine ⟨hP, hD, fun φ hφ hb => (he φ hφ hb).trans ?_⟩
-  exact Finset.sum_congr rfl fun j _ => by unfold Y; rw [residualInput_at_time]
 
 end CriticalNS.Damped
 

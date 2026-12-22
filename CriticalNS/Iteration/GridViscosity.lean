@@ -48,9 +48,6 @@ variable {u : Slice} {P S ν : ℝ}
 theorem velocityTensor_smooth (D : ℝ) (hu : SmoothSlice u) : SmoothTensor (velocityTensor D u) :=
   fun i j => smooth_physicalDiff hu D j i
 
-private theorem velocityTensor_value (D : ℝ) (u : Slice) (x : Torus) :
-    tensorValue (velocityTensor D u) x = spatialGradient D u x := rfl
-
 private theorem velocityTensor_div (D : ℝ) (hu : SmoothSlice u) :
     physicalDiv D (velocityTensor D u) = physicalLaplace D u := by
   rw [physicalDiv,tensorDiv,Finset.smul_sum,physicalLaplace_eq hu]
@@ -180,29 +177,6 @@ private theorem gridProfileLog_bound (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < 
     (add_le_add le_rfl ((Real.log_le_log (one_div_pos.mpr h) ?_).trans (le_max_right _ _)))
   rw [div_le_div_iff₀ h (mul_pos hl (gridRadiusLower_pos Q)),one_mul,mul_left_comm b]
   exact mul_le_mul_of_nonneg_left (gridRadius_lower hb hd hi) hl.le
-
-private theorem gridWave_mass (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
-    (hK : K.rOut ≤ 1)
-    (hr : ∀ i ∈ activeOrbits Q d b m e G z t, l*gridRadius Q d b z i ≤ 1/100)
-    (hm : 0 < m) (hG : ∀ s, G s ≤ 10) :
-    (∫ x, ‖gridWave l Q d b m e G z K X t x‖ ∂boxVolume l) ≤
-      48 * (waveMassCost gridMass (gridProfileLog l b Q) * τ b) := by
-  have hu := gridCopy_active_smooth (X := X) hb hl hd hK hr
-  have hv := velocityCost_pos
-  have hw := gridMass_pos
-  have ht := τ_pos hb
-  have hL := zero_lt_one.trans_le (gridProfileLog_ge l b Q)
-  rw [gridWave_active_sum hb]
-  refine active_integral_bound hb (by unfold waveMassCost; positivity) (fun p =>
-    (hu p).continuous) ?_
-  intro p
-  have hi := gridCopy_active_mem p.property
-  have hs := hr _ (copies_mem.mp p.property)
-  have h := wave_mass_bound hl (gridRadius_pos hb hd Q hi) hs hK (gridCopyDir_norm z p.val)
-    (gridAmplitude_mass (t := t) (e := e) hb hd hm hG hi) hL.le
-    (gridProfileLog_bound hb hl hd hi hs) (gridCopyPos l X t p.val)
-  exact (le_add_of_nonneg_right (integral_nonneg fun x =>
-    mul_nonneg (div_nonneg (flatDist_nonneg _ _) hl.le) (norm_nonneg _))).trans h
 
 private theorem gridAmplitude_over_radius (hb : 0 < b) (hd : ∀ k, 0 < d k)
     (hm : 0 < m) (hG : ∀ s, G s ≤ 10) (hi : i ∈ selectedOrbits z) :
@@ -590,31 +564,6 @@ private theorem gridSelfStress_price (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/
   rw [show C / gridRadiusLower Q * b^(1-σ) = C * b^(-σ) / gridRadiusLower Q * b by
     rw [sub_eq_add_neg,Real.rpow_add hb',Real.rpow_one]; ring]
   exact stressWeight_price hl hb' (gridRadiusLower_pos _) hT h
-
-private theorem gridSelfStress_public (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
-    (hK : K.rOut ≤ 1/b^4) (hd : ∀ k, b^(-γ₂) ≤ d k)
-    (hs : 100*(D*gridRadiusUpper Q) ≤ b^(2-γ₂/3))
-    (hn : (∑ i ∈ openOrbits b z t, nominal orbitCount CV (gridRadius Q d b z i)
-      (gridAmplitude Q d b m e G z i t)) ≤ M)
-    (hT : SmoothTensor (gridSelfStress l Q d b m e G z K X t)) :
-    let C := defectPrice (M / CV) D (gridRadiusUpper Q) (gridProfileLog l b Q)
-    DualPrice l⁻¹ (stressResidual l⁻¹ hT) (C / gridRadiusLower Q * b ^ (-selfForceDecay))
-      (C * b ^ (-selfStressDecay)) := by
-  intro C
-  have h := gridSelfStress_price (X := X) hb hl hl' hK γ₂_nonneg hd hs hn
-    selfStressDecay_le_eight (by unfold selfStressDecay; linarith)
-  rw [show (1 : ℝ) - selfStressDecay = -selfForceDecay by
-    unfold selfStressDecay selfForceDecay; ring] at h
-  exact DualPrice.of_stress (inv_pos.mpr hl) h
-
-private theorem gridNominal_le_ten (hm : 0 < m) (hG : G s ≤ 10)
-    (hn : (∑ i ∈ openOrbits b z (τ b*s), nominal orbitCount CV (gridRadius Q d b z i)
-      (gridAmplitude Q d b m e G z i (τ b*s))) = Energy.target m (e s) (G s)^2) :
-    (∑ i ∈ openOrbits b z (τ b*s), nominal orbitCount CV (gridRadius Q d b z i)
-      (gridAmplitude Q d b m e G z i (τ b*s))) ≤ 10 := by
-  rw [hn]
-  exact (pow_le_pow_left₀ (Energy.target_nonneg _ _ _) (Energy.target_le hm hG _) 2).trans_eq
-    (Real.sq_sqrt (by norm_num))
 
 end CriticalNS.Scheme
 
@@ -1678,20 +1627,6 @@ private theorem restore_laplace (h : ∀ t, SmoothSlice (V t)) (hb : 0 < b) (hl 
   simp only [restoreVelocity,pullVelocity,laplacianSlice_smul (h _),Pi.smul_apply,norm_smul,
     Real.norm_of_nonneg (U_pos hb hl).le,integral_const_mul]
   rw [U,div_eq_mul_inv,one_div,mul_assoc]
-
-private theorem physical_grid_time (hb : 0 < b) (hl : 0 < l) (he : b*l = a) (s : ℝ) :
-    spacing b a * s = timeUnit b l * (τ b * s) := by
-  subst a
-  rw [← time_spacing hb hl]
-  ring
-
-private theorem restore_gap (hb : 0 < b) (hl : 0 < l) (he : b*l = a)
-    (hg : ∀ s, gap (E (spacing b a * s)) r (∫ x, ‖(U b l • V (τ b*s)) x‖^2 ∂dx)) :
-    ∀ s, gap (E s) r (energy (restoreVelocity b l V) s) := by
-  intro s
-  have h := hg (((timeUnit b l)⁻¹*s)/τ b)
-  rwa [physical_grid_time hb hl he,mul_div_cancel₀ _ (τ_pos hb).ne',
-    mul_inv_cancel_left₀ (timeUnit_pos hb hl).ne'] at h
 
 
 end CriticalNS.Scheme

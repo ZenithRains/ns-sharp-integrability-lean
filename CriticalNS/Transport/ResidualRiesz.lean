@@ -142,9 +142,6 @@ theorem mem_projectedTests (u : Slice) :
   · rintro ⟨hs, hm, hd⟩
     exact ⟨hs, leray_eq_self hm hd⟩
 
-private theorem projectTest_self (φ : SpatialTest) :
-    projectTest φ.val (test_smooth φ) = φ := Subtype.ext (test_projected φ)
-
 theorem partialSlice_sub {u v : Slice} (hu : SmoothSlice u) (hv : SmoothSlice v) (j : Axis) :
     partialSlice j (u-v) = partialSlice j u - partialSlice j v := by
   ext x i
@@ -197,8 +194,6 @@ theorem continuous_spatialGradient (D : ℝ) {φ : Slice} (hφ : SmoothSlice φ)
 
 variable {D B C : ℝ} {G : Residual}
 
-private theorem forceTest_apply (φ : SpatialTest) (x : Torus) : forceTest φ x = φ.val x := rfl
-
 theorem stressTest_apply (D : ℝ) (φ : SpatialTest) (x : Torus) :
     stressTest D φ x = -spatialGradient D φ.val x := rfl
 
@@ -243,16 +238,6 @@ theorem stressNorm_bound (hB : 0 ≤ B) (h : stressNorm D G ≤ ENNReal.ofReal B
     (φ : SpatialTest) (hb : ∀ x, ‖spatialGradient D φ.val x‖ ≤ C) : |G φ| ≤ B * C :=
   (dualSize_bound (J := stressTest D) hB h φ).trans
     (mul_le_mul_of_nonneg_left ((stressTest_norm_le_iff D φ).mpr hb) hB)
-
-private theorem force_extension (h : forceNorm G ≠ ∞) :
-    ∃ L : C(Torus, Vec) →L[ℝ] ℝ, (∀ φ, L (forceTest φ) = G φ) ∧
-      ENNReal.ofReal ‖L‖ = forceNorm G :=
-  dualSize_extension (J := forceTest) h
-
-private theorem stress_extension (h : stressNorm D G ≠ ∞) :
-    ∃ L : C(Torus, StressSpace) →L[ℝ] ℝ, (∀ φ, L (stressTest D φ) = G φ) ∧
-      ENNReal.ofReal ‖L‖ = stressNorm D G :=
-  dualSize_extension (J := stressTest D) h
 
 
 end CriticalNS.Fourier
@@ -535,73 +520,7 @@ variable {X : Type*} [MeasurableSpace X] {H : Type*} [NormedAddCommGroup H] [Inn
 @[expose] def vectorPairing (σ : VectorMeasure X H) (f : X → H) : ℝ :=
   σ.integral f (innerSL ℝ)
 
-private theorem integrable_inner_unit (hw : Integrable w μ) (hp : ∀ᵐ x ∂μ, ‖w x‖ = 1)
-    {f : X → H} (hf : Integrable f μ) :
-    Integrable (fun x => ⟪f x, w x⟫) μ := by
-  refine hf.norm.mono' (hf.aestronglyMeasurable.inner hw.aestronglyMeasurable) ?_
-  filter_upwards [hp] with x hx
-  exact (norm_inner_le_norm _ _).trans_eq (by rw [hx, mul_one])
-
-private theorem continuous_inner_unit (hw : Integrable w μ) (hp : ∀ᵐ x ∂μ, ‖w x‖ = 1) :
-    Continuous (fun f : Lp H 1 μ => ∫ x, ⟪f x, w x⟫ ∂μ) := by
-  refine (LipschitzWith.of_dist_le_mul (K := 1) ?_).continuous
-  intro f g
-  rw [NNReal.coe_one, one_mul, dist_eq_norm, L1.dist_eq_integral_dist, ← integral_sub
-    (integrable_inner_unit hw hp (L1.integrable_coeFn f))
-    (integrable_inner_unit hw hp (L1.integrable_coeFn g))]
-  simp_rw [dist_eq_norm]
-  refine norm_integral_le_of_norm_le ((L1.integrable_coeFn f).sub (L1.integrable_coeFn g)).norm ?_
-  filter_upwards [hp] with x hx
-  rw [← inner_sub_left]
-  change ‖⟪f x - g x, w x⟫‖ ≤ ‖f x - g x‖
-  exact (norm_inner_le_norm _ _).trans_eq (by rw [hx, mul_one])
-
-private theorem continuous_vectorPairing (he : σ.variation = μ) :
-    Continuous (fun f : Lp H 1 μ => vectorPairing σ f) := by
-  subst μ
-  exact VectorMeasure.continuous_integral
-
 variable [CompleteSpace H]
-
-private theorem variation_polar (hw : Integrable w μ) (hp : ∀ᵐ x ∂μ, ‖w x‖ = 1) :
-    (μ.withDensityᵥ w).variation = μ := by
-  rw [Measure.variation_withDensityᵥ hw]
-  refine (withDensity_congr_ae ?_).trans withDensity_one
-  filter_upwards [hp] with x hx
-  rw [← ofReal_norm, hx, ENNReal.ofReal_one, Pi.one_apply]
-
-private theorem vectorPairing_polar (hw : Integrable w μ) (hp : ∀ᵐ x ∂μ, ‖w x‖ = 1)
-    {f : X → H} (hf : Integrable f μ) :
-    vectorPairing (μ.withDensityᵥ w) f = ∫ x, ⟪f x, w x⟫ ∂μ := by
-  let σ := μ.withDensityᵥ w
-  have he : σ.variation = μ := variation_polar hw hp
-  have hi {g : X → H} (hg : Integrable g μ) : σ.Integrable g := by
-    change Integrable g σ.variation
-    rwa [he]
-  apply hf.induction (P := fun f => vectorPairing σ f = ∫ x, ⟪f x, w x⟫ ∂μ)
-  · intro c s hs hfin
-    have : IsFiniteMeasure (σ.variation.restrict s) := by
-      rw [he]
-      exact ⟨by simpa using hfin⟩
-    have hid : (fun x => ⟪s.indicator (fun _ => c) x, w x⟫) =
-        s.indicator (fun x => ⟪c, w x⟫) := by
-      funext x
-      by_cases hx : x ∈ s <;> simp [hx]
-    rw [vectorPairing, VectorMeasure.integral_indicator_const _ hs, hid,
-      integral_indicator hs, integral_inner hw.integrableOn c]
-    change ⟪c, (μ.withDensityᵥ w) s⟫ = _
-    rw [withDensityᵥ_apply hw hs]
-  · intro g k _ hg hk he₁ he₂
-    rw [vectorPairing, VectorMeasure.integral_add (hi hg) (hi hk)]
-    simp only [Pi.add_apply, inner_add_left]
-    rw [integral_add (integrable_inner_unit hw hp hg) (integrable_inner_unit hw hp hk),
-      ← he₁, ← he₂]
-    rfl
-  · exact isClosed_eq (continuous_vectorPairing he) (continuous_inner_unit hw hp)
-  · intro g k hgk _ hg
-    have heq : g =ᵐ[σ.variation] k := by rwa [he]
-    exact (VectorMeasure.integral_congr_ae heq.symm).trans (hg.trans (integral_congr_ae
-      (hgk.mono (fun x hx => congrArg (fun y => ⟪y, w x⟫) hx))))
 
 end Pairing
 
@@ -612,47 +531,9 @@ section Minimum
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
   {J : V →ₗ[ℝ] C(Torus, H)} {G : V →ₗ[ℝ] ℝ}
 
-omit [CompleteSpace H] in
-private theorem dualSize_le_variation [IsFiniteMeasure σ.variation]
-    (h : ∀ v, vectorPairing σ (J v) = G v) : dualSize J G ≤ σ.variation univ := by
-  have he : σ.variation univ = ENNReal.ofReal (σ.variation.real univ) :=
-    (ENNReal.ofReal_toReal (measure_ne_top _ _)).symm
-  rw [he, dualSize_le_iff measureReal_nonneg]
-  intro v hv
-  rw [← h v, ← Real.norm_eq_abs]
-  have h₁ : ∀ᵐ x ∂σ.variation, ‖J v x‖ ≤ 1 :=
-    ae_of_all _ fun x => ((J v).norm_coe_le_norm x).trans hv
-  refine (VectorMeasure.norm_integral_le_of_norm_le_const (B := innerSL ℝ) h₁).trans ?_
-  rw [one_mul]
-  exact (mul_le_mul_of_nonneg_right (norm_innerSL_le ℝ) measureReal_nonneg).trans_eq (one_mul _)
-
-private theorem dualSize_minimum (h : dualSize J G ≠ ∞) :
-    IsLeast {a : ℝ≥0∞ | ∃ σ : VectorMeasure Torus H, IsFiniteMeasure σ.variation ∧
-      (∀ v, vectorPairing σ (J v) = G v) ∧ σ.variation univ = a} (dualSize J G) := by
-  obtain ⟨μ, hμ, he, u, hu, hp, hi⟩ := dualSize_polar_rep h
-  constructor
-  · have hv := variation_polar hu hp
-    refine ⟨μ.withDensityᵥ u, by rw [hv]; exact hμ, fun v => ?_, by rw [hv, he]⟩
-    exact (vectorPairing_polar hu hp ((J v).continuous.integrable_of_hasCompactSupport
-      (.of_compactSpace _))).trans (hi v)
-  · rintro a ⟨σ, hσ, hs, rfl⟩
-    exact dualSize_le_variation hs
-
 end Minimum
 
 /-! Force representation (2.3) over real vector measures of finite total variation. -/
-private theorem forceNorm_minimum {G : Residual} (h : forceNorm G ≠ ∞) :
-    IsLeast {a : ℝ≥0∞ | ∃ σ : VectorMeasure Torus Vec, IsFiniteMeasure σ.variation ∧
-      (∀ φ : SpatialTest, vectorPairing σ φ.val = G φ) ∧ σ.variation univ = a} (forceNorm G) :=
-  dualSize_minimum (J := forceTest) h
-
-/-- Stress representation (2.3): matrices are packed columnwise with a minus sign on the test gradient, without symmetry assumptions on the stress. -/
-private theorem stressNorm_minimum {G : Residual} {D : ℝ} (h : stressNorm D G ≠ ∞) :
-    IsLeast {a : ℝ≥0∞ | ∃ σ : VectorMeasure Torus StressSpace, IsFiniteMeasure σ.variation ∧
-      (∀ φ : SpatialTest, vectorPairing σ (fun x => -spatialGradient D φ.val x) = G φ) ∧
-      σ.variation univ = a} (stressNorm D G) :=
-  dualSize_minimum (J := stressTest D) h
-
 theorem forceNorm_le_mass {G : Residual} {u : Slice} (hu : Integrable u μ)
     (he : ∀ φ : SpatialTest, (∫ x, ⟪φ.val x, u x⟫ ∂μ) = G φ) :
     forceNorm G ≤ ENNReal.ofReal (∫ x, ‖u x‖ ∂μ) :=
@@ -803,34 +684,8 @@ theorem FiniteSymbol.residual_projected (hm : FiniteSymbol m) (hz : m 0 = 0)
   rw [hm.residual_of_force hz hu he, leray_idempotent (hm.smooth_vectorDensity hu)]
 
 
-private theorem FiniteSymbol.residual_projected_of_stress (hm : FiniteSymbol m)
-    (h : stressNorm D G ≠ ∞) : leray (hm.residual G) = hm.residual G := by
-  obtain ⟨μ, _, _, R, hR, _, he⟩ := stressNorm_density h
-  have hs (j : Axis) := (hm.deriv j).smooth_vectorDensity (integrable_column hR j)
-  rw [hm.residual_of_stress hR he, leray_sum _
-    (w := fun j => D⁻¹ • leray (vectorDensity (derivSymbol j m) μ (column R j)))
-    (fun j _ => (smooth_leray (hs j)).smul _)]
-  exact Finset.sum_congr rfl fun j _ => by
-    rw [leray_smul (smooth_leray (hs j)), leray_idempotent (hs j)]
-
 @[expose] def FiniteSymbol.physicalResidual (hm : FiniteSymbol m) (D : ℝ) (G : Residual) : Slice :=
   (D^3)⁻¹ • hm.residual G
-
-private theorem FiniteSymbol.physicalL1_residual (hm : FiniteSymbol m) (hD : 0 < D) (G : Residual) :
-    physicalL1 D (hm.physicalResidual D G) = ∫ x, ‖hm.residual G x‖ ∂dx := by
-  rw [FiniteSymbol.physicalResidual, physicalL1_smul, abs_of_pos (inv_pos.mpr (pow_pos hD 3)),
-    mul_inv_cancel₀ (pow_ne_zero _ hD.ne'), one_mul]
-
-private theorem FiniteSymbol.physicalResidual_box (hm : FiniteSymbol m) (hz : m 0 = 0)
-    (hD : 0 < D) (hu : Integrable u dx)
-    (he : ∀ φ : SpatialTest, (∫ x, ⟪φ.val x, u x⟫ ∂Chart.boxVolume D⁻¹) = G φ) :
-    hm.physicalResidual D G = leray (vectorMultiplier m u) := by
-  have hi : Integrable u (Chart.boxVolume D⁻¹) := by
-    rw [Chart.boxVolume]
-    exact hu.smul_measure ENNReal.ofReal_ne_top
-  rw [FiniteSymbol.physicalResidual, hm.residual_of_force hz hi he,
-    vectorDensity_boxVolume hD, hm.vectorDensity_dx hu, leray_smul (hm.smooth_vector u),
-    inv_smul_smul₀ (pow_ne_zero _ hD.ne')]
 
 theorem FiniteSymbol.residual_force_L1 (hm : FiniteSymbol m) (hz : m 0 = 0)
     (h : forceNorm G ≠ ∞) :
@@ -868,61 +723,9 @@ theorem FiniteSymbol.residual_stress_L1 (hm : FiniteSymbol m) (hD : 0 < D)
     _ ≤ _ := mul_le_mul_of_nonneg_left (sum_integral_column_le hR) (mul_nonneg (inv_pos.mpr hD).le hc)
 
 
-private theorem exists_leray_band_L1 (js : List Axis) :
-    ∃ C > (0:ℝ), ∀ r : ℝ, 0 < r →
-      (∫ x, lerayMajorant (derivsSymbol js (bandSymbol r)) x ∂dx) ≤ C / r^js.length := by
-  obtain ⟨C, hC, hb⟩ := annularSupport_bandProfile.leray_L1 smooth_bandProfile
-    (by norm_num : (0:ℝ) < 1/4) 0 js
-  refine ⟨C, hC, fun r hr => ?_⟩
-  simpa [mixedHeatSymbol, timeSymbol_zero, heatSymbol_zero, heatFactor, div_eq_mul_inv] using
-    hb (finite_bandSymbol hr) hr (by norm_num : (0:ℝ) ≤ 1 * 0) (bandSymbol_sample r)
-
-private theorem exists_leray_band_deriv_L1 :
-    ∃ C > (0:ℝ), ∀ r : ℝ, 0 < r → ∀ j,
-      (∫ x, lerayMajorant (derivSymbol j (bandSymbol r)) x ∂dx) ≤ C / r := by
-  choose C hC hb using fun j => exists_leray_band_L1 [j]
-  obtain ⟨l, _, hl⟩ := Finset.univ.exists_max_image C Finset.univ_nonempty
-  refine ⟨C l, hC l, fun r hr j => ?_⟩
-  have h := hb j r hr
-  simp only [derivsSymbol, List.length_cons, List.length_nil, zero_add, pow_one] at h
-  exact h.trans (div_le_div_of_nonneg_right (hl _ (Finset.mem_univ _)) hr.le)
-
 /-- Action of the physical band on a projected distribution; the definition is independent of any representing measure. -/
 @[expose] def residualBand {D d : ℝ} (hd : 0 < d) (hD : 0 < D) (G : Residual) : Slice :=
   (finite_bandSymbol (div_pos hd hD)).physicalResidual D G
-
-/-- Estimate (2.28) of the manuscript, allowing either norm to be ∞ and retaining separate constants for the two terms. -/
-private theorem residualBand_estimates :
-    ∃ C₀ > (0:ℝ), ∃ C₁ > (0:ℝ), ∀ {D d : ℝ} (hd : 0 < d) (hD : 0 < D) (G : Residual),
-      ENNReal.ofReal (physicalL1 D (residualBand hd hD G)) ≤
-        min (ENNReal.ofReal C₀ * forceNorm G) (ENNReal.ofReal (C₁/d) * stressNorm D G) := by
-  obtain ⟨A, hA, ha⟩ := exists_leray_band_L1 []
-  obtain ⟨B, hB, hb⟩ := exists_leray_band_deriv_L1
-  refine ⟨A, hA, B * Real.sqrt 3, by positivity, ?_⟩
-  intro D d hd hD G
-  have hr := div_pos hd hD
-  have hm := finite_bandSymbol hr
-  rw [residualBand, hm.physicalL1_residual hD]
-  refine le_min ?_ ?_
-  · by_cases hf : forceNorm G = ∞
-    · rw [hf, ENNReal.mul_top (ENNReal.ofReal_pos.mpr hA).ne']
-      exact le_top
-    have hK := ha _ hr
-    simp only [derivsSymbol, List.length_nil, pow_zero, div_one] at hK
-    have he := (hm.residual_force_L1 (bandSymbol_zero _) hf).trans
-      (mul_le_mul_of_nonneg_right hK ENNReal.toReal_nonneg)
-    exact (ENNReal.ofReal_le_ofReal he).trans_eq (by
-      rw [ENNReal.ofReal_mul hA.le, ENNReal.ofReal_toReal hf])
-  · have hc : 0 < B * Real.sqrt 3 / d := by positivity
-    by_cases hf : stressNorm D G = ∞
-    · rw [hf, ENNReal.mul_top (ENNReal.ofReal_pos.mpr hc).ne']
-      exact le_top
-    have he := hm.residual_stress_L1 hD hf (div_pos hB hr).le (hb _ hr)
-    have hs : D⁻¹ * (B / (d/D)) * (Real.sqrt 3 * (stressNorm D G).toReal) =
-        B * Real.sqrt 3 / d * (stressNorm D G).toReal := by field_simp
-    rw [hs] at he
-    exact (ENNReal.ofReal_le_ofReal he).trans_eq (by
-      rw [ENNReal.ofReal_mul hc.le, ENNReal.ofReal_toReal hf])
 
 end CriticalNS.Fourier
 

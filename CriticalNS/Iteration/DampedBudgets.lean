@@ -42,38 +42,6 @@ theorem density_path_smooth {R : ℝ → ℝ} (hR : ∀ s, 0 < R s) (hc : ContDi
   exact ((hi.pow 3).inv (fun p => pow_ne_zero _ (hR p.1).ne')).mul
     ((density_smooth zero_lt_one).comp hu)
 
-private theorem integral_rateProfile : (∫ x, rateProfile x) = 0 := by
-  let R := fun t : ℝ => 1 + t / (1+t^2)
-  have hR (s : ℝ) : 0 < R s := by
-    rw [show R s = (1+s^2+s)/(1+s^2) by unfold R; field_simp]
-    exact div_pos (by nlinarith [sq_nonneg (s+1/2)]) (by positivity)
-  have hR' (s : ℝ) : R s ≤ 2 := by
-    unfold R
-    rw [← le_sub_iff_add_le',div_le_iff₀ (by positivity)]
-    nlinarith [sq_nonneg (s-1/2)]
-  have hc : ContDiff ℝ ∞ R := contDiff_const.add
-    (contDiff_id.div (contDiff_const.add (contDiff_id.pow 2)) (fun s => by
-      change 1+s^2 ≠ (0:ℝ)
-      positivity))
-  have ht : HasDerivAt R 1 0 := by
-    have h := hasDerivAt_id' (0:ℝ)
-    refine ((h.div ((h.pow 2).const_add 1) (by norm_num)).const_add 1).congr_deriv ?_
-    norm_num
-  have hp := HarmonicMean.scale_deriv_compact (A:=fun s x => density (hR s) x)
-    (B:=rateProfile) (t:=0) (density_path_smooth hR hc) (by
-      intro s y hy
-      apply image_eq_zero_of_notMem_tsupport
-      rw [density_tsupport,mem_closedBall,dist_zero_right]
-      linarith [hR' s]) (fun x => by
-        refine (density_hasDerivAt hR ht x).congr_deriv ?_
-        simp [densityRate,R])
-  simp_rw [density_unit] at hp
-  exact hp.unique (hasDerivAt_const _ _)
-
-private theorem integral_densityRate {r : ℝ} (hr : 0 < r) : (∫ x, densityRate hr x) = 0 := by
-  unfold densityRate
-  rw [integral_const_mul,Measure.integral_comp_inv_smul_of_nonneg volume rateProfile hr.le,
-    integral_rateProfile,smul_zero,mul_zero]
 end CriticalNS.Bogovskii
 
 end Shard_BogovskiiRateZero
@@ -305,10 +273,6 @@ theorem squareForce_margin (hB : 0 < B) (hℓ : B ^ (-Scale.γ₂) ≤ ℓ)
 @[expose] def publicBandConstant (ρ P Q K : ℝ) :=
   (1 + √2) * K + (4 + √2) * curlPrice ρ P Q + (4 * fineValue + fineSlope) * P
 
-@[expose] def publicErrorConstant (L ℓ ρ P Q K : ℝ) :=
-  P * Q * (sqrtBandFactor 0 * sqrtBandFactor 1 + 2 * (sqrtBandFactor 0) ^ 2) +
-    Fintype.card (Bands L ℓ) * publicBandConstant ρ P Q K
-
 theorem bandPrice_public (hB : 1 ≤ B) (hρ : 0 ≤ ρ)
     (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hK : 0 ≤ K) :
     bandForcePrice B ρ P Q K + bandStressPrice B ρ P Q K + bandPairPrice B ρ P Q ≤
@@ -336,52 +300,6 @@ theorem bandPrice_public (hB : 1 ≤ B) (hρ : 0 ≤ ρ)
   unfold publicBandConstant
   ring
 
-private theorem totalErrorPrice_public (hB : 1 ≤ B) (hℓ : B ^ (-Scale.γ₂) ≤ ℓ)
-    (hρ : 0 ≤ ρ) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hK : 0 ≤ K) (L : ℝ) :
-    totalErrorPrice L ℓ B ρ P Q K ≤ publicErrorConstant L ℓ ρ P Q K * B ^ (-Scale.forceDecay) := by
-  have hb := zero_lt_one.trans_le hB
-  have h₀ := sqrtBandFactor_pos 0
-  have h₁ := sqrtBandFactor_pos 1
-  have hf := (squareForce_margin hb hℓ hP hQ).trans
-    (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hB
-      (neg_le_neg Scale.forceDecay_lt_squareForceDecay.le)) (by positivity))
-  have hm := (squareMass_margin hb hℓ hP hQ).trans
-    (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hB
-      (neg_le_neg Scale.forceDecay_lt_squareMassDecay.le)) (by positivity))
-  have hp := mul_le_mul_of_nonneg_left (bandPrice_public hB hρ hP hQ hK)
-    (Nat.cast_nonneg (Fintype.card (Bands L ℓ)))
-  refine le_trans (le_of_eq ?_) ((add_le_add (add_le_add hf (add_le_add hm hm)) hp).trans_eq ?_)
-  · unfold totalErrorPrice totalForcePrice totalMassPrice totalPairPrice
-    ring
-  unfold publicErrorConstant
-  ring
-
-theorem totalErrorPrice_margin {C e : ℝ} (hB : 1 ≤ B) (hℓ : B ^ (-Scale.γ₂) ≤ ℓ)
-    (hρ : 0 ≤ ρ) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hK : 0 ≤ K)
-    (hc : publicErrorConstant L ℓ ρ P Q K ≤ C * B ^ e) :
-    totalErrorPrice L ℓ B ρ P Q K ≤ C * B ^ (e - Scale.forceDecay) := by
-  have hb := zero_lt_one.trans_le hB
-  refine (totalErrorPrice_public hB hℓ hρ hP hQ hK L).trans
-    ((mul_le_mul_of_nonneg_right hc (by positivity)).trans_eq ?_)
-  rw [mul_assoc, ← Real.rpow_add hb, sub_eq_add_neg]
-
-private theorem TimeCorrection.zerr_public
-    {v : Velocity} {F G : ℝ → Residual} {n : ℕ} {hL : 0 < L}
-    {V H E : Bands L (wavelength L n) → Velocity}
-    (h : TimeCorrection hL n B ρ P Q K a b v F G V H E)
-    (hB : 1 ≤ B) (hℓ : B ^ (-Scale.γ₂) ≤ wavelength L n)
-    (hρ : 0 ≤ ρ) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hK : 0 ≤ K)
-    {C : ℝ} (hc : publicErrorConstant L (wavelength L n) ρ P Q K ≤ C * B ^ Scale.publicErrorDecay)
-    {t : ℝ} (ht : t ∈ Icc a b) :
-    let z := totalVelocity L V
-    forceNorm (h.residual t) + stressNorm L (h.residual t) +
-      ENNReal.ofReal |∫ x, ⟪v t x, z t x⟫ ∂boxVolume L⁻¹| + ENNReal.ofReal (physicalEnergy L (z t)) ≤
-      ENNReal.ofReal (C * B ^ (-Scale.publicErrorDecay)) := by
-  refine (h.zerr ht).trans (ENNReal.ofReal_le_ofReal ?_)
-  have h₀ := totalErrorPrice_margin hB hℓ hρ hP hQ hK hc
-  rwa [show Scale.publicErrorDecay - Scale.forceDecay = -Scale.publicErrorDecay by
-    unfold Scale.publicErrorDecay; ring] at h₀
-
 end CriticalNS.Damped
 
 end Shard_DampedPublic
@@ -404,37 +322,6 @@ open CriticalNS.Damped CriticalNS.Fourier Chart MeasureTheory Set
   (U B L)⁻¹ • u (timeUnit B L * t)
 
 variable {B l a b α β t : ℝ} {u : Velocity}
-
-private theorem rescaledVelocity_transport (hu : TransportOn u α β)
-    (ht : MapsTo (timeUnit B l * ·) (Icc a b) (Icc α β)) :
-    TransportOn (rescaledVelocity B l u) a b := by
-  refine ⟨?_,fun t h => (hu.smooth _ (ht h)).smul _,?_⟩
-  · let f : ℝ × Torus → ℝ × Torus := fun p => (timeUnit B l * p.1,p.2)
-    have hf : Continuous f := (continuous_const.mul continuous_fst).prodMk continuous_snd
-    have hm : MapsTo f (Icc a b ×ˢ univ) (Icc α β ×ˢ univ) :=
-      fun _ h => ⟨ht h.1,h.2⟩
-    exact continuousOn_const.smul (hu.continuous.comp hf.continuousOn hm)
-  intro s hs
-  rw [rescaledVelocity,divergenceX_smul (hu.smooth _ (ht hs)),hu.div _ (ht hs)]
-  ext
-  simp
-
-private theorem rescaledVelocity_transport_on (hB : 0 < B) (hl : 0 < l)
-    (hu : TransportOn u (timeUnit B l * a) (timeUnit B l * b)) :
-    TransportOn (rescaledVelocity B l u) a b :=
-  rescaledVelocity_transport hu fun _ hs =>
-    ⟨mul_le_mul_of_nonneg_left hs.1 (timeUnit_pos hB hl).le,
-      mul_le_mul_of_nonneg_left hs.2 (timeUnit_pos hB hl).le⟩
-
-private theorem rescaledVelocity_mean (hu : (∫ x, u (timeUnit B l * t) x ∂dx) = 0) :
-    (∫ x, rescaledVelocity B l u t x ∂dx) = 0 := by
-  simp only [rescaledVelocity,Pi.smul_apply,integral_smul,hu,smul_zero]
-
-private theorem rescaledVelocity_partial (hu : SmoothSlice (u (timeUnit B l * t))) (j : List Axis) :
-    physicalPartial (1/l) j (rescaledVelocity B l u t) =
-      (l^j.length / U B l) • partialsSlice j (u (timeUnit B l * t)) := by
-  rw [physicalPartial,one_div,inv_pow,inv_inv,rescaledVelocity,partialsSlice_smul hu,smul_smul,
-    div_eq_mul_inv]
 
 private theorem rescaledVelocity_laplace_eq (hB : 0 < B) (hl : 0 < l)
     (hu : SmoothSlice (u (timeUnit B l * t))) :
@@ -1124,49 +1011,6 @@ theorem publicBandConstant_log (hD : 4 ≤ D) (hB : 1 ≤ B) (hρ : 0 ≤ ρ)
   unfold bandFactor publicBandConstant
   ring
 
-@[expose] def squareFactor (p : ℝ) (hc : c < 1/4) :=
-  topFactor p hc * oneFactor hc * (sqrtBandFactor 0 * sqrtBandFactor 1 + 2 * (sqrtBandFactor 0)^2)
-
-theorem squareFactor_nonneg (p : ℝ) (hc : c < 1/4) : 0 ≤ squareFactor p hc := by
-  have ht := topFactor_nonneg p hc
-  have ho := oneFactor_nonneg hc
-  have hs := sqrtBandFactor_pos 0
-  have hr := sqrtBandFactor_pos 1
-  unfold squareFactor
-  positivity
-
-@[expose] def errorBudget (D A U p : ℝ) (hc : c < 1/4) (ρ H J : ℝ) :=
-  squareFactor p hc * (A+U)^2 * Real.log D ^ 11 +
-    (4/Real.log 2 * bandFactor p hc ρ H J) * (A+U) * Real.log D ^ 12
-
-theorem publicErrorConstant_log (hℓ : 0 < ℓ) (hr : L / ℓ ≤ D^2) (hD : 4 ≤ D)
-    (hB : 1 ≤ B) (hρ : 0 ≤ ρ)
-    (hA : 0 ≤ A) (hU : 0 ≤ U) (hp : 0 < p) (hc₀ : 0 < c) (hc : c < 1/4)
-    (hH : 0 ≤ H) (hJ : 0 ≤ J) (hM : M ≤ H * A)
-    (hN : N ≤ J * A * Real.log D ^ 11) (T : Option ℝ) :
-    let P := potentialTop D A p hc T U
-    let Q := potentialOne B Scale.γ₂ A hc U
-    let K := errorConstant U M N (longConstant B D A p hc T ρ)
-    publicErrorConstant L ℓ ρ P Q K ≤ errorBudget D A U p hc ρ H J := by
-  have hl := zero_le_one.trans (log_ge_one hD)
-  have hs := sqrtBandFactor_pos 0
-  have hr' := sqrtBandFactor_pos 1
-  have ht := topFactor_nonneg p hc
-  have hf := bandFactor_nonneg hp hc₀ hc hρ hH J
-  dsimp only
-  rw [publicErrorConstant,errorBudget]
-  refine add_le_add ?_ ?_
-  · refine (mul_le_mul_of_nonneg_right
-      (mul_le_mul (potentialTop_log hD hA hU hp hc T) (potentialOne_log hB hA hU hc)
-        (potentialOne_nonneg (zero_lt_one.trans_le hB) _ hA hc₀ hc hU) (by positivity))
-      (by positivity)).trans_eq ?_
-    unfold squareFactor
-    ring
-  refine (mul_le_mul_of_nonneg_left
-    (publicBandConstant_log hD hB hρ hA hU hp hc₀ hc hH hJ hM hN T)
-    (Nat.cast_nonneg _)).trans ?_
-  exact (mul_le_mul_of_nonneg_right (log_band_count hℓ hr hD) (by positivity)).trans_eq (by ring)
-
 end CriticalNS.Damped
 
 end Shard_DampedPriceBudget
@@ -1226,13 +1070,6 @@ theorem BandPrices.average {V E : Bands L ℓ → Velocity} {t : ℝ}
   exact ⟨hs.trans (h.error w).1,(mul_le_mul_right hs _).trans (h.error w).2⟩
 
 variable {ι : Type} [Fintype ι] {F G : ℝ → Residual}
-
-private theorem totalVelocity_average {V : ι → Velocity} {t : ℝ}
-    (h : ∀ i, SmoothSlice (V i t)) (L : ℝ) :
-    totalVelocity L (fun i => averageVelocity (V i)) t =
-      averageVelocity (totalVelocity L V) t := by
-  simp only [totalVelocity,averageVelocity,physicalCurl_average (h _)]
-  exact (map_sum averageSlice (fun i => physicalCurl L (V i t)) Finset.univ).symm
 
 private theorem equivariant_velocitySource (hL : 0 < L) {t : ℝ}
     (hF : EquivariantResidual (F t)) (hG : EquivariantResidual (G t))

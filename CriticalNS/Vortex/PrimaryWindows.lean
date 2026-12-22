@@ -180,14 +180,6 @@ private theorem spacing_heat_margin (hB : 0 < B) (hd : B ^ (-γ) ≤ d) :
   rw [mul_comm, div_eq_mul_inv]
   ring_nf
 
-private theorem spacing_le_bandTime (hB : 1 ≤ B) (hγ : γ ≤ 1) (hd : B ^ (-γ) ≤ d) :
-    Scale.τ B ≤ bandTime d (√B)⁻¹ := by
-  have hB' : 0 < B := zero_lt_one.trans_le hB
-  have hd' := (Real.rpow_pos_of_pos hB' _).trans_le hd
-  exact (div_le_one (bandTime_pos hd' (by positivity))).mp
-    ((spacing_heat_margin hB' hd).trans
-      (Real.rpow_le_one_of_one_le_of_nonpos hB (by linarith)))
-
 /-- Integral endpoint after setting ν = 1/√B, retaining the actual power of
 the sampling spacing; under the standard parameter γ = 1/100, the discrete
 additive term is B^(−99/50). -/
@@ -314,21 +306,6 @@ theorem norm_dirs_curlAdj_apply (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ �
   rw [dirs_curlAdj_apply hρ hf hsρ hsf]
   exact (norm_sub_le _ _).trans (add_le_add (PiLp.norm_apply_le _ _) (PiLp.norm_apply_le _ _))
 
-private theorem mass_dirs_curlAdj_apply (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (l : List Vec) (i : Axis) :
-    mass (dirs l (fun x => curlAdj ρ f x i)) ≤
-      mass (dirs l (weighted id ρ (fun y => f y (i+1)) id)) +
-      mass (dirs l (weighted id ρ (fun y => f y (i+2)) id)) := by
-  have hi (j : Axis) := integrable_dirs_weighted hρ ((contDiff_piLp 2).mp hf j) hsρ
-    ((tsupport_coord _ j).trans hsf) contDiff_id contDiff_id l
-  rw [dirs_coord (contDiff_curlAdj hρ hf hsρ hsf)]
-  unfold mass
-  rw [← integral_add (hi _).norm (hi _).norm]
-  exact integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ => norm_nonneg _)
-    ((hi _).norm.add (hi _).norm)
-    (Filter.Eventually.of_forall fun x => norm_dirs_curlAdj_apply hρ hf hsρ hsf l x i)
-
 end CriticalNS.Bogovskii
 
 end Shard_BogovskiiCurlAdj
@@ -413,19 +390,6 @@ private theorem dirs_weighted_le_on (E : Set Vec) [CompleteSpace F] {K : Vec →
         (by simp only [List.forall_mem_append,List.mem_singleton,forall_eq]; exact ⟨ha,hv⟩) hb
       rwa [dirs_append,dirs_cons,dirs_nil,List.length_append,List.length_singleton] at h
 
-private theorem dirs_weighted_le [CompleteSpace F] {K : Vec → F}
-    (M : (Vec → F) → ℝ)
-    (hplus : ∀ {g h : Vec → F}, Integrable g → Integrable h → M (g+h) ≤ M g + M h)
-    (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
-    (hsρ : tsupport ρ ⊆ closedBall 0 A) (hsf : tsupport f ⊆ closedBall 0 B)
-    (hK : ContDiff ℝ ∞ K) (hw : ContDiff ℝ ∞ w)
-    (C : ℕ → ℕ → ℝ) {l : List Vec} (hl : ∀ v ∈ l, ‖v‖ ≤ 1)
-    (hterm : ∀ (a b : List Vec), a.length + b.length = l.length →
-      (∀ v ∈ a, ‖v‖ ≤ 1) → (∀ v ∈ b, ‖v‖ ≤ 1) →
-        M (weighted w (dirs a ρ) (dirs b f) K) ≤ C a.length b.length) :
-    M (dirs l (weighted w ρ f K)) ≤ leibnizSum l.length C :=
-  dirs_weighted_le_on {v | ‖v‖ ≤ 1} M hplus hρ hf hsρ hsf hK hw C hl hterm
-
 end CriticalNS.Bogovskii
 
 end Shard_BogovskiiLeibniz
@@ -481,11 +445,6 @@ theorem pushTensor_apply (g : Gamma) (F : TensorField) (i j : Axis) (x : Torus) 
 theorem tensorValue_push (g : Gamma) (F : TensorField) (x : Torus) :
     tensorValue (pushTensor g F) x = rotateStress g (tensorValue F (act g⁻¹ x)) := rfl
 
-private theorem pushTensor_one (F : TensorField) : pushTensor 1 F = F := by
-  apply tensorValue_ext
-  intro x
-  rw [tensorValue_push, inv_one, act_one, rotateStress_one]
-
 private theorem pushTensor_mul (g h : Gamma) (F : TensorField) :
     pushTensor (g*h) F = pushTensor g (pushTensor h F) := by
   apply tensorValue_ext
@@ -495,12 +454,6 @@ private theorem pushTensor_mul (g h : Gamma) (F : TensorField) :
 private theorem pushTensor_symmetric (g : Gamma) (h : ∀ x i j, F i j x = F j i x)
     (x : Torus) (i j : Axis) : pushTensor g F i j x = pushTensor g F j i x := by
   rw [pushTensor_apply, pushTensor_apply, h _ (g.perm i) (g.perm j), mul_left_comm]
-
-private theorem pushTensor_trace (g : Gamma) (F : TensorField) (x : Torus) :
-    (∑ i, pushTensor g F i i x) = ∑ i, F i i (act g⁻¹ x) := by
-  rw [← Equiv.sum_comp g.perm (fun i => F i i (act g⁻¹ x))]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rcases Int.units_eq_one_or (g.ε i) with h | h <;> simp [pushTensor_apply, h]
 
 theorem smooth_pushTensor (hF : SmoothTensor F) (g : Gamma) : SmoothTensor (pushTensor g F) := by
   intro i j
@@ -605,18 +558,6 @@ private theorem norm_tensorGradient_push (hF : SmoothTensor F) (D : ℝ) (g : Ga
   rw [tensorGradient_push_apply hF]
   rcases Int.units_eq_one_or (g.ε l) with h | h <;> simp [h]
 
-private theorem tensorMass_push (hD : 0 < D) (g : Gamma) (F : TensorField) :
-    tensorMass (boxVolume D⁻¹) (pushTensor g F) = tensorMass (boxVolume D⁻¹) F := by
-  rw [tensorMass_box hD, tensorMass_box hD]
-  simp only [tensorMass, tensorValue_push, LinearIsometry.norm_map]
-  rw [integral_act g⁻¹ (fun y => ‖tensorValue F y‖)]
-
-private theorem tensorGradientMass_push (hD : 0 < D) (hF : SmoothTensor F) (g : Gamma) :
-    tensorGradientMass D (pushTensor g F) = tensorGradientMass D F := by
-  rw [tensorGradientMass_box hD, tensorGradientMass_box hD]
-  simp only [norm_tensorGradient_push hF]
-  rw [integral_act g⁻¹ (fun y => ‖tensorGradient D F y‖)]
-
 theorem inner_rotate_inv (g : Gamma) (x y : Vec) :
     ⟪rotate g⁻¹ x, y⟫ = ⟪x, rotate g y⟫ := by
   rw [← rotate_inner g, rotate_inv, LinearIsometryEquiv.apply_symm_apply]
@@ -703,52 +644,10 @@ theorem HeatImpulse.hasDerivAt (h : HeatImpulse L d ν s R Y) (hd : 0 < d) (hL :
   simpa only [one_smul, Function.comp_def] using
     h'.scomp t ((hasDerivAt_id' t).sub_const s)
 
-private theorem physicalMixed_one_eq (hd : 0 < d) (hL : 0 < L) (ν t : ℝ)
-    {μ : Measure Torus} {u : Slice} (hu : Integrable u μ) :
-    physicalMixed L 1 [] (physicalPotential L d ν μ u) t =
-      (ν / L^2) • laplacianSlice (physicalPotential L d ν μ u t) := by
-  funext x
-  rw [physicalMixed_iterated, iteratedDeriv_one]
-  simp_rw [physicalMixed_zero]
-  exact (physicalPotential_heat_equation hd hL ν t hu x).deriv
-
 
 @[expose] def derivativeConstant (hc : c < 1/4) (k : ℕ) := (mixed_norm_estimates hc 1 k).choose
 
-private theorem derivativeConstant_pos (hc : c < 1/4) (k : ℕ) : 0 < derivativeConstant hc k :=
-  (mixed_norm_estimates hc 1 k).choose_spec.1
-
 /-! Each heat derivative incurs T₀⁻¹, while spatial estimates still require only the same order k. -/
-private theorem HeatImpulse.deriv_bounds (h : HeatImpulse L d ν s (A*τ) Y)
-    (hc : c < 1/4) (k : ℕ) (hd : 0 < d) (hL : 0 < L) (hν : 0 ≤ ν) (ht : s ≤ t) :
-    sliceNorm L d k 1 ((ν/L^2) • laplacianSlice (Y t)) ≤
-      ENNReal.ofReal (derivativeConstant hc k * A * d * sigma d / bandTime d ν *
-        (τ * Real.exp (-(c / bandTime d ν * (t-s))))) ∧
-    sliceNorm L d k ∞ ((ν/L^2) • laplacianSlice (Y t)) ≤
-      ENNReal.ofReal (derivativeConstant hc k * A / d^2 * sigma d / bandTime d ν *
-        (τ * Real.exp (-(c / bandTime d ν * (t-s))))) := by
-  obtain ⟨μ, η, u, M, _, _, hu, hM, he, hu', hM', rfl⟩ := h
-  obtain ⟨h₁, h₂⟩ := (mixed_norm_estimates hc 1 k).choose_spec.2 1 le_rfl hd hL
-    (mul_nonneg hν (sub_nonneg.mpr ht)) hu hM he
-  have hm := impulseSize_le hd hu' hM'
-  have hC := derivativeConstant_pos hc k
-  have hh := heatFactor_nonneg hd.le (ν/d^2) (t-s) c 1 0
-  rw [physicalMixed_one_eq hd hL ν (t-s) hu] at h₁ h₂
-  constructor
-  · refine h₁.trans <| ENNReal.ofReal_le_ofReal <|
-      (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hm hh) hC.le).trans_eq ?_
-    rw [heatFactor_bandTime _ _ _ _ hν, pow_one, pow_zero, div_one, div_mul_eq_mul_div c,
-      mul_div_assoc c]
-    ring
-  · refine h₂.trans <| ENNReal.ofReal_le_ofReal <|
-      (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hm
-        (div_nonneg hh (pow_pos hd _).le)) hC.le).trans_eq ?_
-    rw [heatFactor_bandTime _ _ _ _ hν, pow_one, pow_zero, div_one, div_mul_eq_mul_div c,
-      mul_div_assoc c]
-    have hD : (d^2)⁻¹ = d * (d^3)⁻¹ := by field_simp
-    simp only [div_eq_mul_inv, hD]
-    ring
-
 end CriticalNS.Damped
 
 end Shard_DampedResidual
@@ -840,34 +739,6 @@ theorem mass_higher_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
       gcongr
     _ = _ := by ring
 
-private theorem mass_higher (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
-    (hw : ContDiff ℝ ∞ w) (hd : ∀ v ∈ d, ‖v‖ ≤ 1) (hl : ∀ v ∈ l, ‖v‖ ≤ 1)
-    (N : ℕ → ℝ)
-    (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, ‖v‖ ≤ 1) → mass (dirs b f) ≤ N b.length) :
-    mass (dirs l (weighted w (scaledDensity hR d) f id)) ≤
-      leibnizSum l.length (fun a b =>
-        (∫ t in (0:ℝ)..1, ‖w t‖) * (17/16) * R *
-        ((R^a)⁻¹ * densityMass (a+d.length) * N b)) :=
-  mass_higher_on (E := {v | ‖v‖ ≤ 1}) (fun _ h => h) hR hf hsf hw hd hl N hN
-
-private theorem norm_higher (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
-    (hw : ContDiff ℝ ∞ w) (hd : ∀ v ∈ d, ‖v‖ ≤ 1) (hl : ∀ v ∈ l, ‖v‖ ≤ 1)
-    (N : ℕ → ℝ)
-    (hN : ∀ b : List Vec, b.length ≤ l.length → (∀ v ∈ b, ‖v‖ ≤ 1) →
-      ∀ x, ‖dirs b f x‖ ≤ N b.length) (x : Vec) :
-    ‖dirs l (weighted w (scaledDensity hR d) f id) x‖ ≤
-      leibnizSum l.length (fun a b =>
-        (∫ t in (0:ℝ)..1, ‖w t‖) * (π*(17/16)^4) * R *
-        ((R^a)⁻¹ * densityTop (a+d.length) * N b)) := by
-  refine dirs_weighted_le (fun g => ‖g x‖) (fun _ _ => norm_add_le _ _)
-    (contDiff_scaledDensity hR d) hf (tsupport_scaledDensity hR d) hsf contDiff_id hw _ hl ?_
-  intro a b hab ha hb
-  refine (norm_weighted_id ((tsupport_dirs _ a).trans (tsupport_scaledDensity hR d))
-    ((tsupport_dirs _ b).trans hsf) (by positivity) (norm_dirs_scaledDensity hR hd ha)
-    (hN b (by omega) hb) hw.continuous x).trans_eq ?_
-  field_simp
-  ring
-
 end CriticalNS.Bogovskii
 
 end Shard_BogovskiiHigher
@@ -912,18 +783,9 @@ theorem EquivariantTensor.average_eq_self (h : EquivariantTensor F) :
     tensorAverage F = F := by
   simp [tensorAverage_apply, h _, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
 
-private theorem tensorAverage_idempotent (F : TensorField) : tensorAverage (tensorAverage F) = tensorAverage F :=
-  (tensorAverage_equivariant F).average_eq_self
-
 theorem tensorAverage_symmetric (h : ∀ x i j, F i j x = F j i x)
     (x : Torus) (i j : Axis) : tensorAverage F i j x = tensorAverage F j i x := by
   simp only [tensorAverage_apply, Pi.smul_apply, Finset.sum_apply, pushTensor_symmetric _ h x i j]
-
-private theorem tensorAverage_trace_zero (h : ∀ x, ∑ i, F i i x = 0) (x : Torus) :
-    ∑ i, tensorAverage F i i x = 0 := by
-  simp only [tensorAverage_apply, Pi.smul_apply, Finset.sum_apply, smul_eq_mul, ← Finset.mul_sum]
-  rw [Finset.sum_comm]
-  simp only [pushTensor_trace, h, Finset.sum_const_zero, mul_zero]
 
 theorem tensorAverage_zero_of_radius
     (h : ∀ x, r < D * flatDist x 0 → tensorValue F x = 0)
@@ -968,10 +830,6 @@ theorem tensorDiv_average (hF : SmoothTensor F) :
   rw [tensorAverage_apply, tensorDiv_smul (smoothTensor_sum hv), tensorDiv_sum hv,
     Rotations.average, orbit_eq_sum]
   simp only [tensorDiv_pushTensor hF]
-
-private theorem leray_tensorDiv_average (hF : SmoothTensor F) :
-    leray (tensorDiv (tensorAverage F)) = Rotations.average (leray (tensorDiv F)) := by
-  rw [tensorDiv_average hF, leray_average hF.div]
 
 private theorem physicalTensorPartial_smul (hF : SmoothTensor F) (D a : ℝ) (js : List Axis) :
     physicalTensorPartial D js (a • F) = a • physicalTensorPartial D js F := by
@@ -1058,11 +916,6 @@ theorem stressResidual_average (hD : 0 < D) (hF : SmoothTensor F) :
   rw [he, stressResidual_smul D (smoothTensor_sum hv), ← stressResidual_sum_of_eq hD hv (smoothTensor_sum hv) rfl,
     residualAverage_apply]
   simp only [stressResidual_push hD hF]
-
-private theorem stressResidual_average_eq {G : Residual} (hD : 0 < D) (hF : SmoothTensor F)
-    (he : stressResidual D hF = G) (hG : EquivariantResidual G) :
-    stressResidual D (smooth_tensorAverage hF) = G := by
-  rw [stressResidual_average hD hF, he, hG.average_eq_self]
 
 theorem tensorAverage_mass_gradient_le (hD : 0 < D) (hF : SmoothTensor F) :
     tensorMass (boxVolume D⁻¹) (tensorAverage F) + tensorGradientMass D (tensorAverage F) ≤
@@ -1182,30 +1035,6 @@ theorem mass_higher_input_log_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
   rw [dirs_cons,List.length_cons] at h₂
   have hL := Real.log_nonneg ((one_le_div hs).2 hsR)
   gcongr
-
-private theorem mass_higher_input_log (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f ⊆ closedBall 0 R)
-    (hw : ContDiff ℝ ∞ w) (hw₁ : ∀ t ∈ Icc (0:ℝ) 1, ‖w t‖ ≤ 1)
-    (hd : ∀ v ∈ d, ‖v‖ ≤ 1) (hl : ∀ v ∈ l, ‖v‖ ≤ 1)
-    (hv : ‖v‖ ≤ 1) (hs : 0 < s) (hsR : s ≤ R)
-    (N : ℕ → ℝ)
-    (hN : ∀ b : List Vec, b.length ≤ l.length+1 → (∀ v ∈ b, ‖v‖ ≤ 1) → mass (dirs b f) ≤ N b.length) :
-    mass (dirs l (weighted w (scaledDensity hR d) (dir v f) id)) ≤
-      leibnizSum l.length (fun a b =>
-        (1+17/16) * ((R^a)⁻¹ * derivativeCost (a+d.length)) *
-          (Real.log (R/s) * N b + s * N (b+1))) :=
-  mass_higher_input_log_on (E := {v | ‖v‖ ≤ 1}) (fun _ h => h) hR hf hsf hw hw₁ hd hl hv hs hsR N hN
-
-private theorem mass_dir_scaledDensity_log (hR : 0 < R) (hf : ContDiff ℝ ∞ f)
-    (hsf : tsupport f ⊆ closedBall 0 R)
-    (hw : ContDiff ℝ ∞ w) (hw₁ : ∀ t ∈ Icc (0:ℝ) 1, ‖w t‖ ≤ 1)
-    (hd : ∀ v ∈ d, ‖v‖ ≤ 1) (hv : ‖v‖ ≤ 1) (hs : 0 < s) (hsR : s ≤ R) :
-    mass (dir v (weighted w (scaledDensity hR d) f id)) ≤
-      (1+17/16) * derivativeCost d.length *
-        ((1 + Real.log (R/s)) * mass f + s * mass (dir v f)) := by
-  have h := mass_profile_log hR (contDiff_dirs (contDiff_scaledDensity hR d) []) hf
-    (tsupport_scaledDensity hR d) hsf hw hw₁ (mass_dirs_profile hR hd (l := []) (by simp))
-    (mass_dir_dirs_profile hR hd (l := []) (by simp) hv) hv hs hsR
-  simpa only [dirs_nil,List.length_nil,Nat.zero_add,pow_zero,inv_one,one_mul] using h
 
 end CriticalNS.Bogovskii
 
@@ -1329,15 +1158,6 @@ theorem continuous_average (hc : ∀ φ : SpatialTest, Continuous fun x => q x �
     (φ : SpatialTest) : Continuous fun x => residualAverage (q x) φ := by
   simp only [residualAverage_apply, LinearMap.smul_apply, LinearMap.sum_apply, pushResidual_apply, smul_eq_mul]
   exact continuous_const.mul (continuous_finsetSum _ fun _ _ => hc _)
-
-private theorem mean_average (hc : ∀ φ : SpatialTest, Continuous fun x => q x φ)
-    :
-    meanResidual μ (fun x => residualAverage (q x)) (continuous_average hc) = residualAverage (meanResidual μ q hc) := by
-  ext φ
-  simp only [mean_apply, residualAverage_apply, LinearMap.smul_apply, LinearMap.sum_apply,
-    pushResidual_apply, smul_eq_mul]
-  rw [integral_const_mul,integral_finsetSum]
-  · exact fun g _ => (hc _).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 
 end CriticalNS.Scheme

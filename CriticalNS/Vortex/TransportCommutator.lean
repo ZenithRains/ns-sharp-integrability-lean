@@ -113,19 +113,6 @@ private theorem Spaced.weighted_sum_exp (h : Spaced I s τ) (hτ : 0 < τ) (ha :
   rw [← mul_div_assoc, mul_comm τ, mul_div_assoc, mul_comm (τ + a⁻¹)]
   exact mul_le_mul_of_nonneg_left (exp_gap_le hτ ha) (Real.exp_pos _).le
 
-/-- Here T is the physical heat time; if τ ≤ T, the constant can be unified further. -/
-private theorem Spaced.heat_tail (h : Spaced I s τ) (hτ : 0 < τ) (hc : 0 < c)
-    (hτT : τ ≤ T) (hs : ∀ j ∈ I, s j ≤ σ) (t : ℝ) :
-    (∑ j ∈ I, τ * Real.exp (-(c * ((t-s j)/T)))) ≤
-      (1 + c⁻¹) * T * Real.exp (-(c * ((t-σ)/T))) := by
-  have hT := hτ.trans_le hτT
-  have h₁ := h.weighted_sum_exp hτ (div_pos hc hT) hs t
-  simp_rw [div_mul_eq_mul_div] at h₁
-  simp_rw [← mul_div_assoc]
-  apply h₁.trans
-  rw [inv_div, div_eq_mul_inv T, add_mul 1 c⁻¹ T, one_mul, mul_comm T]
-  exact mul_le_mul_of_nonneg_right (add_le_add hτT le_rfl) (Real.exp_pos _).le
-
 /-- When the cutoff derivative is supported where the heat age is at least D, retains the larger decay distance between t − σ and D. -/
 theorem Spaced.weighted_prefix {D W : ℝ} {ω : ι → ℝ}
     (h : Spaced I s τ) (hτ : 0 < τ) (ha : 0 < a) (hW : 0 ≤ W)
@@ -436,15 +423,6 @@ private theorem transport_initial_varying (hv : IsLipschitzFieldOn u a b K)
     simp only [generator, Pi.add_apply, sub_add_cancel]
     ring
 
-private theorem transport_initial (hv : IsLipschitzFieldOn u a b K)
-    (hκ : ContinuousOn (Function.uncurry κ) (Icc a b ×ˢ univ))
-    (ht : t ∈ Icc a b) (hs : s ∈ Icc a b) {f : Vec → ℝ} (hf : ContDiff ℝ 1 f) (x : Vec) :
-    HasDerivWithinAt (fun r => transport u κ a b t r f x)
-      (transport u κ a b t s (generator u κ s f) x) (Icc a b) s := by
-  have hY : IsSmoothFamilyOn 1 (fun _ => f) (Icc a b) := isSmoothFamilyOn_const hf
-  simpa only [add_zero] using transport_initial_varying hv hκ ht hs (G := 0) hY
-    (fun y => hasDerivWithinAt_const s _ (f y)) x
-
 /-- Transfers the orbital derivative back to a fixed point using only jointly continuous first-order spatial derivatives. -/
 theorem fixed_deriv_of_material (hv : IsLipschitzFieldOn u a b K)
     (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) {Y : ℝ → Vec → ℝ} {G : Vec → ℝ}
@@ -514,63 +492,6 @@ finitely many derivatives it suffices to take the minimum of the respective δ. 
   ∀ (w : ℝ) (l : List Axis) (S : Set Vec), IsCompact S → ∀ ε : ℝ, 0 < ε →
     ∃ δ : ℝ, 0 < δ ∧ ∀ r ∈ I, ∀ t ∈ I, |r - t| < δ → ∀ x ∈ S,
       |jet w l (Y r) x - jet w l (Y t) x - (r - t) * jet w l (G t) x| ≤ ε * |r - t|
-
-private theorem uniform_time_derivative (hY : SpatiallySmooth Y (Icc a b))
-    (hG : SpatiallySmooth G (Icc a b))
-    (heq : ∀ x, ∀ r ∈ Icc a b, HasDerivWithinAt (fun z => Y z x) (G r x) (Icc a b) r) :
-    UniformTimeDerivativeOn Y G (Icc a b) := by
-  intro w l S hS ε hε
-  have hc := (isCompact_Icc (a := a) (b := b)).prod hS
-  have hU := hc.uniformContinuousOn_of_continuous
-    ((hG.jet w l 0).continuousOn.mono (Set.prod_mono subset_rfl (subset_univ S)))
-  obtain ⟨δ, hδ, h⟩ := Metric.uniformContinuousOn_iff.mp hU ε hε
-  refine ⟨δ, hδ, fun r hr t ht hrt x hx => ?_⟩
-  let F (z : ℝ) := jet w l (Y z) x - jet w l (Y t) x - (z - t) * jet w l (G t) x
-  let D (z : ℝ) := jet w l (G z) x - jet w l (G t) x
-  have hD (z : ℝ) (hz : z ∈ uIcc r t) : HasDerivWithinAt F (D z) (uIcc r t) z := by
-    have h₁ := ((time_deriv_jet hY hG heq w l x (uIcc_subset_Icc hr ht hz)).mono
-      (uIcc_subset_Icc hr ht)).sub_const (jet w l (Y t) x)
-    have h₂ := (((hasDerivAt_id' z).sub_const t).mul_const
-      (jet w l (G t) x)).hasDerivWithinAt (s := uIcc r t)
-    rw [one_mul] at h₂
-    exact h₁.sub h₂
-  have hb (z : ℝ) (hz : z ∈ uIcc r t) : ‖D z‖ ≤ ε := by
-    have hzt : dist z t < δ := (Real.dist_le_of_mem_uIcc hz right_mem_uIcc).trans_lt
-      (by rwa [Real.dist_eq])
-    have hh := h (z, x) ⟨uIcc_subset_Icc hr ht hz, hx⟩ (t, x) ⟨ht, hx⟩
-      (by simpa only [Prod.dist_eq, dist_self] using (max_lt hzt hδ))
-    exact le_of_lt (by rw [← dist_eq_norm]; exact hh)
-  have hB := (convex_uIcc r t).norm_image_sub_le_of_norm_hasDerivWithin_le
-    hD hb right_mem_uIcc left_mem_uIcc
-  simpa only [F, sub_self, zero_mul, sub_zero, Real.norm_eq_abs] using hB
-
-/-- Acting on smooth time-dependent initial data, ∂ₛU = UB holds in every spatial Cᵏ norm. -/
-private theorem transport_initial_uniform (hv : IsC1FieldOn u Du a b K)
-    (hu : SpatiallySmooth u (Icc a b)) (hκ : SpatiallySmooth κ (Icc a b))
-    (ht : t ∈ Icc a b) (hY : SpatiallySmooth Y (Icc a b)) (hG : SpatiallySmooth G (Icc a b))
-    (heq : ∀ x, ∀ r ∈ Icc a b, HasDerivWithinAt (fun z => Y z x) (G r x) (Icc a b) r) :
-    UniformTimeDerivativeOn (fun s => transport u κ a b t s (Y s))
-      (fun s => transport u κ a b t s (generator u κ s (Y s) + G s)) (Icc a b) := by
-  have h₁ := smooth_transport_initial hv hu hκ ht hY
-  have h₂ := smooth_transport_initial hv hu hκ ht
-    (Y := fun s => generator u κ s (Y s) + G s)
-    (fun n => (hu.generator hκ hY n).add (hG n))
-  exact uniform_time_derivative h₁ h₂ fun x _ hs =>
-    transport_initial_varying hv.isLipschitzFieldOn (hκ 0).continuousOn ht hs
-      (hY 1) (fun y => heq y _ hs) x
-
-/-- In every spatial Cᵏ norm, ∂ₜU = −BU holds. -/
-private theorem transport_final_uniform (hv : IsC1FieldOn u Du a b K)
-    (hu : SpatiallySmooth u (Icc a b)) (hκ : SpatiallySmooth κ (Icc a b))
-    (hs : s ∈ Icc a b) {f : Vec → ℝ} (hf : ContDiff ℝ ∞ f) :
-    UniformTimeDerivativeOn (fun t => transport u κ a b t s f)
-      (fun t => -(generator u κ t (transport u κ a b t s f))) (Icc a b) := by
-  have hY := smooth_transport hv hu hκ hs hf
-  refine uniform_time_derivative hY ?_ fun x _ ht => transport_final hv hu hκ ht hs hf x
-  intro n
-  refine ((hu.generator hκ hY).scaled (-1) n).congr fun _ _ => ?_
-  funext x
-  simp
 
 end CriticalNS.Damped
 
@@ -844,37 +765,6 @@ theorem hasDerivWithinAt_vec {F : ℝ → Vec} {v : Vec} {I : Set ℝ}
   have hp : HasDerivWithinAt (fun z => (F z).ofLp) v.ofLp I t := hasDerivWithinAt_pi.mpr h
   exact L.hasFDerivAt.comp_hasDerivWithinAt t hp
 
-private theorem advect_initial (hv : IsLipschitzFieldOn u a b K)
-    (hκ : ContinuousOn (Function.uncurry κ) (Icc a b ×ˢ univ))
-    (hp : PeriodicOn u (Icc a b)) (hq : PeriodicOn κ (Icc a b))
-    (ht : t ∈ Icc a b) (hs : s ∈ Icc a b) (hf : SmoothSlice f) (x : Torus) :
-    HasDerivWithinAt (fun r => advect u κ a b t r f x)
-      (advect u κ a b t s (generatorSlice u κ s f) x) (Icc a b) s := by
-  obtain ⟨y, rfl⟩ : ∃ y, wrap y = x := ⟨rep x, wrap_rep x⟩
-  apply hasDerivWithinAt_vec
-  intro i
-  have hG : ContDiff ℝ ∞ (fun z => f (wrap z) i) := smooth_wrap (hf i)
-  have hd := transport_initial hv hκ ht hs (hG.of_le (by simp)) y
-  rw [advect_wrap hv hp hq hs ht, funext (generatorSlice_lift (f := f) hp hq hs i
-    (fun _ => rfl) (hG.differentiable (by simp)))]
-  exact hd.congr_of_mem (fun _ hr => advect_wrap hv hp hq hr ht f i y) hs
-
-private theorem advect_final (hv : IsC1FieldOn u Du a b K) (hu : SpatiallySmooth u (Icc a b))
-    (hκ : SpatiallySmooth κ (Icc a b)) (hp : PeriodicOn u (Icc a b)) (hq : PeriodicOn κ (Icc a b))
-    (ht : t ∈ Icc a b) (hs : s ∈ Icc a b) (hf : SmoothSlice f) (x : Torus) :
-    HasDerivWithinAt (fun r => advect u κ a b r s f x)
-      (-(generatorSlice u κ t (advect u κ a b t s f) x)) (Icc a b) t := by
-  obtain ⟨y, rfl⟩ : ∃ y, wrap y = x := ⟨rep x, wrap_rep x⟩
-  apply hasDerivWithinAt_vec
-  intro i
-  have hG : ContDiff ℝ ∞ (fun z => f (wrap z) i) := smooth_wrap (hf i)
-  have hsmooth := (smooth_transport hv hu hκ hs hG).slice ht
-  rw [PiLp.neg_apply, generatorSlice_lift hp hq ht i
-    (advect_wrap hv.isLipschitzFieldOn hp hq hs ht f i)
-    (hsmooth.differentiable (by simp))]
-  exact (transport_final hv hu hκ ht hs hG y).congr_of_mem
-    (fun _ hr => advect_wrap hv.isLipschitzFieldOn hp hq hs hr f i y) ht
-
 /-- Adopts the manuscript's commutator order [Δ, B]; at physical period L, an overall factor of L⁻² applies. -/
 @[expose] def diffusionCommutator (u : ℝ → Vec → Vec) (κ : ℝ → Vec → ℝ)
     (t : ℝ) (f : Slice) : Slice :=
@@ -958,71 +848,6 @@ theorem advect_laplacian_commutator (hv : IsC1FieldOn u Du a b K)
     ∀ r ∈ I, ∀ t ∈ I, |r - t| < δ → ∀ x : Torus,
       |partialsSlice l (F r) x i - partialsSlice l (F t) x i -
         (r - t) * partialsSlice l (G t) x i| ≤ ε * |r - t|
-
-private theorem uniform_partials_lift {F G : Velocity} {Y Z : ℝ → Vec → ℝ} {I : Set ℝ}
-    (i : Axis) (hF : ∀ r ∈ I, ∀ x, F r (wrap x) i = Y r x)
-    (hG : ∀ r ∈ I, ∀ x, G r (wrap x) i = Z r x)
-    (hY : SpatiallySmooth Y I) (hZ : SpatiallySmooth Z I) (hd : UniformTimeDerivativeOn Y Z I)
-    (l : List Axis) (ε : ℝ) (hε : 0 < ε) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ r ∈ I, ∀ t ∈ I, |r - t| < δ → ∀ x : Torus,
-      |partialsSlice l (F r) x i - partialsSlice l (F t) x i -
-        (r - t) * partialsSlice l (G t) x i| ≤ ε * |r - t| := by
-  obtain ⟨δ, hδ, h⟩ := hd 1 l _ (isCompact_closedBall 0 1) ε hε
-  refine ⟨δ, hδ, fun r hr t ht hrt x => ?_⟩
-  have hrep : rep x ∈ Metric.closedBall 0 1 := by
-    simpa only [Metric.mem_closedBall, dist_zero_right] using cube_norm_le (rep_mem x)
-  have hh := h r hr t ht hrt (rep x) hrep
-  rwa [← partialsSlice_lift i (hF r hr) (hY.slice hr),
-    ← partialsSlice_lift i (hF t ht) (hY.slice ht),
-    ← partialsSlice_lift i (hG t ht) (hZ.slice ht), wrap_rep] at hh
-
-private theorem advect_initial_uniform (hv : IsC1FieldOn u Du a b K)
-    (hu : SpatiallySmooth u (Icc a b)) (hκ : SpatiallySmooth κ (Icc a b))
-    (hp : PeriodicOn u (Icc a b)) (hq : PeriodicOn κ (Icc a b))
-    (ht : t ∈ Icc a b) {F G : Velocity}
-    (hF : ∀ i, SpatiallySmooth (fun r y => F r (wrap y) i) (Icc a b))
-    (hG : ∀ i, SpatiallySmooth (fun r y => G r (wrap y) i) (Icc a b))
-    (heq : ∀ x, ∀ i, ∀ r ∈ Icc a b, HasDerivWithinAt (fun z => F z x i) (G r x i) (Icc a b) r) :
-    UniformSliceDerivativeOn (fun s => advect u κ a b t s (F s))
-      (fun s => advect u κ a b t s (generatorSlice u κ s (F s) + G s)) (Icc a b) := by
-  intro i
-  let Y := fun r y => F r (wrap y) i
-  let Z := fun r y => G r (wrap y) i
-  have hB : SpatiallySmooth (fun r => generator u κ r (Y r) + Z r) (Icc a b) :=
-    fun n => (hu.generator hκ (hF i) n).add (hG i n)
-  have he (r : ℝ) (hr : r ∈ Icc a b) (y : Vec) :
-      advect u κ a b t r (generatorSlice u κ r (F r) + G r) (wrap y) i =
-        transport u κ a b t r (generator u κ r (Y r) + Z r) y := by
-    rw [advect_wrap hv.isLipschitzFieldOn hp hq hr ht]
-    congr 2
-    funext z
-    rw [Pi.add_apply, PiLp.add_apply, generatorSlice_lift hp hq hr i
-      (G := Y r) (fun _ => rfl) (((hF i).slice hr).differentiable (by simp))]
-    rfl
-  exact uniform_partials_lift i (fun r hr => advect_wrap hv.isLipschitzFieldOn hp hq hr ht (F r) i)
-    he (smooth_transport_initial hv hu hκ ht (hF i)) (smooth_transport_initial hv hu hκ ht hB)
-    (transport_initial_uniform hv hu hκ ht (hF i) (hG i) (fun z => heq (wrap z) i))
-
-private theorem advect_final_uniform (hv : IsC1FieldOn u Du a b K)
-    (hu : SpatiallySmooth u (Icc a b)) (hκ : SpatiallySmooth κ (Icc a b))
-    (hp : PeriodicOn u (Icc a b)) (hq : PeriodicOn κ (Icc a b))
-    (hs : s ∈ Icc a b) (hf : SmoothSlice f) :
-    UniformSliceDerivativeOn (fun t => advect u κ a b t s f)
-      (fun t => -(generatorSlice u κ t (advect u κ a b t s f))) (Icc a b) := by
-  intro i
-  have hg : ContDiff ℝ ∞ (fun y => f (wrap y) i) := smooth_wrap (hf i)
-  have hY := smooth_transport hv hu hκ hs hg
-  have he (r : ℝ) (hr : r ∈ Icc a b) :=
-    advect_wrap hv.isLipschitzFieldOn hp hq hs hr f i
-  refine uniform_partials_lift i he ?_ hY ?_ (transport_final_uniform hv hu hκ hs hg)
-  · intro r hr y
-    rw [Pi.neg_apply, PiLp.neg_apply, generatorSlice_lift hp hq hr i (he r hr)
-      ((hY.slice hr).differentiable (by simp))]
-    rfl
-  · intro n
-    refine ((hu.generator hκ hY).scaled (-1) n).congr fun _ _ => ?_
-    funext y
-    simp
 
 end CriticalNS.Damped
 
@@ -1243,18 +1068,6 @@ private theorem jet_diffusion_le {w B : ℝ} {S V : ℕ → ℝ} {x : Vec}
 @[expose] def diffusionLoss (c : ℝ) (S V : ℕ → ℝ) (m : ℕ) : ℝ :=
   3 * loss (fun j => c * S j) V 2 m
 
-private theorem diffusionLoss_zero (c : ℝ) (S V : ℕ → ℝ) :
-    diffusionLoss c S V 0 =
-      3 * (c * (S 1 + 2 * S 0) + 3 * (V 1 + 2 * V 0)) := by
-  simp only [diffusionLoss, loss, binomial]
-  ring
-
-private theorem diffusionLoss_one (c : ℝ) (S V : ℕ → ℝ) :
-    diffusionLoss c S V 1 =
-      3 * (c * (S 2 + 3 * S 1 + 2 * S 0) + 3 * (V 2 + 3 * V 1 + 2 * V 0)) := by
-  simp only [diffusionLoss, loss, binomial]
-  ring
-
 private theorem diffusionLoss_nonneg {c : ℝ} {S V : ℕ → ℝ} (hc : 0 ≤ c)
     (hS : ∀ j, 0 ≤ S j) (hV : ∀ j, 0 ≤ V j) (n : ℕ) : 0 ≤ diffusionLoss c S V n := by
   have h := loss_mono (S := fun j => c * S j) (fun j => mul_nonneg hc (hS j)) hV n
@@ -1399,74 +1212,6 @@ theorem weighted_order_physical {g : Slice} (hg : Integrable g dx)
     ENNReal.ofReal_pow hL, ENNReal.ofReal_pow hd,
     eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable,
     ofReal_integral_norm_eq_lintegral_eNorm hg]
-
-/-- Directly accepts termwise real upper bounds from physical pairings; M does not include the damping coefficient c. -/
-private theorem weightedNorm_pairing {L : ℝ} {m : Torus → ℝ} (hm : Continuous m)
-    (hf : SmoothSlice f) (hL : 0 ≤ L) (hd : 0 ≤ d)
-    {A : List Axis → ℝ}
-    (hp : ∀ l : List Axis, l.length ≤ k →
-      L ^ 3 * (∫ x, ‖m x • (d ^ l.length • partialsSlice l f x)‖ ∂dx) ≤ A l) :
-    ENNReal.ofReal L ^ 3 * weightedNorm d k 1 (fun l x => m x • partialsSlice l f x) ≤
-      ∑ l ∈ words k, ENNReal.ofReal (A l) := by
-  rw [weightedNorm, Finset.mul_sum]
-  refine Finset.sum_le_sum fun l hl => ?_
-  have hg : Integrable (fun x => m x • partialsSlice l f x) dx :=
-    (hm.smul (smooth_partialsSlice hf l).continuous).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  rw [weighted_order_physical hg hL hd]
-  apply ENNReal.ofReal_le_ofReal
-  simpa only [smul_comm (m _) (d ^ l.length)] using hp l (mem_words.mp hl)
-
-private theorem sum_integral_pairing {ι : Type*} {J : Finset ι} {A : ι → ℝ}
-    {g : Torus → ℝ} {F : ι → Torus → ℝ} {L R C : ℝ}
-    (hg : Integrable g dx) (hF : ∀ j ∈ J, Integrable (F j) dx)
-    (hpt : ∀ x, R * g x ≤ C * ∑ j ∈ J, F j x)
-    (hpair : ∀ j ∈ J, L * (∫ x, F j x ∂dx) ≤ A j) (hL : 0 ≤ L) (hC : 0 ≤ C) :
-    R * (L * ∫ x, g x ∂dx) ≤ C * ∑ j ∈ J, A j := by
-  have hi := integral_mono (hg.const_mul R) ((integrable_finsetSum _ hF).const_mul C) hpt
-  rw [integral_const_mul, integral_const_mul, integral_finsetSum _ hF] at hi
-  have hb := mul_le_mul_of_nonneg_left hi hL
-  rw [mul_left_comm L R, mul_left_comm L C, Finset.mul_sum] at hb
-  exact hb.trans (mul_le_mul_of_nonneg_left (Finset.sum_le_sum hpair) hC)
-
-/-- Physical scale d and period L: the factor (d/L)² on the left equals d²
-times the physical Laplacian scaling L⁻², while the right-hand side retains
-termwise pairing costs up to order 2 + |l| without taking extra suprema over
-bands or time. -/
-private theorem diffusion_order_pairing {L : ℝ} (hL : 0 < L) (hd : 0 ≤ d)
-    (hu : SpatiallySmooth u (Icc a b)) (hM : SpatiallySmooth M (Icc a b))
-    (hp : PeriodicOn u (Icc a b)) (hq : PeriodicOn M (Icc a b)) (ht : t ∈ Icc a b)
-    (hf : SmoothSlice f) (hc : 0 ≤ c) (hS : ∀ j, 0 ≤ S j) (hV : ∀ j, 0 ≤ V j)
-    (hmaj : ∀ x, MajorizedAt (d / L) k S V (u t) (M t) x)
-    {l : List Axis} (hl : 2 + l.length ≤ k) {A : List Axis → ℝ}
-    (hpair : ∀ j : List Axis, j.length ≤ 2 + l.length →
-      L ^ 3 * (∫ x, ‖M t (rep x) • ((d / L) ^ j.length • partialsSlice j f x)‖ ∂dx) ≤ A j) :
-    (d / L) ^ 2 * (L ^ 3 * (∫ x, ‖(d / L) ^ l.length •
-      partialsSlice l (diffusionCommutator u (fun r y => c * M r y) t f) x‖ ∂dx)) ≤
-      diffusionLoss c S V l.length * ∑ j ∈ words (2 + l.length), A j := by
-  let D := diffusionCommutator u (fun r y => c * M r y) t f
-  let g (x : Torus) := ‖(d / L) ^ l.length • partialsSlice l D x‖
-  let F (j : List Axis) (x : Torus) :=
-    ‖M t (rep x) • ((d / L) ^ j.length • partialsSlice j f x)‖
-  let C := diffusionLoss c S V l.length
-  have hr := div_nonneg hd hL.le
-  have hD : SmoothSlice D := smooth_diffusionCommutator hu (hM.scaled c) hp (hq.scaled c) ht hf
-  have hmc : SmoothScalar (fun x => M t (rep x)) :=
-    contDiff_of_lift (f := fun x => M t (rep x)) (fun z => periodic_rep (hq t ht) z) (hM.slice ht)
-  have hg : Integrable g dx :=
-    ((smooth_partialsSlice hD l).continuous.const_smul ((d / L) ^ l.length)).norm.integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  have hF (j : List Axis) (_ : j ∈ words (2 + l.length)) : Integrable (F j) dx :=
-    (hmc.continuous.smul ((smooth_partialsSlice hf j).continuous.const_smul ((d / L)^j.length))).norm
-      |>.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have hpt (x : Torus) :
-      (d / L) ^ 2 * g x ≤ C * ∑ j ∈ words (2 + l.length), F j x := by
-    have h := diffusion_pointwise (hu.slice ht) (hM.slice ht) hp hq ht hf hr hc hS hV x (hmaj _) hl
-    simpa only [g, C, D, F, norm_smul,
-      Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hr _), mul_assoc,
-      mul_left_comm (|M t (rep x)|)] using h
-  exact sum_integral_pairing (J := words (2 + l.length)) (A := A) hg hF hpt
-    (fun j hj => hpair j (mem_words.mp hj)) (pow_nonneg hL.le 3) (diffusionLoss_nonneg hc hS hV _)
 
 end CriticalNS.Damped
 

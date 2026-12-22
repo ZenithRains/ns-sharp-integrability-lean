@@ -175,14 +175,6 @@ theorem Valid.smooth (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (t : ℝ) :
 @[expose] def energyCost (Q : ℝ) :=
   gridEnergy Q * (CV + (smoothingEnergyCost + periodicEnergyCost greenCost * (1/100)^3))
 
-private theorem energyCost_pos (Q : ℝ) : 0 < energyCost Q := by
-  have h₁ := greenCost_nonneg 0
-  have h₂ := smoothingEnergyCost_nonneg
-  have h₃ := CV_pos
-  have h₄ := gridEnergy_pos Q
-  unfold energyCost periodicEnergyCost
-  positivity
-
 private theorem profile_self_bound {r A : ℝ} {K : Hill.Kernel} {ξ : Vec}
     (hl : 0 < l) (hr : 0 < r) (hsmall : l*r ≤ 1/100) (hK : K.rOut ≤ 1)
     (hξ : ‖ξ‖ = 1) (hA : A^2 * r^3 ≤ gridEnergy Q) (y : Torus) :
@@ -738,21 +730,6 @@ private theorem prior_grid_weight
     (mul_nonneg (by norm_num) (priorPulseFactor_pos Q).le)
     (sub_le_self _ (div_pos (pace.B_pos N 0) (pace.B_pos N n)).le))
 
-private theorem prior_grid_weighted_succ {k : ℕ} {stepIndex : κ → Fin (k+1)}
-    {H : ℕ → ℝ} (hH : ∀ i, 0 ≤ H i) (hm : Monotone H)
-    (hI : ∀ i : Fin (k+1), (I.filter (fun j => stepIndex j = i)).card ≤ 48) (N : ℕ) :
-    (∑ j ∈ I, H (stepIndex j) * (pace.B N (stepIndex j) / pace.B N (k+1))) ≤
-      48 * (H k * ((2 * pace.B N k - pace.B N 0) / pace.B N (k+1))) := by
-  refine (prior_grid_weighted (pace := pace) hH hI N).trans (mul_le_mul_of_nonneg_left ?_ (by norm_num))
-  simpa only [show (2:ℝ)-1 = 1 by norm_num, one_mul] using weighted_earlier (pace.B_pos N) hH hm (by norm_num) (pace.B_pos N (k+1))
-    (pace.B_double N) k
-
-private theorem prior_grid_subfamily {I' : Finset κ} (h : I' ⊆ I)
-    (hI : ∀ i : Fin n, (I.filter (fun j => level j = i)).card ≤ 48) (Q : ℝ) (N : ℕ) :
-    (∑ j ∈ I', priorPulseFactor Q * (pace.B N (level j) / pace.B N n)) ≤ 48 * priorPulseFactor Q :=
-  prior_grid_weight (pace := pace) (fun i =>
-    (Finset.card_le_card (Finset.filter_subset_filter (fun j => level j = i) h)).trans (hI i)) Q N
-
 end CriticalNS.Scheme
 
 end Shard_PriorGridScale
@@ -881,26 +858,6 @@ structure PriorSmallAt (d Q : ℝ) (N n : ℕ) (I : Finset κ) (level : κ → F
   amplitude : ∀ j ∈ I, |A j| * r j ≤ priorPulseFactor Q * (pace.B N (level j)/pace.B N n) * √(pace.B N n)
   log : ∀ j ∈ I, profileLog (pace.L d γ₁ N n * r j) ≤
     gridProfileLog (pace.L d γ₁ N (level j)) (pace.B N (level j)) Q
-
-private theorem PriorSmallAt.of_rescaled {pace : Pace} {s a : κ → ℝ} (hd : 0 < d)
-    (hc : ∀ i : Fin n, (I.filter (fun j => level j = i)).card ≤ 48)
-    (hs : ∀ j ∈ I, 0 < s j ∧ pace.L d γ₁ N (level j)*s j ≤ 1/100)
-    (hr : ∀ j ∈ I, gridRadiusLower Q ≤ pace.B N (level j)*s j)
-    (he : ∀ j ∈ I, a j^2*s j^3 ≤ gridEnergy Q)
-    (hk : ∀ j ∈ I, (K j).rOut ≤ 1) (hξ : ∀ j ∈ I, ‖ξ j‖ = 1)
-    (ht : ∀ j ∈ I, pace.L d γ₁ N (level j)/pace.L d γ₁ N n*s j ≤ pace.B N n^(-ρ_s)) :
-    PriorSmallAt pace d Q N n I level (fun j => pace.L d γ₁ N (level j)/pace.L d γ₁ N n*s j)
-      (fun j => U (pace.B N (level j)) (pace.L d γ₁ N (level j)) /
-        U (pace.B N n) (pace.L d γ₁ N n) * a j) K ξ := by
-  have hl := pace.L_pos hd γ₁ N n
-  refine ⟨hc,?_,hk,hξ,?_,?_⟩
-  · intro j hj
-    exact ⟨mul_pos (div_pos (pace.L_pos hd γ₁ N _) hl) (hs j hj).1,
-      by rw [prior_radius_unit hl]; exact (hs j hj).2,ht j hj⟩
-  · exact fun j hj => prior_amplitude_bound hl (pace.L_pos hd γ₁ N _) (pace.B_pos N _) (pace.B_pos N _)
-      (hs j hj).1 (hr j hj) (he j hj)
-  · exact fun j hj => prior_profileLog_bound hl (pace.L_pos hd γ₁ N _) (hs j hj).1
-      (hr j hj) (hs j hj).2
 
 theorem PriorSmallAt.smooth {pace : Pace} (h : PriorSmallAt pace d Q N n I level r A K ξ) (hd : 0 < d)
     (Y : κ → Torus) :

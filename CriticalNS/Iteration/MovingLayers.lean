@@ -293,15 +293,6 @@ private theorem energy_two_increments (hv : SmoothSlice v) (hy : SmoothSlice y) 
   congr 1
   ring
 
-@[expose] def correctionEnergyPrice (L ℓ b ρ P Q : ℝ) :=
-  2*totalPairPrice L ℓ b ρ P Q + squareMass b ℓ P Q
-
-private theorem correctionEnergyPrice_bound (hy : TotalBounds l⁻¹ ℓ b ρ P Q K v y S) :
-    2*|energyPair l v y| + physicalEnergy l⁻¹ y ≤ correctionEnergyPrice l⁻¹ ℓ b ρ P Q := by
-  have hp := hy.pair
-  rw [inv_inv] at hp
-  exact add_le_add (mul_le_mul_of_nonneg_left hp zero_le_two) hy.energy
-
 private theorem energy_two_prices (hv : SmoothSlice v) (hy : SmoothSlice y)
     (hc : 2*|energyPair l v y| + physicalEnergy l⁻¹ y ≤ C)
     (hw : SmoothSlice w) (h : |energyPair l (v+y) w| + |(∫ x, ‖w x‖^2 ∂boxVolume l) - M| ≤ F) :
@@ -330,43 +321,6 @@ theorem pairPrice_public (hb : 1 ≤ b) (hρ : 0 ≤ ρ) (hP : 0 ≤ P)
       (neg_le_neg stressDecay_le_commutatorDecay))
       (mul_nonneg hn hc)) le_rfl) zero_le_two
 
-private theorem correctionEnergyPrice_public (hb : 1 ≤ b) (hℓ : b ^ (-γ₂) ≤ ℓ) (hρ : 0 ≤ ρ)
-    (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hK : 0 ≤ K) (L : ℝ) :
-    correctionEnergyPrice L ℓ b ρ P Q ≤ publicErrorConstant L ℓ ρ P Q K * b ^ (-stressDecay) := by
-  have hb' := zero_lt_one.trans_le hb
-  have h₀ := sqrtBandFactor_pos 0
-  have h₁ := sqrtBandFactor_pos 1
-  have hs : P * Q * (sqrtBandFactor 0) ^ 2 ≤
-      P * Q * (sqrtBandFactor 0 * sqrtBandFactor 1 + 2 * (sqrtBandFactor 0) ^ 2) := by
-    apply mul_le_mul_of_nonneg_left _ (mul_nonneg hP hQ)
-    linarith [sq_nonneg (sqrtBandFactor 0), mul_pos h₀ h₁]
-  rw [correctionEnergyPrice, totalPairPrice, mul_left_comm, publicErrorConstant, add_mul, add_comm]
-  exact add_le_add
-    ((squareMass_margin hb' hℓ hP hQ).trans
-      (mul_le_mul hs (Real.rpow_le_rpow_of_exponent_le hb
-        (neg_le_neg stressDecay_lt_squareMassDecay.le)) (by positivity)
-        (by positivity)))
-    ((mul_le_mul_of_nonneg_left (pairPrice_public hb hρ hP hQ hK)
-      (Nat.cast_nonneg (Fintype.card (Bands L ℓ)))).trans_eq (mul_assoc _ _ _).symm)
-
-private theorem correctionEnergyPrice_margin {p : ℝ} (hb : 1 ≤ b) (hℓ : b ^ (-γ₂) ≤ ℓ) (hρ : 0 ≤ ρ)
-    (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hK : 0 ≤ K)
-    (hc : publicErrorConstant L ℓ ρ P Q K ≤ C * b ^ p) :
-    correctionEnergyPrice L ℓ b ρ P Q ≤ C * b ^ (p - stressDecay) := by
-  have hb' := zero_lt_one.trans_le hb
-  refine (correctionEnergyPrice_public hb hℓ hρ hP hQ hK L).trans
-    ((mul_le_mul_of_nonneg_right hc (by positivity)).trans_eq ?_)
-  rw [mul_assoc, ← Real.rpow_add hb', sub_eq_add_neg]
-
-private theorem correctionEnergyPrice_applied (hb : 1 ≤ b) (hℓ : b ^ (-γ₂) ≤ ℓ) (hρ : 0 ≤ ρ)
-    (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hK : 0 ≤ K)
-    (hc : publicErrorConstant l⁻¹ ℓ ρ P Q K ≤ C * b ^ γ₂)
-    (hy : TotalBounds l⁻¹ ℓ b ρ P Q K v y S) :
-    2 * |energyPair l v y| + physicalEnergy l⁻¹ y ≤ C * b ^ (-forceDecay) := by
-  have h := correctionEnergyPrice_margin hb hℓ hρ hP hQ hK hc
-  rw [show γ₂ - stressDecay = -forceDecay by unfold stressDecay forceDecay; ring] at h
-  exact (correctionEnergyPrice_bound hy).trans h
-
 theorem eventual_grid_energy_budget {p q : ℝ} (hC : 0 ≤ C) (hF : 0 ≤ F)
     (hp : g < p) (hq : g < q) (k k' : ℝ) :
     ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * pace.B N n ^ (-p) +
@@ -380,12 +334,6 @@ theorem eventual_grid_energy_budget {p q : ℝ} (hC : 0 ≤ C) (hF : 0 ≤ F)
   rw [mul_assoc, η, ← Real.rpow_add (pace.B_pos N n), show -(q - g) + -g = -q by ring] at h'
   unfold η
   linarith
-
-private theorem eventual_grid_energy_public (hC : 0 ≤ C) (hF : 0 ≤ F) (k k' : ℝ) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * pace.B N n ^ (-forceDecay) +
-      2 * (F * m N n ^ k' * pace.B N n ^ (-driftEnergyDecay)) ≤ η (pace.B N n) γ₁ / 10 :=
-  eventual_grid_energy_budget (pace := pace) hC hF γ₁_lt_forceDecay
-    γ₁_lt_driftEnergyDecay k k'
 
 theorem restored_energy_slice (hb : 0 < b) (hl : 0 < l) (u : Slice) :
     (∫ x, ‖(Scale.U b l • u) x‖^2 ∂dx) / (b*l) = physicalEnergy l⁻¹ u := by
@@ -774,12 +722,6 @@ private theorem mass_bound (h : AdjKernel r ρ) (hD : 0 < D) (hr : 0 < r)
   exact mul_le_mul_of_nonneg_left (mass_curlAdj h.smooth hp h.support hq
     (by positivity)) (by positivity)
 
-private theorem mass_le (h : AdjKernel r ρ) (hD : 0 < D) (hr : 0 < r)
-    (hb : r < 1/2) (hu : SmoothSlice u) (hs : ∀ x, r < flatDist x 0 → u x = 0) :
-    physicalL1 D (unitAdj ρ u) ≤ 17/32 * r * mass ρ * physicalL1 D u := by
-  refine (h.mass_bound hD hr (div_le_self hr.le (by norm_num)) hb hu hs).trans_eq ?_
-  ring
-
 end AdjKernel
 
 private theorem unitCurlAdj_eq_adj (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
@@ -1047,13 +989,6 @@ theorem diffusionInput_smooth (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b
   (smooth_physicalLaplace (unitLocal_smooth hr h₀ hb hχ hc hu) D).sub
     (unitLocal_smooth hr h₀ hb hχ hc (smooth_physicalLaplace hu D))
 
-private theorem cutCommutator_outside (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    (hc : ∀ x, b < flatDist x 0 → χ x = 0) (j : Axis) (u : Slice)
-    (x : Torus) (hx : b < flatDist x 0) : cutCommutator hr χ j u x = 0 := by
-  rw [cutCommutator,Pi.add_apply,
-    unitLocal_outside hr h₀ hb (fun _ h => partialX_outside hc h j) u x hx,
-    ((AdjKernel.center hr).deriv j).outside h₀ hb (cutoffCross_outside hc u) x hx,zero_add]
-
 theorem cutDouble_outside (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hc : ∀ x, b < flatDist x 0 → χ x = 0) (j : Axis) (u : Slice)
     (x : Torus) (hx : b < flatDist x 0) : cutDouble hr χ j u x = 0 := by
@@ -1132,17 +1067,6 @@ theorem diffusion_stress_form (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b
   refine congrArg ((D^2)⁻¹ • ·) (Finset.sum_congr rfl fun j _ => ?_)
   rw [cutDouble_eq hr h₀ hb hχ hc hu j,two_smul,two_smul]
   abel
-
-private theorem diffusion_projected (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0) (hu : SmoothSlice u) :
-    leray (diffusionInput D hr χ u) =
-      physicalLaplace D (leray (unitLocal hr χ u)) -
-      leray (unitLocal hr χ (physicalLaplace D u)) := by
-  have hx := unitLocal_smooth hr h₀ hb hχ hc hu
-  rw [diffusionInput,leray_sub (smooth_physicalLaplace hx D)
-    (unitLocal_smooth hr h₀ hb hχ hc (smooth_physicalLaplace hu D)),
-    physicalLaplace,physicalLaplace,physicalLaplace,
-    leray_smul (smooth_laplacianSlice hx),leray_laplacianSlice hx]
 
 end CriticalNS.Fourier
 
@@ -1395,11 +1319,6 @@ namespace MovingCut
 theorem smooth_input (h : MovingCut a b σ R R' χ ψ) {t : ℝ}
     (ht : t ∈ Icc a b) (hv : SmoothSlice (V t)) : SmoothSlice (h.localInput V t) :=
   unitLocal_smooth (h.pos t) (h.radius t ht) h.small (h.smooth t ht) (h.support t ht) hv
-
-private theorem input_outside (h : MovingCut a b σ R R' χ ψ) {t : ℝ}
-    (ht : t ∈ Icc a b) (V : Velocity) (x : Torus) (hx : σ < flatDist x 0) :
-    h.localInput V t x = 0 :=
-  unitLocal_outside (h.pos t) (h.radius t ht) h.small (h.support t ht) (V t) x hx
 
 theorem input_control (h : MovingCut a b σ R R' χ ψ)
     (hv : TimeControl (Icc a b) V) (hs : ∀ s ∈ Icc a b, SmoothSlice (V s)) :
@@ -1825,17 +1744,6 @@ theorem moving_off (n : ℕ) (hq : 0 < q) (ht : energyTime E b a t ≤ 2*q) (c :
     movingGate n E c b a q t = 0 ∧ movingSlope n E c b a q t = 0 := by
   obtain ⟨hg,hd⟩ := gateTime_off hq ht
   constructor <;> ext x <;> simp [movingGate,layerGate,movingSlope,layerMotion,gatedSlope,hg,hd]
-
-private theorem moving_on (n : ℕ) (ha : 0 < a) (hq : 0 < q)
-    (ht : 5*q ≤ energyTime E b a t) (c : ℝ) :
-    movingGate n E c b a q t = layerCut n (b/a) (shellRadius E c b a t) 13 17 ∧
-    deriv (gateTime E b a q) t = 0 := by
-  have hg : gateTime E b a q t = 1 := switch_one hq ht
-  constructor
-  · ext x
-    rw [movingGate,layerGate,hg,one_mul, extendedRadius_eq ha (by linarith : q ≤ energyTime E b a t)]
-  · exact IsLocalMax.deriv_eq_zero (.of_forall fun s =>
-      (switch_mem (energyTime E b a) q s).2.trans_eq hg.symm)
 
 
 @[expose] def movingCost (n k : ℕ) :=

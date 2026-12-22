@@ -93,13 +93,6 @@ private theorem torusFlow_self (hv : IsLipschitzFieldOn v a b K) (ht : t ∈ Icc
     torusFlow v a b t t y = y := by
   rw [torusFlow, hv.flowOn_self ht, wrap_rep]
 
-private theorem torusFlow_comp (hv : IsLipschitzFieldOn v a b K)
-    (hp : ∀ r ∈ Icc a b, ∀ x k, v r (x + lattice k) = v r x)
-    (hs : s ∈ Icc a b) (hr : r ∈ Icc a b) (ht : t ∈ Icc a b) (y : Torus) :
-    torusFlow v a b t r (torusFlow v a b r s y) = torusFlow v a b t s y := by
-  change torusFlow v a b t r (wrap (flowOn v a b r s (rep y))) = wrap (flowOn v a b t s (rep y))
-  rw [torusFlow_wrap hv hp hr ht, hv.flowOn_flowOn ht hr hs]
-
 theorem measurePreserving_torusFlow (hv : IsC1FieldOn v Dv a b K)
     (hp : ∀ r ∈ Icc a b, ∀ x k, v r (x + lattice k) = v r x)
     (htr : ∀ r ∈ Icc a b, ∀ x, LinearMap.trace ℝ Vec (Dv r x).toLinearMap = 0)
@@ -409,22 +402,10 @@ theorem advect_apply (u : ℝ → Vec → Vec) (κ : ℝ → Vec → ℝ)
     (a b t s : ℝ) (f : Slice) (x : Torus) :
     advect u κ a b t s f x = weight u κ a b t s x • f (torusFlow u a b s t x) := rfl
 
-private theorem advect_sub (u : ℝ → Vec → Vec) (κ : ℝ → Vec → ℝ) (a b t s : ℝ) (f g : Slice) :
-    advect u κ a b t s (f - g) = advect u κ a b t s f - advect u κ a b t s g := by
-  funext x
-  rw [advect_apply, Pi.sub_apply, Pi.sub_apply, advect_apply, advect_apply, smul_sub]
-
 theorem advect_self (hv : IsLipschitzFieldOn u a b K) (κ : ℝ → Vec → ℝ)
     (hs : s ∈ Icc a b) (f : Slice) : advect u κ a b s s f = f := by
   funext x
   simp [advect, weight, attenuation, torusFlow_self hv hs]
-
-private theorem weight_le_one (hst : s ≤ t) (hn : ∀ r ∈ Icc s t, ∀ x, 0 ≤ κ r x)
-    (u : ℝ → Vec → Vec) (a b : ℝ) (y : Torus) :
-    ‖weight u κ a b t s y‖ ≤ 1 := by
-  rw [weight, attenuation, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _),
-    Real.exp_le_one_iff, neg_nonpos]
-  exact intervalIntegral.integral_nonneg hst fun r hr => hn r hr _
 
 private theorem periodic_attenuation (hv : IsLipschitzFieldOn u a b K)
     (hp : PeriodicOn u (Icc a b)) (hq : PeriodicOn κ (Icc a b))
@@ -441,14 +422,6 @@ private theorem weight_wrap (hv : IsLipschitzFieldOn u a b K)
     (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (x : Vec) :
     weight u κ a b t s (wrap x) = attenuation u κ a b t s (flowOn u a b s t x) := by
   rw [weight, torusFlow_wrap hv hp ht hs, periodic_rep (periodic_attenuation hv hp hq hs ht)]
-
-private theorem smooth_weight (hv : IsC1FieldOn u Du a b K) (hu : SpatiallySmooth u (Icc a b))
-    (hκ : SpatiallySmooth κ (Icc a b)) (hp : PeriodicOn u (Icc a b))
-    (hq : PeriodicOn κ (Icc a b)) (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
-    SmoothScalar (weight u κ a b t s) :=
-  contDiff_of_lift (weight_wrap hv.isLipschitzFieldOn hp hq hs ht)
-    (((smooth_attenuation hv hu hκ hs).slice ht).comp
-      (contDiff_infty.mpr fun n => hv.contDiff_flowOn_of_family (hu n) hs ht))
 
 theorem advect_wrap (hv : IsLipschitzFieldOn u a b K)
     (hp : PeriodicOn u (Icc a b)) (hq : PeriodicOn κ (Icc a b))
@@ -620,9 +593,6 @@ theorem transfer_bound {X E : Type*} [MeasurableSpace X] {μ : Measure X}
 @[expose] def factor (θ : ℝ) (k : ℕ) : ℝ≥0∞ :=
   ∑ l ∈ words k, ENNReal.ofReal (θ⁻¹) ^ l.length
 
-private theorem factor_ne_top (θ : ℝ) (k : ℕ) : factor θ k ≠ ∞ :=
-  ENNReal.sum_ne_top.mpr fun _ _ => ENNReal.pow_ne_top ENNReal.ofReal_ne_top
-
 /-- Norm of each ordered derivative summed with the corresponding power of d. -/
 @[expose] def weightedNorm (d : ℝ) (k : ℕ) (p : ℝ≥0∞) (g : List Axis → Slice) : ℝ≥0∞ :=
   ∑ l ∈ words k, ENNReal.ofReal d ^ l.length * eLpNorm (g l) p dx
@@ -784,18 +754,6 @@ private theorem trace_drift {v : Velocity} {r : ℝ} (L : ℝ) (hv : SmoothSlice
   rw [fderiv_const_smul (hV.differentiable (by simp) x), ← trace_wrap hv]
   exact (LinearMap.trace ℝ Vec).map_smul L⁻¹ _
 
-private theorem C1_drift {v : Velocity} (L : ℝ)
-    (hv : SpatiallySmooth (fun r => v r ∘ wrap) (Icc a b))
-    (hdiv : ∀ r ∈ Icc a b, ∀ y, divergenceX (v r) y = 0) :
-    ∃ K : ℝ≥0, IsC1FieldOn (drift L v) (fun r => fderiv ℝ (drift L v r)) a b K ∧
-      ∀ r ∈ Icc a b, ∀ x,
-        LinearMap.trace ℝ Vec (fderiv ℝ (drift L v r) x).toLinearMap = 0 := by
-  obtain ⟨K, hK⟩ := exists_C1_periodic (smooth_drift L hv) (periodic_drift L v _)
-  refine ⟨K, hK, fun r hr x => ?_⟩
-  have hsm : SmoothSlice (v r) := fun i =>
-    contDiff_of_lift (f := fun y => v r y i) (fun _ => rfl) ((hv.coord i).slice hr)
-  rw [trace_drift L hsm, hdiv r hr, mul_zero]
-
 
 section Sum
 
@@ -814,13 +772,6 @@ theorem smooth_family_sum (hF : ∀ j ∈ J, SpatiallySmooth (F j) I) :
     simp only [Finset.sum_insert hj]
     exact fun n => (hF j (Finset.mem_insert_self _ _) n).add
       (ih (fun i hi => hF i (Finset.mem_insert_of_mem hi)) n)
-
-omit [NormedSpace ℝ E] in
-private theorem periodic_family_sum (hF : ∀ j ∈ J, PeriodicOn (F j) I) :
-    PeriodicOn (fun r => ∑ j ∈ J, F j r) I := by
-  intro r hr x k
-  simp only [Finset.sum_apply]
-  exact Finset.sum_congr rfl fun j hj => hF j hj r hr x k
 
 private theorem trace_family_sum {v : ι → ℝ → Vec → Vec}
     (hv : ∀ j ∈ J, SpatiallySmooth (v j) I)
@@ -872,36 +823,6 @@ theorem factor_eq (θ : ℝ) (k : ℕ) :
     obtain ⟨v, _, rfl⟩ := Finset.mem_image.mp hi
     obtain ⟨w, _, he⟩ := Finset.mem_image.mp hj
     exact hij (by simpa using congrArg List.length he.symm)
-
-private theorem memLp_of_weightedNorm (hd : 0 < d)
-    (hfinite : weightedNorm d k p G ≠ ∞) {l : List Axis} (hl : l.length ≤ k) :
-    MemLp (G l) p dx := by
-  have h : ENNReal.ofReal d ^ l.length * eLpNorm (G l) p dx < ∞ :=
-    (Finset.single_le_sum (fun _ _ => bot_le) (mem_words.mpr hl)).trans_lt
-      (lt_top_iff_ne_top.mpr hfinite)
-  by_contra hn
-  have he := not_lt.mp hn
-  change ∞ ≤ eLpNorm (G l) p dx at he
-  rw [top_unique he, ENNReal.mul_top (pow_ne_zero _ (ENNReal.ofReal_pos.mpr hd).ne')] at h
-  exact lt_irrefl _ h
-
-/-- Extracts the triangle bound for every integrability exponent from the same family of weak derivatives. -/
-private theorem weak_order_bound {F : Torus → Torus} {J : Torus → ℝ} {l : List Axis}
-    (hp : 1 ≤ p) (hF : MeasurePreserving F dx dx) (hd : 0 ≤ d) (hθ : 0 < θ)
-    (hg : ∀ j : List Axis, j.length ≤ l.length → Integrable (g j) dx)
-    (hG : Integrable (G l) dx) (hJ : ∀ y, 1 ≤ J y)
-    (hb : ∀ᵐ y ∂dx, J y * (θ * d) ^ l.length * ‖G l (F y)‖ ≤
-      ∑ j ∈ words l.length, (θ * d) ^ j.length * ‖g j y‖) :
-    ENNReal.ofReal d ^ l.length * eLpNorm (G l) p dx ≤
-      ENNReal.ofReal (θ⁻¹) ^ l.length * weightedNorm (θ * d) l.length p g := by
-  refine order_bound (l := l) hp hF hG.aestronglyMeasurable
-    (fun j hj => (hg j hj).aestronglyMeasurable) hd hθ.le ?_
-  filter_upwards [hb] with y hy
-  rw [mul_assoc] at hy
-  have h := (le_mul_of_one_le_left (mul_nonneg (pow_nonneg (mul_nonneg hθ.le hd) _)
-    (norm_nonneg _)) (hJ y)).trans hy
-  have h' := mul_le_mul_of_nonneg_left h (pow_nonneg (inv_pos.mpr hθ).le l.length)
-  rwa [← mul_assoc, ← mul_pow, inv_mul_cancel_left₀ hθ.ne'] at h'
 
 /-- Fixes the damping coefficient given uniform constants for the envelope and drift up to order six. -/
 @[expose] def star (A D : ℝ) : ℝ := max 1 (126 * (A + 3 * D))
@@ -1529,12 +1450,6 @@ private theorem low_compare_scaled {W : Vec → ℝ} {c : ℝ}
     rw [mul_div_cancel_right₀ _ hh.ne']
     exact low_dominated hc hl z
 
-private theorem envelope_mass_le (hσ : FiniteSymbol σ) (hr : 0 < r) (hv : Integrable v dx) :
-    (∫ x, |envelope σ r v x| ∂dx) ≤
-      (∫ x, |kernel σ x| ∂dx) * (r⁻¹ * ∫ y, ‖v y‖ ∂dx) := by
-  have h := hσ.integral_abs_scalar_le (hv.norm.const_mul r⁻¹)
-  simpa only [envelope, abs_mul, abs_of_pos (inv_pos.mpr hr), abs_norm, integral_const_mul] using h
-
 private theorem envelope_sup_le (hσ : FiniteSymbol σ) (hr : 0 < r) (hv : Integrable v dx)
     (hb : ∀ᵐ y ∂dx, ‖v y‖ ≤ B) (x : Torus) :
     |envelope σ r v x| ≤ (∫ z, |kernel σ z| ∂dx) * (r⁻¹ * B) := by
@@ -1798,31 +1713,6 @@ theorem regular (hw : EuclideanEnvelope W p c R)
       (finite_bandSymbol (div_pos (hρ j hj) hL)) (hvsm r hr) (hdiv r hr)) y
 
 
-/-- Smooth application preserving pointwise exponential decay and all order-by-order constants. -/
-private theorem evolve_decay (hw : EuclideanEnvelope W p c R)
-    (hL : 0 < L) (hd : 0 < d) (hρ : ∀ j ∈ J, d ≤ ρ j)
-    (hv : ContinuousOn (Function.uncurry v) (Icc a b ×ˢ univ))
-    (hvsm : ∀ r ∈ Icc a b, SmoothSlice (v r))
-    (hdiv : ∀ r ∈ Icc a b, divergenceX (v r) = 0)
-    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
-    {f : Slice} (hf : SmoothSlice f) (l : List Axis) (x : Vec) :
-    let C := dampingCoeff p c R
-    let u := coarseDrift L J ρ v
-    let M := totalEnvelope W L J ρ v
-    let w := C⁻¹ * (d/L)
-    let lossRate := cost C C⁻¹ (envelopeCosts p R) (velocityCosts p c) l.length
-    Real.exp ((C - lossRate) * ∫ r in s..t, M r (flowOn u a b r s x)) *
-      w ^ l.length *
-      ‖partialsSlice l (evolve W p c R L J ρ v a b t s f)
-        (Flow.torusFlow u a b t s (wrap x))‖ ≤
-    ∑ j ∈ words l.length, w ^ j.length * ‖partialsSlice j f (wrap x)‖ := by
-  obtain ⟨hu, hm, hpu, hpm, _, hfield, _⟩ :=
-    hw.regular (J := J) (ρ := ρ) hL (fun j hj => hd.trans_le (hρ j hj)) hv hvsm hdiv
-  have hc := zero_le_one.trans (dampingCoeff_ge p c R)
-  exact advect_decay hfield hu hm hpu hpm hs ht hst hf (div_pos hd hL).le hc
-    (inv_nonneg.mpr hc) (envelopeCosts_nonneg p R) (velocityCosts_nonneg p hw.pos.le) x
-    (fun r _ => hw.majorized hL hd hρ v l.length r _) le_rfl
-
 end EuclideanEnvelope
 
 end CriticalNS.Damped
@@ -1956,11 +1846,6 @@ theorem normCost_finite (k : ℕ) : normCost k ≠ ∞ :=
 /-- With the same positive kernel fixed, J may be chosen as all dyadic wavelengths satisfying ρ ≥ R₀, including the empty set. -/
 @[expose] def solution (L : ℝ) (J : Finset ι) (ρ : ι → ℝ) (v : Velocity) (a b t s : ℝ) (f : Slice) :=
   evolve positiveKernel 36 lowerMass 4 L J ρ v a b t s f
-
-private theorem kept_ge_d {B β : ℝ} (hB : 1 ≤ B) (hd : 0 < d) (hβ : 0 ≤ β) (L : ℝ) :
-    ∀ i ∈ retained L (B^β * d), d ≤ wavelength L i := by
-  have h := le_mul_of_one_le_left hd.le (Real.one_le_rpow hB hβ)
-  exact fun i hi => h.trans ((mem_retained (hd.trans_le h)).mp hi)
 
 end CriticalNS.Damped
 

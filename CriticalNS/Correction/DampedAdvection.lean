@@ -479,22 +479,6 @@ private theorem option_raw (hab : a ≤ b) (hA : ∀ i, Continuous (A i))
     (idealPath_motion (hA (kind o.1)).continuousOn 0 o.2.val) (hac _) hR (vector_norm o.2) hl D 0
   exact (h₁.add h₂).orbit
 
-private theorem option_projected (hab : a ≤ b) (hA : ∀ i, Continuous (A i))
-    (hac : ∀ i, AbsolutelyContinuousOnInterval (A i) a b)
-    (hγ : 0 < γ) (hτ : 0 < τ) (hR : 0 ≤ R) (hd : ∀ i, 0 < d i)
-    (ha : a ≤ s-τ/4) (hb : s+τ/4 ≤ b) (D Q : ℝ) (o : OptionSpace ι)
-    {K : ℝ≥0} (hl : LipschitzWith K (A (kind o.1))) (S : Finset Freq) :
-    let μ := fun t => projectForce (rawOption a b s D γ Q τ R A d o t)
-    BandSource S a b (optionRate γ R K) μ ∧
-    (∀ φ : SpatialTest, (∫ t in Ioc a b, μ t φ) = orbitOption hab hA hac D γ Q τ R d o φ) ∧
-    (∀ t, EquivariantResidual (μ t)) ∧
-    (∀ t z, rawOption a b s D γ Q τ R A d o t (fun _ => z) = 0) := by
-  have h := option_raw hab hA hac hγ hτ hR hd ha hb D Q o hl
-  refine ⟨h.source S,h.moment,fun t => ?_,fun t z => rawOrbit_const _ z⟩
-  dsimp only [rawOption]
-  rw [projectForce_orbit]
-  exact residualOrbit_equivariant _
-
 
 variable {S : Finset Freq} {U K a₀ b₀ : ℝ} {F : ℝ → Residual} {H : ℝ → RawForce}
   {q m : Residual}
@@ -511,11 +495,6 @@ theorem RawImpulse.cell (h : RawImpulse a b K H q)
     ∀ φ ∈ bandTests S, (∫ t in Ioc a₀ b₀, Z t φ) = (q-m) φ :=
   ⟨cellSource_band hU hF hb (h.source S) hsub,
     cellSource_centered hU hF hb (h.source S) hsub hw hmean (fun φ _ => h.moment φ)⟩
-
-private theorem optionRate_nonneg (hγ : 0 ≤ γ) (hR : 0 ≤ R) (hK : 0 ≤ K) : 0 ≤ optionRate γ R K := by
-  have hp := primaryPeak_nonneg
-  unfold optionRate
-  positivity
 
 private theorem optionRate_le (hK : R^3*K ≤ U) (γ : ℝ) :
     optionRate γ R K ≤ 24 * (2*π*(γ*primaryPeak) + 2*π*U) := by
@@ -581,11 +560,6 @@ theorem physicalAdvection_coord (L : ℝ) (u f : Slice) (x : Torus) (i : Axis) :
 private theorem physicalAdvection_add (hf : SmoothSlice f) (hg : SmoothSlice g) (L : ℝ) (u : Slice) :
     physicalAdvection L u (f+g) = physicalAdvection L u f + physicalAdvection L u g := by
   simp only [physicalAdvection,physicalDiff,partialSlice_add hf hg,smul_add,Finset.sum_add_distrib]
-
-private theorem add_physicalAdvection (L : ℝ) (u f g : Slice) :
-    physicalAdvection L (f+g) u = physicalAdvection L f u + physicalAdvection L g u := by
-  funext x
-  simp only [Pi.add_apply,physicalAdvection_apply,PiLp.add_apply,add_smul,Finset.sum_add_distrib]
 
 private theorem transportPart_add (hf : SmoothSlice f) (hg : SmoothSlice g) (L ν : ℝ) (u : Slice) :
     transportPart L ν u (f+g) = transportPart L ν u f + transportPart L ν u g := by
@@ -951,12 +925,6 @@ theorem orbitForce_nonneg (hg : 0 ≤ γ) (hU : 0 ≤ U) : 0 ≤ orbitForce γ U
   unfold orbitForce
   positivity
 
-private theorem orbitStress_nonneg (hg : 0 ≤ γ) (Q H : ℝ) : 0 ≤ orbitStress γ Q H := by
-  have h := travel_pos Q
-  have h' := c₂_pos
-  unfold orbitStress
-  positivity
-
 theorem radius_rate_eq (ht : 0 < τ) (hr : r^3 = τ^2) (hU : 0 ≤ U) :
     r^3 * (↑(U / τ^2).toNNReal : ℝ) = U := by
   rw [hr,Real.coe_toNNReal _ (by positivity),mul_div_cancel₀ _ (by positivity)]
@@ -1086,9 +1054,6 @@ private theorem lerayEntry_nonneg (hD : 0 < D) (hU : 0 ≤ U) (hW : 0 ≤ W) (i 
   · exact le_rfl
   exact lerayBandPrice_nonneg (wavelength_pos hD i).le hU hW
 
-private theorem lerayPrice_nonneg (hD : 0 < D) (hU : 0 ≤ U) (hW : 0 ≤ W) :
-    0 ≤ lerayPrice D U W := tsum_nonneg (lerayEntry_nonneg hD hU hW)
-
 private theorem lerayTail_nonneg (hD : 0 < D) (hU : 0 ≤ U) (hW : 0 ≤ W) (N i : ℕ) :
     0 ≤ lerayTail D U W N i := by
   have hc := lerayBandCost_nonneg
@@ -1192,10 +1157,6 @@ variable {L d B γ P Q U A : ℝ} {f g : Slice}
 
 @[expose] def shortRatio (B d : ℝ) := (B^2)⁻¹ * max ((d^2)⁻¹) d⁻¹
 
-private theorem shortRatio_nonneg (hB : 0 < B) (hd : 0 < d) : 0 ≤ shortRatio B d := by
-  unfold shortRatio
-  positivity
-
 private theorem shortRatio_eq (hB : 0 < B) (hd : 0 < d) :
     shortRatio B d * (√B * d^3 * sigma d) = Scale.τ B * d := by
   have hs := Real.sqrt_pos.mpr hB
@@ -1226,11 +1187,6 @@ private theorem shortRatio_margin (hB : 1 ≤ B) (hγ : 0 ≤ γ) (hd : B^(-γ) 
   norm_num
   ring_nf
   simp
-
-private theorem shortRatio_public (hB : 1 ≤ B) (hd : B ^ (-Scale.γ₂) ≤ d) :
-    shortRatio B d ≤ B ^ (-Scale.shortRatioDecay) := by
-  have h := shortRatio_margin hB Scale.γ₂_nonneg hd
-  rwa [show 2 * Scale.γ₂ - 2 = -Scale.shortRatioDecay by unfold Scale.shortRatioDecay; ring] at h
 
 @[expose] def shortConstant (U : ℝ) := bandPotentialConstant 3 * (U * (2/3))
 
@@ -1485,14 +1441,6 @@ variable {o q : ℤ} {γ c p z : ℝ} {hc : c < 1/4} {w : Bands L ℓ}
 
 @[expose] def errorRate (B d U R C W D : ℝ) : ℝ :=
   R + (C*W + D) * commutatorScale B d (3/2) + shortTransportRate B U * d⁻¹
-
-private theorem errorRate_nonneg (hB : 0 < B) (hd : 0 < d) (hU : 0 ≤ U) {R C W D : ℝ}
-    (hR : 0 ≤ R) (hC : 0 ≤ C) (hW : 0 ≤ W) (hD : 0 ≤ D) :
-    0 ≤ errorRate B d U R C W D := by
-  have hh := shortTransportRate_nonneg hB hU
-  have hσ := sigma_pos hd
-  unfold errorRate commutatorScale
-  positivity
 
 theorem JointBound.error (hy : JointBound o q L ℓ B A p hc v a b s w Y)
     (hv : TransportOn v a b) (hB : 1 ≤ B) (hL : 0 < L) (hℓ : B ^ (-γ) ≤ ℓ)

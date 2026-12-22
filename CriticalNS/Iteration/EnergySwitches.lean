@@ -134,50 +134,6 @@ private theorem switch_lip {e : ℝ → ℝ} {L H : ℝ} (hm : 0 < m)
     (div_le_div_of_nonneg_right (he s t) hm.le) (by norm_num : (0:ℝ) ≤ 3)) hH).trans_eq ?_
   ring
 
-private theorem shell_switch_rate (he : ∀ s, 0 ≤ E s) (hK : LipschitzWith K E)
-    (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) (hm : 0 < m) :
-    ∃ H : ℝ, 0 ≤ H ∧
-      let e := energyTime E b a
-      let R := shellRadius E c b a
-      ∀ᵐ t, DifferentiableAt ℝ (switch e m) t ∧
-        (e t ≤ 2*m ∨ 5*m ≤ e t → deriv (switch e m) t = 0) ∧
-        (2*m < e t → |deriv (switch e m) t| + |deriv R t| / R t ≤
-          (5/3*H + 1/2) * (c^2 * b^(-(1/2:ℝ)) * K / R t^2)) := by
-  obtain ⟨H,hH,hh⟩ := transition_bound
-  refine ⟨H,hH,?_⟩
-  intro e R
-  let L : ℝ≥0 := ⟨c^2 * b^(-(1/2:ℝ)) * K, by positivity⟩
-  have hl : LipschitzWith L (fun t => R t ^ 2) := by
-    refine LipschitzWith.of_dist_le_mul fun s t => ?_
-    rw [Real.dist_eq,Real.dist_eq]
-    exact shellRadius_sq_lip he hK hb ha c s t
-  have hw : 0 < c^2*b^2/a := by positivity
-  unfold e
-  rw [switch_sq he hc hb ha m]
-  filter_upwards [hl.ae_differentiableAt_real, shellRadius_rate he hK hc hb ha] with t ht hr
-  have h := switch_rate (mul_pos hw hm) hH ht.hasDerivAt
-    ((Real.smoothTransition.contDiff (n := 1)).differentiable one_ne_zero) hh transition_flat
-  refine ⟨h.1,?_,?_⟩
-  · intro hx
-    apply h.2.1
-    rw [shellRadius_sq_energy he ha]
-    rcases hx with hx|hx
-    · exact Or.inl ((mul_le_mul_of_nonneg_left hx hw.le).trans_eq (by ring))
-    · exact Or.inr (le_trans (le_of_eq (by ring)) (mul_le_mul_of_nonneg_left hx hw.le))
-  · intro hx
-    have hpos : 0 < R t ^ 2 := by
-      rw [shellRadius_sq_energy he ha]
-      exact mul_pos hw (by linarith)
-    have ht' : 0 < R t := lt_of_le_of_ne (shellRadius_nonneg hc.le hb ha E _) fun h₀ =>
-      hpos.ne' (by rw [show R t = 0 from h₀.symm];norm_num)
-    have hv := norm_deriv_le_of_lipschitz (x₀ := t) hl
-    rw [Real.norm_eq_abs] at hv
-    change |deriv (fun y => R y^2) t| ≤ c^2 * b^(-(1/2:ℝ)) * K at hv
-    refine (add_le_add ((h.2.2 hpos).trans (mul_le_mul_of_nonneg_left
-      (div_le_div_of_nonneg_right hv hpos.le) (by positivity))) (hr ht').2).trans_eq ?_
-    dsimp only [R]
-    ring
-
 
 end CriticalNS.Scale
 
@@ -659,14 +615,6 @@ theorem dirs_resize_hasDerivAt (hf : ContDiff ℝ ∞ f) (hR : 0 < R t)
   simp only [dirs_motion hf,resize,Pi.sub_apply,Pi.smul_apply,smul_eq_mul]
   ring
 
-
-private theorem motion_eq_resize (hf : ContDiff ℝ ∞ f) (r : ℝ) :
-    motion (resize f r) = resize (motion f) r := by
-  funext x
-  have h := dir_shift hf x 0 x r⁻¹
-  simp only [zero_add,dir] at h
-  unfold motion resize
-  simpa only [map_smul,smul_eq_mul] using congrArg Neg.neg h
 
 private theorem norm_motion_dirs (hf : ContDiff ℝ ∞ f) {l : List Vec}
     (hl : ∀ v ∈ l, ‖v‖ ≤ 1) (x : Vec) :
@@ -1185,16 +1133,6 @@ private theorem forceNorm_outer (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     (add_le_add (outerCut_weight_le n hR hD _ (mixDerivative_nonneg _ _ _) x)
       (outerCut_gradient_weight_le n hR hD _ (mixValue_nonneg _ _) x))
 
-private theorem forceNorm_outer_le (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
-    (hv : SmoothSlice v) (hz : SmoothSlice z) (hv₀ : divergenceX v = 0) (hz₀ : divergenceX z = 0) :
-    forceNorm (stressResidual D (smooth_cutoffTensor (smooth_outerCut n hR hD)
-      (smooth_advectiveStress hv hz))) ≤ ENNReal.ofReal
-        (mixSlope D (mixExterior n D R) v z +
-          2 * (layerCutCost n 3 7 1/R) * mixMass D (mixExterior n D R) v z) := by
-  have hk := layerCutCost_nonneg n (by norm_num : (3:ℝ) < 7) 1
-  exact (forceNorm_outer n hR hD hv hz hv₀ hz₀).trans (ENNReal.ofReal_le_ofReal
-    (add_le_add le_rfl (mul_le_mul_of_nonneg_left
-      (mixMass_mono D hv hz (mixAnnulus_subset n D hR)) (by positivity))))
 end CriticalNS.Fourier
 
 end Shard_MixOuter

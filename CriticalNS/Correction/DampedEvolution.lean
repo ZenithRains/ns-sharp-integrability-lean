@@ -951,25 +951,12 @@ theorem physicalL1_nonneg (hL : 0 < L) (f : Slice) : 0 ≤ physicalL1 L f := by
 theorem directionalMass_nonneg (hL : 0 < L) (f : Slice) : 0 ≤ directionalMass L f :=
   Finset.sum_nonneg fun _ _ => physicalL1_nonneg hL _
 
-private theorem sliceNorm_zero_order (L d : ℝ) (q : ℝ≥0∞) (f : Slice) :
-    sliceNorm L d 0 q f = eLpNorm f q (boxVolume L⁻¹) := by
-  have he : words 0 = { [] } := by ext; simp
-  rw [sliceNorm_eq,he]
-  simp
-
 private theorem physicalL1_of_norm (hL : 0 < L) (hd : 0 ≤ d) (hf : SmoothSlice f) (hC : 0 ≤ C)
     (h : sliceNorm L d k 1 f ≤ ENNReal.ofReal C) : physicalL1 L f ≤ C := by
   have h₀ := (sliceNorm_mono L (le_refl d) (Nat.zero_le k) 1 f).trans h
   have he : words 0 = { [] } := by ext; simp
   rw [sliceNorm_one_eq hL (d := d) hd 0 hf,he] at h₀
   simpa [ENNReal.ofReal_le_ofReal_iff hC] using h₀
-
-private theorem norm_of_top (hL : 0 < L) (hd : 0 ≤ d) (hf : SmoothSlice f) (hC : 0 ≤ C)
-    (h : sliceNorm L d k ∞ f ≤ ENNReal.ofReal C) (x : Torus) : ‖f x‖ ≤ C := by
-  have h₀ := jetMass_le_top hL hd hf hC
-    ((sliceNorm_mono L (le_refl d) (Nat.zero_le k) ∞ f).trans h) x
-  have he : words 0 = { [] } := by ext; simp
-  simpa [jetMass,he] using h₀
 
 theorem integral_jetMass_one (hL : 0 < L) (hd : 0 ≤ d) (hf : SmoothSlice f) :
     (∫ x, jetMass (d/L) 1 (fun j => partialsSlice j f) x ∂boxVolume L⁻¹) =
@@ -1179,13 +1166,6 @@ private theorem fineRate_nonneg (hB : 0 < B) : 0 ≤ fineRate B := by
   unfold fineRate
   positivity
 
-private theorem fineRate_le (hB : 1 ≤ B) :
-    fineRate B ≤ fineConstant * B ^ (1 - 2 * Scale.α) := by
-  change _ ≤ (fineValue + fineSlope) * _
-  rw [add_mul]
-  exact add_le_add le_rfl (mul_le_mul_of_nonneg_left
-    (Real.rpow_le_rpow_of_exponent_le hB (by linarith [Scale.α_lt_one])) fineSlope_nonneg)
-
 private theorem fine_directionalMass (hL : 0 < L) {r : ℝ} (hr : 0 < r) (hu : SmoothSlice u)
     (hz : (∫ x,u x ∂dx) = 0) (hΔ : L * (∫ x, ‖laplacianSlice u x‖ ∂dx) ≤ √B) :
     directionalMass L (fineVelocity L r u) ≤ fineSlope * √B * r := by
@@ -1352,13 +1332,6 @@ theorem leray_point (hD : 0 < D) (hv : SmoothSlice v)
   · next h => simp [priorBand_zero_low hD _ h]
   exact priorBand_leray_point hD hv hu hw i x
 
-private theorem leray_mass_log (hr : 0 < r) (hrD : r ≤ D) (hv : SmoothSlice v)
-    (hu : physicalL1 D v ≤ U) (hw : physicalL1 D (physicalCurl D v) ≤ W) :
-    physicalL1 D (leray v) ≤ lerayLog D r U W := by
-  have hd := hr.trans_le hrD
-  exact (leray_mass_of_bounds hd hv hu hw).trans (lerayPrice_le_log hr hrD
-    ((physicalL1_nonneg hd _).trans hu) ((physicalL1_nonneg hd _).trans hw))
-
 theorem leray_point_log (hr : 0 < r) (hrD : r ≤ D) (hv : SmoothSlice v)
     (hu : ∀ x, ‖v x‖ ≤ U) (hw : ∀ x, ‖physicalCurl D v x‖ ≤ W) (x : Torus) :
     ‖leray v x‖ ≤ lerayLog D r U W :=
@@ -1369,21 +1342,6 @@ private theorem physicalPartial_leray (D : ℝ) (hv : SmoothSlice v) (l : List A
     physicalPartial D l (leray v) = leray (physicalPartial D l v) := by
   rw [physicalPartial,physicalPartial,partialsSlice_leray hv,leray_smul (smooth_partialsSlice hv _)]
 
-private theorem leray_partial_mass (hD : 0 < D) (hv : SmoothSlice v) (l : List Axis)
-    (hu : physicalL1 D (physicalPartial D l v) ≤ U)
-    (hw : physicalL1 D (physicalPartial D l (physicalCurl D v)) ≤ W) :
-    physicalL1 D (physicalPartial D l (leray v)) ≤ lerayPrice D U W := by
-  rw [physicalPartial_leray D hv]
-  rw [physicalPartial_curl hv] at hw
-  exact leray_mass_of_bounds hD ((smooth_partialsSlice hv l).smul _) hu hw
-
-private theorem leray_partial_point (hD : 0 < D) (hv : SmoothSlice v) (l : List Axis)
-    (hu : ∀ x, ‖physicalPartial D l v x‖ ≤ U)
-    (hw : ∀ x, ‖physicalPartial D l (physicalCurl D v) x‖ ≤ W) (x : Torus) :
-    ‖physicalPartial D l (leray v) x‖ ≤ lerayPrice D U W := by
-  rw [physicalPartial_leray D hv]
-  rw [physicalPartial_curl hv] at hw
-  exact leray_point hD ((smooth_partialsSlice hv l).smul _) hu hw x
 end CriticalNS.Fourier
 
 end Shard_LerayEndpoint
@@ -1568,13 +1526,6 @@ private theorem norm_physicalCurl_gradient (D : ℝ) (v : Slice) (x : Torus) :
   rw [real_inner_self_eq_norm_sq,abs_of_nonneg (sq_nonneg _),sq] at h
   exact (mul_le_mul_iff_left₀ hp).mp h
 
-private theorem mass_physicalCurl_gradient (hD : 0 < D) (hv : SmoothSlice v) :
-    physicalL1 D (physicalCurl D v) ≤ √2 * ∫ x, ‖spatialGradient D v x‖ ∂boxVolume D⁻¹ := by
-  rw [physicalL1_boxVolume hD,← integral_const_mul]
-  exact integral_mono (smooth_integrable_finite (smooth_physicalCurl hv D)).norm
-    (((continuous_spatialGradient D hv).norm.integrable_of_hasCompactSupport
-      (.of_compactSpace _)).const_mul _) (norm_physicalCurl_gradient D v)
-
 private theorem mass_physicalCurl_directional (hD : 0 < D) (hv : SmoothSlice v) :
     physicalL1 D (physicalCurl D v) ≤ directionalMass D v := by
   have hi (j : Axis) : Integrable (fun x => ‖physicalDiff D j v x‖) (boxVolume D⁻¹) :=
@@ -1584,34 +1535,10 @@ private theorem mass_physicalCurl_directional (hD : 0 < D) (hv : SmoothSlice v) 
   exact integral_mono (smooth_integrable_finite (smooth_physicalCurl hv D)).norm
     (integrable_finsetSum _ (fun j _ => hi j)) (norm_physicalCurl_le D v)
 
-private theorem Pcost_mass (hr : 0 < r) (hrD : r ≤ D) (hv : SmoothSlice v) :
-    physicalL1 D (leray v) ≤ lerayLog D r (physicalL1 D v)
-      (√2 * ∫ x, ‖spatialGradient D v x‖ ∂boxVolume D⁻¹) :=
-  leray_mass_log hr hrD hv le_rfl (mass_physicalCurl_gradient (hr.trans_le hrD) hv)
-
-private theorem Pcost_point (hr : 0 < r) (hrD : r ≤ D) (hv : SmoothSlice v)
-    (hu : ∀ x, ‖v x‖ ≤ U) (hw : ∀ x, ‖spatialGradient D v x‖ ≤ W) (x : Torus) :
-    ‖leray v x‖ ≤ lerayLog D r U (√2 * W) :=
-  leray_point_log hr hrD hv hu (fun y =>
-    (norm_physicalCurl_gradient D v y).trans
-      (mul_le_mul_of_nonneg_left (hw y) (Real.sqrt_nonneg _))) x
-
 private theorem laplace_leray_eq_curl (D : ℝ) (hv : SmoothSlice v) :
     physicalLaplace D (leray v) = -physicalCurl D (physicalCurl D v) := by
   rw [physicalLaplace,← neg_curlX_curlX hv,physicalCurl,physicalCurl,
     curlX_smul (smooth_curlX hv),smul_smul,smul_neg,← inv_pow,sq]
-
-private theorem laplace_leray_point (D : ℝ) (hv : SmoothSlice v) (x : Torus) :
-    ‖physicalLaplace D (leray v) x‖ ≤ √2 * ‖spatialGradient D (physicalCurl D v) x‖ := by
-  rw [laplace_leray_eq_curl D hv,Pi.neg_apply,norm_neg]
-  exact norm_physicalCurl_gradient _ _ _
-
-private theorem laplace_leray_mass (hD : 0 < D) (hv : SmoothSlice v) :
-    physicalL1 D (physicalLaplace D (leray v)) ≤
-      √2 * ∫ x, ‖spatialGradient D (physicalCurl D v) x‖ ∂boxVolume D⁻¹ := by
-  rw [laplace_leray_eq_curl D hv]
-  simpa only [physicalL1,Pi.neg_apply,norm_neg] using
-    mass_physicalCurl_gradient hD (smooth_physicalCurl hv D)
 
 private theorem laplace_leray_directional (hD : 0 < D) (hv : SmoothSlice v) :
     physicalL1 D (physicalLaplace D (leray v)) ≤ directionalMass D (physicalCurl D v) := by
@@ -1657,11 +1584,6 @@ variable {u w X Y : Slice} {D ν : ℝ} {F : Residual}
 theorem momentum_smooth (hu : SmoothSlice u) (hX : SmoothSlice X) (D ν : ℝ) :
     SmoothSlice (momentum D ν u X) :=
   (hX.sub ((smooth_physicalLaplace hu D).smul _)).add ((smooth_outerTensor hu hu).div.smul _)
-
-private theorem compactMomentum_smooth (hw : SmoothSlice w) (hY : SmoothSlice Y) (D ν : ℝ) :
-    SmoothSlice (compactMomentum D ν w Y) :=
-  (hY.sub ((smooth_physicalLaplace hw D).smul _)).add
-    (lamb_smooth (smooth_leray hw) (smooth_leray hw) D)
 
 theorem boxPair_leray (hD : 0 < D) (φ : SpatialTest) (hu : SmoothSlice u) :
     boxPair D φ (leray u) = boxPair D φ u := by

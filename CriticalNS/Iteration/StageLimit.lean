@@ -648,14 +648,6 @@ theorem Iterates.peaks {pace : Pace} (h : Iterates pace E c N w) (hE : LipEnergy
   exact hasPeaks_of_steps (pace := pace) (start_pos hE) hC.le (fun n => (hb n).top)
     (Eventually.of_forall h.step_peaks) ht
 
-private theorem Iterates.rough {pace : Pace} (h : Iterates pace E c N w) (hE : LipEnergy E)
-    {t : ℝ} (ht : 0 < E t) :
-    ¬ WeakThree (limitField w t) := by
-  obtain ⟨C, hC, hb⟩ := h.increment_bounds
-  exact rough_of_steps (pace := pace) (start_pos hE) hC (fun n => (hb n).continuous)
-    (fun n t => by rw [← pace.B_mul_L]; exact (hb n).two t)
-    (fun n => (hb n).top) (Eventually.of_forall h.step_peaks) ht
-
 end CriticalNS.Scheme
 
 end Shard_IterateConstruction

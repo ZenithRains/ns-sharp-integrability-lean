@@ -70,34 +70,7 @@ theorem densityRate_compact (hr : 0 < r) : HasCompactSupport (densityRate hr) :=
   HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall 0 (r/16))
     ((subset_tsupport _).trans (densityRate_tsupport hr))
 
-private theorem rateProfile_compact : HasCompactSupport rateProfile := by
-  have he : densityRate zero_lt_one = rateProfile := by
-    ext x
-    simp [densityRate]
-  exact he ▸ densityRate_compact zero_lt_one
-
 @[expose] def densityRateTop := sSup (range fun x => |rateProfile x|)
-
-private theorem rateProfile_le (x : Vec) : |rateProfile x| ≤ densityRateTop := by
-  have h : IsCompact (range fun x => |rateProfile x|) :=
-    (rateProfile_compact.comp_left (g := fun z => |z|) abs_zero).isCompact_range
-      rateProfile_smooth.continuous.abs
-  exact le_csSup h.bddAbove ⟨x,rfl⟩
-
-private theorem densityRateTop_nonneg : 0 ≤ densityRateTop :=
-  (abs_nonneg _).trans (rateProfile_le 0)
-
-private theorem densityRate_bound (h₀ : 0 < r₀) (hr : 0 < r) (hle : r₀ ≤ r) (x : Vec) :
-    |densityRate hr x| ≤ (r₀^3)⁻¹ * densityRateTop := by
-  rw [densityRate,abs_mul,abs_of_nonneg (by positivity : 0 ≤ (r^3)⁻¹)]
-  exact mul_le_mul (inv_anti₀ (by positivity : 0 < r₀^3) (pow_le_pow_left₀ h₀.le hle 3))
-    (rateProfile_le _) (abs_nonneg _) (by positivity)
-
-private theorem densityRate_continuous (hR : ∀ s, 0 < R s) (hc : Continuous R) :
-    Continuous (fun p : ℝ × Vec => densityRate (hR p.1) p.2) := by
-  have h := hc.comp (@continuous_fst ℝ Vec _ _)
-  exact ((h.pow 3).inv₀ (fun p => pow_ne_zero _ (hR p.1).ne')).mul
-    (rateProfile_smooth.continuous.comp ((h.inv₀ (fun p => (hR p.1).ne')).smul continuous_snd))
 
 theorem density_hasDerivAt (hR : ∀ s, 0 < R s) (ht : HasDerivAt R d t) (x : Vec) :
     HasDerivAt (fun s => density (hR s) x) ((d / R t) * densityRate (hR t) x) t := by
@@ -392,44 +365,6 @@ theorem mass_densityRate (hr : 0 < r) : mass (densityRate hr) = densityRateMass 
   simp only [Vec,Axis,finrank_euclideanSpace_fin,smul_eq_mul]
   field_simp
 
-private theorem integral_norm_weighted_rate (hr : 0 < r) (hb : 0 ≤ b)
-    (hf : ContDiff ℝ ∞ f) (hs : tsupport f ⊆ closedBall 0 b)
-    {W : ℝ → ℝ} (hw : Continuous W) :
-    (∫ x, ‖weighted W (densityRate hr) f id x‖) ≤
-      (∫ t in (0:ℝ)..1, ‖W t‖) * (r/16 + b) * densityRateMass * ∫ y, ‖f y‖ := by
-  refine (integral_norm_weighted_id (densityRate_smooth hr) hf
-    (densityRate_tsupport hr) hs (by positivity) hw).trans_eq ?_
-  rw [← mass_densityRate hr,mass]
-  ring
-
-private theorem norm_weighted_rate (hr : 0 < r) (hb : 0 ≤ b)
-    (hs : tsupport f ⊆ closedBall 0 b)
-    (hf : ∀ y, ‖f y‖ ≤ V) {W : ℝ → ℝ} (hw : Continuous W) (x : Vec) :
-    ‖weighted W (densityRate hr) f id x‖ ≤
-      (∫ t in (0:ℝ)..1, ‖W t‖) * ((r ^ 3)⁻¹ * densityRateTop * V) *
-        (π*(r/16 + b)^4) := by
-  refine (norm_weighted_id (densityRate_tsupport hr) hs (by positivity)
-    (fun y => (Real.norm_eq_abs _).le.trans (densityRate_bound hr hr le_rfl y)) hf hw x).trans_eq ?_
-  ring
-
-private theorem integral_norm_weighted_time_rate (hr : 0 < r)
-    (hf : ContDiff ℝ ∞ f) (hs : tsupport f ⊆ closedBall 0 r) :
-    (∫ x, ‖weighted id (densityRate hr) f id x‖) ≤
-      (17/32) * r * densityRateMass * ∫ y, ‖f y‖ := by
-  refine (integral_norm_weighted_rate hr hr.le hf hs
-    (show Continuous (id : ℝ → ℝ) from continuous_id)).trans_eq ?_
-  rw [integral_weight_id]
-  ring
-
-private theorem norm_weighted_time_rate (hr : 0 < r) (hs : tsupport f ⊆ closedBall 0 r)
-    (hf : ∀ y, ‖f y‖ ≤ V) (x : Vec) :
-    ‖weighted id (densityRate hr) f id x‖ ≤
-      (1/2) * (densityRateTop * π * (17/16)^4) * r * V := by
-  refine (norm_weighted_rate hr hr.le hs hf
-    (show Continuous (id : ℝ → ℝ) from continuous_id) x).trans_eq ?_
-  rw [integral_weight_id]
-  field_simp
-  ring
 end CriticalNS.Bogovskii
 
 end Shard_BogovskiiRateMass
@@ -830,19 +765,6 @@ theorem mass_curlAdj (hρ : ContDiff ℝ ∞ ρ) (hf : ContDiff ℝ ∞ f)
       (hρ.continuous.integrable_of_hasCompactSupport hρc)
       (hf.continuous.integrable_of_hasCompactSupport hfc) hsρ hsf hAB t) (norm_nonneg _)
 
-private theorem mass_curlAdj_rate (hr : 0 < r) (hf : ContDiff ℝ ∞ f) (hs : tsupport f ⊆ closedBall 0 r) :
-    mass (curlAdj (densityRate hr) f) ≤ 17/32 * r * densityRateMass * mass f := by
-  refine (mass_curlAdj (densityRate_smooth hr) hf (densityRate_tsupport hr) hs
-    (by positivity)).trans_eq ?_
-  rw [mass_densityRate]
-  ring
-
-private theorem mass_curlAdj_density (hr : 0 < r) (hf : ContDiff ℝ ∞ f) (hs : tsupport f ⊆ closedBall 0 r) :
-    mass (curlAdj (density hr) f) ≤ 17/32 * r * mass f := by
-  refine (mass_curlAdj (density_smooth hr) hf (density_tsupport hr).subset hs
-    (by positivity)).trans_eq ?_
-  rw [show mass (density hr) = 1 from integral_norm_density hr]
-  ring
 end CriticalNS.Bogovskii
 
 end Shard_BogovskiiCurlMass
@@ -889,10 +811,6 @@ private theorem invPow_integral (hδ : 0 < δ) (h₁ : δ ≤ 1) (k : ℕ) :
   unfold inverseMoment
   push_cast
   rw [show -((k:ℝ)+2)+1 = -(k+1:ℝ) by ring,div_neg_eq_neg_div,← neg_div,neg_sub]
-
-private theorem gapMoment_one (hδ : 0 < δ) (h₁ : δ ≤ 1) (k : ℕ) :
-    gapMoment (fun _ => 1) δ k = inverseMoment δ (k+1) := by
-  simpa only [gapMoment,norm_one,one_mul] using invPow_integral hδ h₁ (k+1)
 
 theorem gapMoment_id (hδ : 0 < δ) (h₁ : δ ≤ 1) (k : ℕ) :
     gapMoment id δ k = inverseMoment δ (k+1) - inverseMoment δ k := by
@@ -1285,14 +1203,6 @@ theorem gapCost_nonneg {q : ℝ} (hq : 0 ≤ q) (hδ : 0 < δ) (h₁ : δ ≤ 1)
     (mul_nonneg (by positivity) (densityTop_nonneg _))
     (mul_nonneg (by positivity) (densityTop_nonneg _)))
 
-private theorem gapCost_le {q : ℝ} (hq : 0 ≤ q) (hw : Continuous w) (hw₁ : ∀ t ∈ Icc (0:ℝ) 1, ‖w t‖ ≤ 1)
-    (hδ : 0 < δ) (h₁ : δ ≤ 1) (j k : ℕ) :
-    gapCost w δ q j k ≤ (((δ^(k+2))⁻¹ - 1) / (k + 2 : ℝ)) *
-      ((1/16+q)*densityTop (k+j) + k * densityTop (k-1+j)) :=
-  mul_le_mul_of_nonneg_right (gapMoment_le hw hw₁ hδ h₁ k) (add_nonneg
-    (mul_nonneg (by positivity) (densityTop_nonneg _))
-    (mul_nonneg (by positivity) (densityTop_nonneg _)))
-
 theorem norm_product_nonneg (l : List Vec) : 0 ≤ (l.map norm).prod := by
   refine List.prod_nonneg fun a ha => ?_
   obtain ⟨v,_,rfl⟩ := List.mem_map.mp ha
@@ -1662,16 +1572,6 @@ theorem dirs_unitCurlAdj_gap (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
   exact norm_dirs_curlAdj_gap hr (by linarith) (compactVectorLift_smooth hb hu hs)
     (compactVectorLift_support hs) hδ h₁ (compactVectorLift_gap hsep) l i
 
-private theorem partials_unitCurlAdj_gap (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    (hu : SmoothSlice u) (hs : ∀ z, b < flatDist z 0 → u z = 0)
-    (hδ : 0 < δ) (h₁ : δ ≤ 1) (hsep : ∀ z, flatDist z x < δ*(r/16+b) → u z = 0)
-    (js : List Axis) (i : Axis) :
-    ‖partialsSlice js (unitCurlAdj hr u) x i‖ ≤
-      gapCost id δ (b/r) 0 js.length / r^(js.length+2) * (2 * ∫ z, ‖u z‖ ∂dx) := by
-  have h := dirs_unitCurlAdj_gap hr h₀ hb hu hs hδ h₁ hsep (js.map axis) i
-  rwa [dirs_axis_wrap (unitCurlAdj_smooth hr h₀ hb hu hs),Function.comp_apply,wrap_rep,
-    List.length_map,product_axes,mul_one] at h
-
 private theorem dirs_congr_germ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {f g : Vec → F} {y : Vec} (he : f =ᶠ[𝓝 y] g) (l : List Vec) :
     dirs l f =ᶠ[𝓝 y] dirs l g := by
@@ -1855,13 +1755,6 @@ theorem cutoff_hessian (hD : 0 < D) (hb : 0 < b) (hba : b ≤ a)
       Real.sqrt 3 * (cost 2 / b^2) := by
   simpa only [sq] using cutoff_hessian_of_le hD hb hba le_rfl hr x
 
-private theorem cutoff_hessian_wide {R : ℝ} (hD : 0 < D) (hb : 0 < b)
-    (ha : R/3 ≤ a) (hout : a+b ≤ 9*R/10) (hr : (a+b)/D < 1/2) (x : Torus) :
-    ‖D⁻¹ • spatialGradient D (gradientX (cutoff D a b)) x‖ ≤
-      Real.sqrt 3 * (17/10) * (cost 2 / b^2) := by
-  have h := le_min_iff.mp (min_width_ge hb.le ha hout)
-  refine (cutoff_hessian_of_le hD (by positivity : 0 < (10/17)*b) h.1 h.2 hr x).trans_eq ?_
-  field_simp
 end CriticalNS.Radial
 
 end Shard_RadialGradient
@@ -1878,11 +1771,6 @@ variable {R D B G H M N : ℝ} {χ : Torus → ℝ} {φ : Slice}
 
 @[expose] def localGradientCost (W G : ℝ) := 1 + Real.sqrt 3 * (G * (W/3))
 @[expose] def localValueCost (W G H : ℝ) := G + (W/2*H + Real.sqrt 3 * (G/2))
-
-private theorem localStressCost_split (B W G H : ℝ) :
-    localStressCost B W G H = localGradientCost W G + localValueCost W G H * B := by
-  unfold localStressCost localGradientCost localValueCost
-  ring
 
 private theorem localForceCost_scale (hR : 0 < R) (W G : ℝ) :
     localForceCost (W*R) (G/R) = localForceCost W G := by

@@ -48,12 +48,6 @@ private theorem advVelocityBase_nonneg : 0 ≤ advVelocityBase := by
   unfold advVelocityBase
   positivity
 
-private theorem advGradientBase_nonneg : 0 ≤ advGradientBase := by
-  have hi := innerGradientFactor_nonneg jetLeading_nonneg
-  have hz := zetaFactor_pos
-  unfold advGradientBase
-  positivity
-
 private theorem advVelocity_scale (hN : 2 ≤ N) (n : ℕ) :
     advVelocity n ≤ advVelocityBase * m N n ^ 6 := by
   refine (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (inv_nonneg.mpr (zeta_pos n).le)
@@ -146,9 +140,6 @@ theorem activeStressBase_nonneg : 0 ≤ activeStressBase := by
   have hr := refLayerScale_pos
   unfold activeStressBase layerStressConstant
   positivity
-
-private theorem activeCutBase_nonneg : 0 ≤ activeCutBase :=
-  mul_nonneg (cost_nonneg 1) refLayerScale_pos.le
 
 theorem activeForce_scale_sharp (hN : 2 ≤ N) (n : ℕ) :
     layerForceCost n 13 17 ≤ activeForceBase * m N n ^ shellExp := by
@@ -393,16 +384,6 @@ theorem gridCenter_lip (hb : 0 < b) (hd : ∀ k, 0 < d k)
   rw [gridDir_norm,mul_one]
   exact gridAmplitude_height_rpow hb hd hm hG
 
-private theorem gridCenter_speed (hb : 0 < b) (hd : ∀ k, 0 < d k)
-    (hm : 0 < m) (hG : ∀ s, G s ≤ 10) {l : ℝ} {V : Velocity} {X : ℝ → Vec}
-    (hX : CenterMotion l (gridWindow b i) V (gridAmplitude Q d b m e G z i) (gridDir z i) X)
-    (ht : t ∈ gridWindow b i) (hV : ‖V t (scaledWrap l (X t))‖ ≤ b^(3/2 : ℝ)) :
-    ∃ v, HasDerivWithinAt X v (gridWindow b i) t ∧ ‖v‖ ≤ (gridHeight Q + 1)*b^(3/2 : ℝ) := by
-  obtain ⟨v,hv,he⟩ := hX.speed ht (gridDir_norm _ _) (gridAmplitude_nonneg hb hd _ _ _ _ _ _ _) hV
-  rw [add_mul,one_mul]
-  exact ⟨v,hv,he.trans (add_le_add_left ((le_abs_self _).trans
-    (gridAmplitude_height_rpow hb hd hm hG)) _)⟩
-
 end CriticalNS.Scheme
 
 end Shard_GridOrbitBounds
@@ -518,19 +499,6 @@ theorem gridWave_low (hb : 0 < b) (hd : ∀ k, 0 < d k) (hm : 0 < m)
     gridWave l Q d b m e G z K X (τ b*s) = 0 := by
   rw [Energy.target_zero hm he, sq,zero_mul] at hn
   exact gridWave_of_zero (gridAmplitude_of_zero_nominal hb hd hn)
-
-/-- Whenever a compensating pulse is nonzero, it belongs to the active finite representation with radius b⁻¹. -/
-private theorem openOrbits_compensation (hb : 0 < b) (j : ℤ) (hj : j ∈ J) :
-    let w := fun k => cellWeight Q d e k (selectedKind z k)
-    let A := compAmp orbitCount CV (τ b) (fillValue (η b γ) e G J w s) window s j
-    0 < A → ∃ i ∈ openOrbits b z (τ b*s),
-      gridAmplitude Q d b (η b γ) e G z i (τ b*s) = A ∧ gridRadius Q d b z i = b⁻¹ := by
-  intro w A hA
-  have heq : gridAmplitude Q d b (η b γ) e G z (⟨j,hj⟩,true) (τ b*s) = A :=
-    gridAmplitude_compensation hb _
-  refine ⟨(⟨j,hj⟩,true),?_,heq,rfl⟩
-  by_contra ho
-  exact hA.ne' (heq.symm.trans (gridAmplitude_off hb ho))
 
 end CriticalNS.Scheme
 
@@ -926,59 +894,6 @@ theorem gridWave_energy_rate (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
   have hg' := gridRadius_core hb (kernel_radius_le_one hb hK) hg hd hgap (mem_openOrbits.mp hi).1
   linarith [mul_le_mul_of_nonneg_left hg' hl.le]
 
-private theorem gridWave_packet_upper (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
-    (hK : K.rOut ≤ 1) (hg : 0 ≤ γ) (hd : ∀ k, b^(-γ) ≤ d k)
-    (hs : 100*(D*gridRadiusUpper Q) ≤ b^(2-γ/3))
-    (hm : 0 < m) (hG : ∀ s, G s ≤ 10) (hc : valueTailCost greenCost ≤ C)
-    (hH : gridHeight Q ≤ C) (hz : ∀ x, ‖u x‖ ≤ C) (x : Torus) :
-    let w := gridWave l Q d b m e G z K X t
-    ‖(Scale.U b l • (w+u)) x‖ ≤ (96*C^2+C) * (b^2/l) := by
-  have hb' := zero_lt_one.trans_le hb
-  have hd' : ∀ k, 0 < d k := fun k => (Real.rpow_pos_of_pos hb' _).trans_le (hd k)
-  dsimp only
-  rw [gridWave_open hb']
-  refine orbit_packet_upper (r := gridRadius Q d b z) (ξ := gridDir z)
-    (A := fun i => gridAmplitude Q d b m e G z i t) hb hl hK hc (openOrbits_card hb' z t)
-    (fun i hi => ⟨gridRadius_pos hb' hd' Q (mem_openOrbits.mp hi).1,
-      gridRadius_small hb hl hl' hg hd hs (mem_openOrbits.mp hi).1⟩)
-    (fun i _ => gridDir_norm _ _) ?_ (fun i => scaledWrap l (X i t)) hz x
-  intro i _
-  refine ⟨gridAmplitude_nonneg hb' hd' _ _ _ _ _ _ _, (le_abs_self _).trans ?_⟩
-  rw [← div_eq_mul_inv]
-  exact (gridAmplitude_height hb' hd' hm hG).trans (div_le_div_of_nonneg_right hH (τ_pos hb').le)
-
-private theorem gridWave_packet_core {γ₀ : ℝ} (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
-    (hK : K.rOut ≤ 1/4) (hg : 0 ≤ γ) (hd : ∀ k, b^(-γ) ≤ d k)
-    (hs : 100*(D*gridRadiusUpper Q) ≤ b^(2-γ/3))
-    (hη : η b γ₀ ≤ 1/16) (hG : ∀ s, G s ≤ 10) (hc : valueTailCost greenCost ≤ C)
-    (hM : gridMass ≤ C) (hsize : 2*loss C/coreFactor ≤ b)
-    (hfine : √3 * greenCost 0 * (l/b)^3 ≤ 1/4)
-    (he : 1 ≤ e s) (hG' : min (e s) 1 ≤ G s) (hj : adjacent s ⊆ J)
-    (hsep : GridSeparated l b z X (τ b*s)) (hz : ∀ x, ‖u x‖ ≤ C) :
-    let w := gridWave l Q d b (η b γ₀) e G z K X (τ b*s)
-    ∃ y : Torus, ∀ x, flatDist x y ≤ l/b/4 →
-      coreFactor * (b^2/l) ≤ ‖(Scale.U b l • (w+u)) x‖ := by
-  have hb' := zero_lt_one.trans_le hb
-  have hd' : ∀ k, 0 < d k := fun k => (Real.rpow_pos_of_pos hb' _).trans_le (hd k)
-  have hp := primary_small (J := J) (w := fun j => cellWeight Q d e j (selectedKind z j))
-    (fun j _ => cellWeight_small Q hd' e _ _) s
-  dsimp only
-  rw [gridWave_open hb']
-  refine orbit_compensation_core (r := gridRadius Q d b z) (ξ := gridDir z)
-    (X := fun i => scaledWrap l (X i (τ b*s)))
-    (A := fun i => gridAmplitude Q d b (η b γ₀) e G z i (τ b*s)) hb hl hK hc hsize hfine
-    (η_pos hb' γ₀) hη he hG' hp.2 hj (openOrbits_card hb' z (τ b*s))
-    (fun i hi => gridRadius_small hb hl hl' hg hd hs (mem_openOrbits.mp hi).1)
-    (fun i _ => gridDir_norm _ _) ?_ hsep hz
-    (fun j hj => openOrbits_compensation (Q := Q) (d := d) (z := z) hb' j hj)
-  intro i hi
-  have hi' := (mem_openOrbits.mp hi).1
-  have ha := gridAmplitude_nonneg hb' hd' Q (η b γ₀) e G z i (τ b*s)
-  refine ⟨ha,gridRadius_pos hb' hd' Q hi',?_⟩
-  rw [← abs_of_nonneg ha]
-  exact (gridAmplitude_mass hb' hd' (η_pos hb' γ₀) hG hi').trans
-    (mul_le_mul_of_nonneg_right hM (τ_pos hb').le)
-
 end CriticalNS.Scheme
 
 end Shard_GridWaveEnergy
@@ -1329,18 +1244,6 @@ theorem advLargeCost_floor (hN : 2 ≤ N) (hh : 0 < h) (hℓ : h ≤ ℓ) (hD : 
       (add_nonneg hj (mul_nonneg (activeForce_pos n).le hP))
       (add_nonneg hv velocityGradientCost_nonneg))
 
-private theorem energyLongCost_floor (hN : 2 ≤ N) (hh : 0 < h) (hℓ : h ≤ ℓ) (hD : ℓ ≤ D)
-    (hr : h ≤ R) (hA : lerayDepth D h ≤ A * m N n ^ 4) (hP : 0 ≤ P) :
-    energyLongCost D R P (loczPeakCost D ℓ P (layerCutCost n 13 17)) ≤
-      energyLongScale A * m N n ^ 14 * P := by
-  have hK := layerCutCost_nonneg n (by norm_num : (13:ℝ) < 17)
-  have hD' := (hh.trans_le hℓ).trans_le hD
-  refine le_trans ?_ (energyLongCost_scale hN hh (hℓ.trans hD) hh le_rfl hA hP)
-  exact mul_le_mul (localVelocityCost_antitone hD' hh hr)
-    (add_le_add (loczPeakCost_antitone hD' hh hℓ hP hK) le_rfl)
-    (add_nonneg (loczPeakCost_nonneg (hh.trans_le hℓ) hD hP hK) hP)
-    (localVelocityCost_nonneg hh (hℓ.trans hD))
-
 theorem lerayDepth_eta {d g q : ℝ} (hd : 0 < d) (hg : 0 ≤ g) (hq : 0 ≤ q)
     (hm : 1 ≤ m N n) :
     lerayDepth (1/pace.L d g N n) (η (pace.B N n) q) ≤ depthCost d g q * m N n ^ 4 := by
@@ -1421,35 +1324,6 @@ theorem AdvectionBase.pair_sum (V : AdvectionBase n D R b C v)
   exact (Finset.sum_le_sum fun (i : Bands D ℓ) _ => V.pair_profile hb hR hr (wavelength_pos hD i)
     hp hq hq' (hz i) (hw i) (he i)).trans (sum_pairProfile hb hR hD hq₀ hp₀)
 
-
-private theorem localized_pair_price {N : ℕ} {κ A : ℝ}
-    (hN : 2 ≤ N) (hb : 0 < b) (hk : 0 < κ) (hr : κ*b ≤ R) (hRD : R ≤ D)
-    (hℓ : 0 < ℓ) (hℓR : ℓ ≤ R) (ha : 0 ≤ A)
-    (hA : lerayDepth D ℓ ≤ A * m N n ^ 4) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (C : ℝ) :
-    let H := layerCutCost n 13 17
-    let I := energyShortCost n C Q (loczMassCost D ℓ P Q H)
-    let G := energyLongCost D R P (loczPeakCost D ℓ P H)
-    let I₀ := energyShortScale A C * max Q (π*4/3*P)
-    let G₀ := energyLongScale A * P
-    pairPrice b R I G ≤ 22/7 * ((I₀^3 * G₀ / κ)^((1:ℝ)/4) *
-      m N n^((59:ℝ)/4) * (√b)⁻¹) := by
-  intro H I G I₀ G₀
-  have hm := zero_lt_one.trans_le (adv_m_ge_one hN n)
-  have hR := (mul_pos hk hb).trans_le hr
-  have hd := hℓR.trans hRD
-  have hH : ∀ k, 0 ≤ H k := layerCutCost_nonneg n (by norm_num : (13:ℝ) < 17)
-  have hi : 0 ≤ I := energyShortCost_nonneg n C hQ (loczMassCost_nonneg D ℓ P hQ hH)
-  have hg : 0 ≤ G := energyLongCost_nonneg hR hRD hP (loczPeakCost_nonneg hℓ hd hP hH)
-  have hi₀ : 0 ≤ I₀ := mul_nonneg (energyShortScale_nonneg ha C) (le_max_of_le_left hQ)
-  have hg₀ : 0 ≤ G₀ := mul_nonneg (energyLongScale_nonneg ha) hP
-  have hi' : I ≤ I₀ * m N n ^ 15 := (energyShortCost_scale hN hℓ hd hA C P hQ).trans_eq
-    (by unfold I₀; ring)
-  have hg' : G ≤ G₀ * m N n ^ 14 := (energyLongCost_scale hN hR hRD hℓ hℓR hA hP).trans_eq
-    (by unfold G₀; ring)
-  refine mul_le_mul_of_nonneg_left ?_ (by norm_num : (0:ℝ) ≤ 22/7)
-  have he := energy_cost_scaled hb hk hr hm hi hg hi₀ hg₀ hi' hg'
-  rw [show ((3:ℝ)*(↑(15:ℕ)) + (↑(14:ℕ)))/4 = 59/4 by norm_num] at he
-  exact he
 
 
 end CriticalNS.Fourier

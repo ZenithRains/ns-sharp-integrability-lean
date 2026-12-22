@@ -104,10 +104,6 @@ private theorem averagedRows_div (hD : 0 < D) (he : Equivariant u)
   rw [averagedRows, tensorDiv_average (smooth_rowPotential D hs), rowPotential_div D hs hd,
     h.average_eq_self, inv_smul_smul₀ hD.ne']
 
-private theorem averagedRows_skew_mean (D : ℝ) (hs : ∀ i, SmoothSlice (T (fun y => u y i))) (i j : Axis) :
-    (∫ x, skewEntry (averagedRows D T u) i j x ∂dx) = 0 :=
-  (tensorAverage_equivariant _).skewEntry_zero (smooth_averagedRows D hs) i j
-
 private theorem averagedRows_outside (D : ℝ)
     (ht : ∀ i x, b < flatDist x 0 → T (fun y => u y i) x = 0)
     (x : Torus) (hx : b < flatDist x 0) (i j : Axis) : averagedRows D T u i j x = 0 := by
@@ -656,17 +652,6 @@ theorem compactCorrection_div (hD : 0 < D) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb 
   rw [compactCorrection, correctedStress_div (compactRows_smooth D hr h₀ hb hu hs)
     (compactSkew_smooth D hr h₀ hb hu hs) (compactSkew_antisymmetric D hr u),
     compactRows_div hD hr h₀ hb hu hs he]
-
-private theorem compactCorrection_residual (hD : 0 < D) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    (hu : SmoothSlice u) (hs : ∀ x, b < flatDist x 0 → u x = 0) (he : Equivariant u) :
-    stressResidual D (compactCorrection_smooth D hr h₀ hb hu hs) =
-      forceAction (boxVolume D⁻¹) u (smooth_integrable_finite hu) := by
-  ext φ
-  rw [stressResidual_apply]
-  have ht (x : Torus) : D⁻¹ • tensorDiv (compactCorrection D hr u) x = u x :=
-    congrFun (compactCorrection_div hD hr h₀ hb hu hs he) x
-  simp_rw [ht]
-  rfl
 
 end CriticalNS.Fourier
 

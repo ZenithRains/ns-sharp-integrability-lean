@@ -292,10 +292,6 @@ theorem unit_line_finite (x : Vec) {u : Vec} (hu : ‖u‖ = 1) :
   · exact Or.inl (by linarith)
   · exact Or.inr (show t = _ by linarith)
 
-private theorem norm_axis_line_sq (x : Vec) (j : Axis) (t : ℝ) :
-    ‖x + t • axis j‖ ^ 2 = ‖x‖ ^ 2 + 2 * t * x j + t ^ 2 := by
-  rw [norm_line_sq x (axis_norm j), inner_axis]
-
 private theorem sphere_finite (x : Vec) (j : Axis) :
     {t : ℝ | ‖x + t • axis j‖ = 1}.Finite := unit_line_finite x (axis_norm j)
 
@@ -865,10 +861,6 @@ private theorem V_sq_integrable (hξ : ‖ξ‖ = 1) : Integrable (fun x => ‖V
   rw [div_pow, ← pow_mul]
   norm_num
 
-private theorem V_memLp_two (hξ : ‖ξ‖ = 1) : MemLp (V ξ) 2 volume :=
-  (memLp_two_iff_integrable_sq_norm (V_continuous ξ).aestronglyMeasurable).mpr
-    (V_sq_integrable hξ)
-
 theorem q_integrable (hξ : ‖ξ‖ = 1) : Integrable (q ξ) :=
   integrable_decay (n := 6) (by decide) (by norm_num : (0 : ℝ) ≤ 28)
     (q_continuous ξ).aestronglyMeasurable (q_decay hξ)
@@ -1237,10 +1229,6 @@ private theorem energy_from_q (hξ : ‖ξ‖ = 1) :
 theorem integral_q (hξ : ‖ξ‖ = 1) : (∫ x, q ξ x) = 2 * π / 7 := by
   linarith [energy_from_q hξ, q_from_energy hξ]
 
-private theorem kinetic_energy (hξ : ‖ξ‖ = 1) : (∫ x, ‖V ξ x‖ ^ 2) = 20 * π / 7 := by
-  rw [energy_from_q hξ, integral_q hξ]
-  ring
-
 theorem tensor_integrable (hξ : ‖ξ‖ = 1) (i j : Axis) :
     Integrable (fun x => V ξ x i * V ξ x j) := by
   have hc (l : Axis) : Continuous (fun x => V ξ x l) :=
@@ -1262,17 +1250,6 @@ theorem integral_tensor (hξ : ‖ξ‖ = 1) (i j : Axis) :
     (integral_mul_const (ξ i) k).trans (by rw [integral_k])
   rw [hi] at he
   linarith
-
-/-- Lemma 2.3: the scalar q is an explicit function, and the diagonal entries of the flux contain −q. -/
-private theorem traveling_vortex (hξ : ‖ξ‖ = 1) :
-    Integrable (q ξ) ∧
-    (∀ i : Axis, ∀ ψ : Vec → ℝ, ContDiff ℝ 1 ψ → HasCompactSupport ψ →
-      (∑ j, ∫ x, flux ξ i j x * fderiv ℝ ψ x (axis j)) = 0) ∧
-    (∫ x, input ξ x) = (2 * π) • ξ ∧
-    (∀ i j : Axis, (∫ x, V ξ x i * V ξ x j) = 2 * π * ξ i * ξ j + (2 * π / 7) * axis i j) ∧
-    (∫ x, ‖V ξ x‖ ^ 2) = 20 * π / 7 :=
-  ⟨q_integrable hξ, fun i _ => traveling hξ i, integral_input ξ, integral_tensor hξ,
-    kinetic_energy hξ⟩
 
 
 theorem pot_weak_gradient (ξ : Vec) (j : Axis) {ψ : Vec → ℝ}
@@ -1299,22 +1276,6 @@ theorem pot_weak_gradient (ξ : Vec) (j : Axis) {ψ : Vec → ℝ}
       exact he.mul (((hψ.differentiable one_ne_zero) (u t)).hasFDerivAt.comp_hasDerivAt t hu))
   simp only [Pi.add_apply, integral_add h2i h3i] at h4
   exact eq_neg_of_add_eq_zero_right h4
-
-private theorem pot_decay (hξ : ‖ξ‖ = 1) (x : Vec) : |pot ξ x| ≤ 8 / R x ^ 2 := by
-  have hp := R_pos x
-  rw [pot, abs_mul]
-  refine (mul_le_mul ((abs_sub _ _).trans (add_le_add (k_decay x 3) (a_decay x)))
-    (z_le_R hξ x) (abs_nonneg _) (by positivity)).trans ?_
-  exact le_of_eq (by field_simp; ring)
-
-private theorem pot_memLp_two (hξ : ‖ξ‖ = 1) : MemLp (pot ξ) 2 volume := by
-  rw [memLp_two_iff_integrable_sq_norm (pot_continuous ξ).aestronglyMeasurable]
-  refine integrable_decay (n := 4) (C := 64) (by decide) (by norm_num)
-    ((pot_continuous ξ).norm.pow 2).aestronglyMeasurable (fun x => ?_)
-  rw [Real.norm_of_nonneg (sq_nonneg _), Real.norm_eq_abs]
-  refine (pow_le_pow_left₀ (abs_nonneg _) (pot_decay hξ x) 2).trans ?_
-  rw [div_pow, ← pow_mul]
-  norm_num
 
 
 end CriticalNS.Hill
@@ -1411,20 +1372,6 @@ theorem ball_gradient (ha : 0 < a) (hr : 0 ≤ r) :
     (∫ x in Metric.closedBall (0 : Vec) r, tail a 4 ‖x‖) =
     4*π * (a^2/3 * (r/(a+r))^3) := by
   rw [radial_closedBall _ hr, radial_gradient ha hr]
-
-private theorem ball_mass_le (ha : 0 < a) (hr : 0 ≤ r) :
-    (∫ x in Metric.closedBall (0 : Vec) r, tail a 3 ‖x‖) ≤
-    4*π * (a^3 * Real.log ((a+r)/a)) := by
-  rw [ball_mass ha hr]
-  refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ (by positivity)) (by positivity)
-  exact (sub_le_self _ (by positivity)).trans (sub_le_self _ (by positivity))
-
-private theorem ball_gradient_le (ha : 0 < a) (hr : 0 ≤ r) :
-    (∫ x in Metric.closedBall (0 : Vec) r, tail a 4 ‖x‖) ≤ 4*π * (a^2/3) := by
-  rw [ball_gradient ha hr]
-  have h : r/(a+r) ≤ 1 := (div_le_one (by positivity)).mpr (by linarith)
-  exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_right (by positivity)
-    (pow_le_one₀ (by positivity) h)) (by positivity)
 
 
 end CriticalNS.Chart

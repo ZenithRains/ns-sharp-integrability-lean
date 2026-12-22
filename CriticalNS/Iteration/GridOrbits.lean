@@ -437,22 +437,6 @@ private theorem mix_cost_uniform {T U V W P : ℝ}
   exact Finset.sum_congr rfl fun i hi => by
     rw [Finset.sum_const, Finset.card_erase_of_mem hi, nsmul_eq_mul]
 
-private theorem weighted_residual {price : ℝ → ℝ → ℝ} (hl : 0 < l) (hF : SmoothTensor F)
-    (h : ∀ a ∈ Set.Icc (0:ℝ) 1, ∀ c ∈ Set.Icc (0:ℝ) 1,
-      stressWeight l a c F ≤ price a c) :
-    forceNorm (stressResidual l⁻¹ hF) ≤ ENNReal.ofReal (price 0 1) ∧
-    stressNorm l⁻¹ (stressResidual l⁻¹ hF) ≤ ENNReal.ofReal (price 1 0) := by
-  have h₀ : (0:ℝ) ∈ Set.Icc 0 1 := ⟨le_rfl, zero_le_one⟩
-  have h₁ : (1:ℝ) ∈ Set.Icc 0 1 := ⟨zero_le_one, le_rfl⟩
-  constructor
-  · refine (stressResidual_forceNorm _ hF).trans (ENNReal.ofReal_le_ofReal ?_)
-    have hb := h 0 h₀ 1 h₁
-    rw [stressWeight, zero_mul, zero_add, one_mul, physicalL1_boxVolume (inv_pos.mpr hl)] at hb
-    exact hb
-  · refine (stressResidual_stressNorm (inv_pos.mpr hl) hF).trans (ENNReal.ofReal_le_ofReal ?_)
-    rw [inv_inv]
-    simpa only [stressWeight, zero_mul, add_zero, one_mul] using h 1 h₁ 0 h₀
-
 end CriticalNS.Pulse
 
 end Shard_PulseMixCost
@@ -559,22 +543,6 @@ theorem grid_nominal [Fintype ι] [MeasurableSpace ι] [TopologicalSpace ι]
   rw [heq] at h
   rw [Finset.sum_add_distrib,selected_primary hb hd Q hblank hz,selected_compensation hb]
   exact h
-
-private theorem grid_active (hb : 0 < b) (ha : 0 < a) (hd : ∀ i, 0 < d i)
-    (Q : ℝ) (hT : ∀ t, E t ≠ 0 → |t| ≤ T-1) (hs : η b γ ≤ 1/16)
-    {s : ℝ} (he : 1 ≤ energyAt E b a s) (hG : min (energyAt E b a s) 1 ≤ G s)
-    (z : ↥(timeCells (T/spacing b a)) → OptionSpace ι) :
-    ∃ j : ↥(timeCells (T/spacing b a)), Pulse.coefficient orbitCount CV / 4 * (τ b)⁻¹ ≤
-      cellAmp Q d (τ b) (η b γ) (energyAt E b a) G j (kind (z j).1) (τ b * s) := by
-  let J := timeCells (T/spacing b a)
-  let w := fun j => cellWeight Q d (energyAt E b a) j (selectedKind z j)
-  have hw : ∀ j ∈ J, w j ∈ Icc (0:ℝ) (1/16) := fun j _ => cellWeight_small Q hd _ _ _
-  obtain ⟨j,hj,hj'⟩ := active_compensation hT hb ha orbitCount_pos CV_pos hs hG he
-    (primary_small hw s).2
-  rw [← timeCells_eq] at hj
-  refine ⟨⟨j,hj⟩,?_⟩
-  rw [← selectedKind_eq,cellAmp_global hb z hj]
-  exact hj'
 
 
 end CriticalNS.Scheme
@@ -877,19 +845,6 @@ theorem mixPulsePrice_bounds {T : ℝ} (n : ℕ) (hb : 1 ≤ b)
       mixPulsePrice_le (F := F) (G := G) (a := 0) (c := 1) n hb hP hQ hL hT hO
         mixForceDecay_le_half mixForceDecay_le_smallPriorDecay mixForceDecay_le_pairDecay hd
 
-private theorem mix_residual_bounds {T : ℝ} {R : TensorField} (hl : 0 < l) (hR : SmoothTensor R)
-    (n : ℕ) (hb : 1 ≤ b) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hL : 0 ≤ L)
-    (hT : 0 ≤ T) (hO : O ≤ T * b^(-smallPriorDecay)) (hF : 0 ≤ F) (hG : 0 ≤ G)
-    (h : ∀ a ∈ Set.Icc (0:ℝ) 1, ∀ c ∈ Set.Icc (0:ℝ) 1,
-      stressWeight l a c R ≤ mixPulsePrice n b P Q L F G O a c) :
-    forceNorm (stressResidual l⁻¹ hR) ≤
-      ENNReal.ofReal (mixCoefficient n P Q L T G * b^(-mixForceDecay)) ∧
-    stressNorm l⁻¹ (stressResidual l⁻¹ hR) ≤
-      ENNReal.ofReal (mixCoefficient n P Q L T (3*F) * b^(-mixStressDecay)) := by
-  obtain ⟨hm,hd⟩ := mixPulsePrice_bounds n hb hP hQ hL hT hO hF hG
-  obtain ⟨h₀,h₁⟩ := weighted_residual hl hR h
-  exact ⟨h₀.trans (ENNReal.ofReal_le_ofReal hd), h₁.trans (ENNReal.ofReal_le_ofReal hm)⟩
-
 /-! Finite sum of new pulses against all prior small kernels, without assuming any componentwise product bound. -/
 theorem actual_mix_price (hl : 0 < l) (hb : 1 ≤ b)
     (hr : ∀ i ∈ I, 0 < r i) (hs : ∀ i ∈ I, l*r i ≤ 1/100)
@@ -1134,12 +1089,6 @@ theorem gridAmplitude_nonneg (hb : 0 < b) (hd : ∀ k, 0 < d k)
   · exact mul_nonneg (div_nonneg (choiceLength_mem Q hd _).1 (τ_pos hb).le) (window_nonneg _)
   · exact compAmp_nonneg orbitCount_pos CV_pos (τ_pos hb) (Real.sqrt_nonneg _)
       window_nonneg _ _
-
-private theorem gridAmplitude_deriv_primary (hb : 0 < b) (j : ↥J) :
-    deriv (gridAmplitude Q d b m e G z (j,false)) (τ b * s) =
-      gridLength Q d z j / τ b^2 * deriv primaryWindow (s-j.val) := by
-  simp only [gridAmplitude,Bool.false_eq_true,ite_false,wave_deriv,midpoint,← mul_sub,
-    mul_div_cancel_left₀ _ (τ_pos hb).ne']
 
 end CriticalNS.Scheme
 

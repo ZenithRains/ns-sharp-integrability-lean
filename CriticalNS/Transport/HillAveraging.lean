@@ -104,9 +104,6 @@ theorem support_normed_eq : support (K.normed μ) = ball 0 K.rOut := by
 
 end Kernel
 
-private theorem ofBump_normed (B : ContDiffBump (0 : Vec)) (μ : Measure Vec) :
-    (ofBump B).normed μ = B.normed μ := rfl
-
 @[expose] def radialShape (x : Vec) : ℝ :=
   (ContDiffBumpBase.ofInnerProductSpace Vec).toFun 2 ((2 : ℝ) • x)
 
@@ -156,19 +153,6 @@ theorem normed_dilation {ε : ℝ} (hε : 0 < ε) (x : Vec) :
     (bump hε).normed volume x = (ε^3)⁻¹ * unitKernel.normed volume (ε⁻¹ • x) := by
   rw [Kernel.normed, unitKernel, Kernel.normed, integral_bump_raw, integral_bump_raw]
   simp only [bump, one_pow, one_mul, inv_one, one_smul, div_eq_mul_inv, mul_inv]
-  ring
-
-private theorem bump_deriv_dilation {ε : ℝ} (hε : 0 < ε) (x h : Vec) :
-    fderiv ℝ ((bump hε).normed volume) x h =
-      (ε^4)⁻¹ * fderiv ℝ (unitKernel.normed volume) (ε⁻¹ • x) h := by
-  have hf : ContDiff ℝ 1 (unitKernel.normed volume) := unitKernel.contDiff_normed (n := 1)
-  have hd := ((hf.differentiable one_ne_zero (ε⁻¹ • x)).hasFDerivAt.comp x
-    ((hasFDerivAt_id (𝕜 := ℝ) x).const_smul ε⁻¹)).const_smul (ε^3)⁻¹
-  rw [show (bump hε).normed volume = (ε^3)⁻¹ • (unitKernel.normed volume ∘
-    (fun z : Vec => ε⁻¹ • z)) from funext (normed_dilation hε)]
-  rw [hd.fderiv, smul_apply, ContinuousLinearMap.comp_apply, smul_apply,
-    ContinuousLinearMap.id_apply, map_smul]
-  simp only [smul_eq_mul, ← inv_pow]
   ring
 
 
@@ -644,19 +628,6 @@ theorem average_V_div {ξ : Vec} (hξ : ‖ξ‖ = 1) (K : Kernel) (x : Vec) :
   simp_rw [he, fun j => (average_weak_partial K (hi j) (fun _ => V_weak_partial hξ j j) x).symm]
   exact average_div_free K (F := fun j y => V ξ y j) hi (fun _ => V_weak_div hξ) x
 
-private theorem average_dV_decay {ξ : Vec} (hξ : ‖ξ‖ = 1) {K : Kernel} (hK : K.rOut ≤ 1)
-    (x : Vec) (j : Axis) :
-    ‖fderiv ℝ (average K (V ξ)) x (axis j)‖ ≤ 352 / R x ^ 4 := by
-  rw [average_V_deriv hξ]
-  simpa only [show (22 : ℝ) * 2 ^ 4 = 352 by norm_num] using
-    average_decay (by norm_num : (0 : ℝ) ≤ 22)
-      (dV_integrable hξ (axis_norm j)).locallyIntegrable
-      (fun y => dV_decay hξ y (axis_norm j)) hK x
-
-private theorem smooth_mass (ξ : Vec) (K : Kernel) :
-    (∫ x, average K (input ξ) x) = (2 * Real.pi) • ξ :=
-  (integral_average K (input_integrable ξ)).trans (integral_input ξ)
-
 theorem smooth_tensor {ξ : Vec} (hξ : ‖ξ‖ = 1) (K : Kernel) (i j : Axis) :
     (∫ x, average K (fun y => V ξ y i * V ξ y j) x) =
       2 * Real.pi * ξ i * ξ j + (2 * Real.pi / 7) * axis i j :=
@@ -699,10 +670,6 @@ theorem far_exponent (hb : 0 < b) : τ b / separation b ^ 3 = b ^ (-farDecay) :=
   push_cast
   ring
 
-private theorem far_small (hb : 1 ≤ b) : τ b / separation b ^ 3 ≤ 1 := by
-  rw [far_exponent (by linarith : 0 < b)]
-  exact η_le_one hb Scale.farDecay_pos.le
-
 end
 
 variable {b a l r d C A : ℝ}
@@ -715,119 +682,15 @@ theorem far_of_separated (hl : 0 < l) {x y z : Torus}
   rw [le_div_iff₀ hl]
   linarith
 
-private theorem tail_scaled {s : ℝ} {W : Vec} (hr : 0 < r)
-    (ht : ‖W‖ ≤ C / (1 + s / r) ^ 3) : ‖W‖ ≤ C * r^3 / (r + s)^3 := by
-  refine ht.trans (le_of_eq ?_)
-  rw [show 1 + s/r = (r+s)/r by field_simp, div_pow, div_div_eq_mul_div]
-
-private theorem single_far {s : ℝ} {W : Vec} (hr : 0 < r) (hd : 0 < d) (hc : 0 ≤ C)
-    (ha : 0 ≤ A) (hA : A*r^3 ≤ C * τ b) (hs : d/2 ≤ s)
-    (ht : ‖W‖ ≤ C * r^3 / (r + s)^3) :
-    ‖A • W‖ ≤ 8*C^2 * (τ b / d^3) := by
-  rw [norm_smul, Real.norm_of_nonneg ha]
-  refine (mul_le_mul_of_nonneg_left ht ha).trans ?_
-  have hds : (d/2)^3 ≤ (r+s)^3 :=
-    pow_le_pow_left₀ (by positivity) (by linarith) _
-  calc
-    _ = C * (A*r^3) / (r+s)^3 := by ring
-    _ ≤ C * (A*r^3) / (d/2)^3 :=
-      div_le_div_of_nonneg_left (by positivity) (by positivity) hds
-    _ ≤ C * (C*τ b) / (d/2)^3 := div_le_div_of_nonneg_right
-      (mul_le_mul_of_nonneg_left hA hc) (by positivity)
-    _ = _ := by ring
-
 variable {ι : Type*} [DecidableEq ι] {I : Finset ι} {i : ι}
     {amps rad : ι → ℝ} {center : ι → Torus} {W : ι → Slice} {x : Torus}
 
-private theorem sum_other [Scale.Exponents] (hb : 1 ≤ b) (hl : 0 < l) (hc : 0 ≤ C)
-    (hcount : I.card ≤ 96) (hamp : ∀ j ∈ I, 0 ≤ amps j ∧ 0 < rad j ∧
-      amps j * rad j ^ 3 ≤ C * τ b)
-    (hsep : ∀ j ∈ I, j ≠ i → l * separation b ≤ flatDist (center i) (center j))
-    (ht : ∀ j ∈ I, ‖W j x‖ ≤ C * rad j ^ 3 / (rad j + flatDist x (center j)/l)^3)
-    (hx : flatDist x (center i) ≤ l / b / 4) :
-    ‖∑ j ∈ I.erase i, amps j • W j x‖ ≤ 768 * C^2 * (τ b / separation b ^ 3) := by
-  have hb' : 0 < b := by linarith
-  have hd := separation_pos hb'
-  have hx' : flatDist x (center i) ≤ l * separation b / 2 := by
-    rw [div_eq_mul_inv l b] at hx
-    linarith [mul_le_mul_of_nonneg_left (radius_small hb) hl.le, flatDist_nonneg x (center i)]
-  have hj (j : ι) (hj : j ∈ I.erase i) :
-      ‖amps j • W j x‖ ≤ 8 * C^2 * (τ b / separation b ^ 3) := by
-    obtain ⟨hne, hm⟩ := Finset.mem_erase.mp hj
-    obtain ⟨ha,hr,hA⟩ := hamp j hm
-    exact single_far hr hd hc ha hA (far_of_separated hl (hsep _ hm hne) hx') (ht j hm)
-  have hn : ((I.erase i).card : ℝ) ≤ 96 := by
-    exact_mod_cast (Finset.card_le_card (Finset.erase_subset i I)).trans hcount
-  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum hj).trans ?_)
-  rw [Finset.sum_const, nsmul_eq_mul]
-  have hτ := τ_pos hb'
-  exact (mul_le_mul_of_nonneg_right hn (by positivity)).trans (le_of_eq (by ring))
-
 /-! When the sum of the other pulses and the correction velocity is smaller than half the amplitude of this term, a full amplitude is retained. -/
-private theorem dominant {u : ι → Vec} {z : Vec} (hi : i ∈ I)
-    (hh : 3/2 * A ≤ ‖u i‖) (ht : ‖∑ j ∈ I.erase i, u j‖ + ‖z‖ ≤ A/2) :
-    A ≤ ‖(∑ j ∈ I, u j) + z‖ := by
-  rw [← Finset.add_sum_erase I u hi, add_assoc]
-  have h := norm_sub_le (u i + ((∑ j ∈ I.erase i, u j) + z)) ((∑ j ∈ I.erase i, u j) + z)
-  rw [add_sub_cancel_right] at h
-  linarith [norm_add_le (∑ j ∈ I.erase i, u j) z]
-
 @[expose] def loss (C : ℝ) := 768 * C^2 + C
 
 theorem inverse_τ_ge (hb : 1 ≤ b) : b ≤ (τ b)⁻¹ := by
   rw [τ, inv_inv]
   exact le_mul_of_one_le_right (by linarith) (Real.one_le_sqrt.mpr hb)
-
-private theorem absorb_others [Scale.Exponents] (hb : 1 ≤ b) (ha : 0 < a) (hsize : 2*loss C/a ≤ b)
-    (hA : a * (τ b)⁻¹ ≤ A) :
-    768 * C^2 * (τ b / separation b ^ 3) + C ≤ A/2 := by
-  have h := (div_le_iff₀ ha).mp (hsize.trans (inverse_τ_ge hb))
-  unfold loss at h
-  linarith [mul_le_of_le_one_right (by positivity : 0 ≤ 768*C^2) (far_small hb)]
-
-@[expose] def packet (b l : ℝ) (I : Finset ι) (amps : ι → ℝ) (W : ι → Slice) (z : Slice) : Slice :=
-  fun x => U b l • ((∑ j ∈ I, amps j • W j x) + z x)
-
-theorem packet_lower [Scale.Exponents] (hb : 1 ≤ b) (hl : 0 < l) (hc : 0 ≤ C)
-    (ha : 0 < a) (hsize : 2*loss C/a ≤ b)
-    (hcount : I.card ≤ 96) (hamp : ∀ j ∈ I, 0 ≤ amps j ∧ 0 < rad j ∧
-      amps j * rad j ^ 3 ≤ C * τ b)
-    (hi : i ∈ I) (hA : a * (τ b)⁻¹ ≤ amps i)
-    (hsep : ∀ j ∈ I, j ≠ i → l * separation b ≤ flatDist (center i) (center j))
-    (ht : ∀ j ∈ I, ‖W j x‖ ≤ C * rad j ^ 3 / (rad j + flatDist x (center j)/l)^3)
-    (hx : flatDist x (center i) ≤ l / b / 4)
-    (hcore : 3/2 ≤ ‖W i x‖) {z : Slice} (hz : ‖z x‖ ≤ C) :
-    a * (b^2/l) ≤ ‖packet b l I amps W z x‖ := by
-  have hb' : 0 < b := by linarith
-  have hh : 3/2 * amps i ≤ ‖amps i • W i x‖ := by
-    rw [norm_smul, Real.norm_of_nonneg (hamp i hi).1, mul_comm (3/2:ℝ)]
-    exact mul_le_mul_of_nonneg_left hcore (hamp i hi).1
-  have hj := sum_other hb hl hc hcount hamp hsep ht hx
-  have h := dominant (u := fun j => amps j • W j x) hi hh
-    ((add_le_add hj hz).trans (absorb_others hb ha hsize hA))
-  rw [packet, norm_smul, Real.norm_of_nonneg (U_pos hb' hl).le, ← U_peak hb',
-    mul_left_comm]
-  exact mul_le_mul_of_nonneg_left (hA.trans h) (U_pos hb' hl).le
-
-omit [DecidableEq ι] in
-theorem packet_upper (hb : 1 ≤ b) (hl : 0 < l) (hc : 0 ≤ C)
-    (hcount : I.card ≤ 96) (hamp : ∀ j ∈ I, 0 ≤ amps j ∧ amps j ≤ C * (τ b)⁻¹)
-    (ht : ∀ j ∈ I, ‖W j x‖ ≤ C) {z : Slice} (hz : ‖z x‖ ≤ C) :
-    ‖packet b l I amps W z x‖ ≤ (96*C^2+C) * (b^2/l) := by
-  have hb' : 0 < b := by linarith
-  have hn : (I.card : ℝ) ≤ 96 := by exact_mod_cast hcount
-  have ht' := hb.trans (inverse_τ_ge hb)
-  have hp : 0 < (τ b)⁻¹ := by linarith
-  have H (j : ι) (hj : j ∈ I) : ‖amps j • W j x‖ ≤ C * (τ b)⁻¹ * C := by
-    rw [norm_smul, Real.norm_of_nonneg (hamp j hj).1]
-    exact mul_le_mul (hamp j hj).2 (ht j hj) (norm_nonneg _) (by positivity)
-  have hs := (norm_sum_le _ _).trans (Finset.sum_le_sum H)
-  rw [Finset.sum_const, nsmul_eq_mul] at hs
-  rw [packet, norm_smul, Real.norm_of_nonneg (U_pos hb' hl).le, ← U_peak hb', mul_left_comm]
-  refine mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans
-    ((add_le_add hs hz).trans ?_)) (U_pos hb' hl).le
-  linarith [mul_le_mul_of_nonneg_right hn (by positivity : 0 ≤ C * (τ b)⁻¹ * C),
-    le_mul_of_one_le_right hc ht']
 
 
 end CriticalNS.Pulse
@@ -1036,13 +899,6 @@ private theorem pulse_power {b : ℝ} (hb : 0 < b) (β h : ℝ) (k j : ℕ) :
   congr 1
   ring
 
-/-- Given β and h, necessary and sufficient conditions for all three exponents to
-    achieve the target negative power −σ, where L is the L¹ decay exponent of the current step's gradient. -/
-private theorem pair_constraints (β h L σ : ℝ) :
-    (-2*β + 3*h ≤ -σ ∧ -2*β + 4*h ≤ -σ ∧ -β + 3*h - L ≤ -σ) ↔
-    (3*h + σ ≤ 2*β ∧ 4*h + σ ≤ 2*β ∧ 3*h + σ ≤ β + L) := by
-  constructor <;> rintro ⟨h₁,h₂,h₃⟩ <;> exact ⟨by linarith, by linarith, by linarith⟩
-
 /-- The three coefficients may separately incorporate powers of m or logarithmic losses. -/
 @[expose] def pairScale (b d X Y Z : ℝ) :=
   X * (τ b^2/d^3) + Y * (τ b^2/d^4) + Z * (τ b/d^3 * b^(-(1/2:ℝ)))
@@ -1095,21 +951,6 @@ theorem pairScale_le (hb : 1 ≤ b) {X Y Z : ℝ} (hx : 0 ≤ X) (hy : 0 ≤ Y) 
       (neg_le_neg Scale.pairDecay_le_pairValueDecay)) hx)
     (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hb
       (neg_le_neg Scale.pairDecay_le_pairFarGradDecay)) hy)) le_rfl
-
-private theorem pairScale_gain (hb : 1 ≤ b) {X Y Z : ℝ} (hx : 0 ≤ X) (hy : 0 ≤ Y) :
-    pairScale b (separation b) X Y Z ≤
-      (X + Y + Z) * b^(-(1/2:ℝ)) * b^(-farDecay) := by
-  rw [mul_assoc, ← Real.rpow_add (by linarith : 0 < b),
-    show -(1/2:ℝ) + -farDecay = -pairDecay by dsimp only [farDecay, pairDecay]; ring]
-  exact pairScale_le hb hx hy
-
-private theorem pair_uniform_loss (hb : 1 ≤ b) {m C k : ℝ} (hm : 0 ≤ m) (hC : 0 ≤ C) :
-    C * m^k * (τ b^2/separation b^3 + τ b^2/separation b^4 +
-      τ b/separation b^3 * b^(-(1/2:ℝ))) ≤
-    3*C * m^k * b^(-pairDecay) := by
-  have h := pairScale_le (X := 1) (Y := 1) (Z := 1) hb (by norm_num) (by norm_num)
-  simp only [pairScale, one_mul] at h
-  exact (mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ C * m^k)).trans (le_of_eq (by ring))
 
 theorem prior_core_near (hb : 0 < b) :
     √b * b^(-(2 * ρ_s)) / separation b^3 = b^smallCoreExp ∧
@@ -1261,22 +1102,6 @@ theorem farBound_of_decay {r A H : ℝ} {k : ℕ}
     _ ≤ F * H / (d/2)^k :=
       div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hA hc) (by positivity)
     _ = _ := by rw [div_pow, div_div_eq_mul_div]; ring
-
-private theorem pair_integral_at_separation [Scale.Exponents] (hf : SmoothScalar f) (hg : SmoothScalar g) (hl : 0 < l)
-    (hb : 1 ≤ b) (hF : 0 ≤ F) (hG : 0 ≤ G) (hM₀ : 0 ≤ M)
-    (hxy : l * separation b ≤ flatDist x y)
-    (h₁ : FarBound f x l (separation b) (F * τ b / separation b^3))
-    (h₂ : FarBound g y l (separation b) (F * τ b / separation b^3))
-    (h₃ : FarBound (spatialD l i f) x l (separation b) (G * τ b / separation b^4))
-    (h₄ : FarBound (spatialD l i g) y l (separation b) (G * τ b / separation b^4))
-    (hM : mass μ f ≤ M * τ b) (hM' : mass μ g ≤ M * τ b)
-    (hN : mass μ (spatialD l i f) ≤ N * b^(-(1/2:ℝ)))
-    (hN' : mass μ (spatialD l i g) ≤ N * b^(-(1/2:ℝ))) :
-    mass μ (f*g) + mass μ (spatialD l i (f*g)) ≤
-      (2*F*M + 2*G*M + 2*F*N) * b^(-pairDecay) := by
-  have hb' : 0 < b := by linarith
-  exact (pair_integral hf hg hl hb' (separation_pos hb') hF hG hxy h₁ h₂ h₃ h₄
-    hM hM' hN hN').trans (pairScale_le hb (by positivity) (by positivity))
 
 /-- For an unseparated correction field, only pointwise smallness and two integral bounds on the pulse are used. -/
 theorem bounded_partner (hf : SmoothScalar f) (hg : SmoothScalar g)

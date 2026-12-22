@@ -532,43 +532,6 @@ theorem coarse_LInf (hL : 0 < L) (hr : 0 < r) (hv : SmoothSlice v)
   exact mul_le_mul_of_nonneg_left (sum_retained_inv_pow hL hr l.length)
     (mul_nonneg hc (Real.sqrt_nonneg _))
 
-/-- Physical gradient summed over the moduli of the three directions, with zeroth-order constant 8 and single-direction gradient constant 8/3. -/
-private theorem coarse_value_gradient (hL : 0 < L) (hr : 0 < r) (hv : SmoothSlice v)
-    (hΔ : L * (∫ x, ‖laplacianSlice v x‖ ∂dx) ≤ Real.sqrt B) (x : Torus) :
-    ‖coarseVelocity L r v x‖ +
-      r * (∑ j : Axis, ‖physicalPartial L [j] (coarseVelocity L r v) x‖) ≤
-      16 * (3/π)^3 * Real.sqrt B / r := by
-  have h₀ := coarse_LInf hL hr hv hΔ [] x
-  rw [physicalPartial_nil] at h₀
-  have h₁ := Finset.sum_le_sum (s := Finset.univ)
-    (fun j _ => coarse_LInf hL hr hv hΔ [j] x)
-  refine (add_le_add h₀ (mul_le_mul_of_nonneg_left h₁ hr.le)).trans_eq ?_
-  simp only [List.length_cons, List.length_nil, Finset.sum_const, Finset.card_univ,
-    Axis, Fintype.card_fin, nsmul_eq_mul]
-  norm_num
-  field_simp
-  ring
-
-@[expose] def fineConstant : ℝ :=
-  4/3 * kernelMoment (greenProfile bandProfile) 0 +
-    ∑ j : Axis, 2 * kernelMoment (derivsProfile [j] (greenProfile bandProfile)) 0
-
-private theorem fineConstant_nonneg : 0 ≤ fineConstant :=
-  add_nonneg (mul_nonneg (by norm_num) (kernelMoment_nonneg _ _))
-    (Finset.sum_nonneg fun _ _ => mul_nonneg (by norm_num) (kernelMoment_nonneg _ _))
-
-private theorem fine_value_gradient (hL : 0 < L) (hr : 0 < r) (hv : SmoothSlice v)
-    (hz : (∫ x, v x ∂dx) = 0)
-    (hΔ : L * (∫ x, ‖laplacianSlice v x‖ ∂dx) ≤ Real.sqrt B) :
-    physicalL1 L (fineVelocity L r v) +
-      r * (∑ j : Axis, physicalL1 L (physicalPartial L [j] (fineVelocity L r v))) ≤
-      fineConstant * Real.sqrt B * r ^ 2 := by
-  have h₁ := Finset.sum_le_sum (s := Finset.univ)
-    (fun j _ => fine_gradient_L1 hL hr hv hz hΔ j)
-  refine (add_le_add (fine_L1 hL hr hv hz hΔ) (mul_le_mul_of_nonneg_left h₁ hr.le)).trans_eq ?_
-  rw [← Finset.sum_mul, ← Finset.sum_mul, fineConstant]
-  ring
-
 end CriticalNS.Damped
 
 end Shard_DampedFine
@@ -740,109 +703,11 @@ theorem sigma_le_one (d : ℝ) : sigma d ≤ 1 := min_le_left _ _
 theorem mul_sigma_le_one (hd : 0 < d) : d * sigma d ≤ 1 :=
   (mul_le_mul_of_nonneg_left (min_le_right _ _) hd.le).trans_eq (mul_inv_cancel₀ hd.ne')
 
-/-- Two-term damped-pairing cost parameterized by the coarse-cutoff exponent `α ∈ (1/2, 2/3]`. -/
-@[expose] def bCost (α B d : ℝ) : ℝ :=
-  B ^ (α - 1) * d⁻¹ + B ^ (1 - 2 * α) * (d * sigma d)
-
-private theorem mid_scale (hB : 0 < B) (hd : 0 < d) (α β P : ℝ) :
-    midConstant * Real.sqrt B * (B ^ α * d) * (P * B ^ (-β) * (d ^ 2)⁻¹) =
-      midConstant * P * (B ^ (1/2 + α - β) * d⁻¹) := by
-  rw [Real.sqrt_eq_rpow, sub_eq_add_neg, Real.rpow_add hB, Real.rpow_add hB]
-  field_simp
-
-private theorem far_scale (hB : 0 < B) (hd : 0 < d) (α Q s : ℝ) :
-    farConstant * Real.sqrt B * ((B ^ α * d) ^ 2)⁻¹ * (Q * Real.sqrt B * d ^ 3 * s) =
-      farConstant * Q * (B ^ (1 - 2 * α) * (d * s)) := by
-  have hr : B ^ (1 - 2 * α) = B / (B ^ α) ^ 2 := by
-    rw [Real.rpow_sub hB, Real.rpow_one, ← Real.rpow_mul_natCast hB.le]
-    norm_num
-    ring_nf
-  rw [hr]
-  have hb := Real.rpow_pos_of_pos hB α
-  calc
-    _ = farConstant * Q * ((Real.sqrt B)^2 / (B ^ α)^2 * (d * s)) := by
-      field_simp
-    _ = _ := by rw [Real.sq_sqrt hB.le]
-
-/-- The data-endpoint constants P and Q may carry separate step-dependent losses. -/
-private theorem pairing_at_scales {α β P Q s : ℝ} (hL : 0 < L) (h₀ : 0 < r₀)
-    (hB : 0 < B) (hd : 0 < d) (hv : SmoothSlice (v t))
-    (hΔ : L * (∫ x, ‖laplacianSlice (v t) x‖ ∂dx) ≤ Real.sqrt B)
-    (hY : Integrable Y dx) (hU : ∀ᵐ x ∂dx, ‖Y x‖ ≤ P * B ^ (-β) * (d ^ 2)⁻¹)
-    (hA : L ^ 3 * (∫ x, ‖Y x‖ ∂dx) ≤ Q * Real.sqrt B * d ^ 3 * s) :
-    L ^ 3 * (∫ x, ‖majorant L r₀ v t x • Y x‖ ∂dx) ≤
-      midConstant * P * (B ^ (1/2 + α - β) * d⁻¹) +
-        farConstant * Q * (B ^ (1 - 2 * α) * (d * s)) := by
-  rw [← mid_scale hB hd, ← far_scale hB hd]
-  exact pairing_bound hL h₀ (mul_pos (Real.rpow_pos_of_pos hB _) hd) hv hΔ hY hU hA
-
-
-private theorem pairing_bCost {α P Q : ℝ} (hL : 0 < L) (h₀ : 0 < r₀)
-    (hB : 0 < B) (hd : 0 < d) (hv : SmoothSlice (v t))
-    (hΔ : L * (∫ x, ‖laplacianSlice (v t) x‖ ∂dx) ≤ Real.sqrt B)
-    (hY : Integrable Y dx) (hU : ∀ᵐ x ∂dx, ‖Y x‖ ≤ P * Scale.τ B * (d ^ 2)⁻¹)
-    (hA : L ^ 3 * (∫ x, ‖Y x‖ ∂dx) ≤ Q * Real.sqrt B * d ^ 3 * sigma d) :
-    L ^ 3 * (∫ x, ‖majorant L r₀ v t x • Y x‖ ∂dx) ≤
-      max (midConstant * P) (farConstant * Q) * bCost α B d := by
-  rw [Scale.τ_rpow hB] at hU
-  have hb := pairing_at_scales (α := α) (β := 3/2) hL h₀ hB hd hv hΔ hY hU hA
-  rw [show (1 / 2 + α - 3 / 2 : ℝ) = α - 1 by ring] at hb
-  rw [bCost, mul_add]
-  have hs := sigma_pos hd
-  exact hb.trans (add_le_add (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
-    (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)))
 
 theorem inv_le_of_cutoff {γ : ℝ} (hB : 0 < B) (hd : B ^ (-γ) ≤ d) :
     d⁻¹ ≤ B ^ γ := by
   rw [Real.rpow_neg hB.le] at hd
   exact (inv_anti₀ (inv_pos.mpr (Real.rpow_pos_of_pos hB _)) hd).trans_eq (inv_inv _)
-
-private theorem bCost_uniform {α γ : ℝ} (hB : 0 < B) (hd : B ^ (-γ) ≤ d) :
-    bCost α B d ≤ B ^ ((α - 1) + γ) + B ^ (1 - 2 * α) ∧
-    d⁻¹ * bCost α B d ≤ B ^ ((α - 1) + 2 * γ) + B ^ (1 - 2 * α) := by
-  have hd' := (Real.rpow_pos_of_pos hB _).trans_le hd
-  have hinv := inv_le_of_cutoff hB hd
-  unfold bCost
-  constructor
-  · rw [Real.rpow_add hB]
-    exact add_le_add (mul_le_mul_of_nonneg_left hinv (by positivity))
-      (mul_le_of_le_one_right (by positivity) (mul_sigma_le_one hd'))
-  · rw [mul_add, mul_left_comm d⁻¹, mul_left_comm d⁻¹ _ (d * sigma d), inv_mul_cancel_left₀ hd'.ne',
-      Real.rpow_add hB, two_mul γ, Real.rpow_add hB γ]
-    exact add_le_add (mul_le_mul_of_nonneg_left (mul_self_le_mul_self (by positivity) hinv)
-      (by positivity)) (mul_le_of_le_one_right (by positivity) (sigma_le_one d))
-
-/-- For estimates with j extra spatial derivatives, the far range offsets the first loss via the long-wavelength gain. -/
-private theorem free_scale_uniform {γ : ℝ} (hB : 0 < B) (hd : B ^ (-γ) ≤ d)
-    (α β : ℝ) (j : ℕ) :
-    (d⁻¹) ^ j * (B ^ (1/2 + α - β) * d⁻¹) ≤
-      B ^ (1/2 + α - β + (1 + (j : ℝ)) * γ) ∧
-    (d⁻¹) ^ j * (B ^ (1 - 2*α) * (d * sigma d)) ≤
-      B ^ (1 - 2*α + ((j-1 : ℕ) : ℝ) * γ) := by
-  have hd' := (Real.rpow_pos_of_pos hB _).trans_le hd
-  have hinv := inv_le_of_cutoff hB hd
-  have hpow (n : ℕ) : (d⁻¹)^n ≤ B ^ ((n : ℝ) * γ) := by
-    rw [mul_comm, Real.rpow_mul_natCast hB.le]
-    exact pow_le_pow_left₀ (inv_pos.mpr hd').le hinv n
-  constructor
-  · rw [mul_left_comm, ← pow_succ, Real.rpow_add hB,
-      show (1 + (j : ℝ)) = ((j + 1 : ℕ) : ℝ) by push_cast; ring]
-    exact mul_le_mul_of_nonneg_left (hpow _) (by positivity)
-  · rw [mul_left_comm, Real.rpow_add hB]
-    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    cases j with
-    | zero => simpa using mul_sigma_le_one hd'
-    | succ j =>
-      rw [pow_succ, mul_assoc, inv_mul_cancel_left₀ hd'.ne', Nat.succ_sub_one]
-      exact (mul_le_of_le_one_right (by positivity) (sigma_le_one d)).trans (hpow _)
-
-/-- Here γ is the minimal wavelength exponent and j is the number of extra
-spatial derivatives. Requiring decay of at least η in both intermediate and far
-terms yields the feasibility constraint and exact threshold below. -/
-private theorem pairing_constraints (α β γ η : ℝ) (j : ℕ) :
-    (1/2 + α - β + (1 + (j : ℝ))*γ ≤ -η ∧ 1 - 2*α + ((j-1 : ℕ) : ℝ)*γ ≤ -η) ↔
-      (1/2 + α + (1 + (j : ℝ))*γ + η ≤ β ∧ 1 + ((j-1 : ℕ) : ℝ)*γ + η ≤ 2*α) := by
-  constructor <;> rintro ⟨h₁, h₂⟩ <;> exact ⟨by linarith, by linarith⟩
 
 end CriticalNS.Damped
 
@@ -948,19 +813,6 @@ private theorem physicalNorm_pair_of_estimate {m : Torus → ℝ} {Q : ℝ}
     (fun j hj => (hg j hj).smul_of_top_right hm)]
   simp_rw [jetMass_smul]
   exact ENNReal.ofReal_le_ofReal (hest _ (jetMass_integrable _ hg) hsup hmass)
-
-private theorem physicalNorm_pairing (hL : 0 < L) (hd : 0 ≤ d) (h₀ : 0 < r₀) (h₁ : 0 < r₁)
-    (hv : SmoothSlice (v t))
-    (hΔ : L * (∫ x, ‖laplacianSlice (v t) x‖ ∂dx) ≤ Real.sqrt B)
-    (hg : ∀ j ∈ words k, Integrable (g j) dx)
-    (hU : 0 ≤ U) (hA : 0 ≤ A)
-    (htop : physicalNorm L d k ∞ g ≤ ENNReal.ofReal U)
-    (hone : physicalNorm L d k 1 g ≤ ENNReal.ofReal A) :
-    physicalNorm L d k 1 (fun j x => majorant L r₀ v t x • g j x) ≤
-      ENNReal.ofReal (midConstant * Real.sqrt B * r₁ * U +
-        farConstant * Real.sqrt B * (r₁ ^ 2)⁻¹ * A) :=
-  physicalNorm_pair_of_estimate hL hd ((majorant_smooth hL r₀ v t).memLp ∞)
-    hg hU hA htop hone fun _ => pairing_bound hL h₀ h₁ hv hΔ
 
 theorem physicalNorm_interpolation (hz : 0 < z) (hL : 0 < L) (hd : 0 ≤ d) (h₀ : 0 < r₀)
     (hv : SmoothSlice (v t))
@@ -1254,13 +1106,6 @@ theorem sliceNorm_top_of_orders (L : ℝ) (hd : 0 ≤ d) (hf : SmoothSlice f)
   rw [← ofReal_norm, Pi.smul_apply, norm_smul, Real.norm_of_nonneg (pow_nonneg hd _)]
   exact ENNReal.ofReal_le_ofReal (hb l hl x)
 
-private theorem sliceNorm_one_le_top (hL : 0 < L) (hd : 0 ≤ d) (k : ℕ) (f : Slice) :
-    sliceNorm L d k 1 f ≤ ENNReal.ofReal (L ^ 3) * sliceNorm L d k ∞ f := by
-  rw [sliceNorm, physicalNorm_one hL hd, sliceNorm, physicalNorm_top hL hd]
-  apply mul_le_mul_right
-  exact Finset.sum_le_sum fun _ _ =>
-    mul_le_mul_right (eLpNorm_le_eLpNorm_of_exponent_le le_top) _
-
 theorem sliceNorm_mono (L : ℝ) {d' : ℝ} {k' : ℕ} (hd : d' ≤ d) (hk : k' ≤ k)
     (q : ℝ≥0∞) (f : Slice) : sliceNorm L d' k' q f ≤ sliceNorm L d k q f := by
   simp only [sliceNorm, physicalNorm]
@@ -1318,11 +1163,6 @@ theorem physicalPartial_mixed_potential (hd : 0 < d) (hL : 0 < L) (ν t : ℝ)
 @[expose] def impulseSize (d : ℝ) (μ : Measure Torus) (G : Slice) (η : Measure Torus)
     (M : TensorField) : ℝ :=
   min (d * ∫ x, ‖G x‖ ∂μ) (tensorMass η M)
-
-private theorem impulseSize_nonneg (hd : 0 ≤ d) (μ : Measure Torus) (G : Slice) (η : Measure Torus)
-    (M : TensorField) : 0 ≤ impulseSize d μ G η M :=
-  le_min (mul_nonneg hd (integral_nonneg fun _ => norm_nonneg _))
-    (integral_nonneg fun _ => norm_nonneg _)
 
 theorem impulseSize_le {A : ℝ} (hd : 0 < d)
     (hG : (∫ x, ‖G x‖ ∂μ) ≤ A) (hM : tensorMass η M ≤ A) :

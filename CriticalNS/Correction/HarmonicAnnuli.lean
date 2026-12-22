@@ -122,20 +122,6 @@ private theorem potential_compact : HasCompactSupport potential :=
       rw [mem_closedBall,dist_zero_right]
       exact le_of_not_gt fun h => hy (potential_zero h.le))
 
-private theorem radialValue_nonneg (s : ℝ) : 0 ≤ radialValue s :=
-  div_nonneg (weight_nonneg _) (by norm_num)
-
-private theorem potential_nonneg (y : Vec) : 0 ≤ potential y := by
-  rcases le_or_gt ‖y‖ 1 with h | h
-  · exact intervalIntegral.integral_nonneg
-      (pow_le_one₀ (norm_nonneg _) h) (fun s _ => radialValue_nonneg s)
-  rw [potential_zero h.le]
-
-private theorem potential_support : tsupport potential ⊆ closedBall 0 1 := by
-  refine closure_minimal (fun y hy => ?_) isClosed_closedBall
-  rw [mem_closedBall,dist_zero_right]
-  exact le_of_not_gt fun h => hy (potential_zero h.le)
-
 theorem weight_tsupport : tsupport weight = closedBall 0 1 := by
   rw [tsupport,weight_support,closure_ball _ one_ne_zero]
 
@@ -260,15 +246,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : Torus → �
 
 theorem mean_zero [CompleteSpace E] (f : Torus → E) (x : Torus) : mean weight 0 f x = f x := by
   simp only [mean,zero_smul,wrap_zero,add_zero,integral_smul_const,weight_integral,one_smul]
-
-private theorem mean_eq_zero_of (hs : tsupport K ⊆ closedBall 0 1)
-    {t : ℝ} {x : Torus} {g : Torus → E}
-    (h : ∀ y : Vec, ‖y‖ ≤ 1 → g (x + wrap (t • y)) = 0) : mean K t g x = 0 := by
-  refine integral_eq_zero_of_ae (ae_of_all _ fun y => ?_)
-  change K y • g (x + wrap (t • y)) = 0
-  rcases le_or_gt ‖y‖ 1 with hy | hy
-  · rw [h _ hy,smul_zero]
-  · rw [zero_outside hs hy,zero_smul]
 
 private theorem mean_integrable (hK : Continuous K) (hs : HasCompactSupport K)
     {g : Torus → E} (hg : Continuous g) (t : ℝ) (x : Torus) :
@@ -702,14 +679,6 @@ private theorem partial_slice_vanish (h : ∀ z, flatDist z x < t → u z = 0) (
   rw [partialSlice_apply, PiLp.zero_apply]
   exact partial_vanish (fun z hz => by rw [h z hz,PiLp.zero_apply]) i hz
 
-private theorem harmonic_partial (hf : SmoothScalar f) (ht : 0 < t)
-    (h : ∀ z, flatDist z x < t → laplacianX f z = 0) (i : Axis) :
-    t * partialX i f x = -mean (dir (axis i) weight) t f x := by
-  have hh : ∀ z, flatDist z x < t → laplacianX (partialX i f) z = 0 := by
-    rw [laplacian_partial hf]
-    exact fun _ hz => partial_vanish h i hz
-  rw [← mean_partial weight_smooth weight_compact hf,harmonic_mean (hf.partialX i) ht hh]
-
 private theorem harmonic_partial_slice (hu : SmoothSlice u) (ht : 0 < t)
     (h : ∀ z, flatDist z x < t → laplacianSlice u z = 0) (i : Axis) :
     t • partialSlice i u x = -mean (dir (axis i) weight) t u x := by
@@ -733,18 +702,6 @@ private theorem mean_dir_axis_sum [CompleteSpace E] (hK : ContDiff ℝ ∞ K) (h
     (mean_integrable (contDiff_dir (axis j) hK).continuous
     (dir_compact hs _) hg t x).smul (v j))]
   simp only [integral_smul]
-
-private theorem harmonic_direction (hf : SmoothScalar f) (ht : 0 < t)
-    (h : ∀ z, flatDist z x < t → laplacianX f z = 0) (v : Vec) :
-    t * fderiv ℝ (f ∘ wrap) (rep x) v = -mean (dir v weight) t f x := by
-  have hv := congrArg (fderiv ℝ (f ∘ wrap) (rep x)) (axis_decomposition v)
-  rw [map_sum] at hv
-  rw [mean_dir_axis_sum weight_smooth weight_compact hf.continuous,← hv,
-    Finset.mul_sum, ← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [map_smul,smul_eq_mul,smul_eq_mul,mul_left_comm,← mul_neg,← harmonic_partial hf ht h]
-  change v j * (t * dir (axis j) (f ∘ wrap) (rep x)) = _
-  rw [dir_wrap hf,wrap_rep]
 
 private theorem harmonic_direction_slice (hu : SmoothSlice u) (ht : 0 < t)
     (h : ∀ z, flatDist z x < t → laplacianSlice u z = 0) (v : Vec) :
@@ -1603,85 +1560,8 @@ theorem norm_leray_local (ht : 0 < t) (ht' : t < 1/2) (hu : SmoothSlice u)
     (norm_mean_leray ht ht' weight_smooth weight_tsupport.subset hu x) ?_)
   exact le_of_eq (by ring)
 
-private theorem direction_leray_local (ht : 0 < t) (ht' : t < 1/2) (hu : SmoothSlice u)
-    (h : ∀ z, flatDist z x < t → ‖laplacianSlice (leray u) z‖ ≤ M) (v : Vec) :
-    t * ‖fderiv ℝ (leray u ∘ wrap) (rep x) v‖ ≤
-      projectedCost (dir v weight) * ((∫ z, ‖u z‖ ∂dx) / t^3) +
-      mass (dir v potential) * (t^2 * M) := by
-  refine (norm_direction_le_mean (smooth_leray hu) ht h v).trans (add_le_add
-    (norm_mean_leray ht ht' (contDiff_dir v weight_smooth)
-      ((tsupport_dir _ _).trans weight_tsupport.subset) hu x) ?_)
-  exact le_of_eq (by ring)
-
-@[expose] def projectionColumn : Vec := WithLp.toLp 2 (fun j => projectedCost (dir (axis j) weight))
-
 @[expose] def remainderColumn : Vec := WithLp.toLp 2 (fun j => mass (dir (axis j) potential))
 
-private theorem gradient_leray_local_raw (hD : 0 < D) (ht : 0 < t) (ht' : t < 1/2)
-    (hu : SmoothSlice u) (h : ∀ z, flatDist z x < t → ‖laplacianSlice (leray u) z‖ ≤ M) :
-    D * t * ‖spatialGradient D (leray u) x‖ ≤
-      ‖((∫ z, ‖u z‖ ∂dx) / t^3) • projectionColumn + (t^2 * M) • remainderColumn‖ := by
-  let C := ((∫ z, ‖u z‖ ∂dx) / t^3) • projectionColumn + (t^2 * M) • remainderColumn
-  refine (gradient_of_coordinate hD ht (fun j => C j) ?_).trans_eq ?_
-  · intro j
-    have hj := direction_leray_local ht ht' hu h (axis j)
-    rw [fderiv_wrap_axis (smooth_leray hu),wrap_rep] at hj
-    exact hj.trans_eq (by
-      simp only [C,projectionColumn,remainderColumn,PiLp.add_apply,PiLp.smul_apply,
-        smul_eq_mul]
-      ring)
-  · change √(∑ i, (C i)^2) = ‖C‖
-    rw [EuclideanSpace.norm_eq]
-    simp only [Real.norm_eq_abs,sq_abs]
-
-private theorem gradient_leray_local (hD : 0 < D) (ht : 0 < t) (ht' : t < 1/2)
-    (hu : SmoothSlice u) (hM : 0 ≤ M)
-    (h : ∀ z, flatDist z x < t → ‖laplacianSlice (leray u) z‖ ≤ M) :
-    D * t * ‖spatialGradient D (leray u) x‖ ≤
-      ‖projectionColumn‖ * ((∫ z, ‖u z‖ ∂dx) / t^3) + ‖remainderColumn‖ * (t^2 * M) := by
-  refine ((gradient_leray_local_raw hD ht ht' hu h).trans (norm_add_le _ _)).trans_eq ?_
-  have hi : 0 ≤ ∫ z, ‖u z‖ ∂dx := integral_nonneg fun _ => norm_nonneg _
-  rw [norm_smul,norm_smul,Real.norm_of_nonneg (by positivity : 0 ≤ _ / t^3),
-    Real.norm_of_nonneg (by positivity : 0 ≤ t^2 * M)]
-  ring
-
-@[expose] def projectionScale (b : ℝ) := projectedCost weight + b * ‖projectionColumn‖
-
-@[expose] def remainderScale (b : ℝ) := mass potential / 2 + b * ‖remainderColumn‖
-
-theorem projectionScale_nonneg {b : ℝ} (hb : 0 ≤ b) : 0 ≤ projectionScale b :=
-  add_nonneg (projectedCost_nonneg weight_smooth weight_tsupport.subset)
-    (mul_nonneg hb (norm_nonneg _))
-
-theorem remainderScale_nonneg {b : ℝ} (hb : 0 ≤ b) : 0 ≤ remainderScale b :=
-  add_nonneg (div_nonneg (mass_nonneg _) (by norm_num)) (mul_nonneg hb (norm_nonneg _))
-
-private theorem leray_local_scaled {R : ℝ} (hD : 0 < D) (hR : 0 ≤ R)
-    (ht : 0 < t) (ht' : t < 1/2) (hu : SmoothSlice u) (hM : 0 ≤ M)
-    (h : ∀ z, flatDist z x < t → ‖laplacianSlice (leray u) z‖ ≤ M) :
-    ‖leray u x‖ + R * ‖spatialGradient D (leray u) x‖ ≤
-      projectionScale (R/(D*t)) * ((∫ z, ‖u z‖ ∂dx) / t^3) +
-      remainderScale (R/(D*t)) * (t^2 * M) := by
-  have h₁ := norm_leray_local ht ht' hu h
-  have h₂ := mul_le_mul_of_nonneg_left (gradient_leray_local hD ht ht' hu hM h)
-    (by positivity : 0 ≤ R/(D*t))
-  rw [← mul_assoc,div_mul_cancel₀ _ (by positivity)] at h₂
-  refine (add_le_add h₁ h₂).trans_eq ?_
-  unfold projectionScale remainderScale
-  ring
-
-theorem leray_local_physical {R ρ : ℝ} (hD : 0 < D) (hR : 0 ≤ R)
-    (hρ : 0 < ρ) (hρ' : ρ/D < 1/2) (hu : SmoothSlice u) (hM : 0 ≤ M)
-    (h : ∀ z, D * flatDist z x < ρ → ‖laplacianSlice (leray u) z‖ ≤ D^2 * M) :
-    ‖leray u x‖ + R * ‖spatialGradient D (leray u) x‖ ≤
-      projectionScale (R/ρ) * (physicalL1 D u / ρ^3) + remainderScale (R/ρ) * (ρ^2 * M) := by
-  have he := leray_local_scaled hD hR (div_pos hρ hD) hρ' hu
-    (mul_nonneg (sq_nonneg D) hM) (fun z hz => h z ((lt_div_iff₀' hD).mp hz))
-  rw [mul_div_cancel₀ _ hD.ne'] at he
-  refine he.trans_eq ?_
-  unfold physicalL1
-  rw [div_pow,div_pow]
-  field_simp
 end CriticalNS.HarmonicMean
 
 end Shard_HarmonicLeray

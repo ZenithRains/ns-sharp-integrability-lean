@@ -46,10 +46,6 @@ namespace SavedWave
 
 @[expose] def slopeMax (Q : ℝ) := max (48*gridGradientCost Q) (slopeCost Q)
 
-private theorem slopeLp_pos (Q p : ℝ) : 0 < slopeLp Q p :=
-  mul_pos (Real.rpow_pos_of_pos (mul_pos (by norm_num) (gridGradientCost_pos Q)) _)
-    (Real.rpow_pos_of_pos (slopeCost_pos Q) _)
-
 private theorem slopeMax_pos (Q : ℝ) : 0 < slopeMax Q := (slopeCost_pos Q).trans_le (le_max_right _ _)
 
 private theorem slopeLp_le (Q : ℝ) (hp : 1 ≤ p) : slopeLp Q p ≤ slopeMax Q := by
@@ -1229,16 +1225,6 @@ theorem hasPeaks_of_steps {W : ℕ → Velocity} (hd : 0 < d) (hC : 0 ≤ C)
   refine pace.hasPeaks_of_core hd γ₁_pos hC hw coreFactor_pos ?_
   filter_upwards [h,(pace.δ_tendsto hd γ₁_pos N).eventually_le_const ht] with n hn hs
   exact hn t hs
-
-theorem rough_of_steps {W : ℕ → Velocity} (hd : 0 < d) (hC : 0 < C)
-    (hw : ∀ n, Continuous (Function.uncurry (W n)))
-    (ha : ∀ n t, (eLpNorm (W n t) 2 dx).toReal ≤ C * √(pace.δ d γ₁ N n))
-    (hs : ∀ n t x, ‖W n t x‖ ≤ C * pace.peakLevel d γ₁ N n)
-    (h : ∀ᶠ n in atTop, StepPeak pace d N n E (W n)) (ht : 0 < E t) :
-    ¬ WeakThree (limitField W t) := by
-  refine pace.rough_of_core hd γ₁_pos hC hw ha hs coreFactor_pos ?_
-  filter_upwards [h,(pace.δ_tendsto hd γ₁_pos N).eventually_le_const ht] with n hn he
-  exact hn t he
 
 end CriticalNS.Scheme
 

@@ -100,15 +100,6 @@ private theorem ChosenIntervals.with_variation (h : ChosenIntervals o q L d r₀
   (h hi hij hj hv hσ ht hs hprev ω).trans <| ENNReal.ofReal_le_ofReal
     (mul_le_mul_of_nonneg_right (abelMass_le_variation hij ω) (by positivity))
 
-private theorem ChosenIntervals.unweighted (h : ChosenIntervals o q L d r₀ v s Y C rate)
-    (hi : o ≤ i) (hij : i < j) (hj : j ≤ q)
-    (hv : TransportOn v a b) (hσ : σ ∈ Icc a b) (ht : σ ≤ t)
-    (hs : ∀ m ∈ Finset.Ico i j, s m ∈ Icc a b)
-    (hprev : ∀ m ∈ Finset.Ico i j, s m ≤ σ) :
-    sliceNorm L d 3 ∞ (∑ m ∈ Finset.Ico i j, transportedAtom L r₀ v a b s Y σ t m) ≤
-      ENNReal.ofReal (C * Real.exp (-(rate*(t-σ)))) := by
-  simpa [abelMass_eq hij] using h hi hij hj hv hσ ht hs hprev (fun _ => 1)
-
 /-- For a drift defined at all times, no ambient window is specified; taking the window from the earliest start to σ suffices. -/
 theorem ChosenIntervals.all_times (h : ChosenIntervals o q L d r₀ v s Y C rate)
     (hC : 0 ≤ C) (hi : o ≤ i) (hij : i < j) (hj : j ≤ q)
@@ -356,19 +347,6 @@ theorem stepTopConstant_nonneg (P : ℝ) (hA : 0 ≤ A) (hp : 0 < p)
   exact prefixTopConstant_nonneg (by positivity)
     (zero_le_one.trans (variationFactor_bounds T).1) _ _
 
-private theorem stepTopConstant_le {P : ℝ} (hP : 4 ≤ P) (hA : 0 ≤ A) (hp : 0 < p)
-    (hc : c < 1/4) (T : Option ℝ) :
-    stepTopConstant P A p hc T ≤ intervalCoefficient p hc * A * Real.log P ^ 11 := by
-  have hb := blockCoefficient_nonneg hp hc
-  have h₂ := Real.log_pos (by norm_num : (1:ℝ) < 2)
-  have hl := Real.log_pos (by linarith : 1 < P)
-  unfold stepTopConstant prefixTopConstant
-  refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-    (mul_le_mul (variationFactor_bounds T).2 (selectionDepth_add_one hP)
-      (by positivity) zero_le_two) ENNReal.toReal_nonneg) (by positivity)).trans_eq ?_
-  unfold intervalCoefficient
-  ring
-
 theorem JointBound.distribution (h : JointBound o q L ℓ B A p hc v a b s w Y)
     (hv : TransportOn v a b) (hB : 1 ≤ B) (hL : 0 < L)
     (hs : ∀ j ∈ Finset.Ico o q, s j ∈ Icc a b)
@@ -469,30 +447,6 @@ theorem JointBound.commutator (h : JointBound o q L ℓ B A p hc v a b s w Y)
     (fun r hr => (h.top hv hB hL hℓ' hA hp ho hs hm hT
       (σ := r) ⟨hr.1,hr.2.trans ht.2⟩ hr.2).2)
 
-
-/-- Retains the true uniform power for the commutator term, with an extra loss of d⁻¹ on the first-order physical derivative. -/
-private theorem JointBound.commutator_public (h : JointBound o q L ℓ B A p hc v a b s w Y)
-    (hv : TransportOn v a b) (hB : 1 ≤ B) (hL : 0 < L) (hℓ : B ^ (-Scale.γ₂) ≤ ℓ)
-    (hA : 0 ≤ A) (hp : 0 < p) (hc₀ : 0 < c) (hz : 0 < z) (ho : o ≤ q)
-    (hs : ∀ j ∈ Finset.Ico o q, s j ∈ Icc a b)
-    (hm : MonotoneOn s (↑(Finset.Ico o q) : Set ℤ))
-    (hsp : Spaced (Finset.Ico o q) s (Scale.τ B))
-    (hT : ∀ r ∈ T, 0 < r) (ht : t ∈ Icc a b)
-    (hΔ : ∀ r ∈ Icc a t, L * (∫ x, ‖laplacianSlice (v r) x‖ ∂dx) ≤ √B) :
-    let I := Finset.Ico o q
-    let d := wavelength L w
-    let E := commutatorError (√B)⁻¹ L (coarseRadius B d) v a b I s (timeWeights T s) Y t
-    let C := selectedCommutatorConstant B Scale.γ₂ (selectionP I.card B L ℓ) A p hc T z
-    sliceNorm L d 1 1 E ≤ ENNReal.ofReal
-      (C * B ^ (-Scale.commutatorDecay) * ((2 * p + c) / 3)⁻¹) ∧
-    ENNReal.ofReal d⁻¹ * sliceNorm L d 1 1 E ≤ ENNReal.ofReal
-      (C * B ^ (-Scale.commutatorForceDecay) * ((2 * p + c) / 3)⁻¹) := by
-  have hB' := zero_lt_one.trans_le hB
-  have hℓ' := (Real.rpow_pos_of_pos hB' _).trans_le hℓ
-  exact commutator_public_bound hB' (hℓ.trans ((mem_retained hℓ').mp w.property))
-    (by positivity : 0 < (2*p+c)/3)
-    (selectedCommutatorConstant_nonneg hB' hA hp hc₀ hc hz _ _ T)
-    (h.commutator hv hB hL hℓ hA hp hc₀ hz ho hs hm hsp hT ht hΔ)
 
 end CriticalNS.Damped
 
@@ -946,39 +900,6 @@ theorem JointBound.damping (h : JointBound o q L ℓ B A p hc v a b s w Y)
     (prefixOneConstant_nonneg hB' hA zero_le_one hc₀ hc γ 3) htop hone
 
 
-private theorem damping_public_bound {M : ℝ≥0∞}
-    (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) (hC : 0 ≤ C)
-    (h : M ≤ ENNReal.ofReal (C * commutatorScale B d (3 / 2))) :
-    M ≤ ENNReal.ofReal (C * B ^ (-Scale.commutatorDecay)) ∧
-    ENNReal.ofReal d⁻¹ * M ≤ ENNReal.ofReal (C * B ^ (-Scale.commutatorForceDecay)) := by
-  obtain ⟨h₁, h₂⟩ := commutatorScale_public hB hd
-  refine ⟨h.trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left h₁ hC)),
-    (mul_le_mul_right h _).trans ?_⟩
-  have hd' := (Real.rpow_pos_of_pos hB _).trans_le hd
-  rw [← ENNReal.ofReal_mul (inv_nonneg.mpr hd'.le), mul_left_comm]
-  exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left h₂ hC)
-
-private theorem JointBound.damping_public (h : JointBound o q L ℓ B A p hc v a b s w Y)
-    (hv : TransportOn v a b) (hB : 1 ≤ B) (hL : 0 < L) (hℓ : B ^ (-Scale.γ₂) ≤ ℓ)
-    (hA : 0 ≤ A) (hp : 0 < p) (hc₀ : 0 < c) (hz : 0 < z) (ho : o ≤ q)
-    (hs : ∀ j ∈ Finset.Ico o q, s j ∈ Icc a b)
-    (hm : MonotoneOn s (↑(Finset.Ico o q) : Set ℤ))
-    (hsp : Spaced (Finset.Ico o q) s (Scale.τ B))
-    (hT : ∀ r ∈ T, 0 < r) (ht : t ∈ Icc a b)
-    (hΔ : L * (∫ x, ‖laplacianSlice (v t) x‖ ∂dx) ≤ √B) :
-    let I := Finset.Ico o q
-    let d := wavelength L w
-    let H := prefixSolution L (coarseRadius B d) v a b I s (timeWeights T s) Y t t
-    let C := selectedDampingConstant B Scale.γ₂ d (selectionP I.card B L ℓ) A p hc T z
-    let E := dampingTerm L (coarseRadius B d) v t H
-    sliceNorm L d 1 1 E ≤ ENNReal.ofReal (C * B ^ (-Scale.commutatorDecay)) ∧
-    ENNReal.ofReal d⁻¹ * sliceNorm L d 1 1 E ≤ ENNReal.ofReal (C * B ^ (-Scale.commutatorForceDecay)) := by
-  have hB' := zero_lt_one.trans_le hB
-  have hℓ' := (Real.rpow_pos_of_pos hB' _).trans_le hℓ
-  exact damping_public_bound hB' (hℓ.trans ((mem_retained hℓ').mp w.property))
-    (selectedDampingConstant_nonneg hB (wavelength_pos hL w) hA hp hc₀ hc hz _ _ T)
-    (h.damping hv hB hL hℓ hA hp hc₀ hz ho hs hm hsp hT ht hΔ)
-
 end CriticalNS.Damped
 
 end Shard_DampedProduct
@@ -1383,13 +1304,6 @@ theorem integral_bound (h : BandSource S α β A F) (a b : ℝ) :
 
 theorem integral_finite (h : BandSource S α β A F) (a b : ℝ) :
     forceNorm (h.integral a b) ≠ ∞ := ((h.integral_bound a b).trans_lt ENNReal.ofReal_lt_top).ne
-
-private theorem integral_mass (h : BandSource S α β A F) (a b : ℝ) :
-    forceNorm (h.integral a b) ≤ ENNReal.ofReal (A * max (β-α) 0) := by
-  refine (h.integral_bound a b).trans (ENNReal.ofReal_le_ofReal
-    (mul_le_mul_of_nonneg_left ?_ h.nonneg))
-  rw [← Real.volume_real_Ioc]
-  exact measureReal_mono inter_subset_right (by simp)
 
 end BandSource
 

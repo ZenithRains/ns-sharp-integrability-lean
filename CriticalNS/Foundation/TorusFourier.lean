@@ -311,34 +311,6 @@ private theorem eq_zero_of_mFourierCoeff_eq_zero {f : Torus → ℂ} (hf : Conti
   have ht := (hasSum_mFourier_series_apply_of_summable hs x).tsum_eq.symm
   simpa only [h, Pi.zero_apply, zero_smul, tsum_zero] using! ht
 
-private theorem divergence_free_iff {u : Slice} (hu : ∀ j, SmoothScalar (fun x => u x j)) :
-    (∀ x, ∑ j, partialX j (fun y => u y j) x = 0) ↔
-      ∀ k : Axis → ℤ, ∑ j, (k j : ℂ) * mFourierCoeff (fun x => (u x j : ℂ)) k = 0 := by
-  have hc : 2 * (π : ℂ) * Complex.I ≠ 0 := by
-    exact mul_ne_zero (mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
-      Complex.I_ne_zero
-  constructor
-  · intro hd k
-    have h := (mFourierCoeff_divergence hu k).symm
-    simp_rw [hd] at h
-    exact (mul_eq_zero.mp (by simpa [mFourierCoeff_eq_integral_dx] using h)).resolve_left hc
-  · intro hz x
-    have hd : Continuous (fun x => ((∑ j, partialX j (fun y => u y j) x : ℝ) : ℂ)) :=
-      Complex.continuous_ofReal.comp
-        (continuous_finsetSum _ fun j _ => ((hu j).partialX j).continuous)
-    apply Complex.ofReal_eq_zero.mp
-    apply eq_zero_of_mFourierCoeff_eq_zero hd _ x
-    intro k
-    rw [mFourierCoeff_divergence hu, hz k, mul_zero]
-
-private theorem solenoidalTest_iff {I : Set ℝ} {φ : Velocity} (hφ : Test I φ) :
-    SolenoidalTest φ ↔
-      ∀ t (k : Axis → ℤ), ∑ j, (k j : ℂ) * mFourierCoeff (fun x => (φ t x j : ℂ)) k = 0 := by
-  apply forall_congr'
-  intro t
-  apply divergence_free_iff
-  exact fun j => (hφ.component j).smooth.comp (contDiff_const.prodMk contDiff_id)
-
 theorem hasDerivAt_vec {F : ℝ → Vec} {v : Vec} {t : ℝ}
     (h : ∀ i, HasDerivAt (fun s => F s i) (v i) t) : HasDerivAt F v t := by
   let L := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Axis => ℝ)).symm.toContinuousLinearMap
@@ -557,33 +529,16 @@ private theorem summable_weighted_mFourierCoeff {f : Torus → ℝ} (hf : Smooth
     Summable (fun k => (1 + ‖k‖) ^ p * ‖mFourierCoeff (fun x => (f x : ℂ)) k‖) :=
   summable_of_sum_le (fun _ => by positivity) (sum_weighted_mFourierCoeff_le hf p)
 
-private theorem tsum_weighted_mFourierCoeff_le {f : Torus → ℝ} (hf : SmoothScalar f) (p : ℕ) :
-    (∑' k, (1 + ‖k‖) ^ p * ‖mFourierCoeff (fun x => (f x : ℂ)) k‖) ≤
-      5 * √((∫ x, f x ^ 2 ∂dx) + ∑ j, ∫ x, ((partialX j)^[p + 2] f x) ^ 2 ∂dx) :=
-  (summable_weighted_mFourierCoeff hf p).tsum_le_of_sum_le (sum_weighted_mFourierCoeff_le hf p)
-
 theorem summable_mFourierCoeff {f : Torus → ℝ} (hf : SmoothScalar f) :
     Summable (mFourierCoeff (fun x => (f x : ℂ))) := by
   apply Summable.of_norm
   simpa only [pow_zero, one_mul] using summable_weighted_mFourierCoeff hf 0
-
-private theorem hasSum_mFourier_uniform {f : Torus → ℝ} (hf : SmoothScalar f) :
-    HasSum (fun k => mFourierCoeff (fun x => (f x : ℂ)) k • mFourier k)
-      (⟨fun x => (f x : ℂ), Complex.continuous_ofReal.comp hf.continuous⟩ : C(Torus, ℂ)) :=
-  hasSum_mFourier_series_of_summable (summable_mFourierCoeff hf)
 
 theorem hasSum_mFourier_apply {f : Torus → ℝ} (hf : SmoothScalar f) (x : Torus) :
     HasSum (fun k => mFourierCoeff (fun y => (f y : ℂ)) k * mFourier k x) (f x : ℂ) :=
   hasSum_mFourier_series_apply_of_summable
     (f := ⟨fun y => (f y : ℂ), Complex.continuous_ofReal.comp hf.continuous⟩)
     (summable_mFourierCoeff hf) x
-
-private theorem hasSum_mFourier_iterate_partialX {f : Torus → ℝ} (hf : SmoothScalar f)
-    (j : Axis) (n : ℕ) (x : Torus) :
-    HasSum (fun k : Axis → ℤ => (2 * (π : ℂ) * Complex.I * k j) ^ n *
-      mFourierCoeff (fun y => (f y : ℂ)) k * mFourier k x) ((partialX j)^[n] f x : ℂ) := by
-  simpa only [mFourierCoeff_iterate_partialX hf] using
-    hasSum_mFourier_apply (smooth_iterate_partialX hf j n) x
 
 end CriticalNS.Fourier
 
@@ -819,23 +774,6 @@ private theorem contDiff_synthesis (ha : SummableMoments a) :
 theorem smooth_realSynthesis (ha : SummableMoments a) : SmoothScalar (realSynthesis a) :=
   Complex.reCLM.contDiff.comp (contDiff_synthesis ha)
 
-/-- Position-independent bound on the `p`-th iterated Fréchet derivative of the periodic synthesis. -/
-private theorem norm_iteratedFDeriv_synthesis_le (ha : SummableMoments a) (p : ℕ) (y : Axis → ℝ) :
-    ‖iteratedFDeriv ℝ p (fun w => synthesis a (project w)) y‖ ≤
-      (6 * π) ^ p * ∑' k, (1 + ‖k‖) ^ p * ‖a k‖ := by
-  let F := fun (k : Axis → ℤ) w => a k * mFourier k (project w)
-  let v := fun (m : ℕ) (k : Axis → ℤ) => (6 * π) ^ m * ((1 + ‖k‖) ^ m * ‖a k‖)
-  have hs (m : ℕ) : Summable (v m) := (ha m).mul_left _
-  have hb (m : ℕ) (k : Axis → ℤ) (w : Axis → ℝ) :
-      ‖iteratedFDeriv ℝ m (F k) w‖ ≤ v m k := norm_iteratedFDeriv_term k m (a k) w
-  have hd (k : Axis → ℤ) : ContDiff ℝ ∞ (F k) :=
-    contDiff_const.mul (contDiff_mFourier_project k)
-  change ‖iteratedFDeriv ℝ p (fun w => ∑' k, F k w) y‖ ≤ _
-  rw [iteratedFDeriv_tsum_apply (N := ⊤) hd (fun m _ => hs m)
-    (fun m k w _ => hb m k w) le_top, ← tsum_mul_left]
-  have ht := (hs p).of_nonneg_of_le (fun _ => norm_nonneg _) (fun k => hb p k y)
-  exact (norm_tsum_le_tsum_norm ht).trans (ht.tsum_le_tsum (fun k => hb p k y) (hs p))
-
 private theorem synthesis_mFourierCoeff {f : Torus → ℝ} (hf : SmoothScalar f) (x : Torus) :
     synthesis (mFourierCoeff (fun y => (f y : ℂ))) x = f x :=
   (hasSum_mFourier_apply hf x).tsum_eq
@@ -845,16 +783,6 @@ theorem realSynthesis_mFourierCoeff {f : Torus → ℝ} (hf : SmoothScalar f) :
   ext x
   rw [realSynthesis, synthesis_mFourierCoeff hf, Complex.ofReal_re]
 
-private theorem smoothScalar_iff_summableMoments {f : Torus → ℝ} (hf : Continuous f) :
-    SmoothScalar f ↔ SummableMoments (mFourierCoeff (fun x => (f x : ℂ))) := by
-  refine ⟨summableMoments_mFourierCoeff, fun ha => ?_⟩
-  let F : C(Torus, ℂ) := ⟨fun x => (f x : ℂ), Complex.continuous_ofReal.comp hf⟩
-  have he : realSynthesis (mFourierCoeff (fun x => (f x : ℂ))) = f := by
-    ext x
-    exact congrArg Complex.re (hasSum_mFourier_series_apply_of_summable
-      (f := F) ha.summable x).tsum_eq
-  exact he ▸ smooth_realSynthesis ha
-
 theorem partialX_realSynthesis (ha : SummableMoments a) (hc : ∀ k, a (-k) = conj (a k))
     (j : Axis) :
     partialX j (realSynthesis a) =
@@ -863,17 +791,6 @@ theorem partialX_realSynthesis (ha : SummableMoments a) (hc : ∀ k, a (-k) = co
   congr 1
   funext k
   rw [mFourierCoeff_partialX (smooth_realSynthesis ha), mFourierCoeff_realSynthesis ha.summable hc]
-
-private theorem laplacianX_realSynthesis (ha : SummableMoments a) (hc : ∀ k, a (-k) = conj (a k)) :
-    laplacianX (realSynthesis a) =
-      realSynthesis (fun k => -((∑ j, (2 * π * (k j : ℝ)) ^ 2 : ℝ) : ℂ) * a k) := by
-  have hs : SmoothScalar (laplacianX (realSynthesis a)) :=
-    ContDiff.sum fun j _ => ((smooth_realSynthesis ha).partialX j).partialX j
-  rw [← realSynthesis_mFourierCoeff hs]
-  congr 1
-  funext k
-  rw [mFourierCoeff_laplacianX (smooth_realSynthesis ha),
-    mFourierCoeff_realSynthesis ha.summable hc]
 
 theorem SummableMoments.of_le {b : (Axis → ℤ) → ℂ} (ha : SummableMoments a)
     {C : ℝ} {q : ℕ} (hb : ∀ k, ‖b k‖ ≤ C * (1 + ‖k‖) ^ q * ‖a k‖) :
@@ -1013,18 +930,6 @@ theorem mFourierCoeff_solvePoisson (hf : SmoothScalar f) (k : Axis → ℤ) :
   refine mFourierCoeff_realSynthesis (summableMoments_poisson hf).summable (fun l => ?_) k
   rw [poissonSymbol_conj, mFourierCoeff_real_neg, map_mul]
 
-private theorem tsum_weighted_solvePoisson_le (hf : SmoothScalar f) (p : ℕ) :
-    (∑' k, (1 + ‖k‖) ^ (p + 2) * ‖mFourierCoeff (fun x => (solvePoisson f x : ℂ)) k‖) ≤
-      (π ^ 2)⁻¹ * ∑' k, (1 + ‖k‖) ^ p * ‖mFourierCoeff (fun x => (f x : ℂ)) k‖ := by
-  rw [← tsum_mul_left]
-  refine (summable_weighted_mFourierCoeff (smooth_solvePoisson hf) (p + 2)).tsum_le_tsum
-    (fun k => ?_) ((summable_weighted_mFourierCoeff hf p).mul_left _)
-  rw [mFourierCoeff_solvePoisson hf, norm_mul, pow_add]
-  calc
-    _ = ((1 + ‖k‖) ^ 2 * ‖poissonSymbol k‖) *
-        ((1 + ‖k‖) ^ p * ‖mFourierCoeff (fun x => (f x : ℂ)) k‖) := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_right (weighted_poissonSymbol_le k) (by positivity)
-
 theorem mFourierCoeff_zero_frequency (f : Torus → ℝ) :
     mFourierCoeff (fun x => (f x : ℂ)) 0 = (∫ x, f x ∂dx : ℝ) := by
   rw [mFourierCoeff_eq_integral_dx]
@@ -1135,14 +1040,6 @@ and agreeing with `u - ∇Δ⁻¹(div u)` on zero-mean inputs. -/
   fun x => u x - (∫ y, u y ∂dx) - gradientX (solvePoisson (divergenceX u)) x
 
 variable {u v : Slice}
-
-private theorem leray_eq_sub_gradientX_sub_mean (u : Slice) (x : Torus) :
-    leray u x = u x - gradientX (solvePoisson (divergenceX u)) x - ∫ y, u y ∂dx :=
-  sub_right_comm _ _ _
-
-private theorem leray_eq_sub_gradientX (hm : (∫ y, u y ∂dx) = 0) (x : Torus) :
-    leray u x = u x - gradientX (solvePoisson (divergenceX u)) x := by
-  rw [leray_eq_sub_gradientX_sub_mean, hm, sub_zero]
 
 theorem SmoothSlice.contDiff (hu : SmoothSlice u) :
     ContDiff ℝ ∞ (fun y => u (project y)) :=

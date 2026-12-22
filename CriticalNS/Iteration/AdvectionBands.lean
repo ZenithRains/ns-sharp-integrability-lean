@@ -246,18 +246,6 @@ theorem prior_family_on_core {s B S : κ → ℝ} {K : κ → Hill.Kernel}
     prior_on_core hl hb (hs j hj).1 (hs j hj).2.1 (hK j hj) (hη j hj)
       (hs j hj).2.2 (hB j hj) (hsep j hj) ht)
 
-private theorem local_drift_bound (hl : 0 < l)
-    (hu : ∀ t, ‖u t‖ ≤ F * b^driftVelExp)
-    (hv : ∀ t, flatDist t x ≤ l * separation b/2 → ‖v t‖ ≤ G * b^smallCoreExp)
-    (hz : ∀ t, ‖z t‖ ≤ Q) (hcore : r*(1+K.rOut) ≤ separation b/2)
-    (t : Torus) (ht : flatDist t x < l*r*(1+K.rOut)) :
-    ‖(u+v+z) t‖ ≤ F * b^driftVelExp + G * b^smallCoreExp + Q := by
-  have hlt : flatDist t x ≤ l * separation b/2 := by
-    linarith [mul_le_mul_of_nonneg_left hcore hl.le]
-  rw [Pi.add_apply, Pi.add_apply]
-  exact (norm_add_le _ _).trans (add_le_add
-    ((norm_add_le _ _).trans (add_le_add (hu t) (hv t hlt))) (hz t))
-
 @[expose] def selfEnergyCost (b γ C D M : ℝ) :=
   M * (smoothingEnergyCost * b^(-(8:ℝ)) +
     periodicEnergyCost greenCost * ((D*C)^3 * b^(-6+γ)))
@@ -344,43 +332,6 @@ theorem familyEnergyCost_le (hb : 1 ≤ b) (hP : 0 ≤ P) (hG : 0 ≤ G)
     (by positivity : 0 ≤ crossValueCost*P*P)) (by positivity : 0 ≤ ((n-1:ℕ):ℝ))
 
 /-! No global tail logarithm is introduced; the prior field is used only on the support ball of each new input. -/
-private theorem family_energy_rate {A r : ι → ℝ} {ξ : ι → Vec} {X : ι → Torus}
-    (hl : 0 < l) (hb : 1 ≤ b) (hl' : l ≤ D/b) (hK : K.rOut ≤ 1/b^4)
-    (hr : ∀ i ∈ I, 0 < r i) (hr' : ∀ i ∈ I, r i ≤ C*b^(-1+γ/3))
-    (hs : 100*(D*C) ≤ b^(2-γ/3)) (hgap : 4*C ≤ b^(1-separationExp-γ/3))
-    (hξ : ∀ i ∈ I, ‖ξ i‖ = 1) (hA : ∀ i ∈ I, |A i| * r i ^ 3 ≤ P * τ b)
-    (hM : ∀ i ∈ I, A i ^ 2 * r i ^ 3 ≤ M)
-    (hsep : ∀ i ∈ I, ∀ j ∈ I, j ≠ i → l * separation b ≤ flatDist (X i) (X j))
-    (hu : SmoothSlice (u+v+z)) (hum : (∫ t, (u+v+z) t ∂dx) = 0)
-    (hud : divergenceX (u+v+z) = 0)
-    (hF : ∀ t, ‖u t‖ ≤ F * b^driftVelExp)
-    (hG : ∀ i ∈ I, ∀ t, flatDist t (X i) ≤ l * separation b/2 → ‖v t‖ ≤ G * b^smallCoreExp)
-    (hz : ∀ t, ‖z t‖ ≤ Q) (hγ : driftEnergyDecay ≤ 6-γ) :
-    let w := ∑ i ∈ I, A i • profile l (r i) K (ξ i) (X i)
-    |energyPair l (u+v+z) w| +
-      |(∫ t, ‖w t‖^2 ∂boxVolume l) - ∑ i ∈ I, CV * r i ^ 3 * A i ^ 2| ≤
-      familyConstant I.card P F G Q C D M * b^(-driftEnergyDecay) := by
-  have hb' : 0 < b := by linarith
-  have hk := kernel_radius_le_one hb hK
-  have hsmall := fun i hi => small_profile_of_radius hl (hr i hi) hb' hl' (hr' i hi) hs
-  have hcore := fun i hi => core_gap_of_radius hb' (hr i hi) hk (hr' i hi) hgap
-  refine (family_energy_cross hl hb hl' hK hr hr' hsmall hcore hξ hA hM hsep hu hum hud
-    (fun i hi => local_drift_bound hl hF (hG i hi) hz (hcore i hi))).trans ?_
-  rcases I.eq_empty_or_nonempty with rfl | ⟨i,hi⟩
-  · simp [familyEnergyCost, familyConstant]
-  have hp := nonneg_of_mul_nonneg_left ((show 0 ≤ |A i| * r i ^ 3 by
-    have := hr i hi
-    positivity).trans (hA i hi)) (τ_pos hb')
-  have hm := (mul_nonneg (sq_nonneg _) (pow_pos (hr i hi) _).le).trans (hM i hi)
-  have hgt := (norm_nonneg _).trans (hG i hi (X i) (by
-    rw [flatDist_self]
-    have := separation_pos hb'
-    positivity))
-  have hg := nonneg_of_mul_nonneg_left hgt (Real.rpow_pos_of_pos hb' _)
-  have hD : 0 < D := (mul_pos hl hb').trans_le ((le_div_iff₀ hb').mp hl')
-  have hC := nonneg_of_mul_nonneg_left ((hr i hi).le.trans (hr' i hi)) (Real.rpow_pos_of_pos hb' _)
-  exact familyEnergyCost_le hb hp hg ((norm_nonneg _).trans (hz 0)) hm (mul_nonneg hD.le hC) hγ _
-
 end CriticalNS.Pulse
 
 end Shard_PulseEnergyCross
@@ -579,60 +530,6 @@ theorem orbit_family_energy (hl : 0 < l) (hb : 1 ≤ b) (hl' : l ≤ D/b)
 theorem copies_count (hI : I.card ≤ 4) : (copies I).card ≤ 96 := by
   rw [copies_card]
   omega
-
-private theorem orbit_packet (l b : ℝ) (I : Finset ι) (A r : ι → ℝ) (K : Hill.Kernel)
-    (ξ : ι → Vec) (X : ι → Torus) (z : Slice) :
-    packet b l (copies I) (fun p => A p.1)
-      (fun p => profile l (r p.1) K (rotate p.2 (ξ p.1)) (act p.2 (X p.1))) z =
-    Scale.U b l • ((∑ i ∈ I, pulseOrbit (periodVelocity (l*r i) K) (ξ i) (X i) (A i)) + z) := by
-  rw [orbit_sum_profiles]
-  funext t
-  simp only [packet, Pi.smul_apply, Pi.add_apply, Finset.sum_apply]
-
-theorem orbit_compensation_core {s e δ η p : ℝ} {W : Finset ℤ}
-    (hb : 1 ≤ b) (hl : 0 < l) (hK : K.rOut ≤ 1/4)
-    (hc : valueTailCost greenCost ≤ C) (hsize : 2*loss C/coreFactor ≤ b)
-    (hfine : √3 * greenCost 0 * (l/b)^3 ≤ 1/4)
-    (hη : 0 < η) (hs : η ≤ 1/16) (he : 1 ≤ e) (hd : min e 1 ≤ δ)
-    (hp : p ≤ 1/16) (hg : adjacent s ⊆ W) (hcount : I.card ≤ 4)
-    (hr : ∀ i ∈ I, l * r i ≤ 1/100) (hξ : ∀ i ∈ I, ‖ξ i‖ = 1)
-    (hamp : ∀ i ∈ I, 0 ≤ A i ∧ 0 < r i ∧ A i * r i ^ 3 ≤ C * τ b)
-    (hsep : ∀ i ∈ copies I, ∀ j ∈ copies I, j ≠ i →
-      l * separation b ≤ flatDist (act i.2 (X i.1)) (act j.2 (X j.1)))
-    (hz : ∀ x, ‖z x‖ ≤ C)
-    (hcomp : ∀ j ∈ W, let a := compAmp orbitCount CV (τ b) (fill η e δ p) window s j
-      0 < a → ∃ i ∈ I, A i = a ∧ r i = b⁻¹) :
-    let w := ∑ i ∈ I, pulseOrbit (periodVelocity (l*r i) K) (ξ i) (X i) (A i)
-    ∃ y : Torus, ∀ x, flatDist x y ≤ l/b/4 →
-      coreFactor * (b^2/l) ≤ ‖(Scale.U b l • (w+z)) x‖ := by
-  classical
-  dsimp only
-  rw [← orbit_packet]
-  refine profile_compensation_core (I := copies I) (amps := fun p => A p.1)
-    (rad := fun p => r p.1) (dirs := fun p => rotate p.2 (ξ p.1))
-    (center := fun p => act p.2 (X p.1)) hb hl hK hc hsize hfine hη hs he hd hp hg
-    (copies_count hcount) (fun p hp => hr p.1 (copies_mem.mp hp))
-    (fun p hp => ((rotate p.2).norm_map _).trans (hξ p.1 (copies_mem.mp hp)))
-    (fun p hp => hamp p.1 (copies_mem.mp hp)) hsep hz ?_
-  intro j hj a ha
-  obtain ⟨i, hi, hi'⟩ := hcomp j hj ha
-  exact ⟨(i,1), copies_mem.mpr hi, hi'⟩
-
-theorem orbit_packet_upper (hb : 1 ≤ b) (hl : 0 < l) (hK : K.rOut ≤ 1)
-    (hc : valueTailCost greenCost ≤ C) (hcount : I.card ≤ 4)
-    (hr : ∀ i ∈ I, 0 < r i ∧ l * r i ≤ 1/100) (hξ : ∀ i ∈ I, ‖ξ i‖ = 1)
-    (hamp : ∀ i ∈ I, 0 ≤ A i ∧ A i ≤ C * (τ b)⁻¹)
-    (X : ι → Torus) (hz : ∀ x, ‖z x‖ ≤ C) (x : Torus) :
-    let w := ∑ i ∈ I, pulseOrbit (periodVelocity (l*r i) K) (ξ i) (X i) (A i)
-    ‖(Scale.U b l • (w+z)) x‖ ≤ (96*C^2+C) * (b^2/l) := by
-  dsimp only
-  rw [← orbit_packet]
-  exact profile_packet_upper (I := copies I) (amps := fun p => A p.1)
-    (rad := fun p => r p.1) (dirs := fun p => rotate p.2 (ξ p.1))
-    (center := fun p => act p.2 (X p.1)) hb hl hK hc (copies_count hcount)
-    (fun p hp => hr p.1 (copies_mem.mp hp))
-    (fun p hp => ((rotate p.2).norm_map _).trans (hξ p.1 (copies_mem.mp hp)))
-    (fun p hp => hamp p.1 (copies_mem.mp hp)) (hz x)
 
 end CriticalNS.Pulse
 
@@ -1195,14 +1092,6 @@ open scoped Real RealInnerProductSpace
 
 variable {D R B C d h P Q P' Q' M : ℝ} {n : ℕ} {v w z : Slice}
 
-private theorem activeStress_ge_one (n : ℕ) : 1 ≤ layerStressCost n 13 17 := by
-  have hb : 0 ≤ layerRatio n 17 := (by norm_num : (0:ℝ) ≤ 1/2).trans
-    (layerRatio_mem n (by norm_num) (by norm_num)).1
-  have hg := layerCutCost_nonneg n (by norm_num : (13:ℝ) < 17) 1
-  have hh := layerCutCost_nonneg n (by norm_num : (13:ℝ) < 17) 2
-  rw [layerStressCost,localStressCost]
-  exact (le_add_of_nonneg_left (by positivity)).trans (le_add_of_nonneg_right (by positivity))
-
 theorem AdvectionBase.energy_short_exact (V : AdvectionBase n D R B C v)
     (hR : 0 < R) (hr : R ≤ D/40)
     (Z : LocalizedBounds D d P (Q * bandMass B d) z)
@@ -1232,46 +1121,6 @@ theorem AdvectionBase.energy_long_exact (V : AdvectionBase n D R B C v)
     mixMass D univ v (w-z) ≤ localVelocityCost D R * (P'+P) * advLong B R d :=
   (mixMass_sub_le D univ V.smooth W.smooth Z.smooth).trans
     ((add_le_add (V.large_exact hD hR W).1 (V.large_exact hD hR Z).1).trans_eq (by ring))
-
-private theorem AdvectionBase.energy_short (V : AdvectionBase n D R B C v)
-    (hR : 0 < R) (hr : R ≤ D/40) (hb : 0 < B) (hd : 0 < d)
-    (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hQ' : 0 ≤ Q')
-    (Z : VelocityBounds D d B P Q z) (W : LocalizedBand D R B d P' Q' w)
-    (he : w = leray (unitLocal (div_pos hR (by linarith : 0 < D)) (layerCut n D R 13 17) z)) :
-    2 * mixMass D univ v (w-z) ≤
-      advInnerCost n C Q * advShort B R d + advOuterCost n C Q Q' * advFar B R d := by
-  have hD : 0 < D := by linarith
-  have Z' := band_unprojected hD hd hb hP hQ Z
-  have W' := LocalizedBounds.mono W (lt_min hd hR) le_rfl
-    (mul_le_mul_of_nonneg_left (min_le_left _ _) hQ')
-  have h := V.energy_short_exact hR hr Z' W' he
-  have hl := advLocal_nonneg hb hR hd
-  have hf : advLocal B R d ≤ advFar B R d :=
-    le_mul_of_one_le_right hl (le_add_of_nonneg_right (inv_nonneg.mpr hd.le))
-  have hs := activeStress_pos n
-  refine (mul_le_mul_of_nonneg_left h (by norm_num : (0:ℝ) ≤ 2)).trans ?_
-  rw [← mul_assoc,mul_add,add_mul]
-  refine add_le_add (mul_le_mul (le_max_left _ _) (le_add_of_nonneg_right
-    (advDrift_nonneg hb R hd)) hl (advInnerCost_nonneg n C hQ)) ?_
-  refine mul_le_mul (le_trans ?_ (le_max_left _ _)) hf hl (advOuterCost_nonneg n C hQ hQ')
-  rw [← mul_assoc]
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-    (add_le_add_right (le_mul_of_one_le_left hQ (by linarith)) _) (by norm_num))
-    (outerOldCost_nonneg _ _)
-
-private theorem AdvectionBase.energy_long (V : AdvectionBase n D R B C v)
-    (hR : 0 < R) (hr : R ≤ D/40) (hb : 0 < B) (hd : 0 < d)
-    (hP : 0 ≤ P) (hQ : 0 ≤ Q)
-    (Z : VelocityBounds D d B P Q z) (W : LocalizedBand D R B d P' Q' w) :
-    2 * mixMass D univ v (w-z) ≤ advLargeCost n D R P P' * advLong B R d := by
-  have hD : 0 < D := by linarith
-  have h := V.energy_long_exact hD hR (band_unprojected hD hd hb hP hQ Z) W
-  refine (mul_le_mul_of_nonneg_left h (by norm_num : (0:ℝ) ≤ 2)).trans ?_
-  rw [← mul_assoc,← mul_assoc (2 : ℝ) (localVelocityCost D R)]
-  refine mul_le_mul_of_nonneg_right (le_trans ?_ (le_max_left _ _)) (advLong_nonneg hb R hd)
-  exact mul_le_mul_of_nonneg_left
-    (add_le_add_right (le_mul_of_one_le_left hP (activeStress_ge_one n)) _)
-    (mul_nonneg (by norm_num) (localVelocityCost_nonneg hR (by linarith)))
 
 theorem locen {ι : Type*} [Fintype ι] (D : ℝ) (hv : SmoothSlice v)
     {Z W : ι → Slice} (hz : ∀ i, SmoothSlice (Z i)) (hw : ∀ i, SmoothSlice (W i)) :

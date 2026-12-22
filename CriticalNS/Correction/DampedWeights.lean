@@ -100,15 +100,6 @@ private theorem abel_sum {E : Type*} [AddCommMonoid E] [Module ℝ E]
       rw [he i hi, smul_sum, sum_filter]
 
 /-! When differences are dominated by increments of an increasing control function, only the two endpoints enter. -/
-private theorem abelMass_le_control (hpq : p < q) {F : ℤ → ℝ}
-    (h : ∀ i ∈ Ico p (q-1), |ω (i+1) - ω i| ≤ F (i+1) - F i) :
-    abelMass p q ω ≤ |ω (q-1)| + (F (q-1) - F p) := by
-  rw [abelMass_eq hpq]
-  apply add_le_add le_rfl
-  refine (sum_le_sum h).trans_eq ?_
-  rw [← neg_sub (F p), ← sum_Ico_diff F (by omega), ← sum_neg_distrib]
-  exact sum_congr rfl fun _ _ => (neg_sub _ _).symm
-
 theorem sliceNorm_abel {Z : ℤ → Slice} {L d C : ℝ} {k : ℕ} {r : ℝ≥0∞}
     (hr : 1 ≤ r) (hC : 0 ≤ C) (ω : ℤ → ℝ)
     (hZ : ∀ j ∈ Ico p q, SmoothSlice (Z j))
@@ -416,44 +407,6 @@ theorem pairing_balanced {β : ℝ} (hL : 0 < L) (h₀ : 0 < r₀)
 
 
 /-! For each fixed splitting scale, the balanced cost is the weighted geometric mean of the two original scale bounds. -/
-private theorem balanced_eq_geometric (hB : 0 < B) (hd : 0 < d) (hs : 0 ≤ s) (α β : ℝ) :
-    balancedCost B d β s =
-      (B ^ (1/2 + α - β) * d⁻¹) ^ (2/3 : ℝ) *
-      (B ^ (1 - 2 * α) * (d * s)) ^ (1/3 : ℝ) := by
-  have h₁ : B ^ ((2 - 2*β) / 3) =
-      B ^ ((1/2 + α - β) * (2/3)) * B ^ ((1 - 2*α) * (1/3)) := by
-    rw [← Real.rpow_add hB]
-    congr 1
-    ring
-  have h₂ : d ^ (-(1/3 : ℝ)) = (d⁻¹) ^ (2/3 : ℝ) * d ^ (1/3 : ℝ) := by
-    rw [Real.inv_rpow hd.le, ← Real.rpow_neg hd.le, ← Real.rpow_add hd]
-    norm_num
-  rw [balancedCost, h₁, h₂, Real.mul_rpow (by positivity) (by positivity),
-    Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow hd.le hs,
-    ← Real.rpow_mul hB.le, ← Real.rpow_mul hB.le]
-  ring
-
-private theorem geometric_le_max {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    x ^ (2/3 : ℝ) * y ^ (1/3 : ℝ) ≤ max x y := by
-  have hm : 0 ≤ max x y := hx.trans (le_max_left _ _)
-  rcases hm.eq_or_lt with hzero | hpos
-  · have h₀ : x = 0 := le_antisymm ((le_max_left _ _).trans hzero.ge) hx
-    rw [h₀, Real.zero_rpow (by norm_num : (2/3 : ℝ) ≠ 0), zero_mul]
-    exact le_max_left _ _
-  calc
-    _ ≤ (max x y) ^ (2/3 : ℝ) * (max x y) ^ (1/3 : ℝ) :=
-      mul_le_mul (Real.rpow_le_rpow hx (le_max_left _ _) (by norm_num))
-        (Real.rpow_le_rpow hy (le_max_right _ _) (by norm_num)) (by positivity) (by positivity)
-    _ = _ := by rw [← Real.rpow_add hpos]; norm_num
-
-private theorem balanced_le_bCost (hB : 0 < B) (hd : 0 < d) :
-    balancedCost B d (3 / 2) (sigma d) ≤ bCost Scale.α B d := by
-  have hs := (sigma_pos hd).le
-  rw [balanced_eq_geometric hB hd hs Scale.α,
-    show (1 / 2 + Scale.α - 3 / 2 : ℝ) = Scale.α - 1 by ring, bCost]
-  exact (geometric_le_max (by positivity) (by positivity)).trans
-    (max_le (le_add_of_nonneg_right (by positivity)) (le_add_of_nonneg_left (by positivity)))
-
 /-- Recover the loss for spatial derivatives of arbitrary order using d ≥ B^(−γ). -/
 private theorem balanced_uniform (hB : 0 < B) (hd : B ^ (-γ) ≤ d) (β : ℝ) (j : ℕ) :
     (d⁻¹) ^ j * balancedCost B d β (sigma d) ≤
@@ -482,11 +435,6 @@ private theorem balanced_uniform (hB : 0 < B) (hd : B ^ (-γ) ≤ d) (β : ℝ) 
         (by positivity)
     _ = _ := (Real.rpow_add hB _ _).symm
 
-private theorem balanced_constraint (β γ η : ℝ) (j : ℕ) :
-    ((2 - 2*β)/3 + ((j : ℝ) + 1/3) * γ ≤ -η) ↔
-      2 + (3*(j : ℝ) + 1) * γ + 3*η ≤ 2*β := by
-  constructor <;> intro h <;> linarith
-
 theorem balanced_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) :
     balancedCost B d (3 / 2) (sigma d) ≤ B ^ (-Scale.commutatorDecay) ∧
     d⁻¹ * balancedCost B d (3 / 2) (sigma d) ≤ B ^ (-Scale.commutatorForceDecay) := by
@@ -497,25 +445,6 @@ theorem balanced_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) :
   rw [pow_one, show (2 - 2 * (3 / 2 : ℝ)) / 3 + ((↑(1 : ℕ) : ℝ) + 1 / 3) * Scale.γ₂ =
       -Scale.commutatorForceDecay by unfold Scale.commutatorForceDecay; push_cast; ring] at h₁
   exact ⟨h₀, h₁⟩
-
-/-- Single pairing estimate in the public parameters, with all coefficients and exponents given explicitly. -/
-private theorem pairing_public (hL : 0 < L) (h₀ : 0 < r₀)
-    (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) (hz : 0 < z) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
-    (hv : SmoothSlice (v t)) (hΔ : L * (∫ x, ‖laplacianSlice (v t) x‖ ∂dx) ≤ Real.sqrt B)
-    (hY : Integrable Y dx) (hU : ∀ᵐ x ∂dx, ‖Y x‖ ≤ P * Scale.τ B * (d ^ 2)⁻¹)
-    (hA : L ^ 3 * (∫ x, ‖Y x‖ ∂dx) ≤ Q * Real.sqrt B * d ^ 3 * sigma d) :
-    let T := L ^ 3 * (∫ x, ‖majorant L r₀ v t x • Y x‖ ∂dx)
-    T ≤ balancedConstant z P Q * B ^ (-Scale.commutatorDecay) ∧
-    d⁻¹ * T ≤ balancedConstant z P Q * B ^ (-Scale.commutatorForceDecay) := by
-  rw [Scale.τ_rpow hB] at hU
-  have hd' := (Real.rpow_pos_of_pos hB _).trans_le hd
-  have h := pairing_balanced (β := 3/2) hL h₀ hB hd' hz hP hQ (sigma_pos hd').le hv hΔ hY hU hA
-  have hc := balancedConstant_nonneg hz.le hP hQ
-  obtain ⟨h₁, h₂⟩ := balanced_public hB hd
-  refine ⟨h.trans (mul_le_mul_of_nonneg_left h₁ hc), ?_⟩
-  have h' := mul_le_mul_of_nonneg_left h (inv_pos.mpr hd').le
-  rw [mul_left_comm d⁻¹ (balancedConstant z P Q)] at h'
-  exact h'.trans (mul_le_mul_of_nonneg_left h₂ hc)
 
 end CriticalNS.Damped
 
@@ -620,10 +549,6 @@ theorem Covers.union (hs : Covers o S (Ico p r)) (hu : Covers o U (Ico r q))
 @[expose] def budget (h : ℕ) (a b p q : ℤ) : ℕ :=
   1 + (if a < p then h else 0) + (if q < b then h else 0)
 
-private theorem budget_le (h : ℕ) (a b p q : ℤ) : budget h a b p q ≤ 2*h+1 := by
-  unfold budget
-  split_ifs <;> omega
-
 private theorem budget_left (h : ℕ) (a m b p q : ℤ) (hm : m ≤ b) :
     budget h a m p q ≤ budget (h+1) a b p q := by
   unfold budget
@@ -704,32 +629,12 @@ theorem cover {n : ℕ} (hp : o ≤ p) (hq : q ≤ o + 2^n) :
   have he' : start o n (0+1) = o + 2^n := by rw [start_succ, he]
   simpa only [he, he'] using cover_subinterval (o := o) hz (he.trans_le hp) (hq.trans_eq he'.symm)
 
-private theorem cover_card {n : ℕ} (hp : o ≤ p) (hq : q ≤ o + 2^n) :
-    ∃ S ⊆ indices n, Covers o S (Ico p q) ∧ S.card ≤ 2*n+1 := by
-  obtain ⟨S,hS,hc,hb⟩ := cover hp hq
-  exact ⟨S,hS,hc,hb.trans (budget_le _ _ _ _ _)⟩
-
 private theorem cover_prefix {n : ℕ} (hq : q ≤ o + 2^n) :
     ∃ S ⊆ indices n, Covers o S (Ico o q) ∧ S.card ≤ n+1 := by
   obtain ⟨S,hS,hc,hb⟩ := cover le_rfl hq
   refine ⟨S,hS,hc,hb.trans ?_⟩
   unfold budget
   split_ifs <;> omega
-
-private theorem cover_suffix {n : ℕ} (hp : o ≤ p) :
-    ∃ S ⊆ indices n, Covers o S (Ico p (o+2^n)) ∧ S.card ≤ n+1 := by
-  obtain ⟨S,hS,hc,hb⟩ := cover (n := n) hp le_rfl
-  refine ⟨S,hS,hc,hb.trans ?_⟩
-  unfold budget
-  split_ifs <;> omega
-
-/-- Rectangular axes at the same height are pairwise disjoint. -/
-private theorem disjoint_at_level (o : ℤ) (n h : ℕ) :
-    (↑((indices n).filter (fun z => z.1 = h)) : Set Index).PairwiseDisjoint (block o) := by
-  intro z hz z' hz' hne
-  apply Finset.disjoint_left.mpr
-  intro j hj hj'
-  exact hne (eq_of_mem_block hj hj' ((mem_filter.mp hz).2.trans (mem_filter.mp hz').2.symm))
 
 /-- The column-mass cost over indexed blocks equals the number of heights, independent of the total cell count. -/
 theorem sum_containing_le {n : ℕ} {F : Index → ℝ} {C : ℝ} (o j : ℤ)
@@ -789,28 +694,8 @@ private theorem timeCutoff_le_one (x : ℝ) : timeCutoff x ≤ 1 := Real.smoothT
 private theorem timeCutoff_one (hx : x ≤ 1/2) : timeCutoff x = 1 :=
   Real.smoothTransition.one_of_one_le (by linarith)
 
-private theorem timeCutoff_zero (hx : 1 ≤ x) : timeCutoff x = 0 :=
-  Real.smoothTransition.zero_of_nonpos (by linarith)
-
 private theorem timeCutoff_antitone : Antitone timeCutoff :=
   fun _ _ h => Real.smoothTransition.monotone (by linarith)
-
-private theorem timeCutoff_deriv_left (hx : x ≤ 1/2) : deriv timeCutoff x = 0 :=
-  IsLocalMax.deriv_eq_zero (f := timeCutoff)
-    (.of_forall fun y => (timeCutoff_le_one y).trans_eq (timeCutoff_one hx).symm)
-
-private theorem timeCutoff_deriv_right (hx : 1 ≤ x) : deriv timeCutoff x = 0 :=
-  IsLocalMin.deriv_eq_zero (f := timeCutoff)
-    (.of_forall fun y => (timeCutoff_zero hx).trans_le (timeCutoff_nonneg y))
-
-private theorem timeCutoff_deriv_support : Function.support (deriv timeCutoff) ⊆ Ioo (1/2) 1 := by
-  intro y hy
-  exact ⟨lt_of_not_ge (fun h => hy (timeCutoff_deriv_left h)),
-    lt_of_not_ge (fun h => hy (timeCutoff_deriv_right h))⟩
-
-private theorem compact_timeCutoff_deriv : HasCompactSupport (deriv timeCutoff) :=
-  HasCompactSupport.of_support_subset_isCompact isCompact_Icc
-    (timeCutoff_deriv_support.trans Ioo_subset_Icc_self)
 
 private theorem smooth_timeWeight (T : ℝ) (s : ι → ℝ) (j : ι) :
     ContDiff ℝ ∞ (timeWeight T s j) :=
@@ -827,32 +712,6 @@ theorem abs_timeWeight_le (T : ℝ) (s : ι → ℝ) (j : ι) (t : ℝ) :
     |timeWeight T s j t| ≤ 1 := by
   rw [timeWeight, abs_of_nonneg (timeCutoff_nonneg _)]
   exact timeCutoff_le_one _
-
-private theorem timeWeight_one (hT : 0 < T) {s : ι → ℝ} {j : ι} (h : t - s j ≤ T/2) :
-    timeWeight T s j t = 1 :=
-  timeCutoff_one ((div_le_iff₀ hT).mpr (by linarith))
-
-private theorem timeWeight_zero (hT : 0 < T) {s : ι → ℝ} {j : ι} (h : T ≤ t - s j) :
-    timeWeight T s j t = 0 :=
-  timeCutoff_zero ((le_div_iff₀ hT).mpr (by linarith))
-
-private theorem deriv_timeWeight (T : ℝ) (s : ι → ℝ) (j : ι) (t : ℝ) :
-    deriv (timeWeight T s j) t = deriv timeCutoff ((t-s j)/T) / T := by
-  have h := (smooth_timeCutoff.differentiable (by simp) ((t-s j)/T)).hasDerivAt
-  unfold timeWeight
-  simpa only [Function.comp_def, mul_one_div] using
-    (h.comp t (((hasDerivAt_id' t).sub_const (s j)).div_const T)).deriv
-
-private theorem deriv_timeWeight_support (hT : 0 < T) {s : ι → ℝ} {j : ι}
-    (h : deriv (timeWeight T s j) t ≠ 0) : T/2 < t-s j ∧ t-s j < T := by
-  rw [deriv_timeWeight] at h
-  have hh := timeCutoff_deriv_support (show (t-s j)/T ∈ Function.support (deriv timeCutoff)
-    from fun he => h (by rw [he, zero_div]))
-  exact ⟨by linarith [(lt_div_iff₀ hT).mp hh.1], by linarith [(div_lt_iff₀ hT).mp hh.2]⟩
-
-private theorem deriv_timeWeight_self (T : ℝ) (s : ι → ℝ) (j : ι) :
-    deriv (timeWeight T s j) (s j) = 0 := by
-  rw [deriv_timeWeight, timeCutoff_deriv_left (by simp), zero_div]
 
 variable {p q : ℤ}
 
@@ -1385,24 +1244,6 @@ theorem sum_axisDiff_mass (hf : SmoothScalar f) (j : Axis) (n : ℕ) :
     funext x
     simp only [axisDiff, rampDiff, difference, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
     ring
-
-private theorem axisDiff_sum {ι : Type*} (j : Axis) (n : ℕ) (z : Index) (S : Finset ι)
-    (F : ι → Torus → ℝ) :
-    axisDiff j n z (∑ a ∈ S, F a) = ∑ a ∈ S, axisDiff j n z (F a) :=
-  map_sum (axisDiffLinear j n z) _ _
-
-private theorem axisDiff_smul (j : Axis) (n : ℕ) (z : Index) (c : ℝ) (f : Torus → ℝ) :
-    axisDiff j n z (c • f) = c • axisDiff j n z f :=
-  (axisDiffLinear j n z).map_smul c f
-
-private theorem axisDiff_ignore (i : Axis) (n : ℕ) (z : Index) (f : Torus → ℝ) (x : Torus) (t : ℝ) :
-    axisDiff i n z f (axisSet i x t) = axisDiff i n z f x := by
-  simp only [axisDiff, rampDiff, difference, axisSet_idem]
-
-private theorem axisDiff_ignore_of_ignore (hij : i ≠ j)
-    (hf : ∀ x t, f (axisSet i x t) = f x) (n : ℕ) (z : Index) (x : Torus) (t : ℝ) :
-    axisDiff j n z f (axisSet i x t) = axisDiff j n z f x := by
-  simp only [axisDiff, rampDiff, difference, axisSet_comm hij.symm, hf]
 
 end CriticalNS.Damped
 

@@ -316,15 +316,6 @@ theorem primitive (h : MovingCut a b σ R R' χ ψ) (hab : a ≤ b) (h₀ : V a 
     (x : Torus) : TimePrimitive (fun t => h.localInput V t x) (fun t => h.slope V H t x) a b :=
   (h.input_control hv hs).primitive hab (h.initial h₀) (h.hasDeriv hv hs hh hd) x
 
-private theorem strong_primitive (h : MovingCut a b σ R R' χ ψ) (hab : a ≤ b) (h₀ : V a = 0)
-    (hv : TimeControl (Icc a b) V) (hs : ∀ s ∈ Icc a b, SmoothSlice (V s))
-    (hh : ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (H t))
-    (hd : ∀ᵐ t ∂volume.restrict (Icc a b), ∀ x, HasDerivAt (fun s => V s x) (H t x) t) :
-    TimePrimitive (sliceMap (h.localInput V)) (sliceMap (h.slope V H)) a b :=
-  (h.input_control hv hs).strong_primitive hab (h.initial h₀)
-    (fun t ht => (h.smooth_input ht (hs t ht)).continuous)
-    ((h.smooth_slope hs hh).mono fun _ h => h.continuous) (h.hasDeriv hv hs hh hd)
-
 end Fourier.MovingCut
 end CriticalNS
 
@@ -532,18 +523,6 @@ private theorem TimeLipschitzOn.leray_derivative (hl : TimeLipschitzOn V a b) (h
   pointwise_of_strong_derivative (fun t ht => (smooth_leray (hs t ht)).continuous)
     (hh.mono fun _ h => (smooth_leray h).continuous) (hl.leray_strong_derivative hab hs hh hd)
 
-private theorem TimeLipschitzOn.leray_primitive (hl : TimeLipschitzOn V a b) (hab : a ≤ b)
-    (h₀ : V a = 0) (hs : ∀ t ∈ Icc a b, SmoothSlice (V t))
-    (hh : ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (H t))
-    (hd : ∀ᵐ t ∂volume.restrict (Icc a b), ∀ x, HasDerivAt (fun s => V s x) (H t x) t)
-    (x : Torus) :
-    TimePrimitive (fun t => Fourier.leray (V t) x) (fun t => Fourier.leray (H t) x) a b := by
-  have hc : TimeControl (Icc a b) (fun t => Fourier.leray (V t)) :=
-    (hl.leray hs).control (fun t ht => smooth_leray (hs t ht)) []
-  refine hc.primitive hab ?_ (hl.leray_derivative hab hs hh hd) x
-  rw [h₀]
-  exact leray_const 0
-
 end Damped
 end CriticalNS
 
@@ -618,11 +597,6 @@ theorem primitive (h : TimeTrace V H a b) (hab : a ≤ b) (h₀ : V a = 0) (x : 
     TimePrimitive (fun t => V t x) (fun t => H t x) a b :=
   h.control.primitive hab h₀ h.derivative x
 
-private theorem strong_primitive (h : TimeTrace V H a b) (hab : a ≤ b) (h₀ : V a = 0) :
-    TimePrimitive (sliceMap V) (sliceMap H) a b :=
-  h.control.strong_primitive hab h₀ (fun t ht => (h.smooth t ht).continuous)
-    (h.slope.mono fun _ ht => ht.continuous) h.derivative
-
 theorem leray (h : TimeTrace V H a b) (hab : a ≤ b) :
     TimeTrace (fun t => Fourier.leray (V t)) (fun t => Fourier.leray (H t)) a b :=
   ⟨fun t ht => smooth_leray (h.smooth t ht),h.slope.mono fun _ ht => smooth_leray ht,
@@ -684,33 +658,6 @@ theorem trace_total (h : TimeCorrection hL n B ρ P Q K a b v F G U X E)
     (ae_all_iff.mpr (fun w => (h.evolution w).slope)).mono fun _ ht => smooth_totalVelocity L ht
   exact ⟨hV.smooth,hS,hT,(simultaneous_time_derivative hV.smooth hS h.primitive hB).mono
     fun _ ht => ht.value⟩
-
-private theorem moving_band (h : TimeCorrection hL n B ρ P Q K a b v F G U X E)
-    (hX : ∀ w, BoundedPartialsOn (X w) a b) (hab : a ≤ b)
-    (m : MovingCut a b σ R R' χ ψ) (w : Bands L (wavelength L n)) :
-    let z := fun s => physicalCurl L (U w s)
-    let Y := fun s => physicalCurl L (X w s)
-    TimeTrace (m.localInput z) (m.slope z Y) a b ∧
-    TimeTrace (m.projected z) (m.projectedSlope z Y) a b ∧
-    (∀ x, TimePrimitive (fun t => m.localInput z t x) (fun t => m.slope z Y t x) a b) ∧
-    (∀ x, TimePrimitive (fun t => m.projected z t x)
-      (fun t => m.projectedSlope z Y t x) a b) := by
-  refine (h.trace_band hX w).moving hab ?_ m
-  funext x
-  exact (physicalCurl_primitive L x
-    (P := U w) (H := X w) (fun i => (h.evolution w).primitive [i] x)).start hab
-
-private theorem moving_total (h : TimeCorrection hL n B ρ P Q K a b v F G U X E)
-    (hX : ∀ w, BoundedPartialsOn (X w) a b) (hab : a ≤ b)
-    (m : MovingCut a b σ R R' χ ψ) :
-    let z := totalVelocity L U
-    let Y := totalVelocity L X
-    TimeTrace (m.localInput z) (m.slope z Y) a b ∧
-    TimeTrace (m.projected z) (m.projectedSlope z Y) a b ∧
-    (∀ x, TimePrimitive (fun t => m.localInput z t x) (fun t => m.slope z Y t x) a b) ∧
-    (∀ x, TimePrimitive (fun t => m.projected z t x)
-      (fun t => m.projectedSlope z Y t x) a b) :=
-  (h.trace_total hX).moving hab (h.start hab).2 m
 
 theorem moving_sum (h : TimeCorrection hL n B ρ P Q K a b v F G U X E)
     (hX : ∀ w, BoundedPartialsOn (X w) a b) (hab : a ≤ b)
@@ -775,13 +722,6 @@ private theorem equivariant_of_derivative {t : ℝ}
   have hg := (rotate g).toContinuousLinearEquiv.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt t
     (hd x)
   exact (hd (act g x)).unique (hg.congr_of_eventuallyEq (he.mono fun _ h => h g x))
-
-private theorem TimeTrace.slope_equivariant (h : TimeTrace V H a b)
-    (he : ∀ t ∈ Icc a b, Equivariant (V t)) :
-    ∀ᵐ t ∂volume.restrict (Icc a b), Equivariant (H t) := by
-  filter_upwards [h.derivative,MovingCut.interior_ae a b] with t hd ht
-  exact equivariant_of_derivative
-    ((show ∀ᶠ s in 𝓝 t, s ∈ Icc a b from Icc_mem_nhds ht.1 ht.2).mono he) hd
 
 private theorem equivariant_physicalLaplace (hu : SmoothSlice u) (he : Equivariant u) (D : ℝ) :
     Equivariant (physicalLaplace D u) := by
@@ -1453,36 +1393,11 @@ variable {a b σ r : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ}
 
 namespace Fourier
 
-private theorem unitAdj_zero (ρ : Vec → ℝ) : unitAdj ρ 0 = 0 := by
-  have hz : curlAdj ρ (compactVectorLift 0) = 0 := by
-    ext x i
-    simp [curlAdj_apply,weighted,Bogovskii.slab,Bogovskii.fiber,compactVectorLift_apply]
-  funext x
-  simp [unitAdj,hz,period,periodSum]
-
-private theorem cutoffCross_zero_cut (u : Slice) : cutoffCross 0 u = 0 := by
-  ext x i
-  simp [cutoffCross,gradientX_zero,cross_coord]
-
-private theorem unitLocal_zero_cut (hr : 0 < r) (u : Slice) : unitLocal hr 0 u = 0 := by
-  funext x
-  simp [unitLocal,cutoffCross_zero_cut,unitCurlAdj_zero]
-
-private theorem unitLocalMotion_zero_cut (hr : 0 < r) (q : ℝ) (u : Slice) :
-    unitLocalMotion hr 0 0 q u = 0 := by
-  rw [unitLocalMotion,unitLocal_zero_cut,cutoffCross_zero_cut,unitCurlAdjRate_eq_adj,
-    unitAdj_zero,smul_zero,add_zero]
-
 theorem physicalLaplace_zero (D : ℝ) : physicalLaplace D 0 = 0 := by
   have hc : SmoothSlice 0 := fun _ => contDiff_const
   have h := physicalLaplace_add hc hc D
   rw [add_zero] at h
   exact add_left_cancel (h.symm.trans (add_zero _).symm)
-
-private theorem linearInput_zero_cut (D ν : ℝ) (hr : 0 < r) (q : ℝ) (u : Slice) :
-    linearInput D ν hr 0 0 q u = 0 := by
-  rw [linearInput,unitLocalMotion_zero_cut,diffusionInput,unitLocal_zero_cut,
-    unitLocal_zero_cut,physicalLaplace_zero,sub_zero,smul_zero,sub_zero]
 
 private theorem diffusionInput_sum {ι : Type} [Fintype ι] {Z : ι → Slice} {φ : Torus → ℝ}
     (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
@@ -1526,20 +1441,6 @@ private theorem linear_projected (m : MovingCut a b σ R R' χ ψ) (D ν : ℝ)
   filter_upwards [ae_restrict_mem measurableSet_Icc,m.slope_outside,hh] with t ht hs hh'
   exact linearInput_projected D ν (m.pos t) (m.radius t ht) m.small (m.smooth t ht) hs.1
     (m.support t ht) hs.2 (hv t ht) hh' _
-
-private theorem off (m : MovingCut a b σ R R' χ ψ) {t : ℝ} (hχ : χ t = 0) (hψ : ψ t = 0)
-    (D ν : ℝ) (V H : Velocity) :
-    m.localInput V t = 0 ∧ m.projected V t = 0 ∧ m.slope V H t = 0 ∧
-    m.projectedSlope V H t = 0 ∧ m.linear D ν V t = 0 := by
-  have h₀ (X : Velocity) : m.localInput X t = 0 := by rw [localInput,hχ,unitLocal_zero_cut]
-  have hs : m.slope V H t = 0 := by
-    rw [slope,h₀,motion,hχ,hψ,unitLocalMotion_zero_cut,zero_add]
-  refine ⟨h₀ V,?_,hs,?_,?_⟩
-  · rw [projected,h₀]
-    exact leray_const 0
-  · rw [projectedSlope,hs]
-    exact leray_const 0
-  rw [linear,hχ,hψ,linearInput_zero_cut]
 
 end MovingCut
 end Fourier
@@ -1713,10 +1614,6 @@ theorem force (h : LinearBounds D s A T u) (hD : 0 < D) :
     forceNorm (sliceResidual D h.smooth) ≤ ENNReal.ofReal A :=
   (forceNorm_sliceResidual hD h.smooth).trans (ENNReal.ofReal_le_ofReal h.mass)
 
-private theorem invariant (h : LinearBounds D s A T u) (hD : 0 < D) :
-    EquivariantResidual (sliceResidual D h.smooth) :=
-  sliceResidual_equivariant hD h.smooth h.equivariant
-
 theorem project (h : LinearBounds D s A T u) (hD : 0 < D) :
     sliceResidual D (smooth_leray h.smooth) = sliceResidual D h.smooth := by
   ext φ
@@ -1871,17 +1768,6 @@ private theorem moving_linear (n : ℕ) (hE : LipEnergy E) (hK : LipschitzWith K
   · exact hv.linear_mass hD hd hb hP hQ hR₀ hr' hχ' hψ.1.smooth hψ.1.outside hM hmass
   exact hv.linear_stress hD hd hb hP hQ hR₀ hr' hχ' hψ.1.smooth hψ.1.outside he
     (movingGate_act n E c b a q t) hh' hM hmass
-
-private theorem moving_linear_off (n : ℕ) (hE : LipEnergy E) (hc : 0 < c)
-    (hsmall : c * √(1+supEnergy E) < 1/40) (hb : 0 < b) (ha : 0 < a)
-    (hq : 0 < q) (hδ : a*q ≤ 1+supEnergy E) (α β : ℝ) {t : ℝ}
-    (ht : energyTime E b a t ≤ 2*q) (V H : Velocity) :
-    let m := moving_cut n hE hc hsmall hb ha hq hδ α β
-    m.localInput V t = 0 ∧ m.projected V t = 0 ∧ m.slope V H t = 0 ∧
-    m.projectedSlope V H t = 0 ∧ m.linear (b/a) (√b)⁻¹ V t = 0 := by
-  intro m
-  obtain ⟨hχ,hψ⟩ := moving_off n hq ht c
-  exact m.off hχ hψ _ _ _ _
 
 end CriticalNS.Scale
 

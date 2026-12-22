@@ -35,10 +35,6 @@ open scoped Real ENNReal RealInnerProductSpace
 
 variable {μ : Measure Torus} {F : TensorField} {u : Slice} {D : ℝ}
 
-private theorem integral_map_act {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (μ : Measure Torus) (g : Gamma) (f : Torus → E) :
-    (∫ y, f y ∂μ.map (act g)) = ∫ x, f (act g x) ∂μ := integral_map_equiv (torusEquiv g) f
-
 theorem measurePreserving_box_act (D : ℝ) (g : Gamma) :
     MeasurePreserving (act g) (boxVolume D⁻¹) (boxVolume D⁻¹) := by
   refine ⟨(continuous_act g).measurable, ?_⟩
@@ -59,25 +55,8 @@ theorem integrable_pushTensor_map (hF : Integrable (tensorValue F) μ) (g : Gamm
   simp only [act_inv_act]
   exact (rotateStress g).toContinuousLinearMap.integrable_comp hF
 
-private theorem mass_push_map (μ : Measure Torus) (g : Gamma) (u : Slice) :
-    (∫ y, ‖push g u y‖ ∂μ.map (act g)) = ∫ x, ‖u x‖ ∂μ := by
-  rw [integral_map_act]
-  simp only [push, act_inv_act, LinearIsometryEquiv.norm_map]
-
-private theorem tensorMass_push_map (μ : Measure Torus) (g : Gamma) (F : TensorField) :
-    tensorMass (μ.map (act g)) (pushTensor g F) = tensorMass μ F := by
-  rw [tensorMass, tensorMass, integral_map_act]
-  simp only [tensorValue_push, act_inv_act, LinearIsometry.norm_map]
-
 theorem forceAction_apply (hu : Integrable u μ) (φ : SpatialTest) :
     forceAction μ u hu φ = ∫ x, ⟪φ.val x, u x⟫ ∂μ := rfl
-
-private theorem pushResidual_forceAction (hu : Integrable u μ) (g : Gamma) :
-    pushResidual g (forceAction μ u hu) =
-      forceAction (μ.map (act g)) (push g u) (integrable_push_map hu g) := by
-  ext φ
-  rw [pushResidual_apply, forceAction_apply, forceAction_apply, integral_map_act]
-  simp only [pushTest_apply, push, act_inv_act, inv_inv, inner_rotate_inv]
 
 theorem integrable_test_tensor (D : ℝ) (hF : Integrable (tensorValue F) μ) (φ : SpatialTest) :
     Integrable (fun x => ⟪stressTest D φ x, tensorValue F x⟫) μ := by
@@ -96,35 +75,6 @@ theorem integrable_test_tensor (D : ℝ) (hF : Integrable (tensorValue F) μ) (�
   map_smul' a φ := by
     simp only [map_smul, ContinuousMap.smul_apply, real_inner_smul_left, integral_const_mul,
       RingHom.id_apply, smul_eq_mul]
-
-private theorem tensorAction_apply (D : ℝ) (hF : Integrable (tensorValue F) μ) (φ : SpatialTest) :
-    tensorAction D μ F hF φ = ∫ x, ⟪-spatialGradient D φ.val x, tensorValue F x⟫ ∂μ := rfl
-
-private theorem stressNorm_tensorAction (D : ℝ) (hF : Integrable (tensorValue F) μ) :
-    stressNorm D (tensorAction D μ F hF) ≤ ENNReal.ofReal (tensorMass μ F) :=
-  stressNorm_le_mass hF fun _ => rfl
-
-private theorem tensorAction_eq_stressResidual (hD : 0 < D) (hF : SmoothTensor F) :
-    tensorAction D (boxVolume D⁻¹) F
-      ((continuous_tensorValue hF).integrable_of_hasCompactSupport (.of_compactSpace _)) =
-      stressResidual D hF := by
-  ext φ
-  exact stressResidual_stress hD hF φ
-
-private theorem pushResidual_tensorAction (D : ℝ) (hF : Integrable (tensorValue F) μ) (g : Gamma) :
-    pushResidual g (tensorAction D μ F hF) =
-      tensorAction D (μ.map (act g)) (pushTensor g F) (integrable_pushTensor_map hF g) := by
-  ext φ
-  rw [pushResidual_apply, tensorAction_apply, tensorAction_apply, integral_map_act]
-  simp only [pushTest_apply, spatialGradient_push (test_smooth φ), tensorValue_push, inv_inv,
-    act_inv_act, inner_neg_left, inner_rotateStress_inv]
-
-private theorem pushResidual_dirac (x : Torus) (a : Vec) (g : Gamma) :
-    pushResidual g (forceAction (Measure.dirac x) (fun _ => a) (integrable_const _)) =
-      forceAction (Measure.dirac (act g x)) (fun _ => rotate g a) (integrable_const _) := by
-  ext φ
-  simp only [pushResidual_apply, forceAction_apply, integral_dirac, pushTest_apply, push,
-    inv_inv, inner_rotate_inv]
 
 end CriticalNS.Fourier
 
@@ -331,10 +281,6 @@ private theorem localAmp_off {t : ℝ} (h : 2/3 ≤ |t/τ-j|) :
     localAmp M C τ η e d j W t = 0 := by
   simp [localAmp,compAmp,window_off h]
 
-private theorem localAmp_off_energy {t : ℝ} (hw : 0 ≤ W) (hη : 0 < η) (h : e (t/τ) ≤ 6*η) :
-    localAmp M C τ η e d j W t = 0 := by
-  simp [localAmp,compAmp,localFill,fill_zero (mul_nonneg hw (sq_nonneg _)) hη h]
-
 theorem localAmp_ends (ht : 0 < τ) (j : ℤ) :
     localAmp M C τ η e d j W (τ*j - 2*τ/3) = 0 ∧
     localAmp M C τ η e d j W (τ*j + 2*τ/3) = 0 := by
@@ -380,20 +326,6 @@ open scoped Real FourierTransform Topology ContDiff
 
 open Pulse Directions
 open scoped ENNReal RealInnerProductSpace
-
-private theorem windowImpulse_push {a b : ℝ} {A : ℝ → ℝ} {ξ : Vec} {X : ℝ → Vec}
-    (hab : a ≤ b) (hX : IdealMotion (Icc a b) A ξ X)
-    (hA : AbsolutelyContinuousOnInterval A a b) (D r : ℝ) (y : Torus) (g : Gamma) :
-    pushResidual g (windowImpulse hab hX hA D r y) =
-      windowImpulse hab (hX.rotated g) hA D r (act g y) := by
-  ext φ
-  rw [pushResidual_apply]
-  simp only [windowImpulse, LinearMap.coe_mk, AddHom.coe_mk, probe, pushTest_apply,
-    push, inv_inv, scaledWrap_rotate, ← act_add]
-  congr 1
-  refine integral_congr_ae (ae_of_all _ fun t => ?_)
-  dsimp only
-  rw [← rotate_inner g ξ,rotate_inv,LinearIsometryEquiv.apply_symm_apply]
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {J : SpatialTest →ₗ[ℝ] E} {F G : Residual} {x y : ℝ}
@@ -1082,12 +1014,6 @@ variable [Fintype W]
   40 * √3 * (reconstructionCost n m * (2 * columnBudget h n m (width L d) C) +
     samplingError n m (d w / L) * (N * C))
 
-private theorem chosenConstant_nonneg (hL : 0 < L) (hd : ∀ w, 0 < d w) {C : ℝ} (hC : 0 ≤ C)
-    (h n m N : ℕ) (w : W) : 0 ≤ chosenConstant h n m N L d C w := by
-  let e : Feature W := (w,⟨[],by simp⟩,0)
-  have h₀ (z : Feature W) : 0 < width L d z := div_pos (hd _) hL
-  exact mul_nonneg (by positivity) (sampleCost_nonneg h₀ hC h n m N e)
-
 /-- A single grouped selection holds simultaneously across all third-order partial derivatives, all compressed heat ages, and all dyadic blocks,
 without repeating the selection for each band. -/
 theorem TransportOn.select_blocks (hv : TransportOn v a b)
@@ -1123,34 +1049,6 @@ theorem TransportOn.select_blocks (hv : TransportOn v a b)
   exact hk z hz hsub (w,⟨l,hl⟩,i) t ht x
 
 open CriticalNS.Scheme
-
-/-- Joint finitization requires zero mean only on a common finite-dimensional test space. -/
-private theorem TransportOn.select_residual_blocks {ℓ : ℝ} {G : ∀ j, X j → Residual}
-    (hv : TransportOn v a b) (hL : 0 < L) (hℓ : 0 < ℓ) (hd : ∀ w, ℓ ≤ d w)
-    (hr : ∀ w, d w ≤ r₀ w) (hν : 0 < ν) (hτ : 0 < τ) (hA : 0 ≤ A)
-    (hp : 0 < p) (hc : 2*p ≤ c) (hc' : c < 1/4)
-    (hs : ∀ j ∈ I, s j ∈ Icc a b) (hm : MonotoneOn s (↑I : Set ℤ))
-    (hP : ∀ j l, 0 ≤ P j l) (hP' : ∀ j, ∑ l, P j l = 1)
-    (hf : ∀ j l, forceNorm (G j l) ≤ ENNReal.ofReal (A*τ))
-    (hM : ∀ j l, stressNorm L (G j l) ≤ ENNReal.ofReal (A*τ))
-    (h0 : ∀ j, ∀ φ ∈ bandTests (freqBall (ℓ/L) 2), (∑ l, P j l • G j l) φ = 0)
-    (o : ℤ) (h n m : ℕ) :
-    let Y := fun (j : ↥I) l w => residualInput (hℓ.trans_le (hd w)) hL ν (s j) (G j l)
-    ∃ k : ∀ j, X j, ∀ w,
-      (∀ j ∈ I, HeatImpulse L (d w) ν (s j) (A*τ) (selectedInput Y k w j)) ∧
-      SelectedBlocks o h I L (d w) (r₀ w) 3 v a b s (selectedInput Y k w)
-        (chosenConstant h n m I.card L d (columnConstant 6 p A hc') w *
-          τ * ((d w)^2)⁻¹ * sigma (d w))
-        (p / bandTime (d w) ν) := by
-  intro Y
-  have hY (j : ↥I) (l : X j) (w : W) : HeatImpulse L (d w) ν (s j) (A*τ) (Y j l w) :=
-    heatImpulse_of_residual _ hL _ _ (mul_nonneg hA hτ.le) (hf j l) (hM j l)
-  obtain ⟨k,hk⟩ := hv.select_blocks hL (fun w => hℓ.trans_le (hd w)) hr hν hτ hA
-    hp hc hc' hs hm hP hP' hY
-    (fun j w => weighted_heat_center _ hL hℓ (hd w) (h0 j)
-      (fun l => ((hf j l).trans_lt ENNReal.ofReal_lt_top).ne) ν (s j))
-    o h n m
-  exact ⟨k, fun w => ⟨selectedInput_heat hY k w, hk w⟩⟩
 
 end CriticalNS.Damped
 

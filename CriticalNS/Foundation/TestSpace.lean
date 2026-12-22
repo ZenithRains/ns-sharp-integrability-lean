@@ -44,24 +44,7 @@ open scoped Topology ContDiff ENNReal NNReal
 
 /-! Torus fundamental-cube radial shell collar margin (`1 / 40`), ensuring six nested
 localization collars around any center fit inside the fundamental domain `[-1/2, 1/2)³`. -/
-@[expose] def shellCollarMargin : ℝ := 1 / 40
-
-private theorem shellCollarMargin_pos : 0 < shellCollarMargin := by norm_num [shellCollarMargin]
-
-instance dxProbability : IsProbabilityMeasure dx := by
-  unfold dx
-  infer_instance
-
 theorem volume_one : dx.real univ = 1 := by simp [measureReal_def]
-
-private theorem energy_const (v : Vec) (t : ℝ) :
-    energy (fun _ _ => v) t = ‖v‖ ^ 2 := by
-  simp [energy, integral_const]
-
-private theorem const_not_meanZero {v : Vec} (hv : v ≠ 0) :
-    ¬ MeanZero (fun _ _ => v) := by
-  intro h
-  exact hv (by simpa [integral_const, volume_one] using h 0)
 
 theorem energy_nonneg (u : Velocity) (t : ℝ) : 0 ≤ energy u t :=
   integral_nonneg fun _ => sq_nonneg _
@@ -118,24 +101,6 @@ theorem solvesOn_zero (I : Set ℝ) : SolvesOn I 0 := by
 theorem continuousLp_zero (p : ℝ) : ContinuousLp p 0 := by
   refine ⟨fun _ => MemLp.zero, fun _ => ?_⟩
   simp
-
-private theorem continuousW1p_zero (p : ℝ) : ContinuousW1p p 0 := by
-  refine ⟨continuousLp_zero p, fun _ => ⟨0, continuousLp_zero p, ?_⟩⟩
-  simp [WeakPartial]
-
-private theorem profile_zero : Profile 0 0 := by
-  have he : ∀ t, energy 0 t = (0 : ℝ → ℝ) t := by simp [energy]
-  exact ⟨solvesOn_zero _, by simp [MeanZero], he,
-    timeSupport_of_energy (fun _ => MemLp.zero) he,
-    fun q _ _ => continuousLp_zero q, fun p _ _ => continuousW1p_zero p,
-    by simp⟩
-
-private theorem localized_zero (x₀ : Torus) (c : ℝ) :
-    ∃ u : Velocity, Profile 0 u ∧
-      ∀ t, curlSupport (u t) ⊆ closure {x | flatDist x x₀ < c * Real.sqrt (0 : ℝ)} := by
-  refine ⟨0, profile_zero, fun t => ?_⟩
-  rw [curlSupport_empty_of_rest (f := (0 : Velocity) t) EventuallyEq.rfl]
-  exact empty_subset _
 
 /-- Shrinks any user-prescribed localization factor `c > 0` to an admissible internal collar
 factor `0 < b ≤ c` satisfying `b √a < 1 / 40`. -/
@@ -367,14 +332,6 @@ theorem matrix_apply (g : Gamma) (i j : Axis) :
     matrix g i j = if g.perm i = j then ((g.ε i : ℤ) : ℝ) else 0 :=
   signedMatrix_apply _ _ _ _
 
-private theorem mem_range_matrix_iff (M : Matrix Axis Axis ℝ) :
-    M ∈ Set.range matrix ↔ M.det = 1 ∧ ∃ p s, M = signedMatrix p s := by
-  constructor
-  · rintro ⟨g, rfl⟩
-    exact ⟨(det_signedMatrix_eq_one_iff _ _).mpr g.oriented, g.perm, g.ε, rfl⟩
-  · rintro ⟨h, p, s, rfl⟩
-    exact ⟨⟨p, s, (det_signedMatrix_eq_one_iff _ _).mp h⟩, rfl⟩
-
 private theorem matrix_injective : Function.Injective matrix := by
   intro g h he
   have hm (i : Axis) := congrArg (fun M : Matrix Axis Axis ℝ => M i (h.perm i)) he
@@ -383,9 +340,6 @@ private theorem matrix_injective : Function.Injective matrix := by
     simpa [matrix_apply, hi, (h.ε i).ne_zero] using (hm i).symm
   refine Gamma.ext (Equiv.ext hp) (funext fun i => Units.ext ?_)
   simpa [matrix_apply, hp] using hm i
-
-private theorem ncard_matrices : (Set.range matrix).ncard = 24 := by
-  rw [Set.ncard_range_of_injective matrix_injective, Nat.card_eq_fintype_card, card_gamma]
 
 @[simp] theorem det_matrix (g : Gamma) : (matrix g).det = 1 :=
   (det_signedMatrix_eq_one_iff _ _).mpr g.oriented
@@ -459,11 +413,6 @@ theorem sum_rotate (x : Vec) : ∑ g, rotate g x = 0 := by
   simp_rw [← rotate_mul]
   exact sum_mul_left h (fun g => rotate g x)
 
-private theorem sum_orbit_rotate {M : Type*} [AddCommMonoid M] (h : Gamma) (x : Vec) (f : Vec → M) :
-    ∑ g, f (rotate g (rotate h x)) = ∑ g, f (rotate g x) := by
-  simp_rw [← rotate_mul]
-  exact sum_mul_right h (fun g => f (rotate g x))
-
 theorem matrix_mulVec (g : Gamma) (x : Vec) :
     (matrix g).mulVec x.ofLp = (rotate g x).ofLp := by
   funext i
@@ -476,12 +425,6 @@ theorem frequency_act (g : Gamma) (k : Axis → ℤ) :
     frequency (act g k) = rotate g (frequency k) := by
   ext i
   simp [frequency, act, rotate_apply]
-
-private theorem lattice_invariant (g : Gamma) :
-    rotate g '' Set.range frequency = Set.range frequency := by
-  rw [← Set.range_comp, show (rotate g) ∘ frequency = frequency ∘ act g by
-    funext k; exact (frequency_act g k).symm]
-  exact (actEquiv (A := ℤ) g).surjective.range_comp frequency
 
 theorem project_act (g : Gamma) (x : Axis → ℝ) : project (act g x) = act g (project x) := by
   funext i
@@ -524,9 +467,6 @@ theorem Equivariant.integral_eq_zero {f : Slice} (hf : Equivariant f) :
     _ = ∫ x, f (act g x) ∂dx := by simp_rw [hf g]
     _ = ∫ x, f x ∂dx := integral_act g f
 
-private theorem meanZero_of_equivariant {u : Velocity} (hu : ∀ t, Equivariant (u t)) : MeanZero u :=
-  fun t => (hu t).integral_eq_zero
-
 /-- Pushforward of a vector field on the torus, rotating both base point and vector value. -/
 @[expose] def push (g : Gamma) (f : Slice) : Slice := fun x => rotate g (f (act g⁻¹ x))
 
@@ -561,11 +501,6 @@ theorem orbit_equivariant (f : Slice) : Equivariant (orbit f) := by
   simp_rw [← push_mul]
   exact sum_mul_left g (fun h => push h f x)
 
-private theorem orbit_push (g : Gamma) (f : Slice) : orbit (push g f) = orbit f := by
-  funext x
-  simp_rw [orbit, ← push_mul]
-  exact sum_mul_right g (fun h => push h f x)
-
 /-- Group average over `Gamma`, matching the expectation when weighted by the inverse group order `24⁻¹`. -/
 @[expose] def average (f : Slice) : Slice := (24 : ℝ)⁻¹ • orbit f
 
@@ -576,15 +511,6 @@ theorem average_equivariant (f : Slice) : Equivariant (average f) := by
 theorem Equivariant.average_eq_self {f : Slice} (hf : Equivariant f) : average f = f := by
   funext x
   simp [average, orbit, (equivariant_iff_push f).mp hf, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
-
-private theorem average_idempotent (f : Slice) : average (average f) = average f :=
-  (average_equivariant f).average_eq_self
-
-private theorem norm_average_le (f : Slice) (x : Torus) :
-    ‖average f x‖ ≤ (24 : ℝ)⁻¹ * ∑ g : Gamma, ‖f (act g⁻¹ x)‖ := by
-  rw [average, Pi.smul_apply, norm_smul, Real.norm_of_nonneg (by norm_num)]
-  apply mul_le_mul_of_nonneg_left _ (by norm_num)
-  simpa [orbit, push] using norm_sum_le Finset.univ (fun g => push g f x)
 
 /-- Group averaging preserves radial support around the origin. -/
 theorem average_eq_zero_of_radius {f : Slice} {r : ℝ} (hf : ∀ x, r < flatDist x 0 → f x = 0)
@@ -876,33 +802,6 @@ theorem strict_level (hp : 0 < p) (hr : 0 < R) (hf : MemLp f (ENNReal.ofReal p) 
       (integral_norm_power hp hf) (R^p))
   intro x hx
   exact Real.rpow_le_rpow hr.le (le_of_lt hx) hp.le
-
-private theorem level_moment (hr : 0 < R) (hp : 0 < s-ε)
-    (hf : MemLp f (ENNReal.ofReal (s-ε)) μ) {M : ℝ}
-    (hM : (eLpNorm f (ENNReal.ofReal (s-ε)) μ).toReal ^ (s-ε) ≤ M) :
-    R^s * μ.real {x | R < ‖f x‖} ≤ M * Real.exp (ε * Real.log R) := by
-  have h := (strict_level hp hr hf).trans hM
-  rw [mul_comm ε, ← Real.rpow_def_of_pos hr]
-  exact le_trans (le_of_eq (by rw [mul_right_comm, ← Real.rpow_add hr, sub_add_cancel]))
-    (mul_le_mul_of_nonneg_right h (Real.rpow_nonneg hr.le ε))
-
-private theorem level_lp (hr : 0 < R) (hε : 0 ≤ ε) (hp : 0 < s-ε) (hC : 1 ≤ C) (hG : 0 ≤ G)
-    (hf : MemLp f (ENNReal.ofReal (s-ε)) μ)
-    (hM : (eLpNorm f (ENNReal.ofReal (s-ε)) μ).toReal ≤ C * Real.exp G) :
-    R^s * μ.real {x | R < ‖f x‖} ≤ C^s * Real.exp (s*G + ε*Real.log R) := by
-  have hC₀ := zero_le_one.trans hC
-  have h := Real.rpow_le_rpow ENNReal.toReal_nonneg hM hp.le
-  have h' := Real.rpow_le_rpow_of_exponent_le
-    (one_le_mul_of_one_le_of_one_le hC (Real.one_le_exp hG)) (sub_le_self s hε)
-  refine (level_moment hr hp hf (h.trans h')).trans_eq ?_
-  rw [Real.mul_rpow hC₀ (Real.exp_pos _).le, ← Real.exp_mul, mul_assoc,
-    ← Real.exp_add, mul_comm G]
-
-private theorem level_velocity {u : Slice} (hr : 0 < R) (hε : 0 ≤ ε) (hp : 0 < 3-ε)
-    (hC : 1 ≤ C) (hG : 0 ≤ G) (hu : MemLp u (ENNReal.ofReal (3-ε)) dx)
-    (hM : (eLpNorm u (ENNReal.ofReal (3-ε)) dx).toReal ≤ C * Real.exp G) :
-    R^3 * superlevel u R ≤ C^3 * Real.exp (3*G + ε*Real.log R) := by
-  simpa only [superlevel,Real.rpow_ofNat] using level_lp hr hε hp hC hG hu hM
 
 end CriticalNS.Tail
 
@@ -1514,11 +1413,6 @@ theorem integral_wrap (f : Torus → F) : (∫ x : Torus, f x ∂dx) = ∫ y in 
 omit [NormedSpace ℝ F] in
 theorem integrable_rep {f : Vec → F} : Integrable (fun x => f (rep x)) dx ↔ IntegrableOn f cube :=
   rep_preserving.integrable_comp_emb rep_emb
-
-omit [NormedSpace ℝ F] in
-private theorem integrable_wrap {f : Torus → F} :
-    Integrable f dx ↔ IntegrableOn (fun y => f (wrap y)) cube := by
-  simpa only [wrap_rep] using integrable_rep (f := fun y => f (wrap y))
 
 theorem cube_coord {x : Vec} (hx : x ∈ cube) (i : Axis) : |x i| ≤ 1/2 := by
   have h := hx i

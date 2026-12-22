@@ -118,13 +118,6 @@ private theorem FiniteSymbol.eLpNorm_vector_le {m : (Axis → ℤ) → ℂ} {v :
   rw [funext (hm.vector_eq_integral hv)]
   exact eLpNorm_convolution_le hp ht hm.smooth_kernel.continuous hv
 
-private theorem FiniteSymbol.eLpNorm_scalar_le {m : (Axis → ℤ) → ℂ} {v : Torus → ℝ}
-    (hm : FiniteSymbol m) (hp : 1 ≤ p) (ht : p ≠ ∞) (hv : Integrable v dx) :
-    eLpNorm (scalarMultiplier m v) p dx ≤
-      ENNReal.ofReal (∫ z, |kernel m z| ∂dx) * eLpNorm v p dx := by
-  rw [funext (hm.scalar_eq_integral hv)]
-  exact eLpNorm_convolution_le hp ht hm.smooth_kernel.continuous hv
-
 end CriticalNS.Fourier
 
 end Shard_KernelYoungLp
@@ -144,15 +137,6 @@ variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
 /-! Explicit finiteness of positive-level distribution measures, avoiding loss when converting to `ℝ` on infinite-measure spaces. -/
 @[expose] def FiniteLevels (μ : Measure X) (f : X → F) : Prop :=
   ∀ r : ℝ, 0 < r → μ {x | r < ‖f x‖} ≠ ∞
-
-private theorem finiteLevels_of_memLp {P : ℝ≥0∞} (hf : MemLp f P μ) (hp : P ≠ 0) (hp' : P ≠ ∞) :
-    FiniteLevels μ f := by
-  intro r hr
-  have h := hf.meas_ge_lt_top hp hp' (ε := ⟨r,hr.le⟩) (show 0 < (⟨r,hr.le⟩ : ℝ≥0) from hr).ne'
-  refine ((measure_mono ?_).trans_lt h).ne
-  intro x hx
-  change r ≤ ‖f x‖
-  exact le_of_lt hx
 
 @[expose] def layer (μ : Measure X) (f : X → F) (q r : ℝ) :=
   μ {x | r < ‖f x‖} * ENNReal.ofReal (q * r^(q-1))
@@ -241,21 +225,6 @@ private theorem split_power {s : ℝ} (hμ : FiniteLevels μ f) (hf : AEStrongly
     lintegral_union measurableSet_Ioi (Ioc_disjoint_Ioi le_rfl),
     ENNReal.ofReal_add (by positivity) (by positivity)]
   exact add_le_add (low_layers hμ hq hp hR hA ha) (high_layers hμ hq hs hR hB hb)
-
-private theorem quadratic_bound (hf : MemLp f 2 μ) (r : ℝ) (hr : 0 < r) :
-    r^(2:ℝ) * μ.real {x | r < ‖f x‖} ≤ (eLpNorm f 2 μ).toReal ^ 2 := by
-  have hm : MemLp f (ENNReal.ofReal 2) μ := by simpa
-  have h := integral_norm_power zero_lt_two hm
-  have he := lp_rpow_eq_integral zero_lt_two hm
-  rw [Real.rpow_two] at he
-  simp only [ENNReal.ofReal_ofNat] at he
-  rw [he]
-  have htop := h.measure_norm_ge_lt_top (ε := r^(2:ℝ)) (by positivity)
-  simp only [Real.norm_eq_abs,abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)] at htop
-  refine le_trans (mul_le_mul_of_nonneg_left (measureReal_mono ?_ htop.ne) (by positivity))
-    (mul_meas_ge_le_integral_of_nonneg
-      (ae_of_all μ fun x => Real.rpow_nonneg (norm_nonneg (f x)) _) h (r^(2:ℝ)))
-  exact fun _ hx => Real.rpow_le_rpow hr.le (le_of_lt hx) zero_le_two
 
 end CriticalNS.Distribution
 
@@ -380,11 +349,6 @@ private theorem first_order {G : Axis → Torus → ℝ} (hf : Continuous f) (hg
     (Finset.single_le_sum (f := fun i => |G i y|) (fun _ _ => abs_nonneg _)
       (Finset.mem_univ j)) (by norm_num))
 
-private theorem smooth_scalar (hf : SmoothScalar f) :
-    eLpNorm f (3 / 2) dx ≤ ENNReal.ofReal
-      ((∫ x, |f x| ∂dx) + 1/2 * ∑ j, ∫ x, |partialX j f x| ∂dx) :=
-  first_order hf.continuous (fun j => (hf.partialX j).continuous) (hasDerivAt_axisSet hf)
-
 end CriticalNS.Sobolev
 
 end Shard_SobolevGrid
@@ -455,22 +419,6 @@ theorem strongLimit_low_lp (hp : 1 ≤ p) (ht : p ≠ ∞) (hu : MemLp u p dx)
       (by positivity) (by have := hr n; positivity)]
   exact (ENNReal.ofReal_le_ofReal (show (M+1)*δ + (M*δ + 2*π*r n*J*L) ≤ ε by linarith)).trans_eq
     (ENNReal.ofReal_toReal hat)
-
-private theorem exists_smooth_weakPartials_lp {k : ℕ} {g : List Axis → Slice}
-    (hp : 1 ≤ p) (ht : p ≠ ∞)
-    (hg : ∀ l, l.length ≤ k → MemLp (g l) p dx)
-    (hd : ∀ l, l.length < k → ∀ j, WeakPartial j (g l) (g (j :: l))) :
-    ∃ Y : ℕ → Slice, (∀ n, SmoothSlice (Y n)) ∧
-      ∀ l : List Axis, l.length ≤ k →
-        StrongLimit dx p (fun n => partialsSlice l (Y n)) (g l) := by
-  let r (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
-  have hr n : 0 < r n := by unfold r; positivity
-  have hm n := finite_lowSymbol (hr n)
-  refine ⟨fun n => vectorMultiplier (lowSymbol (r n)) (g []),
-    fun n => (hm n).smooth_vector _, fun l hl => ?_⟩
-  have he n := (hm n).vector_weakPartials (fun i hi => (hg i hi).integrable hp) hd l hl
-  simp_rw [he]
-  exact strongLimit_low_lp hp ht (hg l hl) hr tendsto_one_div_add_atTop_nhds_zero_nat
 
 private theorem exists_smooth_gradient_lp {g : Axis → Slice}
     (hp : 1 ≤ p) (ht : p ≠ ∞) (hu : MemLp u p dx)
@@ -803,47 +751,7 @@ theorem weak_memLp {v : Slice} (hf : WeakThree v) (hq : 0 < q) (hs : q < 3) :
   obtain ⟨hm,_,hc⟩ := hf
   exact (finite_volume_power hm (torus_cubic.mpr hc) hq hs).1
 
-private theorem interpolation_power (hm : MemLp f 2 μ) (hf : Cubic μ f C)
-    (hp : 2 < q) (hs : q < 3) :
-    MemLp f (ENNReal.ofReal q) μ ∧
-      (eLpNorm f (ENNReal.ofReal q) μ).toReal ^ q ≤
-        (q/(q-2)+q/(3-q)) * (eLpNorm f 2 μ).toReal ^ (6-2*q) * C^(q-2) := by
-  obtain ⟨h1,h2⟩ := weak_power hf.finite hm.aestronglyMeasurable (zero_lt_two.trans hp) hp hs
-    (sq_nonneg _) (cube_nonneg hf) (quadratic_bound hm) (cubic_bound hf)
-  norm_num only [show (3:ℝ)-2 = 1 by norm_num,div_one] at h2
-  rw [← Real.rpow_two,← Real.rpow_mul ENNReal.toReal_nonneg,
-    show 2*(3-q)=6-2*q by ring] at h2
-  exact ⟨h1,h2⟩
-
 /-! The exponent `(q - 2) / q` on `C` corresponds to `3(1 - λ)` for the weak-`L³` quasinorm. -/
-private theorem interpolation (hm : MemLp f 2 μ) (hf : Cubic μ f C)
-    (hp : 2 < q) (hs : q < 3) :
-    (eLpNorm f (ENNReal.ofReal q) μ).toReal ≤
-      (q/(q-2)+q/(3-q))^(1/q) * (eLpNorm f 2 μ).toReal^(6/q-2) * C^((q-2)/q) := by
-  have hq := zero_lt_two.trans hp
-  have h₁ := sub_pos.mpr hp
-  have h₂ := sub_pos.mpr hs
-  have hC := cube_nonneg hf
-  have hh := Real.rpow_le_rpow (by positivity) (interpolation_power hm hf hp hs).2
-    (inv_nonneg.mpr hq.le)
-  rw [Real.rpow_rpow_inv (by positivity) hq.ne',
-    Real.mul_rpow (by positivity) (by positivity),
-    Real.mul_rpow (by positivity) (by positivity),
-    ← Real.rpow_mul ENNReal.toReal_nonneg,← Real.rpow_mul hC,
-    show (6-2*q)*q⁻¹=6/q-2 by field_simp,
-    show (q-2)*q⁻¹=(q-2)/q by ring,← one_div q] at hh
-  exact hh
-
-private theorem cubic_interpolation (hm : MemLp f 2 μ) {K : ℝ} (hK : 0 ≤ K)
-    (hf : Cubic μ f (K^3)) (hp : 2 < q) (hs : q < 3) :
-    (eLpNorm f (ENNReal.ofReal q) μ).toReal ≤
-      (q/(q-2)+q/(3-q))^(1/q) * (eLpNorm f 2 μ).toReal^(6/q-2) * K^(1-(6/q-2)) := by
-  have hq := zero_lt_two.trans hp
-  have h := interpolation hm hf hp hs
-  rw [← Real.rpow_ofNat,← Real.rpow_mul hK,
-    show 3*((q-2)/q)=1-(6/q-2) by field_simp; ring] at h
-  exact h
-
 end CriticalNS.Distribution
 
 end Shard_WeakInterpolation
@@ -874,22 +782,6 @@ theorem embedded_memLp (hp : 1 ≤ p) (ht : p < 3) (hu : MemLp u (ENNReal.ofReal
   exact (embedding hp ht hu hg hd).trans_lt
     (ENNReal.add_lt_top.mpr ⟨hu.eLpNorm_lt_top,
       (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hsum).lt_top⟩)
-
-private theorem one_to_three_halves (hu : MemLp u 1 dx) (hg : ∀ j, MemLp (g j) 1 dx)
-    (hd : ∀ j, WeakPartial j u (g j)) :
-    eLpNorm u (3/2) dx ≤ eLpNorm u 1 dx + (1/2) * ∑ j, eLpNorm (g j) 1 dx :=
-  gradient_limit le_rfl ENNReal.one_ne_top
-    (ENNReal.div_ne_top ENNReal.one_ne_top (by norm_num)) hu hg hd fun _ => smooth_one
-
-private theorem three_halves_to_three (hu : MemLp u (3/2) dx) (hg : ∀ j, MemLp (g j) (3/2) dx)
-    (hd : ∀ j, WeakPartial j u (g j)) :
-    eLpNorm u 3 dx ≤ eLpNorm u (3/2) dx + ∑ j, eLpNorm (g j) (3/2) dx := by
-  have he : ENNReal.ofReal (3/2) = 3/2 := by norm_num [ENNReal.ofReal_div_of_pos]
-  rw [← he] at hu hg
-  have h := embedding (p := 3/2) (by norm_num) (by norm_num) hu hg hd
-  rw [he, show (3:ℝ)*(3/2)/(3-3/2)=3 by norm_num, show (3/2:ℝ)/(3-3/2)=1 by norm_num,
-    ENNReal.ofReal_one, one_mul, ENNReal.ofReal_ofNat] at h
-  exact h
 
 theorem two_to_six (hu : MemLp u 2 dx) (hg : ∀ j, MemLp (g j) 2 dx)
     (hd : ∀ j, WeakPartial j u (g j)) :
@@ -946,18 +838,6 @@ theorem weakSize_cube_le (hC : 0 ≤ C) :
     rwa [ENNReal.ofReal_mul (by positivity), Measure.real_def,
       ENNReal.ofReal_toReal (h.finite r hr)] at hb
 
-private theorem weakSize_ne_top :
-    weakSize μ f ≠ ∞ ↔ ∃ C : ℝ, Cubic μ f C := by
-  constructor
-  · intro h
-    refine ⟨(weakSize μ f ^ 3).toReal,(weakSize_cube_le ENNReal.toReal_nonneg).mp ?_⟩
-    rw [ENNReal.ofReal_toReal (by simp [h])]
-  · rintro ⟨C, h⟩
-    have hb := (weakSize_cube_le (cube_nonneg h)).mpr h
-    intro he
-    rw [he, ENNReal.top_pow (by decide)] at hb
-    exact ENNReal.ofReal_ne_top (top_le_iff.mp hb)
-
 theorem weakSize_congr (he : f =ᵐ[μ] g) : weakSize μ f = weakSize μ g := by
   unfold weakSize
   refine iSup_congr fun r => iSup_congr fun _ => ?_
@@ -965,52 +845,6 @@ theorem weakSize_congr (he : f =ᵐ[μ] g) : weakSize μ f = weakSize μ g := by
     filter_upwards [he] with x hx
     simp [hx]
   rw [measure_congr hs]
-
-private theorem torus_weakSize {v : Slice} :
-    WeakThree v ↔ AEStronglyMeasurable v dx ∧ weakSize dx v ≠ ∞ := by
-  constructor
-  · rintro ⟨hm, h⟩
-    exact ⟨hm, weakSize_ne_top.mpr (by simpa only [torus_cubic] using h)⟩
-  · rintro ⟨hm, h⟩
-    exact ⟨hm, by simpa only [← torus_cubic] using weakSize_ne_top.mp h⟩
-
-private theorem tendsto_weakSize_iff {T : Type*} {l : Filter T} {v : T → X → F} :
-    Tendsto (fun t => weakSize μ (v t)) l (𝓝 0) ↔
-      ∀ ε : ℝ, 0 < ε → ∀ᶠ t in l, Cubic μ (v t) ε := by
-  constructor
-  · intro h ε hε
-    have hc : Tendsto (fun t => weakSize μ (v t) ^ 3) l (𝓝 0) := by
-      simpa only [ENNReal.rpow_natCast, zero_pow (by decide : (3:ℕ) ≠ 0)] using
-        h.ennrpow_const ((3:ℕ):ℝ)
-    exact (hc.eventually (gt_mem_nhds (ENNReal.ofReal_pos.mpr hε))).mono
-      fun t ht => (weakSize_cube_le hε.le).mp (le_of_lt ht)
-  · intro h
-    have hc : Tendsto (fun t => weakSize μ (v t) ^ 3) l (𝓝 0) := by
-      refine tendsto_order.mpr ⟨fun a ha => .of_forall fun t => ha.trans_le bot_le, ?_⟩
-      intro b hb
-      obtain ⟨a,ha,hab⟩ := exists_between hb
-      have ht := (hab.trans_le le_top).ne
-      have hp := ENNReal.toReal_pos ha.ne' ht
-      filter_upwards [h a.toReal hp] with t hbound
-      exact ((weakSize_cube_le hp.le).mpr hbound).trans_lt
-        (lt_of_eq_of_lt (ENNReal.ofReal_toReal ht) hab)
-    have hr := hc.ennrpow_const (1/3 : ℝ)
-    simp_rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul] at hr
-    norm_num at hr
-    exact hr
-
-private theorem torus_continuous_weakSize {J : Set ℝ} {u : Velocity} :
-    ContinuousWeakThreeOn J u ↔
-      (∀ t ∈ J, AEStronglyMeasurable (u t) dx ∧ weakSize dx (u t) ≠ ∞) ∧
-      ∀ t ∈ J, Tendsto (fun s => weakSize dx (u s - u t)) (𝓝[J] t) (𝓝 0) := by
-  constructor
-  · rintro ⟨hw, ht⟩
-    exact ⟨fun t h => torus_weakSize.mp (hw t h),
-      fun t h => tendsto_weakSize_iff.mpr fun ε hε =>
-        (ht t h ε hε).mono fun s hs => torus_cubic.mpr hs⟩
-  · rintro ⟨hw, ht⟩
-    exact ⟨fun t h => torus_weakSize.mpr (hw t h),
-      fun t h ε hε => (tendsto_weakSize_iff.mp (ht t h) ε hε).mono fun s hs => torus_cubic.mp hs⟩
 
 end CriticalNS.Distribution
 
@@ -1029,43 +863,9 @@ variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
     {μ : Measure X} {f g : X → F} {q C D r : ℝ}
 variable {u : ℝ → X → F} {J : Set ℝ} {t : ℝ}
 
-private theorem frequent_of_ae {P : ℝ → Prop} (hJ : J ⊆ closure (interior J))
-    (hp : ∀ᵐ s ∂volume.restrict J, P s) (ht : t ∈ J) : ∃ᶠ s in 𝓝[J] t, P s := by
-  have hd := Measure.dense_of_ae (ae_imp_of_ae_restrict hp)
-  have h : interior J ⊆ closure {s | P s ∧ s ∈ J} := by
-    intro x hx
-    apply mem_closure_iff_frequently.mpr
-    have h₁ := mem_closure_iff_frequently.mp (hd x)
-    have h₂ : ∀ᶠ y in 𝓝 x, y ∈ J := mem_of_superset (isOpen_interior.mem_nhds hx) interior_subset
-    exact (h₁.and_eventually h₂).mono fun y hy => ⟨hy.1 hy.2,hy.2⟩
-  exact frequently_nhdsWithin_iff.mpr
-    (mem_closure_iff_frequently.mp (closure_minimal h isClosed_closure (hJ ht)))
-
 @[expose] def StrongOn (μ : Measure X) (J : Set ℝ) (u : ℝ → X → F) (p : ℝ≥0∞) : Prop :=
   (∀ t ∈ J, MemLp (u t) p μ) ∧
   ∀ t ∈ J, Tendsto (fun s => eLpNorm (u s-u t) p μ) (𝓝[J] t) (𝓝 0)
-
-private theorem tendsto_interpolation {ι : Type*} {l : Filter ι} {v : ι → X → F}
-    (hp : 2 < q) (hs : q < 3) (hm : ∀ᶠ i in l, MemLp (v i) 2 μ)
-    (ht : Tendsto (fun i => eLpNorm (v i) 2 μ) l (𝓝 0))
-    (hc : ∀ᶠ i in l, Cubic μ (v i) C) :
-    Tendsto (fun i => eLpNorm (v i) (ENNReal.ofReal q) μ) l (𝓝 0) := by
-  have hq := zero_lt_two.trans hp
-  have hweight : 0 < 6/q-2 := sub_pos.mpr ((lt_div_iff₀ hq).mpr (by linarith))
-  have he : Tendsto (fun i => (eLpNorm (v i) 2 μ).toReal) l (𝓝 0) := by
-    simpa only [Function.comp_def,ENNReal.toReal_zero] using
-      (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp ht
-  have hlim := ((he.rpow_const_nhds_zero hweight).const_mul ((q/(q-2)+q/(3-q))^(1/q))).mul_const
-    (C^((q-2)/q))
-  simp only [mul_zero,zero_mul] at hlim
-  have hr : Tendsto (fun i => (eLpNorm (v i) (ENNReal.ofReal q) μ).toReal) l (𝓝 0) :=
-    squeeze_zero' (Eventually.of_forall fun _ => ENNReal.toReal_nonneg)
-      ((hm.and hc).mono fun _ h => interpolation h.1 h.2 hp hs) hlim
-  have h' := ENNReal.tendsto_ofReal hr
-  rw [ENNReal.ofReal_zero] at h'
-  refine h'.congr' ?_
-  filter_upwards [hm,hc] with i hmi hci
-  exact ENNReal.ofReal_toReal (interpolation_power hmi hci hp hs).1.eLpNorm_ne_top
 
 end CriticalNS.Distribution
 

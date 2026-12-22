@@ -124,17 +124,6 @@ private theorem tensorGradientMass_cutoff_le (hχ : SmoothScalar χ) (hF : Smoot
         (mul_le_mul_of_nonneg_right (ha x) (norm_nonneg _))
         (mul_le_mul_of_nonneg_right (hb x) (norm_nonneg _))))
 
-private theorem physicalGradient_le_of_partials (hD : 0 < D) (hB : 0 ≤ B)
-    (h : ∀ i x, |partialX i χ x| ≤ B * D) (x : Torus) :
-    ‖D⁻¹ • gradientX χ x‖ ≤ Real.sqrt 3 * B := by
-  refine le_of_sq_le_sq ?_ (by positivity)
-  rw [EuclideanSpace.norm_sq_eq, mul_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)]
-  refine le_trans (b := ∑ _ : Axis, B^2) (Finset.sum_le_sum fun i _ => ?_) (by simp [Axis])
-  refine pow_le_pow_left₀ (norm_nonneg _) ?_ _
-  change ‖D⁻¹ * partialX i χ x‖ ≤ B
-  rw [Real.norm_eq_abs, abs_mul, abs_of_pos (inv_pos.mpr hD), inv_mul_le_iff₀ hD, mul_comm]
-  exact h i x
-
 private theorem cutoffTensor_push (χ : Torus → ℝ) (F : TensorField) (g : Gamma) :
     pushTensor g (cutoffTensor χ F) = cutoffTensor (fun x => χ (act g⁻¹ x)) (pushTensor g F) := by
   funext i j x
@@ -192,9 +181,6 @@ variable {ι : Type*} [Fintype ι] {V : ι → TensorField} {F H : TensorField} 
 
 @[expose] def tensorW11 (D : ℝ) (F : TensorField) : ℝ :=
   tensorMass (boxVolume D⁻¹) F + tensorGradientMass D F
-
-private theorem tensorW11_nonneg (D : ℝ) (F : TensorField) : 0 ≤ tensorW11 D F :=
-  add_nonneg (tensorMass_nonneg _ _) (tensorGradientMass_nonneg _ _)
 
 theorem smoothTensor_add (hF : SmoothTensor F) (hH : SmoothTensor H) : SmoothTensor (F+H) :=
   fun i j => ContDiff.add (hF i j) (hH i j)
@@ -279,52 +265,12 @@ theorem tensorAverage_sum_outside (hV : ∀ a x, b < flatDist x 0 → ∀ i j, V
   change (∑ a, V a) i j y = 0
   simp only [Finset.sum_apply, hV _ y hy, Finset.sum_const_zero]
 
-private theorem stressResidual_average_sum (hD : 0 < D) (hV : ∀ i, SmoothTensor (V i)) :
-    stressResidual D (smooth_tensorAverage (smoothTensor_sum hV)) =
-      residualAverage (∑ i, stressResidual D (hV i)) := by
-  rw [stressResidual_average hD (smoothTensor_sum hV),
-    stressResidual_sum_of_eq hD hV (smoothTensor_sum hV) rfl]
-
 theorem tensorW11_cutoff_le {χ : Torus → ℝ} {A B : ℝ} (hχ : SmoothScalar χ)
     (hF : SmoothTensor F) (ha : ∀ x, |χ x| ≤ A) (hb : ∀ x, ‖D⁻¹ • gradientX χ x‖ ≤ B) :
     tensorW11 D (cutoffTensor χ F) ≤
       (A+B) * tensorMass (boxVolume D⁻¹) F + A * tensorGradientMass D F :=
   (add_le_add (tensorMass_cutoff_le hF D ha) (tensorGradientMass_cutoff_le hχ hF ha hb)).trans_eq
     (by ring)
-
-private theorem bandStress_mass_gradient :
-    ∃ A > (0:ℝ), ∃ B > (0:ℝ), ∀ {D d ρ : ℝ} (hd : 0 < d) (hD : 0 < D) {G : Residual}, 0 ≤ ρ →
-      forceNorm G ≤ ENNReal.ofReal ρ → stressNorm D G ≤ ENNReal.ofReal ρ →
-      tensorMass (boxVolume D⁻¹) (bandStress hd hD G) ≤ A * ρ * min d 1 ∧
-      tensorGradientMass D (bandStress hd hD G) ≤ B * ρ / d * min d 1 := by
-  obtain ⟨A, hA, ha⟩ := bandStress_mass
-  obtain ⟨B, hB, hb⟩ := bandStress_mass_cell 1
-  refine ⟨A, hA, 3*B, by positivity, ?_⟩
-  intro D d ρ hd hD G hρ hf ht
-  refine ⟨ha hd hD hρ hf ht, ?_⟩
-  have hs := smooth_bandStress hd hD (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hf)
-  refine (tensorGradientMass_le_sum hs D).trans
-    ((Finset.sum_le_sum (fun j _ => hb hd hD hρ hf ht [j] rfl)).trans_eq ?_)
-  simp [Axis]
-  ring
-
-private theorem bandStress_cutoff_bound :
-    ∃ A > (0:ℝ), ∃ B > (0:ℝ), ∀ {D d ρ L : ℝ} (hd : 0 < d) (hD : 0 < D) {G : Residual},
-      0 ≤ ρ → forceNorm G ≤ ENNReal.ofReal ρ → stressNorm D G ≤ ENNReal.ofReal ρ →
-      ∀ {χ : Torus → ℝ}, SmoothScalar χ → (∀ x, |χ x| ≤ 1) → (∀ x, ‖D⁻¹ • gradientX χ x‖ ≤ L) →
-      tensorW11 D (cutoffTensor χ (bandStress hd hD G)) ≤ ((1+L)*A + B) * ρ := by
-  obtain ⟨A, hA, B, hB, hb⟩ := bandStress_mass_gradient
-  refine ⟨A, hA, B, hB, ?_⟩
-  intro D d ρ L hd hD G hρ hf ht χ hχ ha hL
-  have hp := (norm_nonneg _).trans (hL 0)
-  have hs := smooth_bandStress hd hD (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hf)
-  obtain ⟨hm, hg⟩ := hb hd hD hρ hf ht
-  refine (tensorW11_cutoff_le hχ hs ha hL).trans ?_
-  rw [one_mul, add_mul _ B ρ, mul_assoc]
-  refine add_le_add (mul_le_mul_of_nonneg_left (hm.trans
-    (mul_le_of_le_one_right (by positivity) (min_le_right _ _))) (by positivity)) ?_
-  exact hg.trans ((mul_le_mul_of_nonneg_left (min_le_left _ _) (by positivity)).trans_eq
-    (div_mul_cancel₀ _ hd.ne'))
 
 end CriticalNS.Fourier
 
@@ -407,18 +353,6 @@ private theorem compactPatch_div (hD : 0 < D) (hr : 0 < r) (h₀ : r/16 ≤ b) (
   simp only [patchError, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_add, smul_sub]
   rw [smul_comm, add_assoc, add_sub_cancel]
 
-private theorem compactPatch_band_div (hD : 0 < D) (hd : 0 < d) (hr : 0 < r) (h₀ : r/16 ≤ b)
-    (hb : b < 1/2) (hχ : SmoothScalar χ) (hf : forceNorm G ≠ ∞) (hu : SmoothSlice u)
-    (hs : ∀ x, b < flatDist x 0 → u x = 0) (he : Equivariant u)
-    (hw : u = patchError D χ (bandStress hd hD G) W) :
-    D⁻¹ • tensorDiv (compactPatch D hr χ (bandStress hd hD G) u) =
-      fun x => -(χ x • residualBand hd hD G x) + D⁻¹ • W x := by
-  rw [compactPatch_div hD hr h₀ hb hχ (smooth_bandStress hd hD hf) hu hs he hw]
-  funext x
-  have ht : D⁻¹ • tensorDiv (bandStress hd hD G) x = -residualBand hd hD G x :=
-    congrFun (bandStress_div hd hD hf) x
-  rw [ht, smul_neg]
-
 theorem compactPatch_bound {A : ℝ} (hD : 0 < D) (hR : 1 ≤ R)
     (h₀ : R/D/16 ≤ b) (hb : b < 1/2) (hbr : b ≤ R/D) (hχ : SmoothScalar χ)
     (hF : SmoothTensor F) (hu : SmoothSlice u) (hs : ∀ x, b < flatDist x 0 → u x = 0)
@@ -430,23 +364,6 @@ theorem compactPatch_bound {A : ℝ} (hD : 0 < D) (hR : 1 ≤ R)
   (tensorW11_add_le D (smooth_cutoffTensor hχ hF)
     (compactCorrection_smooth D _ h₀ hb hu hs)).trans
     (add_le_add_right (compactCorrection_band hD hR h₀ hb hbr hu hs hd hA hU) _)
-
-private theorem compactPatch_band_bound :
-    ∃ C₀ > (0:ℝ), ∃ C₁ > (0:ℝ), ∀ {D d R b ρ A L : ℝ}
-      (hD : 0 < D) (hd : 0 < d) (hR : 1 ≤ R), R/D/16 ≤ b → b < 1/2 → b ≤ R/D →
-      ∀ {χ : Torus → ℝ}, SmoothScalar χ → (∀ x, |χ x| ≤ 1) → (∀ x, ‖D⁻¹ • gradientX χ x‖ ≤ L) →
-      ∀ {G : Residual}, 0 ≤ ρ → forceNorm G ≤ ENNReal.ofReal ρ → stressNorm D G ≤ ENNReal.ofReal ρ →
-      ∀ {u : Slice}, SmoothSlice u → (∀ x, b < flatDist x 0 → u x = 0) → 0 ≤ A →
-      (∀ js : List Axis, js.length ≤ 2 →
-        physicalL1 D (Damped.physicalPartial D js u) ≤ A * min d 1 / R / (min d R)^js.length) →
-      tensorW11 D (compactPatch D (div_pos (zero_lt_one.trans_le hR) hD) χ (bandStress hd hD G) u) ≤
-        ((1+L)*C₀ + C₁) * ρ + compactConstant * (1 + Real.log (R / min d R)) * A := by
-  obtain ⟨C₀, hC₀, C₁, hC₁, hC⟩ := bandStress_cutoff_bound
-  refine ⟨C₀, hC₀, C₁, hC₁, ?_⟩
-  intro D d R b ρ A L hD hd hR h₀ hb hbr χ hχ hχ₀ hχ₁ G hρ hf ht u hu hs hA hU
-  have hF := smooth_bandStress hd hD (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hf)
-  exact (compactPatch_bound hD hR h₀ hb hbr hχ hF hu hs hd hA hU).trans
-    (add_le_add_left (hC hd hD hρ hf ht hχ hχ₀ hχ₁) _)
 
 end CriticalNS.Fourier
 

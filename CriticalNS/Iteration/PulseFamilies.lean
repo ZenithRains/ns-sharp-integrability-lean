@@ -250,12 +250,6 @@ private theorem dualSize_add (J : V →ₗ[ℝ] E) (G H : V →ₗ[ℝ] ℝ) :
   rw [ENNReal.ofReal_add (abs_nonneg _) (abs_nonneg _)]
   exact add_le_add (dualSize_test hv G) (dualSize_test hv H)
 
-private theorem dualSize_sub (J : V →ₗ[ℝ] E) (G H : V →ₗ[ℝ] ℝ) :
-    dualSize J (G - H) ≤ dualSize J G + dualSize J H := by
-  rw [sub_eq_add_neg]
-  refine (dualSize_add J G (-H)).trans ?_
-  simp only [dualSize, LinearMap.neg_apply, abs_neg, le_refl]
-
 private theorem dualSize_sum (J : V →ₗ[ℝ] E) (S : Finset ι) (F : ι → V →ₗ[ℝ] ℝ) :
     dualSize J (∑ i ∈ S, F i) ≤ ∑ i ∈ S, dualSize J (F i) := by
   classical
@@ -629,31 +623,6 @@ private theorem wave_first_moment (hb : 0 < b) (hr : 0 < r) (hc : 0 < c) (hmin :
   rw [show (2:ℕ) - (3:ℝ)/2 = 1/2 by norm_num, ← Real.sqrt_eq_rpow] at h
   exact le_trans (le_of_eq (by field_simp)) h
 
-private theorem wave_amplitude (hb : 0 < b) (hr : 0 < r) (hc : 0 < c) (hmin : c ≤ b*r)
-    (h₃ : |A| * r^3 ≤ P * τ b) :
-    |A| ≤ P / c^3 * b^((3/2:ℝ)) ∧ |A| / r ≤ P / c^4 * b^((5/2:ℝ)) := by
-  have h := wave_price hb hr hc hmin h₃ 3
-  have h' := wave_price hb hr hc hmin h₃ 4
-  rw [show (3:ℕ) - (3:ℝ)/2 = 3/2 by norm_num] at h
-  rw [show (4:ℕ) - (3:ℝ)/2 = 5/2 by norm_num] at h'
-  exact ⟨le_trans (le_of_eq (by field_simp)) h, le_trans (le_of_eq (by field_simp)) h'⟩
-
-private theorem wave_mass_scale (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (h₃ : |A| * r^3 ≤ P * τ b) (y : Torus) :
-    let u := A • profile l r K ξ y
-    (∫ x, ‖u x‖ ∂boxVolume l) +
-      (∫ x, flatDist x y/l * ‖spatialGradient l⁻¹ u x‖ ∂boxVolume l) ≤
-      4*π * velocityCost * P * τ b * (1 + Real.log (1/(l*r))) := by
-  have ha := mul_pos hl hr
-  have hm := profileLog_le ha (by linarith)
-  have hn : 0 ≤ 1 + Real.log (1/(l*r)) := add_nonneg zero_le_one
-    (Real.log_nonneg ((le_div_iff₀ ha).mpr (by linarith)))
-  have hu := velocityCost_pos
-  refine (wave_mass_moment hl hr hr' hK hξ y A).trans ?_
-  rw [mul_assoc (4*π*velocityCost) P]
-  exact (mul_le_mul_of_nonneg_left hm (by positivity)).trans
-    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₃ (by positivity)) hn)
-
 theorem wave_gradient_scale (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hb : 0 < b) (hc : 0 < c)
     (hmin : c ≤ b*r) (h₃ : |A| * r^3 ≤ P * τ b) (y : Torus) :
@@ -676,68 +645,6 @@ theorem wave_laplacian_scale (hl : 0 < l) (hr : 0 < r) (hk : l*r*(1+K.rOut) ≤ 
   rw [mul_assoc (3 * hessianConstant)]
   exact (wave_laplacian_mass hl hr hk hξ y A).trans
     (mul_le_mul_of_nonneg_left (wave_first_moment hb hr hc hmin h₃) (by positivity))
-
-private theorem wave_top_scale (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hb : 0 < b) (hc : 0 < c)
-    (hmin : c ≤ b*r) (h₃ : |A| * r^3 ≤ P * τ b) (y x : Torus) :
-    let u := A • profile l r K ξ y
-    ‖u x‖ ≤ valueTailCost greenCost * (P / c^3) * b^((3/2:ℝ)) ∧
-      ‖spatialGradient l⁻¹ u x‖ ≤ gradientTailCost greenCost * (P / c^4) * b^((5/2:ℝ)) := by
-  obtain ⟨h₀,h₁⟩ := wave_top hl hr hr' hK hξ y A x
-  obtain ⟨ha,ha'⟩ := wave_amplitude hb hr hc hmin h₃
-  exact ⟨h₀.trans ((mul_le_mul_of_nonneg_left ha value_cost_pos.le).trans_eq
-    (mul_assoc _ _ _).symm), h₁.trans
-      ((mul_le_mul_of_nonneg_left ha' gradient_cost_pos.le).trans_eq (mul_assoc _ _ _).symm)⟩
-
-private theorem wave_viscosity (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hb : 0 < b) (hc : 0 < c)
-    (hmin : c ≤ b*r) (h₃ : |A| * r^3 ≤ P * τ b) (y : Torus) :
-    let u := A • profile l r K ξ y
-    let ν := b^(-(1/2:ℝ))
-    ν * (∫ x, ‖physicalLaplace l⁻¹ u x‖ ∂boxVolume l) ≤
-      3 * hessianConstant * (P/c^2) ∧
-    ν * (∫ x, ‖spatialGradient l⁻¹ u x‖ ∂boxVolume l) ≤
-      profileSlopeCost * (P/c) * b⁻¹ := by
-  have ha := mul_pos hl hr
-  have hk : l*r*(1+K.rOut) ≤ 1/4 := by nlinarith
-  have hν := (Real.rpow_pos_of_pos hb (-(1/2:ℝ))).le
-  constructor
-  · refine (mul_le_mul_of_nonneg_left
-      (wave_laplacian_scale hl hr hk hξ hb hc hmin h₃ y) hν).trans_eq ?_
-    rw [mul_left_comm, Real.rpow_neg hb.le, ← Real.sqrt_eq_rpow,
-      inv_mul_cancel₀ (Real.sqrt_pos.mpr hb).ne', mul_one]
-  · refine (mul_le_mul_of_nonneg_left
-      (wave_gradient_scale hl hr hr' hK hξ hb hc hmin h₃ y) hν).trans_eq ?_
-    rw [mul_left_comm, ← Real.rpow_add hb, show -(1/2:ℝ) + -(1/2:ℝ) = -1 by norm_num,
-      Real.rpow_neg_one]
-
-private theorem older_mass {S : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hA : |A| * r ≤ S * √b) (y : Torus) :
-    let u := A • profile l r K ξ y
-    (∫ x, ‖u x‖ ∂boxVolume l) ≤
-      4*π * velocityCost * (S * √b) * r^2 * (1 + Real.log (1/(l*r))) ∧
-    (∫ x, ‖spatialGradient l⁻¹ u x‖ ∂boxVolume l) ≤
-      profileSlopeCost * (S * √b) * r := by
-  have ha := mul_pos hl hr
-  have hg := profileSlopeCost_pos
-  have hu := velocityCost_pos
-  constructor
-  · refine (le_add_of_nonneg_right
-      (integral_nonneg (μ := boxVolume l) (fun x => mul_nonneg
-        (div_nonneg (flatDist_nonneg x y) hl.le) (norm_nonneg _)))).trans
-      ((wave_mass_moment hl hr hr' hK hξ y A).trans ?_)
-    have hm := profileLog_le ha (by linarith)
-    have hn : 0 ≤ 1 + Real.log (1/(l*r)) := add_nonneg zero_le_one
-      (Real.log_nonneg ((le_div_iff₀ ha).mpr (by linarith)))
-    refine (mul_le_mul_of_nonneg_left hm (by positivity)).trans
-      (mul_le_mul_of_nonneg_right ?_ hn)
-    rw [mul_assoc (4*π*velocityCost), show |A| * r^3 = |A| * r * r^2 by ring]
-    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hA (sq_nonneg _)) (by positivity)
-  · refine (wave_gradient_mass hl hr hr' hK hξ y A).trans
-      ((mul_le_of_le_one_right (by positivity) ?_).trans ?_)
-    · exact pow_le_one₀ (by positivity) ((div_le_iff₀ (by positivity)).mpr (by linarith))
-    rw [pow_two, ← mul_assoc |A|, mul_assoc profileSlopeCost (S * √b)]
-    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hA hr.le) hg.le
 
 end CriticalNS.Pulse
 
@@ -885,12 +792,6 @@ theorem EntryProducts.sum_left {w : ι → Slice} {p : ι → ℝ}
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_le_sum (fun n hn => h n hn i k j)
 
-private theorem EntryProducts.sum_right {w : ι → Slice} {p : ι → ℝ}
-    (hu : SmoothSlice u) (hw : ∀ j ∈ I, SmoothSlice (w j))
-    (h : ∀ j ∈ I, EntryProducts l u (w j) (p j)) :
-    EntryProducts l u (∑ j ∈ I, w j) (∑ j ∈ I, p j) :=
-  (EntryProducts.sum_left hw hu (fun j hj => (h j hj).symm)).symm
-
 end CriticalNS.Pulse
 
 end Shard_PulseCross
@@ -991,66 +892,8 @@ theorem defect_rate_le {σ X Y Z : ℝ} (hb : 1 ≤ b) (hX : 0 ≤ X) (hY : 0 �
   exact mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow_of_exponent_le hb (by linarith : -6+γ ≤ -σ)) (by positivity)
 
-private theorem profile_ratio_nonneg (hl : 0 < l) (hr : 0 < r) (hb : 0 < b)
-    (hl' : l ≤ D/b) (hr' : r ≤ C*b^(-1+γ/3)) : 0 ≤ (D*C)^3 := by
-  have hD : 0 < D := (mul_pos hl hb).trans_le ((le_div_iff₀ hb).mp hl')
-  have hC := nonneg_of_mul_nonneg_left (hr.le.trans hr') (Real.rpow_pos_of_pos hb _)
-  positivity
-
-private theorem profile_energy_scale {σ : ℝ} (hl : 0 < l) (hr : 0 < r) (hb : 1 ≤ b) (hs : l*r ≤ 1/100)
-    (hl' : l ≤ D/b) (hr' : r ≤ C*b^(-1+γ/3)) (hK : K.rOut ≤ 1/b^4)
-    (hξ : ‖ξ‖ = 1) (hA : A^2 * r^3 ≤ M) (hσ : σ ≤ 8) (hγ : σ ≤ 6-γ) (y : Torus) :
-    |(∫ x, ‖(A • profile l r K ξ y) x‖^2 ∂boxVolume l) - CV*r^3*A^2| ≤
-      M * (smoothingEnergyCost + periodicEnergyCost greenCost * (D*C)^3) * b^(-σ) := by
-  have hM := (show 0 ≤ A^2 * r^3 by positivity).trans hA
-  have hp := (green_comparison (mul_pos hl hr) hs (kernel_radius_le_one hb hK) hξ
-    ).periodic_energy_nonneg (mul_pos hl hr)
-  refine (profile_energy_rate hl hr hb hs hl' hr' hK hξ hA y).trans ?_
-  rw [mul_assoc M]
-  apply mul_le_mul_of_nonneg_left _ hM
-  simpa only [mul_one] using defect_rate_le hb smoothingEnergyCost_nonneg hp
-    (profile_ratio_nonneg hl hr (by linarith) hl' hr') zero_le_one hσ hγ
-
 @[expose] def defectPrice (M D C L : ℝ) :=
   M * (defectSmoothingCost + defectPeriodicCost * (D*C)^3 * L)
-
-private theorem shifted_error_scale {σ : ℝ} (hl : 0 < l) (hr : 0 < r) (hb : 1 ≤ b)
-    (hs : l*r ≤ 1/100) (hl' : l ≤ D/b) (hr' : r ≤ C*b^(-1+γ/3)) (hK : K.rOut ≤ 1/b^4)
-    (hξ : ‖ξ‖ = 1) (hA : A^2 * r^3 ≤ M) (hL : 1 ≤ L) (hlog : profileLog (l*r) ≤ L)
-    (hσ : σ ≤ 8) (hγ : σ ≤ 6-γ) (hc : 0 < c) (hmin : c ≤ b*r) (y : Torus) :
-    let Q := shiftedError l r K ξ y A
-    tensorMass (boxVolume l) Q ≤ defectPrice M D C L * b^(-σ) ∧
-    physicalL1 l⁻¹ (physicalDiv l⁻¹ Q) ≤ defectPrice M D C L / c * b^(1-σ) := by
-  have hb' : 0 < b := by linarith
-  have hM := (show 0 ≤ A^2 * r^3 by positivity).trans hA
-  have hi := defect_rate_le hb defectSmoothingCost_pos.le defectPeriodicCost_pos.le
-    (profile_ratio_nonneg hl hr hb' hl' hr') (by linarith : 0 ≤ L) hσ hγ
-  have hh := (shifted_error_rate hl hr hb hs hl' hr' hK hξ hA hL hlog y).trans
-    (mul_le_mul_of_nonneg_left hi hM)
-  rw [← mul_assoc M] at hh
-  intro Q
-  have hn : 0 ≤ physicalL1 l⁻¹ (physicalDiv l⁻¹ Q) := by
-    rw [physicalL1_boxVolume (inv_pos.mpr hl)]
-    exact integral_nonneg fun _ => norm_nonneg _
-  refine ⟨(le_add_of_nonneg_right (mul_nonneg hr.le hn)).trans hh, ?_⟩
-  have hd := (le_add_of_nonneg_left (tensorMass_nonneg _ _)).trans hh
-  rw [div_mul_eq_mul_div, le_div_iff₀ hc, mul_comm _ c]
-  refine (mul_le_mul_of_nonneg_right hmin hn).trans ?_
-  rw [mul_assoc b]
-  refine (mul_le_mul_of_nonneg_left hd hb'.le).trans_eq ?_
-  rw [sub_eq_add_neg, Real.rpow_add hb', Real.rpow_one, mul_left_comm]
-  rfl
-
-private theorem shifted_error_fourth (hl : 0 < l) (hr : 0 < r) (hb : 1 ≤ b)
-    (hs : l*r ≤ 1/100) (hl' : l ≤ D/b) (hr' : r ≤ C*b^(-1+γ/3)) (hK : K.rOut ≤ 1/b^4)
-    (hξ : ‖ξ‖ = 1) (hA : A^2 * r^3 ≤ M) (hL : 1 ≤ L) (hlog : profileLog (l*r) ≤ L)
-    (hγ : γ ≤ 2) (hc : 0 < c) (hmin : c ≤ b*r) (y : Torus) :
-    let Q := shiftedError l r K ξ y A
-    tensorMass (boxVolume l) Q ≤ defectPrice M D C L * b^(-(4:ℝ)) ∧
-    physicalL1 l⁻¹ (physicalDiv l⁻¹ Q) ≤ defectPrice M D C L / c * b^(-(3:ℝ)) := by
-  simpa only [show (1:ℝ)-4 = -3 by norm_num] using
-    shifted_error_scale hl hr hb hs hl' hr' hK hξ hA hL hlog (by norm_num : (4:ℝ) ≤ 8)
-      (by linarith) hc hmin y
 
 end CriticalNS.Pulse
 
@@ -1371,51 +1214,6 @@ theorem new_pair_energy (hl : 0 < l) (hb : 0 < b) (hr : 0 < r)
   rw [← pair_value_exponent hb]
   ring
 
-private theorem prior_pair_energy (hl : 0 < l) (hb : 0 < b) (hr : 0 < r)
-    (hk : l*r*(1+K.rOut) < 1/2) (hξ : ‖ξ‖ = 1)
-    (hs : 0 < s) (hs' : l*s ≤ 1/100) (hK' : K'.rOut ≤ 1) (hη : ‖η‖ = 1)
-    (hcore : r*(1+K.rOut) ≤ separation b/2)
-    (hsep : l * separation b ≤ flatDist x y)
-    (hA : |A| * r^3 ≤ P * τ b) (hs₀ : s ≤ b^(-ρ_s)) (hB : |B| * s ≤ Q * √b) :
-    |∫ t, ⟪(B • profile l s K' η y) t, (A • profile l r K ξ x) t⟫ ∂boxVolume l| ≤
-      crossValueCost * P * Q * b^(-smallPriorVelDecay) := by
-  have hd := separation_pos hb
-  have hP := nonneg_of_mul_nonneg_left ((show 0 ≤ |A| * r^3 by positivity).trans hA) (τ_pos hb)
-  have hc := crossValueCost_pos
-  have ht := τ_pos hb
-  refine (separated_energy hl hr hk hξ hs hs' hK' hη hd hcore hsep A B).trans ?_
-  refine (mul_le_mul (mul_le_mul_of_nonneg_left hA hc.le)
-    (div_le_div_of_nonneg_right (prior_moments hb hs hs₀ hB).1 (pow_pos hd _).le)
-    (by positivity) (by positivity)).trans_eq ?_
-  rw [mul_div_assoc Q, (prior_core_near hb).1, ← (prior_new_exponents hb).1]
-  ring
-
-private theorem broad_pair_energy (hl : 0 < l) (hb : 0 < b) (hr : 0 < r)
-    (hk : l*r*(1+K.rOut) < 1/2) (hξ : ‖ξ‖ = 1)
-    (hu : SmoothSlice u) (hum : (∫ t, u t ∂dx) = 0) (hud : divergenceX u = 0)
-    (hF : ∀ t, ‖u t‖ ≤ F * b^driftVelExp) (hA : |A| * r^3 ≤ P * τ b) (x : Torus) :
-    |∫ t, ⟪u t, (A • profile l r K ξ x) t⟫ ∂boxVolume l| ≤
-      2*π * P * F * b^(-driftEnergyDecay) := by
-  have hF₀ := (norm_nonneg _).trans (hF 0)
-  refine (local_pair_bound hl hr hk hξ hu hum hud (fun t _ => hF t) A).trans ?_
-  refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hA
-    (by positivity : 0 ≤ 2*π)) hF₀).trans_eq ?_
-  rw [← (drift_exponents hb).1]
-  ring
-
-private theorem correction_pair_energy (hl : 0 < l) (hb : 0 < b) (hr : 0 < r)
-    (hk : l*r*(1+K.rOut) < 1/2) (hξ : ‖ξ‖ = 1)
-    (hu : SmoothSlice u) (hum : (∫ t, u t ∂dx) = 0) (hud : divergenceX u = 0)
-    (hF : ∀ t, ‖u t‖ ≤ F) (hA : |A| * r^3 ≤ P * τ b) (x : Torus) :
-    |∫ t, ⟪u t, (A • profile l r K ξ x) t⟫ ∂boxVolume l| ≤
-      2*π * P * F * b^(-(3/2:ℝ)) := by
-  have hF₀ := (norm_nonneg _).trans (hF 0)
-  refine (local_pair_bound hl hr hk hξ hu hum hud (fun t _ => hF t) A).trans ?_
-  refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hA
-    (by positivity : 0 ≤ 2*π)) hF₀).trans_eq ?_
-  rw [τ_rpow hb]
-  ring
-
 end CriticalNS.Pulse
 
 end Shard_PulsePairing
@@ -1720,79 +1518,6 @@ theorem pulse_extension {F : Type*} [NormedAddCommGroup F]
   exact mul_le_mul_of_nonneg_left (by simpa using! (LipschitzWith.projIcc hab).dist_le_mul s t)
     C.coe_nonneg
 
-private theorem window_lip_global {F : Type*} [MetricSpace F] {u : ℝ → F} {C : ℝ≥0}
-    (hc : Continuous u)
-    (h : ∀ t : ℝ, ∀ᶠ s in 𝓝 t, dist (u s) (u t) ≤ (C:ℝ) * dist s t) :
-    LipschitzWith C u := by
-  have ho (a b : ℝ) (hab : a ≤ b) : dist (u b) (u a) ≤ C * dist b a := by
-    let S := {x | dist (u x) (u a) ≤ C * dist x a}
-    have hs : IsClosed S := isClosed_le (hc.dist continuous_const)
-      (continuous_const.mul (continuous_id.dist continuous_const))
-    refine (hs.inter isClosed_Icc).Icc_subset_of_forall_mem_nhdsWithin
-      (show a ∈ S by simp [S]) ?_ (right_mem_Icc.mpr hab)
-    rintro t ⟨ht,ht',_⟩
-    change dist (u t) (u a) ≤ C * dist t a at ht
-    filter_upwards [(h t).filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with s hs hst
-    change t < s at hst
-    refine (dist_triangle _ (u t) _).trans ((add_le_add hs ht).trans_eq ?_)
-    rw [← mul_add,Real.dist_eq, Real.dist_eq, Real.dist_eq, abs_of_pos (sub_pos.mpr hst),
-      abs_of_nonneg (sub_nonneg.mpr ht'), abs_of_nonneg (sub_nonneg.mpr (ht'.trans hst.le))]
-    ring
-  refine LipschitzWith.of_dist_le_mul fun s t => ?_
-  rcases le_total t s with hts|hst
-  · exact ho t s hts
-  rw [dist_comm,dist_comm s]
-  exact ho s t hst
-
-private theorem overlap_modulus {F ι : Type*} [NormedAddCommGroup F]
-    (I : Finset ι) (u : ι → ℝ → F) (J : ℝ → Finset ι) (C : ι → ℝ≥0) (M : ℝ≥0)
-    (h : ∀ i ∈ I, LipschitzWith (C i) (u i))
-    (hC : ∀ s, ∑ i ∈ J s, C i ≤ M)
-    (hzero : ∀ i ∈ I, ∀ t, i ∉ J t → ∀ᶠ s in 𝓝 t, u i s = 0) :
-    ∀ t : ℝ, ∀ᶠ s in 𝓝 t,
-      dist (∑ i ∈ I, u i s) (∑ i ∈ I, u i t) ≤ (M:ℝ) * dist s t := by
-  intro t
-  classical
-  have h_ev : ∀ᶠ s in 𝓝 t, ∀ i ∈ I, i ∉ J t → u i s = 0 := by
-    rw [Filter.eventually_all_finset]
-    intro i hi
-    by_cases hiJ : i ∈ J t
-    · exact Eventually.of_forall fun _ hnot => (hnot hiJ).elim
-    · exact (hzero i hi t hiJ).mono fun _ hs _ => hs
-  have ht : ∀ i ∈ I, i ∉ J t → u i t = 0 := h_ev.self_of_nhds
-  refine h_ev.mono fun s hs => ?_
-  rw [dist_eq_norm, ← Finset.sum_sub_distrib]
-  have h_eq : ∑ i ∈ I, (u i s - u i t) = ∑ i ∈ I ∩ J t, (u i s - u i t) := by
-    refine (Finset.sum_subset Finset.inter_subset_left ?_).symm
-    intro i hi hnot
-    have hiJ : i ∉ J t := fun hJ => hnot (Finset.mem_inter.mpr ⟨hi, hJ⟩)
-    rw [hs i hi hiJ, ht i hi hiJ, sub_self]
-  rw [h_eq]
-  calc
-    ‖∑ i ∈ I ∩ J t, (u i s - u i t)‖
-      ≤ ∑ i ∈ I ∩ J t, ‖u i s - u i t‖ := norm_sum_le _ _
-    _ ≤ ∑ i ∈ I ∩ J t, (C i : ℝ) * dist s t := by
-      refine Finset.sum_le_sum fun i hi => ?_
-      rw [← dist_eq_norm]
-      exact (h i (Finset.mem_of_mem_inter_left hi)).dist_le_mul s t
-    _ ≤ ∑ i ∈ J t, (C i : ℝ) * dist s t := by
-      refine Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right ?_
-      intro i _ _
-      positivity
-    _ = (∑ i ∈ J t, (C i : ℝ)) * dist s t := (Finset.sum_mul _ _ _).symm
-    _ ≤ (M : ℝ) * dist s t := by
-      gcongr
-      exact_mod_cast hC t
-
-
-private theorem window_sum_lipschitz {F ι : Type*} [NormedAddCommGroup F]
-    (I : Finset ι) (u : ι → ℝ → F) (J : ℝ → Finset ι) (C : ι → ℝ≥0) (M : ℝ≥0)
-    (h : ∀ i ∈ I, LipschitzWith (C i) (u i))
-    (hC : ∀ s, ∑ i ∈ J s, C i ≤ M)
-    (hzero : ∀ i ∈ I, ∀ t, i ∉ J t → ∀ᶠ s in 𝓝 t, u i s = 0) :
-    LipschitzWith M (fun s => ∑ i ∈ I, u i s) :=
-  window_lip_global (continuous_finsetSum I (fun i hi => (h i hi).continuous))
-    (overlap_modulus I u J C M h hC hzero)
 
 
 end CriticalNS.Pulse

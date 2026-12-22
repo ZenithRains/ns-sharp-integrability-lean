@@ -40,18 +40,6 @@ open scoped Real ENNReal Topology RealInnerProductSpace ComplexConjugate
 @[expose] def poissonCubeSymbol (n : ℕ) (k : Axis → ℤ) : ℂ :=
   if k ∈ Fourier.frequencyCube n then Fourier.poissonSymbol k else 0
 
-private theorem poissonCube_finite (n : ℕ) : Fourier.FiniteSymbol (poissonCubeSymbol n) := by
-  refine ⟨(Fourier.frequencyCube n).finite_toSet.subset ?_, ?_⟩
-  · intro k hk
-    by_contra h
-    exact hk (ite_eq_right h)
-  · intro k
-    simp only [poissonCubeSymbol, Fourier.mem_frequencyCube, norm_neg, Fourier.poissonSymbol_conj]
-    split_ifs <;> simp
-
-private theorem poissonCubeSymbol_zero (n : ℕ) : poissonCubeSymbol n 0 = 0 := by
-  simp [poissonCubeSymbol, Fourier.poissonSymbol_zero]
-
 @[expose] def solvePoissonCube (n : ℕ) (v : Slice) : Slice :=
   Fourier.vectorMultiplier (poissonCubeSymbol n) v
 
@@ -77,19 +65,6 @@ private theorem invLapSymbol_zero (n : ℕ) : invLapSymbol n 0 = 0 := by
 
 theorem smooth_invLapCube (n : ℕ) (v : Slice) : Fourier.SmoothSlice (invLapCube n v) :=
   (invLap_finite n).smooth_vector v
-
-private theorem invLapSymbol_eq_neg_poissonCubeSymbol (n : ℕ) (k : Axis → ℤ) :
-    invLapSymbol n k = -poissonCubeSymbol n k := by
-  simp only [invLapSymbol, poissonCubeSymbol, Fourier.poissonSymbol, inv_neg]
-  split_ifs <;> simp
-
-private theorem invLapCube_eq_neg_solvePoissonCube (n : ℕ) (v : Slice) :
-    invLapCube n v = -solvePoissonCube n v := by
-  ext x i
-  change Fourier.scalarMultiplier (invLapSymbol n) (fun y => v y i) x =
-    -Fourier.scalarMultiplier (poissonCubeSymbol n) (fun y => v y i) x
-  simp only [Fourier.scalarMultiplier, Fourier.realSynthesis, Fourier.synthesis,
-    invLapSymbol_eq_neg_poissonCubeSymbol, neg_mul, tsum_neg, Complex.neg_re]
 
 @[expose] def negativeCubeSq (n : ℕ) (v : Slice) : ℝ :=
   ∑ k ∈ Fourier.frequencyCube n, (Fourier.frequencySquare k)⁻¹ * Fourier.modeEnergy v k
@@ -126,22 +101,9 @@ private theorem summable_negativeMode {v : Slice} (hv : MemLp v 2 dx) :
     (fun k => mul_le_mul_of_nonneg_right (frequencySquare_inv_le k) (Fourier.modeEnergy_nonneg v k))
     ((Regularity.hasSum_L2 hv).summable.mul_left (((2 * π) ^ 2)⁻¹))
 
-private theorem negativeCubeSq_nonneg (n : ℕ) (v : Slice) : 0 ≤ negativeCubeSq n v :=
-  Finset.sum_nonneg fun k _ =>
-    mul_nonneg (frequencySquare_inv_nonneg k) (Fourier.modeEnergy_nonneg v k)
-
 theorem negativeNormSq_nonneg (v : Slice) : 0 ≤ negativeNormSq v :=
   tsum_nonneg fun k =>
     mul_nonneg (frequencySquare_inv_nonneg k) (Fourier.modeEnergy_nonneg v k)
-
-private theorem negativeNormSq_le {v : Slice} (hv : MemLp v 2 dx) :
-    negativeNormSq v ≤ ((2 * π) ^ 2)⁻¹ * (eLpNorm v 2 dx).toReal ^ 2 := by
-  unfold negativeNormSq
-  have hsum := Regularity.hasSum_L2 hv
-  rw [← hsum.tsum_eq, ← tsum_mul_left]
-  exact (summable_negativeMode hv).tsum_le_tsum
-    (fun k => mul_le_mul_of_nonneg_right (frequencySquare_inv_le k) (Fourier.modeEnergy_nonneg v k))
-    (hsum.summable.mul_left _)
 
 private theorem modeEnergy_of_atRest {v : Slice} (h : AtRest v) (k : Axis → ℤ) :
     Fourier.modeEnergy v k = 0 := by
@@ -408,10 +370,6 @@ theorem gradInvLapSymbol_conj (j : Axis) (k : Axis → ℤ) :
 theorem hessInvLapSymbol_conj (l j : Axis) (k : Axis → ℤ) :
     hessInvLapSymbol l j (-k) = conj (hessInvLapSymbol l j k) := by
   simp [hessInvLapSymbol, Fourier.frequencySquare_neg, map_ofNat]
-
-private theorem axis_sq_le_frequencySquare (j : Axis) (k : Axis → ℤ) :
-    (2 * π * (k j : ℝ)) ^ 2 ≤ Fourier.frequencySquare k :=
-  Finset.single_le_sum (fun i _ => sq_nonneg (2 * π * (k i : ℝ))) (Finset.mem_univ j)
 
 private theorem norm_two_pi_I_mul_axis (j : Axis) (k : Axis → ℤ) :
     ‖2 * (π : ℂ) * Complex.I * k j‖ = 2 * π * |(k j : ℝ)| := by
@@ -743,25 +701,6 @@ private theorem tendsto_project_L2 {v : Slice} (hv : MemLp v 2 dx) :
     rwa [hs.tsum_eq, sub_self] at hsub
   have hrt := (Real.continuous_sqrt.tendsto 0).comp hsq
   simpa only [Function.comp_def, Real.sqrt_zero, Real.sqrt_sq ENNReal.toReal_nonneg] using hrt
-
-private theorem tendsto_invLapGrad_L6 (j : Axis) {v : Slice} (hv : MemLp v 2 dx) :
-    Tendsto (fun n =>
-        (eLpNorm (Fourier.partialSlice j (invLapCube n v) - invLapGrad j v) 6 dx).toReal)
-      atTop (𝓝 0) := by
-  refine squeeze_zero (fun _ => ENNReal.toReal_nonneg)
-    (fun n => invLapGrad_L6_sub_le n j hv) ?_
-  simpa only [mul_zero] using (tendsto_project_L2 hv).const_mul 7
-
-private theorem strongLimit_six_invLapGrad (j : Axis) {v : Slice} (hv : MemLp v 2 dx) :
-    StrongLimit dx 6 (fun n => Fourier.partialSlice j (invLapCube n v)) (invLapGrad j v) := by
-  have hm (n : ℕ) : MemLp (Fourier.partialSlice j (invLapCube n v)) 6 dx :=
-    (Fourier.smooth_partialSlice (smooth_invLapCube n v) j).memLp 6
-  have hu := memLp_six_invLapGrad j hv
-  refine ⟨hm, hu, ?_⟩
-  have h := ENNReal.tendsto_ofReal (tendsto_invLapGrad_L6 j hv)
-  rw [ENNReal.ofReal_zero] at h
-  exact h.congr' (Eventually.of_forall fun n =>
-    ENNReal.ofReal_toReal ((hm n).sub hu).eLpNorm_ne_top)
 
 theorem tendstoUniformlyOn_project_L2 {K : Set ℝ} {u : Velocity}
     (hK : IsCompact K) (hu : Distribution.StrongOn dx K u 2) :
@@ -1380,15 +1319,6 @@ private theorem solenoidal_pair_evolution_of_strongOn {T : ℝ} (hT : 0 < T) {u 
     simp [B_ext, projIcc_of_mem hT.le hr_icc]
   dsimp only at hAt hAs
   linarith
-
-private theorem solenoidal_pair_evolution {T : ℝ} (hT : 0 < T) {u : Velocity}
-    (hu : SolvesOn (Ioo 0 T) u) (hw : ContinuousWeakThreeOn (Icc 0 T) u)
-    {w : Slice} (hws : Fourier.SmoothSlice w) (hd : Fourier.divergenceX w = 0)
-    {s t : ℝ} (hs0 : 0 ≤ s) (hst : s ≤ t) (htT : t ≤ T) :
-    Regularity.pair (u t) w - Regularity.pair (u s) w =
-      ∫ r in s..t, ∑ j : Axis, Regularity.directionalPair (u r) w j :=
-  solenoidal_pair_evolution_of_strongOn hT hu (strongOn_two_Icc hw) hws hd
-    ⟨hs0, hst.trans htT⟩ ⟨hs0.trans hst, htT⟩
 
 private theorem hasDerivWithinAt_solenoidal_pair {T : ℝ} (hT : 0 < T) {u : Velocity}
     (hu : SolvesOn (Ioo 0 T) u) (hw : ContinuousWeakThreeOn (Icc 0 T) u)

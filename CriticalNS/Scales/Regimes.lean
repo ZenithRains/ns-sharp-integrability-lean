@@ -578,16 +578,6 @@ theorem eventually_scaled_lip {E : ℝ → ℝ} {K : ℝ≥0} (he : LipschitzWit
     (mul_le_mul_of_nonneg_right
       (scaled_rate K.coe_nonneg (pace.B_ge_one N n) (pace.δ_le_start hd hg N n) (hN n) hg') (abs_nonneg _))
 
-private theorem eventually_spacing_small (hd : 0 < d) (hg : 0 ≤ g) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, spacing (pace.B N n) (pace.δ d g N n) ≤ 1 := by
-  have hB : ∀ᶠ b : ℝ in atTop, d^2 ≤ b^4 :=
-    (tendsto_pow_atTop (by decide : 4 ≠ 0)).eventually (eventually_ge_atTop _)
-  filter_upwards [pace.eventually_B hB] with N hN
-  intro n
-  have hb := pace.B_pos N n
-  rw [spacing, div_le_iff₀ (by positivity), one_mul]
-  exact (pow_le_pow_left₀ (pace.δ_pos hd g N n).le (pace.δ_le_start hd hg N n) 2).trans (hN n)
-
 theorem δ_antitone (hd : 0 < d) (hg : 0 ≤ g) (N : ℕ) :
     Antitone (pace.δ d g N) := by
   apply antitone_nat_of_succ_le
@@ -606,10 +596,6 @@ theorem earlier_ratio_precise (N n : ℕ) :
   norm_num at h
   rw [← Finset.sum_div, ← div_self (pace.B_pos N n).ne',← sub_div]
   exact div_le_div_of_nonneg_right h (pace.B_pos N n).le
-
-private theorem earlier_ratio (N n : ℕ) :
-    (∑ i ∈ Finset.range n, pace.B N i / pace.B N n) ≤ 1 :=
-  (pace.earlier_ratio_precise N n).trans (sub_le_self _ (div_pos (pace.B_pos N 0) (pace.B_pos N n)).le)
 
 variable {i : ℕ}
 
@@ -657,7 +643,6 @@ theorem b_pos (ctx : StepContext pace d g₁ g₂ N n) : 0 < ctx.b := pace.B_pos
 theorem b_ge_one (ctx : StepContext pace d g₁ g₂ N n) : 1 ≤ ctx.b := pace.B_ge_one N n
 theorem a_pos (ctx : StepContext pace d g₁ g₂ N n) : 0 < ctx.a := pace.δ_pos ctx.hd g₁ N n
 theorem l_pos (ctx : StepContext pace d g₁ g₂ N n) : 0 < ctx.l := pace.L_pos ctx.hd g₁ N n
-private theorem D_pos (ctx : StepContext pace d g₁ g₂ N n) : 0 < ctx.D := one_div_pos.mpr ctx.l_pos
 theorem b_mul_l (ctx : StepContext pace d g₁ g₂ N n) : ctx.b * ctx.l = ctx.a :=
   pace.B_mul_L d g₁ N n
 theorem q₁_pos (ctx : StepContext pace d g₁ g₂ N n) : 0 < ctx.q₁ := η_pos ctx.b_pos g₁

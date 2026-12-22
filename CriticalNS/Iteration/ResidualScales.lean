@@ -301,12 +301,6 @@ theorem CorrectedStep.mono {v y U : Slice} {G : Residual} {hh : 0 < r}
   obtain ⟨hv,hy,hu,H,hH,hp⟩ := h
   exact ⟨hv,hy,hu,H,hH,hp.mono ha hs⟩
 
-private theorem CorrectedStep.inv {v y U : Slice} {G : Residual} {ℓ : ℝ}
-    (hl : 0 < l) (hℓ : 0 < ℓ)
-    (h : CorrectedStep (1/l) ν (div_pos hℓ (one_div_pos.mpr hl)) v y U G A₀ S₀) :
-    CorrectedStep l⁻¹ ν (div_pos hℓ (inv_pos.mpr hl)) v y U G A₀ S₀ := by
-  simpa only [one_div] using h
-
 variable {W H : Velocity} {A F G : ℝ → Residual} {K : ℝ≥0} {ρ P Q J : ℝ}
   {U X Y : Bands (1/l) (wavelength (1/l) k) → Velocity}
 
@@ -973,24 +967,6 @@ private theorem eventual_price_restore (hr : 0 ≤ r) (hd : 0 < d) (hgh : g < h)
     with N hN hp
   intro n F hf
   exact budget_next hN hd hf (hp n)
-
-private theorem eventual_restore (hr : occupationExp < r) (hd : 0 < d) (Q : ℝ) {U : ℝ}
-    (hU : 0 ≤ U) (hX : 0 ≤ X) (hK : r + shellExp < K) :
-    ∀ᶠ N in atTop, ∀ n : ℕ,
-      (1 + X * m N n ^ 9 + 48 * gridLaplaceCost Q) * B K N n ≤ B K N (n + 1) ∧
-      ∀ F : Residual,
-        DualPrice (1 / L d γ₁ K N n) F (gridStepForce Q U * m N n ^ shellExp)
-          (gridStepStress Q U * m N n ^ 4 * η (B K N n) γ₂) →
-        residualBudget (B K N (n + 1)) (δ d γ₁ K N (n + 1)) (B K N n • F) ≤
-          ENNReal.ofReal (ρ r N (n + 1)) := by
-  have hr₀ : 12 < r := by unfold occupationExp at hr; linarith [one_lt_shellExp]
-  filter_upwards [eventual_laplace_factor Q hX 9 (by push_cast; linarith [one_lt_shellExp]),
-    eventual_price_restore (r := r) (j := 4) (by linarith) hd γ₁_lt_γ₂ (gridStepForce_nonneg Q hU)
-      (gridStepStress_nonneg Q hU) shellExp_pos.le (by linarith)]
-    with N hl hf
-  intro n
-  refine ⟨hl n, fun F hF => hf n F ?_⟩
-  simpa only [show (4 : ℝ) = (↑(4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast] using hF
 
 end CriticalNS.Slow
 

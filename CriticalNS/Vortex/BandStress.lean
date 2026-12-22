@@ -626,16 +626,6 @@ theorem exists_separated_translation :
     exact le_of_not_gt fun hlt => he (Or.inr (Or.inr
       (mem_iUnion₂.mpr ⟨i, hi, hy, s, t, g, k, hlt⟩)))
 
-/-- Drift errors of the two centers are subtracted directly from the ideal separation. -/
-private theorem separation_after_drift (g h : Gamma) {x x' y y' : Vec} {d e f : ℝ}
-    (hx : dist x x' ≤ e) (hy : dist y y' ≤ f)
-    (hd : d + e + f ≤ dist (rotate g x) (rotate h y)) :
-    d ≤ dist (rotate g x') (rotate h y') := by
-  have h₁ := dist_triangle (rotate g x) (rotate g x') (rotate h y)
-  have h₂ := dist_triangle (rotate g x') (rotate h y') (rotate h y)
-  rw [(rotate g).isometry.dist_eq] at h₁
-  rw [(rotate h).isometry.dist_eq, dist_comm y' y] at h₂
-  linarith
 end CriticalNS.Rotations
 
 end Shard_RotationVolume
@@ -740,18 +730,6 @@ private theorem argument_bound_scaled {s : ℝ} (hs : 0 < s) (hsb : s ≤ b) {x 
     convert hb' using 1
     field_simp
 
-
-private theorem argument_bound_of_le {s : ℝ} (hs : 0 < s) (hsb : s ≤ b) {x : Vec} (hx : s ≤ ‖x‖)
-    {i n : ℕ} (hi : 1 ≤ i) (hn : i ≤ n) (a : ℝ) :
-    ‖iteratedFDeriv ℝ i (fun y : Vec => (‖y‖-a)/b) x‖ ≤ (jetCost n / s)^i := by
-  have h := jetCost_ge n
-  exact (argument_bound_scaled hs hsb hx hi hn a).trans
-    (mul_le_of_le_one_left (by positivity) ((div_le_one (hs.trans_le hsb)).mpr hsb))
-
-private theorem argument_bound (hb : 0 < b) {x : Vec} (hx : b ≤ ‖x‖)
-    {i n : ℕ} (hi : 1 ≤ i) (hn : i ≤ n) (a : ℝ) :
-    ‖iteratedFDeriv ℝ i (fun y : Vec => (‖y‖-a)/b) x‖ ≤ (jetCost n / b)^i :=
-  argument_bound_of_le hb le_rfl hx hi hn a
 
 /-! Setting t^n = s/b ensures that each lower-order derivative of the inner function retains at least one factor of s/b. -/
 theorem shell_bound_scaled {s : ℝ} (hs₀ : 0 < s) (hsa : s ≤ a) (hsb : s ≤ b)
@@ -931,10 +909,6 @@ theorem cutoff_zero (hb : 0 < b) {x : Torus} (hx : a + b ≤ D * flatDist x 0) :
   simp [cutoff,profile,Real.smoothTransition.one_of_one_le
     ((one_le_div hb).mpr (by linarith : b ≤ D * flatDist x 0 - a))]
 
-private theorem cutoff_outside (hD : 0 < D) (hb : 0 < b) (x : Torus) (hx : (a+b)/D < flatDist x 0) :
-    cutoff D a b x = 0 :=
-  cutoff_zero hb ((div_lt_iff₀' hD).mp hx).le
-
 theorem cutoff_act (D a b : ℝ) (g : Gamma) (x : Torus) :
     cutoff D a b (act g x) = cutoff D a b x := by
   have h := flatDist_act g x 0
@@ -995,54 +969,11 @@ private theorem cutoff_partials (hD : 0 < D) (hb : 0 < b) (hba : b ≤ a) (hr : 
     |partials js (cutoff D a b) x| ≤ cost js.length * (D/b)^js.length :=
   cutoff_partials_of_le hD hb hba le_rfl hr js x
 
-private theorem cutoff_physical_scaled {s : ℝ} (hD : 0 < D) (hs₀ : 0 < s) (hsa : s ≤ a) (hsb : s ≤ b)
-    (hr : (a+b)/D < 1/2) (js : List Axis) (hj : js.length ≠ 0) (x : Torus) :
-    |(D^js.length)⁻¹ * partials js (cutoff D a b) x| ≤
-      s/b * (cost js.length / s^js.length) := by
-  rw [abs_mul, abs_of_pos (by positivity : 0 < (D^js.length)⁻¹)]
-  refine (mul_le_mul_of_nonneg_left (cutoff_partials_scaled hD hs₀ hsa hsb hr js hj x)
-    (by positivity : 0 ≤ (D^js.length)⁻¹)).trans_eq ?_
-  rw [div_pow]
-  field_simp
-
-private theorem cutoff_physical_of_le {s : ℝ} (hD : 0 < D) (hs₀ : 0 < s) (hsa : s ≤ a) (hsb : s ≤ b)
-    (hr : (a+b)/D < 1/2)
-    (js : List Axis) (x : Torus) :
-    |(D^js.length)⁻¹ * partials js (cutoff D a b) x| ≤ cost js.length / s^js.length := by
-  rw [abs_mul, abs_of_pos (by positivity : 0 < (D^js.length)⁻¹)]
-  refine (mul_le_mul_of_nonneg_left (cutoff_partials_of_le hD hs₀ hsa hsb hr js x) (by positivity :
-    0 ≤ (D^js.length)⁻¹)).trans_eq ?_
-  rw [div_pow]
-  field_simp
-
-private theorem cutoff_physical (hD : 0 < D) (hb : 0 < b) (hba : b ≤ a) (hr : (a+b)/D < 1/2)
-    (js : List Axis) (x : Torus) :
-    |(D^js.length)⁻¹ * partials js (cutoff D a b) x| ≤ cost js.length / b^js.length :=
-  cutoff_physical_of_le hD hb hba le_rfl hr js x
-
 /-! Across the entire admissible range of radii, the worst-case ratio is b/a = 17/10. -/
 theorem min_width_ge {R : ℝ} (hb : 0 ≤ b) (ha : R/3 ≤ a) (hout : a+b ≤ 9*R/10) :
     (10/17)*b ≤ min a b := by
   exact le_min (by linarith) (by linarith)
 
-private theorem cutoff_physical_wide {R : ℝ} (hD : 0 < D) (hb : 0 < b)
-    (ha : R/3 ≤ a) (hout : a+b ≤ 9*R/10) (hr : (a+b)/D < 1/2)
-    (js : List Axis) (x : Torus) :
-    |(D^js.length)⁻¹ * partials js (cutoff D a b) x| ≤
-      (17/10 : ℝ)^(js.length-1) * (cost js.length / b^js.length) := by
-  have h := le_min_iff.mp (min_width_ge hb.le ha hout)
-  by_cases hj : js.length = 0
-  · simpa only [hj,Nat.zero_sub,pow_zero,div_one,one_mul] using
-      cutoff_physical_of_le hD (by positivity : 0 < (10/17)*b) h.1 h.2 hr js x
-  refine (cutoff_physical_scaled hD (by positivity : 0 < (10/17)*b) h.1 h.2 hr js hj x).trans_eq ?_
-  rw [mul_div_cancel_right₀ _ hb.ne',mul_pow,div_mul_eq_div_div,
-    div_eq_mul_inv _ ((10/17)^js.length),← inv_pow,inv_div]
-  generalize hn : js.length = n at *
-  cases n with
-  | zero => contradiction
-  | succ n =>
-    rw [Nat.add_sub_cancel,pow_succ]
-    ring
 end CriticalNS.Radial
 
 end Shard_RadialCutoff

@@ -279,11 +279,6 @@ theorem heatSymbol_zero (r : ℝ) (m : (Axis → ℤ) → ℂ) : heatSymbol r 0 
   funext k
   simp [heatSymbol]
 
-private theorem heatSymbol_add (r τ s : ℝ) (m : (Axis → ℤ) → ℂ) :
-    heatSymbol r (τ+s) m = heatSymbol r τ (heatSymbol r s m) := by
-  funext k
-  simp only [heatSymbol, mul_add, neg_add, Real.exp_add, mul_smul]
-
 theorem heatSymbol_physical (m : (Axis → ℤ) → ℂ) (d D ν t : ℝ) (hd : d ≠ 0) (k : Axis → ℤ) :
     heatSymbol (d/D) (ν*t/d^2) m k =
       Real.exp (-(frequencySquare k * (ν*t/D^2))) • m k := by
@@ -445,13 +440,6 @@ theorem FiniteSymbol.abs_partial_heat (hm : FiniteSymbol m) (h : AnnularSupport 
     rw [he, norm_smul, Real.norm_eq_abs, abs_div, abs_of_pos (pow_pos hr _)]
     exact mul_le_mul_of_nonneg_left ((h.derivs js).damped_bound hb hτ _)
       (div_nonneg (abs_nonneg _) (pow_nonneg hr.le _))
-
-private theorem FiniteSymbol.abs_partial_heat_of_bound (hm : FiniteSymbol m) (h : AnnularSupport χ)
-    (hr : 0 < r) (hτ : 0 ≤ τ) (hs : ∀ k, m k = A • χ (scaledFrequency r k))
-    (js : List Axis) {M : ℝ} (hb : ∀ ξ, ‖χ ξ‖ ≤ M) (x : Torus) :
-    |partials js (kernel (heatSymbol r τ m)) x| ≤
-      (3/(π*r))^3 * (|A| / r ^ js.length * (2^js.length * M * Real.exp (-(τ/4)))) :=
-  hm.abs_partial_heat h hr hτ hs js (h.derivs_bound hb js) x
 
 theorem norm_bandProfile_le (ξ : Vec) : ‖bandProfile ξ‖ ≤ 1 := by
   rw [bandProfile, Complex.norm_of_nonneg (annular_nonneg _)]
@@ -709,10 +697,6 @@ theorem window_nonneg (t : ℝ) : 0 ≤ window t :=
 theorem window_le_one (t : ℝ) : window t ≤ 1 :=
   (mul_le_of_le_one_right (wing_nonneg t) (Real.cos_le_one _)).trans (Real.cos_le_one _)
 
-private theorem window_one {t : ℝ} (ht : |t| ≤ 3/8) : window t = 1 := by
-  obtain ⟨h₁,h₂⟩ := abs_le.mp ht
-  rw [window, wing_one h₂, wing_one (by linarith), mul_one]
-
 theorem window_zero {t : ℝ} (ht : 5/8 ≤ |t|) : window t = 0 := by
   rcases le_abs.mp ht with h | h
   · rw [window, wing_zero h, zero_mul]
@@ -736,10 +720,6 @@ private theorem window_compact : HasCompactSupport window :=
 
 theorem window_lipschitz : ∃ C, LipschitzWith C window :=
   ContDiff.lipschitzWith_of_hasCompactSupport window_compact window_smooth (by simp)
-
-private theorem window_partition (s : ℝ) : ∑' j : ℤ, window (s-j)^2 = 1 :=
-  shift_partition (fun t => window t^2) (fun t h => by simp [window_zero (by linarith : 5/8 ≤ |t|)])
-    (fun _ => window_pair) s
 
 /-! Rescaling the same window yields the primary pulse with support radius 5/24 < 1/4. -/
 @[expose] def primaryWindow (t : ℝ) := window (3 * t)
@@ -767,21 +747,9 @@ theorem primaryWindow_zero {t : ℝ} (ht : 1/4 ≤ |t|) : primaryWindow t = 0 :=
 theorem window_off {t : ℝ} (ht : 2/3 ≤ |t|) : window t = 0 :=
   window_zero (by linarith)
 
-private theorem window_flat {t : ℝ} (ht : |t| ≤ 1/3) : window t = 1 :=
-  window_one (by linarith)
-
 private theorem window_disjoint {s : ℝ} {i j : ℤ} (hij : i ≠ j) (hi : |s-i| ≤ 2/3) :
     primaryWindow (s-j) = 0 :=
   primaryWindow_zero (le_of_not_gt (fun h => hij (same_cell hi h.le)))
-
-private theorem window_on_grid {s S : ℝ} (hs : |s| ≤ S) :
-    ∑ j ∈ grid S, window (s-j)^2 = 1 :=
-  shift_finite (fun t => window t^2)
-    (fun t h => by simp [window_zero (by linarith : 5/8 ≤ |t|)])
-    (fun _ => window_pair) (adjacent_grid hs)
-
-private theorem primaryWindow_lipschitz : ∃ C, LipschitzWith C primaryWindow :=
-  ContDiff.lipschitzWith_of_hasCompactSupport primaryWindow_compact primaryWindow_smooth (by simp)
 
 theorem primaryWindow_sq_lipschitz : ∃ C, LipschitzWith C (fun t => primaryWindow t ^ 2) :=
   ContDiff.lipschitzWith_of_hasCompactSupport
@@ -922,16 +890,6 @@ private theorem FiniteSymbol.heat_equation (hm : FiniteSymbol m) (r b t : ℝ) (
   rw [timeSymbol_zero, zero_add, hm.heat_time_laplacian] at h
   exact h
 
-private theorem FiniteSymbol.physical_heat_equation (hm : FiniteSymbol m)
-    (d D ν t : ℝ) (hd : d ≠ 0) (x : Torus) :
-    HasDerivAt (fun s => kernel (heatSymbol (d/D) ((ν/d^2)*s) m) x)
-      (ν/D^2 * laplacianX (kernel (heatSymbol (d/D) ((ν/d^2)*t) m)) x) t := by
-  have h := hm.heat_equation (d/D) (ν/d^2) t x
-  have he : (d/D)^2 * (ν/d^2) = ν/D^2 := by
-    rw [div_pow, div_mul_div_comm, mul_comm (D^2), mul_div_mul_left _ _ (pow_ne_zero _ hd)]
-  rw [he] at h
-  exact h
-
 private theorem AnnularSupport.exists_heat_deriv_L1 (h : AnnularSupport χ) (hχ : ContDiff ℝ ∞ χ)
     (hc : c < 1/4) (i : ℕ) (js : List Axis) :
     ∃ C > (0 : ℝ), ∀ {r b t A : ℝ} {m : (Axis → ℤ) → ℂ},
@@ -1069,33 +1027,6 @@ theorem primary_small (hw : ∀ j ∈ J, w j ∈ Icc (0:ℝ) (1/16)) (s : ℝ) :
   refine (mul_le_of_le_one_right (hw j hj).1 ?_).trans (hw j hj).2
   nlinarith [window_nonneg (3*(s-j)), window_le_one (3*(s-j))]
 
-private theorem primary_lip_upper (hw : ∀ j ∈ J, w j ∈ Icc (0:ℝ) (1/16))
-    {L : NNReal} (hL : LipschitzWith L (fun s => primaryWindow s ^ 2)) (s t : ℝ) :
-    primary J w s - primary J w t ≤ (L:ℝ) / 16 * |s-t| := by
-  by_cases ha : primary J w s = 0
-  · rw [ha]
-    exact le_trans (sub_nonpos.mpr (primary_nonneg (fun j hj => (hw j hj).1) _)) (by positivity)
-  obtain ⟨j, hj, _, h⟩ := primary_active ha
-  rw [primary_local hj (by linarith : |s-j| ≤ 2/3)]
-  have ht : w j * primaryWindow (t-j)^2 ≤ primary J w t :=
-    Finset.single_le_sum (f := fun k : ℤ => w k * primaryWindow (t-k)^2)
-      (fun k hk => mul_nonneg (hw k hk).1 (sq_nonneg _)) hj
-  have hle := hL.dist_le_mul (s-j) (t-j)
-  simp only [Real.dist_eq, sub_sub_sub_cancel_right] at hle
-  refine (sub_le_sub_left ht _).trans ?_
-  rw [← mul_sub]
-  refine (mul_le_mul_of_nonneg_left ((le_abs_self _).trans hle) (hw j hj).1).trans ?_
-  calc
-    _ ≤ 1/16 * (L * |s-t|) := mul_le_mul_of_nonneg_right (hw j hj).2 (by positivity)
-    _ = _ := by ring
-
-private theorem primary_lip (hw : ∀ j ∈ J, w j ∈ Icc (0:ℝ) (1/16))
-    {L : NNReal} (hL : LipschitzWith L (fun s => primaryWindow s ^ 2)) (s t : ℝ) :
-    |primary J w s - primary J w t| ≤ (L:ℝ) / 16 * |s-t| := by
-  refine abs_sub_le_iff.mpr ⟨primary_lip_upper hw hL s t, ?_⟩
-  rw [abs_sub_comm s t]
-  exact primary_lip_upper hw hL t s
-
 /-! Each cell with positive weight needs only one high-energy point. -/
 private theorem primary_clearance {e : ℝ → ℝ}
     (he : ∀ s t, |e s - e t| ≤ (1/4) * |s-t|)
@@ -1128,27 +1059,6 @@ theorem primary_summed (hm : 0 < γ) {τ : ℝ} (ht : 0 < τ) (m : ℕ) (C : ℝ
 
 @[expose] def fillValue (η : ℝ) (e d : ℝ → ℝ) (J : Finset ℤ) (w : ℤ → ℝ) (s : ℝ) :=
   Energy.fill η (e s) (d s) (primary J w s)
-
-/-- Here s is measured in cell-length units; assuming e has rate of change O(√η) suffices for a uniform low-regime bound. -/
-private theorem fillValue_lip {η K L₀ : ℝ} {e d : ℝ → ℝ} {L : NNReal}
-    (hη : 0 < η) (hsmall : η ≤ 1/16)
-    (hK₀ : 0 ≤ K)
-    (hK : ∀ a b : ℝ, |Real.smoothTransition a - Real.smoothTransition b| ≤ K * |a-b|)
-    (hL : LipschitzWith L (fun s => primaryWindow s ^ 2))
-    (hw : ∀ j ∈ J, w j ∈ Icc (0:ℝ) (1/16))
-    (hg : ∀ s, min (e s) 1 ≤ d s ∧ d s ≤ 10 ∧ (e s ≤ 1 → d s = e s))
-    (he : ∀ s t, |e s - e t| ≤ √η * |s-t|)
-    (hd : ∀ s t, |d s - d t| ≤ L₀ * |s-t|)
-    (hj : ∀ j ∈ J, w j ≠ 0 → ∃ t : ℝ, |t-j| ≤ 1/2 ∧ 2 < e t) (s t : ℝ) :
-    |fillValue η e d J w s - fillValue η e d J w t| ≤
-      (9 * ((3*K+1)/2 + L₀) + L/16) * |s-t| := by
-  have hr : √η ≤ 1/4 := by nlinarith [Real.sq_sqrt hη.le]
-  have he' (s t : ℝ) := (he s t).trans (mul_le_mul_of_nonneg_right hr (abs_nonneg _))
-  have h := Energy.fill_rate (I := univ) hη hsmall hK₀ hK (fun s _ => hg s)
-    (fun s _ => primary_conditions hw he' hj s) (fun s _ t _ => he s t)
-    (fun s _ t _ => hd s t) (fun s _ t _ => primary_lip hw hL s t) s trivial t trivial
-  rw [show (3*K+1)*√η/(2*√η) = (3*K+1)/2 by field_simp] at h
-  exact h
 
 
 end CriticalNS.Pulse
@@ -1199,47 +1109,6 @@ theorem FiniteSymbol.hasDerivAt_vectorDensity (hm : FiniteSymbol m) (hu : Integr
   simp_rw [((hm.time _ _ _).heat _ _).vectorDensity_apply hu]
   exact hm.hasDerivAt_scalarDensity (integrable_coord hu j) r b t i x
 
-private theorem FiniteSymbol.iteratedDeriv_scalarDensity (hm : FiniteSymbol m) (hf : Integrable f μ)
-    (r b : ℝ) (i : ℕ) (x : Torus) :
-    iteratedDeriv i (fun s : ℝ => scalarDensity (heatSymbol r (b*s) m) μ f x) =
-      fun t => scalarDensity (heatSymbol r (b*t) (timeSymbol r b i m)) μ f x := by
-  induction i with
-  | zero => rw [iteratedDeriv_zero, timeSymbol_zero]
-  | succ i ih =>
-    rw [iteratedDeriv_succ, ih]
-    exact funext fun t => (hm.hasDerivAt_scalarDensity hf r b t i x).deriv
-
-private theorem FiniteSymbol.iteratedDeriv_vectorDensity (hm : FiniteSymbol m) (hu : Integrable u μ)
-    (r b : ℝ) (i : ℕ) (x : Torus) :
-    iteratedDeriv i (fun s : ℝ => vectorDensity (heatSymbol r (b*s) m) μ u x) =
-      fun t => vectorDensity (heatSymbol r (b*t) (timeSymbol r b i m)) μ u x := by
-  induction i with
-  | zero => rw [iteratedDeriv_zero, timeSymbol_zero]
-  | succ i ih =>
-    rw [iteratedDeriv_succ, ih]
-    exact funext fun t => (hm.hasDerivAt_vectorDensity hu r b t i x).deriv
-
-private theorem FiniteSymbol.mixed_scalarDensity (hm : FiniteSymbol m) (hf : Integrable f μ)
-    (r b : ℝ) (i : ℕ) (js : List Axis) (x : Torus) (t : ℝ) :
-    iteratedDeriv i (fun s : ℝ => partials js (scalarDensity (heatSymbol r (b*s) m) μ f) x) t =
-      scalarDensity (derivsSymbol js (heatSymbol r (b*t) (timeSymbol r b i m))) μ f x := by
-  simp_rw [(hm.heat _ _).partials_scalarDensity hf, ← heatSymbol_derivs,
-    (hm.derivs _).iteratedDeriv_scalarDensity hf, timeSymbol_derivs]
-
-private theorem FiniteSymbol.mixed_vectorDensity (hm : FiniteSymbol m) (hu : Integrable u μ)
-    (r b : ℝ) (i : ℕ) (js : List Axis) (x : Torus) (t : ℝ) :
-    iteratedDeriv i (fun s : ℝ => partialsSlice js (vectorDensity (heatSymbol r (b*s) m) μ u) x) t =
-      vectorDensity (derivsSymbol js (heatSymbol r (b*t) (timeSymbol r b i m))) μ u x := by
-  simp_rw [(hm.heat _ _).partials_vectorDensity hu, ← heatSymbol_derivs,
-    (hm.derivs _).iteratedDeriv_vectorDensity hu, timeSymbol_derivs]
-
-private theorem FiniteSymbol.smooth_mixed_vectorDensity (hm : FiniteSymbol m) (hu : Integrable u μ)
-    (r b : ℝ) (i : ℕ) (js : List Axis) (t : ℝ) :
-    SmoothSlice (fun x => iteratedDeriv i
-      (fun s : ℝ => partialsSlice js (vectorDensity (heatSymbol r (b*s) m) μ u) x) t) := by
-  simp_rw [hm.mixed_vectorDensity hu]
-  exact (((hm.time _ _ _).heat _ _).derivs _).smooth_vectorDensity hu
-
 
 
 private theorem FiniteSymbol.heat_equation_scalarDensity (hm : FiniteSymbol m) (hf : Integrable f μ)
@@ -1285,19 +1154,6 @@ theorem AnnularSupport.exists_mixed_L1 (h : AnnularSupport χ) (hχ : ContDiff �
   simp_rw [hm.kernel_mixed]
   exact hL hm hr ht hs
 
-private theorem AnnularSupport.exists_density_L1 (h : AnnularSupport χ) (hχ : ContDiff ℝ ∞ χ)
-    (hc : c < 1/4) (i : ℕ) (js : List Axis) :
-    ∃ C > (0 : ℝ), ∀ {r b t A : ℝ} {m : (Axis → ℤ) → ℂ},
-      FiniteSymbol m → 0 < r → 0 ≤ b*t → (∀ k, m k = A • χ (scaledFrequency r k)) →
-      ∀ {μ : Measure Torus} [SFinite μ] {u : Slice}, Integrable u μ →
-      (∫ x, ‖vectorDensity (mixedHeatSymbol r b t i js m) μ u x‖ ∂dx) ≤
-        |A| * |b|^i * (C * Real.exp (-(c * (b*t)))) / r ^ js.length * ∫ y, ‖u y‖ ∂μ := by
-  obtain ⟨C, hC, hL⟩ := h.exists_mixed_L1 hχ hc i js
-  refine ⟨C, hC, ?_⟩
-  intro r b t A m hm hr ht hs μ _ u hu
-  exact ((hm.mixed _ _ _ _ _).integral_norm_density hu).trans
-    (mul_le_mul_of_nonneg_right (hL hm hr ht hs) (integral_nonneg fun _ => norm_nonneg _))
-
 theorem FiniteSymbol.abs_kernel_mixed (hm : FiniteSymbol m) (h : AnnularSupport χ)
     (hr : 0 < r) (ht : 0 ≤ b*t) (hs : ∀ k, m k = A • χ (scaledFrequency r k))
     (i : ℕ) (js : List Axis) {M : ℝ} (hb : ∀ ξ, ‖derivsProfile js (timeProfile i χ) ξ‖ ≤ M)
@@ -1306,14 +1162,6 @@ theorem FiniteSymbol.abs_kernel_mixed (hm : FiniteSymbol m) (h : AnnularSupport 
       (3/(π*r))^3 * (|A| * |b|^i / r^js.length * (M * Real.exp (-(b*t/4)))) := by
   rw [hm.kernel_mixed]
   exact hm.abs_heat_deriv h hr ht hs i js hb x
-
-private theorem FiniteSymbol.norm_density_mixed (hm : FiniteSymbol m) (h : AnnularSupport χ)
-    (hr : 0 < r) (ht : 0 ≤ b*t) (hs : ∀ k, m k = A • χ (scaledFrequency r k))
-    (i : ℕ) (js : List Axis) {M : ℝ} (hb : ∀ ξ, ‖derivsProfile js (timeProfile i χ) ξ‖ ≤ M)
-    (hu : Integrable u μ) (x : Torus) :
-    ‖vectorDensity (mixedHeatSymbol r b t i js m) μ u x‖ ≤
-      (3/(π*r))^3 * (|A| * |b|^i / r^js.length * (M * Real.exp (-(b*t/4)))) * ∫ y, ‖u y‖ ∂μ :=
-  norm_density_of_bound hu (hm.abs_kernel_mixed h hr ht hs i js hb) x
 
 end CriticalNS.Fourier
 
@@ -1396,29 +1244,6 @@ theorem gap_next (ha : 0 < a) (hη : 0 < η') (hs : η' ≤ 1/16)
     rw [← min_div_div_right ha.le, mul_div_cancel_left₀ _ ha.ne']] at h'
   refine ⟨hz, (div_le_div_iff_of_pos_right ha).mp h'.1, ?_⟩
   linarith [(div_le_iff₀ ha).mp h'.2]
-
-private theorem scaled_gap_all (hE : LipEnergy E) (hstart : d = 1 + supEnergy E)
-    (hs : ∀ n, η (B N n) g ≤ 1/16) {A : ℕ → ℝ → ℝ}
-    (h₀ : ∀ t, A 0 t = 0)
-    (hz : ∀ n t, E t ≤ 2*δ d g N (n+1) → A (n+1) t = 0)
-    (herr : ∀ n t, 2*δ d g N (n+1) < E t →
-      |(A (n+1) t-A n t)/δ d g N n -
-        target (η (B N n) g) (E t/δ d g N n) ((E t-A n t)/δ d g N n)^2| ≤
-        η (B N n) g/10) (n : ℕ) (t : ℝ) : gap (E t) (δ d g N n) (A n t) := by
-  have hd := hstart.symm ▸ start_pos hE
-  induction n with
-  | zero => rw [δ_zero, hstart, h₀]; exact initial_gap hE t
-  | succ n ih =>
-    rw [δ_succ]
-    apply gap_next (δ_pos hd g N n) (η_pos (B_pos N n) g) (hs n) ih
-    · simpa only [δ_succ, η] using hz n t
-    · simpa only [δ_succ, η] using herr n t
-
-private theorem gap_to_closure (hE : LipEnergy E) (hd : 0 < d) {u : Velocity}
-    (h : gap (E t) (δ d g N n) (energy u t)) :
-    0 ≤ E t - energy u t ∧ E t - energy u t ≤ 10 * (B N n * L d g N n) := by
-  rw [B_mul_L]
-  exact ⟨(le_min (hE.nonneg t) (δ_pos hd g N n).le).trans h.2.1, h.2.2⟩
 
 
 /-- Arbitrary s, including outside the retained time interval; primary and compensating terms use the same time grid.

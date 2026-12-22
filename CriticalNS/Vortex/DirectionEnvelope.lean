@@ -157,35 +157,6 @@ private theorem R_shift (x y : Vec) (hy : ‖y‖ ≤ 1) : R x ≤ 2 * R (x + y)
   exact max_le (by linarith [R_one (x + y)])
     (by linarith [norm_le_R (x + y), R_one (x + y)])
 
-private theorem V_translate (hξ : ‖ξ‖ = 1) (hxy : ‖y - x‖ ≤ 1) :
-    ‖V ξ y - V ξ x‖ ≤ 352 / R x ^ 4 * ‖y - x‖ := by
-  by_cases he : x = y
-  · simp [he]
-  obtain ⟨h, hh, he⟩ := segment_direction he
-  have h1 (r : ℝ) (hr : r ∈ Ioc 0 ‖y - x‖) :
-      22 / R (x + r • h) ^ 4 ≤ 352 / R x ^ 4 := by
-    have hu := R_shift x (r • h) (by
-      rw [norm_smul, Real.norm_of_nonneg hr.1.le, hh, mul_one]
-      exact hr.2.trans hxy)
-    rw [div_le_div_iff₀ (pow_pos (R_pos _) _) (pow_pos (R_pos _) _)]
-    have h2 := pow_le_pow_left₀ (R_pos x).le hu 4
-    rw [mul_pow] at h2
-    linarith
-  have ht := velocity_line_bound hξ hh x (norm_nonneg (y - x)) h1
-  rwa [← he] at ht
-
-private theorem average_V_error (hξ : ‖ξ‖ = 1) {K : Kernel} (hK : K.rOut ≤ 1) (x : Vec) :
-    ‖average K (V ξ) x - V ξ x‖ ≤ 352 / R x ^ 4 * K.rOut := by
-  rw [← dist_eq_norm]
-  have hp := R_pos x
-  have hK' := K.rOut_pos
-  refine dist_convolution_le (by positivity) K.support_normed_eq.subset
-    K.nonneg_normed K.integral_normed (V_continuous ξ).aestronglyMeasurable ?_
-  intro y hy
-  rw [Metric.mem_ball, dist_eq_norm] at hy
-  rw [dist_eq_norm]
-  exact (V_translate hξ (hy.le.trans hK)).trans (mul_le_mul_of_nonneg_left hy.le (by positivity))
-
 end CriticalNS.Hill
 
 end Shard_HillTranslation
@@ -256,23 +227,6 @@ private theorem periodSum_germ (hr : r < 1/2) (hs : tsupport f ⊆ closedBall 0 
 
 variable [NormedSpace ℝ F]
 
-/-- Requires a common support bound only near the parameter point, allowing arbitrary smoothness order. -/
-private theorem contDiffAt_periodSum_family {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
-    {u : P → Vec → F} {p : P} {x : Vec} {n : WithTop ℕ∞}
-    (hr : r < 1/2) (hs : ∀ᶠ a in 𝓝 p, tsupport (u a) ⊆ closedBall 0 r)
-    (hu : ContDiffAt ℝ n (fun q : P × Vec => u q.1 q.2) (p, rep (wrap x))) :
-    ContDiffAt ℝ n (fun q : P × Vec => periodSum (u q.1) q.2) (p, x) := by
-  obtain ⟨k, hk⟩ := (wrap_eq_iff _ _).mp (wrap_rep (wrap x))
-  let g : P × Vec → P × Vec := fun q => (q.1, q.2 + lattice k)
-  have hg : ContDiff ℝ n g := contDiff_fst.prodMk (contDiff_snd.add contDiff_const)
-  rw [hk] at hu
-  refine (hu.comp (f := g) (p, x) hg.contDiffAt).congr_of_eventuallyEq ?_
-  have hs' : ∀ᶠ q : P × Vec in 𝓝 (p, x), tsupport (u q.1) ⊆ closedBall 0 r :=
-    (continuous_fst.tendsto (p, x)).eventually hs
-  filter_upwards [hs', (continuous_snd.tendsto (p,x)).eventually
-    (periodSum_uniform_germ F hr x k hk)] with q hq hgerm
-  exact hgerm _ hq
-
 
 private theorem contDiff_periodSum (hr : r < 1/2) (hs : tsupport f ⊆ closedBall 0 r)
     (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (periodSum f) := by
@@ -280,14 +234,6 @@ private theorem contDiff_periodSum (hr : r < 1/2) (hs : tsupport f ⊆ closedBal
   obtain ⟨k, hk⟩ := (wrap_eq_iff _ _).mp (wrap_rep (wrap x))
   exact (hf.comp (contDiff_id.add contDiff_const)).contDiffAt.congr_of_eventuallyEq
     (periodSum_germ hr hs x k hk)
-
-/-- Preserves exact Euclidean representative values for all derivatives, requiring smoothness of the input only at the given point. -/
-private theorem iteratedFDeriv_periodSum (hr : r < 1/2) (hs : tsupport f ⊆ closedBall 0 r)
-    (n : ℕ) (x : Vec) :
-    iteratedFDeriv ℝ n (periodSum f) x = iteratedFDeriv ℝ n f (rep (wrap x)) := by
-  obtain ⟨k, hk⟩ := (wrap_eq_iff _ _).mp (wrap_rep (wrap x))
-  rw [((periodSum_germ hr hs x k hk).iteratedFDeriv (𝕜 := ℝ) n).eq_of_nhds, hk]
-  exact iteratedFDeriv_comp_add_right n _ _
 
 theorem fderiv_periodSum (hr : r < 1/2) (hs : tsupport f ⊆ closedBall 0 r) (x : Vec) :
     fderiv ℝ (periodSum f) x = fderiv ℝ f (rep (wrap x)) := by
@@ -333,31 +279,6 @@ theorem integral_norm_period_scaled {a : ℝ} (ha : 0 < a) (hr : a*r < 1/2)
   rw [integral_norm_period hr (tsupport_scaled_subset ha hs)
     (hf.comp_smul (inv_ne_zero ha.ne'))]
   exact integral_scaled ha (fun y => ‖f y‖)
-
-omit [NormedSpace ℝ F] in
-/-- Arbitrary nonnegative pointwise L∞ bounds are preserved in both directions. -/
-private theorem norm_period_le_iff (hr : r < 1/2) (hs : tsupport f ⊆ closedBall 0 r)
-    {C : ℝ} (hC : 0 ≤ C) : (∀ x, ‖period f x‖ ≤ C) ↔ ∀ y, ‖f y‖ ≤ C := by
-  constructor
-  · intro h y
-    by_cases hy : f y = 0
-    · simpa [hy] using hC
-    have he := hs (subset_tsupport _ hy)
-    rw [mem_closedBall, dist_zero_right] at he
-    simpa only [period_eq_rep hr hs, rep_wrap (cube_of_norm_lt (he.trans_lt hr))] using
-      h (wrap y)
-  · intro h x
-    rw [period_eq_rep hr hs]
-    exact h _
-
-private theorem integral_norm_iterated_period (hr : r < 1/2) (hs : tsupport f ⊆ closedBall 0 r)
-    (n : ℕ) (hn : Integrable (iteratedFDeriv ℝ n f)) :
-    (∫ x, ‖iteratedFDeriv ℝ n (periodSum f) (rep x)‖ ∂dx) =
-      ∫ y, ‖iteratedFDeriv ℝ n f y‖ := by
-  have hj : tsupport (iteratedFDeriv ℝ n f) ⊆ closedBall 0 r :=
-    (tsupport_iteratedFDeriv_subset n).trans hs
-  rw [← integral_norm_period hr hj hn]
-  simp only [period_eq_rep hr hj, iteratedFDeriv_periodSum hr hs, wrap_rep]
 
 end CriticalNS.Chart
 
@@ -525,18 +446,6 @@ theorem displacement_mem_normalPlane (g : Gamma) (x : Vec) : displacement g x �
   rw [mem_fixedSpace.mp hu] at h
   rw [displacement_apply, inner_sub_right, h, sub_self]
 
-private theorem range_displacement (g : Gamma) : LinearMap.range (displacement g) = normalPlane g := by
-  apply Submodule.eq_of_le_of_finrank_eq
-  · rintro _ ⟨x, rfl⟩
-    exact displacement_mem_normalPlane g x
-  · have hd := (displacement g).finrank_range_add_finrank_ker
-    rw [← (fixedSpace g).finrank_add_finrank_orthogonal, add_comm] at hd
-    exact Nat.add_left_cancel hd
-
-private theorem rank_displacement {g : Gamma} (hg : g ≠ 1) :
-    finrank ℝ (LinearMap.range (displacement g)) = 2 := by
-  rw [range_displacement, finrank_normalPlane hg]
-
 
 /-- Defined uniformly even at the identity element, where the orthogonal complement is trivial. -/
 @[expose] def planeMap (g : Gamma) : normalPlane g →ₗ[ℝ] normalPlane g :=
@@ -553,9 +462,6 @@ theorem planeMap_injective (g : Gamma) : Function.Injective (planeMap g) := by
 @[expose] def planeEquiv (g : Gamma) : normalPlane g ≃L[ℝ] normalPlane g :=
   (LinearEquiv.ofBijective (planeMap g) ⟨planeMap_injective g,
     LinearMap.injective_iff_surjective.mp (planeMap_injective g)⟩).toContinuousLinearEquiv
-
-private theorem planeEquiv_apply (g : Gamma) (x : normalPlane g) :
-    (planeEquiv g x : Vec) = displacement g x := rfl
 
 private theorem displacement_projection (g : Gamma) (x : Vec) :
     displacement g ((normalPlane g).starProjection x) = displacement g x := by
@@ -588,26 +494,6 @@ theorem dist_rotate_rotate (g h : Gamma) (x : Vec) :
     dist (rotate g x) (rotate h x) = ‖displacement (g⁻¹ * h) x‖ := by
   rw [← (rotate g).symm.isometry.dist_eq, LinearIsometryEquiv.symm_apply_apply,
     displacement_apply, rotate_mul, rotate_inv, dist_eq_norm]
-
-private theorem separated_iff (x : Vec) (d : ℝ) :
-    (∀ g h : Gamma, g ≠ h → d ≤ dist (rotate g x) (rotate h x)) ↔
-      ∀ g : Gamma, g ≠ 1 → d ≤ ‖displacement g x‖ := by
-  constructor
-  · intro H g hg
-    simpa only [dist_rotate_rotate, inv_one, one_mul] using H 1 g (Ne.symm hg)
-  · intro H g h hgh
-    rw [dist_rotate_rotate]
-    exact H _ (mt inv_mul_eq_one.mp hgh)
-
-/-- If two paths in the same orbit come close, the orthogonal projection of the displacement must lie in a narrow neighborhood of the projected curve. -/
-private theorem collision_projection_bound :
-    ∃ C : ℝ, 0 < C ∧ ∀ (g : Gamma) (x y : Vec) (d : ℝ),
-      ‖displacement g (x + y)‖ < d →
-      dist ((normalPlane g).starProjection y) ((normalPlane g).starProjection (-x)) < C * d := by
-  obtain ⟨C, hC, h⟩ := exists_uniform_inverse
-  refine ⟨C, hC, fun g x y d hd => ?_⟩
-  rw [dist_eq_norm, ← map_sub, sub_neg_eq_add, add_comm]
-  exact (h g (x + y)).trans_lt (mul_lt_mul_of_pos_left hd hC)
 
 end CriticalNS.Rotations
 
@@ -721,39 +607,6 @@ open scoped RealInnerProductSpace Topology ENNReal ContDiff
 
 variable {ξ x : Vec} {K : Kernel}
 
-private theorem average_mul_error {f g : Vec → ℝ} {A B : ℝ}
-    (hf : Continuous f) (hg : LocallyIntegrable g)
-    (ha : ∀ y, ‖y - x‖ < K.rOut → |average K f x - f y| ≤ A)
-    (hb : ∀ y, ‖y - x‖ < K.rOut → |g y| ≤ B) :
-    |average K f x * average K g x - average K (fun y => f y * g y) x| ≤ A * B := by
-  let c := average K f x
-  have hi : LocallyIntegrable (fun y => (c - f y) * g y) :=
-    hg.continuous_mul (continuous_const.sub hf)
-  have he : average K (fun y => (c - f y) * g y) x =
-      c * average K g x - average K (fun y => f y * g y) x := by
-    rw [average_eq, average_eq, average_eq, ← integral_const_mul,
-      ← integral_sub ((average_integrable K hg x).const_mul _)
-        (average_integrable K (hg.continuous_mul hf) x)]
-    apply integral_congr_ae
-    filter_upwards with y
-    simp only [smul_eq_mul]
-    ring
-  change |c * _ - _| ≤ _
-  rw [← he, ← Real.norm_eq_abs]
-  apply average_bound hi
-  intro y hy
-  have hs : ‖x - y - x‖ < K.rOut := by simpa using hy
-  rw [Real.norm_eq_abs, abs_mul]
-  exact mul_le_mul (ha _ hs) (hb _ hs) (abs_nonneg _) ((abs_nonneg _).trans (ha _ hs))
-
-private theorem near_decay {n : ℕ} {C d : ℝ} {y : Vec} (hy : ‖y - x‖ ≤ 1)
-    (hc : 0 ≤ C) (hd : d ≤ C / R y ^ n) : d ≤ C * 2 ^ n / R x ^ n := by
-  have hr := R_shift x (y - x) hy
-  rw [add_sub_cancel] at hr
-  refine hd.trans ?_
-  rw [div_le_div_iff₀ (pow_pos (R_pos _) _) (pow_pos (R_pos _) _), mul_assoc, ← mul_pow]
-  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (R_pos x).le hr _) hc
-
 @[expose] def component (ξ : Vec) (i : Axis) (x : Vec) : ℝ := V ξ x i
 @[expose] def partialV (ξ : Vec) (j i : Axis) (x : Vec) : ℝ := dV ξ x (axis j) i
 
@@ -767,40 +620,8 @@ theorem component_average (K : Kernel) (ξ : Vec) (i : Axis) (x : Vec) :
     average K (component ξ i) x = average K (V ξ) x i :=
   (congrFun (average_coord K (V_continuous ξ).locallyIntegrable i) x).symm
 
-private theorem component_oscillation (hξ : ‖ξ‖ = 1) (hK : K.rOut ≤ 1) (i : Axis)
-    {y : Vec} (hy : ‖y - x‖ < K.rOut) :
-    |average K (component ξ i) x - component ξ i y| ≤ 704 / R x ^ 4 * K.rOut := by
-  rw [component_average]
-  have hp := R_pos x
-  have h1 := average_V_error hξ hK x
-  have h2 := (V_translate hξ (hy.le.trans hK)).trans
-    (mul_le_mul_of_nonneg_left hy.le (by positivity))
-  refine (coord_le (average K (V ξ) x - V ξ y) i).trans ?_
-  have h3 := norm_sub_le_norm_sub_add_norm_sub (average K (V ξ) x) (V ξ x) (V ξ y)
-  rw [norm_sub_rev (V ξ x)] at h3
-  rw [show (704 : ℝ) / R x ^ 4 = 352 / R x ^ 4 + 352 / R x ^ 4 by ring]
-  linarith
-
 @[expose] def covariance (K : Kernel) (f g : Vec → ℝ) (x : Vec) : ℝ :=
   average K f x * average K g x - average K (fun y => f y * g y) x
-
-private theorem covariance_V (hξ : ‖ξ‖ = 1) (hK : K.rOut ≤ 1) (i j : Axis) (x : Vec) :
-    |covariance K (component ξ i) (component ξ j) x| ≤ 33792 * K.rOut / R x ^ 7 := by
-  have hb (y : Vec) (hy : ‖y - x‖ < K.rOut) : |component ξ j y| ≤ 6 * 2 ^ 3 / R x ^ 3 :=
-    (coord_le _ _).trans (near_decay (hy.le.trans hK) (by norm_num) (V_decay hξ y))
-  refine (average_mul_error (component_continuous ξ i)
-    (component_continuous ξ j).locallyIntegrable (fun y => component_oscillation hξ hK i) hb).trans ?_
-  have := R_pos x
-  exact le_of_eq (by field_simp; ring)
-
-private theorem covariance_dV (hξ : ‖ξ‖ = 1) (hK : K.rOut ≤ 1) (i j l : Axis) (x : Vec) :
-    |covariance K (component ξ i) (partialV ξ l j) x| ≤ 247808 * K.rOut / R x ^ 8 := by
-  have hb (y : Vec) (hy : ‖y - x‖ < K.rOut) : |partialV ξ l j y| ≤ 22 * 2 ^ 4 / R x ^ 4 :=
-    (coord_le _ _).trans (near_decay (hy.le.trans hK) (by norm_num) (dV_decay hξ y (axis_norm l)))
-  refine (average_mul_error (component_continuous ξ i)
-    (partial_integrable hξ l j).locallyIntegrable (fun y => component_oscillation hξ hK i) hb).trans ?_
-  have := R_pos x
-  exact le_of_eq (by field_simp; ring)
 
 theorem component_top (hξ : ‖ξ‖ = 1) (i : Axis) : MemLp (component ξ i) ∞ volume := by
   refine memLp_top_of_bound (component_continuous ξ i).aestronglyMeasurable 6 ?_
@@ -864,15 +685,6 @@ theorem covariance_deriv (hξ : ‖ξ‖ = 1) (K : Kernel) (i j l : Axis) (x : V
   unfold covariance
   ring
 
-private theorem covariance_deriv_decay (hξ : ‖ξ‖ = 1) (hK : K.rOut ≤ 1) (i j l : Axis) (x : Vec) :
-    |fderiv ℝ (covariance K (component ξ i) (component ξ j)) x (axis l)| ≤
-      495616 * K.rOut / R x ^ 8 := by
-  rw [covariance_deriv hξ]
-  refine (abs_add_le _ _).trans ?_
-  refine (add_le_add (covariance_dV hξ hK i j l x)
-    (covariance_dV hξ hK j i l x)).trans (le_of_eq ?_)
-  ring
-
 
 @[expose] def decayMass (n : ℕ) : ℝ := ∫ x : Vec, 1 / R x ^ n
 
@@ -894,37 +706,7 @@ private theorem integral_norm_decay {F : Type*} [NormedAddCommGroup F] {f : Vec 
   refine integral_mono hi.norm ((decay_integrable hn).const_mul C) (fun x => ?_)
   simpa only [← mul_div_assoc, mul_one] using (show ‖f x‖ ≤ C / R x ^ n from hf x)
 
-private theorem smooth_covariance (K : Kernel) {f g : Vec → ℝ} (hf : Continuous f)
-    (hg : Continuous g) : ContDiff ℝ ∞ (covariance K f g) :=
-  ((average_smooth K hf.locallyIntegrable).mul (average_smooth K hg.locallyIntegrable)).sub
-    (average_smooth K (hf.mul hg).locallyIntegrable)
-
 /-! Zeroth- and first-order components of N at unit scale are controlled simultaneously, with constants independent of the axis and kernel shape. -/
-private theorem covariance_L1 (hξ : ‖ξ‖ = 1) (hK : K.rOut ≤ 1) (i j l : Axis) :
-    let Q := covariance K (component ξ i) (component ξ j)
-    Integrable Q ∧ Integrable (fun x => fderiv ℝ Q x (axis l)) ∧
-      (∫ x, ‖Q x‖) + (∫ x, ‖fderiv ℝ Q x (axis l)‖) ≤
-      (33792 * decayMass 7 + 495616 * decayMass 8) * K.rOut := by
-  have hs := smooth_covariance K (component_continuous ξ i) (component_continuous ξ j)
-  have hd := (hs.continuous_fderiv (by simp)).clm_apply (continuous_const (y := axis l))
-  have hk := K.rOut_pos
-  have h := integral_norm_decay (by decide : 3 < 7) (by positivity : 0 ≤ 33792 * K.rOut)
-    hs.continuous.aestronglyMeasurable
-    (fun x => by rw [Real.norm_eq_abs]; exact covariance_V hξ hK i j x)
-  have h' := integral_norm_decay (by decide : 3 < 8) (by positivity : 0 ≤ 495616 * K.rOut)
-    hd.aestronglyMeasurable
-    (fun x => by rw [Real.norm_eq_abs]; exact covariance_deriv_decay hξ hK i j l x)
-  exact ⟨h.1, h'.1, (add_le_add h.2 h'.2).trans (le_of_eq (by ring))⟩
-
-private theorem average_V_L1_error (hξ : ‖ξ‖ = 1) (hK : K.rOut ≤ 1) :
-    Integrable (fun x => average K (V ξ) x - V ξ x) ∧
-    (∫ x, ‖average K (V ξ) x - V ξ x‖) ≤ 352 * K.rOut * decayMass 4 := by
-  have hk := K.rOut_pos
-  refine integral_norm_decay (by decide : 3 < 4) (by positivity)
-    ((smooth_V K ξ).continuous.sub (V_continuous ξ)).aestronglyMeasurable ?_
-  intro x
-  simpa only [div_mul_eq_mul_div] using average_V_error hξ hK x
-
 
 end CriticalNS.Hill
 

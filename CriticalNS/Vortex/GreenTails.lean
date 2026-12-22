@@ -430,45 +430,6 @@ private theorem integral_le_tail {f : Torus → ℝ} {k : ℕ} {A B I : ℝ}
     volume_one, one_smul]
   exact add_le_add (mul_le_mul_of_nonneg_left ht hA) le_rfl
 
-private theorem GreenComparison.value_integral (h : GreenComparison a K ξ H) (ha : 0 < a)
-    (hξ : ‖ξ‖ = 1) :
-    (∫ x, ‖periodVelocity a K ξ x‖ ∂dx) ≤
-      6 * (2+K.rOut)^3 * (4*π * (a^3 * profileLog a)) + √3 * (H 0 * a^3) := by
-  have hk := K.rOut_pos
-  exact integral_le_tail ha (by positivity) (fun x => norm_nonneg _) (h.value_le ha hξ)
-    (torus_mass ha 0)
-
-private theorem GreenComparison.gradient_integral (h : GreenComparison a K ξ H) (ha : 0 < a)
-    (hξ : ‖ξ‖ = 1) :
-    (∫ x, ‖spatialGradient 1 (periodVelocity a K ξ) x‖ ∂dx) ≤
-      √3 * (22 * (2+K.rOut)^4 * (4*π * (a^2/3 * (1/(a+1))^3)) + √3 * (H 1 * a^3)) := by
-  have hk := K.rOut_pos
-  rw [mul_add, ← mul_assoc √3 (22 * _)]
-  refine integral_le_tail ha (by positivity) (fun x => norm_nonneg _) ?_ (torus_gradient ha 0)
-  intro x
-  rw [mul_assoc, ← mul_add]
-  exact h.gradient_le ha hξ x
-
-private theorem GreenComparison.moment_integral (h : GreenComparison a K ξ H) (ha : 0 < a)
-    (hξ : ‖ξ‖ = 1) :
-    (∫ x, flatDist x 0 * ‖spatialGradient 1 (periodVelocity a K ξ) x‖ ∂dx) ≤
-      √3 * (22 * (2+K.rOut)^4 * (4*π * (a^3 * profileLog a)) +
-      √3 / 2 * (√3 * (H 1 * a^3))) := by
-  have hk := K.rOut_pos
-  have h₁ := h.nonneg ha 1
-  rw [mul_add, ← mul_assoc √3 (22 * _)]
-  refine integral_le_tail ha (by positivity)
-    (fun x => mul_nonneg (flatDist_nonneg x 0) (norm_nonneg _)) ?_ (torus_mass ha 0)
-  intro x
-  have hx := Damped.norm_le_sqrt_three (by norm_num : (0:ℝ) ≤ 1/2) (cube_coord (rep_mem x))
-  rw [rep_norm] at hx
-  refine (mul_le_mul_of_nonneg_left (h.gradient_le ha hξ x) (flatDist_nonneg x 0)).trans ?_
-  rw [mul_left_comm, mul_assoc √3 (22 * _), ← mul_add, mul_add (flatDist x 0),
-    mul_left_comm (flatDist x 0) (22 * _)]
-  exact mul_le_mul_of_nonneg_left
-    (add_le_add (mul_le_mul_of_nonneg_left (tail_moment ha (flatDist_nonneg x 0)) (by positivity))
-      (mul_le_mul_of_nonneg_right (by linarith) (by positivity))) (by positivity)
-
 private theorem GreenComparison.value_cost_nonneg (h : GreenComparison a K ξ H) (ha : 0 < a) :
     0 ≤ valueTailCost H := by
   have h₀ := h.nonneg ha 0
@@ -928,19 +889,6 @@ theorem GreenComparison.first_scale_le (h : GreenComparison a K ξ H)
   unfold periodFirstCost
   ring
 
-private theorem GreenComparison.period_value_nonneg (h : GreenComparison a K ξ H) (ha : 0 < a) :
-    0 ≤ periodValueCost H := by
-  have h₀ := h.nonneg ha 0
-  unfold periodValueCost
-  positivity
-
-private theorem GreenComparison.period_first_nonneg (h : GreenComparison a K ξ H) (ha : 0 < a) :
-    0 ≤ periodFirstCost H := by
-  have h₀ := h.nonneg ha 0
-  have h₁ := h.nonneg ha 1
-  unfold periodFirstCost
-  positivity
-
 private theorem GreenComparison.error_tensor (h : GreenComparison (r/D) K ξ H)
     (hD : 0 < D) (hr : 0 < r) (hk : (r/D)*K.rOut < 1/2) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) :
     tensorMass (boxVolume D⁻¹) (periodError (r/D) K ξ) ≤
@@ -966,19 +914,6 @@ private theorem GreenComparison.error_tensor_gradient (h : GreenComparison (r/D)
 
 @[expose] def smoothingErrorCost := 9 * covarianceValueCost + 27 * covarianceFirstCost
 @[expose] def periodicErrorCost (H : ℕ → ℝ) := 9 * periodValueCost H + 27 * periodFirstCost H
-
-private theorem smoothingErrorCost_pos : 0 < smoothingErrorCost := by
-  have h₀ := covarianceValueCost_nonneg
-  have h₁ := covarianceFirstCost_pos
-  unfold smoothingErrorCost
-  positivity
-
-private theorem GreenComparison.periodic_error_nonneg (h : GreenComparison a K ξ H) (ha : 0 < a) :
-    0 ≤ periodicErrorCost H := by
-  have h₀ := h.period_value_nonneg ha
-  have h₁ := h.period_first_nonneg ha
-  unfold periodicErrorCost
-  positivity
 
 private theorem GreenComparison.errorw_sharp (h : GreenComparison (r/D) K ξ H)
     (hD : 0 < D) (hr : 0 < r) (hk : (r/D)*K.rOut < 1/2) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) :
@@ -1006,16 +941,6 @@ theorem GreenComparison.errorw (h : GreenComparison (r/D) K ξ H)
   unfold smoothingErrorCost periodicErrorCost
   field_simp
   ring
-
-private theorem GreenComparison.errorw_linear (h : GreenComparison (r/D) K ξ H)
-    (hD : 0 < D) (hr : 0 < r) (hr' : r ≤ D/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) :
-    tensorMass (boxVolume D⁻¹) (periodError (r/D) K ξ) +
-      r * tensorGradientMass D (periodError (r/D) K ξ) ≤
-      r^3 * (smoothingErrorCost * K.rOut +
-        periodicErrorCost H * (r/D)^3 * (1 + Real.log (D/r))) :=
-  (h.errorw hD hr hr' hK hξ).trans (mul_le_mul_of_nonneg_left
-    (add_le_add (mul_le_mul_of_nonneg_left (sq_le K.rOut_pos.le hK)
-      smoothingErrorCost_pos.le) le_rfl) (by positivity))
 
 end CriticalNS.Hill
 

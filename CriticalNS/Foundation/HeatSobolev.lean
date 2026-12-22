@@ -108,19 +108,6 @@ private theorem integral_norm_fourierInv_family {P : Type*} [NormedAddCommGroup 
 
 
 /-! The unnormalized Fourier convention makes inverse Fourier L¹ invariant under dilation. -/
-private theorem integral_norm_fourierInv_dilate (f : E → ℂ) {N : ℝ} (hN : 0 < N) :
-    (∫ x, ‖𝓕⁻ (fun y : E ↦ f (N⁻¹ • y)) x‖) = ∫ x, ‖𝓕⁻ f x‖ := by
-  have hscale (x : E) : 𝓕⁻ (fun y : E ↦ f (N⁻¹ • y)) x =
-      N ^ Module.finrank ℝ E • 𝓕⁻ f (N • x) := by
-    rw [Real.fourierInv_eq, Real.fourierInv_eq,
-      ← Measure.integral_comp_inv_smul_of_nonneg volume _ hN.le]
-    simp_rw [real_inner_smul_left, real_inner_smul_right, ← mul_assoc,
-      inv_mul_cancel₀ hN.ne', one_mul]
-  simp_rw [hscale, norm_smul, Real.norm_of_nonneg (pow_nonneg hN.le _)]
-  rw [integral_const_mul,
-    Measure.integral_comp_smul_of_nonneg volume (fun z ↦ ‖𝓕⁻ f z‖) N (hR := hN.le),
-    smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hN.ne'), one_mul]
-
 /-- The normalization removes every exponential rate strictly below the minimum
 of `a` on the support. The remaining time dependence extends smoothly to compact
 parameter space via `u = (1+t)⁻¹`, with all derivatives vanishing at `u = 0`. -/
@@ -190,93 +177,6 @@ theorem inverse_kernel {m : E → ℂ} (hm : ContDiff ℝ ∞ m) (hm' : HasCompa
   rw [SchwartzMap.fourierInv_coe] at hi
   exact ⟨hi, hm.continuous.fourier_fourierInv_eq f.integrable (𝓕 f).integrable⟩
 
-private theorem inverse_heat_kernel {χ : E → ℂ} (hχ : ContDiff ℝ ∞ χ) (hχc : HasCompactSupport χ)
-    {N : ℝ} (hN : N ≠ 0) (t : ℝ) :
-    let m := fun y : E ↦ Real.exp (-(4 * π ^ 2 * t * ‖y‖ ^ 2)) • χ (N⁻¹ • y)
-    Integrable (𝓕⁻ m) ∧ 𝓕 (𝓕⁻ m) = m := by
-  apply inverse_kernel
-  · exact ((contDiff_const (c := 4 * π ^ 2 * t)).mul (contDiff_norm_sq ℝ)).neg.exp.smul
-      (hχ.comp ((contDiff_const (c := N⁻¹)).smul contDiff_id))
-  · exact (hχc.comp_smul (inv_ne_zero hN)).smul_left
-      (f := fun y : E ↦ Real.exp (-(4 * π ^ 2 * t * ‖y‖ ^ 2)))
-
-/-- Complex cutoff, arbitrary strictly subcritical spectral gap, all scales and times.
-The constant depends only on E, χ, and c. -/
-private theorem integral_norm_fourierInv_heat {χ : E → ℂ} {c : ℝ} (hχ : ContDiff ℝ ∞ χ)
-    (hχc : HasCompactSupport χ) (hc : ∀ y ∈ tsupport χ, c < 4 * π ^ 2 * ‖y‖ ^ 2) :
-    ∃ C > (0 : ℝ), ∀ N : ℝ, 0 < N → ∀ t : ℝ, 0 ≤ t →
-      (∫ x, ‖𝓕⁻ (fun y : E ↦ Real.exp (-(4 * π ^ 2 * t * ‖y‖ ^ 2)) • χ (N⁻¹ • y)) x‖)
-        ≤ C * Real.exp (-(c * (N ^ 2 * t))) := by
-  obtain ⟨C,hC,he⟩ := integral_norm_fourierInv_damped hχ hχc
-    ((contDiff_const (c := 4 * π ^ 2)).mul (contDiff_norm_sq ℝ)) hc
-  refine ⟨C,hC,fun N hN t ht ↦ ?_⟩
-  have h := he (N ^ 2 * t) (by positivity)
-  rw [← integral_norm_fourierInv_dilate _ hN] at h
-  have eq (y : E) : 4 * π ^ 2 * ‖N⁻¹ • y‖ ^ 2 * (N ^ 2 * t) =
-      4 * π ^ 2 * t * ‖y‖ ^ 2 := by
-    rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hN.le)]
-    field_simp
-  simp_rw [eq] at h
-  exact h
-
-private theorem integral_norm_fourierInv_annulus {χ : E → ℂ} {c r : ℝ}
-    (hχ : ContDiff ℝ ∞ χ) (hχc : HasCompactSupport χ)
-    (hr : 0 ≤ r) (hχr : ∀ y, ‖y‖ < r → χ y = 0) (hc : c < 4 * π ^ 2 * r ^ 2) :
-    ∃ C > (0 : ℝ), ∀ N : ℝ, 0 < N → ∀ t : ℝ, 0 ≤ t →
-      (∫ x, ‖𝓕⁻ (fun y : E ↦ Real.exp (-(4 * π ^ 2 * t * ‖y‖ ^ 2)) • χ (N⁻¹ • y)) x‖)
-        ≤ C * Real.exp (-(c * (N ^ 2 * t))) := by
-  have hsub : tsupport χ ⊆ {y | r ≤ ‖y‖} :=
-    closure_minimal (fun y hy ↦ le_of_not_gt fun h ↦ hy (hχr y h))
-      (isClosed_le continuous_const continuous_norm)
-  apply integral_norm_fourierInv_heat hχ hχc
-  intro y hy
-  have hle : r ≤ ‖y‖ := hsub hy
-  exact hc.trans_le (by gcongr)
-
-
-/-- Direct specialization to the real-valued cutoff and rate in
-TauCeti's `exists_integral_norm_fourierInv_mul_exp_le`. -/
-private theorem exists_integral_norm_fourierInv_mul_exp_le {χ : E → ℝ} {r : ℝ}
-    (hχ : ContDiff ℝ ∞ χ) (hχc : HasCompactSupport χ)
-    (hr : 0 < r) (hχr : ∀ ξ, ‖ξ‖ < r → χ ξ = 0) :
-    ∃ C, ∀ ν : ℝ, 0 < ν → ∀ t : ℝ, 0 ≤ t →
-      (∫ x, ‖𝓕⁻ (fun ξ : E ↦ ((χ (ν⁻¹ • ξ) * Real.exp (-(4 * π ^ 2 * t * ‖ξ‖ ^ 2)) : ℝ) : ℂ)) x‖)
-        ≤ C * Real.exp (-(π ^ 2 * r ^ 2 * (ν ^ 2 * t))) := by
-  let φ : E → ℂ := fun ξ ↦ χ ξ
-  have hφ : ContDiff ℝ ∞ φ := Complex.ofRealCLM.contDiff.comp hχ
-  have hφc : HasCompactSupport φ := HasCompactSupport.of_support_subset_isCompact
-    hχc.isCompact (fun ξ h ↦ subset_closure (fun h0 ↦ h (by simp [φ, h0])))
-  have hφr : ∀ ξ, ‖ξ‖ < r → φ ξ = 0 := fun ξ h ↦ by simp [φ, hχr ξ h]
-  have hgap : π ^ 2 * r ^ 2 < 4 * π ^ 2 * r ^ 2 := by
-    have h : 0 < π ^ 2 * r ^ 2 := by positivity
-    linarith
-  obtain ⟨C,_,h⟩ := integral_norm_fourierInv_annulus hφ hφc hr.le hφr hgap
-  refine ⟨C, fun ν hν t ht ↦ ?_⟩
-  have eq (y : E) : ((χ (ν⁻¹ • y) * Real.exp (-(4 * π ^ 2 * t * ‖y‖ ^ 2)) : ℝ) : ℂ) =
-      Real.exp (-(4 * π ^ 2 * t * ‖y‖ ^ 2)) • φ (ν⁻¹ • y) := by
-    rw [mul_comm, Complex.ofReal_mul, Complex.real_smul]
-  simp_rw [eq]
-  exact h ν hν t ht
-
-/-- Unit-torus normalization of the Euclidean symbol. The dimensional
-derivative factors are separate from this estimate. -/
-private theorem integral_norm_fourierInv_physical {χ : E → ℂ}
-    (hχ : ContDiff ℝ ∞ χ) (hχc : HasCompactSupport χ)
-    (hχr : ∀ y, ‖y‖ < (1:ℝ)/2 → χ y = 0) :
-    ∃ C > (0 : ℝ), ∀ d D : ℝ, 0 < d → 0 < D → ∀ s : ℝ, 0 ≤ s →
-      (∫ x, ‖𝓕⁻ (fun y : E ↦ Real.exp (-(4 * π ^ 2 * (s / D ^ 2) * ‖y‖ ^ 2)) •
-        χ ((2 * π * (d / D)) • y)) x‖) ≤ C * Real.exp (-(s / (16 * d ^ 2))) := by
-  have hgap : π ^ 2 / 4 < 4 * π ^ 2 * ((1:ℝ)/2) ^ 2 := by
-    nlinarith [Real.pi_pos]
-  obtain ⟨C,hC,h⟩ := integral_norm_fourierInv_annulus hχ hχc (by norm_num) hχr hgap
-  refine ⟨C,hC,fun d D hd hD s hs ↦ ?_⟩
-  have h' := h (2 * π * (d / D))⁻¹ (by positivity) (s / D ^ 2) (by positivity)
-  have eq : π ^ 2 / 4 * (((2 * π * (d / D))⁻¹)^2 * (s / D ^ 2)) = s / (16 * d ^ 2) := by
-    have hp := Real.pi_pos
-    field_simp
-    ring
-  rw [inv_inv, eq] at h'
-  exact h'
 
 end Fourier
 end CriticalNS.Kernel
@@ -445,23 +345,6 @@ private theorem weighted_low {r : ℝ} (hr : 0 < r) (p : ℕ) :
     (∫ x, |kernel (lowSymbol r) x| * (1 + flatDist x 0/r)^p ∂dx) ≤ kernelMoment lowProfile p := by
   simpa only [partials_nil, partials_cons, derivsProfile, List.length_nil, pow_zero, div_one] using
     weighted_partialXs_low hr p []
-
-private theorem weighted_partialX_low {r : ℝ} (hr : 0 < r) (p : ℕ) (j : Axis) :
-    (∫ x, |partialX j (kernel (lowSymbol r)) x| * (1 + flatDist x 0/r)^p ∂dx)
-      ≤ kernelMoment (derivsProfile [j] lowProfile) p / r := by
-  simpa only [partials_nil, partials_cons, List.length_cons, List.length_nil, zero_add, pow_one] using
-    weighted_partialXs_low hr p [j]
-
-private theorem exists_weighted_partialX_low (p : ℕ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ r : ℝ, 0 < r → ∀ j,
-      (∫ x, |partialX j (kernel (lowSymbol r)) x| * (1 + flatDist x 0/r)^p ∂dx) ≤ C / r := by
-  let C := fun j => kernelMoment (derivsProfile [j] lowProfile) p
-  have hc (j : Axis) : 0 ≤ C j := kernelMoment_nonneg _ _
-  refine ⟨1 + ∑ i, C i, add_pos_of_pos_of_nonneg zero_lt_one
-    (Finset.sum_nonneg fun _ _ => hc _), fun r hr j => ?_⟩
-  refine (weighted_partialX_low hr p j).trans (div_le_div_of_nonneg_right ?_ hr.le)
-  exact (Finset.single_le_sum (f := C) (fun _ _ => hc _) (Finset.mem_univ j)).trans
-    (le_add_of_nonneg_left zero_le_one)
 
 /-! Homogeneous power weights preserve the Euclidean moment order; in particular, `p = 1` needs no zeroth-order term. -/
 private theorem FiniteSymbol.flatDist_moment (hm : FiniteSymbol m)
@@ -670,14 +553,6 @@ theorem norm_low_sub_le {r : ℝ} (hr : 0 < r) (hu : Integrable u dx)
   rw [integral_kernel_low hr, one_smul] at h
   exact h.trans (mul_le_mul_of_nonneg_right (first_moment_low hr) hL)
 
-private theorem norm_band_of_lip {r : ℝ} (hr : 0 < r) (hu : Integrable u dx)
-    {L : ℝ} (hL : 0 ≤ L) (hl : ∀ x y, ‖u y - u x‖ ≤ L * flatDist x y) (x : Torus) :
-    ‖vectorMultiplier (bandSymbol r) u x‖ ≤
-      (2*π*r * ∫ y, ‖y‖ * ‖𝓕⁻ bandProfile y‖) * L := by
-  have h := (finite_bandSymbol hr).vector_lip_error hu hl x
-  rw [integral_kernel_band hr, zero_smul, sub_zero] at h
-  exact h.trans (mul_le_mul_of_nonneg_right (first_moment_band hr) hL)
-
 
 private theorem kernel_lowPass {r : ℝ} (hr : 0 < r) :
     kernel (lowPassSymbol r) = fun x => kernel (lowSymbol r) x - 1 := by
@@ -705,30 +580,6 @@ theorem vector_lowPass_of_mean_zero {r : ℝ} (hr : 0 < r) (hu : Integrable u dx
     vectorMultiplier (lowPassSymbol r) u = vectorMultiplier (lowSymbol r) u := by
   funext x
   rw [vector_lowPass hr hu, hz, sub_zero]
-
-private theorem norm_highPass_of_lip {r : ℝ} (hr : 0 < r) (hu : Integrable u dx)
-    (hz : (∫ y, u y ∂dx) = 0)
-    {L : ℝ} (hL : 0 ≤ L) (hl : ∀ x y, ‖u y - u x‖ ≤ L * flatDist x y) (x : Torus) :
-    ‖u x - vectorMultiplier (lowPassSymbol r) u x‖ ≤
-      (2*π*r * ∫ y, ‖y‖ * ‖𝓕⁻ lowProfile y‖) * L := by
-  rw [vector_lowPass_of_mean_zero hr hu hz, norm_sub_rev]
-  exact norm_low_sub_le hr hu hL hl x
-
-private theorem norm_lowPass_of_bound {r : ℝ} (hr : 0 < r) (hu : Integrable u dx)
-    (hz : (∫ y, u y ∂dx) = 0)
-    {C : ℝ} (hC : 0 ≤ C) (hb : ∀ᵐ y ∂dx, ‖u y‖ ≤ C) (x : Torus) :
-    ‖vectorMultiplier (lowPassSymbol r) u x‖ ≤ (∫ y, ‖𝓕⁻ lowProfile y‖) * C := by
-  rw [vector_lowPass_of_mean_zero hr hu hz]
-  exact ((finite_lowSymbol hr).norm_vector_le hu hb x).trans
-    (mul_le_mul_of_nonneg_right (integral_abs_low hr) hC)
-
-private theorem norm_highPass_of_bound {r : ℝ} (hr : 0 < r) (hu : Integrable u dx)
-    (hz : (∫ y, u y ∂dx) = 0)
-    {C : ℝ} (hC : 0 ≤ C) (hb : ∀ y, ‖u y‖ ≤ C) (x : Torus) :
-    ‖u x - vectorMultiplier (lowPassSymbol r) u x‖ ≤ (1 + ∫ y, ‖𝓕⁻ lowProfile y‖) * C := by
-  rw [add_mul, one_mul]
-  exact (norm_sub_le _ _).trans (add_le_add (hb x)
-    (norm_lowPass_of_bound hr hu hz hC (ae_of_all _ hb) x))
 
 
 end CriticalNS.Fourier
@@ -761,10 +612,6 @@ open scoped Real ComplexConjugate
 
 variable {m : (Axis → ℤ) → ℂ} {μ : Measure Torus} {f : Torus → ℝ} {u : Slice}
 
-private theorem densityCoeff_dx (f : Torus → ℝ) (k : Axis → ℤ) :
-    densityCoeff dx f k = mFourierCoeff (fun x => (f x : ℂ)) k :=
-  (mFourierCoeff_eq_integral_dx _ _).symm
-
 private theorem densityCoeff_neg (μ : Measure Torus) (f : Torus → ℝ) (k : Axis → ℤ) :
     densityCoeff μ f (-k) = conj (densityCoeff μ f k) := by
   rw [densityCoeff, densityCoeff, ← integral_conj]
@@ -791,10 +638,6 @@ theorem FiniteSymbol.scalarDensity_eq (hm : FiniteSymbol m) (hf : Integrable f �
   apply Complex.ofReal_inj.mp
   rw [scalarDensity, hm.integral_eq_synthesis hf, (hm.density μ f).ofReal_kernel]
   rfl
-
-private theorem FiniteSymbol.scalarDensity_dx (hm : FiniteSymbol m) (hf : Integrable f dx) :
-    scalarDensity m dx f = scalarMultiplier m f :=
-  funext fun x => (hm.scalar_eq_integral hf x).symm
 
 theorem FiniteSymbol.vectorDensity_dx (hm : FiniteSymbol m) (hu : Integrable u dx) :
     vectorDensity m dx u = vectorMultiplier m u :=
@@ -912,32 +755,6 @@ theorem FiniteSymbol.potential_density_apply (hm : FiniteSymbol m) (hu : Integra
   rw [h, h]
 
 
-private theorem FiniteSymbol.integral_abs_density [SFinite μ] (hm : FiniteSymbol m) (hf : Integrable f μ) :
-    (∫ x, |scalarDensity m μ f x| ∂dx) ≤ (∫ x, |kernel m x| ∂dx) * ∫ y, |f y| ∂μ := by
-  simpa only [scalarDensity, smul_eq_mul, Real.norm_eq_abs] using
-    integral_norm_convolution_le hm.smooth_kernel.continuous hf
-
-private theorem abs_density_of_bound (hf : Integrable f μ) {C : ℝ} (hb : ∀ x, |kernel m x| ≤ C) (x : Torus) :
-    |scalarDensity m μ f x| ≤ C * ∫ y, |f y| ∂μ := by
-  simpa only [scalarDensity, smul_eq_mul, Real.norm_eq_abs] using
-    norm_convolution_le_of_bound hf hb x
-
-private theorem integral_abs_coord_le (hu : Integrable u μ) (j : Axis) :
-    (∫ y, |u y j| ∂μ) ≤ ∫ y, ‖u y‖ ∂μ :=
-  integral_mono (integrable_coord hu j).abs hu.norm fun y => by
-    change |u y j| ≤ ‖u y‖
-    rw [← Real.norm_eq_abs]
-    exact PiLp.norm_apply_le _ _
-
-private theorem FiniteSymbol.integrable_density (hm : FiniteSymbol m) (hu : Integrable u μ) :
-    Integrable (vectorDensity m μ u) dx :=
-  (hm.smooth_vectorDensity hu).integrable
-
-private theorem FiniteSymbol.integral_density_zero (hm : FiniteSymbol m) (hz : m 0 = 0)
-    (hu : Integrable u μ) : (∫ x, vectorDensity m μ u x ∂dx) = 0 := by
-  rw [hm.realize_density hu hm (fun _ h => h)]
-  exact hm.integral_vector_zero hz _
-
 
 end CriticalNS.Fourier
 
@@ -992,30 +809,6 @@ theorem FiniteSymbol.vector_weakPartials {k : ℕ} {g : List Axis → Slice}
     have h : l.length < k := hl
     rw [partialsSlice_cons, ih h.le]
     exact hm.vector_weakPartial (hg l h.le) (hg _ hl) (hd l h j)
-
-private theorem FiniteSymbol.eLpNorm_one_vector_le (hm : FiniteSymbol m) (hu : Integrable u dx) :
-    eLpNorm (vectorMultiplier m u) 1 dx ≤
-      ENNReal.ofReal (∫ z, |kernel m z| ∂dx) * eLpNorm u 1 dx := by
-  have hi := (hm.smooth_vector u).integrable
-  rw [eLpNorm_one_eq_lintegral_eNorm hi.aestronglyMeasurable,
-    ← ofReal_integral_norm_eq_lintegral_eNorm hi,
-    eLpNorm_one_eq_lintegral_eNorm hu.aestronglyMeasurable,
-    ← ofReal_integral_norm_eq_lintegral_eNorm hu,
-    ← ENNReal.ofReal_mul (integral_nonneg fun _ ↦ abs_nonneg _)]
-  exact ENNReal.ofReal_le_ofReal (hm.integral_norm_vector_le hu)
-
-private theorem FiniteSymbol.eLpNorm_top_vector_le (hm : FiniteSymbol m) (hu : MemLp u ∞ dx) :
-    eLpNorm (vectorMultiplier m u) ∞ dx ≤
-      ENNReal.ofReal (∫ z, |kernel m z| ∂dx) * eLpNorm u ∞ dx := by
-  have hb : ∀ᵐ x ∂dx, ‖u x‖ ≤ (eLpNorm u ∞ dx).toReal := by
-    filter_upwards [ae_le_eLpNormEssSup (f := u) (μ := dx)] with x hx
-    rw [← eLpNorm_exponent_top hu.aestronglyMeasurable] at hx
-    exact (toReal_eNorm _).symm.le.trans (ENNReal.toReal_mono hu.eLpNorm_ne_top hx)
-  rw [eLpNorm_exponent_top (hm.smooth_vector u).integrable.aestronglyMeasurable]
-  refine (eLpNormEssSup_le_of_ae_bound (ae_of_all _ (hm.norm_vector_le
-    (hu.integrable le_top) hb))).trans_eq ?_
-  rw [ENNReal.ofReal_mul (integral_nonneg fun _ ↦ abs_nonneg _),
-    ENNReal.ofReal_toReal hu.eLpNorm_ne_top]
 
 theorem exists_flat_modulus (hu : Continuous u) {δ : ℝ} (hδ : 0 < δ) :
     ∃ L ≥ (0 : ℝ), ∀ x y, ‖u y - u x‖ ≤ δ + L * flatDist x y := by
@@ -1131,59 +924,6 @@ theorem tendsto_integral_norm_low_sub (hu : Integrable u dx)
   change (M + 1) * _ + M * δ + 2 * π * r n * J * L < ε
   linarith
 
-private theorem strongLimit_low (hu : Integrable u dx) {r : ℕ → ℝ} (hr : ∀ n, 0 < r n)
-    (hlim : Tendsto r atTop (𝓝 0)) :
-    StrongLimit dx 1 (fun n ↦ vectorMultiplier (lowSymbol (r n)) u) u := by
-  have hi n := ((finite_lowSymbol (hr n)).smooth_vector u).integrable
-  refine ⟨fun n ↦ memLp_one_iff_integrable.mpr (hi n), memLp_one_iff_integrable.mpr hu, ?_⟩
-  have h := ENNReal.tendsto_ofReal (tendsto_integral_norm_low_sub hu hr hlim)
-  rw [ENNReal.ofReal_zero] at h
-  exact h.congr' (.of_forall fun n ↦ (ofReal_integral_norm_eq_lintegral_eNorm
-    ((hi n).sub hu)).trans (eLpNorm_one_eq_lintegral_eNorm
-      ((hi n).sub hu).aestronglyMeasurable).symm)
-
-/-- Single sequence of smooth approximations across all derivative orders; the endpoint operator constant depends only on the fixed low-pass cutoff. -/
-private theorem exists_smooth_weakPartials {k : ℕ} {g : List Axis → Slice}
-    (hg : ∀ l, l.length ≤ k → Integrable (g l) dx)
-    (hd : ∀ l, l.length < k → ∀ j, WeakPartial j (g l) (g (j :: l))) :
-    ∃ Y : ℕ → Slice, (∀ n, SmoothSlice (Y n)) ∧
-      ∀ l : List Axis, l.length ≤ k →
-        StrongLimit dx 1 (fun n ↦ partialsSlice l (Y n)) (g l) ∧
-        ∀ p : ℝ≥0∞, (p = 1 ∨ p = ∞) → MemLp (g l) p dx → ∀ n,
-          eLpNorm (partialsSlice l (Y n)) p dx ≤
-            ENNReal.ofReal (∫ y, ‖𝓕⁻ lowProfile y‖) * eLpNorm (g l) p dx := by
-  let r (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
-  have hr n : 0 < r n := by unfold r; positivity
-  have hm n := finite_lowSymbol (hr n)
-  refine ⟨fun n ↦ vectorMultiplier (lowSymbol (r n)) (g []),
-    fun n ↦ (hm n).smooth_vector _, fun l hl ↦ ?_⟩
-  have he n := (hm n).vector_weakPartials hg hd l hl
-  simp_rw [he]
-  refine ⟨strongLimit_low (hg l hl) hr tendsto_one_div_add_atTop_nhds_zero_nat, ?_⟩
-  intro p hp hmem n
-  have h := ENNReal.ofReal_le_ofReal (integral_abs_low (hr n))
-  rcases hp with rfl|rfl
-  · exact ((hm n).eLpNorm_one_vector_le (hg l hl)).trans (mul_le_mul_left h _)
-  · exact ((hm n).eLpNorm_top_vector_le hmem).trans (mul_le_mul_left h _)
-
-/-- At the exponent of strong convergence, no kernel-norm loss factor is incurred. -/
-private theorem weighted_limit_bound {ι : Type*} {s : Finset ι}
-    {f g : ι → ℕ → Slice} {u v : ι → Slice} {w : ι → ℝ≥0∞} {C p : ℝ≥0∞}
-    [Fact (1 ≤ p)] (hw : ∀ i ∈ s, w i ≠ ∞) (hC : C ≠ ∞)
-    (hf : ∀ i ∈ s, StrongLimit dx p (f i) (u i))
-    (hg : ∀ i ∈ s, StrongLimit dx 1 (g i) (v i))
-    (hb : ∀ᶠ n in atTop, (∑ i ∈ s, w i * eLpNorm (g i n) p dx) ≤
-      C * ∑ i ∈ s, w i * eLpNorm (f i n) p dx) :
-    (∑ i ∈ s, w i * eLpNorm (v i) p dx) ≤ C * ∑ i ∈ s, w i * eLpNorm (u i) p dx := by
-  have ht : Tendsto (fun n ↦ ∑ i ∈ s, w i * eLpNorm (f i n) p dx) atTop
-      (𝓝 (∑ i ∈ s, w i * eLpNorm (u i) p dx)) := by
-    refine tendsto_finsetSum s fun i hi ↦ ?_
-    have hi' := (hf i hi).tendsto.eNorm
-    simp only [Lp.eNorm_toLp] at hi'
-    exact ENNReal.Tendsto.const_mul hi' (.inr (hw i hi))
-  have hle := (weighted_eLpNorm_le_liminf hg one_ne_zero p w).trans (liminf_le_liminf hb)
-  exact hle.trans_eq (ENNReal.Tendsto.const_mul (a := C) ht (.inr hC)).liminf_eq
-
 theorem partialsSlice_sub (hu : SmoothSlice u) (hv : SmoothSlice v) (l : List Axis) :
     partialsSlice l (u - v) = partialsSlice l u - partialsSlice l v := by
   induction l with
@@ -1193,77 +933,6 @@ theorem partialsSlice_sub (hu : SmoothSlice u) (hv : SmoothSlice v) (l : List Ax
     ext x i
     exact congrFun (partialX_sub (smooth_partialsSlice hu l i)
       (smooth_partialsSlice hv l i) j) x
-
-/-- Nonsmooth initial data step for Lemma 3.1, requiring only the uniform weighted estimate on
-smooth fields in `L¹` and at the target exponent `p`. Measure preservation and the damped modulus
-bound identify the zeroth-order limit, while higher orders follow by weak-derivative closedness. -/
-private theorem sobolev_pullback_of_smooth {k : ℕ} {p A C : ℝ≥0∞}
-    {s : Finset (List Axis)} {w : List Axis → ℝ≥0∞}
-    {F : Torus → Torus} {a : Torus → ℝ} {g : List Axis → Slice}
-    (hs : ∀ l, l ∈ s ↔ l.length ≤ k) (hw : ∀ l ∈ s, w l ≠ 0 ∧ w l ≠ ∞)
-    (hp : p = 1 ∨ p = ∞) (hA : A ≠ ∞) (hC : C ≠ ∞)
-    (hF : MeasurePreserving F dx dx) (ha : AEStronglyMeasurable a dx)
-    (ha' : ∀ᵐ x ∂dx, ‖a x‖ ≤ 1)
-    (hsmooth : ∀ u : Slice, SmoothSlice u → SmoothSlice (a • (u ∘ F)))
-    (h1 : ∀ u : Slice, SmoothSlice u →
-      (∑ l ∈ s, w l * eLpNorm (partialsSlice l (a • (u ∘ F))) 1 dx) ≤
-        A * ∑ l ∈ s, w l * eLpNorm (partialsSlice l u) 1 dx)
-    (hbound : ∀ u : Slice, SmoothSlice u →
-      (∑ l ∈ s, w l * eLpNorm (partialsSlice l (a • (u ∘ F))) p dx) ≤
-        C * ∑ l ∈ s, w l * eLpNorm (partialsSlice l u) p dx)
-    (hg : ∀ l, l.length ≤ k → MemLp (g l) p dx)
-    (hd : ∀ l, l.length < k → ∀ j, WeakPartial j (g l) (g (j :: l))) :
-    ∃ G : List Axis → Slice, G [] = a • (g [] ∘ F) ∧
-      (∀ l, l.length ≤ k → MemLp (G l) p dx) ∧
-      (∀ l, l.length < k → ∀ j, WeakPartial j (G l) (G (j :: l))) ∧
-      (∑ l ∈ s, w l * eLpNorm (G l) p dx) ≤
-        C * ((if p = 1 then 1 else ENNReal.ofReal (∫ y, ‖𝓕⁻ lowProfile y‖)) *
-          ∑ l ∈ s, w l * eLpNorm (g l) p dx) := by
-  have hp' : 1 ≤ p := hp.elim (fun h ↦ h.ge) (fun h ↦ h ▸ le_top)
-  obtain ⟨Y,hY,hy⟩ := exists_smooth_weakPartials
-    (fun l hl ↦ (hg l hl).integrable hp') hd
-  let T (u : Slice) := a • (u ∘ F)
-  let M := ENNReal.ofReal (∫ y, ‖𝓕⁻ lowProfile y‖)
-  let S := ∑ l ∈ s, w l * eLpNorm (g l) p dx
-  have hfinite : C * (M * S) ≠ ∞ := by
-    apply ENNReal.mul_ne_top hC
-    apply ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    exact ENNReal.sum_ne_top.mpr fun l hl ↦
-      ENNReal.mul_ne_top (hw l hl).2 (hg l ((hs l).mp hl)).eLpNorm_ne_top
-  have hb (n : ℕ) :
-      (∑ l ∈ s, w l * eLpNorm (partialsSlice l (T (Y n))) p dx) ≤ C * (M * S) := by
-    apply (hbound _ (hY n)).trans
-    apply mul_le_mul_right
-    unfold S
-    rw [Finset.mul_sum]
-    refine Finset.sum_le_sum fun l hl ↦ ?_
-    have hlen := (hs l).mp hl
-    rw [mul_left_comm M]
-    exact mul_le_mul_right ((hy _ hlen).2 p hp (hg l hlen) n) _
-  have hdiff (m n : ℕ) :
-      (∑ l ∈ s, w l * eLpNorm (partialsSlice l (T (Y m)) - partialsSlice l (T (Y n))) 1 dx) ≤
-        A * ∑ l ∈ s, w l * eLpNorm (partialsSlice l (Y m) - partialsSlice l (Y n)) 1 dx := by
-    have he : T (Y m - Y n) = T (Y m) - T (Y n) := smul_sub a _ _
-    have hh := h1 _ ((hY m).sub (hY n))
-    change (∑ l ∈ s, w l * eLpNorm (partialsSlice l (T (Y m - Y n))) 1 dx) ≤ _ at hh
-    have hT (i : ℕ) : SmoothSlice (T (Y i)) := hsmooth _ (hY i)
-    simp_rw [he, partialsSlice_sub (hT m) (hT n),
-      partialsSlice_sub (hY m) (hY n)] at hh
-    exact hh
-  have hz : StrongLimit dx 1 Y (g []) := (hy [] (Nat.zero_le k)).1
-  have hstrong (l : List Axis) (hl : l ∈ s) := (hy l ((hs l).mp hl)).1
-  obtain ⟨G,h0,hG,hm,hd',hS⟩ := exists_weak_partials_of_smooth_estimate
-    (Y := T ∘ Y) ((hs []).mpr (Nat.zero_le k)) hw hA hfinite hstrong
-    (fun n ↦ hsmooth _ (hY n)) (hz.damped_pullback hF ha ha') hdiff (.of_forall hb)
-  refine ⟨G,h0,fun l hl ↦ hm _ ((hs l).mpr hl),
-    fun l hl j ↦ hd' _ ((hs l).mpr hl.le) j ((hs _).mpr hl), ?_⟩
-  by_cases he : p = 1
-  · subst p
-    rw [ite_eq_left rfl, one_mul]
-    exact weighted_limit_bound (fun i hi ↦ (hw i hi).2) hC hstrong hG
-      (.of_forall fun n ↦ hbound _ (hY n))
-  · rw [ite_eq_right he]
-    exact hS
 
 end CriticalNS.Fourier
 

@@ -202,29 +202,6 @@ theorem wave_top (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (abs_nonneg A)).trans_eq (by ring), (mul_le_mul_of_nonneg_left
       (profile_gradient_top hl hr hr' hK hξ y x) (abs_nonneg A)).trans_eq (by ring)⟩
 
-private theorem wave_older (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
-    (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) {M : ℝ} (hA : |A| * r ≤ M) (y x : Torus) :
-    let u := A • profile l r K ξ y
-    let ρ := flatDist x y/l
-    ‖u x‖ + (r+ρ) * ‖spatialGradient l⁻¹ u x‖ ≤
-      velocityCost * (M/r) * (1+ρ/r)⁻¹ ^ 3 := by
-  have ha := mul_pos hl hr
-  have hs := smooth_profile hl hr (by nlinarith : l*r*K.rOut < 1/2) ξ y
-  have hd := div_nonneg (flatDist_nonneg x y) hl.le
-  have hρ := add_pos_of_pos_of_nonneg hr hd
-  have hu := velocityCost_pos
-  dsimp only
-  rw [Pi.smul_apply, norm_smul, Real.norm_eq_abs, spatialGradient_smul hs, norm_smul,
-    Real.norm_eq_abs, mul_left_comm (r+_) |A|, ← mul_add]
-  refine (mul_le_mul_of_nonneg_left (add_le_add (profile_tail hl hr hr' hK hξ y x)
-    (mul_le_mul_of_nonneg_left (profile_gradient_tail hl hr hr' hK hξ y x) hρ.le))
-    (abs_nonneg A)).trans ?_
-  refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left ((le_div_iff₀ hr).mpr hA) hu.le) (by positivity))
-  rw [show 1 + flatDist x y/l/r = (r+flatDist x y/l)/r by field_simp, inv_div]
-  unfold velocityCost
-  field_simp
-
 end CriticalNS.Pulse
 
 end Shard_PulseNorms
@@ -490,14 +467,6 @@ private theorem capRate_loss (hH : 0 ≤ H) (hJ : 0 ≤ J)
 @[expose] def errorEnvelope (B U H J D X : ℝ) :=
   max (H * (B ^ 10)⁻¹) (J * X * (B ^ 2)⁻¹) +
   D * (X * B ^ (-Scale.commutatorDecay)) + shortTransportRate B U * (X * B ^ Scale.γ₂)
-
-private theorem errorEnvelope_nonneg (hB : 0 < B) (hU : 0 ≤ U) (hH : 0 ≤ H)
-    (hD : 0 ≤ D) (hX : 0 ≤ X) (J : ℝ) :
-    0 ≤ errorEnvelope B U H J D X := by
-  have hs := shortTransportRate_nonneg hB hU
-  unfold errorEnvelope
-  exact add_nonneg (add_nonneg ((by positivity : 0 ≤ H * (B^10)⁻¹).trans (le_max_left _ _))
-    (by positivity)) (by positivity)
 
 private theorem errorRate_loss (hB : 0 < B) (hd : B^(-Scale.γ₂) ≤ d) (hU : 0 ≤ U)
     (hH : 0 ≤ H) (hJ : 0 ≤ J) (hC : 0 ≤ C) (hW : 0 ≤ W) (hD : 0 ≤ D)
@@ -793,9 +762,6 @@ private theorem smooth_curlRow (hu : SmoothSlice u) (hf : SmoothSlice f) (L : �
 theorem smooth_curlStress (hu : SmoothSlice u) (hf : SmoothSlice f) (L : ℝ) :
     SmoothTensor (curlStress L u f) :=
   smoothTensor_add (smooth_curlRow hu hf L) (fun i j => smooth_curlRow hu hf L j i)
-
-private theorem curlStress_symmetric (L : ℝ) (u f : Slice) (i j : Axis) :
-    curlStress L u f i j = curlStress L u f j i := add_comm _ _
 
 private theorem curlRow_diff (hu : SmoothSlice u) (hf : SmoothSlice f) (L : ℝ)
     (x : Torus) (i j k : Axis) :

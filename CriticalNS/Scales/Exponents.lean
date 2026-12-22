@@ -492,8 +492,6 @@ abbrev separationExp [Exponents] : ℝ := σ
 @[expose] def patchWeightExp [Exponents] : ℝ := 6 + 4 * shellExp
 @[expose] def occupationExp [Exponents] : ℝ := 8 + 4 * shellExp
 abbrev timeStepExp : ℝ := 3 / 2
-abbrev laplacePriceMaxDeg : ℕ := 13
-
 section SymbolicExponents
 variable [Exponents]
 
@@ -510,7 +508,6 @@ theorem quarter_lt_ρ_s : 1 / 4 < ρ_s := Exponents.quarter_lt_ρ_s
 theorem shellDecay_pos : 0 < shellDecay := Exponents.shellDecay_pos
 theorem shellDecay_le_one : shellDecay ≤ 1 := Exponents.shellDecay_le_one
 theorem γ₂_pos : 0 < γ₂ := lt_trans γ₁_pos γ₁_lt_γ₂
-private theorem γ₁_nonneg : 0 ≤ γ₁ := γ₁_pos.le
 theorem γ₂_nonneg : 0 ≤ γ₂ := γ₂_pos.le
 
 theorem γ₁_lt_one_seventh : γ₁ < 1 / 7 := by
@@ -558,7 +555,6 @@ theorem zetaInvScale_pos : 0 < zetaInvScale := div_pos (by norm_num) shellDecay_
 @[expose] def squareMassDecay : ℝ := 1 - γ₂
 @[expose] def squareForceDecay : ℝ := 1 - 2 * γ₂
 @[expose] def gradEnergyDecay : ℝ := 1 - 3 * γ₂
-@[expose] def shortRatioDecay : ℝ := 2 - 2 * γ₂
 @[expose] def peakTopDecay : ℝ := 3 / 2 - 3 * γ₂
 @[expose] def peakGradDecay : ℝ := 3 / 2 - 4 * γ₂
 @[expose] def selfForceDecay : ℝ := 5 - γ₂
@@ -567,22 +563,14 @@ theorem zetaInvScale_pos : 0 < zetaInvScale := div_pos (by norm_num) shellDecay_
 @[expose] def linearStressDecay : ℝ := 1 / 2 + radiusExp / 4
 @[expose] def pairExclusionDecay : ℝ := 2 * separationExp - 3 * γ₂
 @[expose] def tripleExclusionDecay : ℝ := 3 * separationExp - 3 * γ₂
-@[expose] def publicErrorDecay : ℝ := forceDecay / 2
-
 theorem forceDecay_pos : 0 < forceDecay := by
   unfold forceDecay; linarith [γ₁_pos, cone_lt]
-
-private theorem stressDecay_pos : 0 < stressDecay := by
-  unfold stressDecay; linarith [γ₁_pos, γ₂_pos, cone_lt]
 
 theorem commutatorDecay_pos : 0 < commutatorDecay := by
   unfold commutatorDecay; linarith [γ₂_lt_quarter]
 
 theorem placementStressDecay_pos : 0 < placementStressDecay := by
   unfold placementStressDecay separationExp; linarith [γ₂_pos, three_γ₂_lt_two_σ]
-
-theorem publicErrorDecay_pos : 0 < publicErrorDecay := by
-  unfold publicErrorDecay; linarith [forceDecay_pos]
 
 theorem γ₁_lt_forceDecay : γ₁ < forceDecay := by
   unfold forceDecay; linarith [cone_lt]
@@ -929,11 +917,6 @@ theorem gradient_summable (hd : 0 < d) (hg : 0 < g) (N : ℕ) {k p : ℝ}
   simpa only [gain, Real.rpow_one] using
     polynomial_gain_summable hd hg 1 (θ_gradient h1 h3) hk N
 
-private theorem gain_two (hd : 0 < d) (g : ℝ) (N n : ℕ) :
-    gain d g (2 - 3 / 2) (3 / 2 - 1) N n = Real.sqrt (δ d g N n) := by
-  rw [gain, show (2 : ℝ) - 3 / 2 = 1 / 2 by norm_num, show (3 : ℝ) / 2 - 1 = 1 / 2 by norm_num,
-    ← Real.mul_rpow (B_pos N n).le (L_pos hd g N n).le, B_mul_L, Real.sqrt_eq_rpow]
-
 
 end CriticalNS.Scale
 
@@ -1241,18 +1224,6 @@ theorem next_residual {F S : ℝ} (hd : 0 < d)
     field_simp
   rwa [he]
 
-/-- Uniform absorption of residual and Laplacian error budgets at a single large threshold `N` for arbitrary polynomial prefactors. -/
-private theorem budget_eventually (hd : 0 < d) (hgh : g < h) (hC : 0 ≤ C) (k : ℝ) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ F S A : ℝ,
-      F ≤ C * m N n ^ k * B N n →
-      S ≤ C * m N n ^ k * δ d g N n * B N n ^ (-h) →
-      A ≤ C * m N n ^ k * B N n →
-      F / B N (n + 1) + S / δ d g N (n + 1) ≤ ρ N (n + 1) ∧ A ≤ B N (n + 1) := by
-  filter_upwards [absorb_ratios hgh C k] with N hN
-  intro n F S A hf hs ha
-  exact ⟨next_residual hd hf hs (hN n),
-    ha.trans (absorb_laplacian (mul_nonneg hC (Real.rpow_nonneg (m_nonneg N n) k)) (hN n))⟩
-
 
 end CriticalNS.Scale
 
@@ -1489,14 +1460,6 @@ theorem time_spacing (hb : 0 < b) (hl : 0 < l) :
   field_simp
   rw [Real.sq_sqrt hb.le]
 
-private theorem time_spacing_step (hd : 0 < d) (g : ℝ) (N n : ℕ) :
-    τ (B N n) * timeUnit (B N n) (L d g N n) = spacing (B N n) (δ d g N n) := by
-  rw [time_spacing (B_pos _ _) (L_pos hd _ _ _), B_mul_L]
-
-private theorem energyAt_time (E : ℝ → ℝ) (hb : 0 < b) (ha : 0 < a) (t : ℝ) :
-    energyAt E b a (t / spacing b a) = E t / a := by
-  rw [energyAt, mul_div_cancel₀ _ (spacing_pos hb ha).ne']
-
 theorem scaled_lipschitz {E : ℝ → ℝ} {K : ℝ≥0} (he : LipschitzWith K E)
     (hb : 0 < b) (ha : 0 < a) (s t : ℝ) :
     |energyAt E b a s - energyAt E b a t| ≤ K * a / b^4 * |s-t| := by
@@ -1566,11 +1529,6 @@ theorem eventually_scaled_lip {E : ℝ → ℝ} {K : ℝ≥0} (he : LipschitzWit
     (mul_le_mul_of_nonneg_right
       (scaled_rate K.coe_nonneg (B_ge_one N n) (δ_le_start hd hg N n) (hN n) hg') (abs_nonneg _))
 
-private theorem eventually_high {E : ℝ} (he : 0 < E) (hd : 0 < d) (hg : 0 < g) (N : ℕ) :
-    ∀ᶠ n in atTop, 2 ≤ E / δ d g N n := by
-  filter_upwards [(δ_tendsto hd hg N).eventually_le_const (by positivity : 0 < E/2)] with n hn
-  exact (le_div_iff₀ (δ_pos hd g N n)).mpr (by linarith)
-
 theorem eventually_spacing_small (hd : 0 < d) (hg : 0 ≤ g) :
     ∀ᶠ N in atTop, ∀ n : ℕ, spacing (B N n) (δ d g N n) ≤ 1 := by
   have hB : ∀ᶠ b : ℝ in atTop, d^2 ≤ b^4 :=
@@ -1599,30 +1557,6 @@ theorem log_spacing (hd : 0 < d) (g : ℝ) (N n : ℕ) :
   push_cast
   ring
 
-
-private theorem log_grid_bound {T : ℝ} (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
-    (hm : 1 ≤ m N n) (hs : spacing (B N n) (δ d g N n) ≤ 1) :
-    Real.log (2 + ((Pulse.grid (T / spacing (B N n) (δ d g N n))).card : ℝ)) ≤
-      (|Real.log (9+2*T)| + 2*|Real.log d| + 2*g + 4) * m N n ^ 4 := by
-  let a := spacing (B N n) (δ d g N n)
-  have ha : 0 < a := spacing_pos (B_pos _ _) (δ_pos hd _ _ _)
-  have hg' := Pulse.grid_card (div_nonneg hT ha.le)
-  have hi : 2 + ((Pulse.grid (T/a)).card : ℝ) ≤ (9+2*T)/a := by
-    refine (add_le_add le_rfl hg').trans ?_
-    rw [le_div_iff₀ ha, add_mul, add_mul, mul_assoc, div_mul_cancel₀ _ ha.ne']
-    change a ≤ 1 at hs
-    linarith
-  have hlog := Real.log_le_log (by positivity) hi
-  rw [Real.log_div (by positivity) ha.ne'] at hlog
-  unfold a at hlog
-  rw [log_spacing hd] at hlog
-  have h1 := one_le_pow₀ hm (n := 4)
-  have h3 : m N n ^ 3 ≤ m N n ^ 4 := pow_le_pow_right₀ hm (by decide)
-  have hP : P (m N n) - P N ≤ m N n ^ 4 :=
-    (sub_le_self _ (sq_nonneg _)).trans (P_bound hm)
-  have hC : 0 ≤ |Real.log (9+2*T)| + 2 * |Real.log d| := by positivity
-  linarith [le_abs_self (Real.log (9+2*T)), neg_le_abs (Real.log d),
-    mul_le_mul_of_nonneg_left hP hg, mul_le_mul_of_nonneg_left h1 hC]
 
 
 end CriticalNS.Scale
@@ -1698,53 +1632,6 @@ theorem velocity_gain {f : Slice} {C B L q : ℝ}
     exact ha
   · simpa only [Real.rpow_ofNat, Real.rpow_neg hl.le, Real.rpow_one, div_eq_mul_inv] using hs
 
-/-- `Lᵖ` gain estimate for first derivatives from `L¹` and `L∞` bounds with arbitrary exponents `a, b` on `B`. -/
-private theorem derivative_gain {f : Slice} {C B L p a b : ℝ}
-    (hf : Continuous f) (hc : 0 < C) (hb : 0 < B) (hl : 0 < L) (hp : 1 ≤ p)
-    (ha : (eLpNorm f 1 dx).toReal ≤ C * (B ^ a * L))
-    (hs : ∀ x, ‖f x‖ ≤ C * (B ^ b / L ^ 2)) :
-    (eLpNorm f (ENNReal.ofReal p) dx).toReal ≤
-      C * (B ^ (a * (1 / p) + b * (1 - 1 / p)) * L ^ (3 / p - 2)) := by
-  refine interpolate_slice hf hc hb hl zero_lt_one hp ?_ ?_
-  · simpa only [ENNReal.ofReal_one, show (3 : ℝ) / 1 - 2 = 1 by norm_num,
-      Real.rpow_one] using ha
-  · simpa only [Real.rpow_neg hl.le, Real.rpow_ofNat, div_eq_mul_inv] using hs
-
-private theorem gradient_powers {p : ℝ} (hp : 1 ≤ p) (hp' : p ≤ 3 / 2) :
-    0 * (1 / p) + 3 * (1 - 1 / p) ≤ 1 ∧
-    1 * (1 / p) + (1 / 2) * (1 - 1 / p) ≤ 1 := by
-  have h : 0 < p := by linarith
-  constructor <;> field_simp <;> linarith
-
-private theorem gradient_split {f g : Slice} {C B L p : ℝ}
-    (hf : Continuous f) (hg : Continuous g) (hc : 0 < C) (hb : 1 ≤ B) (hl : 0 < L)
-    (hp : 1 ≤ p) (hp' : p ≤ 3 / 2)
-    (hfa : (eLpNorm f 1 dx).toReal ≤ C * L)
-    (hfs : ∀ x, ‖f x‖ ≤ C * (B ^ 3 / L ^ 2))
-    (hga : (eLpNorm g 1 dx).toReal ≤ C * (B * L))
-    (hgs : ∀ x, ‖g x‖ ≤ C * (Real.sqrt B / L ^ 2)) :
-    (eLpNorm (f + g) (ENNReal.ofReal p) dx).toReal ≤ 2 * C * (B * L ^ (3 / p - 2)) := by
-  have hb' : 0 < B := by linarith
-  have h₁ := derivative_gain (a := 0) (b := 3) hf hc hb' hl hp
-    (by simpa using hfa) (by simpa using hfs)
-  have h₂ := derivative_gain (a := 1) (b := 1 / 2) hg hc hb' hl hp
-    (by simpa using hga) (by simpa only [Real.sqrt_eq_rpow] using hgs)
-  have hmono (a : ℝ) (ha : a ≤ 1) : C * (B ^ a * L ^ (3 / p - 2)) ≤
-      C * (B * L ^ (3 / p - 2)) := by
-    have h := Real.rpow_le_rpow_of_exponent_le hb ha
-    rw [Real.rpow_one] at h
-    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h (by positivity)) hc.le
-  obtain ⟨h₃, h₄⟩ := gradient_powers hp hp'
-  have h5 := add_le_add (h₁.trans (hmono _ h₃)) (h₂.trans (hmono _ h₄))
-  have h6 : 1 ≤ ENNReal.ofReal p := by simpa using ENNReal.ofReal_le_ofReal hp
-  have h7 : eLpNorm f (ENNReal.ofReal p) dx ≠ ∞ :=
-    (hf.memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace f)).eLpNorm_ne_top
-  have h8 : eLpNorm g (ENNReal.ofReal p) dx ≠ ∞ :=
-    (hg.memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace g)).eLpNorm_ne_top
-  have h9 := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨h7, h8⟩) (eLpNorm_add_le h6)
-  rw [ENNReal.toReal_add h7 h8] at h9
-  exact h9.trans (h5.trans (by apply le_of_eq; ring))
-
 
 variable {w : ℕ → Velocity} {d g C : ℝ} {N : ℕ}
 
@@ -1762,19 +1649,6 @@ theorem summable_velocity (hd : 0 < d) (hg : 0 < g) (hc : 0 < C)
   exact velocity_gain hf hc (B_pos _ _) (L_pos hd _ _ _) hq
     (by rw [B_mul_L]; exact ha n t) (hs n t)
 
-/-- Summability of first-derivative increments in `L^p` (`1 ≤ p < 3/2`) from `L¹` and `L∞` bounds. -/
-private theorem summable_derivative {a b : ℝ} (hd : 0 < d) (hg : 0 < g) (hc : 0 < C)
-    (hw : ∀ n, Continuous (Function.uncurry (w n)))
-    (ha : ∀ n t, (eLpNorm (w n t) 1 dx).toReal ≤ C * (B N n ^ a * L d g N n))
-    (hs : ∀ n t x, ‖w n t x‖ ≤ C * (B N n ^ b / L d g N n ^ 2)) :
-    ∀ p : ℝ, 1 ≤ p → p < 3 / 2 → SummableIn p w := by
-  intro p hp hp'
-  refine ⟨fun n => continuousLp_of_joint (hw n) hp, _,
-    (gain_summable hd hg (a * (1 / p) + b * (1 - 1 / p)) (θ_gradient hp hp') N).mul_left C, ?_⟩
-  intro n t
-  have hf : Continuous (w n t) := (hw n).comp (continuous_const.prodMk continuous_id)
-  exact derivative_gain hf hc (B_pos _ _) (L_pos hd _ _ _) hp (ha n t) (hs n t)
-
 
 end CriticalNS
 
@@ -1791,20 +1665,6 @@ open scoped Topology NNReal
 
 open Fourier
 variable {N n k : ℕ} {d g q D a : ℝ}
-
-private theorem depth_interval (ha : 0 < a) (hlo : a ≤ D/2^k) (hhi : D/2^k < 2*a) :
-    (k : ℝ) ≤ Real.log (D/a) / Real.log 2 ∧
-    Real.log (D/a) / Real.log 2 < k+1 := by
-  have h2 := Real.log_pos (by norm_num : (1:ℝ) < 2)
-  have h₁ : (2:ℝ)^k ≤ D/a := (le_div_iff₀ ha).mpr (by
-    rw [mul_comm]; exact (le_div_iff₀ (by positivity)).mp hlo)
-  have h₂ : D/a < (2:ℝ)^(k+1) := (div_lt_iff₀ ha).mpr (by
-    rw [pow_succ]; exact ((div_lt_iff₀ (by positivity)).mp hhi).trans_eq (by ring))
-  have h₃ := Real.log_le_log (by positivity) h₁
-  have h₄ := Real.log_lt_log ((by positivity : (0:ℝ) < 2^k).trans_le h₁) h₂
-  rw [Real.log_pow] at h₃ h₄
-  push_cast at h₄
-  exact ⟨(le_div_iff₀ h2).mpr h₃, (div_lt_iff₀ h2).mpr h₄⟩
 
 theorem depth_log (hd : 0 < d) (g q : ℝ) (N n : ℕ) :
     Real.log ((1/L d g N n) / η (B N n) q) =
@@ -1932,16 +1792,6 @@ theorem earlier_ratio_precise (N n : ℕ) :
 theorem earlier_ratio (N n : ℕ) :
     (∑ i ∈ Finset.range n, B N i / B N n) ≤ 1 :=
   (earlier_ratio_precise N n).trans (sub_le_self _ (div_pos (B_pos N 0) (B_pos N n)).le)
-
-private theorem earlier_weighted {H : ℕ → ℝ} (hh : ∀ n, 0 ≤ H n) (hm : Monotone H) (N n : ℕ) :
-    (∑ i ∈ Finset.range (n+1), H i * (B N i / B N (n+1))) ≤
-      H n * (2 * exp (-step (m N n))) := by
-  have hp := B_pos N (n+1)
-  refine (weighted_earlier (B_pos N) hh hm (by norm_num) hp (B_double N) n).trans ?_
-  apply mul_le_mul_of_nonneg_left _ (hh n)
-  rw [exp_neg,← B_ratio,inv_div,← mul_div_assoc]
-  norm_num
-  exact div_le_div_of_nonneg_right (sub_le_self _ (B_pos N 0).le) hp.le
 
 
 theorem prior_jet_factor {b B L l : ℝ}

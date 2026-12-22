@@ -53,13 +53,6 @@ private theorem box_lp_scale {E : Type*} [NormedAddCommGroup E] (hl : 0 < l) (hp
   push_cast
   rw [show (3:ℝ)*(1/p) = 3/p by ring,mul_inv_cancel_left₀ (Real.rpow_pos_of_pos hl _).ne']
 
-private theorem restored_velocity_lp (hb : 0 < b) (hl : 0 < l) (hp : 0 ≤ p) (u : Slice) :
-    (eLpNorm (U b l • u) (ENNReal.ofReal p) dx).toReal =
-      √b * l^(3/p-1) * (eLpNorm u (ENNReal.ofReal p) (boxVolume l)).toReal := by
-  rw [eLpNorm_const_smul,ENNReal.toReal_mul,toReal_eNorm,Real.norm_of_nonneg (U_pos hb hl).le,
-    box_lp_scale hl hp,Real.rpow_sub hl,Real.rpow_one,U]
-  ring
-
 theorem restored_two (hb : 0 < b) (hl : 0 < l) (hu : SmoothSlice u) :
     (eLpNorm (U b l • u) 2 dx).toReal = √(physicalEnergy l⁻¹ u) * √(b*l) := by
   have hm : MemLp (U b l • u) 2 dx :=
@@ -834,39 +827,6 @@ namespace Damped.TimeCorrection
 
 variable {N n k : ℕ} {ρ J P Q D α β : ℝ} {hD : 0 < D} {v : Velocity}
   {F G : ℝ → Residual} {V X Y : Bands D (wavelength D k) → Velocity}
-
-private theorem projected_structure (h : TimeCorrection hD k (pace.B N n) ρ P Q J α β v F G V X Y)
-    (hE : LipEnergy E) (hc : 0 < c) (hsmall : c * √(1+supEnergy E) < 1/40)
-    (hbound : ∀ t, E t ≠ 0 → |t| ≤ T-1)
-    (hwin : let b := pace.B N n
-      let a := pace.δ (1+supEnergy E) γ₁ N n
-      let u := gridEnd b (T/spacing b a)
-      Icc (-u) u ⊆ Icc α β)
-    (he : ∀ t ∈ Icc α β, Equivariant (totalVelocity D V t)) (t : ℝ) :
-    let d := 1+supEnergy E
-    let b := pace.B N n
-    let a := pace.δ d γ₁ N n
-    let M := moving_cut_step (pace := pace) hE hc hsmall N n α β
-    let u := M.projected (totalVelocity D V) t
-    SmoothSlice u ∧ Equivariant u ∧ divergenceX u = 0 ∧ (∫ x, u x ∂dx) = 0 ∧
-      (energyTime E b a t ≤ 2*η b γ₁ → u = 0) := by
-  intro d b a M u
-  have hb := pace.B_pos N n
-  have ha := pace.δ_pos (start_pos hE) γ₁ N n
-  have hq := η_pos hb γ₁
-  obtain ⟨h₀,h₁⟩ := extendedRadius_step (pace := pace) hE hc hsmall γ₁_pos.le N n
-  obtain ⟨h₂,h₃,h₄⟩ := h₁ t
-  have hzero (ht : energyTime E b a t ≤ 2*η b γ₁) : M.localInput (totalVelocity D V) t = 0 :=
-    localInput_quiet M hq (h₀.trans_le h₂) (h₃.trans h₄.le) (totalVelocity D V) ht
-  have hm : SmoothSlice (M.localInput (totalVelocity D V) t) ∧
-      Equivariant (M.localInput (totalVelocity D V) t) := by
-    by_cases ht : t ∈ Icc α β
-    · exact ⟨M.smooth_input ht (h.total t ht).smooth,localInput_equivariant M ht (he t ht)⟩
-    rw [hzero ((energyTime_external hb ha hbound hwin (fun t' => ht (Ioo_subset_Icc_self t'))).trans_le
-      (by positivity))]
-    exact ⟨fun _ => contDiff_const,equivariant_null⟩
-  exact ⟨smooth_leray hm.1,equivariant_leray hm.1 hm.2,divergenceX_leray hm.1,
-    integral_leray hm.1,fun ht => (congrArg leray (hzero ht)).trans leray_null⟩
 
 end Damped.TimeCorrection
 end CriticalNS

@@ -245,19 +245,6 @@ private theorem VelocityBounds.sum_gradient (hL : 0 < L) (hℓ : 0 < ℓ) (hB : 
   rw [Finset.mul_sum]
   exact Finset.sum_le_sum fun w _ => (h w).gradient hL (wavelength_pos hL w) hB hP x
 
-private theorem VelocityBounds.derivatives_top (hL : 0 < L) (hℓ : 0 < ℓ) (hℓ₁ : ℓ ≤ 1)
-    (hB : 0 < B) (hP : 0 ≤ P)
-    (h : ∀ w : Bands L ℓ, VelocityBounds L (wavelength L w) B P Q (U w)) (x : Torus) :
-    let z := ∑ w, U w
-    ‖z x‖ + ‖spatialGradient L z x‖ ≤ 8/7 * P * Scale.τ B * (ℓ^4)⁻¹ := by
-  dsimp only
-  apply (mul_le_mul_iff_right₀ hℓ).mp
-  rw [mul_add]
-  refine (add_le_add (mul_le_of_le_one_left (norm_nonneg _) hℓ₁) le_rfl).trans
-    ((VelocityBounds.sum_top hL hℓ hB hP h x).trans_eq ?_)
-  norm_num [inverseBandFactor]
-  field_simp
-
 private theorem directionalMass_sum {ι : Type} [Fintype ι] {Z : ι → Slice}
     (hL : 0 < L) (h : ∀ i, SmoothSlice (Z i)) :
     directionalMass L (∑ i, Z i) ≤ ∑ i, directionalMass L (Z i) := by
@@ -453,47 +440,6 @@ theorem vradius {A : ℝ} (hD : 0 < D) (hR : 0 < R) (hs : R/D < 1/2)
 
 open HarmonicMean Radial
 
-private theorem harmonic_weight_loss {m z C H Z : ℝ} (hm : 0 ≤ m) (hz : 0 < z)
-    (hc : 0 ≤ C) (hh : 0 ≤ H) (hZ : 0 ≤ Z) (h : z⁻¹ ≤ Z * m^2) :
-    (C + z⁻¹ * H) / √(z ^ 3) ≤
-      C * √Z ^ 3 * m^3 + H * √Z ^ 5 * m^5 := by
-  have hs : (√(z^3))⁻¹ ≤ (√Z * m)^3 := by
-    apply (pow_le_pow_iff_left₀ (by positivity) (by positivity) (by decide : 2 ≠ 0)).mp
-    rw [inv_pow,Real.sq_sqrt (by positivity),← inv_pow,pow_right_comm,
-      mul_pow,Real.sq_sqrt hZ]
-    exact pow_le_pow_left₀ (by positivity) h 3
-  rw [div_eq_mul_inv]
-  refine (mul_le_mul (add_le_add le_rfl (mul_le_mul_of_nonneg_right h hh))
-    hs (by positivity) (by positivity)).trans_eq ?_
-  have he : √Z ^ 5 = Z * √Z ^ 3 := by
-    rw [show (5:ℕ) = 2 + 3 by decide,pow_add,Real.sq_sqrt hZ]
-  rw [he]
-  ring
-
-private theorem outerConstant_le {N : ℕ} (hN : 1 ≤ N) (n : ℕ) :
-    outerConstant n ≤ profileL2 weight * √zetaInvScale ^ 3 * m N n ^ 3 +
-      gradL2 weight * √zetaInvScale ^ 5 * m N n ^ 5 :=
-  harmonic_weight_loss (m_nonneg N n) (zeta_pos n) (profileL2_nonneg _)
-    (gradL2_nonneg _) zetaInvScale_pos.le (inv_zeta_le hN n)
-
-private theorem radius_both (n : ℕ) (hE : LipEnergy E) (hc : 0 < c) (hb : 0 < b)
-    (hD : 0 < D) (hR : 0 < R) (hs : R ≤ D/40)
-    (hu : SmoothSlice u) (hd : divergenceX u = 0)
-    (hω : ∀ z, beta n * R / D < flatDist z 0 → curlX u z = 0)
-    (he : physicalEnergy D u ≤ energyTime E b a t)
-    (hr : R = shellRadius E c b a t) :
-    let A := √(E (timeUnit b (a/b)*t)) / (c*b)
-    (∫ z in {z | flatDist z 0 ≤ R/D}, ‖u z‖ ∂boxVolume D⁻¹) ≤ √(π * 4 / 3 * A) * R^2 ∧
-      ∀ x, layer n R 2 ≤ D * flatDist x 0 →
-        ‖u x‖ + R * ‖spatialGradient D u x‖ ≤ outerConstant n * √A / R := by
-  rw [energy_radius_eq hE.nonneg hc hb,← hr] at he
-  have hs' : R/D < 1/2 := (div_lt_iff₀ hD).mpr (by linarith)
-  refine ⟨vradius hD hR hs' hu.continuous (by positivity) he,fun x hx => ?_⟩
-  rw [physicalEnergy_eq hD] at he
-  refine vouter_energy n hR hs hu hd (fun z hz => hω z (lt_of_le_of_lt ?_ hz)) hx he
-  rw [← layer_zero]
-  exact div_le_div_of_nonneg_right ((layer_strict n hR).monotone zero_le_one) hD.le
-
 
 end CriticalNS.Scheme
 
@@ -600,44 +546,7 @@ theorem BandPrices.total (h : BandPrices L ℓ B P Q K V E t)
     (h.smooth w) (h.error w).1 (h.error w).2
   exact StressPrice.add hL ⟨smooth_outerTensor ht ht,hq.1,hq.2⟩ (StressPrice.sum hL hR)
 
-@[expose] def totalErrorPrice (L ℓ B ρ P Q K : ℝ) :=
-  totalForcePrice L ℓ B ρ P Q K + totalMassPrice L ℓ B ρ P Q K +
-    totalPairPrice L ℓ B ρ P Q + squareMass B ℓ P Q
-
 variable {u f : Slice} {R : TensorField}
-
-theorem TotalBounds.zerr (h : TotalBounds L ℓ B ρ P Q K u f R) (hL : 0 < L) :
-    let F := stressResidual L h.stress.smooth
-    forceNorm F + stressNorm L F + ENNReal.ofReal |∫ x, ⟪u x,f x⟫ ∂boxVolume L⁻¹| +
-      ENNReal.ofReal (physicalEnergy L f) ≤ ENNReal.ofReal (totalErrorPrice L ℓ B ρ P Q K) := by
-  have h₁ := h.stress.project hL
-  have ha := (tensorMass_nonneg _ _).trans h.stress.mass
-  have hb := (physicalL1_nonneg hL _).trans h.stress.div
-  have hc := (abs_nonneg _).trans h.pair
-  have hd := (physicalEnergy_nonneg _ _).trans h.energy
-  rw [totalErrorPrice,ENNReal.ofReal_add (add_nonneg (add_nonneg hb ha) hc) hd,
-    ENNReal.ofReal_add (add_nonneg hb ha) hc,ENNReal.ofReal_add hb ha]
-  exact add_le_add (add_le_add (add_le_add h₁.2 h₁.1) (ENNReal.ofReal_le_ofReal h.pair))
-    (ENNReal.ofReal_le_ofReal h.energy)
-
-private theorem TotalBounds.zder (h : TotalBounds L ℓ B ρ P Q K u f R)
-    (hL : 0 < L) (hℓ : 0 < ℓ) (hℓ₁ : ℓ ≤ 1) (hB : 0 < B) (hP : 0 ≤ P) :
-    (∀ x y, ‖f x‖ + ‖spatialGradient L f y‖ ≤
-      (8/7+16/15) * P * Scale.τ B * (ℓ^4)⁻¹) ∧
-    (∫ x, ‖spatialGradient L f x‖ ∂boxVolume L⁻¹) + physicalL1 L (physicalLaplace L f) ≤
-      Fintype.card (Bands L ℓ) * (Q * √B) := by
-  refine ⟨?_,(add_le_add (integral_gradient_le L hL h.smooth) le_rfl).trans h.derivative⟩
-  intro x y
-  have hτ := Scale.τ_pos hB
-  have ha := (le_add_of_nonneg_right (mul_nonneg hℓ.le (norm_nonneg _))).trans (h.top x)
-  have hi : (ℓ^3)⁻¹ ≤ (ℓ^4)⁻¹ :=
-    one_div_le_one_div_of_le (by positivity) (pow_le_pow_of_le_one hℓ.le hℓ₁ (by decide : 3 ≤ 4))
-      |>.trans_eq (one_div _) |>.trans' (one_div _).symm.le
-  refine (add_le_add (ha.trans (mul_le_mul_of_nonneg_left
-    (mul_le_mul_of_nonneg_left hi (inverseBandFactor_pos (by decide : 0 < 3)).le)
-    (by positivity))) (h.slope y)).trans_eq ?_
-  norm_num [inverseBandFactor]
-  ring
 
 end CriticalNS.Damped
 
@@ -712,30 +621,6 @@ theorem local_top_sum (hD : 0 < D) (hℓ : 0 < ℓ) (hb : 0 < b) (hr : ℓ ≤ R
   exact (mul_le_mul_of_nonneg_left hh (norm_nonneg _)).trans
     ((le_div_iff₀ (hℓ.trans_le hh)).mp ((h w).gradient x))
 
-private theorem local_derivatives_mass (hD : 0 < D) (hb : 1 ≤ b) (hr : 1 ≤ R)
-    (hm : 0 ≤ M) (h : ∀ w : Bands D ℓ, LocalizedBand D R b (wavelength D w) P M (U w)) :
-    let z := ∑ w, U w
-    let T := Fintype.card (Bands D ℓ) * (M * √b)
-    (∫ x, ‖spatialGradient D z x‖ ∂boxVolume D⁻¹) ≤ T ∧
-    physicalL1 D (physicalLaplace D z) ≤ T := by
-  intro z T
-  have H (w : Bands D ℓ) := localMass_derivatives hb hr (wavelength_pos hD w)
-  have hs (w) := (h w).smooth
-  unfold z
-  rw [spatialGradient_sum hs,physicalLaplace_sum hs]
-  have he : T = ∑ _w : Bands D ℓ, M * √b := by simp [T]
-  rw [he]
-  constructor
-  · simp only [Finset.sum_apply]
-    refine (integral_norm_sum_le (fun w => continuous_spatialGradient D (hs w)) _).trans ?_
-    refine Finset.sum_le_sum fun w _ => (h w).gradientMass.trans ?_
-    rw [mul_div_assoc]
-    exact mul_le_mul_of_nonneg_left (H w).1 hm
-  refine (physicalL1_sum_le hD (fun w => (smooth_physicalLaplace (hs w) D).integrable)).trans ?_
-  refine Finset.sum_le_sum fun w _ => (h w).laplace.trans ?_
-  rw [mul_div_assoc]
-  exact mul_le_mul_of_nonneg_left (H w).2 hm
-
 
 end CriticalNS.Fourier
 
@@ -765,11 +650,6 @@ namespace Fourier
 
 theorem localBoxMass_nonneg (D r : ℝ) (u : Slice) : 0 ≤ localBoxMass D r u :=
   integral_nonneg fun _ => norm_nonneg _
-
-private theorem localBoxMass_mono (hu : SmoothSlice u) (hrs : r ≤ s) :
-    localBoxMass D r u ≤ localBoxMass D s u :=
-  setIntegral_mono_set ((smooth_integrable_finite hu).norm.integrableOn)
-    (.of_forall fun _ => norm_nonneg _) (.of_forall fun _ h => le_trans h hrs)
 
 theorem localBoxMass_le (hD : 0 < D) (hu : SmoothSlice u) (r : ℝ) :
     localBoxMass D r u ≤ physicalL1 D u := by
@@ -955,11 +835,6 @@ theorem RawCut.project (H : RawCut D h P M u) (hh : 0 < h) (hhD : h ≤ D) :
   · exact (H.leray_laplace hD).trans (div_le_div_of_nonneg_right
       (mul_le_mul_of_nonneg_right (le_max_left _ _) hm) (sq_nonneg _))
 
-private theorem RawCut.project_smul (H : RawCut D h P M u) (hh : 0 < h) (hhD : h ≤ D)
-    {a : ℝ} (ha : |a| ≤ 1) :
-    LocalizedBounds D h (rawPeakCost D h * P) (rawMassCost D h * M) (a • leray u) :=
-  (H.project hh hhD).smul (hh.trans_le hhD) hh ha
-
 end CriticalNS.Fourier
 
 end Shard_RawCut
@@ -1043,25 +918,6 @@ theorem TimeCorrection.zeq (h : TimeCorrection hL n B ρ P Q K a b v F G V H E) 
   obtain ⟨_,he⟩ := he
   rw [h.residual_eq ht]
   exact he
-
-theorem TimeCorrection.zerr (h : TimeCorrection hL n B ρ P Q K a b v F G V H E)
-    {t : ℝ} (ht : t ∈ Icc a b) :
-    let z := totalVelocity L V
-    forceNorm (h.residual t) + stressNorm L (h.residual t) +
-      ENNReal.ofReal |∫ x, ⟪v t x,z t x⟫ ∂boxVolume L⁻¹| + ENNReal.ofReal (physicalEnergy L (z t)) ≤
-      ENNReal.ofReal (totalErrorPrice L (wavelength L n) B ρ P Q K) := by
-  rw [h.residual_eq ht]
-  exact (h.total t ht).zerr hL
-
-private theorem TimeCorrection.zder (h : TimeCorrection hL n B ρ P Q K a b v F G V H E)
-    (hℓ : wavelength L n ≤ 1) (hB : 0 < B) (hP : 0 ≤ P) {t : ℝ} (ht : t ∈ Icc a b) :
-    let z := totalVelocity L V t
-    (∀ x y, ‖z x‖ + ‖spatialGradient L z y‖ ≤
-      (8/7+16/15) * P * Scale.τ B * ((wavelength L n)^4)⁻¹) ∧
-    (∫ x, ‖spatialGradient L z x‖ ∂boxVolume L⁻¹) + physicalL1 L (physicalLaplace L z) ≤
-      (n+1 : ℝ) * (Q * √B) := by
-  have he := (h.total t ht).zder hL (wavelength_pos hL n) hℓ hB hP
-  rwa [bands_card hL,Nat.cast_add,Nat.cast_one] at he
 
 end CriticalNS.Damped
 
@@ -1411,12 +1267,6 @@ private theorem prefixSlope_bound (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
 @[expose] def shortSlopeCost (L d A : ℝ) (k : ℕ) :=
   ((d/L)^k)⁻¹ * (bandPotentialConstant k * (A * (d^2)⁻¹))
 
-private theorem shortSlopeCost_nonneg (hL : 0 < L) (hd : 0 < d) (hA : 0 ≤ A) (k : ℕ) :
-    0 ≤ shortSlopeCost L d A k := by
-  have hc := bandPotentialConstant_pos k
-  unfold shortSlopeCost
-  positivity
-
 private theorem bandPotential_partial_bound (hd : 0 < d) (hL : 0 < L) (hA : 0 ≤ A)
     {G : Residual} (hG : forceNorm G ≤ ENNReal.ofReal A) (l : List Axis) (x : Torus) :
     ‖partialsSlice l (bandPotential hd hL G) x‖ ≤ shortSlopeCost L d A l.length := by
@@ -1653,46 +1503,6 @@ variable {o q : ℤ} {B ℓ A U p c ν ρ P Q K : ℝ} {v : Velocity}
   {Z : ↥(Finset.Ico o q) → ℝ → Residual} {hc : c < 1/4}
   {Y : Bands L ℓ → ℤ → ℝ → Slice} {T : Bands L ℓ → Option ℝ}
 
-private theorem appliedSlope_bounded (hv : TransportOn v a b) (hL : 0 < L) (hB : 1 ≤ B)
-    (hs : ∀ j ∈ Finset.Ico o q, s j ∈ Icc a b)
-    (hZ : ∀ j : ↥(Finset.Ico o q), BandSource (freqBall (ℓ/L) 2)
-      (lowerEdge B (s j)) (upperEdge B (s j)) U (Z j))
-    (hY : ∀ w, JointBound o q L ℓ B A p hc v a b s w (Y w))
-    (T : Bands L ℓ → Option ℝ) (w : Bands L ℓ) :
-    BoundedPartialsOn (appliedSlope hL B v a b s Y Z T w) a b := by
-  have hd := wavelength_pos hL w
-  exact fun l => correctedSlope_bound hd hL (hd.trans_le (coarseRadius_ge hB hd))
-    hv.continuous hs (R := fun _ => A * Scale.τ B) (hY w).1
-    (fun j _ => timeWeights_smooth (T w) s j) hZ l
-
-
-private theorem applied_time_lipschitz (hv : TransportOn v a b) (hL : 0 < L) (hB : 1 ≤ B)
-    (hs : ∀ j ∈ Finset.Ico o q, s j ∈ Icc a b)
-    (hZ : ∀ j : ↥(Finset.Ico o q), BandSource (freqBall (ℓ/L) 2)
-      (lowerEdge B (s j)) (upperEdge B (s j)) U (Z j))
-    (hY : ∀ w, AppliedBand hL A p hc v a b F G s Y hZ T w) :
-    let V := appliedPotential hL v a b s Y hZ T
-    let X := appliedSlope hL B v a b s Y Z T
-    (∀ w, TimeLipschitzOn (V w) a b ∧
-      TimeLipschitzOn (fun t => physicalCurl L (V w t)) a b) ∧
-    BoundedPartialsOn (totalVelocity L X) a b ∧
-    TimeLipschitzOn (totalVelocity L V) a b ∧
-    TransportOn (totalVelocity L V) a b := by
-  intro V X
-  have h (w) := (hY w).2
-  have hx (w) : BoundedPartialsOn (X w) a b :=
-    appliedSlope_bounded hv hL hB hs hZ (fun j => (hY j).1) T w
-  have hf (w) := (h w).smooth
-  have hg (w) := (h w).slope
-  have hp (w) := (h w).primitive
-  have hz := BoundedPartialsOn.total hx hg L
-  have ht : TimeLipschitzOn (totalVelocity L V) a b :=
-    hz.lipschitz (totalVelocity_primitive hf hg hp L)
-  refine ⟨fun w => ⟨(hx w).lipschitz (hp w),?_⟩,hz,ht,
-    ht.transport (fun t ht => smooth_totalVelocity L (fun w => hf w t ht))
-      (fun t ht => totalVelocity_solenoidal L (fun w => hf w t ht))⟩
-  exact ((hx w).curl (hg w) L).lipschitz fun l x =>
-    physicalCurl_primitive_partials L x (hf w) (hg w) (fun j => hp w j x) l
 
 theorem TimeCorrection.start {hL : 0 < L}
     {V H E : Bands L (wavelength L n) → Velocity}

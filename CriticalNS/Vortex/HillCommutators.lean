@@ -102,45 +102,6 @@ theorem direction_norm (d : Dir) : ‖direction d‖ = 1 := by
     rw [direction_minus h, norm_smul, hv, Real.norm_of_nonneg (by positivity),
       inv_mul_cancel₀ (by positivity)]
 
-private theorem direction_support (i j k : Axis) :
-    direction (i, j) k ≠ 0 ↔ k = i ∨ k = j := by
-  by_cases hij : i = j
-  · subst j
-    simp [eq_comm]
-  by_cases hki : k = i
-  · subst k
-    have ho : orientation (i, j) ≠ 0 := by unfold orientation; split <;> norm_num
-    simp [direction, hij, Ne.symm hij, ho, show Real.sqrt 2 ≠ 0 by positivity]
-  · simp [direction, hij, hki, Ne.symm hki, (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne, eq_comm]
-
-private theorem direction_swap_orthogonal {i j : Axis} (h : i ≠ j) :
-    ⟪direction (i, j), direction (j, i)⟫ = 0 := by
-  rcases lt_or_gt_of_ne h with h | h
-  · rw [direction_plus h, direction_minus h]
-    simp [real_inner_smul_left, real_inner_smul_right, inner_add_left, inner_sub_right,
-      h.ne, h.ne']
-  · rw [real_inner_comm, direction_plus h, direction_minus h]
-    simp [real_inner_smul_left, real_inner_smul_right, inner_add_left, inner_sub_right,
-      h.ne, h.ne']
-
-private theorem direction_injective : Function.Injective direction := by
-  rintro ⟨i, j⟩ ⟨k, l⟩ he
-  have hs (a : Axis) : a = i ∨ a = j ↔ a = k ∨ a = l := by
-    rw [← direction_support, ← direction_support, he]
-  have hk := (hs k).mpr (Or.inl rfl)
-  have hl := (hs l).mpr (Or.inr rfl)
-  have hi := (hs i).mp (Or.inl rfl)
-  have hj := (hs j).mp (Or.inr rfl)
-  have hd : (i = k ∧ j = l) ∨ (i = l ∧ j = k ∧ i ≠ j) := by grind
-  rcases hd with ⟨rfl, rfl⟩ | ⟨rfl, rfl, hij⟩
-  · rfl
-  · have hz := direction_swap_orthogonal hij
-    rw [he, real_inner_self_eq_norm_sq, direction_norm] at hz
-    norm_num at hz
-
-private theorem ncard_directions : (Set.range direction).ncard = 9 := by
-  rw [Set.ncard_range_of_injective direction_injective, Nat.card_eq_fintype_card, card_dir]
-
 private theorem dyad_plus {i j : Axis} (h : i < j) (k l : Axis) :
     dyad (i, j) k l = (axis i k + axis j k) * (axis i l + axis j l) / 2 := by
   simp only [dyad, direction_plus h, PiLp.smul_apply, PiLp.add_apply, smul_eq_mul]
@@ -199,31 +160,7 @@ private theorem coefficient_abs (d : Dir) (H : Mat) :
   rw [coefficient_apply, orientation]
   split <;> simp
 
-private theorem coefficient_le (d : Dir) (H : Mat) : |coefficient d H| ≤ ‖H‖ := by
-  rw [coefficient_abs, ← Real.norm_eq_abs]
-  exact (norm_le_pi_norm (H d.1) d.2).trans (norm_le_pi_norm H d.1)
-
 /-! Mat carries the max-entry absolute value norm, so each coefficient functional has norm exactly 1. -/
-private theorem coefficient_opNorm (d : Dir) : ‖(coefficient d).toContinuousLinearMap‖ = 1 := by
-  apply le_antisymm
-  · refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun H => ?_
-    rw [one_mul, Real.norm_eq_abs]
-    exact coefficient_le d H
-  · let H : Mat := fun _ _ => 1
-    have h := (coefficient d).toContinuousLinearMap.le_opNorm H
-    change ‖coefficient d H‖ ≤ _ at h
-    rw [Real.norm_eq_abs, coefficient_abs] at h
-    simpa [H] using h
-
-private theorem coefficient_abs_sum (H : Mat) :
-    (∑ d : Dir, |coefficient d H|) = ∑ i, ∑ j, |H i j| := by
-  simp only [coefficient_abs, Fintype.sum_prod_type]
-
-private theorem dyad_abs_le (d : Dir) (i j : Axis) : |dyad d i j| ≤ 1 := by
-  have hh (k : Axis) : |direction d k| ≤ 1 := (coord_le _ _).trans (direction_norm d).le
-  rw [dyad, abs_mul]
-  exact (mul_le_of_le_one_left (abs_nonneg _) (hh i)).trans (hh j)
-
 private theorem dyad_trace (d : Dir) : ∑ i, dyad d i i = 1 := by
   change ∑ i, direction d i * direction d i = 1
   rw [← Hill.inner_sum, real_inner_self_eq_norm_sq, direction_norm, one_pow]
@@ -251,18 +188,6 @@ private theorem target_mass {H : Mat} (hs : ∀ i j, H i j = H j i) (A : ℝ) :
     Finset.sum_add_distrib, coefficient_sum hs]
   simp
 
-private theorem target_perturbation {H : Mat} {A B E : ℝ} {d : Dir} {m : ℝ}
-    (hb : |H d.1 d.2| ≤ B) (he : |m - target A H d| ≤ E) :
-    A - B - E ≤ m ∧ m ≤ A + B + E := by
-  rw [← coefficient_abs d H, abs_le] at hb
-  rw [target, abs_le] at he
-  constructor <;> linarith
-
-private theorem quarter_bounds {H : Mat} {A m : ℝ} {d : Dir}
-    (hb : |H d.1 d.2| ≤ A / 4) (he : |m - target A H d| ≤ A / 4) :
-    A / 2 ≤ m ∧ m ≤ 3 * A / 2 := by
-  constructor <;> linarith [target_perturbation hb he]
-
 /-- Diagonal components yield a sharper total-mass upper bound, while off-diagonal components cancel completely. -/
 private theorem target_mass_bounds {H : Mat} (hs : ∀ i j, H i j = H j i) {A B : ℝ}
     (hb : ∀ i, |H i i| ≤ B) :
@@ -271,17 +196,6 @@ private theorem target_mass_bounds {H : Mat} (hs : ∀ i j, H i j = H j i) {A B 
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   simpa [Axis] using Finset.sum_le_card_nsmul Finset.univ (fun i : Axis => |H i i|) B
     (fun i _ => hb i)
-
-private theorem mass_perturbation {H : Mat} (hs : ∀ i j, H i j = H j i) {A B E : ℝ} {m : Dir → ℝ}
-    (hb : ∀ i, |H i i| ≤ B) (he : ∀ d, |m d - target A H d| ≤ E) :
-    |(∑ d, m d) - 9 * A| ≤ 3 * B + 9 * E := by
-  have h : |∑ d, (m d - target A H d)| ≤ 9 * E := by
-    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    simpa using Finset.sum_le_card_nsmul Finset.univ (fun d => |m d - target A H d|) E
-      (fun d _ => he d)
-  rw [Finset.sum_sub_distrib] at h
-  rw [abs_le] at h ⊢
-  constructor <;> linarith [abs_le.mp (target_mass_bounds (A := A) hs hb)]
 
 end CriticalNS.Scheme
 
@@ -513,16 +427,6 @@ private theorem CloseToId.preimage_sandwich [FiniteDimensional ℝ V] {α : ℝ}
   rw [Pi.sub_apply] at h₁ h₂
   linarith
 
-private theorem sandwich_threshold {α : ℝ} (hδ : δ < 1) :
-    (0 ≤ (1 - α - 2 * δ) / (1 - δ) ↔ 2 * δ + α ≤ 1) ∧
-    (1 / 2 ≤ (1 - α - 2 * δ) / (1 - δ) ↔ 3 * δ + 2 * α ≤ 1) ∧
-    ((1 + α) / (1 - δ) ≤ 3 / 2 ↔ 3 * δ + 2 * α ≤ 1) := by
-  have hp := sub_pos.mpr hδ
-  rw [le_div_iff₀ hp, le_div_iff₀ hp, div_le_iff₀ hp]
-  constructor
-  · constructor <;> intro <;> linarith
-  · constructor <;> constructor <;> intro <;> linarith
-
 private theorem target_mem {H : X → Mat} (ha : A ∈ V)
     (hh : ∀ i j, (fun x => H x i j) ∈ V) (d : Dir) :
     (fun x => target (A x) (H x) d) ∈ V :=
@@ -627,9 +531,6 @@ theorem law_integral {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [Com
   rw [law, completeLaw_integral blank hg (occupied_integrable hg hi), occupied_integral hg hi,
     occupied_mass]
 
-private theorem law_empty (h : ∀ i, μ i = 0) : law μ = Measure.dirac blank := by
-  simp [law, completeLaw, occupied, h]
-
 end ChoiceSpace
 
 end CriticalNS
@@ -709,12 +610,6 @@ private theorem finite_coeff (hf : f ∈ band S) : FiniteSymbol (coeff f) := by
   refine ⟨S.finite_toSet.subset ?_, mFourierCoeff_real_neg f⟩
   exact fun k hk => by_contra fun h => hk (hf.2 k h)
 
-private theorem band_expansion (hf : f ∈ band S) (x : Torus) :
-    (f x : ℂ) = ∑ k ∈ S, coeff f k * mFourier k x := by
-  have h : kernel (coeff f) = f := realSynthesis_mFourierCoeff hf.1
-  exact (congrArg (fun g : Torus → ℝ => (g x : ℂ)) h.symm).trans
-    ((finite_coeff hf).kernel_sum hf.2 x)
-
 @[expose] def pathMean (μ : Measure Torus) (f : Torus → ℝ) (x : Torus) :=
   ∫ y, f (x - y) ∂μ
 
@@ -779,9 +674,6 @@ theorem shifted_integrable (μ : Measure Torus) [IsFiniteMeasure μ] (hf : Conti
     apply Subtype.ext
     funext x
     exact integral_const_mul c (fun y => f.val (x - y))
-
-private theorem pathMap_apply (μ : Measure Torus) [IsFiniteMeasure μ] (f : band S) :
-    (pathMap S μ f).val = pathMean μ f.val := rfl
 
 end CriticalNS.Scheme
 
@@ -979,10 +871,6 @@ private theorem smooth_symGradient (hu : SmoothSlice u) : SmoothTensor (symGradi
 private theorem symGradient_symmetric (u : Slice) (i j : Axis) :
     symGradient u i j = symGradient u j i := add_comm _ _
 
-private theorem symGradient_trace (u : Slice) (x : Torus) :
-    (∑ i, symGradient u i i x) = 2 * divergenceX u x := by
-  simp only [symGradient, Pi.add_apply, Finset.sum_add_distrib, two_mul, divergenceX]
-
 private theorem tensorDiv_symGradient (hu : SmoothSlice u) :
     tensorDiv (symGradient u) = laplacianSlice u + gradientX (divergenceX u) := by
   ext x i
@@ -1075,12 +963,6 @@ theorem bandStress_symmetric (hd : 0 < d) (hD : 0 < D) (G : Residual)
   simp only [bandStress, Pi.smul_apply]
   rw [symGradient_symmetric _ i j]
 
-private theorem bandStress_trace (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞) (x : Torus) :
-    (∑ i, bandStress hd hD G i i x) = 0 := by
-  have hm := finite_bandSymbol (div_pos hd hD)
-  simp only [bandStress, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, symGradient_trace,
-    hm.green.divergence_residual (greenSymbol_zero _) h, Pi.zero_apply, mul_zero]
-
 theorem bandStress_div (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞) :
     D⁻¹ • tensorDiv (bandStress hd hD G) = -residualBand hd hD G := by
   have hm := finite_bandSymbol (div_pos hd hD)
@@ -1090,44 +972,6 @@ theorem bandStress_div (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞) :
     hm.laplacian_green_residual (bandSymbol_zero _) h, smul_smul, div_eq_mul_inv,
     inv_mul_cancel_left₀ hD.ne', smul_neg]
   rfl
-
-private theorem FiniteSymbol.coeff_residual_zero (hm : FiniteSymbol m) (hz : m 0 = 0)
-    (h : forceNorm G ≠ ∞) {k : Axis → ℤ} (hk : m k = 0) :
-    sliceCoeff (hm.residual G) k = 0 := by
-  obtain ⟨μ, _, _, u, hu, _, he⟩ := forceNorm_density h
-  have hc : sliceCoeff (vectorDensity m μ u) k = 0 := by
-    rw [hm.coeff_vectorDensity hu, hk, zero_smul]
-  have h0 (i : Axis) : mFourierCoeff (fun x => (vectorDensity m μ u x i : ℂ)) k = 0 :=
-    congrFun hc i
-  rw [hm.residual_of_force hz hu he]
-  funext i
-  simp [sliceCoeff, mFourierCoeff_leray (hm.smooth_vectorDensity hu), h0]
-
-private theorem symGradient_coeff (hu : SmoothSlice u) (i j : Axis) (k : Axis → ℤ) :
-    Scheme.coeff (symGradient u i j) k =
-      2 * (π : ℂ) * Complex.I * (k j * sliceCoeff u k i + k i * sliceCoeff u k j) := by
-  rw [symGradient, Scheme.coeff_add ((hu i).partialX j) ((hu j).partialX i)]
-  simp only [Scheme.coeff, mFourierCoeff_partialX (hu _), sliceCoeff, mul_add, mul_assoc]
-
-private theorem bandStress_coeff_zero (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞)
-    {k : Axis → ℤ} (hk : bandSymbol (d/D) k = 0) (i j : Axis) :
-    Scheme.coeff (bandStress hd hD G i j) k = 0 := by
-  have hm := (finite_bandSymbol (div_pos hd hD)).green
-  have hs := hm.smooth_residual_of_force (greenSymbol_zero _) h
-  have hc := hm.coeff_residual_zero (greenSymbol_zero _) h
-    (show greenSymbol (bandSymbol (d/D)) k = 0 by rw [greenSymbol, hk, zero_div])
-  simp only [bandStress, Pi.smul_apply, Scheme.coeff_smul, symGradient_coeff hs, hc,
-    Pi.zero_apply, mul_zero, add_zero, smul_zero]
-
-private theorem bandStress_support (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞)
-    {k : Axis → ℤ} {i j : Axis} (hk : Scheme.coeff (bandStress hd hD G i j) k ≠ 0) :
-    1/2 < ‖scaledFrequency (d/D) k‖ ∧ ‖scaledFrequency (d/D) k‖ < 2 :=
-  (bandSymbol_ne_zero_iff _ _).mp fun he => hk (bandStress_coeff_zero hd hD h he i j)
-
-private theorem bandStress_mem (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞) (i j : Axis) :
-    bandStress hd hD G i j ∈ Scheme.band (Scheme.freqBall (d/D) 2) := by
-  refine (Scheme.mem_freq_band (div_pos hd hD)).mpr ⟨smooth_bandStress hd hD h i j, ?_⟩
-  exact fun _ hk => by_contra fun hc => (bandStress_support hd hD h hc).2.not_ge hk.le
 
 end CriticalNS.Fourier
 
@@ -1490,28 +1334,6 @@ private theorem bandStress_mass_estimates (n : ℕ) :
   exact le_min (ha hd hD hf js hj) (hb hd hD hs js hj)
 
 /-! When one residual norm is infinite, the other estimate remains valid. -/
-private theorem bandStress_mass_dual (n : ℕ) :
-    ∃ A > (0:ℝ), ∃ B > (0:ℝ), ∀ {D d : ℝ} (hd : 0 < d) (hD : 0 < D) (G : Residual),
-      ∀ js : List Axis, js.length = n →
-      ENNReal.ofReal (tensorMass (boxVolume D⁻¹) (physicalTensorPartial D js (bandStress hd hD G))) ≤
-        min (ENNReal.ofReal (A * d / d^n) * forceNorm G)
-          (ENNReal.ofReal (B / d^n) * stressNorm D G) := by
-  obtain ⟨A, hA, ha⟩ := bandStress_mass_force n
-  obtain ⟨B, hB, hb⟩ := bandStress_mass_stress n
-  refine ⟨A, hA, B, hB, ?_⟩
-  intro D d hd hD G js hj
-  refine le_min ?_ ?_
-  · by_cases h : forceNorm G = ∞
-    · rw [h, ENNReal.mul_top (ENNReal.ofReal_pos.mpr (by positivity : 0 < A * d / d^n)).ne']
-      exact le_top
-    exact (ENNReal.ofReal_le_ofReal (ha hd hD h js hj)).trans_eq (by
-      rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal h])
-  · by_cases h : stressNorm D G = ∞
-    · rw [h, ENNReal.mul_top (ENNReal.ofReal_pos.mpr (by positivity : 0 < B / d^n)).ne']
-      exact le_top
-    exact (ENNReal.ofReal_le_ofReal (hb hd hD h js hj)).trans_eq (by
-      rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal h])
-
 theorem bandStress_mass_cell (n : ℕ) :
     ∃ C > (0:ℝ), ∀ {D d ρ : ℝ} (hd : 0 < d) (hD : 0 < D) {G : Residual}, 0 ≤ ρ →
       forceNorm G ≤ ENNReal.ofReal ρ → stressNorm D G ≤ ENNReal.ofReal ρ →

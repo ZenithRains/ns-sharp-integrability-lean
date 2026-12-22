@@ -31,96 +31,6 @@ variable {κ x R : ℝ}
 
 abbrev logWeight (R : ℝ) : ℝ := CriticalNS.logWeight R
 
-@[expose] def logGap (κ R : ℝ) := κ * √(Real.log (Real.log R) / Real.log R)
-
-private theorem logGap_tendsto (κ : ℝ) : Tendsto (logGap κ) atTop (𝓝 0) := by
-  have h := Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp Real.tendsto_log_atTop
-  unfold logGap
-  simpa [Function.comp_def] using (h.sqrt.const_mul κ)
-
-private theorem logWeight_tendsto : Tendsto logWeight atTop atTop :=
-  Real.tendsto_sqrt_atTop.comp (Real.tendsto_log_atTop.atTop_mul_atTop₀
-    (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop))
-
-private theorem logGap_pos (hκ : 0 < κ) (hx : 1 < Real.log R) : 0 < logGap κ R :=
-  mul_pos hκ (Real.sqrt_pos.mpr (div_pos (Real.log_pos hx) (zero_lt_one.trans hx)))
-
-private theorem logGap_small (hκ : 0 < κ) {η : ℝ} (hη : 0 < η) :
-    ∀ᶠ R in atTop, 0 < logGap κ R ∧ logGap κ R < η := by
-  filter_upwards [Real.tendsto_log_atTop.eventually (eventually_gt_atTop 1),
-    (logGap_tendsto κ).eventually (gt_mem_nhds hη)] with R hR h
-  exact ⟨logGap_pos hκ hR,h⟩
-
-private theorem logGap_mul (κ : ℝ) (hx : 1 < Real.log R) :
-    logGap κ R * Real.log R = κ * logWeight R ∧
-    logGap κ R * logWeight R = κ * Real.log (Real.log R) := by
-  have hx₀ := zero_lt_one.trans hx
-  have hy := Real.log_pos hx
-  have hs := Real.sqrt_pos.mpr hx₀
-  rw [logGap,logWeight,CriticalNS.logWeight,Real.sqrt_div hy.le, Real.sqrt_mul hx₀.le]
-  constructor
-  · field_simp
-    rw [Real.sq_sqrt hx₀.le]
-  · field_simp
-    rw [Real.sq_sqrt hy.le]
-
-private theorem logGap_price (hκ : 0 < κ) (hx : 1 < Real.log R) :
-    let y := Real.log (Real.log R)
-    Real.log ((logGap κ R)⁻¹) / logGap κ R =
-      (1/(2*κ) - Real.log (κ*√y)/(κ*y)) * logWeight R := by
-  intro y
-  have hx₀ := zero_lt_one.trans hx
-  have hy : 0 < y := Real.log_pos hx
-  have he := logGap_pos hκ hx
-  have hl : Real.log ((logGap κ R)⁻¹) = y/2 - Real.log (κ*√y) := by
-    rw [logGap,Real.sqrt_div hy.le,mul_div_assoc',inv_div,
-      Real.log_div (by positivity) (by positivity),Real.log_sqrt hx₀.le]
-  rw [hl,div_eq_iff he.ne',mul_assoc,mul_comm (logWeight R),(logGap_mul κ hx).2]
-  change _ = _ * (κ*y)
-  field_simp
-
-private theorem logGap_price_le (hκ : 0 < κ) (hx : 1 < Real.log R)
-    (hy : κ⁻¹ ^ 2 ≤ Real.log (Real.log R)) :
-    Real.log ((logGap κ R)⁻¹) / logGap κ R ≤ 1/(2*κ) * logWeight R := by
-  have h₀ := Real.log_pos hx
-  have hk : 1 ≤ κ * √(Real.log (Real.log R)) := by
-    rw [mul_comm, ← div_le_iff₀ hκ,one_div]
-    exact Real.le_sqrt_of_sq_le hy
-  rw [logGap_price hκ hx]
-  exact mul_le_mul_of_nonneg_right (sub_le_self _ (div_nonneg (Real.log_nonneg hk)
-    (mul_pos hκ h₀).le)) (Real.sqrt_nonneg _)
-
-private theorem logGap_optimized {A : ℝ} (hA : 0 < A) :
-    let k := √(A/2)
-    0 < k ∧ k+A/(2*k) = √(2*A) ∧ ∀ u : ℝ, 0 < u → √(2*A) ≤ u+A/(2*u) := by
-  intro k
-  have hk : 0 < k := by unfold k; positivity
-  have he : k^2 = A/2 := Real.sq_sqrt (by positivity)
-  have hs : √(2*A) = 2*k := by
-    rw [Real.sqrt_eq_iff_mul_self_eq (by positivity) (by positivity)]
-    nlinarith
-  rw [hs]
-  refine ⟨hk,?_,fun u hu => ?_⟩
-  · field_simp
-    nlinarith
-  rw [← sub_le_iff_le_add',le_div_iff₀ (by positivity)]
-  nlinarith [sq_nonneg (u-k)]
-
-private theorem eventual_absorb {C a b : ℝ} {W : ℝ → ℝ}
-    (hW : Tendsto W atTop atTop) (hab : a < b) :
-    ∀ᶠ R in atTop, C * Real.exp (a * W R) ≤ Real.exp (b * W R) := by
-  have h := (hW.const_mul_atTop (sub_pos.mpr hab)).eventually
-    (eventually_ge_atTop C)
-  filter_upwards [h] with R hR
-  have h₀ : C ≤ Real.exp ((b-a)*W R) :=
-    (le_trans hR (le_add_of_nonneg_right zero_le_one)).trans (Real.add_one_le_exp _)
-  exact (mul_le_mul_of_nonneg_right h₀ (Real.exp_pos (a * W R)).le).trans_eq
-    (by rw [← Real.exp_add,sub_mul,sub_add_cancel])
-
-private theorem logGap_tendsto_right (hκ : 0 < κ) : Tendsto (logGap κ) atTop (𝓝[>] 0) :=
-  tendsto_nhdsWithin_iff.mpr ⟨logGap_tendsto κ,(logGap_small hκ zero_lt_one).mono
-    fun _ h => h.1⟩
-
 end CriticalNS.Tail
 
 end Shard_TailLog
@@ -134,28 +44,6 @@ open MeasureTheory Filter Scale
 open scoped ENNReal Real Topology
 
 variable {w : ℕ → Velocity} {N : ℕ} {p k σ C G : ℝ}
-
-private theorem limit_bound {a : ℕ → ℝ} (hp : 1 ≤ p) (hs : Summable a)
-    (hw : ∀ n, ContinuousLp p (w n))
-    (ha : ∀ n t, (eLpNorm (w n t) (ENNReal.ofReal p) dx).toReal ≤ a n)
-    (t : ℝ) :
-    MemLp (limitField w t) (ENNReal.ofReal p) dx ∧
-    (eLpNorm (limitField w t) (ENNReal.ofReal p) dx).toReal ≤ ∑' n, a n := by
-  let P := ENNReal.ofReal p
-  have : Fact (1 ≤ P) := ⟨by simpa [P] using ENNReal.ofReal_le_ofReal hp⟩
-  let v : ℕ → Lp Vec P dx := fun n => ((hw n).memLp t).toLp (w n t)
-  have hb (n : ℕ) : ‖v n‖ ≤ a n := by simpa only [v,Lp.norm_toLp] using ha n t
-  have hsum : Summable (fun n => ‖v n‖) :=
-    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hb hs
-  have hv : ⇑(∑' n, v n) =ᵐ[dx] limitField w t := by
-    refine (Lp.coeFn_tsum (f := v) (tsum_eNorm_ne_top_iff_summable_norm.mpr hsum)).trans ?_
-    have he : ∀ᵐ x ∂dx, ∀ n, v n x = w n t x :=
-      ae_all_iff.mpr fun n => ((hw n).memLp t).coeFn_toLp
-    filter_upwards [he] with x hx
-    exact tsum_congr hx
-  refine ⟨(memLp_congr_ae hv).mp (Lp.memLp _),?_⟩
-  rw [← eLpNorm_congr_ae hv, ← Lp.norm_def]
-  exact (norm_tsum_le_tsum_norm hsum).trans (hsum.tsum_le_tsum hb hs)
 
 theorem m_ge_one (hN : 1 ≤ N) (n : ℕ) : 1 ≤ m N n :=
   le_add_of_le_of_nonneg (by exact_mod_cast hN) (Nat.cast_nonneg n)
@@ -175,19 +63,6 @@ private theorem polyWeight_summable (hN : 1 ≤ N) (k : ℝ) (hσ : 0 < σ) :
     ((Real.rpow_le_rpow_of_exponent_le (m_ge_one hN n) (Nat.le_ceil k)).trans_eq
       (Real.rpow_natCast _ _)) (Real.exp_pos _).le
 
-@[expose] def seriesCost (N : ℕ) (k σ C : ℝ) := max 1 (C * ∑' n, polyWeight N k σ n)
-
-private theorem series_bound (hN : 1 ≤ N) (hσ : 0 < σ) (hp : 1 ≤ p)
-    (hw : ∀ n, ContinuousLp p (w n))
-    (ha : ∀ n t, (eLpNorm (w n t) (ENNReal.ofReal p) dx).toReal ≤
-      C * polyWeight N k σ n * Real.exp G) (t : ℝ) :
-    MemLp (limitField w t) (ENNReal.ofReal p) dx ∧
-    (eLpNorm (limitField w t) (ENNReal.ofReal p) dx).toReal ≤ seriesCost N k σ C * Real.exp G := by
-  obtain ⟨hf,h⟩ := limit_bound hp (((polyWeight_summable hN k hσ).mul_left C).mul_right
-    (Real.exp G)) hw ha t
-  rw [tsum_mul_right,tsum_mul_left] at h
-  exact ⟨hf,h.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.exp_pos _).le)⟩
-
 end CriticalNS.Tail
 
 end Shard_TailSeries
@@ -202,105 +77,6 @@ open scoped ENNReal NNReal
 
 variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F] {μ : Measure X}
     {f : X → F} {p q r β : ℝ}
-
-private theorem lp_interpolate_weighted (hp : 0 < p) (hq : 0 < q) (hr : 0 < r)
-    (hβ : 0 ≤ β) (hβ' : β ≤ 1) (he : β / p + (1-β) / r = 1 / q)
-    (hf : AEStronglyMeasurable f μ) :
-    eLpNorm f (ENNReal.ofReal q) μ ≤
-      eLpNorm f (ENNReal.ofReal p) μ ^ β * eLpNorm f (ENNReal.ofReal r) μ ^ (1-β) := by
-  rcases hβ.eq_or_lt with heq | hb
-  · subst β
-    have h : q = r := by simpa [eq_comm] using he
-    simp [h]
-  rcases hβ'.eq_or_lt with heq | hb'
-  · subst β
-    have h : q = p := by simpa [eq_comm] using he
-    simp [h]
-  have ha := sub_pos.mpr hb'
-  have hh : Real.HolderTriple (p/β) (r/(1-β)) q := by
-    refine ⟨?_, by positivity, by positivity⟩
-    simpa [inv_div, one_div] using he
-  have hl : AEStronglyMeasurable (fun x => ‖f x‖ ^ β) μ :=
-    (hf.norm.aemeasurable.pow_const _).aestronglyMeasurable
-  have hu : AEStronglyMeasurable (fun x => ‖f x‖ ^ (1-β)) μ :=
-    (hf.norm.aemeasurable.pow_const _).aestronglyMeasurable
-  have h := eLpNorm'_le_eLpNorm'_mul_eLpNorm' (fun x y : ℝ => x*y) 1 hl hu
-    (ae_of_all _ fun x => by simp) hh
-  have hprod : (fun x => ‖f x‖ ^ β * ‖f x‖ ^ (1-β)) = (fun x => ‖f x‖) := by
-    funext x
-    rw [← Real.rpow_add_of_nonneg (norm_nonneg _) hb.le ha.le, add_sub_cancel, Real.rpow_one]
-  rw [hprod, eLpNorm'_norm, ENNReal.coe_one, one_mul, eLpNorm'_norm_rpow _ _ _ hb,
-    eLpNorm'_norm_rpow _ _ _ ha, div_mul_cancel₀ _ hb.ne', div_mul_cancel₀ _ ha.ne'] at h
-  rw [eLpNorm_eq_eLpNorm' (ENNReal.ofReal_pos.mpr hq).ne' ENNReal.ofReal_ne_top hf,
-    eLpNorm_eq_eLpNorm' (ENNReal.ofReal_pos.mpr hp).ne' ENNReal.ofReal_ne_top hf,
-    eLpNorm_eq_eLpNorm' (ENNReal.ofReal_pos.mpr hr).ne' ENNReal.ofReal_ne_top hf,
-    ENNReal.toReal_ofReal hq.le, ENNReal.toReal_ofReal hp.le, ENNReal.toReal_ofReal hr.le]
-  exact h
-
-private theorem lp_interpolate_bound {A D : ℝ} (hp : 0 < p) (hq : 0 < q) (hr : 0 < r)
-    (hβ : 0 ≤ β) (hβ' : β ≤ 1) (he : β / p + (1-β) / r = 1 / q)
-    (hf : MemLp f (ENNReal.ofReal p) μ) (hg : MemLp f (ENNReal.ofReal r) μ)
-    (ha : (eLpNorm f (ENNReal.ofReal p) μ).toReal ≤ A)
-    (hd : (eLpNorm f (ENNReal.ofReal r) μ).toReal ≤ D) :
-    (eLpNorm f (ENNReal.ofReal q) μ).toReal ≤ A ^ β * D ^ (1-β) := by
-  have h := lp_interpolate_weighted hp hq hr hβ hβ' he hf.aestronglyMeasurable
-  have hβ₁ := sub_nonneg.mpr hβ'
-  have ht := ENNReal.mul_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg hβ hf.eLpNorm_lt_top.ne) (ENNReal.rpow_ne_top_of_nonneg hβ₁ hg.eLpNorm_lt_top.ne)
-  apply (ENNReal.toReal_mono ht h).trans
-  rw [ENNReal.toReal_mul, ← ENNReal.toReal_rpow, ← ENNReal.toReal_rpow]
-  exact mul_le_mul (Real.rpow_le_rpow ENNReal.toReal_nonneg ha hβ)
-    (Real.rpow_le_rpow ENNReal.toReal_nonneg hd hβ₁) (by positivity)
-    (Real.rpow_nonneg (ENNReal.toReal_nonneg.trans ha) _)
-
-private theorem lp_weights (hp : 0 < p) (hpq : p ≤ q) (hqr : q ≤ r) :
-    let β := p*(r-q)/(q*(r-p))
-    0 ≤ β ∧ β ≤ 1 ∧ β/p+(1-β)/r = 1/q := by
-  have hq := hp.trans_le hpq
-  have hr := hq.trans_le hqr
-  rcases (hpq.trans hqr).eq_or_lt with h | h
-  · have hp' := hpq.antisymm (hqr.trans h.ge)
-    subst p r
-    simp
-  have h₁ := sub_nonneg.mpr hqr
-  have h₂ := sub_pos.mpr h
-  refine ⟨by positivity, (div_le_one (by positivity)).mpr ?_, ?_⟩
-  · nlinarith [mul_le_mul_of_nonneg_right hpq hr.le]
-  field_simp
-  ring
-
-private theorem lp_interpolate_finite {A D : ℝ} (hp : 0 < p) (hpq : p ≤ q) (hqr : q ≤ r)
-    (hf : MemLp f (ENNReal.ofReal p) μ) (hg : MemLp f (ENNReal.ofReal r) μ)
-    (ha : (eLpNorm f (ENNReal.ofReal p) μ).toReal ≤ A)
-    (hd : (eLpNorm f (ENNReal.ofReal r) μ).toReal ≤ D) :
-    let β := p*(r-q)/(q*(r-p))
-    (eLpNorm f (ENNReal.ofReal q) μ).toReal ≤ A ^ β * D ^ (1-β) := by
-  obtain ⟨h₀,h₁,he⟩ := lp_weights hp hpq hqr
-  exact lp_interpolate_bound hp (hp.trans_le hpq) ((hp.trans_le hpq).trans_le hqr)
-    h₀ h₁ he hf hg ha hd
-
-private theorem memLp_interpolate (hp : 0 < p) (hpq : p ≤ q) (hqr : q ≤ r)
-    (hf : MemLp f (ENNReal.ofReal p) μ) (hg : MemLp f (ENNReal.ofReal r) μ) :
-    MemLp f (ENNReal.ofReal q) μ := by
-  obtain ⟨h₀,h₁,he⟩ := lp_weights hp hpq hqr
-  have h := lp_interpolate_weighted hp (hp.trans_le hpq) ((hp.trans_le hpq).trans_le hqr)
-    h₀ h₁ he hf.aestronglyMeasurable
-  exact h.trans_lt (lt_top_iff_ne_top.mpr (ENNReal.mul_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg h₀ hf.eLpNorm_lt_top.ne)
-    (ENNReal.rpow_ne_top_of_nonneg (sub_nonneg.mpr h₁) hg.eLpNorm_lt_top.ne)))
-
-private theorem lp_interpolate_one_two {A D : ℝ} (hp : 1 ≤ p) (hp' : p ≤ 2)
-    (hf : MemLp f 1 μ) (hg : MemLp f 2 μ)
-    (ha : (eLpNorm f 1 μ).toReal ≤ A)
-    (hd : (eLpNorm f 2 μ).toReal ≤ D) :
-    (eLpNorm f (ENNReal.ofReal p) μ).toReal ≤ A ^ (2/p - 1) * D ^ (1-(2/p-1)) := by
-  have h₀ := zero_lt_one.trans_le hp
-  have h₁ : 0 ≤ 2/p-1 := sub_nonneg.mpr ((one_le_div h₀).mpr hp')
-  have h₂ : 2/p-1 ≤ 1 := sub_le_iff_le_add.mpr
-    ((div_le_iff₀ h₀).mpr (by linarith))
-  have he : (2/p-1)/1+(1-(2/p-1))/2 = 1/p := by ring
-  exact lp_interpolate_bound zero_lt_one h₀ (by norm_num) h₁ h₂ he
-    (by simpa using hf) (by simpa using hg) (by simpa using ha) (by simpa using hd)
 
 end CriticalNS
 
@@ -480,39 +256,6 @@ theorem growth_summable (hN : 1 ≤ N) (hb : ∀ n, 0 < b n) (hl : ∀ n, 0 < l 
   have hln := hl n
   rw [Real.norm_of_nonneg (by positivity)]
   exact mul_le_mul_of_nonneg_left hn (by positivity)
-
-private theorem quartic_domain {d : ℝ} (hd : 0 < d) (g : ℝ) (N : ℕ) :
-    Tendsto (fun n => Real.log (1/L d g N n)/m N n^4) atTop (𝓝 (g/4)) := by
-  have h := (m_tendsto N).inv_tendsto_atTop
-  have ht := (h.sub ((h.pow 4).const_mul (Real.log d))).add
-    (((((tendsto_const_nhds (x:=(1:ℝ))).sub h).pow 2).div_const 4).sub
-      ((h.pow 4).const_mul (P N)) |>.const_mul g)
-  have he : (0:ℝ) - Real.log d * 0^4 + g*((1-0)^2/4 - P N*0^4) = g/4 := by ring
-  rw [he] at ht
-  refine ht.congr' ?_
-  filter_upwards [(m_tendsto N).eventually (eventually_gt_atTop 0)] with n hn
-  rw [log_domain hd, Pi.inv_apply]
-  unfold P
-  field_simp
-  ring
-
-private theorem quartic_summable {d g : ℝ} (hN : 1 ≤ N) (hd : 0 < d) (hg : 0 < g)
-    (k a : ℝ) (hθ : 0 < θ) :
-    Summable (fun n => m N n^k * gain d g a θ N n) := by
-  have hm := (m_tendsto N).inv_tendsto_atTop
-  refine growth_summable hN (B_pos N) (L_pos hd g N) ?_ ?_ ?_
-    (quartic_domain hd g N) (by positivity) k a hθ
-  · exact Eventually.of_forall fun n => pow_pos (zero_lt_one.trans_le (m_ge_one hN n)) _
-  · have ht := hm.pow 3
-    rw [zero_pow (by decide : (3:ℕ) ≠ 0)] at ht
-    refine ht.congr fun n => ?_
-    have hx := zero_lt_one.trans_le (m_ge_one hN n)
-    rw [Pi.inv_apply]
-    field_simp
-  · refine hm.congr fun n => ?_
-    have hx := zero_lt_one.trans_le (m_ge_one hN n)
-    rw [B,Real.log_exp,Pi.inv_apply]
-    field_simp
 
 end CriticalNS.Tail
 
@@ -844,24 +587,6 @@ private theorem log_m_div_log_n (hN : 1 ≤ N) :
   ring
 
 /-! Asymptotic rates normalized by `n² log n` and `n log n` for fixed `N` and `K`, without needing `K > 22`. -/
-private theorem slower {d : ℝ} (hN : 1 ≤ N) (hd : 0 < d) (g K : ℝ) :
-    Tendsto (fun n : ℕ => Real.log (1/L d g K N n) / ((n:ℝ)^2 * Real.log n))
-      atTop (𝓝 (g*K/2)) ∧
-    Tendsto (fun n : ℕ => Real.log (B K N n) / (n * Real.log n))
-      atTop (𝓝 K) := by
-  have ha := ((log_domain_m hN hd g K).mul ((m_div_n N).pow 2)).mul (log_m_div_log_n hN)
-  have hb := ((log_B_m hN K).mul (m_div_n N)).mul (log_m_div_log_n hN)
-  rw [one_pow,mul_one,mul_one] at ha
-  rw [mul_one,mul_one] at hb
-  refine ⟨ha.congr' ?_,hb.congr' ?_⟩
-  all_goals
-    filter_upwards [eventually_gt_atTop (1:ℕ),(m_tendsto N).eventually (eventually_gt_atTop 1)]
-      with n hn hx
-    have hm := m_pos hN n
-    have hl := Real.log_pos hx
-    have hl' := Real.log_pos (show 1 < (n:ℝ) by exact_mod_cast hn)
-    field_simp
-
 end CriticalNS.Slow
 
 end Shard_SlowSum
@@ -1234,17 +959,6 @@ theorem upper_tail (hN : 1 ≤ N) (hd : 0 < d) (hg : 0 < g) (hK : 0 < K)
       (div_le_div_of_nonneg_right h₀ zero_le_two)
   · rw [B_mul_L hN]
     exact ht' t
-
-private theorem upper_sup (hN : 1 ≤ N) (hd : 0 < d) (hg : 0 < g) (hK : 0 < K)
-    (h : SummableIn 2 w) (hC : 0 < C)
-    (hi : ∀ᶠ n in atTop, ∀ t, (eLpNorm (w n t) 2 dx).toReal ≤
-      C * √(B K N n * L d g K N n))
-    (hw : ∀ n t x, ‖w n t x‖ ≤ C * (B K N n^2 / L d g K N n))
-    (hH : 3*K < H*√(g*K)) :
-    ∀ᶠ R : ℝ in atTop,
-      (⨆ t : ℝ, R^3 * superlevel (limitField w t) R) ≤ Real.exp (H * Tail.logWeight R) := by
-  filter_upwards [upper_tail hN hd hg hK h hC hi hw hH] with R hR
-  exact ciSup_le hR
 
 end CriticalNS.Slow
 

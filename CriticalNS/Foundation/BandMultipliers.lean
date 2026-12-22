@@ -120,12 +120,6 @@ private theorem FiniteSymbol.scalar_eq_self (hm : FiniteSymbol m) (hf : SmoothSc
   · rw [hk, mul_zero]
   · rw [h k hk, one_mul]
 
-private theorem FiniteSymbol.scalar_comp (hm : FiniteSymbol m) (hn : FiniteSymbol n) (f : Torus → ℝ) :
-    scalarMultiplier m (scalarMultiplier n f) = scalarMultiplier (fun k => m k * n k) f := by
-  apply smooth_ext_of_mFourierCoeff (hm.smooth_scalar _) ((hm.mul hn).smooth_scalar _)
-  intro k
-  rw [hm.coeff_scalar, hn.coeff_scalar, (hm.mul hn).coeff_scalar, mul_assoc]
-
 theorem FiniteSymbol.partialX_kernel (hm : FiniteSymbol m) (j : Axis) :
     partialX j (kernel m) = kernel (derivSymbol j m) :=
   partialX_realSynthesis hm.moments hm.2 j
@@ -201,16 +195,6 @@ theorem FiniteSymbol.scalar_eq_integral (hm : FiniteSymbol m)
 theorem FiniteSymbol.integral_kernel (hm : FiniteSymbol m) :
     ((∫ x, kernel m x ∂dx : ℝ) : ℂ) = m 0 :=
   (mFourierCoeff_zero_frequency _).symm.trans (hm.coeff_kernel 0)
-
-private theorem FiniteSymbol.scalar_sub (hm : FiniteSymbol m) (hf : SmoothScalar f)
-    (hg : SmoothScalar g) :
-    scalarMultiplier m (fun x => f x - g x) = fun x => scalarMultiplier m f x - scalarMultiplier m g x := by
-  refine smooth_ext_of_mFourierCoeff (hm.smooth_scalar _)
-    (ContDiff.sub (hm.smooth_scalar f) (hm.smooth_scalar g)) ?_
-  intro k
-  rw [hm.coeff_scalar, mFourierCoeff_real_sub hf hg,
-    mFourierCoeff_real_sub (hm.smooth_scalar f) (hm.smooth_scalar g),
-    hm.coeff_scalar, hm.coeff_scalar, mul_sub]
 
 theorem scalarMultiplier_sum {ι : Type*} (s : Finset ι) {a : ι → (Axis → ℤ) → ℂ}
     (ha : ∀ i ∈ s, FiniteSymbol (a i)) (f : Torus → ℝ) :
@@ -298,13 +282,6 @@ theorem FiniteSymbol.leray_vector (hm : FiniteSymbol m) (hu : SmoothSlice u) :
   simp_rw [mul_left_comm _ (m k), ← Finset.mul_sum]
   ring
 
-private theorem FiniteSymbol.curlX_vector (hm : FiniteSymbol m) (hu : SmoothSlice u) :
-    curlX (vectorMultiplier m u) = vectorMultiplier m (curlX u) := by
-  refine smoothSlice_ext_of_coeff (smooth_curlX (hm.smooth_vector u)) (hm.smooth_vector _) ?_
-  intro k
-  rw [sliceCoeff_curlX (hm.smooth_vector u), hm.coeff_vector, hm.coeff_vector,
-    sliceCoeff_curlX hu, map_smul, smul_comm]
-
 theorem FiniteSymbol.vectorPotential_vector (hm : FiniteSymbol m) (hu : SmoothSlice u) :
     vectorPotential (vectorMultiplier m u) = vectorMultiplier m (vectorPotential u) := by
   refine smoothSlice_ext_of_coeff (smooth_vectorPotential (hm.smooth_vector u)) (hm.smooth_vector _) ?_
@@ -322,19 +299,6 @@ theorem mFourierCoeff_translate (F : Torus → ℂ) (a : Torus) (k : Axis → �
   filter_upwards with x
   rw [sub_add_cancel, mFourier_sub, neg_neg]
   ring
-
-private theorem FiniteSymbol.scalar_translate (hm : FiniteSymbol m)
-    (f : Torus → ℝ) (a : Torus) :
-    scalarMultiplier m (fun x => f (x + a)) = fun x => scalarMultiplier m f (x + a) := by
-  refine smooth_ext_of_mFourierCoeff (hm.smooth_scalar _) (smooth_translate (hm.smooth_scalar f) a) ?_
-  intro k
-  rw [hm.coeff_scalar, mFourierCoeff_translate (fun x => (f x : ℂ)),
-    mFourierCoeff_translate (fun x => (scalarMultiplier m f x : ℂ)), hm.coeff_scalar, mul_left_comm]
-
-private theorem FiniteSymbol.vector_translate (hm : FiniteSymbol m) (u : Slice) (a : Torus) :
-    vectorMultiplier m (fun x => u (x + a)) = fun x => vectorMultiplier m u (x + a) := by
-  ext x i
-  exact congrFun (hm.scalar_translate (fun y => u y i) a) x
 
 theorem FiniteSymbol.scalar_const_mul (hm : FiniteSymbol m) (f : Torus → ℝ) (c : ℝ) :
     scalarMultiplier m (fun x => c * f x) = fun x => c * scalarMultiplier m f x := by
@@ -364,15 +328,6 @@ theorem FiniteSymbol.vector_push (hm : FiniteSymbol m) (g : Gamma)
 theorem FiniteSymbol.modeEnergy_vector (hm : FiniteSymbol m) (u : Slice) (k : Axis → ℤ) :
     modeEnergy (vectorMultiplier m u) k = ‖m k‖ ^ 2 * modeEnergy u k := by
   simp only [modeEnergy, hm.coeff_vector, Pi.smul_apply, norm_smul, mul_pow, Finset.mul_sum]
-
-private theorem FiniteSymbol.integral_vector_sq_le (hm : FiniteSymbol m) (hu : MemLp u 2 dx)
-    {C : ℝ} (hc : ∀ k, ‖m k‖ ≤ C) :
-    (∫ x, ‖vectorMultiplier m u x‖ ^ 2 ∂dx) ≤ C ^ 2 * ∫ x, ‖u x‖ ^ 2 ∂dx := by
-  refine hasSum_le (fun k => ?_) (hasSum_modeEnergy ((hm.smooth_vector u).memLp 2))
-    ((hasSum_modeEnergy hu).mul_left _)
-  rw [hm.modeEnergy_vector]
-  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hc k) _)
-    (modeEnergy_nonneg _ _)
 
 end CriticalNS.Fourier
 
@@ -552,13 +507,6 @@ theorem lowSymbol_eq_zero_iff (r : ℝ) (k : Axis → ℤ) :
     lowSymbol r k = 0 ↔ 2 ≤ ‖scaledFrequency r k‖ := by
   rw [lowSymbol, Complex.ofReal_eq_zero, cutoff_eq_zero_iff]
 
-private theorem norm_lowSymbol (r : ℝ) (k : Axis → ℤ) :
-    ‖lowSymbol r k‖ = cutoff (scaledFrequency r k) :=
-  Complex.norm_of_nonneg (cutoff_nonneg _)
-
-private theorem norm_lowSymbol_le (r : ℝ) (k : Axis → ℤ) : ‖lowSymbol r k‖ ≤ 1 :=
-  (norm_lowSymbol r k).le.trans (cutoff_le_one _)
-
 theorem lowSymbol_act (r : ℝ) (g : Gamma) (k : Axis → ℤ) :
     lowSymbol r (act g k) = lowSymbol r k := by
   simp only [lowSymbol, scaledFrequency_act, cutoff_eq, LinearIsometryEquiv.norm_map]
@@ -583,13 +531,6 @@ theorem bandSymbol_ne_zero_iff (r : ℝ) (k : Axis → ℤ) :
     bandSymbol r k ≠ 0 ↔ 1/2 < ‖scaledFrequency r k‖ ∧ ‖scaledFrequency r k‖ < 2 := by
   rw [bandSymbol_eq, Ne, Complex.ofReal_eq_zero, ← Ne, annular_ne_zero_iff]
 
-private theorem norm_bandSymbol (r : ℝ) (k : Axis → ℤ) :
-    ‖bandSymbol r k‖ = annular (scaledFrequency r k) := by
-  rw [bandSymbol_eq, Complex.norm_of_nonneg (annular_nonneg _)]
-
-private theorem norm_bandSymbol_le (r : ℝ) (k : Axis → ℤ) : ‖bandSymbol r k‖ ≤ 1 :=
-  (norm_bandSymbol r k).le.trans (annular_le_one _)
-
 theorem bandSymbol_act (r : ℝ) (g : Gamma) (k : Axis → ℤ) :
     bandSymbol r (act g k) = bandSymbol r k := by
   simp only [bandSymbol, lowSymbol_act]
@@ -602,12 +543,6 @@ private theorem lowPassSymbol_ne_zero_iff (r : ℝ) (k : Axis → ℤ) :
   by_cases hk : k = 0
   · simp [hk, lowPassSymbol_zero]
   rw [lowPassSymbol, ite_eq_right hk, Ne, lowSymbol_eq_zero_iff, not_le, and_iff_right hk]
-
-private theorem norm_lowPassSymbol_le (r : ℝ) (k : Axis → ℤ) : ‖lowPassSymbol r k‖ ≤ 1 := by
-  rw [lowPassSymbol]
-  split
-  · simp
-  · exact norm_lowSymbol_le r k
 
 theorem lowPassSymbol_act (r : ℝ) (g : Gamma) (k : Axis → ℤ) :
     lowPassSymbol r (act g k) = lowPassSymbol r k := by
@@ -623,23 +558,6 @@ theorem finite_lowPassSymbol {r : ℝ} (hr : 0 < r) : FiniteSymbol (lowPassSymbo
   simp only [lowPassSymbol, neg_eq_zero, ite_eq_right hk, (finite_lowSymbol hr).2]
 
 
-
-private theorem norm_scaledFrequency_mono {r s : ℝ} (hr : 0 ≤ r) (hrs : r ≤ s) (k : Axis → ℤ) :
-    ‖scaledFrequency r k‖ ≤ ‖scaledFrequency s k‖ := by
-  rw [norm_scaledFrequency hr, norm_scaledFrequency (hr.trans hrs)]
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hrs (by positivity)) (norm_nonneg _)
-
-private theorem bandSymbol_disjoint {r s : ℝ} (hr : 0 ≤ r) (hrs : 4*r ≤ s) (k : Axis → ℤ) :
-    bandSymbol r k * bandSymbol s k = 0 := by
-  by_cases hk : bandSymbol r k = 0
-  · rw [hk, zero_mul]
-  refine mul_eq_zero.mpr (Or.inr (not_ne_iff.mp fun h => ?_))
-  have h₁ := ((bandSymbol_ne_zero_iff r k).mp hk).1
-  have h₂ := ((bandSymbol_ne_zero_iff s k).mp h).2
-  have hi := norm_scaledFrequency_mono (by positivity) hrs k
-  rw [show (4:ℝ)*r = 2*(2*r) by ring, scaledFrequency_double, norm_two_smul_vec,
-    scaledFrequency_double, norm_two_smul_vec] at hi
-  linarith
 
 private theorem lowSymbol_eq_mean {r : ℝ} (hr : 1 ≤ π*r) (k : Axis → ℤ) :
     lowSymbol r k = if k = 0 then 1 else 0 := by
@@ -681,13 +599,6 @@ private theorem dyadicSymbol {r : ℝ} {n : ℕ} (h : 2^n * r = 1) :
   by_cases hk : k = 0
   · rw [ite_eq_left hk, ite_eq_left hk, hk, lowSymbol_zero, sub_self]
   rw [ite_eq_right hk, ite_eq_right hk, sub_zero]
-
-private theorem dyadicScalar {r : ℝ} (hr : 0 < r) {n : ℕ} (h : 2^n * r = 1) (f : Torus → ℝ) :
-    scalarMultiplier (lowPassSymbol r) f =
-      fun x => ∑ j ∈ Finset.range (n+1), scalarMultiplier (bandSymbol (2^j * r)) f x := by
-  rw [← dyadicSymbol h]
-  exact scalarMultiplier_sum _ (a := fun j => bandSymbol (2^j * r))
-    (fun _ _ => finite_bandSymbol (by positivity)) _
 
 theorem dyadicVector {r : ℝ} (hr : 0 < r) {n : ℕ} (h : 2^n * r = 1) (u : Slice) :
     vectorMultiplier (lowPassSymbol r) u =
@@ -845,13 +756,6 @@ theorem FiniteSymbol.weighted_transfer (hm : FiniteSymbol m)
     (wrap_continuous.comp (continuous_id.const_smul a)).measurable
     (fun k => (fourier_scaled_wrap K a k).trans (hs k)) hw hw0 hg hle
 
-private theorem FiniteSymbol.integral_abs_le_fourier (hm : FiniteSymbol m)
-    {K : Vec → ℂ} (hK : Integrable K)
-    (hs : ∀ k, 𝓕 K (frequency k) = m k) :
-    (∫ x, |kernel m x| ∂dx) ≤ ∫ y, ‖K y‖ := by
-  simpa only [mul_one] using hm.weighted_transfer hK (a := 1)
-    (fun k => by rw [one_smul, hs k]) (w := fun _ => 1) continuous_const (fun _ => zero_le_one) hK.norm (fun _ => (mul_one _).le)
-
 end CriticalNS.Fourier
 
 end Shard_KernelTransfer
@@ -887,13 +791,6 @@ theorem FiniteSymbol.potential_eq_curl (hm : FiniteSymbol m) (u : Slice) :
     hm.coeff_vector, hm.green.coeff_vector, map_smul, map_smul, smul_smul, smul_smul, greenSymbol,
     div_mul_eq_mul_div, mul_div_assoc]
 
-private theorem FiniteSymbol.potential_apply (hm : FiniteSymbol m) (u : Slice) (x : Torus) (i : Axis) :
-    vectorPotential (vectorMultiplier m u) x i =
-      scalarMultiplier (derivSymbol (i+1) (greenSymbol m)) (fun y => u y (i+2)) x -
-      scalarMultiplier (derivSymbol (i+2) (greenSymbol m)) (fun y => u y (i+1)) x := by
-  rw [hm.potential_eq_curl, curlX_apply]
-  simp only [vectorMultiplier_apply, hm.green.partialX_scalar]
-
 @[expose] def bandPotential (D d : ℝ) (u : Slice) : Slice :=
   D • vectorPotential (vectorMultiplier (bandSymbol (d/D)) u)
 
@@ -906,114 +803,12 @@ theorem integral_bandPotential (hd : 0 < d) (hD : 0 < D) (u : Slice) :
   simp only [bandPotential, Pi.smul_apply, integral_smul,
     integral_vectorPotential ((finite_bandSymbol (div_pos hd hD)).smooth_vector u), smul_zero]
 
-private theorem divergenceX_bandPotential (hd : 0 < d) (hD : 0 < D) (u : Slice) :
-    divergenceX (bandPotential D d u) = 0 := by
-  have h := (finite_bandSymbol (div_pos hd hD)).smooth_vector u
-  rw [bandPotential, divergenceX_smul (smooth_vectorPotential h), divergenceX_vectorPotential h]
-  funext x
-  exact mul_zero D
-
-private theorem leray_bandPotential (hd : 0 < d) (hD : 0 < D) (u : Slice) :
-    leray (bandPotential D d u) = bandPotential D d u :=
-  leray_eq_self (integral_bandPotential hd hD u) (divergenceX_bandPotential hd hD u)
-
-/-- Identity `K_d P = K_d` from Section 2.2 under the zero-mean Leray projection convention. -/
-private theorem bandPotential_leray (hd : 0 < d) (hD : 0 < D) (hu : SmoothSlice u) :
-    bandPotential D d (leray u) = bandPotential D d u := by
-  have h := finite_bandSymbol (div_pos hd hD)
-  rw [bandPotential, ← h.leray_vector hu, vectorPotential_leray (h.smooth_vector _)]
-  rfl
-
-/-- Applying the physical curl to `K_d` yields `P P_d`. -/
-private theorem curlX_bandPotential (hd : 0 < d) (hD : 0 < D) (u : Slice) :
-    D⁻¹ • curlX (bandPotential D d u) = leray (vectorMultiplier (bandSymbol (d/D)) u) := by
-  have h := (finite_bandSymbol (div_pos hd hD)).smooth_vector u
-  rw [bandPotential, curlX_smul (smooth_vectorPotential h), curlX_vectorPotential h,
-    inv_smul_smul₀ hD.ne']
-
-private theorem bandPotential_curlX (hd : 0 < d) (hD : 0 < D) (hu : SmoothSlice u) :
-    D⁻¹ • bandPotential D d (curlX u) = leray (vectorMultiplier (bandSymbol (d/D)) u) := by
-  have h := finite_bandSymbol (div_pos hd hD)
-  rw [bandPotential, ← h.curlX_vector hu, vectorPotential_curlX (h.smooth_vector _),
-    inv_smul_smul₀ hD.ne']
-
-private theorem bandPotential_push (hd : 0 < d) (hD : 0 < D) (g : Gamma) (u : Slice) :
-    bandPotential D d (push g u) = push g (bandPotential D d u) := by
-  have h := finite_bandSymbol (div_pos hd hD)
-  rw [bandPotential, h.vector_push g (bandSymbol_act _ _), vectorPotential_push (h.smooth_vector _)]
-  funext x
-  simp only [push, bandPotential, Pi.smul_apply, map_smul]
-
-private theorem bandPotential_translate (hd : 0 < d) (hD : 0 < D) (u : Slice) (a : Torus) :
-    bandPotential D d (fun x => u (x+a)) = fun x => bandPotential D d u (x+a) := by
-  have h := finite_bandSymbol (div_pos hd hD)
-  rw [bandPotential, h.vector_translate u, vectorPotential_translate (h.smooth_vector _)]
-  rfl
-
 theorem partialSlice_smul (hu : SmoothSlice u) (c : ℝ) (j : Axis) :
     partialSlice j (c • u) = c • partialSlice j u := by
   ext x i
   simp only [partialSlice_apply, Pi.smul_apply, PiLp.smul_apply, smul_eq_mul,
     partialX_const_mul (hu _)]
 
-private theorem bandPotential_partialSlice (hd : 0 < d) (hD : 0 < D) (hu : SmoothSlice u) (j : Axis) :
-    bandPotential D d (partialSlice j u) = partialSlice j (bandPotential D d u) := by
-  have h := finite_bandSymbol (div_pos hd hD)
-  rw [bandPotential, h.vector_partialSlice hu, vectorPotential_partialSlice (h.smooth_vector _),
-    bandPotential, partialSlice_smul (smooth_vectorPotential (h.smooth_vector _))]
-
-private theorem modeEnergy_smul (u : Slice) (c : ℝ) (k : Axis → ℤ) :
-    modeEnergy (c • u) k = c^2 * modeEnergy u k := by
-  simp only [modeEnergy, sliceCoeff_smul, Pi.smul_apply, norm_smul, Complex.norm_real,
-    Real.norm_eq_abs, mul_pow, sq_abs, Finset.mul_sum]
-
-private theorem modeEnergy_bandPotential (hd : 0 < d) (hD : 0 < D) (u : Slice) (k : Axis → ℤ) :
-    modeEnergy (bandPotential D d u) k =
-      D^2 / frequencySquare k * modeEnergy (leray (vectorMultiplier (bandSymbol (d/D)) u)) k := by
-  rw [bandPotential, modeEnergy_smul, modeEnergy_vectorPotential
-    ((finite_bandSymbol (div_pos hd hD)).smooth_vector _), norm_poissonSymbol, div_eq_mul_inv (D^2) (frequencySquare k),
-    mul_assoc]
-
-
-private theorem band_frequency_gap {k : Axis → ℤ}
-    (hk : bandSymbol (d/D) k ≠ 0) :
-    D^2 / frequencySquare k < (2*d)^2 := by
-  have hD : D ≠ 0 := fun he => hk (by rw [he, div_zero, bandSymbol, mul_zero, sub_self])
-  have hne : k ≠ 0 := fun h => hk (by rw [h, bandSymbol_zero])
-  have h := ((bandSymbol_ne_zero_iff _ _).mp hk).1
-  have hs := pow_lt_pow_left₀ h (by norm_num) (by decide : (2:ℕ) ≠ 0)
-  rw [norm_scaledFrequency_sq] at hs
-  rw [div_lt_iff₀ (frequencySquare_pos hne)]
-  have hD2 := sq_pos_of_ne_zero hD
-  field_simp at hs
-  rw [one_lt_div hD2] at hs
-  linarith
-
-private theorem modeEnergy_bandPotential_le (hd : 0 < d) (hD : 0 < D) (u : Slice) (k : Axis → ℤ) :
-    modeEnergy (bandPotential D d u) k ≤
-      (2*d)^2 * modeEnergy (vectorMultiplier (bandSymbol (d/D)) u) k := by
-  have h := finite_bandSymbol (div_pos hd hD)
-  rw [modeEnergy_bandPotential hd hD]
-  refine (mul_le_mul_of_nonneg_left (modeEnergy_leray_le (h.smooth_vector u) k)
-    (div_nonneg (sq_nonneg D) (frequencySquare_nonneg k))).trans ?_
-  by_cases hk : bandSymbol (d/D) k = 0
-  · simp only [h.modeEnergy_vector, hk, norm_zero, zero_pow (by decide : (2:ℕ) ≠ 0),
-      zero_mul, mul_zero, le_refl]
-  exact mul_le_mul_of_nonneg_right (band_frequency_gap hk).le (modeEnergy_nonneg _ _)
-
-private theorem integral_bandPotential_sq_le_band (hd : 0 < d) (hD : 0 < D) (u : Slice) :
-    (∫ x, ‖bandPotential D d u x‖ ^ 2 ∂dx) ≤
-      (2*d)^2 * ∫ x, ‖vectorMultiplier (bandSymbol (d/D)) u x‖ ^ 2 ∂dx :=
-  hasSum_le (modeEnergy_bandPotential_le hd hD u)
-    (hasSum_modeEnergy ((smooth_bandPotential hd hD u).memLp 2))
-    ((hasSum_modeEnergy (((finite_bandSymbol (div_pos hd hD)).smooth_vector u).memLp 2)).mul_left _)
-
-private theorem integral_bandPotential_sq_le (hd : 0 < d) (hD : 0 < D) (hu : MemLp u 2 dx) :
-    (∫ x, ‖bandPotential D d u x‖ ^ 2 ∂dx) ≤ (2*d)^2 * ∫ x, ‖u x‖ ^ 2 ∂dx := by
-  refine (integral_bandPotential_sq_le_band hd hD u).trans
-    (mul_le_mul_of_nonneg_left ?_ (sq_nonneg _))
-  simpa only [one_pow, one_mul] using
-    (finite_bandSymbol (div_pos hd hD)).integral_vector_sq_le hu (norm_bandSymbol_le _)
 
 
 

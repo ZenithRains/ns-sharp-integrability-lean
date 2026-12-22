@@ -120,15 +120,6 @@ theorem outerCut_act (n : ℕ) (D R : ℝ) (g : Gamma) (x : Torus) :
     outerCut n D R (act g x) = outerCut n D R x := by
   simp only [outerCut,layerCut,Pi.sub_apply,Pi.one_apply,cutoff_act]
 
-private theorem activeLayer_inner (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hF : SmoothTensor F) :
-    let K := stressResidual D (smooth_cutoffTensor
-      (layerCut_smooth n hR hD (i:=3) (j:=7) (by norm_num) (by norm_num) (by norm_num)) hF)
-    activeLayer n hR hD K = K := by
-  have hd : 0 < D := by linarith
-  exact layerLocalize_stress_inside n hR hD (by norm_num) (by norm_num) (by norm_num) _
-    (div_le_div_of_nonneg_right ((layer_strict n hR).monotone (by norm_num : (7:ℝ) ≤ 13)) hd.le)
-    (cutoffTensor_outside (layerCut_outside n hR hd (by norm_num)) _)
-
 private theorem activeLayer_outer (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hF : SmoothTensor F) :
     let L := activeLayer n hR hD
     let G := stressResidual D hF
@@ -160,16 +151,6 @@ theorem advectionCommutator_split (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     he,stressResidual_sub D (smooth_advectiveStress hv hw) (smooth_advectiveStress hv hz)]
   abel
 
-private theorem advectionCommutator_equivariant (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
-    (hv : SmoothSlice v) (hz : SmoothSlice z) (hw : SmoothSlice w)
-    (hev : Equivariant v) (hez : Equivariant z) (hew : Equivariant w) :
-    EquivariantResidual (advectionCommutator n hR hD hv hz hw) := by
-  have hd : 0 < D := by linarith
-  have h₁ := (equivariant_advectiveStress hev hew).residual hd (smooth_advectiveStress hv hw)
-  have h₂ := EquivariantResidual.layer n hR hD (i:=13) (j:=17) (by norm_num) (by norm_num)
-    (by norm_num) ((equivariant_advectiveStress hev hez).residual hd (smooth_advectiveStress hv hz))
-  intro g
-  rw [advectionCommutator,activeLayer,map_sub,h₁ g,h₂ g]
 end CriticalNS.Fourier
 
 end Shard_AdvectionCommutator
@@ -252,35 +233,10 @@ open scoped Real
 
 variable {D R r b : ℝ} {u z : Slice}
 
-private theorem integral_norm_components (hu : SmoothSlice u) :
-    (∑ j, ∫ x, ‖u x j‖ ∂dx) ≤ Real.sqrt 3 * ∫ x, ‖u x‖ ∂dx := by
-  have hi (j : Axis) := ((hu j).memLp 1).integrable le_rfl
-  rw [← integral_finsetSum _ (fun j _ => (hi j).norm), ← integral_const_mul]
-  refine integral_mono_of_nonneg (ae_of_all _ fun x => Finset.sum_nonneg fun _ _ => norm_nonneg _)
-    (hu.integrable.norm.const_mul _) (ae_of_all _ fun x => ?_)
-  change (∑ j, ‖u x j‖) ≤ Real.sqrt 3 * ‖u x‖
-  refine le_of_sq_le_sq ?_ (by positivity)
-  rw [mul_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3), EuclideanSpace.norm_sq_eq]
-  simpa [Axis] using Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun _ : Axis => (1:ℝ))
-    (fun j => ‖u x j‖)
-
-private theorem unitCurlAdj_mass (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
-    (hu : SmoothSlice u) (hs : ∀ x, b < flatDist x 0 → u x = 0) :
-    (∫ x, ‖unitCurlAdj hr u x‖ ∂dx) ≤
-      (1/2) * (r/16+b) * (Real.sqrt 3 * ∫ x, ‖u x‖ ∂dx) := by
-  refine (sliceMass_unitCurlAdj hr h₀ hb hu hs []).trans ?_
-  have h (j : Axis) := localSegment_mass hr h₀ hb contDiff_id (hu j) (component_outside hs j)
-  refine (Finset.sum_le_sum (s := Finset.univ) (fun j _ => h j)).trans ?_
-  rw [integral_weight_id, ← Finset.mul_sum]
-  exact mul_le_mul_of_nonneg_left (integral_norm_components hu) (by linarith)
-
 variable [CriticalNS.Scale.Exponents]
 
 @[expose] def innerInput (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (z : Slice) : Slice :=
   unitLocal (div_pos hR (by linarith : 0 < D)) (layerCut n D R 13 17) z - z
-
-@[expose] def innerInputCost (n : ℕ) :=
-  1 + (1/2) * (1/16 + layerRatio n 17) * (Real.sqrt 3 * layerCutCost n 13 17 1)
 
 private theorem innerInput_eq (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (z : Slice) (x : Torus)
     (hx : D * flatDist x 0 ≤ layer n R 13) :
@@ -330,44 +286,6 @@ private theorem innerInput_smooth (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz :
     (layerCut_smooth n hR hD (by norm_num : (0:ℝ) ≤ 13) (by norm_num : (13:ℝ) < 17) (by norm_num))
     (layerCut_outside n hR hd (by norm_num)) hz).sub hz
 
-private theorem innerInputCost_nonneg (n : ℕ) : 0 ≤ innerInputCost n := by
-  have h := (layerRatio_mem n (by norm_num : (0:ℝ) ≤ 17) (by norm_num)).1
-  have hu : 0 ≤ layerRatio n 17 := by linarith
-  have hc := layerCutCost_nonneg n (by norm_num : (13:ℝ) < 17) 1
-  unfold innerInputCost
-  positivity
-
-private theorem innerInput_mass (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSlice z) :
-    (∫ x, ‖innerInput n hR hD z x‖ ∂dx) ≤ innerInputCost n * ∫ x, ‖z x‖ ∂dx := by
-  have hd : 0 < D := by linarith
-  have hr := div_pos hR hd
-  have h₀ := (layer_bounds n hR hd (by norm_num : (0:ℝ) ≤ 17) (by norm_num)).1
-  have hb := layer_small n hR hD (by norm_num : (0:ℝ) ≤ 17) (by norm_num)
-  let χ := layerCut n D R 13 17
-  let u := cutoffCross χ z
-  have hu : SmoothSlice u := cutoffCross_smooth
-    (layerCut_smooth n hR hD (by norm_num : (0:ℝ) ≤ 13) (by norm_num : (13:ℝ) < 17) (by norm_num)) hz
-  have hc := innerCross_outside n hR hD z
-  have hi := (unitCurlAdj_smooth hr h₀ hb hu hc).integrable.norm
-  have h (x : Torus) : ‖innerInput n hR hD z x‖ ≤ ‖z x‖ + ‖unitCurlAdj hr u x‖ := by
-    have he : innerInput n hR hD z x = (χ x - 1) • z x + unitCurlAdj hr u x := by
-      rw [innerInput, Pi.sub_apply, unitLocal, sub_smul, one_smul, add_sub_right_comm]
-    rw [he]
-    refine (norm_add_le _ _).trans (add_le_add_left ?_ _)
-    rw [norm_smul, Real.norm_eq_abs]
-    have hp : χ x ∈ Set.Icc (0:ℝ) 1 := cutoff_mem _ _ _ _
-    exact mul_le_of_le_one_left (norm_nonneg _) (abs_le.mpr ⟨by linarith [hp.1],by linarith [hp.2]⟩)
-  refine (integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
-    (hz.integrable.norm.add hi) (ae_of_all _ h)).trans ?_
-  simp only [Pi.add_apply]
-  rw [integral_add hz.integrable.norm hi]
-  have hA := (unitCurlAdj_mass hr h₀ hb hu hc).trans
-    (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (innerCross_mass n hR hD hz)
-      (Real.sqrt_nonneg _)) (by linarith))
-  refine (add_le_add_right hA _).trans_eq ?_
-  unfold innerInputCost layer layerRatio
-  field_simp
-
 end CriticalNS.Fourier
 
 end Shard_InnerInput
@@ -394,23 +312,6 @@ private theorem linearStress_uniform (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
   rw [mul_pow,inv_pow,show √b ^ 4 = b^2 by rw [show (4:ℕ) = 2*2 by decide, pow_mul,Real.sq_sqrt hb.le],
     ← Real.rpow_mul_natCast hr.le,show -(1/4:ℝ)*(↑(4:ℕ):ℝ) = -1 by norm_num,Real.rpow_neg_one]
   field_simp
-
-private theorem linearStress_gain (hb : 0 < b) (hd : 0 < d) (hc : 0 < c) (hr : c*b^p ≤ R) :
-    linearStress b R d ≤ c^(-(1/4:ℝ)) * b^(-(1/2+p/4)) := by
-  have h := mul_pos hc (Real.rpow_pos_of_pos hb p)
-  refine (linearStress_uniform hb (h.trans_le hr) hd).trans ?_
-  refine (mul_le_mul_of_nonneg_left
-    (Real.rpow_le_rpow_of_nonpos h hr (by norm_num : -(1/4:ℝ) ≤ 0))
-      (by positivity : 0 ≤ (√b)⁻¹)).trans_eq ?_
-  rw [Real.mul_rpow hc.le (Real.rpow_pos_of_pos hb p).le,
-      ← Real.rpow_mul hb.le,Real.sqrt_eq_rpow,← Real.rpow_neg hb.le,
-      mul_left_comm,← Real.rpow_add hb,show -(1/2:ℝ)+p * -(1/4) = -(1/2+p/4) by ring]
-
-private theorem linearForce_gain (hb : 0 < b) (hd : 0 < d) (hc : 0 < c) (hr : c*b^p ≤ R) :
-    linearForce b R d ≤ (c^(-(1/4:ℝ))*b^(-(1/2+p/4))+1)/(c*b^p) := by
-  have h := mul_pos hc (Real.rpow_pos_of_pos hb p)
-  refine (linearForce_le hb (h.trans_le hr) hd).trans ?_
-  exact div_le_div₀ (by positivity) (add_le_add_left (linearStress_gain hb hd hc hr) 1) h hr
 
 end CriticalNS.Scale
 
@@ -554,8 +455,6 @@ variable {u : Slice} {t D A M R ρ : ℝ} {x : Torus} {C : (Vec → ℝ) → ℝ
 @[expose] def meanColumn (C : (Vec → ℝ) → ℝ) : Vec :=
   WithLp.toLp 2 (fun j => C (dir (axis j) weight))
 
-@[expose] def meanScale (C : (Vec → ℝ) → ℝ) (q : ℝ) := C weight + q * ‖meanColumn C‖
-
 private theorem gradient_of_means (hD : 0 < D) (ht : 0 < t) (hu : SmoothSlice u)
     (hA : 0 ≤ A) (hM : 0 ≤ M)
     (h : ∀ z, flatDist z x < t → ‖laplacianSlice u z‖ ≤ M)
@@ -577,34 +476,6 @@ private theorem gradient_of_means (hD : 0 < D) (ht : 0 < t) (hu : SmoothSlice u)
     Real.norm_of_nonneg (by positivity : 0 ≤ t^2 * M)]
   ring
 
-private theorem local_of_means (hD : 0 < D) (hR : 0 ≤ R) (hρ : 0 < ρ) (hu : SmoothSlice u)
-    (hA : 0 ≤ A) (hM : 0 ≤ M)
-    (h : ∀ z, D * flatDist z x < ρ → ‖laplacianSlice u z‖ ≤ D^2 * M)
-    (hc : ‖mean weight (ρ/D) u x‖ ≤ C weight * A)
-    (hd : ∀ j, ‖mean (dir (axis j) weight) (ρ/D) u x‖ ≤ C (dir (axis j) weight) * A) :
-    ‖u x‖ + R * ‖spatialGradient D u x‖ ≤
-      meanScale C (R/ρ) * A + remainderScale (R/ρ) * (ρ^2 * M) := by
-  have h' : ∀ z, flatDist z x < ρ/D → ‖laplacianSlice u z‖ ≤ D^2 * M :=
-    fun z hz => h z ((lt_div_iff₀' hD).mp hz)
-  have h₁ := (norm_slice_le_mean hu (div_pos hρ hD) h').trans (add_le_add hc le_rfl)
-  have h₂ := mul_le_mul_of_nonneg_left
-    (gradient_of_means hD (div_pos hρ hD) hu hA (mul_nonneg (sq_nonneg _) hM) h' hd)
-    (by positivity : 0 ≤ R/ρ)
-  rw [mul_div_cancel₀ _ hD.ne',← mul_assoc,div_mul_cancel₀ _ hρ.ne'] at h₂
-  refine (add_le_add h₁ h₂).trans_eq ?_
-  rw [meanScale,remainderScale,div_pow]
-  field_simp
-  ring
-
-private theorem local_of_means_all (hD : 0 < D) (hR : 0 ≤ R) (hρ : 0 < ρ) (hu : SmoothSlice u)
-    (hA : 0 ≤ A) (hM : 0 ≤ M)
-    (h : ∀ z, D * flatDist z x < ρ → ‖laplacianSlice u z‖ ≤ D^2 * M)
-    (hc : ∀ K : Vec → ℝ, ContDiff ℝ ∞ K → tsupport K ⊆ closedBall 0 1 →
-      ‖mean K (ρ/D) u x‖ ≤ C K * A) :
-    ‖u x‖ + R * ‖spatialGradient D u x‖ ≤
-      meanScale C (R/ρ) * A + remainderScale (R/ρ) * (ρ^2 * M) :=
-  local_of_means hD hR hρ hu hA hM h (hc _ weight_smooth weight_tsupport.subset)
-    (fun _ => hc _ (contDiff_dir _ weight_smooth) ((tsupport_dir _ _).trans weight_tsupport.subset))
 end CriticalNS.HarmonicMean
 
 end Shard_MeanControl
@@ -809,17 +680,6 @@ private theorem partials_innerInput (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz
   rwa [dirs_axis_wrap (innerInput_smooth n hR hD hz),Function.comp_apply,wrap_rep,
     List.length_map,product_axes,mul_one] at h
 
-private theorem physical_dirs_innerInput (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSlice z)
-    (ha : 0 ≤ a) (ha' : a < 13) (hx : D * flatDist x 0 ≤ layer n R a)
-    (l : List Vec) (i : Axis) :
-    ‖dirs l (innerInput n hR hD z ∘ wrap) (rep x) i‖ / D^l.length ≤
-      innerJetCost n a l.length * (l.map norm).prod / R^(l.length+3) * physicalL1 D z := by
-  have hd : 0 < D := by linarith
-  refine (div_le_div_of_nonneg_right (dirs_innerInput n hR hD hz ha ha' hx l i)
-    (pow_nonneg hd.le _)).trans_eq ?_
-  rw [physicalL1,div_pow,pow_add D]
-  field_simp
-
 private theorem innerInput_laplacian_bound (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSlice z)
     (ha : 0 ≤ a) (ha' : a < 13) (hx : D * flatDist x 0 ≤ layer n R a) :
     ‖laplacianSlice (leray (innerInput n hR hD z)) x‖ ≤
@@ -852,59 +712,6 @@ open scoped Topology NNReal
 open Damped
 variable {b R d a c : ℝ}
 
-private theorem adaptive_band {b R d : ℝ} (hb : 1 ≤ b) (hR : (√b) ≤ R) (hd : 0 < d) :
-    1 ≤ R / (√b) ∧ R / (√b) ≤ R ∧
-    (d ≤ R / (√b) →
-      max 1 d / R ≤ 1 / (√b) ∧ b * d / R^2 ≤ (√b) / R) ∧
-    (R / (√b) ≤ d → b⁻¹ * R^2 / d^3 ≤ (√b) / R) := by
-  have hb0 : 0 < b := by positivity
-  have hsb1 : 1 ≤ (√b) := by
-    rw [← Real.sqrt_one]
-    exact Real.sqrt_le_sqrt hb
-  have hsb0 : 0 < (√b) := by positivity
-  have hR0 : 0 < R := lt_of_lt_of_le hsb0 hR
-  have hsq : (√b) ^ 2 = b := Real.sq_sqrt (by positivity)
-  have h1 : 1 ≤ R / (√b) := by
-    rw [le_div_iff₀ hsb0, one_mul]
-    exact hR
-  have h2 : R / (√b) ≤ R := by
-    rw [div_le_iff₀ hsb0]
-    calc
-      R = R * 1 := (mul_one R).symm
-      _ ≤ R * (√b) := mul_le_mul_of_nonneg_left hsb1 hR0.le
-  refine ⟨h1, h2, ?_, ?_⟩
-  · intro hd_le
-    have hds : d * (√b) ≤ R := (le_div_iff₀ hsb0).mp hd_le
-    refine ⟨?_, ?_⟩
-    · rw [div_le_div_iff₀ hR0 hsb0, one_mul]
-      exact (le_div_iff₀ hsb0).mp (max_le h1 hd_le)
-    · rw [div_le_div_iff₀ (by positivity) hR0]
-      have hmul : 0 ≤ (√b) * R := by positivity
-      have hbd : b * d * R = (√b) * R * (d * (√b)) := by
-        calc
-          b * d * R = (√b) ^ 2 * d * R := by rw [hsq]
-          _ = (√b) * R * (d * (√b)) := by ring
-      calc
-        b * d * R = (√b) * R * (d * (√b)) := hbd
-        _ ≤ (√b) * R * R := mul_le_mul_of_nonneg_left hds hmul
-        _ = (√b) * R ^ 2 := by ring
-  · intro hd_ge
-    have hRds : R ≤ d * (√b) := (div_le_iff₀ hsb0).mp hd_ge
-    rw [div_le_div_iff₀ (by positivity) hR0]
-    have hpow : R ^ 3 ≤ (d * (√b)) ^ 3 :=
-      pow_le_pow_left₀ hR0.le hRds 3
-    have hcube : (d * (√b)) ^ 3 = b * (√b) * d ^ 3 := by
-      calc
-        (d * (√b)) ^ 3 = (√b) ^ 2 * (√b) * d ^ 3 := by ring
-        _ = b * (√b) * d ^ 3 := by rw [hsq]
-    rw [hcube] at hpow
-    calc
-      b⁻¹ * R ^ 2 * R = b⁻¹ * R ^ 3 := by ring
-      _ ≤ b⁻¹ * (b * (√b) * d ^ 3) :=
-        mul_le_mul_of_nonneg_left hpow (by positivity)
-      _ = b⁻¹ * b * ((√b) * d ^ 3) := by ring
-      _ = (√b) * d ^ 3 := by rw [inv_mul_cancel₀ hb0.ne', one_mul]
-
 theorem advection_mass_inner (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
     (√b)⁻¹ * bandMass b d / R + √b * bandMass b d / R^2 ≤
       d/R + b*d/R^2 := by
@@ -917,16 +724,6 @@ theorem advection_mass_inner (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
     exact (mul_le_mul_of_nonneg_left (bandMass_le hb hd) hp.le).trans_eq
       (by rw [← mul_assoc,← sq,Real.sq_sqrt hb.le])
 
-private theorem advection_outer (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
-    (√b)⁻¹ * bandMass b d / R * (1 + d⁻¹) ≤ 2 * (max 1 d / R) := by
-  have hp := Real.sqrt_pos.mpr hb
-  refine (mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right
-      (mul_le_mul_of_nonneg_left (bandMass_le hb hd) (inv_pos.mpr hp).le) hr.le)
-      (by positivity : 0 ≤ 1 + d⁻¹)).trans ?_
-  rw [inv_mul_cancel_left₀ hp.ne', show d/R*(1+d⁻¹) = (d+1)/R by field_simp,
-    ← mul_div_assoc]
-  exact div_le_div_of_nonneg_right (by linarith [le_max_left 1 d,le_max_right 1 d]) hr.le
-
 theorem advection_large (hb : 0 < b) (hd : 0 < d) (R : ℝ) :
     √b * R^2 * bandPeak b d = b⁻¹ * R^2 / d^3 := by
   have hp := Real.sqrt_pos.mpr hb
@@ -934,40 +731,11 @@ theorem advection_large (hb : 0 < b) (hd : 0 < d) (R : ℝ) :
   field_simp
 
 
-private theorem advection_split (hb : 1 ≤ b) (hr : √b ≤ R) (hd : 0 < d) :
-    (d ≤ R / √b →
-      d ≤ R ∧
-      (√b)⁻¹ * bandMass b d / R + √b * bandMass b d / R^2 ≤
-        1 / √b + √b / R ∧
-      (√b)⁻¹ * bandMass b d / R * (1 + d⁻¹) ≤ 2 * (1 / √b)) ∧
-    (R / √b ≤ d → 1 ≤ min d R ∧ √b * R^2 * bandPeak b d ≤ √b/R) := by
-  have hb' := zero_lt_one.trans_le hb
-  have hr' := (Real.sqrt_pos.mpr hb').trans_le hr
-  obtain ⟨h₁,h₂,hs,hl⟩ := adaptive_band hb hr hd
-  constructor
-  · intro h
-    obtain ⟨ha,hb⟩ := hs h
-    have h' := (div_le_div_of_nonneg_right (le_max_right 1 d) hr'.le).trans ha
-    exact ⟨h.trans h₂, (advection_mass_inner hb' hr' hd).trans (add_le_add h' hb),
-      (advection_outer hb' hr' hd).trans (mul_le_mul_of_nonneg_left ha (by norm_num))⟩
-  · intro h
-    exact ⟨le_min (h₁.trans h) (h₁.trans h₂),(advection_large hb' hd R).le.trans (hl h)⟩
-
 theorem radius_active {E : ℝ → ℝ} {t : ℝ} (he : ∀ t, 0 ≤ E t) (hc : 0 < c)
     (hb : 0 < b) (ha : 0 < a) (ht : 2 ≤ energyTime E b a t) :
     √(2*c^2 / a) * b ≤ shellRadius E c b a t := by
   have h : 2 * η b 0 ≤ energyTime E b a t := by simpa [η] using ht
   simpa using shellRadius_lower he hc hb ha h
-
-private theorem advection_active_gain {E : ℝ → ℝ} {t : ℝ} (he : ∀ t, 0 ≤ E t) (hc : 0 < c)
-    (hb : 0 < b) (ha : 0 < a) (ht : 2 ≤ energyTime E b a t) :
-    √b / shellRadius E c b a t ≤ (√(2*c^2/a))⁻¹ * b^(-(1/2:ℝ)) := by
-  refine (div_le_div_of_nonneg_left (Real.sqrt_nonneg _) (by positivity)
-    (radius_active he hc hb ha ht)).trans_eq ?_
-  rw [Real.rpow_neg hb.le,← Real.sqrt_eq_rpow]
-  have hp := Real.sqrt_pos.mpr hb
-  field_simp
-  exact Real.sq_sqrt hb.le
 
 
 end CriticalNS.Scale
@@ -1106,29 +874,8 @@ variable [CriticalNS.Scale.Exponents] {D R a : ℝ} {z : Slice} {x : Torus}
 
 @[expose] def innerWidth (n : ℕ) (a : ℝ) := (a-8)*zeta n
 
-@[expose] def innerFarCost (n : ℕ) (a : ℝ) :=
-  projectionScale (innerWidth n a)⁻¹ * innerInputCost n / (innerWidth n a)^3
-
-@[expose] def innerNearCost (n : ℕ) (a : ℝ) :=
-  remainderScale (innerWidth n a)⁻¹ * (innerWidth n a)^2 * (4*√3 * innerJetCost n a 2)
-
-@[expose] def innerDiffCost (n : ℕ) (a : ℝ) := innerFarCost n a + innerNearCost n a
-
 private theorem innerWidth_pos (n : ℕ) (ha : 8 < a) : 0 < innerWidth n a :=
   mul_pos (sub_pos.mpr ha) (zeta_pos n)
-
-private theorem innerFarCost_nonneg (n : ℕ) (ha : 8 < a) : 0 ≤ innerFarCost n a := by
-  have hw := innerWidth_pos n ha
-  exact div_nonneg (mul_nonneg (projectionScale_nonneg (by positivity))
-    (innerInputCost_nonneg _)) (by positivity)
-
-private theorem innerNearCost_nonneg (n : ℕ) (ha : 8 < a) (ha' : a < 13) : 0 ≤ innerNearCost n a := by
-  have hw := innerWidth_pos n ha
-  exact mul_nonneg (mul_nonneg (remainderScale_nonneg (by positivity)) (sq_nonneg _))
-    (mul_nonneg (by positivity) (innerJetCost_nonneg n (by linarith) ha' 2))
-
-private theorem innerDiffCost_nonneg (n : ℕ) (ha : 8 < a) (ha' : a < 13) : 0 ≤ innerDiffCost n a :=
-  add_nonneg (innerFarCost_nonneg n ha) (innerNearCost_nonneg n ha ha')
 
 private theorem innerWidth_small (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (ha : 8 < a) (ha' : a < 13) :
     innerWidth n a * R / D < 1/2 := by
@@ -1142,35 +889,6 @@ private theorem innerWidth_cover (n : ℕ) (hd : 0 < D) (hx : D * flatDist x 0 �
   unfold innerWidth at hy
   linarith [layer_gap n R 8 a, mul_le_mul_of_nonneg_left (flatDist_triangle y x 0) hd.le]
 
-private theorem innerInput_physical_mass (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSlice z) :
-    physicalL1 D (innerInput n hR hD z) ≤ innerInputCost n * physicalL1 D z := by
-  have hd : 0 < D := by linarith
-  unfold physicalL1
-  exact (mul_le_mul_of_nonneg_left (innerInput_mass n hR hD hz)
-    (by positivity : 0 ≤ D^3)).trans_eq (mul_left_comm _ _ _)
-
-private theorem innerdiff_input (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSlice z)
-    (ha : 8 < a) (ha' : a < 13) (hx : D * flatDist x 0 ≤ layer n R 8) :
-    ‖leray (innerInput n hR hD z) x‖ + R * ‖spatialGradient D (leray (innerInput n hR hD z)) x‖ ≤
-      innerDiffCost n a * (physicalL1 D z / R^3) := by
-  have hd : 0 < D := by linarith
-  have hw := innerWidth_pos n ha
-  have hJ := innerJetCost_nonneg n (by linarith) ha' 2
-  have hZ : 0 ≤ physicalL1 D z :=
-    mul_nonneg (by positivity) (integral_nonneg fun _ => norm_nonneg _)
-  have h := leray_local_physical (x := x) hd hR.le (mul_pos hw hR) (innerWidth_small n hR hD ha ha')
-    (innerInput_smooth n hR hD hz)
-    (by positivity : 0 ≤ 4*√3 * innerJetCost n a 2 / R^5 * physicalL1 D z)
-    (fun y hy => innerInput_laplacian_bound n hR hD hz (by linarith) ha'
-      (innerWidth_cover n hd hx hy))
-  rw [show R / (innerWidth n a * R) = (innerWidth n a)⁻¹ by field_simp] at h
-  refine (h.trans (add_le_add (mul_le_mul_of_nonneg_left
-    (div_le_div_of_nonneg_right (innerInput_physical_mass n hR hD hz)
-      (by positivity : 0 ≤ (innerWidth n a * R)^3))
-    (projectionScale_nonneg (by positivity))) le_rfl)).trans_eq ?_
-  rw [innerDiffCost,innerFarCost,innerNearCost,add_mul]
-  congr 1 <;> field_simp
-
 private theorem leray_innerInput (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSlice z) :
     leray (innerInput n hR hD z) = leray (unitLocal (div_pos hR (by linarith : 0 < D))
       (layerCut n D R 13 17) z) - leray z := by
@@ -1180,28 +898,6 @@ private theorem leray_innerInput (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : 
     (layerCut_smooth n hR hD (by norm_num : (0:ℝ) ≤ 13) (by norm_num : (13:ℝ) < 17) (by norm_num))
     (layerCut_outside n hR hd (by norm_num)) hz) hz
 
-private theorem innerdiff_of_layer (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSlice z)
-    (hp : leray z = z) (ha : 8 < a) (ha' : a < 13)
-    (hx : D * flatDist x 0 ≤ layer n R 8) :
-    let d := leray (unitLocal (div_pos hR (by linarith : 0 < D)) (layerCut n D R 13 17) z) - z
-    ‖d x‖ + R * ‖spatialGradient D d x‖ ≤ innerDiffCost n a * (physicalL1 D z / R^3) := by
-  have h := innerdiff_input n hR hD hz ha ha' hx
-  rw [leray_innerInput n hR hD hz,hp] at h
-  exact h
-
-private theorem innerdiff (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSlice z)
-    (hp : leray z = z) (hx : D * flatDist x 0 ≤ layer n R 8) :
-    let d := leray (unitLocal (div_pos hR (by linarith : 0 < D)) (layerCut n D R 13 17) z) - z
-    ‖d x‖ + R * ‖spatialGradient D d x‖ ≤ innerDiffCost n 11 * (physicalL1 D z / R^3) :=
-  innerdiff_of_layer n hR hD hz hp (by norm_num) (by norm_num) hx
-
-private theorem innerdiff_of_mass (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSlice z)
-    (hp : leray z = z) (hx : D * flatDist x 0 ≤ layer n R 8)
-    {N : ℝ} (hN : physicalL1 D z ≤ N) :
-    let d := leray (unitLocal (div_pos hR (by linarith : 0 < D)) (layerCut n D R 13 17) z) - z
-    ‖d x‖ + R * ‖spatialGradient D d x‖ ≤ innerDiffCost n 11 * (N / R^3) :=
-  (innerdiff n hR hD hz hp hx).trans (mul_le_mul_of_nonneg_left
-    (div_le_div_of_nonneg_right hN (by positivity)) (innerDiffCost_nonneg n (by norm_num) (by norm_num)))
 end CriticalNS.Fourier
 
 end Shard_InnerDifference
@@ -1252,50 +948,6 @@ theorem balance_crossing {b R d : ℝ} (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
       (div_le_div_iff₀ (pow_pos hd 3) (pow_pos hX_pos 3)).mpr
         (mul_le_mul_of_nonneg_left (by gcongr) (by positivity))
     exact (min_le_right _ _).trans (hQd.trans hPQ.symm.le)
-
-private theorem crossing_margin {b R : ℝ} (hb : 0 < b) (hr : 0 < R) :
-    (R+b)^((3:ℝ)/4) / (R*b^((1:ℝ)/4)) ≤
-      (b*R)^(-(1:ℝ)/4) + Real.sqrt b/R := by
-  have hRb : 0 < R + b := by linarith
-  have hx0 : 0 < R / (R + b) := div_pos hr hRb
-  have hx1 : R / (R + b) ≤ 1 := (div_le_one hRb).mpr (by linarith)
-  have hy0 : 0 < b / (R + b) := div_pos hb hRb
-  have hy1 : b / (R + b) ≤ 1 := (div_le_one hRb).mpr (by linarith)
-  have hpow_x : R / (R + b) ≤ (R / (R + b)) ^ ((3:ℝ)/4) := by
-    simpa using rpow_le_rpow_of_exponent_ge hx0 hx1 (by norm_num : (3:ℝ)/4 ≤ 1)
-  have hpow_y : b / (R + b) ≤ (b / (R + b)) ^ ((3:ℝ)/4) := by
-    simpa using rpow_le_rpow_of_exponent_ge hy0 hy1 (by norm_num : (3:ℝ)/4 ≤ 1)
-  have hsum : 1 ≤ (R ^ ((3:ℝ)/4) + b ^ ((3:ℝ)/4)) / (R + b) ^ ((3:ℝ)/4) := by
-    have h1 : 1 = R / (R + b) + b / (R + b) := by field_simp
-    rw [h1, add_div, ← div_rpow hr.le hRb.le, ← div_rpow hb.le hRb.le]
-    linarith
-  have hsub : (R + b) ^ ((3:ℝ)/4) ≤ R ^ ((3:ℝ)/4) + b ^ ((3:ℝ)/4) := by
-    exact ( one_le_div (rpow_pos_of_pos hRb _) ).mp hsum
-  have hden : 0 < R * b ^ ((1:ℝ)/4) := by positivity
-  rw [div_le_iff₀ hden]
-  calc
-    (R + b) ^ ((3:ℝ)/4) ≤ R ^ ((3:ℝ)/4) + b ^ ((3:ℝ)/4) := hsub
-    _ = ((b * R) ^ (-(1:ℝ)/4) + Real.sqrt b / R) * (R * b ^ ((1:ℝ)/4)) := by
-      have hterm1 : (b * R) ^ (-(1:ℝ)/4) * (R * b ^ ((1:ℝ)/4)) = R ^ ((3:ℝ)/4) := by
-        rw [mul_rpow hb.le hr.le]
-        calc
-          b ^ (-(1:ℝ)/4) * R ^ (-(1:ℝ)/4) * (R * b ^ ((1:ℝ)/4))
-              = (b ^ (-(1:ℝ)/4) * b ^ ((1:ℝ)/4)) * (R ^ (-(1:ℝ)/4) * R ^ (1:ℝ)) := by
-                rw [rpow_one]; ring
-          _ = 1 * R ^ ((3:ℝ)/4) := by
-            rw [← rpow_add hb, ← rpow_add hr]
-            norm_num
-          _ = R ^ ((3:ℝ)/4) := one_mul _
-      have hterm2 : (Real.sqrt b / R) * (R * b ^ ((1:ℝ)/4)) = b ^ ((3:ℝ)/4) := by
-        rw [sqrt_eq_rpow]
-        calc
-          (b ^ ((1:ℝ)/2) / R) * (R * b ^ ((1:ℝ)/4))
-              = b ^ ((1:ℝ)/2) * b ^ ((1:ℝ)/4) := by
-                field_simp [hr.ne']
-          _ = b ^ ((3:ℝ)/4) := by
-            rw [← rpow_add hb]
-            norm_num
-      linarith
 
 theorem crossing_in_window {b R : ℝ} (hb : 1 ≤ b) (hr : 2 * √b ≤ R) :
     let X := R / (b*(R+b))^((1:ℝ)/4)
@@ -1421,19 +1073,6 @@ private theorem innerSlope_nonneg (ha : 8 < a) : 0 ≤ innerSlope a :=
 
 variable [CriticalNS.Scale.Exponents]
 
-@[expose] def innerRayCost (n : ℕ) (a : ℝ) :=
-  meanScale (rayCost (innerSlope a)) (innerWidth n a)⁻¹ / (innerWidth n a)^3
-
-@[expose] def innerDecayCost (n : ℕ) (a : ℝ) := innerRayCost n a + innerNearCost n a
-
-private theorem innerRayCost_nonneg (n : ℕ) (ha : 8 < a) : 0 ≤ innerRayCost n a := by
-  have hw := innerWidth_pos n ha
-  exact div_nonneg (add_nonneg (rayCost_nonneg weight_smooth weight_tsupport.subset
-    (innerSlope_nonneg ha)) (mul_nonneg (by positivity) (norm_nonneg _))) (by positivity)
-
-private theorem innerDecayCost_nonneg (n : ℕ) (ha : 8 < a) (ha' : a < 13) : 0 ≤ innerDecayCost n a :=
-  add_nonneg (innerRayCost_nonneg n ha) (innerNearCost_nonneg n ha ha')
-
 private theorem innerSlope_le (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (ha : 8 < a) (y : Torus) :
     innerWidth n a * R / D * ‖gradientX (layerCut n D R 13 17) y‖ ≤ innerSlope a := by
   have hd : 0 < D := by linarith
@@ -1471,34 +1110,6 @@ private theorem innerInput_mean (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : S
   rw [physicalL1,div_pow]
   field_simp
 
-private theorem innerdiff_decay_input (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSlice z)
-    (ha : 8 < a) (ha' : a < 13) (hx : D * flatDist x 0 ≤ layer n R 8) :
-    ‖leray (innerInput n hR hD z) x‖ + R * ‖spatialGradient D (leray (innerInput n hR hD z)) x‖ ≤
-      innerDecayCost n a * (physicalL1 D z / R^3) := by
-  have hd : 0 < D := by linarith
-  have hw := innerWidth_pos n ha
-  have hJ := innerJetCost_nonneg n (by linarith) ha' 2
-  have hZ : 0 ≤ physicalL1 D z :=
-    mul_nonneg (by positivity) (integral_nonneg fun _ => norm_nonneg _)
-  have h := local_of_means_all (x := x) (C := rayCost (innerSlope a)) hd hR.le (mul_pos hw hR)
-    (smooth_leray (innerInput_smooth n hR hD hz))
-    (by positivity : 0 ≤ physicalL1 D z / (innerWidth n a * R)^3)
-    (by positivity : 0 ≤ 4*√3 * innerJetCost n a 2 / R^5 * physicalL1 D z)
-    (fun y hy => innerInput_laplacian_bound n hR hD hz (by linarith) ha'
-      (innerWidth_cover n hd hx hy)) (innerInput_mean n hR hD hz ha ha' hx)
-  rw [show R / (innerWidth n a * R) = (innerWidth n a)⁻¹ by field_simp] at h
-  refine h.trans_eq ?_
-  rw [innerDecayCost,innerRayCost,innerNearCost,add_mul]
-  congr 1 <;> field_simp
-
-private theorem innerdiff_decay (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSlice z)
-    (hp : leray z = z) (ha : 8 < a) (ha' : a < 13)
-    (hx : D * flatDist x 0 ≤ layer n R 8) :
-    let d := leray (unitLocal (div_pos hR (by linarith : 0 < D)) (layerCut n D R 13 17) z) - z
-    ‖d x‖ + R * ‖spatialGradient D d x‖ ≤ innerDecayCost n a * (physicalL1 D z / R^3) := by
-  have h := innerdiff_decay_input n hR hD hz ha ha' hx
-  rw [leray_innerInput n hR hD hz,hp] at h
-  exact h
 end CriticalNS.Fourier
 
 end Shard_InnerDecay
@@ -1533,17 +1144,6 @@ private theorem innerCutCost_one (n : ℕ) :
     layerCutCost n 13 17 1 = Radial.cost 1 / (4*zeta n) := by
   rw [layerCutCost,layerFactor,pow_one,← div_eq_mul_inv]
   norm_num
-
-private theorem gapMoment_eleven (n : ℕ) :
-    (zeta n)^4 * gapMoment id (innerGap n 11) 2 =
-      (innerSpan n/2)^4 / 4 - zeta n * (innerSpan n/2)^3 / 3 + (zeta n)^4 / 12 := by
-  obtain ⟨hδ,h₁⟩ := innerGap_mem n (by norm_num : (0:ℝ) ≤ 11) (by norm_num)
-  have hz := zeta_pos n
-  have hs := (innerSpan_bounds n).1
-  rw [gapMoment_id hδ h₁,innerGap_eleven,inverseMoment,inverseMoment]
-  norm_num
-  field_simp
-  ring
 
 private theorem gapMoment_eleven_le (n : ℕ) :
     (zeta n)^4 * gapMoment id (innerGap n 11) 2 ≤ (13/32)^4 / 4 := by
@@ -1591,75 +1191,6 @@ private theorem innerJet_scaled_le (n : ℕ) : (zeta n)^5 * innerJetCost n 11 2 
   exact mul_le_mul (mul_le_mul_of_nonneg_left (gapMoment_eleven_le n) (by positivity))
     (add_le_add (mul_le_mul_of_nonneg_right hs'.le h₂) le_rfl) (by positivity) (by positivity)
 
-@[expose] def innerRayLeading (s : ℝ) :=
-  s * rayCost (innerSlope 11) weight / 27 + ‖meanColumn (rayCost (innerSlope 11))‖ / 81
-
-@[expose] def innerNearFactor (s : ℝ) :=
-  4*√3 * ((9/2)*s*mass potential + 3*‖remainderColumn‖)
-
-@[expose] def innerDecayLeading : ℝ := innerRayLeading (1/160) + innerNearFactor (1/160) * jetLeading
-
-private theorem innerRayLeading_nonneg {s : ℝ} (hs : 0 ≤ s) : 0 ≤ innerRayLeading s := by
-  have hr := rayCost_nonneg weight_smooth weight_tsupport.subset
-    (innerSlope_nonneg (by norm_num : (8:ℝ) < 11))
-  unfold innerRayLeading
-  positivity
-
-private theorem innerNearFactor_nonneg {s : ℝ} (hs : 0 ≤ s) : 0 ≤ innerNearFactor s := by
-  have hm := mass_nonneg potential
-  unfold innerNearFactor
-  positivity
-
-private theorem innerDecayLeading_nonneg : 0 ≤ innerDecayLeading :=
-  add_nonneg (innerRayLeading_nonneg (by norm_num))
-    (mul_nonneg (innerNearFactor_nonneg (by norm_num)) jetLeading_nonneg)
-
-private theorem innerRay_scaled (n : ℕ) :
-    (zeta n)^4 * innerRayCost n 11 = innerRayLeading (zeta n) := by
-  have hz := zeta_pos n
-  rw [innerRayCost,innerWidth_eleven,meanScale,innerRayLeading]
-  field_simp
-  ring
-
-private theorem innerNear_scaled (n : ℕ) :
-    (zeta n)^4 * innerNearCost n 11 = innerNearFactor (zeta n) * ((zeta n)^5 * innerJetCost n 11 2) := by
-  have hz := zeta_pos n
-  rw [innerNearCost,innerWidth_eleven,remainderScale,innerNearFactor]
-  field_simp
-  ring
-
-private theorem innerDecay_scaled (n : ℕ) :
-    (zeta n)^4 * innerDecayCost n 11 =
-      innerRayLeading (zeta n) + innerNearFactor (zeta n) * ((zeta n)^5 * innerJetCost n 11 2) := by
-  rw [innerDecayCost,mul_add,innerRay_scaled,innerNear_scaled]
-
-private theorem innerDecay_scaled_le (n : ℕ) : (zeta n)^4 * innerDecayCost n 11 ≤ innerDecayLeading := by
-  have hs := Scale.zeta_small n
-  have hz := zeta_pos n
-  have hm := mass_nonneg potential
-  have hr := rayCost_nonneg weight_smooth weight_tsupport.subset
-    (innerSlope_nonneg (by norm_num : (8:ℝ) < 11))
-  have hJ := innerJetCost_nonneg n (by norm_num : (0:ℝ) ≤ 11) (by norm_num) 2
-  rw [innerDecay_scaled,innerDecayLeading]
-  refine add_le_add ?_ (mul_le_mul ?_ (innerJet_scaled_le n) (by positivity)
-    (innerNearFactor_nonneg (by norm_num)))
-  · unfold innerRayLeading
-    exact add_le_add (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hs hr) (by norm_num)) le_rfl
-  · unfold innerNearFactor
-    exact mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left hs (by norm_num)) hm) le_rfl) (by positivity)
-
-private theorem innerDecayCost_le (n : ℕ) : innerDecayCost n 11 ≤ innerDecayLeading * (zeta n)⁻¹^4 := by
-  have hz := zeta_pos n
-  rw [inv_pow,← div_eq_mul_inv,le_div_iff₀' (by positivity)]
-  exact innerDecay_scaled_le n
-
-private theorem innerDecayCost_le_m {N : ℕ} (hN : 1 ≤ N) (n : ℕ) :
-    innerDecayCost n 11 ≤ innerDecayLeading * Scale.zetaInvScale^4 * Scale.m N n ^ 8 := by
-  have hz := zeta_pos n
-  refine ((innerDecayCost_le n).trans (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (by positivity) (Scale.inv_zeta_le hN n) 4) innerDecayLeading_nonneg)).trans_eq ?_
-  ring
 end CriticalNS.Fourier
 
 end Shard_InnerDecayScale
@@ -1690,11 +1221,6 @@ theorem innerVelocityFactor_nonneg {J : ℝ} (hJ : 0 ≤ J) : 0 ≤ innerVelocit
 theorem innerGradientFactor_nonneg {J : ℝ} (hJ : 0 ≤ J) : 0 ≤ innerGradientFactor J := by
   unfold innerGradientFactor
   positivity
-
-private theorem innerDecayLeading_eq : innerDecayLeading =
-    (1/160)*innerVelocityFactor jetLeading + innerGradientFactor jetLeading := by
-  unfold innerDecayLeading innerVelocityFactor innerGradientFactor innerRayLeading innerNearFactor
-  ring
 
 private theorem innerComponents_scaled (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSlice z)
     (hx : D * flatDist x 0 ≤ layer n R 8) :
@@ -1759,44 +1285,6 @@ theorem innerComponents (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hz : SmoothSli
     exact h.2.trans (mul_le_mul_of_nonneg_right
       (add_le_add le_rfl (mul_le_mul_of_nonneg_left (innerJet_scaled_le n) (by positivity))) hZ)
 
-private theorem innerComponents_m {N : ℕ} (hN : 1 ≤ N) (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
-    (hz : SmoothSlice z) (hp : leray z = z) (hx : D * flatDist x 0 ≤ layer n R 8)
-    {M : ℝ} (hM : physicalL1 D z ≤ M) :
-    let d := leray (unitLocal (div_pos hR (by linarith : 0 < D)) (layerCut n D R 13 17) z) - z
-    ‖d x‖ ≤ innerVelocityFactor jetLeading * Scale.zetaInvScale^3 * Scale.m N n ^ 6 * (M / R^3) ∧
-    R * ‖spatialGradient D d x‖ ≤
-      innerGradientFactor jetLeading * Scale.zetaInvScale^4 * Scale.m N n ^ 8 * (M / R^3) := by
-  have hd : 0 < D := by linarith
-  have hs := zeta_pos n
-  have hzi := Scale.zetaInvScale_pos
-  have hZ : 0 ≤ physicalL1 D z / R^3 :=
-    div_nonneg (mul_nonneg (by positivity) (integral_nonneg fun _ => norm_nonneg _)) (by positivity)
-  have hm := div_le_div_of_nonneg_right hM (by positivity : 0 ≤ R^3)
-  have h := innerComponents n hR hD hz hp hx
-  have hv := innerVelocityFactor_nonneg jetLeading_nonneg
-  have hg := innerGradientFactor_nonneg jetLeading_nonneg
-  constructor
-  · refine h.1.trans (mul_le_mul ?_ hm hZ (by positivity))
-    exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀
-      (by positivity) (Scale.inv_zeta_le hN n) 3) hv).trans_eq (by ring)
-  · refine h.2.trans (mul_le_mul ?_ hm hZ (by positivity))
-    exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀
-      (by positivity) (Scale.inv_zeta_le hN n) 4) hg).trans_eq (by ring)
-
-private theorem innerdiff_m {N : ℕ} (hN : 1 ≤ N) (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
-    (hz : SmoothSlice z) (hp : leray z = z) (hx : D * flatDist x 0 ≤ layer n R 8)
-    {M : ℝ} (hM : physicalL1 D z ≤ M) :
-    let d := leray (unitLocal (div_pos hR (by linarith : 0 < D)) (layerCut n D R 13 17) z) - z
-    ‖d x‖ + R * ‖spatialGradient D d x‖ ≤
-      innerDecayLeading * Scale.zetaInvScale^4 * Scale.m N n ^ 8 * (M / R^3) := by
-  have hd : 0 < D := by linarith
-  have hzi := Scale.zetaInvScale_pos
-  have hZ : 0 ≤ physicalL1 D z / R^3 :=
-    div_nonneg (mul_nonneg (by positivity) (integral_nonneg fun _ => norm_nonneg _)) (by positivity)
-  have hl := innerDecayLeading_nonneg
-  exact (innerdiff_decay n hR hD hz hp (a:=11) (by norm_num) (by norm_num) hx).trans
-    (mul_le_mul (innerDecayCost_le_m hN n)
-      (div_le_div_of_nonneg_right hM (by positivity)) hZ (by positivity))
 end CriticalNS.Fourier
 
 end Shard_InnerComponents

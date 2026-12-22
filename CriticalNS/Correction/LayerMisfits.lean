@@ -509,28 +509,6 @@ theorem intervalCoefficient_log (hP : 4 ≤ P) (hA : 0 ≤ A) (hp : 0 < p)
   unfold intervalCoefficient
   ring
 
-private theorem columnBudget_log (hL : 0 < L) (hℓ : 0 < ℓ)
-    (hD : L/ℓ ≤ P^2) (hP : 4 ≤ P) (hC : 0 ≤ C) :
-    columnBudget (selectionDepth P) (6 * selectionDepth P + 1) (4 * selectionDepth P)
-      (width L (fun i : ↥(retained L ℓ) => wavelength L i)) C ≤
-      (960 * 6^3 * 4 * 25 * (2 / Real.log 2)^6) * C * Real.log P ^ 6 := by
-  let h := selectionDepth P
-  have hx : (↑(6*h+1 : ℕ) + 1 : ℝ) ≤ 6 * (h+1 : ℝ) := by push_cast; linarith
-  have hy : (↑(4*h : ℕ) + 1 : ℝ) ≤ 4 * (h+1 : ℝ) := by push_cast; linarith
-  have hd : ∀ i : ↥(retained L ℓ), 0 < wavelength L i := fun i => wavelength_pos hL i
-  rw [columnBudget_eq]
-  refine (mul_le_mul_of_nonneg_right (mul_le_mul
-    (mul_le_mul (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hx 3)
-      (by positivity)) hy (by positivity) (by positivity))
-    (selection_band_weight hL hℓ hD hP) (bandCountWeight_nonneg hL hd)
-    (by positivity)) hC).trans ?_
-  calc
-    _ = (960 * 6^3 * 4 * 25) * C * ((h:ℝ)+1)^6 := by unfold h; ring
-    _ ≤ (960 * 6^3 * 4 * 25) * C * (2 / Real.log 2 * Real.log P)^6 :=
-      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
-        (selectionDepth_add_one hP) _) (by positivity)
-    _ = _ := by ring
-
 end CriticalNS.Damped
 
 end Shard_DampedLog
@@ -798,17 +776,6 @@ theorem eventual_layer_budget (A : ℝ) (hγ : 0 < γ)
     (Scale.ρ_pos N n).le).trans_lt (hn n),
     fun _ hl => (layerOccupation_scale hN hR hγ hk hl).trans_lt (hp n)⟩
 
-private theorem eventual_layer_occupation (hd : 0 < d) (hg : 0 ≤ g) (hq : 0 ≤ q) (hγ : 0 < γ)
-    {εH εP : ℝ} (hH : 0 < εH) (hP : 0 < εP) :
-    ∀ᶠ N in atTop, ∀ n k : ℕ,
-      Scale.η (Scale.B N n) q ≤ Damped.wavelength (1/Scale.L d g N n) k →
-      ∀ R : ℝ, 1 ≤ R → layerPatchCost n k R 2 4 * Scale.ρ N n < εH ∧
-        ∀ l ≤ k, positionBudget γ (layerPatchCost n k R 2 4 * Scale.ρ N n) l < εP := by
-  filter_upwards [Scale.eventually_m (eventually_ge_atTop (1:ℝ)),
-    eventual_layer_budget (Scale.depthCost d g q) hγ hH hP] with N hm he
-  intro n k h
-  exact he n k (Scale.depth_le hd hg hq (hm n) h)
-
 end CriticalNS.Fourier
 
 end Shard_LayerBudget
@@ -942,10 +909,6 @@ private theorem layerCut_hessian (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     (layer_small n hR hD (hi.trans hij.le) hj)
     (layerCut_smooth n hR hD hi hij hj) (layerCut_outside n hR (by linarith) hij)
 
-private theorem layerLocalize_apply (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
-    (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) (F : Residual) (φ : SpatialTest) :
-    layerLocalize n hR hD hi hij hj F φ = F (layerTest n hR hD hi hij hj φ) := rfl
-
 private theorem layerTest_inside (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) (φ : SpatialTest)
     (x : Torus) (hx : flatDist x 0 ≤ layer n R i / D) :
@@ -954,13 +917,6 @@ private theorem layerTest_inside (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
   have ha := (half_pos hR).trans_le (layer_range n hR hi (hij.le.trans hj)).1
   exact unitTest_closed_inside (div_pos hR hd) (div_pos ha hd) (layerCut_smooth n hR hD hi hij hj)
     (fun z hz => layerCut_inside n hR hd hij z hz.le) φ.val x hx
-
-private theorem layerTest_outside (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
-    (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) (φ : SpatialTest)
-    (x : Torus) (hx : layer n R j / D < flatDist x 0) :
-    (layerTest n hR hD hi hij hj φ).val x = 0 :=
-  unitTest_outside (div_pos hR (by linarith : 0 < D))
-    (layerCut_outside n hR (by linarith) hij) φ.val x hx
 
 theorem layerLocalize_apply_of_agree (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) {s : ℝ} (hs : s ≤ layer n R i / D)
@@ -988,30 +944,6 @@ theorem stressNorm_layerLocalize (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     (layerCut_outside n hR hd hij) (cutoff_abs _ _ _)
     (layerCut_gradient n hR hD hi hij hj) (layerCut_hessian n hR hD hi hij hj)
     (cutoff_act _ _ _) he
-
-private theorem layerTest_bound (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
-    (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) (φ : SpatialTest)
-    (hM : ∀ z, flatDist z 0 ≤ layer n R j / D → ‖φ.val z‖ ≤ M) (x : Torus) :
-    ‖(layerTest n hR hD hi hij hj φ).val x‖ ≤ layerForceCost n i j * M := by
-  have hd : 0 < D := by linarith
-  exact scaledTest_bound hd hR (layerRatio_ge n (hi.trans hij.le) hj)
-    (layerCut_outside n hR hd hij) (cutoff_abs _ _ _)
-    (layerCut_gradient n hR hD hi hij hj) hM x
-
-private theorem layerTest_gradient (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
-    (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) (φ : SpatialTest)
-    (hM : ∀ z, flatDist z 0 ≤ layer n R j / D → ‖φ.val z‖ ≤ M)
-    (hN : ∀ z, flatDist z 0 ≤ layer n R j / D → ‖spatialGradient D φ.val z‖ ≤ N) (x : Torus) :
-    ‖spatialGradient D (layerTest n hR hD hi hij hj φ).val x‖ ≤
-      localGradientCost (layerRatio n j + 1/16) (layerCutCost n i j 1) * N +
-      localValueCost (layerRatio n j + 1/16) (layerCutCost n i j 1)
-        (Real.sqrt 3 * layerCutCost n i j 2) * (M/R) := by
-  have hd : 0 < D := by linarith
-  exact scaledTest_gradient hd hR (layerRatio_ge n (hi.trans hij.le) hj)
-    (layer_small n hR hD (hi.trans hij.le) hj) (layerCut_smooth n hR hD hi hij hj)
-    (layerCut_outside n hR hd hij) (cutoff_abs _ _ _)
-    (layerCut_gradient n hR hD hi hij hj) (layerCut_hessian n hR hD hi hij hj)
-    (test_smooth φ) hM hN x
 
 theorem EquivariantResidual.layer (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) (hF : EquivariantResidual F) :

@@ -131,11 +131,6 @@ theorem weakPartial_partialSlice (hu : SmoothSlice u) (j : Axis) :
     WeakPartial j u (partialSlice j u) :=
   fun i _ hψ => integral_partialX_mul (hu i) hψ j
 
-private theorem integral_norm_sq_partialSlice_leray_le (hu : SmoothSlice u) (j : Axis) :
-    (∫ x, ‖partialSlice j (leray u) x‖ ^ 2 ∂dx) ≤ ∫ x, ‖partialSlice j u x‖ ^ 2 ∂dx := by
-  rw [← leray_partialSlice hu j]
-  exact integral_norm_sq_leray_le (smooth_partialSlice hu j)
-
 theorem smoothSlice_sum {ι : Type*} (s : Finset ι) {w : ι → Slice}
     (hw : ∀ i ∈ s, SmoothSlice (w i)) : SmoothSlice (∑ i ∈ s, w i) := by
   classical
@@ -290,56 +285,6 @@ theorem leray_average (hu : SmoothSlice u) : leray (average u) = average (leray 
   unfold Rotations.average
   rw [leray_smul (smooth_orbit hu), leray_orbit hu]
 
-private theorem partialX_at_act (hf : SmoothScalar f) (g : Gamma) (i : Axis) (x : Torus) :
-    partialX i f (act g x) =
-      ((g.ε i : ℤ) : ℝ) * partialX (g.perm i) (fun y => f (act g y)) x := by
-  have h := congrFun (partialX_act_inv (smooth_act hf g) g i) (act g x)
-  simpa only [act_act_inv, act_inv_act] using h
-
-/-- Integration-by-parts identity for the `Gamma`-pushforward via pullback of the test function, requiring no smoothness of `u`. -/
-private theorem integral_push_mul_partialX (u : Slice) (hf : SmoothScalar f)
-    (g : Gamma) (i j : Axis) :
-    (∫ y, push g u y j * partialX i f y ∂dx) =
-      (((g.ε j : ℤ) : ℝ) * ((g.ε i : ℤ) : ℝ)) *
-        ∫ x, u x (g.perm j) * partialX (g.perm i) (fun z => f (act g z)) x ∂dx := by
-  rw [← integral_act g (fun y => push g u y j * partialX i f y), ← integral_const_mul]
-  apply integral_congr_ae
-  filter_upwards with x
-  rw [push, rotate_apply, act_inv_act, partialX_at_act hf g]
-  ring
-
-private theorem mem_curlSupport_push_iff (u : Slice) (g : Gamma) (x : Torus) :
-    act g x ∈ curlSupport (push g u) ↔ x ∈ curlSupport u := by
-  have aux (v : Slice) (h : Gamma) (y : Torus) :
-      act h y ∈ curlSupport (push h v) → y ∈ curlSupport v := by
-    rintro hv ⟨U, hU, hy, hcurl⟩
-    refine hv ⟨act h⁻¹ ⁻¹' U, hU.preimage (continuous_act h⁻¹),
-      by simpa only [Set.mem_preimage, act_inv_act] using hy, ?_⟩
-    intro ψ hψ hs i j
-    have ht : tsupport (fun z => ψ (act h z)) ⊆ U := by
-      intro z hz
-      have hm : act h⁻¹ (act h z) ∈ U :=
-        hs (tsupport_comp_subset_preimage ψ (continuous_act h) hz)
-      rwa [act_inv_act] at hm
-    rw [integral_push_mul_partialX v hψ, integral_push_mul_partialX v hψ,
-      hcurl _ (smooth_act hψ h) ht (h.perm i) (h.perm j), mul_comm ((h.ε j : ℤ) : ℝ)]
-  refine ⟨aux u g x, fun hx => aux (push g u) g⁻¹ (act g x) ?_⟩
-  simpa only [act_inv_act, ← push_mul, inv_mul_cancel, push_one] using hx
-
-private theorem curlSupport_push (u : Slice) (g : Gamma) :
-    curlSupport (push g u) = act g '' curlSupport u := by
-  ext y
-  obtain ⟨x, rfl⟩ := (actEquiv (A := UnitAddCircle) g).surjective y
-  exact (mem_curlSupport_push_iff u g x).trans (actEquiv g).injective.mem_set_image.symm
-
-private theorem curlSupport_equivariant (hu : Equivariant u) (g : Gamma) :
-    act g '' curlSupport u = curlSupport u := by
-  rw [← curlSupport_push, (equivariant_iff_push u).mp hu g]
-
-private theorem curlSupport_leray_push (hu : SmoothSlice u) (g : Gamma) :
-    curlSupport (leray (push g u)) = act g '' curlSupport u := by
-  rw [curlSupport_leray (smooth_push hu g), curlSupport_push]
-
 private theorem integral_translate_mul_partialX (u : Slice) (f : Torus → ℝ)
     (a : Torus) (i j : Axis) :
     (∫ y, u (y + a) j * partialX i f y ∂dx) =
@@ -368,10 +313,6 @@ private theorem mem_curlSupport_translate_iff (u : Slice) (a x : Torus) :
   simp only [neg_add_cancel_right, add_neg_cancel_right] at h
   exact h hx
 
-private theorem curlSupport_translate (u : Slice) (a : Torus) :
-    curlSupport (fun y => u (y + a)) = (fun x => x + a) ⁻¹' curlSupport u :=
-  Set.ext fun x => mem_curlSupport_translate_iff u a x
-
 theorem curlOff_leray_iff (hu : SmoothSlice u) (K : Set Torus) :
     CurlOff K (leray u) ↔ CurlOff K u := by
   unfold CurlOff
@@ -390,11 +331,6 @@ theorem curlOff_leray_centered (hu : SmoothSlice u) {r : ℝ}
   apply hs
   rw [← sub_eq_add_neg, ← sub_self x₀, flatDist_sub]
   exact lt_of_not_ge hx
-
-private theorem curlOff_leray_average_centered (hu : SmoothSlice u) {r : ℝ}
-    (hs : ∀ x, r < flatDist x 0 → u x = 0) (x₀ : Torus) :
-    CurlOff {x | flatDist x x₀ ≤ r} (fun y => leray (Rotations.average u) (y - x₀)) :=
-  curlOff_leray_centered ((smooth_orbit hu).smul _) (fun _ hx => average_eq_zero_of_radius hs hx) x₀
 
 theorem mFourier_act (g : Gamma) (k : Axis → ℤ) (x : Torus) :
     mFourier (act g k) (act g x) = mFourier k x := by
@@ -416,20 +352,6 @@ theorem frequencySquare_act (g : Gamma) (k : Axis → ℤ) :
   rw [← Equiv.sum_comp g.perm (fun i => (2 * π * (k i : ℝ)) ^ 2)]
   refine Finset.sum_congr rfl fun i _ => ?_
   rcases Int.units_eq_one_or (g.ε i) with h | h <;> simp [act, h]
-
-/-- Commutation of radial Fourier multipliers with `Gamma`-rotations under explicit summability of the weighted series. -/
-private theorem hasSum_radial_multiplier_act (g : Gamma) (F : Torus → ℂ) (m : ℝ → ℂ)
-    (hm : Summable (fun k => m (frequencySquare k) * mFourierCoeff F k)) (x : Torus) :
-    HasSum (fun k => m (frequencySquare k) *
-      mFourierCoeff (fun y => F (act g⁻¹ y)) k * mFourier k x)
-      (synthesis (fun k => m (frequencySquare k) * mFourierCoeff F k) (act g⁻¹ x)) := by
-  rw [← (actEquiv (A := ℤ) g).toEquiv.hasSum_iff]
-  change HasSum (fun k => m (frequencySquare (act g k)) *
-    mFourierCoeff (fun y => F (act g⁻¹ y)) (act g k) * mFourier (act g k) x) _
-  have he (k : Axis → ℤ) : mFourier (act g k) x = mFourier k (act g⁻¹ x) := by
-    simpa only [act_act_inv] using mFourier_act g k (act g⁻¹ x)
-  simp only [frequencySquare_act, mFourierCoeff_act_inv, he]
-  exact (summable_synthesis hm (act g⁻¹ x)).hasSum
 
 end CriticalNS.Fourier
 
@@ -527,12 +449,6 @@ theorem SmoothScalar.partials {f : Torus → ℝ} (hf : SmoothScalar f) (l : Lis
   induction l with
   | nil => exact hf
   | cons j _ ih => exact ih.partialX j
-
-private theorem SmoothScalar.hasDerivAt_partials {f : Torus → ℝ} (hf : SmoothScalar f)
-    (j : Axis) (l : List Axis) (x : Torus) (t : ℝ) :
-    HasDerivAt (fun s : ℝ ↦ CriticalNS.partials l f (x + project (Pi.single j s)))
-      (CriticalNS.partials (j :: l) f (x + project (Pi.single j t))) t :=
-  hasDerivAt_shift (hf.partials l) j x t
 
 @[expose] def partialsSlice : List Axis → Slice → Slice
   | [] => id
@@ -857,10 +773,6 @@ theorem neg_curlX_curlX (hu : SmoothSlice u) :
   rw [h, neg_neg]
 
 /-! Vector calculus identity `Δ(ℙ u) = Δ u - ∇(div u)` on smooth periodic slices. -/
-private theorem laplacianSlice_leray (hu : SmoothSlice u) :
-    laplacianSlice (leray u) = laplacianSlice u - gradientX (divergenceX u) := by
-  rw [← neg_curlX_curlX hu, curlX_curlX hu, neg_sub]
-
 @[expose] def poissonSlice (u : Slice) : Slice :=
   fun x => WithLp.toLp 2 fun i => solvePoisson (fun y => u y i) x
 
@@ -926,14 +838,6 @@ theorem vectorPotential_zero : vectorPotential 0 = 0 := by
   rw [vectorPotential, h]
   ext x i
   simp [curlX_apply, partialX]
-
-private theorem vectorPotential_const (v : Vec) : vectorPotential (fun _ => v) = 0 := by
-  have h : SmoothSlice (fun _ => v) := fun _ => contDiff_const
-  rw [← vectorPotential_leray h, leray_const, vectorPotential_zero]
-
-private theorem vectorPotential_eq_of_curlX (hv : SmoothSlice v) (hm : (∫ x, v x ∂dx) = 0)
-    (hd : divergenceX v = 0) (hc : curlX v = u) : vectorPotential u = v := by
-  rw [← hc, vectorPotential_curlX hv, leray_eq_self hm hd]
 
 /-- Three-dimensional Euclidean cross product on `Vec = EuclideanSpace ℝ (Fin 3)`. -/
 @[expose] def crossVec (x y : Vec) : Vec := WithLp.toLp 2 (crossProduct x.ofLp y.ofLp)
@@ -1018,18 +922,6 @@ theorem vectorPotential_push (hu : SmoothSlice u) (g : Gamma) :
   rw [vectorPotential, poissonSlice_push hu, curlX_push (smooth_poissonSlice hu), vectorPotential]
   funext x
   simp only [push, Pi.neg_apply, map_neg]
-
-private theorem equivariant_curlX (hu : SmoothSlice u) (he : Equivariant u) :
-    Equivariant (curlX u) := by
-  rw [equivariant_iff_push] at he ⊢
-  intro g
-  rw [← curlX_push hu, he]
-
-private theorem equivariant_vectorPotential (hu : SmoothSlice u) (he : Equivariant u) :
-    Equivariant (vectorPotential u) := by
-  rw [equivariant_iff_push] at he ⊢
-  intro g
-  rw [← vectorPotential_push hu, he]
 
 private theorem curlX_translate (u : Slice) (a : Torus) :
     curlX (fun x => u (x + a)) = fun x => curlX u (x + a) := by
@@ -1183,12 +1075,6 @@ theorem modeEnergy_vectorPotential (hu : SmoothSlice u) (k : Axis → ℤ) :
   rw [norm_poissonSymbol, ← vectorPotential_energy_identity hu,
     inv_mul_cancel_left₀ (frequencySquare_pos hk).ne']
 
-private theorem modeEnergy_vectorPotential_le (hu : SmoothSlice u) (k : Axis → ℤ) :
-    (1 + ‖k‖) ^ 2 * modeEnergy (vectorPotential u) k ≤ (π ^ 2)⁻¹ * modeEnergy u k := by
-  rw [modeEnergy_vectorPotential hu, ← mul_assoc]
-  exact mul_le_mul (weighted_poissonSymbol_le k) (modeEnergy_leray_le hu k)
-    (modeEnergy_nonneg _ _) (inv_nonneg.mpr (sq_nonneg _))
-
 theorem SmoothSlice.memLp (hu : SmoothSlice u) (p : ENNReal) : MemLp u p dx :=
   hu.continuous.memLp_of_hasCompactSupport (isClosed_tsupport _).isCompact
 
@@ -1198,45 +1084,6 @@ theorem hasSum_modeEnergy (hu : MemLp u 2 dx) :
   rw [integral_finsetSum _ (fun i _ => (memLp_component hu i).integrable_sq)]
   exact hasSum_sum (f := fun i k => ‖sliceCoeff u k i‖ ^ 2)
     (fun i _ => hasSum_sq_mFourierCoeff_real (memLp_component hu i))
-
-private theorem modeEnergy_partialSlice (hu : SmoothSlice u) (j : Axis) (k : Axis → ℤ) :
-    modeEnergy (partialSlice j u) k = (2 * π * (k j : ℝ)) ^ 2 * modeEnergy u k := by
-  unfold modeEnergy
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [sliceCoeff, partialSlice_apply, mFourierCoeff_partialX (hu i), norm_mul,
-    Complex.norm_ofNat, Complex.norm_of_nonneg Real.pi_pos.le, Complex.norm_I,
-    mul_one, Complex.norm_intCast, mul_pow, sq_abs]
-
-private theorem hasSum_frequencySquare_modeEnergy (hu : SmoothSlice u) :
-    HasSum (fun k => frequencySquare k * modeEnergy u k)
-      (∑ j, ∫ x, ‖partialSlice j u x‖ ^ 2 ∂dx) := by
-  have h := hasSum_sum (s := Finset.univ) (f := fun j => modeEnergy (partialSlice j u))
-    (fun j _ => hasSum_modeEnergy ((smooth_partialSlice hu j).memLp 2))
-  refine h.congr_fun fun k => ?_
-  simp only [frequencySquare, Finset.sum_mul, modeEnergy_partialSlice hu]
-
-private theorem integral_curlX_sq_add_divergenceX_sq (hu : SmoothSlice u) :
-    (∫ x, ‖curlX u x‖ ^ 2 ∂dx) + (∫ x, divergenceX u x ^ 2 ∂dx) =
-      ∑ j, ∫ x, ‖partialSlice j u x‖ ^ 2 ∂dx := by
-  have h := (hasSum_modeEnergy ((smooth_curlX hu).memLp 2)).add
-    (hasSum_sq_mFourierCoeff_real ((smooth_divergenceX hu).memLp 2))
-  exact h.unique ((hasSum_frequencySquare_modeEnergy hu).congr_fun
-    (modeEnergy_curlX_add_divergenceX hu))
-
-private theorem integral_partialSlice_vectorPotential_sq (hu : SmoothSlice u) :
-    (∑ j, ∫ x, ‖partialSlice j (vectorPotential u) x‖ ^ 2 ∂dx) =
-      ∫ x, ‖leray u x‖ ^ 2 ∂dx :=
-  (hasSum_frequencySquare_modeEnergy (smooth_vectorPotential hu)).unique
-    ((hasSum_modeEnergy ((smooth_leray hu).memLp 2)).congr_fun
-      (vectorPotential_energy_identity hu))
-
-private theorem integral_vectorPotential_sq_le (hu : SmoothSlice u) :
-    (∫ x, ‖vectorPotential u x‖ ^ 2 ∂dx) ≤ ((2 * π) ^ 2)⁻¹ * ∫ x, ‖leray u x‖ ^ 2 ∂dx := by
-  refine hasSum_le (fun k => ?_) (hasSum_modeEnergy ((smooth_vectorPotential hu).memLp 2))
-    ((hasSum_modeEnergy ((smooth_leray hu).memLp 2)).mul_left _)
-  rw [modeEnergy_vectorPotential hu]
-  exact mul_le_mul_of_nonneg_right (norm_poissonSymbol_le k) (modeEnergy_nonneg _ _)
 
 end CriticalNS.Fourier
 
@@ -1275,10 +1122,6 @@ theorem StrongLimit.eLpNorm_le_liminf (h : StrongLimit μ p f u) (hp : p ≠ 0) 
   exact (Lp.eLpNorm_lim_le_liminf_eLpNorm (f := fun i ↦ f (σ (ρ i)))
     (fun i ↦ (h.1 _).aestronglyMeasurable) u h.2.1.aestronglyMeasurable hae).trans_eq
       (hσ.comp hρ.tendsto_atTop).liminf_eq
-
-private theorem StrongLimit.eLpNorm_le (h : StrongLimit μ p f u) (hp : p ≠ 0)
-    {q C : ℝ≥0∞} (hb : ∀ᶠ n in atTop, eLpNorm (f n) q μ ≤ C) : eLpNorm u q μ ≤ C :=
-  (h.eLpNorm_le_liminf hp q).trans (liminf_le_of_frequently_le hb.frequently)
 
 theorem weighted_eLpNorm_le_liminf {ι : Type*} {s : Finset ι}
     {u : ι → X → Vec} {f : ι → ℕ → X → Vec}

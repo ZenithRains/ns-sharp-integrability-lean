@@ -124,17 +124,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {μ : Measure Torus} {f : Torus → E} {K w : Torus → ℝ} {B D d d₀ ρ : ℝ}
   {s : Set Torus} {F : TensorField}
 
-private theorem weighted_kernel_tail (hK : Continuous K) (hw : Continuous w) (hp : ∀ x, 0 ≤ w x)
-    (hs : MeasurableSet s) (hb : ∀ x ∈ s, B ≤ w x) :
-    (∫ x in s, |K x| ∂dx) * B ≤ ∫ x, |K x| * w x ∂dx := by
-  have hi := (hK.abs.mul hw).integrable_of_hasCompactSupport (μ := dx) (.of_compactSpace _)
-  have hj := (hK.abs.mul continuous_const).integrable_of_hasCompactSupport
-    (μ := dx.restrict s) (f := fun x => |K x| * B) (.of_compactSpace _)
-  rw [← integral_mul_const]
-  exact (setIntegral_mono_on hj hi.integrableOn hs (fun x hx =>
-    mul_le_mul_of_nonneg_left (hb x hx) (abs_nonneg _))).trans
-    (setIntegral_le_integral hi (ae_of_all _ fun x => mul_nonneg (abs_nonneg _) (hp x)))
-
 private theorem weighted_convolution_tail [SFinite μ] (hK : Continuous K)
     (hw : Continuous w) (hp : ∀ x, 0 ≤ w x) (hf : Integrable f μ)
     (hB : 0 ≤ B) (hs : MeasurableSet s) (hb : ∀ x ∈ s, ∀ y, f y ≠ 0 → B ≤ w (x-y)) :
@@ -188,28 +177,6 @@ private theorem position_weight_le (hd : 0 < d) (hρ : 0 ≤ ρ) {x : Torus}
   exact pow_le_pow_left₀ (by positivity)
     (add_le_add_right (div_le_div_of_nonneg_right hx hd.le) _) _
 
-private theorem positionKernel_derivative_tail (hD : 0 < D) (h₀ : 0 < d₀) (hρ : 0 ≤ ρ)
-    (j p : ℕ) (js : List Axis) :
-    (∫ x in {x | ρ ≤ D * flatDist x 0}, |partials js (kernel (positionSymbol D d₀ j)) x| ∂dx) ≤
-      positionMoment p js / (wavelength d₀ j / D)^js.length / (1 + ρ / wavelength d₀ j)^p := by
-  have hd := wavelength_pos h₀ j
-  have hr := div_pos hd hD
-  have hm := finite_positionSymbol hD h₀ j
-  have hs : MeasurableSet {x | ρ ≤ D * flatDist x 0} :=
-    measurableSet_le measurable_const (measurable_const.mul (continuous_flatDist 0).measurable)
-  rw [le_div_iff₀ (by positivity)]
-  refine le_trans ?_ (weighted_position hD h₀ j p js)
-  refine weighted_kernel_tail (hm.smooth_kernel.partials js).continuous
-    ((continuous_const.add ((continuous_flatDist 0).div_const _)).pow _) ?_ hs
-    (fun _ hx => position_weight_le hd hρ hx p)
-  exact fun _ => pow_nonneg (add_nonneg zero_le_one (div_nonneg (flatDist_nonneg _ _) hr.le)) _
-
-private theorem positionKernel_tail (hD : 0 < D) (h₀ : 0 < d₀) (hρ : 0 ≤ ρ) (j p : ℕ) :
-    (∫ x in {x | ρ ≤ D * flatDist x 0}, |kernel (positionSymbol D d₀ j) x| ∂dx) ≤
-      positionMoment p [] / (1 + ρ / wavelength d₀ j)^p := by
-  simpa only [partials_nil, List.length_nil, pow_zero, div_one] using
-    positionKernel_derivative_tail hD h₀ hρ j p []
-
 private theorem FiniteSymbol.partials_tensor {m : (Axis → ℤ) → ℂ} (hm : FiniteSymbol m)
     (js : List Axis) (F : TensorField) :
     partialsTensor js (tensorMultiplier m F) = tensorMultiplier (derivsSymbol js m) F :=
@@ -259,31 +226,6 @@ private theorem positionBand_tail (hD : 0 < D) (h₀ : 0 < d₀) (hρ : 0 ≤ ρ
       positionMoment p [] / (1 + ρ / wavelength d₀ j)^p * tensorMass (boxVolume D⁻¹) F := by
   simpa only [physicalTensorPartial_nil, List.length_nil, pow_zero, div_one] using
     positionBand_derivative_tail hD h₀ hρ hF hs hg j p []
-
-private theorem position_decay_uniform (h₀ : 0 < d₀) (h₂ : d₀ ≤ 2) (hρ : 0 ≤ ρ) (j p : ℕ) :
-    positionMoment p [] / (1 + ρ / wavelength d₀ j)^p ≤
-      2^p * positionMoment p [] / (1 + ρ)^p := by
-  have hd := wavelength_pos h₀ j
-  have h : 1 + ρ ≤ 2 * (1 + ρ / wavelength d₀ j) := by
-    linarith [div_le_div_of_nonneg_left hρ hd ((wavelength_le h₀.le j).trans h₂)]
-  have hp := positionMoment_nonneg p []
-  refine le_trans ?_ (div_le_div_of_nonneg_left (by positivity : 0 ≤ 2^p * positionMoment p [])
-    (by positivity) (pow_le_pow_left₀ (by positivity) h p))
-  rw [mul_pow, mul_div_mul_left _ _ (by positivity : (2:ℝ)^p ≠ 0)]
-
-private theorem positionKernel_tail_uniform (hD : 0 < D) (h₀ : 0 < d₀) (h₂ : d₀ ≤ 2)
-    (hρ : 0 ≤ ρ) (j p : ℕ) :
-    (∫ x in {x | ρ ≤ D * flatDist x 0}, |kernel (positionSymbol D d₀ j) x| ∂dx) ≤
-      2^p * positionMoment p [] / (1 + ρ)^p :=
-  (positionKernel_tail hD h₀ hρ j p).trans (position_decay_uniform h₀ h₂ hρ j p)
-
-private theorem positionBand_tail_uniform (hD : 0 < D) (h₀ : 0 < d₀) (h₂ : d₀ ≤ 2)
-    (hρ : 0 ≤ ρ) (hF : Integrable (tensorValue F) dx) (hs : MeasurableSet s)
-    (hg : ∀ x ∈ s, ∀ y, tensorValue F y ≠ 0 → ρ ≤ D * flatDist x y) (j p : ℕ) :
-    tensorMass ((boxVolume D⁻¹).restrict s) (positionBand D d₀ j F) ≤
-      2^p * positionMoment p [] / (1 + ρ)^p * tensorMass (boxVolume D⁻¹) F :=
-  (positionBand_tail hD h₀ hρ hF hs hg j p).trans (mul_le_mul_of_nonneg_right
-    (position_decay_uniform h₀ h₂ hρ j p) (tensorMass_nonneg _ _))
 
 end CriticalNS.Fourier
 
@@ -422,8 +364,6 @@ open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
 @[expose] def powerWeight (x : ℝ) := ((1+x^2)^6)⁻¹
-
-private theorem powerWeight_pos (x : ℝ) : 0 < powerWeight x := by unfold powerWeight; positivity
 
 private theorem powerWeight_integrable : Integrable powerWeight := by
   have h := integrable_rpow_neg_one_add_norm_sq (E := ℝ) (μ := volume)
@@ -597,11 +537,6 @@ abbrev OptionSpace (ι : Type*) := Primary ι × UnitVector
     (o : OptionSpace ι) : Residual :=
   residualOrbit (primarySource D γ Q τ d o.1 + compensation hab hA hac D R o)
 
-private theorem option_equivariant (hab : a ≤ b) (hA : ∀ i, Continuous (A i))
-    (hac : ∀ i, AbsolutelyContinuousOnInterval (A i) a b) (D γ Q τ R : ℝ) (d : ι → ℝ)
-    (o : OptionSpace ι) : EquivariantResidual (orbitOption hab hA hac D γ Q τ R d o) :=
-  residualOrbit_equivariant _
-
 variable [TopologicalSpace ι] [DiscreteTopology ι]
     (hab : a ≤ b) (hA : ∀ i, Continuous (A i)) (hac : ∀ i, AbsolutelyContinuousOnInterval (A i) a b)
     (ha : ∀ i, A i a = 0) (hb : ∀ i, A i b = 0)
@@ -676,11 +611,6 @@ private theorem placement_powers (hb : 0 < b) (a c : ℝ) (j k : ℕ) :
   rw [← Real.rpow_mul_natCast hb.le, ← Real.rpow_mul_natCast hb.le, ← Real.rpow_sub hb]
   congr 1
   ring
-
-private theorem placement_constraints (a c : ℝ) :
-    (-2*a + 3*c < 0 ∧ -a + c < 0 ∧ -(11/20:ℝ) < -a) ↔
-    (3*c < 2*a ∧ c < a ∧ a < 11/20) := by
-  constructor <;> rintro ⟨h₁, h₂, h₃⟩ <;> exact ⟨by linarith, by linarith, by linarith⟩
 
 private theorem exclusion_scales (hb : 0 < b) (hℓ : b ^ (-γ₂) ≤ ℓ) :
     separation b ^ 2 / ℓ ^ 3 ≤ b ^ (-pairExclusionDecay) ∧
@@ -762,14 +692,6 @@ theorem window_cost_small (hC : 0 ≤ C) (hH : 0 ≤ H) :
   intro n ℓ hℓ
   exact hN n ℓ 5 (6*n) hℓ (by norm_num) le_rfl (by positivity)
     (by rw [Real.rpow_one, m]; linarith [(Nat.cast_nonneg (α := ℝ) N)])
-
-private theorem placement_parameters (hC : 0 ≤ C) (hH : 0 ≤ H) (hD : 0 ≤ D) (k : ℝ) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ : ℝ, (pace.B N n)^(-γ₂) ≤ ℓ →
-      Rotations.uniformCost C 5 (6*n) (4*H/3) ℓ
-        (3*separation (pace.B N n)) (3*separation (pace.B N n)) < 1 ∧
-      4 * τ (pace.B N n) / 3 * (D * m N n ^ k * (pace.B N n)^driftVelExp) < separation (pace.B N n) := by
-  filter_upwards [window_cost_small (pace := pace) hC hH, drift_small (pace := pace) (by positivity : 0 ≤ 4*D/3) k] with N hN hd
-  exact fun n ℓ hℓ => ⟨hN n ℓ hℓ, by linarith [hd n]⟩
 
 
 end CriticalNS.Pulse
@@ -1420,18 +1342,6 @@ private theorem localMass_interpolate (hb : 1 ≤ b) (hr : 1 ≤ R) (hd : 0 < d)
     field_simp
   exact ⟨hv,(div_le_div_of_nonneg_right hv (sq_nonneg _)).trans_eq (by field_simp)⟩
 
-
-private theorem localMass_energy_tail (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
-    let V := bandPeak b d * localMass b R d
-    V ≤ R^3/(b^3*d^6) ∧ (R ≤ d → V / (min d R)^2 ≤ R/(b^3*d^6)) := by
-  intro V
-  have hv : V ≤ R^3/(b^3*d^6) := by
-    refine (mul_le_mul_of_nonneg_left (min_le_right _ _) (bandPeak_pos hb hd).le).trans_eq ?_
-    rw [bandPeak,show τ b/d^3 * (R^3 * (τ b/d^3)) = R^3*τ b^2/(d^3)^2 by ring, ← τ_sq hb]
-    field_simp
-  refine ⟨hv,fun h => ?_⟩
-  rw [min_eq_right h]
-  exact (div_le_div_of_nonneg_right hv (sq_nonneg _)).trans_eq (by field_simp)
 
 theorem localMass_energy (hb : 1 ≤ b) (hr : 1 ≤ R) (hd : 0 < d) :
     let V := bandPeak b d * localMass b R d

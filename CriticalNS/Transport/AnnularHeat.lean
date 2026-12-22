@@ -99,19 +99,6 @@ private theorem FiniteSymbol.hasDerivAt_heat_potential (hm : FiniteSymbol m) (hu
   exact ((hm.green.deriv (j+1)).hasDerivAt_scalarDensity (integrable_coord hu (j+2)) r b t i x).sub
     ((hm.green.deriv (j+2)).hasDerivAt_scalarDensity (integrable_coord hu (j+1)) r b t i x)
 
-private theorem FiniteSymbol.hasDerivAt_heat_leray (hm : FiniteSymbol m) (hz : m 0 = 0)
-    (hu : Integrable u μ) (r b t : ℝ) (i : ℕ) (x : Torus) :
-    HasDerivAt (fun s => leray (vectorDensity
-      (heatSymbol r (b*s) (timeSymbol r b i m)) μ u) x)
-      (leray (vectorDensity (heatSymbol r (b*t) (timeSymbol r b (i+1) m)) μ u) x) t := by
-  apply hasDerivAt_vec
-  intro j
-  simp_rw [((hm.time _ _ _).heat _ _).leray_density_apply (heat_time_zero_at hz _ _ _ _) hu,
-    ← heatSymbol_green, ← timeSymbol_green, ← heatSymbol_deriv, ← timeSymbol_deriv]
-  refine (hm.hasDerivAt_scalarDensity (integrable_coord hu j) r b t i x).add
-    (HasDerivAt.fun_sum fun l _ => ?_)
-  exact ((hm.green.deriv l).deriv j).hasDerivAt_scalarDensity (integrable_coord hu l) r b t i x
-
 private theorem FiniteSymbol.iterated_heat_potential (hm : FiniteSymbol m) (hu : Integrable u μ)
     (r b a : ℝ) (i : ℕ) (x : Torus) :
     iteratedDeriv i (fun s => a • vectorPotential (vectorDensity (heatSymbol r (b*s) m) μ u) x) =
@@ -119,16 +106,6 @@ private theorem FiniteSymbol.iterated_heat_potential (hm : FiniteSymbol m) (hu :
   have h := iteratedDeriv_smul_family
     (fun n s => vectorPotential (vectorDensity (heatSymbol r (b*s) (timeSymbol r b n m)) μ u) x)
     (fun n t => hm.hasDerivAt_heat_potential hu r b t n x) a i
-  rw [timeSymbol_zero] at h
-  exact h
-
-private theorem FiniteSymbol.iterated_heat_leray (hm : FiniteSymbol m) (hz : m 0 = 0) (hu : Integrable u μ)
-    (r b a : ℝ) (i : ℕ) (x : Torus) :
-    iteratedDeriv i (fun s => a • leray (vectorDensity (heatSymbol r (b*s) m) μ u) x) =
-      fun t => a • leray (vectorDensity (heatSymbol r (b*t) (timeSymbol r b i m)) μ u) x := by
-  have h := iteratedDeriv_smul_family
-    (fun n s => leray (vectorDensity (heatSymbol r (b*s) (timeSymbol r b n m)) μ u) x)
-    (fun n t => hm.hasDerivAt_heat_leray hz hu r b t n x) a i
   rw [timeSymbol_zero] at h
   exact h
 
@@ -143,32 +120,6 @@ private theorem FiniteSymbol.mixed_smul_potential (hm : FiniteSymbol m) (hu : In
     (hm.derivs _).iterated_heat_potential hu, timeSymbol_derivs, heatSymbol_derivs]
   rfl
 
-private theorem FiniteSymbol.mixed_smul_leray (hm : FiniteSymbol m) (hz : m 0 = 0)
-    (hu : Integrable u μ) (r b a : ℝ) (i : ℕ) (js : List Axis) (x : Torus) (t : ℝ) :
-    iteratedDeriv i (fun s =>
-      partialsSlice js (a • leray (vectorDensity (heatSymbol r (b*s) m) μ u)) x) t =
-      a • leray (vectorDensity (mixedHeatSymbol r b t i js m) μ u) x := by
-  simp_rw [partialsSlice_smul (smooth_leray ((hm.heat _ _).smooth_vectorDensity hu)),
-    partialsSlice_leray ((hm.heat _ _).smooth_vectorDensity hu),
-    (hm.heat _ _).partials_vectorDensity hu, Pi.smul_apply, ← heatSymbol_derivs,
-    (hm.derivs _).iterated_heat_leray (derivsSymbol_zero_at hz _) hu, timeSymbol_derivs,
-    heatSymbol_derivs]
-  rfl
-
-private theorem FiniteSymbol.mixed_smul_density (hm : FiniteSymbol m) (hu : Integrable u μ)
-    (r b a : ℝ) (i : ℕ) (js : List Axis) (x : Torus) (t : ℝ) :
-    iteratedDeriv i (fun s =>
-      partialsSlice js (a • vectorDensity (heatSymbol r (b*s) m) μ u) x) t =
-      a • vectorDensity (mixedHeatSymbol r b t i js m) μ u x := by
-  have h := iteratedDeriv_smul_family
-    (fun n s => vectorDensity (heatSymbol r (b*s) (timeSymbol r b n (derivsSymbol js m))) μ u x)
-    (fun n t => (hm.derivs js).hasDerivAt_vectorDensity hu r b t n x) a i
-  rw [timeSymbol_zero] at h
-  simp_rw [partialsSlice_smul ((hm.heat _ _).smooth_vectorDensity hu),
-    (hm.heat _ _).partials_vectorDensity hu, Pi.smul_apply, ← heatSymbol_derivs, h,
-    timeSymbol_derivs, heatSymbol_derivs]
-  rfl
-
 private theorem derivsSymbol_green (js : List Axis) (m : (Axis → ℤ) → ℂ) :
     derivsSymbol js (greenSymbol m) = greenSymbol (derivsSymbol js m) := by
   induction js with
@@ -181,17 +132,6 @@ private theorem derivsSymbol_green (js : List Axis) (m : (Axis → ℤ) → ℂ)
 private theorem mixedHeatSymbol_green (r b t : ℝ) (i : ℕ) (js : List Axis) (m : (Axis → ℤ) → ℂ) :
     mixedHeatSymbol r b t i js (greenSymbol m) = greenSymbol (mixedHeatSymbol r b t i js m) := by
   rw [mixedHeatSymbol, mixedHeatSymbol, timeSymbol_green, heatSymbol_green, derivsSymbol_green]
-
-private theorem FiniteSymbol.mixed_potential_apply (hm : FiniteSymbol m) (hu : Integrable u μ)
-    (r b t : ℝ) (i : ℕ) (js : List Axis) (x : Torus) (j : Axis) :
-    vectorPotential (vectorDensity (mixedHeatSymbol r b t i js m) μ u) x j =
-      vectorDensity (mixedHeatSymbol r b t i ((j+1) :: js) (greenSymbol m)) μ u x (j+2) -
-      vectorDensity (mixedHeatSymbol r b t i ((j+2) :: js) (greenSymbol m)) μ u x (j+1) := by
-  rw [(hm.mixed _ _ _ _ _).potential_density_apply hu,
-    (hm.green.mixed _ _ _ _ _).vectorDensity_apply hu,
-    (hm.green.mixed _ _ _ _ _).vectorDensity_apply hu]
-  rw [← mixedHeatSymbol_green]
-  rfl
 
 private theorem FiniteSymbol.mixed_leray_apply (hm : FiniteSymbol m) (hz : m 0 = 0) (hu : Integrable u μ)
     (r b t : ℝ) (i : ℕ) (js : List Axis) (x : Torus) (j : Axis) :
@@ -366,11 +306,6 @@ private theorem FiniteSymbol.norm_potential_of_kernel (hm : FiniteSymbol m) (hu 
     {C : ℝ} (hb : ∀ z, potentialMajorant m z ≤ C) (x : Torus) :
     ‖vectorPotential (vectorDensity m μ u) x‖ ≤ C * ∫ y, ‖u y‖ ∂μ :=
   norm_majorized_of_kernel hu (hm.potential_majorized hu) hm.continuous_potentialMajorant hb x
-
-private theorem FiniteSymbol.norm_leray_of_kernel (hm : FiniteSymbol m) (hz : m 0 = 0)
-    (hu : Integrable u μ) {C : ℝ} (hb : ∀ z, lerayMajorant m z ≤ C) (x : Torus) :
-    ‖leray (vectorDensity m μ u) x‖ ≤ C * ∫ y, ‖u y‖ ∂μ :=
-  norm_majorized_of_kernel hu (hm.leray_majorized hz hu) hm.continuous_lerayMajorant hb x
 
 theorem FiniteSymbol.norm_potential_of_bound (hm : FiniteSymbol m) (hu : Integrable u dx)
     {C : ℝ} (hb : ∀ᵐ y ∂dx, ‖u y‖ ≤ C) (x : Torus) :
@@ -551,31 +486,6 @@ private theorem FiniteSymbol.potential_LInf (hm : FiniteSymbol m) (h : AnnularSu
       push_cast
       ring
 
-private theorem FiniteSymbol.leray_LInf (hm : FiniteSymbol m) (h : AnnularSupport χ)
-    (hr : 0 < r) (ht : 0 ≤ b*t) (hs : ∀ k, m k = A • χ (scaledFrequency r k))
-    (i : ℕ) (js : List Axis) (hb : ∀ ξ, ‖χ ξ‖ ≤ M) (x : Torus) :
-    lerayMajorant (mixedHeatSymbol r b t i js m) x ≤
-      10 * (3/(π*r))^3 * (2 ^ (js.length + 2*i) * M) *
-      |A| * heatFactor r b t (1/4) i js.length := by
-  let C := (3/(π*r))^3 * (2 ^ (js.length + 2*i) * M)
-  let B := C * |A| * heatFactor r b t (1/4) i js.length
-  rw [lerayMajorant_mixed]
-  calc
-    _ ≤ B + ∑ _ : Axis, ∑ _ : Axis, B := by
-      refine add_le_add (hm.kernel_LInf h hr ht hs i js (h.derivs_time_bound hb i js) x)
-        (Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun l _ =>
-          (hm.green.kernel_LInf h.green hr ht (greenSymbol_eq hr hs)
-            i (j :: l :: js) (h.derivs_time_green_bound hb i (j :: l :: js)) x).trans_eq ?_)
-      rw [List.length_cons, List.length_cons,
-        show js.length + 1 + 1 + 2*i - 2 + (2 - (js.length + 1 + 1 + 2*i)) =
-          js.length + 2*i by omega, abs_mul, abs_of_nonneg (sq_nonneg r)]
-      change C * (|A| * r^2) * _ = C * |A| * _
-      rw [← mul_assoc, mul_assoc (C * |A|), heatFactor_green_two hr]
-    _ = _ := by
-      simp only [Finset.sum_const, Finset.card_univ, Axis, Fintype.card_fin, nsmul_eq_mul, B, C]
-      push_cast
-      ring
-
 
 private theorem heatFactor_scale (d D b t c : ℝ) (i j : ℕ) :
     heatFactor (d/D) b t c i j = D^j * heatFactor d b t c i j := by
@@ -665,10 +575,6 @@ theorem finite_mixedBandSymbol (hd : 0 < d) (hD : 0 < D) (ν t : ℝ) (i : ℕ) 
     FiniteSymbol (mixedBandSymbol D d ν t i js) :=
   (finite_bandSymbol (div_pos hd hD)).mixed _ _ _ _ _
 
-private theorem mixedBandSymbol_zero (D d ν t : ℝ) (i : ℕ) (js : List Axis) :
-    mixedBandSymbol D d ν t i js 0 = 0 :=
-  mixedHeatSymbol_zero_at (bandSymbol_zero _) _ _ _ _ _
-
 theorem heatBandSymbol_zero (D d ν t : ℝ) : heatBandSymbol D d ν t 0 = 0 := by
   rw [heatBandSymbol, heatSymbol, bandSymbol_zero, smul_zero]
 
@@ -683,11 +589,6 @@ theorem heatBandSymbol_eq (hd : 0 < d) (D ν t : ℝ) (k : Axis → ℤ) :
 theorem physicalL1_smul (D a : ℝ) (u : Slice) :
     physicalL1 D (a • u) = D^3 * |a| * ∫ x, ‖u x‖ ∂dx := by
   simp only [physicalL1, Pi.smul_apply, norm_smul, Real.norm_eq_abs, integral_const_mul, mul_assoc]
-
-private theorem physicalPotential_initial (hd : 0 < d) (hD : 0 < D) (ν : ℝ) (hu : Integrable u dx) :
-    physicalPotential D d ν dx u 0 = (D^3)⁻¹ • bandPotential D d u := by
-  rw [physicalPotential, heatBandSymbol_initial, (finite_bandSymbol (div_pos hd hD)).vectorDensity_dx hu,
-    bandPotential, smul_smul, div_eq_mul_inv D, mul_comm D]
 
 theorem physicalPotential_curl (hd : 0 < d) (hD : 0 < D) (ν t : ℝ) (hu : Integrable u μ) :
     D⁻¹ • curlX (physicalPotential D d ν μ u t) = physicalProjected D d ν μ u t := by
@@ -710,24 +611,6 @@ theorem physicalPotential_coeff (hd : 0 < d) (hD : 0 < D) (ν t : ℝ) (hu : Int
   simp only [Pi.smul_apply, smul_eq_mul, Complex.real_smul]
   ring
 
-private theorem physicalMixed_band (hd : 0 < d) (hD : 0 < D) (ν t : ℝ) (hu : Integrable u μ)
-    (i : ℕ) (js : List Axis) :
-    physicalMixed D i js (physicalBand D d ν μ u) t =
-      ((D^js.length)⁻¹ * (D^3)⁻¹) • vectorDensity (mixedBandSymbol D d ν t i js) μ u := by
-  funext x
-  simp only [physicalMixed, physicalBand, heatBandSymbol]
-  rw [(finite_bandSymbol (div_pos hd hD)).mixed_smul_density hu, ← mul_smul]
-  rfl
-
-private theorem physicalMixed_projected (hd : 0 < d) (hD : 0 < D) (ν t : ℝ) (hu : Integrable u μ)
-    (i : ℕ) (js : List Axis) :
-    physicalMixed D i js (physicalProjected D d ν μ u) t =
-      ((D^js.length)⁻¹ * (D^3)⁻¹) • leray (vectorDensity (mixedBandSymbol D d ν t i js) μ u) := by
-  funext x
-  simp only [physicalMixed, physicalProjected, heatBandSymbol]
-  rw [(finite_bandSymbol (div_pos hd hD)).mixed_smul_leray (bandSymbol_zero _) hu, ← mul_smul]
-  rfl
-
 theorem physicalMixed_potential (hd : 0 < d) (hD : 0 < D) (ν t : ℝ) (hu : Integrable u μ)
     (i : ℕ) (js : List Axis) :
     physicalMixed D i js (physicalPotential D d ν μ u) t =
@@ -740,11 +623,6 @@ theorem physicalMixed_potential (hd : 0 < d) (hD : 0 < D) (ν t : ℝ) (hu : Int
 theorem smooth_physicalPotential (hd : 0 < d) (hD : 0 < D) (ν t : ℝ) (hu : Integrable u μ) :
     SmoothSlice (physicalPotential D d ν μ u t) :=
   (smooth_vectorPotential ((finite_heatBandSymbol hd hD ν t).smooth_vectorDensity hu)).smul _
-
-private theorem leray_physicalPotential (hd : 0 < d) (hD : 0 < D) (ν t : ℝ) (hu : Integrable u μ) :
-    leray (physicalPotential D d ν μ u t) = physicalPotential D d ν μ u t := by
-  have h := (finite_heatBandSymbol hd hD ν t).smooth_vectorDensity hu
-  rw [physicalPotential, leray_smul (smooth_vectorPotential h), leray_vectorPotential h]
 
 theorem smooth_physicalMixed_potential (hd : 0 < d) (hD : 0 < D) (ν t : ℝ)
     (hu : Integrable u μ) (i : ℕ) (js : List Axis) :
@@ -770,29 +648,6 @@ theorem vectorDensity_boxVolume (hD : 0 < D) (m : (Axis → ℤ) → ℂ) (u : S
   rw [vectorDensity, Chart.boxVolume, inv_pow, inv_inv, integral_smul_measure,
     ENNReal.toReal_ofReal (by positivity), Pi.smul_apply]
   rfl
-
-private theorem physicalBand_boxVolume (hd : 0 < d) (hD : 0 < D) (ν t : ℝ) (hu : Integrable u dx) :
-    physicalBand D d ν (Chart.boxVolume D⁻¹) u t = vectorMultiplier (heatBandSymbol D d ν t) u := by
-  rw [physicalBand, vectorDensity_boxVolume hD, inv_smul_smul₀ (pow_ne_zero _ hD.ne'),
-    (finite_heatBandSymbol hd hD ν t).vectorDensity_dx hu]
-
-private theorem physicalProjected_boxVolume (hd : 0 < d) (hD : 0 < D) (ν t : ℝ) (hu : Integrable u dx) :
-    physicalProjected D d ν (Chart.boxVolume D⁻¹) u t =
-      leray (vectorMultiplier (heatBandSymbol D d ν t) u) := by
-  have h := finite_heatBandSymbol hd hD ν t
-  rw [physicalProjected, vectorDensity_boxVolume hD, leray_smul (h.smooth_vectorDensity hu),
-    inv_smul_smul₀ (pow_ne_zero _ hD.ne'), h.vectorDensity_dx hu]
-
-private theorem physicalPotential_boxVolume (hd : 0 < d) (hD : 0 < D) (ν t : ℝ) (hu : Integrable u dx) :
-    physicalPotential D d ν (Chart.boxVolume D⁻¹) u t =
-      D • vectorPotential (vectorMultiplier (heatBandSymbol D d ν t) u) := by
-  have h := finite_heatBandSymbol hd hD ν t
-  rw [physicalPotential, vectorDensity_boxVolume hD, vectorPotential_smul (h.smooth_vectorDensity hu),
-    smul_smul, div_mul_cancel₀ _ (pow_ne_zero _ hD.ne'), h.vectorDensity_dx hu]
-
-private theorem physicalPotential_initial_box (hd : 0 < d) (hD : 0 < D) (ν : ℝ) (hu : Integrable u dx) :
-    physicalPotential D d ν (Chart.boxVolume D⁻¹) u 0 = bandPotential D d u := by
-  rw [physicalPotential_boxVolume hd hD ν 0 hu, heatBandSymbol_initial, bandPotential]
 
 
 theorem sliceCoeff_sum {ι : Type*} [Fintype ι] {V : ι → Slice} (hV : ∀ l, SmoothSlice (V l))
@@ -909,73 +764,6 @@ private theorem physicalPotential_LInf (hd : 0 < d) (hD : 0 < D) (ht : 0 ≤ ν*
   rw [physicalMixed_potential hd hD ν t hu, Pi.smul_apply, norm_smul, Real.norm_eq_abs]
   refine (mul_le_mul_of_nonneg_left hw (abs_nonneg _)).trans_eq ?_
   rw [abs_of_pos (by positivity : 0 < (D^js.length)⁻¹ * (D/D^3)), abs_one, heatFactor_scale]
-  field_simp
-
-private theorem exists_physicalProjected_L1 (hc : c < 1/4) (i : ℕ) (js : List Axis) :
-    ∃ C > (0:ℝ), ∀ {D d ν t : ℝ}, 0 < d → 0 < D → 0 ≤ ν*t →
-      ∀ {μ : Measure Torus} [SFinite μ] {u : Slice}, Integrable u μ →
-        physicalL1 D (physicalMixed D i js (physicalProjected D d ν μ u) t) ≤
-          C * heatFactor d (ν/d^2) t c i js.length * ∫ y, ‖u y‖ ∂μ := by
-  obtain ⟨C, hC, hb⟩ := annularSupport_bandProfile.leray_L1 smooth_bandProfile hc i js
-  refine ⟨C, hC, ?_⟩
-  intro D d ν t hd hD ht μ _ u hu
-  have hr := div_pos hd hD
-  have hτ : 0 ≤ ν/d^2*t := by rw [div_mul_eq_mul_div]; exact div_nonneg ht (sq_nonneg _)
-  have hK := hb (finite_bandSymbol hr) hr hτ (bandSymbol_sample _)
-  have hw := (finite_mixedBandSymbol hd hD ν t i js).integral_leray (mixedBandSymbol_zero _ _ _ _ _ _) hu
-  rw [physicalMixed_projected hd hD ν t hu, physicalL1_smul]
-  refine (mul_le_mul_of_nonneg_left (hw.trans (mul_le_mul_of_nonneg_right hK
-    (integral_nonneg fun _ => norm_nonneg _))) (by positivity)).trans_eq ?_
-  rw [abs_of_pos (by positivity : 0 < (D^js.length)⁻¹ * (D^3)⁻¹), abs_one, heatFactor_scale]
-  field_simp
-
-private theorem physicalProjected_LInf (hd : 0 < d) (hD : 0 < D) (ht : 0 ≤ ν*t)
-    (hu : Integrable u μ) (i : ℕ) (js : List Axis) (x : Torus) :
-    ‖physicalMixed D i js (physicalProjected D d ν μ u) t x‖ ≤
-      10 * (3/π)^3 * 2 ^ (js.length + 2*i) / d^3 *
-        heatFactor d (ν/d^2) t (1/4) i js.length * ∫ y, ‖u y‖ ∂μ := by
-  have hr := div_pos hd hD
-  have hτ : 0 ≤ ν/d^2*t := by rw [div_mul_eq_mul_div]; exact div_nonneg ht (sq_nonneg _)
-  have hK := (finite_bandSymbol hr).leray_LInf annularSupport_bandProfile hr hτ
-    (bandSymbol_sample _) i js norm_bandProfile_le
-  have hw := (finite_mixedBandSymbol hd hD ν t i js).norm_leray_of_kernel
-    (mixedBandSymbol_zero _ _ _ _ _ _) hu hK x
-  rw [physicalMixed_projected hd hD ν t hu, Pi.smul_apply, norm_smul, Real.norm_eq_abs]
-  refine (mul_le_mul_of_nonneg_left hw (abs_nonneg _)).trans_eq ?_
-  rw [abs_of_pos (by positivity : 0 < (D^js.length)⁻¹ * (D^3)⁻¹), abs_one, heatFactor_scale]
-  field_simp
-
-private theorem exists_physicalBand_L1 (hc : c < 1/4) (i : ℕ) (js : List Axis) :
-    ∃ C > (0:ℝ), ∀ {D d ν t : ℝ}, 0 < d → 0 < D → 0 ≤ ν*t →
-      ∀ {μ : Measure Torus} [SFinite μ] {u : Slice}, Integrable u μ →
-        physicalL1 D (physicalMixed D i js (physicalBand D d ν μ u) t) ≤
-          C * heatFactor d (ν/d^2) t c i js.length * ∫ y, ‖u y‖ ∂μ := by
-  obtain ⟨C, hC, hb⟩ := annularSupport_bandProfile.kernel_L1 smooth_bandProfile hc i js
-  refine ⟨C, hC, ?_⟩
-  intro D d ν t hd hD ht μ _ u hu
-  have hr := div_pos hd hD
-  have hτ : 0 ≤ ν/d^2*t := by rw [div_mul_eq_mul_div]; exact div_nonneg ht (sq_nonneg _)
-  have hK := hb (finite_bandSymbol hr) hr hτ (bandSymbol_sample _)
-  have hw := (finite_mixedBandSymbol hd hD ν t i js).integral_norm_density hu
-  rw [physicalMixed_band hd hD ν t hu, physicalL1_smul]
-  refine (mul_le_mul_of_nonneg_left (hw.trans (mul_le_mul_of_nonneg_right hK
-    (integral_nonneg fun _ => norm_nonneg _))) (by positivity)).trans_eq ?_
-  rw [abs_of_pos (by positivity : 0 < (D^js.length)⁻¹ * (D^3)⁻¹), abs_one, heatFactor_scale]
-  field_simp
-
-private theorem physicalBand_LInf (hd : 0 < d) (hD : 0 < D) (ht : 0 ≤ ν*t)
-    (hu : Integrable u μ) (i : ℕ) (js : List Axis) (x : Torus) :
-    ‖physicalMixed D i js (physicalBand D d ν μ u) t x‖ ≤
-      (3/π)^3 * 2 ^ (js.length + 2*i) / d^3 *
-        heatFactor d (ν/d^2) t (1/4) i js.length * ∫ y, ‖u y‖ ∂μ := by
-  have hr := div_pos hd hD
-  have hτ : 0 ≤ ν/d^2*t := by rw [div_mul_eq_mul_div]; exact div_nonneg ht (sq_nonneg _)
-  have hK := (finite_bandSymbol hr).kernel_LInf annularSupport_bandProfile hr hτ
-    (bandSymbol_sample _) i js (annularSupport_bandProfile.derivs_time_bound norm_bandProfile_le i js)
-  have hw := norm_density_of_bound hu hK x
-  rw [physicalMixed_band hd hD ν t hu, Pi.smul_apply, norm_smul, Real.norm_eq_abs]
-  refine (mul_le_mul_of_nonneg_left hw (abs_nonneg _)).trans_eq ?_
-  rw [abs_of_pos (by positivity : 0 < (D^js.length)⁻¹ * (D^3)⁻¹), abs_one, heatFactor_scale]
   field_simp
 
 
@@ -1186,43 +974,8 @@ theorem FiniteSymbol.vectorDensity_sum {m : (Axis → ℤ) → ℂ} (hm : Finite
   simp only [vectorDensity, Finset.sum_apply, Finset.smul_sum]
   exact integral_finsetSum _ fun j _ => integrable_smul_convolution hm.smooth_kernel.continuous (hV j) x
 
-private theorem physicalPotential_smul (hd : 0 < d) (hD : 0 < D)
-    (ν t : ℝ) (hu : Integrable u μ) (a : ℝ) :
-    physicalPotential D d ν μ (a • u) t = a • physicalPotential D d ν μ u t := by
-  rw [physicalPotential, vectorDensity_smul, vectorPotential_smul
-    ((finite_heatBandSymbol hd hD ν t).smooth_vectorDensity hu), physicalPotential, smul_comm]
-
-private theorem physicalPotential_sum (hd : 0 < d) (hD : 0 < D)
-    (ν t : ℝ) {ι : Type*} [Fintype ι] {V : ι → Slice} (hV : ∀ j, Integrable (V j) μ) :
-    physicalPotential D d ν μ (∑ j, V j) t = ∑ j, physicalPotential D d ν μ (V j) t := by
-  have h := finite_heatBandSymbol hd hD ν t
-  simp only [physicalPotential, h.vectorDensity_sum hV, vectorPotential_sum
-    (V := fun j => vectorDensity (heatBandSymbol D d ν t) μ (V j))
-    (fun j => h.smooth_vectorDensity (hV j)), Finset.smul_sum]
-
-private theorem physicalPotential_partialSlice_box (hd : 0 < d) (hD : 0 < D)
-    (ν t : ℝ) (hu : SmoothSlice u) (j : Axis) :
-    physicalPotential D d ν (Chart.boxVolume D⁻¹) (partialSlice j u) t =
-      partialSlice j (physicalPotential D d ν (Chart.boxVolume D⁻¹) u t) := by
-  have h := finite_heatBandSymbol hd hD ν t
-  rw [physicalPotential_boxVolume hd hD ν t (smooth_partialSlice hu j).integrable,
-    physicalPotential_boxVolume hd hD ν t hu.integrable, h.vector_partialSlice hu,
-    vectorPotential_partialSlice (h.smooth_vector u),
-    partialSlice_smul (smooth_vectorPotential (h.smooth_vector u))]
-
 theorem smooth_integrable_finite {μ : Measure Torus} [IsFiniteMeasure μ] (hu : SmoothSlice u) :
     Integrable u μ := hu.continuous.integrable_of_hasCompactSupport (.of_compactSpace _)
-
-private theorem physicalStressPotential_box (hd : 0 < d) (hD : 0 < D)
-    (ν t : ℝ) (hR : SmoothTensor R) :
-    physicalStressPotential D d ν (Chart.boxVolume D⁻¹) R t =
-      physicalPotential D d ν (Chart.boxVolume D⁻¹) (D⁻¹ • tensorDiv R) t := by
-  rw [physicalPotential_smul hd hD ν t (smooth_integrable_finite hR.div), tensorDiv,
-    physicalPotential_sum hd hD ν t (V := fun j => partialSlice j (column R j))
-      (fun j => smooth_integrable_finite (smooth_partialSlice (hR.column j) j)),
-    Finset.smul_sum, physicalStressPotential]
-  exact Finset.sum_congr rfl fun j _ => by
-    rw [physicalPotential_partialSlice_box hd hD ν t (hR.column j)]
 
 
 theorem physicalL1_sum_le (hD : 0 < D) {ι : Type*} [Fintype ι] {V : ι → Slice}
@@ -1233,18 +986,6 @@ theorem physicalL1_sum_le (hD : 0 < D) {ι : Type*} [Fintype ι] {V : ι → Sli
   refine mul_le_mul_of_nonneg_left (integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
     (integrable_finsetSum _ (fun j _ => (hV j).norm)) ?_) (by positivity)
   exact ae_of_all _ fun _ => norm_sum_le _ _
-
-private theorem physicalStress_LInf (hd : 0 < d) (hD : 0 < D) (ht : 0 ≤ ν*t)
-    (hR : Integrable (tensorValue R) μ) (i : ℕ) (js : List Axis) (x : Torus) :
-    ‖physicalMixed D i js (physicalStressPotential D d ν μ R) t x‖ ≤
-      3 * (3/π)^3 * 2^(js.length + 2*i) / d^3 * heatFactor d (ν/d^2) t (1/4) i js.length *
-        ∑ j, ∫ y, ‖column R j y‖ ∂μ := by
-  rw [physicalMixed_stress hd hD ν t hR, Finset.sum_apply, Finset.mul_sum]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ =>
-    (physicalPotential_LInf hd hD ht (integrable_column hR j) i (js ++ [j]) x).trans_eq ?_)
-  rw [List.length_append, List.length_singleton, heatFactor_succ,
-    show js.length + 1 + 2*i - 1 + (1 - (js.length + 1 + 2*i)) = js.length + 2*i by omega]
-  field_simp
 
 private theorem physicalStress_estimates_columns {c : ℝ} (hc : c < 1/4) (n j : ℕ) :
     ∃ C > (0:ℝ), ∀ i ≤ n, ∀ js : List Axis, js.length = j →

@@ -232,19 +232,6 @@ theorem Test.residual_budget (hφ : Test I φ) (hd : SolenoidalTest φ) :
 
 open Scale
 
-private theorem Test.step_budget (hφ : Test I φ) (hd : SolenoidalTest φ) (hE : LipEnergy E) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (N n : ℕ) {W Y : Velocity} {G : ℝ → Residual},
-      let a := δ (1+supEnergy E) γ₁ N n
-      Scheme.PhysicalBounds E (B N n) a (ρ N n) W Y G →
-      ∀ᵐ t, |G t (projectTest (φ t) (hφ.smoothSlice t))| ≤ C * a * ρ N n ∧
-        C * a * ρ N n ≤ C * a := by
-  obtain ⟨C,hC,h⟩ := hφ.residual_budget hd
-  refine ⟨C,hC,?_⟩
-  intro N n W Y G a hg
-  have ha : 0 < a := δ_pos (start_pos hE) γ₁ N n
-  filter_upwards [h hg ha (ρ_pos N n).le] with t ht
-  exact ⟨ht,mul_le_of_le_one_right (mul_nonneg hC ha.le) (ρ_le_one N n)⟩
-
 end CriticalNS
 
 end Shard_TestStress
@@ -306,13 +293,6 @@ theorem gridCopySource_smooth (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
     SmoothSlice (gridCopySource l Q d b m e G z K X t p) :=
   (inputProfile_smooth hl (gridRadius_pos hb hd Q (mem_openOrbits.mp (copies_mem.mp hp)).1)
     (hk _ (copies_mem.mp hp)) _ _).smul _
-
-private theorem gridWaveRate_smooth (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
-    (hk : ∀ i ∈ openOrbits b z t, l*gridRadius Q d b z i*K.rOut < 1/2) :
-    SmoothSlice (gridWaveRate l Q d b m e G z K X V t) :=
-  smoothSlice_sum _ (fun _ hp =>
-    smooth_inputSlope hl (gridRadius_pos hb hd Q (mem_openOrbits.mp (copies_mem.mp hp)).1)
-      (hk _ (copies_mem.mp hp)) _ _ _ _ _)
 
 theorem gridMixStress_smooth (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
     (hk : ∀ i ∈ openOrbits b z t, l*gridRadius Q d b z i*K.rOut < 1/2)
@@ -382,37 +362,6 @@ theorem gridWave_assemble
   rw [gridWave_copies hb,gridWaveRate,leray_sum _ (fun p hp =>
     smooth_inputSlope hl (hr p hp) (hk' p hp) _ _ _ _ _)]
   exact h
-
-private theorem gridWave_pulse_equation
-    (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
-    (hk : ∀ i ∈ openOrbits b z t, l*gridRadius Q d b z i*K.rOut < 1/2) :
-    let I := copies (openOrbits b z t)
-    let W := gridCopyWave l Q d b m e G z K X t
-    let T := ∑ p ∈ I, pulseTransport (W p) (V t (gridCopyPos l X t p))
-    leray (gridWaveRate l Q d b m e G z K X V t) + leray (physicalDiv l⁻¹ T) =
-      leray (∑ p ∈ I, gridCopySource l Q d b m e G z K X t p) +
-      leray (physicalDiv l⁻¹ (gridSelfStress l Q d b m e G z K X t)) := by
-  intro I W T
-  have hr (p : GridCopy J) (hp : p ∈ I) : 0 < gridRadius Q d b z p.1 :=
-    gridRadius_pos hb hd Q (mem_openOrbits.mp (copies_mem.mp hp)).1
-  have hk' (p : GridCopy J) (hp : p ∈ I) : l*gridRadius Q d b z p.1*K.rOut < 1/2 :=
-    hk _ (copies_mem.mp hp)
-  have hT (p) (hp : p ∈ I) := smooth_pulseTransport
-    (show SmoothSlice (W p) from gridCopyWave_smooth hb hl hd hk p hp) (V t (gridCopyPos l X t p))
-  have hQ (p) (hp : p ∈ I) := smooth_shiftedError hl (hr p hp) (hk' p hp)
-    (gridCopyDir_norm z p) (gridCopyPos l X t p) (gridAmplitude Q d b m e G z p.1 t)
-  have hDiv {R : TensorField} (h : SmoothTensor R) : SmoothSlice (physicalDiv l⁻¹ R) := h.div.smul _
-  unfold T gridWaveRate gridSelfStress
-  rw [physicalDiv_finset hT,physicalDiv_finset hQ,
-    leray_sum _ (fun p hp => smooth_inputSlope hl (hr p hp) (hk' p hp) _ _ _ _ _),
-    leray_sum _ (fun p hp => hDiv (hT p hp)),
-    leray_sum _ (gridCopySource_smooth hb hl hd hk),
-    leray_sum _ (fun p hp => hDiv (hQ p hp))]
-  unfold I
-  rw [← Finset.sum_add_distrib,← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun p hp => pulse_equation hl (hr p hp) (hk' p hp)
-    (gridCopyDir_norm z p) (gridCopyPos l X t p) (gridAmplitude Q d b m e G z p.1 t)
-    (deriv (gridAmplitude Q d b m e G z p.1) t) (V t)
 
 end CriticalNS.Scheme
 
@@ -666,11 +615,6 @@ private theorem boxPair_unitLocal (hD : 0 < D) (hr : 0 < r) (h₀ : r/16 ≤ b) 
 @[expose] def gatedLayer (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (g : ℝ) : Residual →ₗ[ℝ] Residual :=
   g • activeLayer n hR hD
 
-private theorem gatedLayer_apply (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (g : ℝ)
-    (F : Residual) (φ : SpatialTest) :
-    gatedLayer n hR hD g F φ = g * F
-      (layerTest n hR hD (i := 13) (j := 17) (by norm_num) (by norm_num) (by norm_num) φ) := rfl
-
 theorem gatedLayer_projected (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (g : ℝ)
     (hu : SmoothSlice u) (φ : SpatialTest) :
     let hr := div_pos hR (by linarith : 0 < D)
@@ -744,12 +688,6 @@ private theorem projected_layer (m : MovingCut α β σ (relativeRadius D S) S'
     (layer_small n hr hD (by norm_num) (by norm_num))
     (layerCut_smooth n hr hD (i := 13) (j := 17) (by norm_num) (by norm_num) (by norm_num))
     (layerCut_outside n hr hd (by norm_num)) hv (G t)
-
-private theorem projected_boxPair (m : MovingCut α β σ (relativeRadius D S) S'
-    (layerGate n D 13 17 S G) ψ) {V : Velocity} {t : ℝ} (hr : 0 < S t) (hD : S t ≤ D/40)
-    (hv : SmoothSlice (V t)) (φ : SpatialTest) :
-    boxPair D φ (m.projected V t) = gatedLayer n hr hD (G t) (sliceResidual D hv) φ :=
-  gatedLayer_projected n hr hD (G t) hv φ
 
 end MovingCut
 end CriticalNS.Fourier
@@ -1075,10 +1013,6 @@ private theorem two_sqrt_le_active (hb : 0 < b) (hκ : 0 < κ) (hk : (2/κ)^2 �
 private theorem eta_le_sqrt (hb : 1 ≤ b) : η b γ₂ ≤ √b :=
   (η_le_one hb (γ₁_pos.trans γ₁_lt_γ₂).le).trans (Real.one_le_sqrt.mpr hb)
 
-private theorem wavelength_le_active (hb : 1 ≤ b) (hℓ : ℓ ≤ 2*η b γ₂)
-    (hr : 2*√b ≤ R) : ℓ ≤ R :=
-  hℓ.trans ((mul_le_mul_of_nonneg_left (eta_le_sqrt hb) zero_le_two).trans hr)
-
 theorem eventual_active_radius (hE : LipEnergy E) (hc : 0 < c) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ t : ℝ,
       let d := 1+supEnergy E
@@ -1269,8 +1203,6 @@ open Damped CriticalNS.Fourier CriticalNS.Scheme Filter
 open scoped Real
 
 variable {E : ℝ → ℝ} {c W p θ ε : ℝ}
-
-private theorem advection_margin : (1/2:ℝ) - 1/10 = 2/5 := by norm_num
 
 private theorem eventual_advection (hE : LipEnergy E) (hc : 0 < c) (hW : 0 ≤ W) (j : ℕ)
     (hθ : θ < 1/2) (hε : 0 < ε) :
