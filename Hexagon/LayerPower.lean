@@ -1,8 +1,6 @@
 module
 
 public import Hexagon.Profile
-public import Hexagon.Peaks
-public import Hexagon.Interpolation
 public import Mathlib.MeasureTheory.Integral.Layercake
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

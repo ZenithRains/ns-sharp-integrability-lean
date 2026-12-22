@@ -7,7 +7,7 @@ Authors: PDEAtlas Team
 module
 
 public import PDE.Analysis.ODE.Flow.Parametric
-import PDE.Analysis.Calculus.PartialRegularity
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
 # The first variation of a flow
@@ -422,52 +422,6 @@ theorem hasDerivWithinAt_flowOn_initial (hv : IsC1FieldOn v Dv a b K) {s t : ℝ
   refine h.congr (fun r hr ↦ ?_) ?_
   · exact (hL.flowOn_flowOn hs ht hr x).symm
   · exact (hL.flowOn_flowOn hs ht ht x).symm
-
-/-- **Joint `C¹` regularity in the initial point and the initial time.** -/
-theorem contDiffOn_flowOn_initial (hv : IsC1FieldOn v Dv a b K) {s : ℝ} (hs : s ∈ Icc a b) :
-    ContDiffOn ℝ 1 (fun p : E × ℝ ↦ flowOn v a b s p.2 p.1) (univ ×ˢ Ioo a b) := by
-  have hmaps : MapsTo (fun p : E × ℝ ↦ (s, p.2, p.1)) (univ ×ˢ Ioo a b)
-      (Icc a b ×ˢ Icc a b ×ˢ univ) := fun p hp ↦ ⟨hs, Ioo_subset_Icc_self hp.2, mem_univ _⟩
-  have hJ : ContinuousOn (fun p : E × ℝ ↦ variationOn v Dv a b s p.2 p.1) (univ ×ˢ Ioo a b) :=
-    hv.continuousOn_variationOn.comp (f := fun p : E × ℝ ↦ (s, p.2, p.1))
-      (continuous_const.prodMk (continuous_snd.prodMk continuous_fst)).continuousOn hmaps
-  have hvc : ContinuousOn (fun p : E × ℝ ↦ v p.2 p.1) (univ ×ˢ Ioo a b) :=
-    hv.continuousOn.comp (f := fun p : E × ℝ ↦ (p.2, p.1))
-      (continuous_snd.prodMk continuous_fst).continuousOn
-      fun p hp ↦ ⟨Ioo_subset_Icc_self hp.2, mem_univ _⟩
-  refine PDE.Analysis.contDiffOn_one_of_partial_derivatives (isOpen_univ.prod isOpen_Ioo)
-    (D₁ := fun p ↦ variationOn v Dv a b s p.2 p.1)
-    (D₂ := fun p ↦ ContinuousLinearMap.toSpanSingleton ℝ
-      (-(variationOn v Dv a b s p.2 p.1 (v p.2 p.1)))) hJ ?_ ?_ ?_
-  · exact (ContinuousLinearMap.toSpanSingletonLIE ℝ E).continuous.comp_continuousOn
-      (hJ.clm_apply hvc).neg
-  · exact fun p hp ↦ hv.hasFDerivAt_flowOn hs (Ioo_subset_Icc_self hp.2) p.1
-  · intro p hp
-    exact ((hv.hasDerivWithinAt_flowOn_initial hs (Ioo_subset_Icc_self hp.2) p.1).hasDerivAt
-      (Icc_mem_nhds hp.2.1 hp.2.2)).hasFDerivAt
-
-/-- **Joint `C¹` regularity in the initial point and the final time.** -/
-theorem contDiffOn_flowOn_final (hv : IsC1FieldOn v Dv a b K) {t : ℝ} (ht : t ∈ Icc a b) :
-    ContDiffOn ℝ 1 (fun p : E × ℝ ↦ flowOn v a b p.2 t p.1) (univ ×ˢ Ioo a b) := by
-  have hL := hv.isLipschitzFieldOn
-  have hJ : ContinuousOn (fun p : E × ℝ ↦ variationOn v Dv a b p.2 t p.1) (univ ×ˢ Ioo a b) :=
-    (hv.continuousOn_variationOn_final ht).comp (f := fun p : E × ℝ ↦ (p.2, p.1))
-      (continuous_snd.prodMk continuous_fst).continuousOn
-      fun p hp ↦ ⟨Ioo_subset_Icc_self hp.2, mem_univ _⟩
-  have hΦ : ContinuousOn (fun p : E × ℝ ↦ flowOn v a b p.2 t p.1) (univ ×ˢ Ioo a b) :=
-    hL.continuousOn_flowOn.comp (f := fun p : E × ℝ ↦ (p.2, t, p.1))
-      (continuous_snd.prodMk (continuous_const.prodMk continuous_fst)).continuousOn
-      fun p hp ↦ ⟨Ioo_subset_Icc_self hp.2, ht, mem_univ _⟩
-  have hvc : ContinuousOn (fun p : E × ℝ ↦ v p.2 (flowOn v a b p.2 t p.1)) (univ ×ˢ Ioo a b) :=
-    hv.continuousOn.comp (f := fun p : E × ℝ ↦ (p.2, flowOn v a b p.2 t p.1))
-      (continuousOn_snd.prodMk hΦ) fun p hp ↦ ⟨Ioo_subset_Icc_self hp.2, mem_univ _⟩
-  refine PDE.Analysis.contDiffOn_one_of_partial_derivatives (isOpen_univ.prod isOpen_Ioo)
-    (D₁ := fun p ↦ variationOn v Dv a b p.2 t p.1)
-    (D₂ := fun p ↦ ContinuousLinearMap.toSpanSingleton ℝ (v p.2 (flowOn v a b p.2 t p.1)))
-    hJ ?_ ?_ ?_
-  · exact (ContinuousLinearMap.toSpanSingletonLIE ℝ E).continuous.comp_continuousOn hvc
-  · exact fun p hp ↦ hv.hasFDerivAt_flowOn (Ioo_subset_Icc_self hp.2) ht p.1
-  · exact fun p hp ↦ (hL.hasDerivAt_flowOn (Ioo_subset_Icc_self hp.2) ht p.1).hasFDerivAt
 
 end IsC1FieldOn
 

@@ -3,7 +3,7 @@ module
 public import Hexagon.RegularityControl
 public import Hexagon.RegularityAverage
 public import Hexagon.DampedSliceDiv
-public import Hexagon.ResidualBands
+public import Hexagon.KernelTest
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Tactic.Linarith
 

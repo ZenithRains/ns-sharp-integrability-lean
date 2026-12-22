@@ -64,46 +64,9 @@ theorem normCost_finite (k : ℕ) : normCost k ≠ ∞ :=
 def solution (L : ℝ) (J : Finset ι) (ρ : ι → ℝ) (v : Velocity) (a b t s : ℝ) (f : Slice) :=
   evolve positiveKernel 36 lowerMass 4 L J ρ v a b t s f
 
-theorem lemma_3_1
-    (hL : 0 < L) (hd : 0 < d) (hρ : ∀ j ∈ J, d ≤ ρ j)
-    (hv : ContinuousOn (Function.uncurry v) (Icc a b ×ˢ univ))
-    (hvsm : ∀ r ∈ Icc a b, SmoothSlice (v r))
-    (hdiv : ∀ r ∈ Icc a b, divergenceX (v r) = 0)
-    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
-    (hk : k ≤ 6) {q : ℝ≥0∞} (hq : 1 ≤ q) {g : List Axis → Slice}
-    (hg : ∀ l : List Axis, l.length ≤ k → MemLp (g l) q dx)
-    (hweak : ∀ l : List Axis, l.length < k → ∀ j, WeakPartial j (g l) (g (j :: l))) :
-    ∃ G : List Axis → Slice, G [] = solution L J ρ v a b t s (g []) ∧
-      (∀ l : List Axis, l.length ≤ k → MemLp (G l) q dx) ∧
-      (∀ l : List Axis, l.length < k → ∀ j, WeakPartial j (G l) (G (j :: l))) ∧
-      physicalNorm L d k q G ≤ normCost k * physicalNorm L d k q g := by
-  obtain ⟨G,h0,hG,hw,hB⟩ :=
-    actual_kernel.evolve_bound hL hd hρ hv hvsm hdiv hs ht hst hk hq hg hweak
-  refine ⟨G,h0,hG,hw,?_⟩
-  rw [physicalNorm_eq hL hd.le, physicalNorm_eq hL hd.le, mul_left_comm (normCost k)]
-  exact mul_le_mul_right hB _
-
 theorem kept_ge_d {B β : ℝ} (hB : 1 ≤ B) (hd : 0 < d) (hβ : 0 ≤ β) (L : ℝ) :
     ∀ i ∈ retained L (B^β * d), d ≤ wavelength L i := by
   have h := le_mul_of_one_le_left hd.le (Real.one_le_rpow hB hβ)
   exact fun i hi => h.trans ((mem_retained (hd.trans_le h)).mp hi)
-
-/-- R₀ = B^(9/20)d。即使最高波长不足 R₀，常数及结论也保持不变。 -/
-theorem dyadic_transport {B : ℝ} (hB : 1 ≤ B) (hL : 0 < L) (hd : 0 < d)
-    (hv : ContinuousOn (Function.uncurry v) (Icc a b ×ˢ univ))
-    (hvsm : ∀ r ∈ Icc a b, SmoothSlice (v r))
-    (hdiv : ∀ r ∈ Icc a b, divergenceX (v r) = 0)
-    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
-    (hk : k ≤ 6) {q : ℝ≥0∞} (hq : 1 ≤ q) {g : List Axis → Slice}
-    (hg : ∀ l : List Axis, l.length ≤ k → MemLp (g l) q dx)
-    (hweak : ∀ l : List Axis, l.length < k → ∀ j, WeakPartial j (g l) (g (j :: l))) :
-    ∃ G : List Axis → Slice,
-      G [] = solution L (retained L (B ^ (9/20 : ℝ) * d)) (wavelength L) v a b t s (g []) ∧
-      (∀ l : List Axis, l.length ≤ k → MemLp (G l) q dx) ∧
-      (∀ l : List Axis, l.length < k → ∀ j, WeakPartial j (G l) (G (j :: l))) ∧
-      physicalNorm L d k q G ≤ normCost k * physicalNorm L d k q g :=
-  lemma_3_1 hL hd (kept_ge_d hB hd (by norm_num : (0:ℝ) ≤ 9/20) L) hv hvsm hdiv
-    hs ht hst hk hq hg hweak
-
 
 end Hexagon.Damped

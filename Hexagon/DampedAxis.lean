@@ -1,8 +1,7 @@
 module
 
-public import Hexagon.DampedColumn
+public import Hexagon.TorusAxis
 public import Hexagon.DyadicSampling
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -25,54 +24,13 @@ open scoped ContDiff
 
 variable {n : ℕ} {f g : Torus → ℝ} {i j : Axis} {t : ℝ}
 
-def axisSet (j : Axis) (x : Torus) (t : ℝ) : Torus :=
-  Function.update x j (t : UnitAddCircle)
-
 def axisDiff (j : Axis) (n : ℕ) (z : Index) (f : Torus → ℝ) (x : Torus) : ℝ :=
   rampDiff n z (fun t => f (axisSet j x t))
-
-theorem axisSet_project (j : Axis) (x : Axis → ℝ) (t : ℝ) :
-    axisSet j (project x) t = project (Function.update x j t) := by
-  funext i
-  by_cases h : i = j
-  · subst i; simp [axisSet, project]
-  · simp [axisSet, project, Function.update_of_ne h]
-
-theorem smooth_axisSet (hf : SmoothScalar f) (j : Axis) (t : ℝ) :
-    SmoothScalar (fun x => f (axisSet j x t)) := by
-  have hs : ContDiff ℝ ∞ (fun x : Axis → ℝ => Function.update x j t) := by
-    apply contDiff_pi.mpr
-    intro i
-    by_cases h : i = j
-    · subst i; simp only [Function.update_self]; exact contDiff_const
-    · simp only [Function.update_of_ne h]; exact contDiff_apply ℝ _ _
-  unfold SmoothScalar at hf ⊢
-  simp_rw [axisSet_project]
-  exact hf.comp hs
 
 theorem smooth_axisDiff (hf : SmoothScalar f) (j : Axis) (n : ℕ) (z : Index) :
     SmoothScalar (axisDiff j n z f) :=
   (contDiff_const.mul (smooth_axisSet hf j (hi 2 n z))).sub
     (contDiff_const.mul (smooth_axisSet hf j (lo 2 n z)))
-
-theorem axisSet_eq (j : Axis) (x : Torus) (t : ℝ) :
-    axisSet j x t = axisSet j x 0 + project (Pi.single j t) := by
-  funext i
-  by_cases h : i = j
-  · subst i; simp [axisSet, project]
-  · simp [axisSet, project, Function.update_of_ne h, Pi.single_eq_of_ne h]
-
-theorem hasDerivAt_axisSet (hf : SmoothScalar f) (j : Axis) (x : Torus) (t : ℝ) :
-    HasDerivAt (fun s => f (axisSet j x s)) (partialX j f (axisSet j x t)) t := by
-  simpa only [← axisSet_eq] using hasDerivAt_shift hf j (axisSet j x 0) t
-
-theorem axisSet_shift (hij : i ≠ j) (x : Torus) (t r : ℝ) :
-    axisSet j (x + project (Pi.single i r)) t =
-      axisSet j x t + project (Pi.single i r) := by
-  funext k
-  by_cases h : k = j
-  · subst k; simp [axisSet, project, Pi.single_eq_of_ne hij.symm]
-  · simp [axisSet, Function.update_of_ne h]
 
 theorem partialX_axisDiff (hf : SmoothScalar f) (hij : i ≠ j) (n : ℕ) (z : Index) :
     partialX i (axisDiff j n z f) = axisDiff j n z (partialX i f) := by
@@ -173,14 +131,6 @@ theorem axisDiff_sum {ι : Type*} (j : Axis) (n : ℕ) (z : Index) (S : Finset �
 theorem axisDiff_smul (j : Axis) (n : ℕ) (z : Index) (c : ℝ) (f : Torus → ℝ) :
     axisDiff j n z (c • f) = c • axisDiff j n z f :=
   (axisDiffLinear j n z).map_smul c f
-
-theorem axisSet_comm (hij : i ≠ j) (x : Torus) (s t : ℝ) :
-    axisSet i (axisSet j x s) t = axisSet j (axisSet i x t) s :=
-  Function.update_comm hij.symm _ _ _
-
-theorem axisSet_idem (i : Axis) (x : Torus) (s t : ℝ) :
-    axisSet i (axisSet i x s) t = axisSet i x t :=
-  Function.update_idem _ _ _
 
 theorem axisDiff_ignore (i : Axis) (n : ℕ) (z : Index) (f : Torus → ℝ) (x : Torus) (t : ℝ) :
     axisDiff i n z f (axisSet i x t) = axisDiff i n z f x := by

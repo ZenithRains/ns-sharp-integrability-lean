@@ -1,7 +1,7 @@
 module
 
 public import Hexagon.EnergyStep
-public import Hexagon.ShellTime
+public import Hexagon.ShellScale
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp

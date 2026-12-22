@@ -3,6 +3,7 @@ module
 public import Hexagon.Statement
 public import Hexagon.Tests
 import Hexagon.LineIntegral
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Complex.RealDeriv
@@ -230,5 +231,11 @@ theorem solenoidalTest_iff {I : Set ℝ} {φ : Velocity} (hφ : Test I φ) :
   intro t
   apply divergence_free_iff
   exact fun j => (hφ.component j).1.comp (contDiff_const.prodMk contDiff_id)
+
+theorem hasDerivAt_vec {F : ℝ → Vec} {v : Vec} {t : ℝ}
+    (h : ∀ i, HasDerivAt (fun s => F s i) (v i) t) : HasDerivAt F v t := by
+  let L := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Axis => ℝ)).symm.toContinuousLinearMap
+  have hp : HasDerivAt (fun s => (F s).ofLp) v.ofLp t := hasDerivAt_pi.mpr h
+  exact L.hasFDerivAt.comp_hasDerivAt t hp
 
 end Hexagon.Fourier

@@ -1,7 +1,6 @@
 module
 
 public import Hexagon.CellPosition
-public import Hexagon.OrbitFinite
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp

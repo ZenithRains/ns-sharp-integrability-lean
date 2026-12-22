@@ -28,51 +28,6 @@ theorem continuousLp_of_joint {u : Velocity} (h : Continuous (Function.uncurry u
     exact (ContinuousMap.toLp (E := Vec) P dx ℝ).continuous.comp v.curry.continuous
   simpa only [Lp.edist_toLp_toLp] using tendsto_iff_edist_tendsto_0.mp (hc.tendsto t)
 
-section
-variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F] {μ : Measure X}
-variable {f : X → F} {p q A D : ℝ}
-
-theorem lp_rpow_eq_integral (hp : 0 < p) (hf : MemLp f (ENNReal.ofReal p) μ) :
-    (eLpNorm f (ENNReal.ofReal p) μ).toReal ^ p = ∫ x, ‖f x‖ ^ p ∂μ := by
-  have hi : 0 ≤ ∫ x, ‖f x‖ ^ p ∂μ :=
-    integral_nonneg fun x => Real.rpow_nonneg (norm_nonneg _) _
-  rw [hf.eLpNorm_eq_integral_rpow_norm (ENNReal.ofReal_pos.mpr hp).ne' ENNReal.ofReal_ne_top,
-    ENNReal.toReal_ofReal hp.le, ENNReal.toReal_ofReal (Real.rpow_nonneg hi _),
-    Real.rpow_inv_rpow hi hp.ne']
-
-theorem integral_norm_power (hp : 0 < p) (hf : MemLp f (ENNReal.ofReal p) μ) :
-    Integrable (fun x => ‖f x‖ ^ p) μ := by
-  simpa only [ENNReal.toReal_ofReal hp.le] using
-    hf.integrable_norm_rpow (ENNReal.ofReal_pos.mpr hp).ne' ENNReal.ofReal_ne_top
-
-/-- p 与无穷端点的插值，允许 p = q。 -/
-theorem lp_interpolate (hp : 0 < p) (hpq : p ≤ q)
-    (hf : MemLp f (ENNReal.ofReal q) μ) (hA : 0 ≤ A) (hD : 0 ≤ D)
-    (ha : (eLpNorm f (ENNReal.ofReal p) μ).toReal ≤ A)
-    (hd : ∀ᵐ x ∂μ, ‖f x‖ ≤ D)
-    (hf' : MemLp f (ENNReal.ofReal p) μ) :
-    (eLpNorm f (ENNReal.ofReal q) μ).toReal ≤ A ^ (p / q) * D ^ (1 - p / q) := by
-  have hq := hp.trans_le hpq
-  have hp' := sub_nonneg.mpr hpq
-  have hi : (∫ x, ‖f x‖ ^ q ∂μ) ≤ (∫ x, ‖f x‖ ^ p ∂μ) * D ^ (q - p) := by
-    rw [← integral_mul_const]
-    refine integral_mono_ae (integral_norm_power hq hf)
-      ((integral_norm_power hp hf').mul_const _) ?_
-    filter_upwards [hd] with x hx
-    have he : ‖f x‖ ^ q = ‖f x‖ ^ p * ‖f x‖ ^ (q - p) := by
-      rw [← Real.rpow_add_of_nonneg (norm_nonneg _) hp.le hp', add_sub_cancel]
-    rw [he]
-    exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (norm_nonneg _) hx hp') (by positivity)
-  apply (Real.rpow_le_rpow_iff ENNReal.toReal_nonneg (by positivity) hq).mp
-  rw [lp_rpow_eq_integral hq hf, Real.mul_rpow (by positivity) (by positivity),
-    ← Real.rpow_mul hA, ← Real.rpow_mul hD, div_mul_cancel₀ _ hq.ne',
-    sub_mul, one_mul, div_mul_cancel₀ _ hq.ne']
-  rw [← lp_rpow_eq_integral hp hf'] at hi
-  exact hi.trans (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow ENNReal.toReal_nonneg ha hp.le)
-    (by positivity))
-
-end
-
 theorem interpolate_powers {C B L p q : ℝ} (a b s : ℝ)
     (hc : 0 < C) (hb : 0 < B) (hl : 0 < L) (hp : 0 < p) (hq : 0 < q) :
     (C * (B ^ a * L ^ (3 / p - s))) ^ (p / q) *

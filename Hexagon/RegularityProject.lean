@@ -1,7 +1,6 @@
 module
 
 public import Hexagon.FiniteMultiplier
-public import Hexagon.Interpolation
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 

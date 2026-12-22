@@ -1,6 +1,7 @@
 module
 
 public import Hexagon.Chart
+public import Hexagon.Hill
 public import Hexagon.RotationVolume
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -32,14 +33,6 @@ theorem scaledWrap_rotate (l : ℝ) (g : Gamma) (x : Vec) :
     scaledWrap l (rotate g x) = act g (scaledWrap l x) := by
   rw [scaledWrap, ← map_smul]
   exact project_act g (l • x).ofLp
-
-theorem flatDist_wrap_le (x y : Vec) : flatDist (wrap x) (wrap y) ≤ dist x y := by
-  rw [← flatDist_sub _ _ (wrap y), sub_self, ← wrap_sub, dist_eq_norm, flatDist,
-    EuclideanSpace.norm_eq]
-  apply Real.sqrt_le_sqrt
-  refine Finset.sum_le_sum fun i _ => pow_le_pow_left₀ dist_nonneg ?_ _
-  rw [Pi.zero_apply, dist_zero_right]
-  exact QuotientAddGroup.norm_mk_le_norm (S := AddSubgroup.zmultiples (1 : ℝ))
 
 /-- 欧氏距离不超过半个周期时，包括等号，商映射保持距离。 -/
 theorem flatDist_wrap_eq {x y : Vec} (h : dist x y ≤ 1 / 2) :

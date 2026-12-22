@@ -1,6 +1,6 @@
 module
 
-public import Hexagon.DampedAxis
+public import Hexagon.TorusAxis
 public import Hexagon.CoreGeometry
 import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
 import Mathlib.Tactic.Positivity

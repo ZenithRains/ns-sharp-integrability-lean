@@ -47,28 +47,4 @@ theorem shellRadius_rate (he : ∀ t, 0 ≤ E t) (hK : LipschitzWith K E)
     rw [Real.dist_eq,Real.dist_eq]
     exact shellRadius_sq_lip he hK hb ha c s t
 
-
-theorem shellCut_rate (he : ∀ t, 0 ≤ E t) (hK : LipschitzWith K E)
-    (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) :
-    ∃ C : ℝ, 0 ≤ C ∧
-    let R := shellRadius E c b a
-    ∀ᵐ t, 0 < R t → ∀ n : ℕ, ∀ i j : ℝ, 0 ≤ i → i < j → ∀ x : Torus,
-      let f := fun s => layerCut n (b/a) (R s) i j x
-      DifferentiableAt ℝ f t ∧
-      |deriv f t| ≤ C * (beta n + j*zeta n) / ((j-i)*zeta n) *
-        (c^2 * b^(-(1/2:ℝ)) * K / (2 * R t ^ 2)) := by
-  obtain ⟨C,hC,hd⟩ := profile_rate
-  refine ⟨C,hC,?_⟩
-  intro R
-  filter_upwards [shellRadius_rate he hK hc hb ha] with t ht
-  intro hp n i j hi hij x
-  obtain ⟨hr,hv⟩ := ht hp
-  have h := layerCut_time n hi hij (div_pos hb ha).le hC hd hr.hasDerivAt hp x
-  have hj : 0 < j := hi.trans_lt hij
-  have hβ := (show (0:ℝ) < 1/2 by norm_num).trans_le (beta_mem n).1
-  have hz := zeta_pos n
-  have hw := sub_pos.mpr hij
-  exact ⟨h.1,h.2.trans (mul_le_mul_of_nonneg_left hv (by positivity))⟩
-
-
 end Hexagon.Scale

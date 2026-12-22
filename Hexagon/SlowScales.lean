@@ -1,6 +1,8 @@
 module
 
-public import Hexagon.TailStandard
+public import Hexagon.TailMoment
+public import Hexagon.TailLog
+public import Hexagon.TailSeries
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp

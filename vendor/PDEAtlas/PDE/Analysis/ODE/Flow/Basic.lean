@@ -9,7 +9,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.ODE.Gronwall
 import PDE.Analysis.Evolution.ODE.Nonautonomous.Lipschitz
-import PDE.Hyperbolic.Transport.QuadrantFlow
+import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
 # Flows of time-dependent Lipschitz fields
@@ -328,33 +328,6 @@ private theorem coordinate_bounds (hv : IsLipschitzFieldOn v a b K)
   exact (EuclideanSpace.proj (𝕜 := ℝ) j).hasFDerivAt.comp_hasDerivAt r
     (hv.hasDerivAt_flowOn hr ht x)
 
-/-- The flow of a field tangent to `x j = 0` preserves `{x j ≥ 0}`. -/
-theorem IsLipschitzFieldOn.mapsTo_flowOn_nonneg (hv : IsLipschitzFieldOn v a b K)
-    (htan : ∀ r ∈ Icc a b, ∀ x, x j = 0 → v r x j = 0) {s t : ℝ} (hs : s ∈ Icc a b)
-    (ht : t ∈ Icc a b) :
-    MapsTo (flowOn v a b s t) {x | 0 ≤ x j} {x | 0 ≤ x j} := fun x hx ↦ by
-  obtain ⟨hd, hK⟩ := coordinate_bounds hv htan ht x
-  have h0 : 0 ≤ flowOn v a b t t x j := by rw [hv.flowOn_self ht]; exact hx
-  exact PDE.Hyperbolic.Transport.nonneg_of_abs_deriv_le hd hK ht h0 s hs
-
-/-- The flow of a field tangent to `x j = 0` preserves `{x j > 0}`. -/
-theorem IsLipschitzFieldOn.mapsTo_flowOn_pos (hv : IsLipschitzFieldOn v a b K)
-    (htan : ∀ r ∈ Icc a b, ∀ x, x j = 0 → v r x j = 0) {s t : ℝ} (hs : s ∈ Icc a b)
-    (ht : t ∈ Icc a b) :
-    MapsTo (flowOn v a b s t) {x | 0 < x j} {x | 0 < x j} := fun x hx ↦ by
-  obtain ⟨hd, hK⟩ := coordinate_bounds hv htan ht x
-  have h0 : 0 < flowOn v a b t t x j := by rw [hv.flowOn_self ht]; exact hx
-  exact PDE.Hyperbolic.Transport.pos_of_abs_deriv_le hd hK ht h0 s hs
-
-/-- The flow of a field tangent to `x j = 0` preserves the hyperplane `{x j = 0}`. -/
-theorem IsLipschitzFieldOn.mapsTo_flowOn_eq_zero (hv : IsLipschitzFieldOn v a b K)
-    (htan : ∀ r ∈ Icc a b, ∀ x, x j = 0 → v r x j = 0) {s t : ℝ} (hs : s ∈ Icc a b)
-    (ht : t ∈ Icc a b) :
-    MapsTo (flowOn v a b s t) {x | x j = 0} {x | x j = 0} := fun x hx ↦ by
-  obtain ⟨hd, hK⟩ := coordinate_bounds hv htan ht x
-  have h0 : flowOn v a b t t x j = 0 := by rw [hv.flowOn_self ht]; exact hx
-  exact PDE.Hyperbolic.Transport.eqOn_zero_of_abs_deriv_le hd hK ht h0 hs
-
 /-- `flowOn v a b s t` and `flowOn v a b t s` are inverse to each other on every set mapped into
 itself by both. -/
 theorem IsLipschitzFieldOn.bijOn_flowOn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -363,25 +336,6 @@ theorem IsLipschitzFieldOn.bijOn_flowOn {E : Type*} [NormedAddCommGroup E] [Norm
     (hts : MapsTo (flowOn v a b t s) S S) : BijOn (flowOn v a b s t) S S :=
   InvOn.bijOn ⟨fun x _ ↦ hv.flowOn_flowOn_self hs ht x, fun x _ ↦ hv.flowOn_flowOn_self ht hs x⟩
     hst hts
-
-/-- The flow of a field tangent to `x j = 0` maps `{x j ≥ 0}` bijectively onto itself. -/
-theorem IsLipschitzFieldOn.bijOn_flowOn_nonneg (hv : IsLipschitzFieldOn v a b K)
-    (htan : ∀ r ∈ Icc a b, ∀ x, x j = 0 → v r x j = 0) {s t : ℝ} (hs : s ∈ Icc a b)
-    (ht : t ∈ Icc a b) : BijOn (flowOn v a b s t) {x | 0 ≤ x j} {x | 0 ≤ x j} :=
-  hv.bijOn_flowOn hs ht (hv.mapsTo_flowOn_nonneg htan hs ht) (hv.mapsTo_flowOn_nonneg htan ht hs)
-
-/-- The flow of a field tangent to `x j = 0` maps `{x j > 0}` bijectively onto itself. -/
-theorem IsLipschitzFieldOn.bijOn_flowOn_pos (hv : IsLipschitzFieldOn v a b K)
-    (htan : ∀ r ∈ Icc a b, ∀ x, x j = 0 → v r x j = 0) {s t : ℝ} (hs : s ∈ Icc a b)
-    (ht : t ∈ Icc a b) : BijOn (flowOn v a b s t) {x | 0 < x j} {x | 0 < x j} :=
-  hv.bijOn_flowOn hs ht (hv.mapsTo_flowOn_pos htan hs ht) (hv.mapsTo_flowOn_pos htan ht hs)
-
-/-- The flow of a field tangent to `x j = 0` maps `{x j = 0}` bijectively onto itself. -/
-theorem IsLipschitzFieldOn.bijOn_flowOn_eq_zero (hv : IsLipschitzFieldOn v a b K)
-    (htan : ∀ r ∈ Icc a b, ∀ x, x j = 0 → v r x j = 0) {s t : ℝ} (hs : s ∈ Icc a b)
-    (ht : t ∈ Icc a b) : BijOn (flowOn v a b s t) {x | x j = 0} {x | x j = 0} :=
-  hv.bijOn_flowOn hs ht (hv.mapsTo_flowOn_eq_zero htan hs ht)
-    (hv.mapsTo_flowOn_eq_zero htan ht hs)
 
 end HalfSpace
 

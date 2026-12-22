@@ -2,7 +2,7 @@ module
 
 public import Hexagon.GridEnergyBudget
 public import Hexagon.GridViscosity
-public import Hexagon.CorrectionInterpolation
+public import Hexagon.ThreeExponent
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
@@ -117,28 +117,5 @@ theorem restored_gradient_split (hb : 0 < b) (hl : 0 < l) (hp : 1 ≤ p)
     0 ≤ √b*l^(3/p-2))).trans_eq ?_
   rw [Real.rpow_add hb,Real.rpow_add hb,Real.sqrt_eq_rpow]
   ring
-
-theorem correction_gradient_energy {F : Type*} [NormedAddCommGroup F]
-    {f : Torus → F} {γ : ℝ} (hf : Continuous f)
-    (hb : 0 < b) (hA : 0 ≤ A) (hH : 0 ≤ H) (hp : 1 ≤ p) (hp' : p ≤ 2)
-    (h₁ : (∫ x, ‖f x‖ ∂boxVolume l) ≤ A * √b)
-    (h₂ : physicalEnergy l⁻¹ f ≤ H^2 * b^(3*γ-1)) :
-    let r := 2/p-1
-    (eLpNorm f (ENNReal.ofReal p) (boxVolume l)).toReal ≤
-      A^r * H^(1-r) * b^(correctionExponent p γ) := by
-  have hm : MemLp f (ENNReal.ofReal p) (boxVolume l) :=
-    hf.memLp_of_hasCompactSupport (.of_compactSpace _)
-  have hpow : (∫ x, ‖f x‖^2 ∂boxVolume l) ≤ (H*b^((3*γ-1)/2))^2 := by
-    rw [mul_pow,← Real.rpow_mul_natCast hb.le]
-    push_cast
-    rw [div_mul_cancel₀ _ (by norm_num : (2:ℝ) ≠ 0)]
-    simpa only [physicalEnergy,inv_inv] using h₂
-  have hpos := zero_lt_one.trans_le hp
-  have he := congrArg (fun x : ℝ => x^(1/p)) (lp_rpow_eq_integral hpos hm)
-  rw [one_div,Real.rpow_rpow_inv ENNReal.toReal_nonneg hpos.ne',← one_div] at he
-  rw [he]
-  exact correction_gradient hb hA hH hp hp' (ae_of_all _ fun _ => norm_nonneg _)
-    (hf.norm.integrable_of_hasCompactSupport (.of_compactSpace _))
-    ((hf.norm.pow 2).integrable_of_hasCompactSupport (.of_compactSpace _)) h₁ hpow
 
 end Hexagon.Positive

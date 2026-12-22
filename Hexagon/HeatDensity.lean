@@ -18,12 +18,6 @@ open scoped Real ContDiff FourierTransform
 variable {m : (Axis → ℤ) → ℂ} {μ : Measure Torus} {f : Torus → ℝ} {u : Slice}
   {χ : Vec → ℂ} {r b t A c : ℝ}
 
-theorem hasDerivAt_vec {F : ℝ → Vec} {v : Vec}
-    (h : ∀ i, HasDerivAt (fun s => F s i) (v i) t) : HasDerivAt F v t := by
-  let L := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Axis => ℝ)).symm.toContinuousLinearMap
-  have hp : HasDerivAt (fun s => (F s).ofLp) v.ofLp t := hasDerivAt_pi.mpr h
-  exact L.hasFDerivAt.comp_hasDerivAt t hp
-
 theorem densitySymbol_heat (μ : Measure Torus) (f : Torus → ℝ) (r τ : ℝ)
     (m : (Axis → ℤ) → ℂ) :
     densitySymbol μ f (heatSymbol r τ m) = heatSymbol r τ (densitySymbol μ f m) := by

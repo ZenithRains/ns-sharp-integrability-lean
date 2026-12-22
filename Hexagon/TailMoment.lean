@@ -1,7 +1,6 @@
 module
 
-public import Hexagon.Interpolation
-public import Hexagon.Peaks
+public import Hexagon.Profile
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring

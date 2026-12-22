@@ -1,6 +1,7 @@
 module
 
 public import Hexagon.HeatDensity
+public import Hexagon.Hill
 import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!

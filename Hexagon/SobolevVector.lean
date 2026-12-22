@@ -1,7 +1,8 @@
 module
 
 public import Hexagon.SobolevGrid
-public import Hexagon.HeatDensity
+public import Hexagon.ProjectionSymmetry
+public import Hexagon.VectorPotential
 import Mathlib.Analysis.InnerProductSpace.NormPow
 import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.Tactic.Positivity

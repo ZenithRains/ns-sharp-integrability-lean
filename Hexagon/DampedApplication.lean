@@ -106,33 +106,6 @@ theorem regular (hw : EuclideanEnvelope W p c R)
       (finite_bandSymbol (div_pos (hρ j hj) hL)) (hvsm r hr) (hdiv r hr)) y
 
 
-/-- 引理 3.1 对实际速度带的一次性实例。常数只依赖正核的三个固定参数和 k，
-无需对频带数、区间长度或旧速度的全局 Lipschitz 常数取上界。 -/
-theorem evolve_bound (hw : EuclideanEnvelope W p c R)
-    (hL : 0 < L) (hd : 0 < d) (hρ : ∀ j ∈ J, d ≤ ρ j)
-    (hv : ContinuousOn (Function.uncurry v) (Icc a b ×ˢ univ))
-    (hvsm : ∀ r ∈ Icc a b, SmoothSlice (v r))
-    (hdiv : ∀ r ∈ Icc a b, divergenceX (v r) = 0)
-    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
-    (hk : k ≤ 6) {q : ℝ≥0∞} (hq : 1 ≤ q) {g : List Axis → Slice}
-    (hg : ∀ l : List Axis, l.length ≤ k → MemLp (g l) q dx)
-    (hweak : ∀ l : List Axis, l.length < k → ∀ j, WeakPartial j (g l) (g (j :: l))) :
-    ∃ G : List Axis → Slice, G [] = evolve W p c R L J ρ v a b t s (g []) ∧
-      (∀ l : List Axis, l.length ≤ k → MemLp (G l) q dx) ∧
-      (∀ l : List Axis, l.length < k → ∀ j, WeakPartial j (G l) (G (j :: l))) ∧
-      weightedNorm (d/L) k q G ≤
-        (∑ j ∈ Finset.range (k + 1), (3 * ENNReal.ofReal (dampingCoeff p c R)) ^ j) *
-          weightedNorm (d/L) k q g := by
-  obtain ⟨hu, hm, hpu, hpm, _, hfield, htr⟩ :=
-    hw.regular (J := J) (ρ := ρ) hL (fun j hj => hd.trans_le (hρ j hj)) hv hvsm hdiv
-  have hS := envelopeCosts_nonneg p R
-  have hV := velocityCosts_nonneg p hw.pos.le
-  exact damped_transport hfield hu hm hpu hpm htr hs ht hst (div_pos hd hL) hk
-    (throughSix_nonneg hS) (throughSix_nonneg hV) hS hV
-    (fun j hj => le_throughSix _ (hj.trans_le hk))
-    (fun j hj => le_throughSix _ (hj.trans_le hk))
-    (fun r _ x => hw.majorized hL hd hρ v k r x) hq hg hweak
-
 /-- 光滑应用保留点态指数衰减和全部逐阶常数。 -/
 theorem evolve_decay (hw : EuclideanEnvelope W p c R)
     (hL : 0 < L) (hd : 0 < d) (hρ : ∀ j ∈ J, d ≤ ρ j)

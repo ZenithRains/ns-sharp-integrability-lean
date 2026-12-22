@@ -1,7 +1,6 @@
 module
 
 public import Hexagon.CoreGeometry
-public import Hexagon.Hill
 public import Hexagon.Rotations
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Tactic.Linarith
@@ -94,7 +93,7 @@ theorem cube_coord {x : Vec} (hx : x ∈ cube) (i : Axis) : |x i| ≤ 1/2 := by
 
 theorem cube_of_norm_lt {x : Vec} (h : ‖x‖ < 1/2) : x ∈ cube := by
   intro i
-  have hh := abs_lt.mp ((Hill.coord_le x i).trans_lt h)
+  have hh := abs_lt.mp (((Real.norm_eq_abs (x i)).symm.trans_le (PiLp.norm_apply_le x i)).trans_lt h)
   simp only [mem_Ioc,lower]
   exact ⟨hh.1, by linarith⟩
 
@@ -178,3 +177,17 @@ theorem cube_volume : volume cube = 1 := by
 
 
 end Hexagon.Chart
+
+namespace Hexagon.Rotations
+
+open Chart
+
+theorem flatDist_wrap_le (x y : Vec) : flatDist (wrap x) (wrap y) ≤ dist x y := by
+  rw [← flatDist_sub _ _ (wrap y), sub_self, ← wrap_sub, dist_eq_norm, flatDist,
+    EuclideanSpace.norm_eq]
+  apply Real.sqrt_le_sqrt
+  refine Finset.sum_le_sum fun i _ => pow_le_pow_left₀ dist_nonneg ?_ _
+  rw [Pi.zero_apply, dist_zero_right]
+  exact QuotientAddGroup.norm_mk_le_norm (S := AddSubgroup.zmultiples (1 : ℝ))
+
+end Hexagon.Rotations

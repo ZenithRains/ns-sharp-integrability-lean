@@ -3,7 +3,7 @@ module
 public import Hexagon.DyadicBands
 public import Hexagon.ListPartials
 public import Hexagon.KernelTransfer
-public import Hexagon.CurveVolume
+public import Hexagon.Chart
 public import Hexagon.KernelHeat
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity

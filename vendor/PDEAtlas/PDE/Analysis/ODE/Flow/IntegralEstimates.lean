@@ -6,7 +6,8 @@ Authors: PDEAtlas Team
 
 module
 
-public import PDE.Analysis.ODE.Flow.Comparison
+public import PDE.Analysis.ODE.Flow.Estimates
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Grönwall's inequality with a variable coefficient and flow bounds by integrals
@@ -183,49 +184,6 @@ theorem norm_le_mul_exp_integral_left {f f' : ℝ → F} {A g : ℝ → ℝ} {a 
     rw [intervalIntegral.integral_comp_neg]
     simp
   simpa [hI A, hI g] using h (-x) hx'
-
-
-/-- **Grönwall's inequality for monotone functions.** A function monotone on `[0, b]` with
-`y s ≤ c + C ∫₀ˢ y` for `c, C ≥ 0` satisfies `y s ≤ c (1 + C s exp (C s))`. -/
-theorem le_of_le_add_integral_of_monotoneOn {y : ℝ → ℝ} {b c C : ℝ} (hc : 0 ≤ c) (hC : 0 ≤ C)
-    (hy : MonotoneOn y (Icc 0 b)) (hle : ∀ s ∈ Icc 0 b, y s ≤ c + C * ∫ r in (0)..s, y r) :
-    ∀ s ∈ Icc 0 b, y s ≤ c * (1 + C * s * Real.exp (C * s)) := by
-  intro s₀ hs₀
-  have hb : 0 ≤ b := hs₀.1.trans hs₀.2
-  have hint : ∀ s ∈ Icc 0 b, IntervalIntegrable y volume 0 s := fun s hs ↦
-    (hy.mono (by rw [uIcc_of_le hs.1]; exact Icc_subset_Icc le_rfl hs.2)).intervalIntegrable
-  set G : ℝ → ℝ := fun s ↦ C * ∫ r in (0)..s, y r
-  have hG : ContinuousOn G (Icc 0 b) := by
-    have h := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := 0) (b := b)
-      (by rw [uIcc_of_le hb]; exact hy.integrableOn_isCompact isCompact_Icc)
-    rw [uIcc_of_le hb] at h
-    exact continuousOn_const.mul h
-  have hyG : ∀ s ∈ Icc 0 b, y s ≤ c + G s := hle
-  have hGle : ∀ s ∈ Icc 0 b, G s ≤ ∫ r in (0)..s, (C * G r + C * c) := by
-    intro s hs
-    have hGi : IntervalIntegrable (fun r ↦ C * G r + C * c) volume 0 s :=
-      ((continuousOn_const.mul (hG.mono (Icc_subset_Icc le_rfl hs.2))).add
-        continuousOn_const).intervalIntegrable_of_Icc hs.1
-    calc G s = C * ∫ r in (0)..s, y r := rfl
-      _ ≤ C * ∫ r in (0)..s, (c + G r) := by
-          refine mul_le_mul_of_nonneg_left ?_ hC
-          have hcG : ContinuousOn (fun r ↦ c + G r) (Icc 0 s) :=
-            continuousOn_const.add (hG.mono (Icc_subset_Icc le_rfl hs.2))
-          have hci : IntervalIntegrable (fun r ↦ c + G r) volume 0 s :=
-            hcG.intervalIntegrable_of_Icc hs.1
-          exact intervalIntegral.integral_mono_on hs.1 (hint s hs) hci
-            fun r hr ↦ hyG r ⟨hr.1, hr.2.trans hs.2⟩
-      _ = ∫ r in (0)..s, (C * G r + C * c) := by
-          rw [← intervalIntegral.integral_const_mul]
-          congr 1
-          funext r
-          ring
-  have h := le_exp_mul_integral_of_le_integral hC hG intervalIntegrable_const
-    (fun _ _ ↦ mul_nonneg hC hc) hGle s₀ hs₀
-  rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at h
-  calc y s₀ ≤ c + G s₀ := hyG s₀ hs₀
-    _ ≤ c + Real.exp (C * s₀) * (s₀ * (C * c)) := by linarith
-    _ = c * (1 + C * s₀ * Real.exp (C * s₀)) := by ring
 
 /-- **Grönwall's inequality with a coefficient of bounded integral.** If `‖f'‖ ≤ k A ‖f‖ + g` on
 `[0, b]` with `k ≥ 0`, `A, g ≥ 0` continuous and `∫₀ᵇ A ≤ Λ`, then

@@ -1,6 +1,7 @@
 module
 
 public import Hexagon.DampedAxis
+public import Hexagon.DampedColumn
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity

@@ -3,7 +3,8 @@ module
 public import Hexagon.DirectionMoment
 public import Hexagon.ImpulseBudget
 public import Hexagon.MeanResidual
-public import Hexagon.UniformMotion
+public import Hexagon.PulseImpulse
+public import Hexagon.TorusTail
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring

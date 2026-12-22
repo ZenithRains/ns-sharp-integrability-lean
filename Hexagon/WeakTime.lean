@@ -1,6 +1,7 @@
 module
 
-public import Hexagon.WeakClosed
+public import Hexagon.WeakInterpolation
+public import Mathlib.MeasureTheory.Measure.OpenPos
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -35,13 +36,6 @@ def StrongOn (μ : Measure X) (J : Set ℝ) (u : ℝ → X → F) (p : ℝ≥0�
   (∀ t ∈ J, MemLp (u t) p μ) ∧
   ∀ t ∈ J, Tendsto (fun s => eLpNorm (u s-u t) p μ) (𝓝[J] t) (𝓝 0)
 
-theorem bound_each_time (hJ : J ⊆ closure (interior J))
-    (hu : StrongOn μ J u 2) (hc : ∀ᵐ s ∂volume.restrict J, Cubic μ (u s) C)
-    (ht : t ∈ J) : Cubic μ (u t) C := by
-  refine closed_bound ?_ (hu.2 t ht) (frequent_of_ae hJ hc ht)
-  filter_upwards [self_mem_nhdsWithin] with s hs
-  exact (hu.1 s hs).sub (hu.1 t ht)
-
 theorem tendsto_interpolation {ι : Type*} {l : Filter ι} {v : ι → X → F}
     (hp : 2 < q) (hs : q < 3) (hm : ∀ᶠ i in l, MemLp (v i) 2 μ)
     (ht : Tendsto (fun i => eLpNorm (v i) 2 μ) l (𝓝 0))
@@ -63,43 +57,5 @@ theorem tendsto_interpolation {ι : Type*} {l : Filter ι} {v : ι → X → F}
   refine h'.congr' ?_
   filter_upwards [hm,hc] with i hmi hci
   exact ENNReal.ofReal_toReal (interpolation_power hmi hci hp hs).1.eLpNorm_ne_top
-
-theorem strong_intermediate (hJ : J ⊆ closure (interior J))
-    (hu : StrongOn μ J u 2) (hc : ∀ᵐ s ∂volume.restrict J, Cubic μ (u s) C)
-    (hp : 2 ≤ q) (hs : q < 3) : StrongOn μ J u (ENNReal.ofReal q) := by
-  rcases hp.eq_or_lt with h | h
-  · simpa [← h] using hu
-  have hbound := fun t (ht : t ∈ J) => bound_each_time hJ hu hc ht
-  refine ⟨fun t ht => (interpolation_power (hu.1 t ht) (hbound t ht) h hs).1,?_⟩
-  intro t ht
-  refine tendsto_interpolation (C := 8*(C+C)) h hs ?_ (hu.2 t ht) ?_
-  · filter_upwards [self_mem_nhdsWithin] with s hs'
-    exact (hu.1 s hs').sub (hu.1 t ht)
-  · filter_upwards [self_mem_nhdsWithin] with s hs'
-    exact sub_bound (hbound s hs') (hbound t ht)
-
-theorem strong_Icc {a b : ℝ} (hab : a < b)
-    (hu : StrongOn μ (Icc a b) u 2)
-    (hc : ∀ᵐ s ∂volume.restrict (Icc a b), Cubic μ (u s) C) :
-    (∀ t ∈ Icc a b, Cubic μ (u t) C) ∧
-      ∀ q : ℝ, 2 ≤ q → q < 3 → StrongOn μ (Icc a b) u (ENNReal.ofReal q) := by
-  have hJ := (closure_interior_Icc hab.ne).symm.subset
-  exact ⟨fun _ => bound_each_time hJ hu hc, fun _ => strong_intermediate hJ hu hc⟩
-
-theorem strong_univ (hu : StrongOn μ univ u 2) (hc : ∀ᵐ s, Cubic μ (u s) C) :
-    (∀ t, Cubic μ (u t) C) ∧
-      ∀ q : ℝ, 2 ≤ q → q < 3 → StrongOn μ univ u (ENNReal.ofReal q) := by
-  have hJ : (univ : Set ℝ) ⊆ closure (interior univ) := by simp
-  have h := ae_restrict_of_ae (s := univ) hc
-  exact ⟨fun t => bound_each_time hJ hu h (mem_univ t),fun _ => strong_intermediate hJ hu h⟩
-
-theorem continuous_of_ae_weak {v : Velocity} (hu : ContinuousLp 2 v)
-    (hc : ∀ᵐ s, WeakThreeBound (v s) C) :
-    (∀ t, WeakThreeBound (v t) C) ∧ ∀ q : ℝ, 2 ≤ q → q < 3 → ContinuousLp q v := by
-  have h2 : StrongOn dx univ v 2 := by
-    simpa [StrongOn,ContinuousLp] using hu
-  obtain ⟨h,h'⟩ := strong_univ h2 (hc.mono fun _ h => torus_cubic.mpr h)
-  exact ⟨fun t => torus_cubic.mp (h t),fun q hp hs => by
-    simpa [StrongOn,ContinuousLp] using h' q hp hs⟩
 
 end Hexagon.Distribution
