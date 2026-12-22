@@ -741,7 +741,40 @@ theorem mixForceDecay_le_pairDecay : mixForceDecay ≤ pairDecay :=
 
 end SymbolicExponents
 
-/-- Normalizes products, powers, reciprocals, and square roots of a positive base `b`
+/-- Unfolds derived `[Exponents]` symbolic linear-programming rate definitions and closes
+linear inequalities directly from the 12 core `[Exponents]` constraints. -/
+macro "scale_lp" : tactic =>
+  `(tactic| (
+    try simp only [
+      CriticalNS.Scale.separationExp, CriticalNS.Scale.timeStepExp,
+      CriticalNS.Scale.driftVelExp, CriticalNS.Scale.driftGradExp,
+      CriticalNS.Scale.driftEnergyDecay, CriticalNS.Scale.driftForceDecay,
+      CriticalNS.Scale.driftSepDecay, CriticalNS.Scale.smallMassDecay,
+      CriticalNS.Scale.smallSlopeExp, CriticalNS.Scale.smallCoreExp,
+      CriticalNS.Scale.smallCoreGradExp, CriticalNS.Scale.smallPriorDecay,
+      CriticalNS.Scale.smallPriorVelDecay, CriticalNS.Scale.smallPriorGradDecay,
+      CriticalNS.Scale.smallPriorSlopeDecay, CriticalNS.Scale.farDecay,
+      CriticalNS.Scale.farGradDecay, CriticalNS.Scale.pairValueDecay,
+      CriticalNS.Scale.pairFarGradDecay, CriticalNS.Scale.pairDecay,
+      CriticalNS.Scale.coreGapExp, CriticalNS.Scale.shellExp,
+      CriticalNS.Scale.stressDecay, CriticalNS.Scale.forceDecay,
+      CriticalNS.Scale.placementStressDecay, CriticalNS.Scale.placementForceDecay,
+      CriticalNS.Scale.commutatorDecay, CriticalNS.Scale.commutatorForceDecay,
+      CriticalNS.Scale.fineSlopeDecay, CriticalNS.Scale.squareMassDecay,
+      CriticalNS.Scale.squareForceDecay, CriticalNS.Scale.gradEnergyDecay,
+      CriticalNS.Scale.peakTopDecay, CriticalNS.Scale.peakGradDecay,
+      CriticalNS.Scale.selfForceDecay, CriticalNS.Scale.selfStressDecay,
+      CriticalNS.Scale.radiusExp, CriticalNS.Scale.linearStressDecay,
+      CriticalNS.Scale.patchWeightExp, CriticalNS.Scale.occupationExp]
+    linarith [
+      CriticalNS.Scale.half_lt_α, CriticalNS.Scale.α_le_commutator,
+      CriticalNS.Scale.γ₁_pos, CriticalNS.Scale.γ₁_lt_γ₂,
+      CriticalNS.Scale.three_γ₂_lt_two_σ, CriticalNS.Scale.cone_lt,
+      CriticalNS.Scale.σ_lt_half, CriticalNS.Scale.γ₂_add_three_σ_lt,
+      CriticalNS.Scale.γ₁_add_two_ρ_s_lt, CriticalNS.Scale.quarter_lt_ρ_s,
+      CriticalNS.Scale.shellDecay_pos, CriticalNS.Scale.shellDecay_le_one]))
+
+/-- Normalizes products, quotients, powers, reciprocals, and square roots of a positive base `b`
 (`hb : 0 < b`) into a single `b ^ (...)` expression and closes matching exponent equalities
 via ring normalization. -/
 macro "scale_rpow " hb:term : tactic =>
@@ -754,8 +787,30 @@ macro "scale_rpow " hb:term : tactic =>
       | rw [← Real.rpow_mul_natCast _hb_pos.le]
       | rw [← Real.rpow_neg _hb_pos.le]
       | rw [div_eq_mul_inv]
+      | rw [← Real.rpow_sub _hb_pos]
       | rw [← Real.rpow_add _hb_pos]
     try (congr 1; push_cast; ring)))
+
+/-- Normalizes real-power inequalities over a base `b ≥ 1` (`hb1 : 1 ≤ b`) into exponent
+comparisons via `Real.rpow_le_rpow_of_exponent_le` and closes the resulting linear exponent
+inequality using `scale_lp` or `linarith`. -/
+macro "scale_rpow_le " hb1:term : tactic =>
+  `(tactic| (
+    have _hb_ge1 : (1 : ℝ) ≤ _ := $hb1
+    have _hb_pos : (0 : ℝ) < _ := lt_of_lt_of_le zero_lt_one _hb_ge1
+    repeat first
+      | rw [Real.sqrt_eq_rpow]
+      | rw [← Real.rpow_natCast]
+      | rw [← Real.rpow_mul _hb_pos.le]
+      | rw [← Real.rpow_mul_natCast _hb_pos.le]
+      | rw [← Real.rpow_neg _hb_pos.le]
+      | rw [div_eq_mul_inv]
+      | rw [← Real.rpow_sub _hb_pos]
+      | rw [← Real.rpow_add _hb_pos]
+    first
+      | exact Real.rpow_le_rpow_of_exponent_le _hb_ge1 (by first | scale_lp | linarith)
+      | exact Real.rpow_le_one_of_one_le_of_nonpos _hb_ge1 (by first | scale_lp | linarith)
+      | exact Real.one_le_rpow _hb_ge1 (by first | scale_lp | linarith)))
 
 @[expose] def m (N n : ℕ) : ℝ := (N : ℝ) + n
 @[expose] def B (N n : ℕ) : ℝ := Real.exp (m N n ^ 3)

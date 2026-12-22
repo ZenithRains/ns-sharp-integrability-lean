@@ -546,7 +546,25 @@ theorem flatDist_nonneg (x y : Torus) : 0 ≤ flatDist x y :=
 section ENNRealNormErgonomics
 
 variable {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E] {μ : Measure α}
-  {f g : α → E} {p : ℝ≥0∞}
+  {f g : α → E} {p q : ℝ≥0∞}
+
+/-- Nonnegativity of the real-valued `L^p` norm `(eLpNorm f p μ).toReal`. -/
+theorem eLpNorm_toReal_nonneg : 0 ≤ (eLpNorm f p μ).toReal :=
+  ENNReal.toReal_nonneg
+
+/-- Real-valued `L^p` norm of the zero function vanishes. -/
+theorem eLpNorm_toReal_zero : (eLpNorm (0 : α → E) p μ).toReal = 0 := by
+  simp
+
+/-- Real-valued `L^p` norm is invariant under negation. -/
+theorem eLpNorm_toReal_neg : (eLpNorm (-f) p μ).toReal = (eLpNorm f p μ).toReal := by
+  rw [eLpNorm_neg]
+
+/-- Real-valued `L^p` norm scales homogeneously under scalar multiplication. -/
+theorem eLpNorm_toReal_smul [NormedSpace ℝ E] (c : ℝ) :
+    (eLpNorm (c • f) p μ).toReal = ‖c‖ * (eLpNorm f p μ).toReal := by
+  rw [eLpNorm_const_smul, ENNReal.toReal_mul, ← ofReal_norm,
+    ENNReal.toReal_ofReal (norm_nonneg c)]
 
 /-- Real-valued `L^p` triangle inequality without manual `ENNReal.toReal_add` plumbing. -/
 theorem eLpNorm_toReal_add_le (hf : MemLp f p μ) (hg : MemLp g p μ) (hp : 1 ≤ p) :
@@ -561,14 +579,80 @@ theorem eLpNorm_toReal_sub_le (hf : MemLp f p μ) (hg : MemLp g p μ) (hp : 1 �
     (eLpNorm (f - g) p μ).toReal ≤ (eLpNorm f p μ).toReal + (eLpNorm g p μ).toReal := by
   simpa only [sub_eq_add_neg, eLpNorm_neg] using eLpNorm_toReal_add_le hf hg.neg hp
 
-/-- Real-valued `L²` Cauchy–Schwarz bound for products of norms `∫ ‖f‖ ‖g‖ dμ ≤ ‖f‖_{L²} ‖g‖_{L²}`. -/
-theorem integral_norm_mul_le_eLpNorm_two {F : Type*} [NormedAddCommGroup F]
-    {g : α → F} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
-    (∫ x, ‖f x‖ * ‖g x‖ ∂μ) ≤ (eLpNorm f 2 μ).toReal * (eLpNorm g 2 μ).toReal := by
-  have hint : Integrable (fun x => ‖f x‖ * ‖g x‖) μ := hf.norm.integrable_mul hg.norm
+/-- Real-valued `L^p` reverse triangle inequality `|‖f‖_p - ‖g‖_p| ≤ ‖f - g‖_p`. -/
+theorem abs_eLpNorm_toReal_sub_le (hf : MemLp f p μ) (hg : MemLp g p μ) (hp : 1 ≤ p) :
+    |(eLpNorm f p μ).toReal - (eLpNorm g p μ).toReal| ≤ (eLpNorm (f - g) p μ).toReal := by
+  refine abs_sub_le_iff.mpr ⟨?_, ?_⟩
+  · have h := eLpNorm_toReal_add_le (hf.sub hg) hg hp
+    rw [sub_add_cancel] at h
+    linarith
+  · have h := eLpNorm_toReal_add_le (hg.sub hf) hf hp
+    rw [sub_add_cancel, show g - f = -(f - g) by abel, eLpNorm_neg] at h
+    linarith
+
+/-- Real-valued finite-sum triangle inequality in `L^p`. -/
+theorem eLpNorm_toReal_sum_le {ι : Type*} (s : Finset ι) {F : ι → α → E}
+    (hp : 1 ≤ p) (hF : ∀ i ∈ s, MemLp (F i) p μ) :
+    (eLpNorm (∑ i ∈ s, F i) p μ).toReal ≤ ∑ i ∈ s, (eLpNorm (F i) p μ).toReal := by
+  classical
+  suffices h : MemLp (∑ i ∈ s, F i) p μ ∧
+      (eLpNorm (∑ i ∈ s, F i) p μ).toReal ≤ ∑ i ∈ s, (eLpNorm (F i) p μ).toReal from h.2
+  induction s using Finset.induction_on with
+  | empty => exact ⟨MemLp.zero, by simp⟩
+  | insert a s ha ih =>
+    have haF : MemLp (F a) p μ := hF a (Finset.mem_insert_self a s)
+    obtain ⟨hsF, hsb⟩ := ih fun i hi => hF i (Finset.mem_insert_of_mem hi)
+    rw [Finset.sum_insert ha, Finset.sum_insert ha]
+    exact ⟨haF.add hsF, (eLpNorm_toReal_add_le haF hsF hp).trans (by gcongr)⟩
+
+/-- Equivalence between real-valued `L^p` upper bounds and `ENNReal.ofReal` `eLpNorm` bounds. -/
+theorem eLpNorm_toReal_le_iff (hf : MemLp f p μ) {C : ℝ} (hC : 0 ≤ C) :
+    (eLpNorm f p μ).toReal ≤ C ↔ eLpNorm f p μ ≤ ENNReal.ofReal C := by
+  rw [← ENNReal.ofReal_le_ofReal_iff hC, ENNReal.ofReal_toReal hf.eLpNorm_ne_top]
+
+/-- Pointwise a.e. monotonicity of the real-valued `L^p` norm. -/
+theorem eLpNorm_toReal_mono_ae {F : Type*} [NormedAddCommGroup F] {g : α → F}
+    (hf : AEStronglyMeasurable f μ) (hg : MemLp g p μ) (hle : ∀ᵐ x ∂μ, ‖f x‖ ≤ ‖g x‖) :
+    (eLpNorm f p μ).toReal ≤ (eLpNorm g p μ).toReal :=
+  ENNReal.toReal_mono hg.eLpNorm_ne_top (eLpNorm_mono_ae hf hle)
+
+/-- Real-valued `L^p` bound from a uniform a.e. bound on a probability space. -/
+theorem eLpNorm_toReal_le_of_ae_bound [IsProbabilityMeasure μ] {C : ℝ} (hC : 0 ≤ C)
+    (hf : AEStronglyMeasurable f μ) (h : ∀ᵐ x ∂μ, ‖f x‖ ≤ C) :
+    (eLpNorm f p μ).toReal ≤ C := by
+  have hle : eLpNorm f p μ ≤ ENNReal.ofReal C := by
+    refine (eLpNorm_le_of_ae_bound hf h).trans ?_
+    simp [measure_univ]
+  exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hle).trans_eq (ENNReal.toReal_ofReal hC)
+
+/-- Monotonicity of real-valued `L^p` norms in the exponent `p ≤ q` on a probability space. -/
+theorem eLpNorm_toReal_mono_exponent [IsProbabilityMeasure μ] (hpq : p ≤ q) (hf : MemLp f q μ) :
+    (eLpNorm f p μ).toReal ≤ (eLpNorm f q μ).toReal :=
+  ENNReal.toReal_mono hf.eLpNorm_ne_top (by
+    simpa [measure_univ] using eLpNorm_le_eLpNorm_mul_rpow_measure_univ hpq hf.aestronglyMeasurable)
+
+/-- Real-valued `L¹` norm equals the Bochner integral of the pointwise norm. -/
+theorem eLpNorm_one_toReal_eq_integral (hf : Integrable f μ) :
+    (eLpNorm f 1 μ).toReal = ∫ x, ‖f x‖ ∂μ := by
+  rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable,
+    ← ofReal_integral_norm_eq_lintegral_eNorm hf,
+    ENNReal.toReal_ofReal (integral_nonneg fun _ => norm_nonneg _)]
+
+/-- Square of the real-valued `L²` norm equals the integral of the squared pointwise norm. -/
+theorem eLpNorm_two_toReal_sq_eq_integral (hf : MemLp f 2 μ) :
+    (eLpNorm f 2 μ).toReal ^ 2 = ∫ x, ‖f x‖ ^ 2 ∂μ := by
+  have h := lp_rpow_eq_integral (by norm_num : (0 : ℝ) < 2) (by simpa using hf)
+  simpa [Real.rpow_two] using h
+
+/-- Real-valued Hölder inequality for products of norms on conjugate exponents `(p, q)`. -/
+theorem integral_norm_mul_le_eLpNorm_holder {F : Type*} [NormedAddCommGroup F]
+    {g : α → F} [ENNReal.HolderConjugate p q] (hf : MemLp f p μ) (hg : MemLp g q μ) :
+    (∫ x, ‖f x‖ * ‖g x‖ ∂μ) ≤ (eLpNorm f p μ).toReal * (eLpNorm g q μ).toReal := by
+  let _ : ENNReal.HolderTriple p q 1 := ⟨by rw [ENNReal.HolderConjugate.inv_add_inv_eq_one, inv_one]⟩
+  have hint : Integrable (fun x => ‖f x‖ * ‖g x‖) μ :=
+    (memLp_one_iff_integrable.mp (hg.norm.smul (r := 1) hf.norm)).congr
+      (ae_of_all _ fun _ => mul_comm _ _)
   have hnn : ∀ x, 0 ≤ ‖f x‖ * ‖g x‖ := fun _ => mul_nonneg (norm_nonneg _) (norm_nonneg _)
-  let _ : ENNReal.HolderTriple 2 2 1 :=
-    ⟨by rw [ENNReal.inv_two_add_inv_two, inv_one]⟩
   have heq : ENNReal.ofReal (∫ x, ‖f x‖ * ‖g x‖ ∂μ) =
       eLpNorm (fun x => ‖f x‖ • ‖g x‖) 1 μ := by
     have habs : (∫ x, ‖f x‖ * ‖g x‖ ∂μ) = ∫ x, ‖‖f x‖ * ‖g x‖‖ ∂μ :=
@@ -577,14 +661,20 @@ theorem integral_norm_mul_le_eLpNorm_two {F : Type*} [NormedAddCommGroup F]
       ← eLpNorm_one_eq_lintegral_eNorm hint.aestronglyMeasurable]
     rfl
   have hle : ENNReal.ofReal (∫ x, ‖f x‖ * ‖g x‖ ∂μ) ≤
-      eLpNorm (fun x => ‖f x‖) 2 μ * eLpNorm (fun x => ‖g x‖) 2 μ := by
+      eLpNorm (fun x => ‖f x‖) p μ * eLpNorm (fun x => ‖g x‖) q μ := by
     rw [heq]
     exact eLpNorm_smul_le_mul_eLpNorm hf.norm.aestronglyMeasurable hg.norm.aestronglyMeasurable
-  have hfin : eLpNorm (fun x => ‖f x‖) 2 μ * eLpNorm (fun x => ‖g x‖) 2 μ ≠ ⊤ :=
+  have hfin : eLpNorm (fun x => ‖f x‖) p μ * eLpNorm (fun x => ‖g x‖) q μ ≠ ⊤ :=
     ENNReal.mul_ne_top hf.norm.eLpNorm_ne_top hg.norm.eLpNorm_ne_top
   have htr := ENNReal.toReal_mono hfin hle
   rwa [ENNReal.toReal_ofReal (integral_nonneg hnn), ENNReal.toReal_mul,
     eLpNorm_norm f hf.aestronglyMeasurable, eLpNorm_norm g hg.aestronglyMeasurable] at htr
+
+/-- Real-valued `L²` Cauchy–Schwarz bound for products of norms `∫ ‖f‖ ‖g‖ dμ ≤ ‖f‖_{L²} ‖g‖_{L²}`. -/
+theorem integral_norm_mul_le_eLpNorm_two {F : Type*} [NormedAddCommGroup F]
+    {g : α → F} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
+    (∫ x, ‖f x‖ * ‖g x‖ ∂μ) ≤ (eLpNorm f 2 μ).toReal * (eLpNorm g 2 μ).toReal :=
+  integral_norm_mul_le_eLpNorm_holder hf hg
 
 @[simp]
 theorem ofReal_le_ofReal_pos_iff {a b : ℝ} (hb : 0 ≤ b) :
