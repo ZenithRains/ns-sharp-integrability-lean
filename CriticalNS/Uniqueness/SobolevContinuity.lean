@@ -79,11 +79,11 @@ theorem not_critical_at_positive {E : ℝ → ℝ} {t : ℝ} (hu : Profile E u) 
   intro hg
   choose g hm hd using hg
   have he : ENNReal.ofReal (3/2) = 3/2 := by norm_num [ENNReal.ofReal_div_of_pos]
-  have hf := (hu.2.2.2.2.1 (3/2) (by norm_num) (by norm_num)).1 t
+  have hf := (hu.continuous_lp (3/2) (by norm_num) (by norm_num)).1 t
   rw [← he] at hm
   have h := embedded_memLp (p := 3/2) (by norm_num) (by norm_num) hf hm hd
   rw [show (3:ℝ)*(3/2)/(3-3/2)=3 by norm_num, ENNReal.ofReal_ofNat] at h
-  exact hu.2.2.2.2.2.2 t ht ⟨h.aestronglyMeasurable, _, cubic_level h⟩
+  exact hu.not_weakThree t ht ⟨h.aestronglyMeasurable, _, cubic_level h⟩
 
 theorem missing_direction_at_positive {E : ℝ → ℝ} {t : ℝ} (hu : Profile E u)
     (ht : 0 < E t) :

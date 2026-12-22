@@ -1,6 +1,6 @@
 module
 
-public import CriticalNS.Foundation.Statement
+public import CriticalNS.Statement
 public import Mathlib.Algebra.GroupWithZero.Units.Fintype
 public import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.Tactic.FinCases

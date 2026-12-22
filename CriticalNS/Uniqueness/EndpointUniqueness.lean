@@ -197,9 +197,13 @@ theorem right_extension_atRest {T : ℝ} (hT : 0 < T) {u : Velocity}
   have hsq0 : (eLpNorm (u r) 2 dx).toReal ^ 2 = 0 := hzero r hr
   exact atRest_of_eLpNorm_two_toReal_zero (h2.1 r (hsub hr)) (sq_eq_zero_iff.mp hsq0)
 
-/-- 公开版第 3 页命题 1.3：弱 L³ 强连续分布解的零初值唯一性。 -/
-theorem proposition13 : Proposition13 := by
-  intro T hT u hu hw h0
+/-- **Critical Weak-`L³` Endpoint Uniqueness from Rest**:
+every weak Navier–Stokes solution on `(0, T) × 𝕋³` strongly continuous on `[0, T]` into
+`L^{3,∞}(𝕋³)` with `u(0) = 0` almost everywhere vanishes almost everywhere on `[0, T]`,
+without assuming zero spatial mean or an energy inequality. -/
+theorem uniqueness_of_continuous_weakL3 {T : ℝ} (hT : 0 < T) {u : Velocity}
+    (hu : SolvesOn (Ioo 0 T) u) (hw : ContinuousWeakThreeOn (Icc 0 T) u)
+    (h0 : AtRest (u 0)) : ∀ t ∈ Icc 0 T, AtRest (u t) := by
   have h2 := strongOn_two_Icc hw
   let S : Set ℝ := {s ∈ Icc 0 T | ∀ r ∈ Icc 0 s, AtRest (u r)}
   have h0S : (0 : ℝ) ∈ S := by
@@ -271,27 +275,27 @@ theorem proposition13 : Proposition13 := by
   rw [hs_eq_T] at hsStar_S
   exact hsStar_S.2
 
-/-- 强 L³ 连续端点推论：闭区间 [0, T] 上强 L³ 连续分布解从静止出发恒为零。 -/
+/-- Critical `L³` endpoint uniqueness from rest on `[0, T]`. -/
 theorem unique_of_strongOn_three {T : ℝ} (hT : 0 < T) {u : Velocity}
     (hu : SolvesOn (Ioo 0 T) u) (hs : Distribution.StrongOn dx (Icc 0 T) u 3)
     (h0 : AtRest (u 0)) : ∀ t ∈ Icc 0 T, AtRest (u t) :=
-  proposition13 T hT u hu (Sobolev.strongOn_weakThree hs) h0
+  uniqueness_of_continuous_weakL3 hT hu (Sobolev.strongOn_weakThree hs) h0
 
-/-- 临界 W^{1,3/2} 连续端点推论：闭区间 [0, T] 上 W^{1,3/2} 强连续分布解从静止出发恒为零。 -/
+/-- Critical `W^{1,3/2}` endpoint uniqueness from rest on `[0, T]`. -/
 theorem unique_of_strongOn_W1_three_halves {T : ℝ} (hT : 0 < T) {u : Velocity}
     (hu : SolvesOn (Ioo 0 T) u) (hs : Distribution.StrongOn dx (Icc 0 T) u (3 / 2))
     (hg : ∀ j, ∃ g : Velocity, Distribution.StrongOn dx (Icc 0 T) g (3 / 2) ∧
       ∀ t ∈ Icc 0 T, WeakPartial j (u t) (g t))
     (h0 : AtRest (u 0)) : ∀ t ∈ Icc 0 T, AtRest (u t) :=
-  proposition13 T hT u hu (Sobolev.endpoint hs hg) h0
+  uniqueness_of_continuous_weakL3 hT hu (Sobolev.endpoint hs hg) h0
 
-/-- 全直线强 L³ 连续解在有限开区间上的零初值唯一性。 -/
+/-- Global `C(ℝ; L³(𝕋³))` uniqueness from rest on `[0, T]`. -/
 theorem unique_of_continuousLp_three {T : ℝ} (hT : 0 < T) {u : Velocity}
     (hu : SolvesOn (Ioo 0 T) u) (hc : ContinuousLp 3 u)
     (h0 : AtRest (u 0)) : ∀ t ∈ Icc 0 T, AtRest (u t) :=
-  proposition13 T hT u hu (Sobolev.continuous_weakThree hc (Icc 0 T)) h0
+  uniqueness_of_continuous_weakL3 hT hu (Sobolev.continuous_weakThree hc (Icc 0 T)) h0
 
-/-- 全直线临界 W^{1,3/2} 连续解在有限开区间上的零初值唯一性。 -/
+/-- Global `C(ℝ; W^{1,3/2}(𝕋³))` critical endpoint uniqueness from rest on `[0, T]`. -/
 theorem unique_of_continuousW1p_three_halves {T : ℝ} (hT : 0 < T) {u : Velocity}
     (hu : SolvesOn (Ioo 0 T) u) (hc : ContinuousW1p (3 / 2) u)
     (h0 : AtRest (u 0)) : ∀ t ∈ Icc 0 T, AtRest (u t) :=

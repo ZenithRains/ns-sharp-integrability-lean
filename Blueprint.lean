@@ -110,7 +110,7 @@ attribute [blueprint "thm:proposition-1-3"
   (proof := /-- At any rest time $t_0 \in [0,T)$, right-continuity in $L^{3,\infty}$ makes $\|u(\tau)\|_{L^{3,\infty}} = \|u(\tau) - u(t_0)\|_{L^{3,\infty}}$
   small enough on $[t_0, t_0 + \delta]$ that the trilinear convective bound absorbs into $2\int_{t_0}^t \|\mathbb{P}u\|_{L^2}^2$ in the
   $\dot H^{-1}$ energy balance, forcing $\mathbb{P}u = 0$ and hence $u = 0$ across $[0,T]$ by connectedness. -/)]
-  CriticalNS.proposition13
+  CriticalNS.uniqueness_of_continuous_weakL3
 
 attribute [blueprint "cor:critical-w1p-uniqueness"
   (title := "Critical $W^{1,3/2}$ and $L^3$ Uniqueness from Rest")
@@ -301,7 +301,7 @@ attribute [blueprint "thm:theorem-1-2"
   such that $\operatorname{supp}\operatorname{curl} u(t) \subseteq \overline{\{x \in \mathbb{T}^3 : \mathrm{dist}(x, x_0) < c\sqrt{E(t)}\}}$ for all $t \in \mathbb{R}$. -/)
   (proof := /-- Runs the inductive construction with $\mathrm{Pace.cubic}$ centered at the origin (\texttt{Scheme.construct}), closes the series via
   \texttt{Iterates.localized} and \texttt{WeakTimeEquation.stage\_residual}, and translates spatially to $x_0$. -/)]
-  CriticalNS.theorem12
+  CriticalNS.exists_localized_prescribed_energy
 
 attribute [blueprint "thm:theorem-1-1"
   (title := "Theorem 1.1: Sharp Spatial Integrability for Navier-Stokes Nonuniqueness")
@@ -312,7 +312,7 @@ attribute [blueprint "thm:theorem-1-1"
   weak $L^{3,\infty}(\mathbb{T}^3)$ at every time $t$ with $E(t) > 0$. -/)
   (proof := /-- Deduces Lipschitz continuity of $E$ from smoothness and compact support, chooses a valid localization factor $b \le 1$ via
   \texttt{small\_coefficient}, and applies Theorem 1.2. -/)]
-  CriticalNS.theorem11
+  CriticalNS.exists_prescribed_energy
 
 attribute [blueprint "thm:localized-distribution"
   (title := "Joint Vorticity Localization and Sharp Superlevel Tail Rate")
@@ -323,7 +323,7 @@ attribute [blueprint "thm:localized-distribution"
   superlevel rate $\mathrm{DistributionRate}(E, u, a_*)$ with $a_* = \mathrm{Slow.tailCoefficient}(\gamma_1, 28) > 0$. -/)
   (proof := /-- Runs the unified inductive construction with $\mathrm{Pace.logarithmic}$ and $N \ge 28$, combining \texttt{Iterates.localized}
   and \texttt{Iterates.distribution} on the same limit field. -/)]
-  CriticalNS.localized_with_distribution
+  CriticalNS.localized_with_superlevel_rate
 
 attribute [blueprint "thm:proposition-4-2"
   (title := "Proposition 4.2: Quantitative Near-Weak-$L^3$ Superlevel Bounds")
@@ -333,7 +333,7 @@ attribute [blueprint "thm:proposition-4-2"
   while at every time $t$ with $E(t) > 0$ there exists a sequence $r_j \to \infty$ (which may depend on $t$) with
   $r_j^3 |\{|u(t)| > r_j\}| \ge \exp\bigl(c\sqrt{\log r_j \log\log r_j}\bigr)$. -/)
   (proof := /-- Specializes \texttt{localized\_with\_distribution} to smooth compactly supported $E$ with $c = a_*/2$ and $H = 2a_*$. -/)]
-  CriticalNS.proposition42
+  CriticalNS.exists_quantitative_superlevel_bounds
 
 attribute [blueprint "cor:zero-trace-continuum"
   (title := "Zero-Initial-Trace Nonuniqueness, Energy Inequality Failure and Continuum Orbits")

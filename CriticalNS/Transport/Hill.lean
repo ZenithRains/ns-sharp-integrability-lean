@@ -1,6 +1,6 @@
 module
 
-public import CriticalNS.Foundation.Statement
+public import CriticalNS.Statement
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Tactic.Linarith

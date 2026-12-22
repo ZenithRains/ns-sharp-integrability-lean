@@ -84,7 +84,7 @@ theorem eventual_local_grid (hE : LipEnergy E) (hd : 0 < d) (hc : 0 < c)
         HasLocalGrid n (k-j) E (gapAt E u b a) c b a D (wavelength D j) (pace.ρ N n)
           (pace.cellPrice d N n) (pace.cellPrice d N n * wavelength D k) hD k T
           (amplitudePrice C) p hκ' ρ₀ α β v F := by
-  obtain ⟨K,hK⟩ := hE.2.2
+  obtain ⟨K,hK⟩ := hE.lipschitz
   filter_upwards [eventual_actual_cells (pace := pace) hE hd hc hsmall,pace.eventually_η_small γ₁_pos,
     pace.eventually_scaled_lip hK hd γ₁_pos.le (by norm_num [γ₁])] with N hall hs he
   intro n l D hD b a R

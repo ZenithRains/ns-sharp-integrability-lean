@@ -209,7 +209,6 @@ public import CriticalNS.Foundation.Series
 public import CriticalNS.Foundation.SliceDivergence
 public import CriticalNS.Foundation.SobolevApprox
 public import CriticalNS.Foundation.SobolevLimit
-public import CriticalNS.Foundation.Statement
 public import CriticalNS.Foundation.TailMoment
 public import CriticalNS.Foundation.Tests
 public import CriticalNS.Foundation.TorusAxis
@@ -505,6 +504,7 @@ public import CriticalNS.Scales.TailLog
 public import CriticalNS.Scales.TailSeries
 public import CriticalNS.Scales.ThreeExponent
 public import CriticalNS.Scales.Units
+public import CriticalNS.Statement
 public import CriticalNS.Transport
 public import CriticalNS.Transport.AmplitudeRate
 public import CriticalNS.Transport.AnnularEstimates

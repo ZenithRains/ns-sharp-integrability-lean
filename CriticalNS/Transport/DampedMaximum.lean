@@ -1,6 +1,6 @@
 module
 
-public import CriticalNS.Foundation.Statement
+public import CriticalNS.Statement
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.Deriv.Pow

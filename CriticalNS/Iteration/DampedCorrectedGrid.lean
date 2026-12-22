@@ -79,7 +79,7 @@ theorem eventual_corrected_step (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
   filter_upwards [eventual_step_prices (pace := pace) hE hc K.coe_nonneg hT hC hp hκ₀ hκ hρ,
     eventual_remainder_geometry (pace := pace) hE hc,pace.eventually_η_small γ₁_pos,
     pace.eventually_scaled_lip hK hd γ₁_pos.le (by norm_num [γ₁]),
-    travelBudget_eventual (pace := pace) hE.1 K hc hd 2] with N hpr hgeo hη he hw
+    travelBudget_eventual (pace := pace) hE.nonneg K hc hd 2] with N hpr hgeo hη he hw
   intro n k j d₀ α β d b a l D hD ℓ hh I S U r P A₀ R₀ P₀ Q₀ J M hℓ hℓ' hd₀ hab
     W H A F z v v' F₀ e gap₀ μ h g htop hz hbase heF hf hs V X Y Z hX heV heT u u'
   have hb := pace.B_pos N n
@@ -96,7 +96,7 @@ theorem eventual_corrected_step (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
   have hJ := errorConstant_nonneg hm (le_refl 0)
     (longConstant_nonneg (pace.B_ge_one N n) hA hp hκ₀ hκ hρ S none) 0
   obtain ⟨hq,hδ,hR,hℓR,hx⟩ := hgeo n
-  have hfilter := h.filtered_price g hz hE.1 hK hbound hc hb ha hl heq (wavelength_pos hD k)
+  have hfilter := h.filtered_price g hz hE.nonneg hK hbound hc hb ha hl heq (wavelength_pos hD k)
     (hη n) hr (pace.ρ_le_one N n) hP hC (hw n).1 (gridBand_pos hd₀ j) (he n) htop hbase (hw n).2 heF hf hs
   have hres := h.corrected_price g hE hK hc hsmall (pace.B_ge_one N n) hl heq ha (η_pos hb γ₁)
     hq hδ hℓ hR (hℓR _ hℓ'.le) hx hρ hP₀ hQ₀ hJ Z hX hab heV heT hfilter

@@ -74,7 +74,7 @@ theorem temporal_pair_le (hu : SolvesOn univ u) (hpq : Real.HolderConjugate p q)
   have hp₁ : 1 ≤ ENNReal.ofReal p := by simpa using ENNReal.ofReal_le_ofReal hpq.lt.le
   have hp₂ : 1 ≤ ENNReal.ofReal (2*p) := by simpa using ENNReal.ofReal_le_ofReal hp
   refine tested_lip (continuous_pair hc hp hw) (fun ψ hψ => ?_) x y
-  obtain ⟨hi,he⟩ := hu.2.2 _ (hψ.test_vector hw) (test_solenoidal _ hw hd)
+  obtain ⟨hi,he⟩ := hu.momentum _ (hψ.test_vector hw) (test_solenoidal _ hw hd)
   rw [timeSpace,Measure.restrict_univ] at hi he
   rw [integral_prod _ hi] at he
   apply hψ.integral_estimate (continuous_pair hc hp hw) hi.integral_prod_left he

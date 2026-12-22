@@ -23,8 +23,8 @@ open Pulse Energy
 variable {E : ℝ → ℝ} {g d t b a r v v' η' : ℝ} {N n : ℕ}
 
 theorem le_supEnergy (hE : LipEnergy E) (t : ℝ) : E t ≤ supEnergy E := by
-  obtain ⟨_,hl⟩ := hE.2.2
-  obtain ⟨C,hC⟩ := hE.2.1.exists_bound_of_continuous hl.continuous
+  obtain ⟨_,hl⟩ := hE.lipschitz
+  obtain ⟨C,hC⟩ := hE.compact_support.exists_bound_of_continuous hl.continuous
   have hb : BddAbove (range (fun s => |E s|)) := by
     refine ⟨C, ?_⟩
     rintro _ ⟨s, rfl⟩
@@ -32,10 +32,10 @@ theorem le_supEnergy (hE : LipEnergy E) (t : ℝ) : E t ≤ supEnergy E := by
   exact (le_abs_self _).trans (le_ciSup hb t)
 
 theorem start_pos (hE : LipEnergy E) : 0 < 1 + supEnergy E := by
-  linarith [le_supEnergy hE 0, hE.1 0]
+  linarith [le_supEnergy hE 0, hE.nonneg 0]
 
 theorem support_bound (hE : LipEnergy E) : ∃ T : ℝ, 1 ≤ T ∧ ∀ t, E t ≠ 0 → |t| ≤ T-1 := by
-  obtain ⟨R,hR⟩ := hE.2.1.isBounded.subset_closedBall 0
+  obtain ⟨R,hR⟩ := hE.compact_support.isBounded.subset_closedBall 0
   refine ⟨1 + max R 0, by linarith [le_max_right R (0:ℝ)], ?_⟩
   intro t ht
   have hs : t ∈ tsupport E := subset_closure (show t ∈ Function.support E from ht)
@@ -60,7 +60,7 @@ def gap (r a v : ℝ) : Prop :=
 
 theorem initial_gap (hE : LipEnergy E) (t : ℝ) : gap (E t) (1 + supEnergy E) 0 := by
   exact ⟨fun _ => rfl, by simp,
-    by linarith [le_supEnergy hE t, hE.1 t]⟩
+    by linarith [le_supEnergy hE t, hE.nonneg t]⟩
 
 theorem gap_scaled (ha : 0 < a) (h : gap r a v) :
     min (r/a) 1 ≤ (r-v)/a ∧ (r-v)/a ≤ 10 ∧ (r/a ≤ 2 → (r-v)/a = r/a) := by
@@ -107,7 +107,7 @@ theorem gap_to_closure (hE : LipEnergy E) (hd : 0 < d) {u : Velocity}
     (h : gap (E t) (δ d g N n) (energy u t)) :
     0 ≤ E t - energy u t ∧ E t - energy u t ≤ 10 * (B N n * L d g N n) := by
   rw [B_mul_L]
-  exact ⟨(le_min (hE.1 t) (δ_pos hd g N n).le).trans h.2.1, h.2.2⟩
+  exact ⟨(le_min (hE.nonneg t) (δ_pos hd g N n).le).trans h.2.1, h.2.2⟩
 
 
 /-- 任意 s，包含保留时间区间之外的情形。主项和补偿项用同一组时间格。

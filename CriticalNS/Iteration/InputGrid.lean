@@ -47,7 +47,7 @@ theorem eventual_input_grid (hE : LipEnergy E) (hd : 0 < d) (hc : 0 < c)
         HasLocalGrid n (k-j) E (gapAt E (projectVelocity W) b a) c b a D (wavelength D j) (pace.ρ N n)
           (pace.cellPrice d N n) (pace.cellPrice d N n * wavelength D k) hD k T
           (amplitudePrice C) p hκ' ρ₀ α β v (rescaledResidual b l F) := by
-  obtain ⟨_,hK⟩ := hE.2.2
+  obtain ⟨_,hK⟩ := hE.lipschitz
   filter_upwards [eventual_local_grid (pace := pace) hE hd hc hsmall hT hbound hC hp hκ hκ' hρ₀] with N hN
   intro n l D hD b a R
   obtain ⟨k,j,hj,hk,hℓ,hℓ',h₁,h₂,h₃,hgrid⟩ := hN n

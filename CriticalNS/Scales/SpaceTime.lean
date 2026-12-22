@@ -63,7 +63,7 @@ end
 variable {v : ℕ → Velocity} {u : Velocity} {E : ℝ → ℝ}
 
 theorem LipEnergy.integrable (h : LipEnergy E) : Integrable E := by
-  obtain ⟨_, hc, _, hL⟩ := h
+  obtain ⟨_, hc, ⟨_, hL⟩⟩ := h
   exact hL.continuous.integrable_of_hasCompactSupport hc
 
 theorem memLp_spaceTime (hE : Integrable E)

@@ -144,7 +144,7 @@ theorem LocatedInput.localres (h : LocatedInput n E c a W H)
   exact z.local_remainder_price hm n hE hc hb ha hq h₀ hℓ (hR t) hr (hℓR t) (hx t)
     K.coe_nonneg hρ hP hQ hJ hv₀ hμ hdiv
     (rescaledVelocity_laplace hb₀ hl (h.trace.leray.smooth _) (g.laplace _))
-    (h.rescaled_curl hb₀ hl heq t) (g.rescaled_energy hE.1 hb₀ hl heq t)
+    (h.rescaled_curl hb₀ hl heq t) (g.rescaled_energy hE.nonneg hb₀ hl heq t)
     (hq₀ t) hev (he t hm) (heT t) hu
     (moving_projected_at n hE hc hsmall hb₀ ha hq hδ α β hz hR₀ hD hD') hy
 

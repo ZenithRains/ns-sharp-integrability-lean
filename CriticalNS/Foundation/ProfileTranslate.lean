@@ -71,13 +71,13 @@ theorem timeSpace_translate_pair {f : ℝ × Torus → ℝ}
 
 theorem SolvesOn.translate (h : SolvesOn I u) (a : Torus) :
     SolvesOn I (fun t x => u t (x+a)) := by
-  refine ⟨h.1.translate a,?_,?_⟩
+  refine ⟨h.local_l2.translate a,?_,?_⟩
   · intro ψ hψ
     rw [divPair_translate]
-    exact timeSpace_translate_pair (h.2.1 _ (hψ.translate (-a))) a
+    exact timeSpace_translate_pair (h.div_free _ (hψ.translate (-a))) a
   · intro φ hφ hd
     rw [momentumPair_translate]
-    exact timeSpace_translate_pair (h.2.2 _ (hφ.translate (-a)) (hd.translate (-a))) a
+    exact timeSpace_translate_pair (h.momentum _ (hφ.translate (-a)) (hd.translate (-a))) a
 
 theorem MeanZero.translate (h : MeanZero u) (a : Torus) :
     MeanZero (fun t x => u t (x+a)) := by
@@ -170,12 +170,16 @@ theorem Profile.at_center (h : Profile E u)
 
 theorem localized_of_centered
     (h : ∀ E : ℝ → ℝ, LipEnergy E → ∀ c : ℝ, 0 < c →
-      c * Real.sqrt (1 + supEnergy E) < 1/40 →
+      c * Real.sqrt (1 + supEnergy E) < 1 / 40 →
       ∃ u : Velocity, Profile E u ∧
-        ∀ t, curlSupport (u t) ⊆ closure {x | flatDist x 0 < c * Real.sqrt (E t)}) :
-    Theorem12 := by
-  intro E hE x₀ c hc hs
-  obtain ⟨u,hu,hcurl⟩ := h E hE c hc hs
-  exact ⟨_,hu.at_center hcurl x₀⟩
+        ∀ t, curlSupport (u t) ⊆ closure {x | flatDist x 0 < c * Real.sqrt (E t)})
+    (E : ℝ → ℝ) (hE : LipEnergy E) (x₀ : Torus) {c : ℝ} (hc : 0 < c) :
+    ∃ u : Velocity, Profile E u ∧
+      ∀ t, curlSupport (u t) ⊆ closure {x | flatDist x x₀ < c * Real.sqrt (E t)} := by
+  obtain ⟨b, hb, hbc, hs⟩ := small_coefficient (1 + supEnergy E) c hc
+  obtain ⟨u, hu, hcurl⟩ := h E hE b hb hs
+  obtain ⟨hu', hcurl'⟩ := hu.at_center hcurl x₀
+  refine ⟨_, hu', fun t => (hcurl' t).trans (closure_mono ?_)⟩
+  exact fun _ hx => lt_of_lt_of_le hx (mul_le_mul_of_nonneg_right hbc (Real.sqrt_nonneg _))
 
 end CriticalNS

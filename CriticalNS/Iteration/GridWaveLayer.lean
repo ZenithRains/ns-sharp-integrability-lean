@@ -59,7 +59,7 @@ theorem eventual_grid_layer (hE : LipEnergy E) (hK : LipschitzWith K E) (hc : 0 
       ∀ t, ∀ i ∈ openOrbits b z t,
         dist (gridCenter D Q w b q e g z i t) (X i t) ≤ ℓ + 4*τ b/3*(F * b^((19/20:ℝ))) := by
   filter_upwards [eventual_grid_geometry (pace := pace) d Q, eventual_grid_drift (pace := pace) hF,
-    travelBudget_eventual (pace := pace) hE.1 K hc hd Q, pace.eventually_η_small γ₁_pos,
+    travelBudget_eventual (pace := pace) hE.nonneg K hc hd Q, pace.eventually_η_small γ₁_pos,
     pace.eventually_scaled_lip hK hd γ₁_pos.le (by norm_num [γ₁])]
     with N hgeo hdrift ht hη he
   intro n k ℓ W Y V G old w K₀ l a b D J q e g z X M M' wave
@@ -94,7 +94,7 @@ theorem eventual_grid_layer (hE : LipEnergy E) (hK : LipschitzWith K E) (hc : 0 
       CenterMotion D⁻¹ (gridWindow b i) V (gridAmplitude Q w b q e g z i) (gridDir z i) (X i) := by
     simpa only [D,one_div,inv_inv] using hx i hi
   have hm : 0 ≤ F * b^((19/20:ℝ)) := mul_nonneg hF (Real.rpow_pos_of_pos hb _).le
-  have hh := grid_input_local hE.1 hK hc hb' ha (one_div_pos.mpr hl) (ht n).1 hw hg hA
+  have hh := grid_input_local hE.nonneg hK hc hb' ha (one_div_pos.mpr hl) (ht n).1 hw hg hA
     hlow hbase ((ht n).2 t) hk hrot hℓ hy hm (hdrift n) hX (fun _ _ s _ => hV s _)
   simpa only [M,D,one_div,inv_inv] using hh
 

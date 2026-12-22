@@ -36,7 +36,7 @@ theorem Profile.translatedL2_joint (hu : Profile E u) :
     refine continuous_iff_continuousAt.mpr fun t => ?_
     apply tendsto_iff_edist_tendsto_0.mpr
     simpa only [Lp.edist_toLp_toLp, ENNReal.ofReal_ofNat] using
-      (hu.2.2.2.2.1 2 (by norm_num) (by norm_num)).2 t
+      (hu.continuous_lp 2 (by norm_num) (by norm_num)).2 t
   exact continuous_translation_family (v := fun z : ℝ × Torus => u z.1)
     (a := Prod.snd) (by norm_num : (2:ℝ≥0∞) ≠ ∞) (fun z => hu.memLp_two z.1)
     (hc.comp continuous_fst) continuous_snd
@@ -46,9 +46,9 @@ theorem Profile.translation_orbit (hu : Profile E u) (ht : 0 < E t) :
     S ⊆ profileSlices E t ∧ IsCompact S ∧ IsPathConnected S ∧
       Cardinal.continuum ≤ Cardinal.mk S := by
   have hc := translatedL2_continuous (hu.memLp_two t)
-  have he : 0 < energy u t := (hu.2.2.1 t).symm ▸ ht
+  have he : 0 < energy u t := (hu.energy_eq t).symm ▸ ht
   refine ⟨?_,isCompact_range hc,isPathConnected_range hc,
-    continuum_le_translation_orbit (hu.memLp_two t) (hu.2.1 t) he⟩
+    continuum_le_translation_orbit (hu.memLp_two t) (hu.mean_zero t) he⟩
   rintro _ ⟨a,rfl⟩
   exact ⟨_,hu.translate a,translatedL2_ae (hu.memLp_two t) a⟩
 

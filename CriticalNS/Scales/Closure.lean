@@ -166,7 +166,7 @@ theorem localized_of_increments {dw : Axis → ℕ → Velocity} {x₀ : Torus} 
   refine ⟨⟨h2.solves hE.integrable hm (fun n t => sub_nonneg.mp (hg n t).1) hd h0 hres,
     fun t => (h2.strong_two t).mean (by norm_num) (fun n => hmean n t), he,
     timeSupport_of_energy (fun t => (h2.strong_two t).2.1) he, ?_, ?_,
-    fun t ht => h2.rough hB hL hr hC hi (hpeak t ht)⟩, h2.localized hc hE.1 he hs⟩
+    fun t ht => h2.rough hB hL hr hC hi (hpeak t ht)⟩, h2.localized hc hE.nonneg he hs⟩
   · intro q h1 h3
     rcases le_total q 2 with h | h
     · exact ((h2.mono h).limit h1).1

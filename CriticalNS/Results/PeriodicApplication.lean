@@ -32,7 +32,7 @@ theorem bump_positive_on (hT : 0 < T) (hu : Profile (exampleEnergy T) u)
   have h : exampleEnergy T t ≠ 0 := by
     rw [← Function.mem_support,exampleEnergy_support hT]
     exact ht
-  rw [hu.2.2.1 t,hu.rest_iff]
+  rw [hu.energy_eq t,hu.rest_iff]
   exact ⟨lt_of_le_of_ne (exampleEnergy_nonneg T t) (Ne.symm h),h⟩
 
 theorem bump_violates_trace (hT : 0 < T) (hu : Profile (exampleEnergy T) u)
@@ -63,15 +63,15 @@ theorem periodic_zero_trace_pair (hT : 0 < T) :
       (∀ t ∈ Ioo (T/4) (3*T/4), ¬ (u t =ᵐ[dx] v t)) ∧
       (∀ D : ℝ → ℝ, (∀ᵐ t ∂volume.restrict (Ioo 0 T), 0 ≤ D t) →
         ¬ ∀ᵐ t ∂volume.restrict (Ioo 0 T), energy u t + D t ≤ energy u 0) := by
-  obtain ⟨u,hu,h₀,_⟩ := theorem11_bump_example hT
+  obtain ⟨u,hu,h₀,_⟩ := exists_bump_solution hT
   have hrest : AtRest (u T) := by
     rw [hu.rest_iff,← not_ne_iff,← Function.mem_support,exampleEnergy_support hT]
     exact fun h => by linarith [h.2]
-  refine ⟨u,0,hu.1.restrict _,solvesOn_zero _,h₀,EventuallyEq.rfl,hrest,EventuallyEq.rfl,
+  refine ⟨u,0,hu.solves.restrict _,solvesOn_zero _,h₀,EventuallyEq.rfl,hrest,EventuallyEq.rfl,
     ?_,fun t ht => (bump_positive_on hT hu ht).2,fun _ => bump_violates_trace hT hu h₀⟩
   intro q hq hq'
   have : Fact (1 ≤ ENNReal.ofReal q) := ⟨by simpa using ENNReal.ofReal_le_ofReal hq⟩
-  obtain ⟨a,ha⟩ := (hu.2.2.2.2.1 q hq hq').as_path (Icc 0 T)
+  obtain ⟨a,ha⟩ := (hu.continuous_lp q hq hq').as_path (Icc 0 T)
   obtain ⟨b,hb⟩ := (continuousLp_zero q).as_path (Icc 0 T)
   refine ⟨a,b,ha,hb,?_⟩
   intro t ht heq

@@ -43,7 +43,7 @@ theorem Stage.gap_bound {pace : Pace} (s : Stage pace E c N n) (hE : LipEnergy E
     0 ≤ E t - energy s.velocity t ∧
       E t - energy s.velocity t ≤ 10 * pace.δ (1+supEnergy E) γ₁ N n := by
   obtain ⟨_,hi,hl⟩ := s.physical.energy_gap t
-  exact ⟨(le_min (hE.1 t) (pace.δ_pos (start_pos hE) γ₁ N n).le).trans hi,hl⟩
+  exact ⟨(le_min (hE.nonneg t) (pace.δ_pos (start_pos hE) γ₁ N n).le).trans hi,hl⟩
 
 theorem Stage.mean_zero {pace : Pace} (s : Stage pace E c N n) : MeanZero s.velocity :=
   fun t => integral_leray (s.located.trace.smooth t)

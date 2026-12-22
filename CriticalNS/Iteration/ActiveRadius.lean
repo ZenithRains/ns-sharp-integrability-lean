@@ -34,7 +34,7 @@ theorem active_radius_step (hE : LipEnergy E) (hc : 0 < c) (N n : ℕ) (t : ℝ)
   have ha := pace.δ_pos hd γ₁ N n
   exact (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt (div_le_div_of_nonneg_left
     (by positivity : 0 ≤ 2*c^2) ha (pace.δ_le_start hd γ₁_pos.le N n))) hb.le).trans
-    (radius_active hE.1 hc hb ha ht)
+    (radius_active hE.nonneg hc hb ha ht)
 
 theorem two_sqrt_le_active (hb : 0 < b) (hκ : 0 < κ) (hk : (2/κ)^2 ≤ b)
     (hr : κ*b ≤ R) : 2*√b ≤ R := by

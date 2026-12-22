@@ -48,7 +48,10 @@ theorem exampleEnergy_midpoint (hT : 0 < T) : exampleEnergy T (T/2) = Real.exp (
   rw [exampleEnergy,show 4*(T/2)/T-2 = 0 by field_simp; ring]
   norm_num [expNegInvGlue]
 
-theorem bump_example (h : Theorem11) (hT : 0 < T) :
+theorem bump_example
+    (h : ∀ E : ℝ → ℝ, (∀ t, 0 ≤ E t) → ContDiff ℝ ∞ E → HasCompactSupport E →
+      ∃ u : Velocity, Profile E u)
+    (hT : 0 < T) :
     ∃ u : Velocity, Profile (exampleEnergy T) u ∧ AtRest (u 0) ∧
       energy u (T/2) = Real.exp (-1) ∧ timeSupport u = Icc (T/4) (3*T/4) ∧
       IsCompact (timeSupport u) ∧ timeSupport u ⊆ Ioo 0 T := by
@@ -56,8 +59,8 @@ theorem bump_example (h : Theorem11) (hT : 0 < T) :
     rw [HasCompactSupport,exampleEnergy_tsupport hT]
     exact isCompact_Icc
   obtain ⟨u,hu⟩ := h _ (exampleEnergy_nonneg T) (exampleEnergy_smooth T) hK
-  have hs := hu.2.2.2.1.trans (exampleEnergy_tsupport hT)
-  refine ⟨u,hu,(hu.rest_iff 0).mpr ?_,(hu.2.2.1 _).trans (exampleEnergy_midpoint hT),hs,?_⟩
+  have hs := hu.timeSupport_eq.trans (exampleEnergy_tsupport hT)
+  refine ⟨u,hu,(hu.rest_iff 0).mpr ?_,(hu.energy_eq _).trans (exampleEnergy_midpoint hT),hs,?_⟩
   · apply Function.notMem_support.mp
     rw [exampleEnergy_support hT]
     exact fun h => (show 0 ≤ T/4 by linarith).not_gt h.1

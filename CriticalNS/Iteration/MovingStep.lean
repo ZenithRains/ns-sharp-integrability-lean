@@ -39,8 +39,8 @@ theorem moving_cut (n : ℕ) (hE : LipEnergy E) (hc : 0 < c)
     (hq : 0 < q) (hδ : a*q ≤ 1+supEnergy E) (u v : ℝ) :
     let r := relativeRadius (b/a) (extendedRadius E c b a q)
     MovingCut u v (1/40) r (deriv r) (movingGate n E c b a q) (movingSlope n E c b a q) := by
-  obtain ⟨K,hK⟩ := hE.2.2
-  obtain ⟨H,hH⟩ := gateTime_lipschitz hE.1 hK hb ha hq
+  obtain ⟨K,hK⟩ := hE.lipschitz
+  obtain ⟨H,hH⟩ := gateTime_lipschitz hE.nonneg hK hb ha hq
   exact layer_moving n
     (fun t => let h := extendedRadius_floor hc hb ha hq E t; h.1.trans_le h.2)
     (fun t => let h := extendedRadius_upper hE hc hsmall hb ha hδ t; h.1.trans h.2.le)

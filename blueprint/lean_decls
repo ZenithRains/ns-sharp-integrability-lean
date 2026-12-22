@@ -5,7 +5,7 @@ CriticalNS.Fourier.FiniteSymbol.vector_weakPartial
 CriticalNS.Sobolev.embedding
 CriticalNS.Distribution.flux_pairing_le
 CriticalNS.negative_energy_balance
-CriticalNS.proposition13
+CriticalNS.uniqueness_of_continuous_weakL3
 CriticalNS.unique_of_continuousW1p_three_halves
 CriticalNS.Pace
 CriticalNS.localized_of_increments
@@ -23,8 +23,8 @@ CriticalNS.Scheme.StepEquation.localAt
 CriticalNS.Scheme.Stage
 CriticalNS.Scheme.eventual_stage_step
 CriticalNS.Slow.tails
-CriticalNS.theorem12
-CriticalNS.theorem11
-CriticalNS.localized_with_distribution
-CriticalNS.proposition42
+CriticalNS.exists_localized_prescribed_energy
+CriticalNS.exists_prescribed_energy
+CriticalNS.localized_with_superlevel_rate
+CriticalNS.exists_quantitative_superlevel_bounds
 CriticalNS.periodic_zero_trace_pair

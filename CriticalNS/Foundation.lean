@@ -1,5 +1,6 @@
 module
 
+public import CriticalNS.Statement
 public import CriticalNS.Foundation.BandPotential
 public import CriticalNS.Foundation.Chart
 public import CriticalNS.Foundation.CoreGeometry
@@ -25,7 +26,6 @@ public import CriticalNS.Foundation.Series
 public import CriticalNS.Foundation.SliceDivergence
 public import CriticalNS.Foundation.SobolevApprox
 public import CriticalNS.Foundation.SobolevLimit
-public import CriticalNS.Foundation.Statement
 public import CriticalNS.Foundation.TailMoment
 public import CriticalNS.Foundation.Tests
 public import CriticalNS.Foundation.TorusAxis

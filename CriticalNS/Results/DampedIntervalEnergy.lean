@@ -106,7 +106,7 @@ theorem joinedEnergy_lipEnergy (hT : 0 ≤ T) (hK : LipschitzOnWith K E (Icc 0 T
     LipEnergy (joinedEnergy hT (joinSlope T K E) E) :=
   ⟨joinedEnergy_nonneg _ _ _,HasCompactSupport.of_support_subset_isCompact isCompact_Icc
     ((joinedEnergy_support hT (joinSlope_left T K E) (joinSlope_right T K E)).trans
-      Ioo_subset_Icc_self),_,joinedEnergy_lipschitz hT hK (le_max_left _ _)⟩
+      Ioo_subset_Icc_self),⟨_,joinedEnergy_lipschitz hT hK (le_max_left _ _)⟩⟩
 
 /-- 从闭区间内侧到两个端点都能取到正的零能量宽度。 -/
 def VanishesNearEndpoints (T : ℝ) (E : ℝ → ℝ) : Prop :=

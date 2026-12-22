@@ -90,7 +90,7 @@ theorem advectionBase_of_shell (n : ℕ) (hR : 0 < R) (hr : R ≤ D/40) (hb : 0 
     rw [← layer_zero]
     exact lt_of_le_of_lt (div_le_div_of_nonneg_right ((layer_strict n hR).monotone zero_le_one)
       (by linarith)) hx
-  · rw [energy_radius_eq hE.1 hc hb,← hs] at he
+  · rw [energy_radius_eq hE.nonneg hc hb,← hs] at he
     rw [div_div]
     exact he.trans (mul_le_mul_of_nonneg_right
       (div_le_div_of_nonneg_right (Real.sqrt_le_sqrt (le_supEnergy hE _)) (by positivity)) hR.le)

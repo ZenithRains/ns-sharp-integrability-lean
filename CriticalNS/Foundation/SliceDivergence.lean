@@ -56,7 +56,7 @@ theorem SolvesOn.solenoidal_slice (h : SolvesOn univ u)
   have ha : ∀ᵐ t, P t = 0 := by
     refine ae_eq_zero_of_integral_contDiff_smul_eq_zero hc.locallyIntegrable ?_
     intro f hf hs
-    obtain ⟨hi,hz⟩ := h.2.1 _ (smooth_time_scalar_test hf hs hψ)
+    obtain ⟨hi,hz⟩ := h.div_free _ (smooth_time_scalar_test hf hs hψ)
     rw [timeSpace,Measure.restrict_univ] at hi hz
     rw [integral_prod _ hi] at hz
     refine Eq.trans (integral_congr_ae (ae_of_all _ fun r => ?_)) hz
@@ -67,6 +67,6 @@ theorem SolvesOn.solenoidal_slice (h : SolvesOn univ u)
 
 theorem Profile.solenoidal_slice (h : Profile E u) (t : ℝ) (hψ : SmoothScalar ψ) :
     (∫ x, ∑ i, u t x i * partialX i ψ x ∂dx) = 0 :=
-  h.1.solenoidal_slice (h.2.2.2.2.1 1 le_rfl (by norm_num)) le_rfl t hψ
+  h.solves.solenoidal_slice (h.continuous_lp 1 le_rfl (by norm_num)) le_rfl t hψ
 
 end CriticalNS

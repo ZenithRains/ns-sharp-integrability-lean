@@ -113,7 +113,7 @@ theorem radius_both (n : ℕ) (hE : LipEnergy E) (hc : 0 < c) (hb : 0 < b)
     (∫ z in {z | flatDist z 0 ≤ R/D}, ‖u z‖ ∂boxVolume D⁻¹) ≤ √(π * 4 / 3 * A) * R^2 ∧
       ∀ x, layer n R 2 ≤ D * flatDist x 0 →
         ‖u x‖ + R * ‖spatialGradient D u x‖ ≤ outerConstant n * √A / R := by
-  rw [energy_radius_eq hE.1 hc hb,← hr] at he
+  rw [energy_radius_eq hE.nonneg hc hb,← hr] at he
   have hs' : R/D < 1/2 := (div_lt_iff₀ hD).mpr (by linarith)
   refine ⟨vradius hD hR hs' hu.continuous (by positivity) he,fun x hx => ?_⟩
   rw [physicalEnergy_eq hD] at he

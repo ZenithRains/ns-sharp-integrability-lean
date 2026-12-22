@@ -1,6 +1,6 @@
 module
 
-public import CriticalNS.Foundation.Statement
+public import CriticalNS.Statement
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity

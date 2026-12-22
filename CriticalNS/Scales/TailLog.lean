@@ -17,7 +17,7 @@ open scoped Real Topology
 
 variable {κ x R : ℝ}
 
-def logWeight (R : ℝ) := √(Real.log R * Real.log (Real.log R))
+abbrev logWeight (R : ℝ) : ℝ := CriticalNS.logWeight R
 
 def logGap (κ R : ℝ) := κ * √(Real.log (Real.log R) / Real.log R)
 
@@ -45,7 +45,7 @@ theorem logGap_mul (κ : ℝ) (hx : 1 < Real.log R) :
   have hx₀ := zero_lt_one.trans hx
   have hy := Real.log_pos hx
   have hs := Real.sqrt_pos.mpr hx₀
-  rw [logGap,logWeight,Real.sqrt_div hy.le, Real.sqrt_mul hx₀.le]
+  rw [logGap,logWeight,CriticalNS.logWeight,Real.sqrt_div hy.le, Real.sqrt_mul hx₀.le]
   constructor
   · field_simp
     rw [Real.sq_sqrt hx₀.le]

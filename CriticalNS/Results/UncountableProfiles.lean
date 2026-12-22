@@ -93,8 +93,8 @@ def profileSlices (E : ℝ → ℝ) (t : ℝ) : Set (Lp Vec 2 dx) :=
 
 theorem Profile.continuum_slices (h : Profile E u) (ht : 0 < E t) :
     Cardinal.continuum ≤ Cardinal.mk (profileSlices E t) := by
-  have he : 0 < energy u t := (h.2.2.1 t).symm ▸ ht
-  refine (continuum_le_translation_orbit (h.memLp_two t) (h.2.1 t) he).trans
+  have he : 0 < energy u t := (h.energy_eq t).symm ▸ ht
+  refine (continuum_le_translation_orbit (h.memLp_two t) (h.mean_zero t) he).trans
     (Cardinal.mk_le_mk_of_subset ?_)
   rintro _ ⟨a,rfl⟩
   exact ⟨_,h.translate a,translatedL2_ae (h.memLp_two t) a⟩
@@ -104,18 +104,17 @@ theorem Profile.uncountable_slices (h : Profile E u) (ht : 0 < E t) :
   rw [← not_countable_iff,countable_coe_iff,← Cardinal.le_aleph0_iff_set_countable]
   exact (Cardinal.aleph0_lt_continuum.trans_le (h.continuum_slices ht)).not_ge
 
-theorem theorem11_uncountable (he : ∀ s, 0 ≤ E s)
+theorem exists_uncountable_slices (he : ∀ s, 0 ≤ E s)
     (hs : ContDiff ℝ ∞ E) (hc : HasCompactSupport E) (hne : E ≠ 0) :
     ∃ t : ℝ, 0 < E t ∧ Uncountable ↥(profileSlices E t) := by
   obtain ⟨t,ht⟩ := Function.ne_iff.mp hne
   have hp : 0 < E t := (he _).lt_of_ne ht.symm
-  obtain ⟨_,hu⟩ := theorem11 E he hs hc
+  obtain ⟨_,hu⟩ := exists_prescribed_energy E he hs hc
   exact ⟨t,hp,hu.uncountable_slices hp⟩
 
 theorem uncountable_slices_of_positive (he : LipEnergy E) (ht : 0 < E t) :
     Uncountable ↥(profileSlices E t) := by
-  obtain ⟨b,hb,_,hs⟩ := small_coefficient (1+supEnergy E) 1 zero_lt_one
-  obtain ⟨_,hu,_⟩ := theorem12 E he 0 b hb hs
+  obtain ⟨_,hu,_⟩ := exists_localized_prescribed_energy E he 0 zero_lt_one
   exact hu.uncountable_slices ht
 
 end CriticalNS

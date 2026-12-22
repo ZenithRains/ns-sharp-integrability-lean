@@ -1,6 +1,6 @@
 module
 
-public import CriticalNS.Foundation.Statement
+public import CriticalNS.Statement
 public import CriticalNS.Foundation.Tests
 import CriticalNS.Foundation.LineIntegral
 import Mathlib.Analysis.Calculus.Deriv.Prod

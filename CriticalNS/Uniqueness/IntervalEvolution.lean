@@ -362,7 +362,7 @@ theorem solenoidal_slice_Icc_of_strongOn {T : ℝ} (hT : 0 < T) {u : Velocity}
         by_contra hlt
         have habs := abs_lt.mp (not_le.mp hlt)
         exact hr ⟨by linarith, by linarith⟩
-      obtain ⟨hi, hz⟩ := hu.2.1 _ (smooth_time_scalar_test_on hα_avg.1 isCompact_Icc hK_sub hα0 hψ)
+      obtain ⟨hi, hz⟩ := hu.div_free _ (smooth_time_scalar_test_on hα_avg.1 isCompact_Icc hK_sub hα0 hψ)
       unfold timeSpace at hi hz
       rw [integral_prod _ hi] at hz
       rw [Regularity.bump_value]
@@ -629,7 +629,7 @@ theorem solenoidal_pair_evolution_of_strongOn {T : ℝ} (hT : 0 < T) {u : Veloci
       filter_upwards [hΨ_props] with n ⟨hK_Ψ, hK_dΨ, _, _, _⟩
       have htest := test_vector_on (hΨ_smooth n) isCompact_Icc hK_sub hK_Ψ hw
       have hsol := Regularity.test_solenoidal (Ψ n) hw hd
-      obtain ⟨hi, hz⟩ := hu.2.2 _ htest hsol
+      obtain ⟨hi, hz⟩ := hu.momentum _ htest hsol
       unfold timeSpace at hi hz
       rw [integral_prod _ hi] at hz
       have h_inner : ∀ r ∈ Ioo 0 T,

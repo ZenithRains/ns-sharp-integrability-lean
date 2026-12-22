@@ -42,21 +42,26 @@ theorem restrict_test_integral {f : ℝ × Torus → ℝ}
     (s := I ×ˢ (univ : Set Torus)) (f := f) (fun z hz => h₀ z.1 (fun h => hz ⟨h,trivial⟩) z.2)).trans hf.2⟩
 
 theorem SolvesOn.restrict (h : SolvesOn univ u) (I : Set ℝ) : SolvesOn I u := by
-  refine ⟨⟨?_,fun K hK _ => h.1.2 K hK (subset_univ _)⟩,?_,?_⟩
+  refine ⟨⟨?_,fun K hK _ => h.local_l2.2 K hK (subset_univ _)⟩,?_,?_⟩
   · rw [timeSpace_restrict]
-    exact h.1.1.restrict
+    exact h.local_l2.1.restrict
   · intro ψ hψ
-    refine restrict_test_integral (h.2.1 ψ hψ.to_univ) fun t ht x => ?_
+    refine restrict_test_integral (h.div_free ψ hψ.to_univ) fun t ht x => ?_
     exact Finset.sum_eq_zero fun i _ => mul_eq_zero_of_right _ ((hψ.partialX i).outside_time ht x)
   intro φ hφ hd
-  refine restrict_test_integral (h.2.2 φ hφ.to_univ hd) fun t ht x => ?_
+  refine restrict_test_integral (h.momentum φ hφ.to_univ hd) fun t ht x => ?_
   refine Finset.sum_eq_zero fun i _ => ?_
   have hi := (hφ.linear i).outside_time ht x
   exact add_eq_zero_iff_eq_neg.mpr (by
     rw [mul_eq_zero_of_right _ hi,Finset.sum_eq_zero
       (fun j _ => mul_eq_zero_of_right _ (((hφ.component i).partialX j).outside_time ht x)),neg_zero])
 
-theorem interval_solution (h : Theorem12) (hT : 0 ≤ T)
+abbrev LocalizedSolver : Prop :=
+  ∀ E : ℝ → ℝ, LipEnergy E → ∀ x₀ : Torus, ∀ {c : ℝ}, 0 < c →
+    ∃ u : Velocity, Profile E u ∧
+      ∀ t, curlSupport (u t) ⊆ closure {x | flatDist x x₀ < c * √(E t)}
+
+theorem interval_solution (h : LocalizedSolver) (hT : 0 ≤ T)
     (hE : ∀ t ∈ Icc 0 T, 0 ≤ E t) (hK : LipschitzOnWith K E (Icc 0 T))
     (x₀ : Torus) (hc : 0 < c) :
     let A := joinedEnergy hT (joinSlope T K E) E
@@ -68,23 +73,20 @@ theorem interval_solution (h : Theorem12) (hT : 0 ≤ T)
   intro A
   have hA := joinedEnergy_lipEnergy hT hK
   have he : EqOn A E (Icc 0 T) := joinedEnergy_eq hT _ hE
-  obtain ⟨b,hb,hbc,hs⟩ := small_coefficient (1+supEnergy A) c hc
-  obtain ⟨u,hu,hcurl⟩ := h A hA x₀ b hb hs
-  refine ⟨u,hu,hu.1.restrict _,fun t ht => (hu.2.2.1 t).trans (he ht),?_,?_,?_,?_,?_⟩
+  obtain ⟨u,hu,hcurl⟩ := h A hA x₀ hc
+  refine ⟨u,hu,hu.solves.restrict _,fun t ht => (hu.energy_eq t).trans (he ht),?_,?_,?_,?_,?_⟩
   · rw [hu.rest_iff,he (left_mem_Icc.mpr hT)]
-  · rw [hu.2.2.2.1]
-    exact hA.2.1
-  · rw [hu.2.2.2.1]
+  · rw [hu.timeSupport_eq]
+    exact hA.compact_support
+  · rw [hu.timeSupport_eq]
     exact joinedEnergy_support_iff hT _ hE
   · intro t ht hp
-    exact hu.2.2.2.2.2.2 t ((he ht).symm ▸ hp)
+    exact hu.not_weakThree t ((he ht).symm ▸ hp)
   intro t ht
   rw [← he ht]
-  exact (hcurl t).trans (closure_mono fun _ hx =>
-    lt_of_lt_of_le hx (mul_le_mul_of_nonneg_right hbc (Real.sqrt_nonneg _)))
+  exact hcurl t
 
-/-- 能量直接以闭区间为定义域时，无须先指定任何区间外的值。 -/
-theorem interval_subtype_solution (h : Theorem12) (hT : 0 ≤ T)
+theorem interval_subtype_solution (h : LocalizedSolver) (hT : 0 ≤ T)
     {e : Icc 0 T → ℝ} (he : ∀ t, 0 ≤ e t) (hK : LipschitzWith K e) (x₀ : Torus) (hc : 0 < c) :
     ∃ (A : ℝ → ℝ) (u : Velocity), LipEnergy A ∧ (∀ t : Icc 0 T, A t = e t) ∧
       Profile A u ∧ SolvesOn (Ioo 0 T) u ∧
@@ -125,7 +127,7 @@ theorem vanishesNearEndpoints_of_velocity (he : EqOn (energy u) E (Icc 0 T))
     filter_upwards [show u t =ᵐ[dx] 0 from hrest] with x hx
     simp [hx])
 
-theorem compact_interval_iff (h : Theorem12) (hT : 0 ≤ T)
+theorem compact_interval_iff (h : LocalizedSolver) (hT : 0 ≤ T)
     (hE : ∀ t ∈ Icc 0 T, 0 ≤ E t) (hK : LipschitzOnWith K E (Icc 0 T)) :
     (∃ u : Velocity, SolvesOn (Ioo 0 T) u ∧ EqOn (energy u) E (Icc 0 T) ∧
       IsCompact (timeSupport u) ∧ timeSupport u ⊆ Ioo 0 T) ↔ VanishesNearEndpoints T E := by
@@ -136,7 +138,7 @@ theorem compact_interval_iff (h : Theorem12) (hT : 0 ≤ T)
   obtain ⟨u,_,hsol,he,_,hcomp,hs,_⟩ := interval_solution h hT hE hK 0 zero_lt_one
   exact ⟨u,hsol,he,hcomp,hs.mpr hv⟩
 
-theorem zero_initial_iff (h : Theorem12) (hT : 0 ≤ T)
+theorem zero_initial_iff (h : LocalizedSolver) (hT : 0 ≤ T)
     (hE : ∀ t ∈ Icc 0 T, 0 ≤ E t) (hK : LipschitzOnWith K E (Icc 0 T)) :
     (∃ u : Velocity, SolvesOn (Ioo 0 T) u ∧ ContinuousLp 2 u ∧
       EqOn (energy u) E (Icc 0 T) ∧ AtRest (u 0)) ↔ E 0 = 0 := by
@@ -146,6 +148,6 @@ theorem zero_initial_iff (h : Theorem12) (hT : 0 ≤ T)
     exact (he (left_mem_Icc.mpr hT)).symm.trans ((energy_eq_zero_iff hu).mpr hrest)
   intro hz
   obtain ⟨u,hu,hsol,he,hrest,_⟩ := interval_solution h hT hE hK 0 zero_lt_one
-  exact ⟨u,hsol,hu.2.2.2.2.1 _ (by norm_num) (by norm_num),he,hrest.mpr hz⟩
+  exact ⟨u,hsol,hu.continuous_lp _ (by norm_num) (by norm_num),he,hrest.mpr hz⟩
 
 end CriticalNS

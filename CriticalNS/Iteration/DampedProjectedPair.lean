@@ -71,7 +71,7 @@ theorem LocatedInput.advection_base (h : LocatedInput n E c a W H)
   have hv := h.trace.leray.rescale hb hl
   have hw := h.trace.rescale hb hl
   refine advectionBase_of_shell n hR hr hb hE hc (hv.smooth t) ?_ ?_ ?_ ?_
-    (g.rescaled_energy hE.1 hb hl heq t) hs
+    (g.rescaled_energy hE.nonneg hb hl heq t) hs
   · rw [rescale_project h.trace.smooth]
     exact integral_leray (hw.smooth t)
   · rw [rescale_project h.trace.smooth]

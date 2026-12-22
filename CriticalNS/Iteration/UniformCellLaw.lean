@@ -39,10 +39,10 @@ theorem eventual_actual_cells (hE : LipEnergy E) (hd : 0 < d) (hc : 0 < c)
             (shellRadius E c b a (midpoint b i))
             (cellMean (hF.integrable (pace.ρ_pos N n).le i))
             (pace.cellPrice d N n) (pace.cellPrice d N n * wavelength D k) := by
-  obtain ⟨K,hK⟩ := hE.2.2
+  obtain ⟨K,hK⟩ := hE.lipschitz
   filter_upwards [pace.eventual_cell_misfit hd γ₁_pos.le amplitudeFactor_pos,
     eventually_window_rate (pace := pace) K hd γ₁_pos.le (by norm_num [γ₁]),
-    pace.eventually_η_small γ₁_pos,eventually_radius_min (pace := pace) hE.1 hc hd] with N hpos hw hη hr
+    pace.eventually_η_small γ₁_pos,eventually_radius_min (pace := pace) hE.nonneg hc hd] with N hpos hw hη hr
   intro n
   obtain ⟨k,j,hj,hk,hl,hu,h₀,h₂,heq,hp⟩ := hpos n
   refine ⟨k,j,hj,hk,hl,hu,h₀,h₂,heq,?_⟩
@@ -50,7 +50,7 @@ theorem eventual_actual_cells (hE : LipEnergy E) (hd : 0 < d) (hc : 0 < c)
   have hb := pace.B_pos N n
   have ha := pace.δ_pos hd γ₁ N n
   have hD := one_div_pos.mpr (pace.L_pos hd γ₁ N n)
-  refine hF.cell_law (pace.ρ_pos N n).le hE.1 hK hc hb ha hD (g := γ₁)
+  refine hF.cell_law (pace.ρ_pos N n).le hE.nonneg hK hc hb ha hD (g := γ₁)
     (by linarith [hη n]) (hw n) ?_ i
   intro t ht G hg hf hs hl
   have hR := shellRadius_upper hE hc hsmall hb ha t

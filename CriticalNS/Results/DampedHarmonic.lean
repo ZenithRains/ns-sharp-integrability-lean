@@ -78,13 +78,16 @@ theorem Profile.harmonic_off (h : Profile E u) (hk : curlSupport (u t) ⊆ K)
   have hv : MemLp (u t) 1 dx := (h.memLp_two t).mono_exponent (by norm_num)
   exact (curlOff_of_support hv hk).harmonic hv (fun _ => h.solenoidal_slice t) hψ hs i
 
-theorem harmonic_localized (h : Theorem12) (hE : LipEnergy E) (x₀ : Torus)
-    {c : ℝ} (hc : 0 < c) (hsmall : c * √(1+supEnergy E) < 1/40) :
+theorem harmonic_localized
+    (h : ∀ E : ℝ → ℝ, LipEnergy E → ∀ x₀ : Torus, ∀ {c : ℝ}, 0 < c →
+      ∃ u : Velocity, Profile E u ∧
+        ∀ t, curlSupport (u t) ⊆ closure {x | flatDist x x₀ < c * √(E t)})
+    (hE : LipEnergy E) (x₀ : Torus) {c : ℝ} (hc : 0 < c) :
     ∃ u : Velocity, Profile E u ∧ ∀ t,
       let K := closure {x | flatDist x x₀ < c * √(E t)}
       curlSupport (u t) ⊆ K ∧ ∀ ψ, SmoothScalar ψ → tsupport ψ ⊆ Kᶜ →
         ∀ i, (∫ x, u t x i * laplacianX ψ x ∂dx) = 0 := by
-  obtain ⟨u,hu,hcurl⟩ := h E hE x₀ c hc hsmall
+  obtain ⟨u,hu,hcurl⟩ := h E hE x₀ hc
   exact ⟨u,hu,fun t => ⟨hcurl t,fun _ => hu.harmonic_off (hcurl t)⟩⟩
 
 end CriticalNS

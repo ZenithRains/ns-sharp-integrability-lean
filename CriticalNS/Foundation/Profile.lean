@@ -1,16 +1,28 @@
 module
 
-public import CriticalNS.Foundation.Statement
+public import CriticalNS.Statement
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
-/-! 第 1 节的归一化、零集与两个版本的量词。 -/
+/-!
+# Basic Properties of Prescribed-Energy Profiles and Lebesgue Interpolation
+
+Establishes probability-measure normalization on `𝕋³`, zero-solution properties, equivalence
+between kinetic-energy vanishing and almost-everywhere rest, internal localization-constant
+scaling (`small_coefficient`), and `L^p`–`L^∞` norm interpolation.
+-/
 
 public section
 noncomputable section
 namespace CriticalNS
 open MeasureTheory Set Filter
-open scoped Topology ContDiff ENNReal
+open scoped Topology ContDiff ENNReal NNReal
+
+/-- Torus fundamental-cube radial shell collar margin (`1 / 40`), ensuring six nested
+localization collars around any center fit inside the fundamental domain `[-1/2, 1/2)³`. -/
+def shellCollarMargin : ℝ := 1 / 40
+
+theorem shellCollarMargin_pos : 0 < shellCollarMargin := by norm_num [shellCollarMargin]
 
 instance dxProbability : IsProbabilityMeasure dx := by
   unfold dx
@@ -39,11 +51,15 @@ theorem energy_eq_zero_iff {u : Velocity} {t : ℝ} (h : MemLp (u t) 2 dx) :
 
 theorem Profile.memLp_two {E : ℝ → ℝ} {u : Velocity} (h : Profile E u) (t : ℝ) :
     MemLp (u t) 2 dx := by
-  simpa using (h.2.2.2.2.1 2 (by norm_num) (by norm_num)).1 t
+  simpa using (h.continuous_lp 2 (by norm_num) (by norm_num)).1 t
 
 theorem Profile.rest_iff {E : ℝ → ℝ} {u : Velocity} (h : Profile E u) (t : ℝ) :
     AtRest (u t) ↔ E t = 0 := by
-  rw [← h.2.2.1 t, energy_eq_zero_iff (h.memLp_two t)]
+  rw [← h.energy_eq t, energy_eq_zero_iff (h.memLp_two t)]
+
+theorem LipEnergy.of_smooth {E : ℝ → ℝ} (h0 : ∀ t, 0 ≤ E t) (hs : ContDiff ℝ ∞ E)
+    (hc : HasCompactSupport E) : LipEnergy E :=
+  ⟨h0, hc, hs.lipschitzWith_of_hasCompactSupport hc (by simp)⟩
 
 theorem timeSupport_of_energy {u : Velocity} {E : ℝ → ℝ}
     (h : ∀ t, MemLp (u t) 2 dx) (he : ∀ t, energy u t = E t) :
@@ -76,7 +92,7 @@ theorem solvesOn_zero (I : Set ℝ) : SolvesOn I 0 := by
     simp [hz]
 
 theorem continuousLp_zero (p : ℝ) : ContinuousLp p 0 := by
-  refine ⟨fun _ => MemLp.zero, fun t => ?_⟩
+  refine ⟨fun _ => MemLp.zero, fun _ => ?_⟩
   simp
 
 theorem continuousW1p_zero (p : ℝ) : ContinuousW1p p 0 := by
@@ -97,40 +113,20 @@ theorem localized_zero (x₀ : Torus) (c : ℝ) :
   rw [curlSupport_empty_of_rest (f := (0 : Velocity) t) EventuallyEq.rfl]
   exact empty_subset _
 
-/-- 中文候选稿第 157 至 169 行所用的任意正系数版本。 -/
-def ChineseTheorem12 : Prop :=
-  ∀ E : ℝ → ℝ, LipEnergy E → ∀ x₀ : Torus, ∀ c : ℝ, 0 < c →
-    ∃ u : Velocity, Profile E u ∧
-      ∀ t, curlSupport (u t) ⊆ {x | flatDist x x₀ ≤ c * Real.sqrt (E t)}
-
+/-- Shrinks any user-prescribed localization factor `c > 0` to an admissible internal collar
+factor `0 < b ≤ c` satisfying `b √a < 1 / 40`. -/
 theorem small_coefficient (a c : ℝ) (hc : 0 < c) :
     ∃ b : ℝ, 0 < b ∧ b ≤ c ∧ b * Real.sqrt a < 1 / 40 := by
   have hp : 0 < Real.sqrt a + 1 := by positivity
-  refine ⟨min c ((1/40) / (Real.sqrt a + 1)), lt_min hc (by positivity), min_le_left _ _, ?_⟩
-  have h := (le_div_iff₀ hp).mp (min_le_right c ((1/40) / (Real.sqrt a + 1)))
-  have hpos : 0 < min c ((1/40) / (Real.sqrt a + 1)) := lt_min hc (by positivity)
+  refine ⟨min c ((1 / 40) / (Real.sqrt a + 1)), lt_min hc (by positivity), min_le_left _ _, ?_⟩
+  have h := (le_div_iff₀ hp).mp (min_le_right c ((1 / 40) / (Real.sqrt a + 1)))
+  have hpos : 0 < min c ((1 / 40) / (Real.sqrt a + 1)) := lt_min hc (by positivity)
   nlinarith
 
 theorem continuous_flatDist (x₀ : Torus) : Continuous (fun x => flatDist x x₀) := by
   unfold flatDist
   exact Real.continuous_sqrt.comp (continuous_finsetSum _ fun j _ =>
     ((continuous_apply j).dist continuous_const).pow 2)
-
-theorem chinese_of_public (h : Theorem12) : ChineseTheorem12 := by
-  intro E hE x₀ c hc
-  obtain ⟨b, hb, hbc, hs⟩ := small_coefficient (1 + supEnergy E) c hc
-  obtain ⟨u, hu, hcurl⟩ := h E hE x₀ b hb hs
-  refine ⟨u, hu, fun t => (hcurl t).trans (closure_minimal ?_ ?_)⟩
-  · exact fun _ hx => le_trans (le_of_lt hx) (mul_le_mul_of_nonneg_right hbc (Real.sqrt_nonneg _))
-  · exact isClosed_le (continuous_flatDist _) continuous_const
-
-/-- 两个构造仍应分别核对。这条逻辑推论不调用第 4 节。 -/
-theorem main_of_localized (h : Theorem12) : Theorem11 := by
-  intro E hE hs hc
-  have hLip : LipEnergy E :=
-    ⟨hE, hc, hs.lipschitzWith_of_hasCompactSupport hc (by simp)⟩
-  obtain ⟨u, hu, _⟩ := chinese_of_public h E hLip 0 1 zero_lt_one
-  exact ⟨u, hu⟩
 
 section
 variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F] {μ : Measure X}
@@ -149,7 +145,7 @@ theorem integral_norm_power (hp : 0 < p) (hf : MemLp f (ENNReal.ofReal p) μ) :
   simpa only [ENNReal.toReal_ofReal hp.le] using
     hf.integrable_norm_rpow (ENNReal.ofReal_pos.mpr hp).ne' ENNReal.ofReal_ne_top
 
-/-- p 与无穷端点的插值，允许 p = q。 -/
+/-- Interpolation of `L^q` between `L^p` and `L^∞` (`0 < p ≤ q`). -/
 theorem lp_interpolate (hp : 0 < p) (hpq : p ≤ q)
     (hf : MemLp f (ENNReal.ofReal q) μ) (hA : 0 ≤ A) (hD : 0 ≤ D)
     (ha : (eLpNorm f (ENNReal.ofReal p) μ).toReal ≤ A)

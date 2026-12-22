@@ -71,22 +71,21 @@ theorem momentumPair_gradient (u : Velocity) (h : Test I ψ) (z : ℝ × Torus) 
 theorem SolvesOn.integral_momentumPair_gradient (hu : SolvesOn I u) (h : Test I ψ) :
     (∫ z, momentumPair u (fun t => gradientX (ψ t)) z ∂timeSpace I) =
       ∫ z, doubleDivPair u ψ z ∂timeSpace I := by
-  obtain ⟨hd,he⟩ := hu.2.1 _ (h.timeDeriv.add h.laplacianX)
+  obtain ⟨hd,he⟩ := hu.div_free _ (h.timeDeriv.add h.laplacianX)
   simp_rw [momentumPair_gradient u h]
-  rw [integral_add hd (hu.1.integrable_doubleDivPair h),he,zero_add]
+  rw [integral_add hd (hu.local_l2.integrable_doubleDivPair h),he,zero_add]
 
-/-- 在全部紧支撑光滑测试场上得到动量方程，含两个被积项的可积性。 -/
 theorem SolvesOn.with_pressure (hu : SolvesOn I u) (h : Test I φ) :
     Integrable (momentumPair u φ) (timeSpace I) ∧
     Integrable (pressurePair u (fun t => divergenceX (φ t))) (timeSpace I) ∧
     (∫ z, momentumPair u φ z ∂timeSpace I) + pressure I u (fun t => divergenceX (φ t)) = 0 := by
-  have hi := hu.1.integrable_momentumPair h
-  refine ⟨hi,hu.1.integrable_pressurePair h.divergenceX,?_⟩
+  have hi := hu.local_l2.integrable_momentumPair h
+  refine ⟨hi,hu.local_l2.integrable_pressurePair h.divergenceX,?_⟩
   have hp := h.divergenceX.poisson
   obtain ⟨ht,hs⟩ := h.solenoidalPart
-  have he := (hu.2.2 _ ht hs).2
+  have he := (hu.momentum _ ht hs).2
   simp_rw [momentumPair_sub u h hp.gradientX] at he
-  rw [integral_sub hi (hu.1.integrable_momentumPair hp.gradientX),
+  rw [integral_sub hi (hu.local_l2.integrable_momentumPair hp.gradientX),
     hu.integral_momentumPair_gradient hp] at he
   rw [pressure]
   simp only [pressurePair,integral_neg,← sub_eq_add_neg]
@@ -115,7 +114,7 @@ theorem solvesOn_iff_pressure :
         (∫ z, momentumPair u φ z ∂timeSpace I) + pressure I u (fun t => divergenceX (φ t)) = 0) := by
   constructor
   · intro h
-    exact ⟨h.1,fun _ hψ => (h.2.1 _ hψ).2,fun _ hφ => (h.with_pressure hφ).2.2⟩
+    exact ⟨h.local_l2,fun _ hψ => (h.div_free _ hψ).2,fun _ hφ => (h.with_pressure hφ).2.2⟩
   rintro ⟨hu,hd,hp⟩
   refine solvesOn_iff.mpr ⟨hu,hd,fun φ hφ hs => ?_⟩
   have he : (fun t => divergenceX (φ t)) = fun _ _ => (0:ℝ) := funext fun t => funext (hs t)
