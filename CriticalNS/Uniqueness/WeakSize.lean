@@ -70,7 +70,11 @@ theorem weakSize_congr (he : f =ᵐ[μ] g) : weakSize μ f = weakSize μ g := by
 
 theorem torus_weakSize {v : Slice} :
     WeakThree v ↔ AEStronglyMeasurable v dx ∧ weakSize dx v ≠ ∞ := by
-  simp only [WeakThree, weakSize_ne_top, torus_cubic]
+  constructor
+  · rintro ⟨hm, h⟩
+    exact ⟨hm, weakSize_ne_top.mpr (by simpa only [torus_cubic] using h)⟩
+  · rintro ⟨hm, h⟩
+    exact ⟨hm, by simpa only [← torus_cubic] using weakSize_ne_top.mp h⟩
 
 theorem tendsto_weakSize_iff {T : Type*} {l : Filter T} {v : T → X → F} :
     Tendsto (fun t => weakSize μ (v t)) l (𝓝 0) ↔
@@ -101,6 +105,13 @@ theorem torus_continuous_weakSize {J : Set ℝ} {u : Velocity} :
     ContinuousWeakThreeOn J u ↔
       (∀ t ∈ J, AEStronglyMeasurable (u t) dx ∧ weakSize dx (u t) ≠ ∞) ∧
       ∀ t ∈ J, Tendsto (fun s => weakSize dx (u s - u t)) (𝓝[J] t) (𝓝 0) := by
-  simp only [ContinuousWeakThreeOn,torus_weakSize,tendsto_weakSize_iff,torus_cubic]
+  constructor
+  · rintro ⟨hw, ht⟩
+    exact ⟨fun t h => torus_weakSize.mp (hw t h),
+      fun t h => tendsto_weakSize_iff.mpr fun ε hε =>
+        (ht t h ε hε).mono fun s hs => torus_cubic.mpr hs⟩
+  · rintro ⟨hw, ht⟩
+    exact ⟨fun t h => torus_weakSize.mpr (hw t h),
+      fun t h ε hε => (tendsto_weakSize_iff.mp (ht t h) ε hε).mono fun s hs => torus_cubic.mp hs⟩
 
 end CriticalNS.Distribution

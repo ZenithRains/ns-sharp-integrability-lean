@@ -63,7 +63,7 @@ theorem travelBudget_bound {y : Vec} {M ℓ : ℝ} (hb : 1 ≤ b)
   have hd₀ : ∀ k, 0 < d k := fun k => (Real.rpow_pos_of_pos hb₀ _).trans_le (hd k)
   have h₁ : gridRadius Q d b z i ≤ gridRadiusUpper Q :=
     (gridRadius_upper hb hγ hd hi).trans (mul_le_of_le_one_right (gridRadiusUpper_pos _).le
-      (Real.rpow_le_one_of_one_le_of_nonpos hb (by linarith [γ₂_lt_one_twentieth])))
+      (Real.rpow_le_one_of_one_le_of_nonpos hb (by linarith [γ₂_lt_one_fifteenth])))
   have h₂ := mul_le_mul_of_nonneg_left (show 1 + K.rOut ≤ 2 by linarith)
     (gridRadius_pos hb₀ hd₀ Q hi).le
   have h₃ : M * (t - gridStart b i) ≤ separation b := by
@@ -82,7 +82,7 @@ theorem travelBudget_eventual {d₀ : ℝ} (he : ∀ t, 0 ≤ E t) (H : ℝ≥0)
       windowRate H b a γ₁ < zeta n/20 ∧
       ∀ t, 2 * η b γ₁ ≤ energyTime E b a t →
         travelBudget Q ≤ 117/40 * (zeta n * shellRadius E c b a t) := by
-  filter_upwards [eventually_window_rate (pace := pace) H hd γ₁_pos.le (by linarith [γ₁_lt_one_thirtieth]),
+  filter_upwards [eventually_window_rate (pace := pace) H hd γ₁_pos.le (by linarith [γ₁_lt_one_fifteenth]),
     eventually_radius_gain (pace := pace) he hc hd γ₁_pos.le radiusExp_pos
       (travelBudget_pos Q).le] with N hw hr
   intro n b a

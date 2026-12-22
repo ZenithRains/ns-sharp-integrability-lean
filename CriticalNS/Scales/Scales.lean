@@ -16,49 +16,65 @@ namespace CriticalNS.Scale
 open Filter
 open scoped Topology
 
-/-- Admissible step-exponent pair `(γ₁, γ₂)` over the sharp convex-integration cone
-`0 < γ₁ < γ₂` and `γ₁ + 2 γ₂ < 1 / 10`. -/
+/-- Admissible step-exponent triple `(α, γ₁, γ₂)` over the sharp damped-transport and
+convex-integration cone `1/2 < α ≤ 2/3`, `0 < γ₁ < γ₂`, `3 γ₂ < 1/5`, and
+`γ₁ + 2 γ₂ < 2 α - 1`. At the balanced coarse-cutoff exponent `α = 2/3`, `2 α - 1 = 1/3` and
+`γ₁` ranges over the full open interval `(0, 1/15)`. -/
 class Exponents where
+  α : ℝ
   γ₁ : ℝ
   γ₂ : ℝ
+  half_lt_α : 1 / 2 < α
+  α_le_two_thirds : α ≤ 2 / 3
   γ₁_pos : 0 < γ₁
   γ₁_lt_γ₂ : γ₁ < γ₂
-  cone_lt : γ₁ + 2 * γ₂ < 1 / 10
+  three_γ₂_lt : 3 * γ₂ < 1 / 5
+  cone_lt : γ₁ + 2 * γ₂ < 2 * α - 1
 
+def α [e : Exponents] : ℝ := e.α
 def γ₁ [e : Exponents] : ℝ := e.γ₁
 def γ₂ [e : Exponents] : ℝ := e.γ₂
 
-/-- Canonical concrete witness `(γ₁, γ₂) = (1/1000, 1/100)` inside the admissible cone. -/
+/-- Canonical concrete witness `(α, γ₁, γ₂) = (2/3, 1/1000, 1/100)` inside the admissible cone. -/
 @[instance_reducible]
 def Exponents.canonical : Exponents where
+  α := 2 / 3
   γ₁ := 1 / 1000
   γ₂ := 1 / 100
+  half_lt_α := by norm_num
+  α_le_two_thirds := by norm_num
   γ₁_pos := by norm_num
   γ₁_lt_γ₂ := by norm_num
+  three_γ₂_lt := by norm_num
   cone_lt := by norm_num
 
 section SymbolicExponents
 variable [Exponents]
 
+theorem half_lt_α : 1 / 2 < α := Exponents.half_lt_α
+theorem α_le_two_thirds : α ≤ 2 / 3 := Exponents.α_le_two_thirds
 theorem γ₁_pos : 0 < γ₁ := Exponents.γ₁_pos
 theorem γ₁_lt_γ₂ : γ₁ < γ₂ := Exponents.γ₁_lt_γ₂
-theorem cone_lt : γ₁ + 2 * γ₂ < 1 / 10 := Exponents.cone_lt
+theorem three_γ₂_lt : 3 * γ₂ < 1 / 5 := Exponents.three_γ₂_lt
+theorem cone_lt : γ₁ + 2 * γ₂ < 2 * α - 1 := Exponents.cone_lt
 theorem γ₂_pos : 0 < γ₂ := lt_trans γ₁_pos γ₁_lt_γ₂
 theorem γ₁_nonneg : 0 ≤ γ₁ := γ₁_pos.le
 theorem γ₂_nonneg : 0 ≤ γ₂ := γ₂_pos.le
 
-theorem γ₁_lt_one_thirtieth : γ₁ < 1 / 30 := by
-  linarith [γ₁_lt_γ₂, cone_lt]
+theorem γ₁_lt_one_fifteenth : γ₁ < 1 / 15 := by
+  linarith [γ₁_lt_γ₂, three_γ₂_lt]
 
-theorem γ₂_lt_one_twentieth : γ₂ < 1 / 20 := by
-  linarith [γ₁_pos, cone_lt]
+theorem γ₂_lt_one_fifteenth : γ₂ < 1 / 15 := by
+  linarith [three_γ₂_lt]
 
-/-- Symbolic decay rates derived linearly from `(γ₁, γ₂)` across the damped-transport and grid layers. -/
-def stressDecay : ℝ := 1 / 10 - γ₂
-def forceDecay : ℝ := 1 / 10 - 2 * γ₂
+/-- Symbolic decay rates derived linearly from `(α, γ₁, γ₂)` across the damped-transport and grid layers. -/
+def stressDecay : ℝ := (2 * α - 1) - γ₂
+def forceDecay : ℝ := (2 * α - 1) - 2 * γ₂
+def placementStressDecay : ℝ := 1 / 10 - γ₂
+def placementForceDecay : ℝ := 1 / 10 - 2 * γ₂
 def commutatorDecay : ℝ := 1 / 3 - γ₂ / 3
 def commutatorForceDecay : ℝ := 1 / 3 - 4 * γ₂ / 3
-def fineSlopeDecay : ℝ := 11 / 20 - 2 * γ₂
+def fineSlopeDecay : ℝ := α - 2 * γ₂
 def squareMassDecay : ℝ := 1 - γ₂
 def squareForceDecay : ℝ := 1 - 2 * γ₂
 def gradEnergyDecay : ℝ := 1 - 3 * γ₂
@@ -77,7 +93,10 @@ theorem forceDecay_pos : 0 < forceDecay := by
   unfold forceDecay; linarith [γ₁_pos, cone_lt]
 
 theorem stressDecay_pos : 0 < stressDecay := by
-  unfold stressDecay; linarith [γ₂_lt_one_twentieth]
+  unfold stressDecay; linarith [γ₁_pos, γ₂_pos, cone_lt]
+
+theorem placementStressDecay_pos : 0 < placementStressDecay := by
+  unfold placementStressDecay; linarith [three_γ₂_lt]
 
 theorem publicErrorDecay_pos : 0 < publicErrorDecay := by
   unfold publicErrorDecay; linarith [forceDecay_pos]
@@ -89,67 +108,67 @@ theorem forceDecay_lt_stressDecay : forceDecay < stressDecay := by
   unfold forceDecay stressDecay; linarith [γ₂_pos]
 
 theorem γ₂_lt_stressDecay : γ₂ < stressDecay := by
-  unfold stressDecay; linarith [γ₂_lt_one_twentieth]
+  unfold stressDecay; linarith [γ₁_pos, cone_lt]
 
 theorem stressDecay_lt_commutatorDecay : stressDecay < commutatorDecay := by
-  unfold stressDecay commutatorDecay; linarith [γ₂_pos]
+  unfold stressDecay commutatorDecay; linarith [α_le_two_thirds, γ₂_pos]
 
 theorem forceDecay_lt_commutatorForceDecay : forceDecay < commutatorForceDecay := by
-  unfold forceDecay commutatorForceDecay; linarith [γ₂_pos]
+  unfold forceDecay commutatorForceDecay; linarith [α_le_two_thirds, γ₂_pos]
 
 theorem forceDecay_lt_commutatorDecay : forceDecay < commutatorDecay :=
   lt_trans forceDecay_lt_stressDecay stressDecay_lt_commutatorDecay
 
 theorem forceDecay_lt_fineSlopeDecay : forceDecay < fineSlopeDecay := by
-  unfold forceDecay fineSlopeDecay; linarith
+  unfold forceDecay fineSlopeDecay; linarith [α_le_two_thirds]
 
 theorem forceDecay_lt_squareForceDecay : forceDecay < squareForceDecay := by
-  unfold forceDecay squareForceDecay; linarith
+  unfold forceDecay squareForceDecay; linarith [α_le_two_thirds]
 
 theorem forceDecay_lt_squareMassDecay : forceDecay < squareMassDecay := by
-  unfold forceDecay squareMassDecay; linarith [γ₂_pos]
+  unfold forceDecay squareMassDecay; linarith [α_le_two_thirds, γ₂_pos]
 
 theorem stressDecay_lt_squareMassDecay : stressDecay < squareMassDecay := by
-  unfold stressDecay squareMassDecay; linarith
+  unfold stressDecay squareMassDecay; linarith [α_le_two_thirds]
 
 theorem stressDecay_lt_half : stressDecay < 1 / 2 := by
-  unfold stressDecay; linarith [γ₂_pos]
+  unfold stressDecay; linarith [α_le_two_thirds, γ₂_pos]
 
 theorem squareMassDecay_pos : 0 < squareMassDecay := by
-  unfold squareMassDecay; linarith [γ₂_lt_one_twentieth]
+  unfold squareMassDecay; linarith [γ₂_lt_one_fifteenth]
 
 theorem peakTopDecay_pos : 0 < peakTopDecay := by
-  unfold peakTopDecay; linarith [γ₂_lt_one_twentieth]
+  unfold peakTopDecay; linarith [γ₂_lt_one_fifteenth]
 
 theorem peakGradDecay_pos : 0 < peakGradDecay := by
-  unfold peakGradDecay; linarith [γ₂_lt_one_twentieth]
+  unfold peakGradDecay; linarith [γ₂_lt_one_fifteenth]
 
 theorem selfForceDecay_pos : 0 < selfForceDecay := by
-  unfold selfForceDecay; linarith [γ₂_lt_one_twentieth]
+  unfold selfForceDecay; linarith [γ₂_lt_one_fifteenth]
 
 theorem γ₂_lt_selfStressDecay : γ₂ < selfStressDecay := by
-  unfold selfStressDecay; linarith [γ₂_lt_one_twentieth]
+  unfold selfStressDecay; linarith [γ₂_lt_one_fifteenth]
 
 theorem selfStressDecay_le_eight : selfStressDecay ≤ 8 := by
   unfold selfStressDecay; linarith [γ₂_pos]
 
 theorem radiusExp_pos : 0 < radiusExp := by
-  unfold radiusExp; linarith [γ₁_lt_one_thirtieth]
+  unfold radiusExp; linarith [γ₁_lt_one_fifteenth]
 
 theorem nineteen_twentieths_lt_radiusExp : 19 / 20 < radiusExp := by
-  unfold radiusExp; linarith [γ₁_lt_one_thirtieth]
+  unfold radiusExp; linarith [γ₁_lt_one_fifteenth]
 
 theorem half_lt_radiusExp : 1 / 2 < radiusExp := by
-  unfold radiusExp; linarith [γ₁_lt_one_thirtieth]
+  unfold radiusExp; linarith [γ₁_lt_one_fifteenth]
 
 theorem half_lt_linearStressDecay : 1 / 2 < linearStressDecay := by
   unfold linearStressDecay; linarith [radiusExp_pos]
 
 theorem pairExclusionDecay_pos : 0 < pairExclusionDecay := by
-  unfold pairExclusionDecay; linarith [γ₂_lt_one_twentieth]
+  unfold pairExclusionDecay; linarith [three_γ₂_lt]
 
 theorem tripleExclusionDecay_pos : 0 < tripleExclusionDecay := by
-  unfold tripleExclusionDecay; linarith [γ₂_lt_one_twentieth]
+  unfold tripleExclusionDecay; linarith [three_γ₂_lt]
 
 end SymbolicExponents
 

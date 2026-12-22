@@ -93,7 +93,7 @@ theorem eventual_cell_misfit (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 < γ) :
           CellLaw n (k-j) D γ (wavelength D j) R G C (C * wavelength D k) := by
   have hq := Scale.γ₁_pos.trans Scale.γ₁_lt_γ₂
   filter_upwards [pace.eventual_cell_misfit_uniform hd hg hγ hq
-    (by linarith [Scale.γ₂_lt_one_twentieth] : Scale.γ₂ < 11 * (19 / 20 : ℝ)),
+    (by linarith [Scale.γ₂_lt_one_fifteenth] : Scale.γ₂ < 11 * (19 / 20 : ℝ)),
     pace.eventual_depth hd hg hq.le, pace.eventually_η_small hq,
     pace.eventually_B (eventually_ge_atTop d)] with N he hdepth hη hB
   intro n

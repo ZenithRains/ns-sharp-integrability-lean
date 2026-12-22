@@ -51,7 +51,7 @@ theorem energy_eq_zero_iff {u : Velocity} {t : ℝ} (h : MemLp (u t) 2 dx) :
 
 theorem Profile.memLp_two {E : ℝ → ℝ} {u : Velocity} (h : Profile E u) (t : ℝ) :
     MemLp (u t) 2 dx := by
-  simpa using (h.continuous_lp 2 (by norm_num) (by norm_num)).1 t
+  simpa using (h.continuous_lp 2 (by norm_num) (by norm_num)).memLp t
 
 theorem Profile.rest_iff {E : ℝ → ℝ} {u : Velocity} (h : Profile E u) (t : ℝ) :
     AtRest (u t) ↔ E t = 0 := by

@@ -42,7 +42,7 @@ theorem eventual_actual_cells (hE : LipEnergy E) (hd : 0 < d) (hc : 0 < c)
             (pace.cellPrice d N n) (pace.cellPrice d N n * wavelength D k) := by
   obtain ⟨K,hK⟩ := hE.lipschitz
   filter_upwards [pace.eventual_cell_misfit hd γ₁_pos.le amplitudeFactor_pos,
-    eventually_window_rate (pace := pace) K hd γ₁_pos.le (by linarith [γ₁_lt_one_thirtieth]),
+    eventually_window_rate (pace := pace) K hd γ₁_pos.le (by linarith [γ₁_lt_one_fifteenth]),
     pace.eventually_η_small γ₁_pos,eventually_radius_min (pace := pace) hE.nonneg hc hd] with N hpos hw hη hr
   intro n
   obtain ⟨k,j,hj,hk,hl,hu,h₀,h₂,heq,hp⟩ := hpos n

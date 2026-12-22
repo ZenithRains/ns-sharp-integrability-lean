@@ -159,7 +159,7 @@ theorem gridStressPrice_scale {x : ℝ} (hx : 1 ≤ x) (hU : 0 ≤ U) (hb : 1 �
     (one_le_pow₀ hx (n := 4))) he.le
   have hi : b⁻¹ ≤ η b γ₂ := by
     rw [← Real.rpow_neg_one b]
-    exact Real.rpow_le_rpow_of_exponent_le hb (by linarith [γ₂_lt_one_twentieth])
+    exact Real.rpow_le_rpow_of_exponent_le hb (by linarith [γ₂_lt_one_fifteenth])
   have hi' := mul_le_mul_of_nonneg_left hi hv.le
   have hℓ' := mul_le_mul_of_nonneg_left hℓ (by positivity : 0 ≤ (5/2+lowMoment)*switchBudget U)
   unfold gridStressPrice gridStepStress

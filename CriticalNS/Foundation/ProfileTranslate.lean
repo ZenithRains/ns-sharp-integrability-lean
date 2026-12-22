@@ -41,8 +41,8 @@ theorem SolenoidalTest.translate (h : SolenoidalTest v) (a : Torus) :
 
 theorem LocalL2.translate (h : LocalL2 I u) (a : Torus) :
     LocalL2 I (fun t x => u t (x+a)) :=
-  ⟨h.1.comp_measurePreserving (timeSpace_translate I a),
-    fun K hK hI => (h.2 K hK hI).comp_measurePreserving (timeSpace_translate K a)⟩
+  ⟨h.aestronglyMeasurable.comp_measurePreserving (timeSpace_translate I a),
+    fun K hK hI => (h.memLp_compact K hK hI).comp_measurePreserving (timeSpace_translate K a)⟩
 
 theorem divPair_translate (u : Velocity) (ψ : ℝ → Torus → ℝ) (a : Torus) :
     divPair (fun t x => u t (x+a)) ψ =
@@ -103,12 +103,12 @@ theorem timeSupport_translate (u : Velocity) (a : Torus) :
 
 theorem ContinuousLp.translate (h : ContinuousLp p u) (a : Torus) :
     ContinuousLp p (fun t x => u t (x+a)) := by
-  refine ⟨fun t => (h.1 t).comp_measurePreserving (dx_translate a),fun t => ?_⟩
+  refine ⟨fun t => (h.memLp t).comp_measurePreserving (dx_translate a),fun t => ?_⟩
   have he (s : ℝ) : eLpNorm ((fun x => u s (x+a)) - (fun x => u t (x+a))) (ENNReal.ofReal p) dx =
       eLpNorm (u s - u t) (ENNReal.ofReal p) dx :=
-    eLpNorm_comp_measurePreserving ((h.1 s).sub (h.1 t)).aestronglyMeasurable (dx_translate a)
+    eLpNorm_comp_measurePreserving ((h.memLp s).sub (h.memLp t)).aestronglyMeasurable (dx_translate a)
   simp_rw [he]
-  exact h.2 t
+  exact h.tendsto t
 
 theorem WeakPartial.translate {i : Axis} (h : WeakPartial i f g) (a : Torus) :
     WeakPartial i (fun x => f (x+a)) (fun x => g (x+a)) := by
@@ -120,8 +120,8 @@ theorem WeakPartial.translate {i : Axis} (h : WeakPartial i f g) (a : Torus) :
 
 theorem ContinuousW1p.translate (h : ContinuousW1p p u) (a : Torus) :
     ContinuousW1p p (fun t x => u t (x+a)) := by
-  refine ⟨h.1.translate a,fun i => ?_⟩
-  obtain ⟨g,hg,hd⟩ := h.2 i
+  refine ⟨h.continuous_lp.translate a,fun i => ?_⟩
+  obtain ⟨g,hg,hd⟩ := h.weak_partials i
   exact ⟨_,hg.translate a,fun t => (hd t).translate a⟩
 
 theorem superlevel_translate (f : Slice) (a : Torus) (r : ℝ) :

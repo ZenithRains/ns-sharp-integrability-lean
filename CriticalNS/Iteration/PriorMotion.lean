@@ -48,7 +48,7 @@ theorem eventual_motion {K : ℝ≥0} (hE : LipEnergy E) (hK : LipschitzWith K E
         (gapAt E (projectVelocity W) b a) z (drift pace w Z Q d γ₁ N) ℓ X := by
   have hF := (add_pos one_pos (wideValue_pos Q)).le
   filter_upwards [eventual_ideal_grid (pace := pace) hd γ₁_pos.le Q,eventual_grid_drift (pace := pace) hF,
-    pace.eventually_η_small γ₁_pos, pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_thirtieth])]
+    pace.eventually_η_small γ₁_pos, pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_fifteenth])]
     with N hplace hmove hη he
   intro n ι J z u ℓ W Y A w Z b l a h hp history hu hbase hℓ hℓ'
   have hb := pace.B_pos N n

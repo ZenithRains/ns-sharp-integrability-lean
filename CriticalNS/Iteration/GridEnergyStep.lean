@@ -106,7 +106,7 @@ theorem SupportedOptions.gap_step
   have hf' := gridWave_energy_rate (e := energyAt E b (b*l)) (G := gapAt E v b (b*l))
     hb hl hl' hK hg₂ hd hs hgap hp (fun x => (gapAt_mem ha hg x).2.1) hsep
     (hsu.add hsy) (gridEquivariant_add heu hey) (gridSolenoidal_add hsu hsy hdu hdy)
-    hF hH hR hf (by linarith [γ₂_pos, γ₂_lt_one_twentieth])
+    hF hH hR hf (by linarith [γ₂_pos, γ₂_lt_one_fifteenth])
   dsimp only at hf'
   rw [hn] at hf'
   refine energy_gap_physical hb' hl hp hη (hg (spacing b (b*l)*s)) ho ?_ hsu hsy hw hC hf' hbudget

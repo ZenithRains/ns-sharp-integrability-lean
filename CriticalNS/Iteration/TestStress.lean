@@ -18,7 +18,7 @@ variable {I : Set ℝ} {φ : Velocity}
 
 theorem Test.smoothScalar {ψ : ℝ → Torus → ℝ} (h : Test I ψ) (t : ℝ) :
     SmoothScalar (ψ t) :=
-  h.1.comp (f := fun x : Axis → ℝ => (t,x)) (contDiff_const.prodMk contDiff_id)
+  h.smooth.comp (f := fun x : Axis → ℝ => (t,x)) (contDiff_const.prodMk contDiff_id)
 
 theorem Test.smoothSlice (h : Test I φ) (t : ℝ) : SmoothSlice (φ t) :=
   fun i => (h.component i).smoothScalar t
@@ -32,9 +32,9 @@ theorem Test.gradient (h : Test I φ) (D : ℝ) :
   · refine (contDiff_piLp 2).mpr (fun j => ?_)
     simp only [spatialGradient_apply]
     have hp : ContDiff ℝ ∞ (fun z : ℝ × (Axis → ℝ) => partialSlice j (φ z.1) (project z.2)) :=
-      (contDiff_piLp 2).mpr fun i => ((h.component i).partialX j).1
+      (contDiff_piLp 2).mpr fun i => ((h.component i).partialX j).smooth
     exact (contDiff_const (c := D⁻¹)).smul hp
-  obtain ⟨K,hK,hI,hz⟩ := h.2
+  obtain ⟨K,hK,hI,hz⟩ := h.compact_time
   refine ⟨K,hK,hI,fun t ht x => ?_⟩
   ext j i
   simp only [spatialGradient_apply,PiLp.smul_apply,partialSlice_apply,CriticalNS.partialX,hz t ht,

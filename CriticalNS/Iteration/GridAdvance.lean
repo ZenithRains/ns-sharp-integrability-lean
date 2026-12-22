@@ -94,7 +94,7 @@ theorem eventual_grid_advance {A : ℝ≥0} {c : ℝ}
         projectVelocity W' = projectVelocity W + restoreVelocity b l (y + projectVelocity M) := by
   filter_upwards [eventual_grid_equation (pace := pace) hd Q (amplitudePrice_nonneg hC) hF hH,
     eventual_grid_gap (pace := pace) hd Q hE hT hF hP j hj hC₀ hθ, eventual_grid_drift (pace := pace) hF,
-    pace.eventually_η_small γ₁_pos, pace.eventually_scaled_lip hE hd γ₁_pos.le (by linarith [γ₁_lt_one_thirtieth])]
+    pace.eventually_η_small γ₁_pos, pace.eventually_scaled_lip hE hd γ₁_pos.le (by linarith [γ₁_lt_one_fifteenth])]
     with N heq hgap hdrift hη he
   intro n k α β ℓ W Y Z H₀ V G w K l a b D J q e g u u' y U z X μ M M'
     h hphys hpeak hz hw hk hℓ hℓ' hwin hZ hM hV h₀ h₁ hsep ho hmove hy hyLap hyEnergy hstep

@@ -93,7 +93,7 @@ theorem solvesOn_of_strongLimit (h : StrongLimit (timeSpace I)
 theorem LocalL2.truncate {ψ : ℝ → Torus → ℝ} (h : LocalL2 I u) (hψ : Test I ψ) :
     ∃ f : ℝ × Torus → Vec, MemLp f 2 (timeSpace I) ∧
       ∀ z, f z = u z.1 z.2 ∨ ψ z.1 z.2 = 0 := by
-  obtain ⟨K, hk, hi, hz⟩ := hψ.2
+  obtain ⟨K, hk, hi, hz⟩ := hψ.compact_time
   let S := K ×ˢ (univ : Set Torus)
   have hs : MeasurableSet S := hk.measurableSet.prod MeasurableSet.univ
   refine ⟨S.indicator (Function.uncurry u),
@@ -101,7 +101,7 @@ theorem LocalL2.truncate {ψ : ℝ → Torus → ℝ} (h : LocalL2 I u) (hψ : T
   · unfold timeSpace S
     rw [← Measure.restrict_prod_eq_prod_univ, Measure.restrict_restrict hk.measurableSet,
       inter_eq_left.mpr hi]
-    exact h.2 K hk hi
+    exact h.memLp_compact K hk hi
   · intro z
     by_cases hx : z.1 ∈ K
     · exact Or.inl (indicator_of_mem (show z ∈ S from ⟨hx, trivial⟩) _)

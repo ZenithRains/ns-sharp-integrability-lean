@@ -44,7 +44,7 @@ theorem grid_selection_le (hb : 1 ≤ b) (hl : 0 < l) (hl₁ : l ≤ 1) (hT : 0 
   have h₂ := (le_mul_of_one_le_right hb'.le hD).trans h₁
   have h₃ := (le_mul_of_one_le_left (zero_le_one.trans hD) hb).trans h₁
   have h₄ : ℓ⁻¹ ≤ b := (inv_le_of_cutoff hb' hℓ).trans
-    ((Real.rpow_le_rpow_of_exponent_le hb (by linarith [γ₂_lt_one_twentieth] : γ₂ ≤ 1)).trans_eq (Real.rpow_one b))
+    ((Real.rpow_le_rpow_of_exponent_le hb (by linarith [γ₂_lt_one_fifteenth] : γ₂ ≤ 1)).trans_eq (Real.rpow_one b))
   have hc := timeCells_card (div_nonneg hT ha.le)
   rw [selectionP,add_div,mul_div_assoc,div_eq_mul_inv 20]
   linarith

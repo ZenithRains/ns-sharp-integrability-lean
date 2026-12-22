@@ -27,7 +27,7 @@ variable {V H φ : Velocity} {a b t M : ℝ} {ψ : ℝ → Torus → ℝ}
 theorem time_section_diff (h : Test univ ψ) (x : Torus) :
     Differentiable ℝ (fun t => ψ t x) := by
   obtain ⟨y,rfl⟩ := project_surjective x
-  exact (h.1.comp (contDiff_id.prodMk (contDiff_const (c := y)))).differentiable (by simp)
+  exact (h.smooth.comp (contDiff_id.prodMk (contDiff_const (c := y)))).differentiable (by simp)
 
 theorem time_section_bound (h : Test univ ψ) :
     ∃ M : ℝ≥0, ∀ t x, ‖ψ t x‖ ≤ M := by

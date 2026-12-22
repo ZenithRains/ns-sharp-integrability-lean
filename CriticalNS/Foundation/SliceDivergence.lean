@@ -24,18 +24,19 @@ theorem ContinuousLp.scalar_pair (h : ContinuousLp p u) (hp : 1 ≤ p)
     (hψ : SmoothScalar ψ) (i : Axis) :
     Continuous (fun t => ∫ x, u t x i * ψ x ∂dx) := by
   have hv := h.mono hp
-  unfold ContinuousLp at hv
-  rw [ENNReal.ofReal_one] at hv
+  have hm (t : ℝ) : MemLp (u t) 1 dx := by simpa only [ENNReal.ofReal_one] using hv.memLp t
+  have ht (t : ℝ) : Tendsto (fun s => eLpNorm (u s - u t) 1 dx) (𝓝 t) (𝓝 0) := by
+    simpa only [ENNReal.ofReal_one] using hv.tendsto t
   apply continuous_iff_seqContinuous.mpr
-  intro f t ht
+  intro f t hft
   have hs : StrongLimit dx 1 (fun n => u (f n)) (u t) :=
-    ⟨fun n => hv.1 _,hv.1 t,(hv.2 t).comp ht⟩
+    ⟨fun n => hm _, hm t, (ht t).comp hft⟩
   exact hs.pair i (hψ.memLp ∞)
 
 theorem ContinuousLp.gradient_pair (h : ContinuousLp p u) (hp : 1 ≤ p)
     (hψ : SmoothScalar ψ) :
     Continuous (fun t => ∫ x, ∑ i, u t x i * partialX i ψ x ∂dx) := by
-  have hv (t : ℝ) : MemLp (u t) 1 dx := by simpa only [ENNReal.ofReal_one] using (h.mono hp).1 t
+  have hv (t : ℝ) : MemLp (u t) 1 dx := by simpa only [ENNReal.ofReal_one] using (h.mono hp).memLp t
   have hi (t) (i) : Integrable (fun x => u t x i * partialX i ψ x) dx :=
     (memLp_component (hv t) i).integrable_mul ((hψ.partialX i).memLp ∞)
   simp_rw [integral_finsetSum _ fun i _ => hi _ i]

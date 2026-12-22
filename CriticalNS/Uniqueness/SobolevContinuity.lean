@@ -45,9 +45,14 @@ theorem strongOn_embedding (hp : 1 ≤ p) (ht : p < 3)
 
 theorem continuous_embedding (hp : 1 ≤ p) (ht : p < 3) (hu : ContinuousW1p p u) :
     ContinuousLp (3*p/(3-p)) u := by
-  simpa [ContinuousLp, StrongOn] using strongOn_embedding (J := univ) (u := u) hp ht
-    (by simpa [ContinuousLp, StrongOn] using hu.1)
-    (by simpa [ContinuousLp, StrongOn] using hu.2)
+  have h := strongOn_embedding (J := univ) (u := u) hp ht
+    ⟨fun t _ => hu.continuous_lp.memLp t,
+      fun t _ => (hu.continuous_lp.tendsto t).mono_left nhdsWithin_le_nhds⟩
+    (fun j => by
+      obtain ⟨g, hg, hpart⟩ := hu.weak_partials j
+      exact ⟨g, ⟨fun t _ => hg.memLp t, fun t _ => (hg.tendsto t).mono_left nhdsWithin_le_nhds⟩,
+        fun t _ => hpart t⟩)
+  exact ⟨fun t => h.1 t (mem_univ _), fun t => by simpa only [nhdsWithin_univ] using h.2 t (mem_univ _)⟩
 
 theorem cubic_level {v : Slice} (hv : MemLp v 3 dx) :
     WeakThreeBound v ((eLpNorm v 3 dx).toReal ^ 3) := by
@@ -79,7 +84,7 @@ theorem not_critical_at_positive {E : ℝ → ℝ} {t : ℝ} (hu : Profile E u) 
   intro hg
   choose g hm hd using hg
   have he : ENNReal.ofReal (3/2) = 3/2 := by norm_num [ENNReal.ofReal_div_of_pos]
-  have hf := (hu.continuous_lp (3/2) (by norm_num) (by norm_num)).1 t
+  have hf := (hu.continuous_lp (3/2) (by norm_num) (by norm_num)).memLp t
   rw [← he] at hm
   have h := embedded_memLp (p := 3/2) (by norm_num) (by norm_num) hf hm hd
   rw [show (3:ℝ)*(3/2)/(3-3/2)=3 by norm_num, ENNReal.ofReal_ofNat] at h
@@ -98,8 +103,10 @@ theorem continuous_three (hu : ContinuousW1p (3/2) u) : ContinuousLp 3 u := by
     continuous_embedding (by norm_num) (by norm_num) hu
 
 theorem continuous_weakThree (hu : ContinuousLp 3 u) (J : Set ℝ) : ContinuousWeakThreeOn J u := by
-  have h : StrongOn dx univ u 3 := by simpa [StrongOn,ContinuousLp] using hu
-  refine strongOn_weakThree ⟨fun t _ => h.1 t (mem_univ _), fun t _ => ?_⟩
-  exact (h.2 t (mem_univ _)).mono_left (nhdsWithin_mono _ (subset_univ J))
+  have h3 : ENNReal.ofReal 3 = 3 := by norm_num
+  refine strongOn_weakThree ⟨fun t _ => by simpa only [h3] using hu.memLp t, fun t _ => ?_⟩
+  have ht : Tendsto (fun s => eLpNorm (u s - u t) 3 dx) (𝓝 t) (𝓝 0) := by
+    simpa only [h3] using hu.tendsto t
+  exact ht.mono_left nhdsWithin_le_nhds
 
 end CriticalNS.Sobolev

@@ -45,7 +45,7 @@ theorem finite_centered (hD : 0 < D) (hℓ : 0 < ℓ) (hB : 0 ≤ B)
 
 
 section Families
-variable {o q₀ : ℤ} {Z : ↥(Finset.Ico o q₀) → Type}
+variable [Scale.Exponents] {o q₀ : ℤ} {Z : ↥(Finset.Ico o q₀) → Type}
     [∀ j, TopologicalSpace (Z j)] [∀ j, CompactSpace (Z j)] [∀ j, SecondCountableTopology (Z j)]
     [∀ j, MeasurableSpace (Z j)] [∀ j, OpensMeasurableSpace (Z j)]
     {ν : ∀ j, Measure (Z j)} [∀ j, IsProbabilityMeasure (ν j)]

@@ -89,7 +89,7 @@ theorem LocalL2.pressure_abs (hu : LocalL2 I u) (h : Test I ψ) (hk : IsCompact 
     (hb : ∀ t ∈ K, ∀ i j y, |laplacianX (partialX j (partialX i (ψ t))) y| ≤ A) :
     |pressure I u ψ| ≤
       (3 * ((π ^ 2)⁻¹)^2 * 25 * A) * ∫ z, ‖u z.1 z.2‖ ^ 2 ∂timeSpace K := by
-  have hL := hu.2 K hk hi
+  have hL := hu.memLp_compact K hk hi
   have hint := (memLp_two_iff_integrable_sq_norm hL.aestronglyMeasurable).mp hL
   rw [pressure_restrict u hk.measurableSet hi hz,pressure,← Real.norm_eq_abs,← integral_const_mul]
   refine norm_integral_le_of_norm_le (hint.const_mul _) ?_

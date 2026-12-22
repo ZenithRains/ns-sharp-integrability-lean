@@ -66,7 +66,7 @@ theorem advectiveStress_div (hL : 0 < L) (hd : 0 < d) (hu : SmoothSlice u)
 def fineValue := 4/3 * kernelMoment (greenProfile bandProfile) 0
 def fineSlope := ∑ i : Axis, 2 * kernelMoment (derivsProfile [i] (greenProfile bandProfile)) 0
 def fineRate (B : ℝ) :=
-  fineValue * B^(-(1/10 : ℝ)) + fineSlope * B^(-(11/20 : ℝ))
+  fineValue * B ^ (1 - 2 * Scale.α) + fineSlope * B ^ (-Scale.α)
 
 theorem fineValue_nonneg : 0 ≤ fineValue :=
   mul_nonneg (by norm_num) (kernelMoment_nonneg _ _)
@@ -79,11 +79,11 @@ theorem fineRate_nonneg (hB : 0 < B) : 0 ≤ fineRate B := by
   positivity
 
 theorem fineRate_le (hB : 1 ≤ B) :
-    fineRate B ≤ fineConstant * B^(-(1/10 : ℝ)) := by
+    fineRate B ≤ fineConstant * B ^ (1 - 2 * Scale.α) := by
   change _ ≤ (fineValue + fineSlope) * _
   rw [add_mul]
   exact add_le_add le_rfl (mul_le_mul_of_nonneg_left
-    (Real.rpow_le_rpow_of_exponent_le hB (by norm_num)) fineSlope_nonneg)
+    (Real.rpow_le_rpow_of_exponent_le hB (by linarith [Scale.α_le_two_thirds])) fineSlope_nonneg)
 
 theorem fine_directionalMass (hL : 0 < L) {r : ℝ} (hr : 0 < r) (hu : SmoothSlice u)
     (hz : (∫ x,u x ∂dx) = 0) (hΔ : L * (∫ x, ‖laplacianSlice u x‖ ∂dx) ≤ √B) :
@@ -94,21 +94,21 @@ theorem fine_directionalMass (hL : 0 < L) {r : ℝ} (hr : 0 < r) (hu : SmoothSli
     exact fine_gradient_L1 hL hr hu hz hΔ j
 
 theorem fineValue_scale (hB : 0 < B) (hd : 0 < d) (P : ℝ) :
-    fineValue * √B * (coarseRadius B d)^2 * (P * Scale.τ B * (d^3)⁻¹) =
-    fineValue * P * B^(-(1/10 : ℝ)) * d⁻¹ := by
-  have h : B^(-(1/10 : ℝ)) = (B^(9/20 : ℝ))^2 / B := by
-    rw [← Real.rpow_mul_natCast hB.le,show -(1/10 : ℝ) = 9/20 * (2:ℕ) - 1 by norm_num,
-      Real.rpow_sub hB, Real.rpow_one]
-  rw [h,coarseRadius,Scale.τ]
+    fineValue * √B * (coarseRadius B d) ^ 2 * (P * Scale.τ B * (d ^ 3)⁻¹) =
+    fineValue * P * B ^ (1 - 2 * Scale.α) * d⁻¹ := by
+  have h : B ^ (1 - 2 * Scale.α) = (B ^ (1 - Scale.α)) ^ 2 / B := by
+    rw [← Real.rpow_mul_natCast hB.le, show 1 - 2 * Scale.α = (1 - Scale.α) * (2 : ℕ) - 1 by
+      push_cast; ring, Real.rpow_sub hB, Real.rpow_one]
+  rw [h, coarseRadius, Scale.τ]
   have hs := Real.sqrt_pos.mpr hB
   field_simp
 
 theorem fineSlope_scale (hB : 0 < B) (hd : 0 < d) (P : ℝ) :
-    d * (fineSlope * √B * coarseRadius B d) * (P * Scale.τ B * (d^3)⁻¹) =
-    fineSlope * P * B^(-(11/20 : ℝ)) * d⁻¹ := by
-  have h : B^(-(11/20 : ℝ)) = B^(9/20 : ℝ) / B := by
-    rw [show -(11/20 : ℝ) = 9/20 - 1 by norm_num,Real.rpow_sub hB,Real.rpow_one]
-  rw [h,coarseRadius,Scale.τ]
+    d * (fineSlope * √B * coarseRadius B d) * (P * Scale.τ B * (d ^ 3)⁻¹) =
+    fineSlope * P * B ^ (-Scale.α) * d⁻¹ := by
+  have h : B ^ (-Scale.α) = B ^ (1 - Scale.α) / B := by
+    rw [show -Scale.α = (1 - Scale.α) - 1 by ring, Real.rpow_sub hB, Real.rpow_one]
+  rw [h, coarseRadius, Scale.τ]
   have hs := Real.sqrt_pos.mpr hB
   field_simp
 
@@ -118,8 +118,8 @@ theorem VelocityBounds.fine_prod (h : VelocityBounds L d B P Q f)
     (hΔ : L * (∫ x, ‖laplacianSlice u x‖ ∂dx) ≤ √B) :
     let g := fineVelocity L (coarseRadius B d) u
     let S := advectiveStress g f
-    |∫ x, ⟪g x,f x⟫ ∂boxVolume L⁻¹| ≤ fineValue * P * B^(-(1/10 : ℝ)) * d⁻¹ ∧
-    tensorMass (boxVolume L⁻¹) S ≤ 2 * (fineValue * P * B^(-(1/10 : ℝ)) * d⁻¹) ∧
+    |∫ x, ⟪g x, f x⟫ ∂boxVolume L⁻¹| ≤ fineValue * P * B ^ (1 - 2 * Scale.α) * d⁻¹ ∧
+    tensorMass (boxVolume L⁻¹) S ≤ 2 * (fineValue * P * B ^ (1 - 2 * Scale.α) * d⁻¹) ∧
     physicalL1 L (physicalDiv L S) ≤ P * fineRate B * (d^2)⁻¹ := by
   have hb := zero_lt_one.trans_le hB
   have hr := hd.trans_le (coarseRadius_ge hB hd)
@@ -143,11 +143,11 @@ theorem VelocityBounds.fine_prod (h : VelocityBounds L d B P Q f)
   field_simp
 
 theorem fine_value_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) (hP : 0 ≤ P) :
-    fineValue * P * B ^ (-(1 / 10 : ℝ)) * d⁻¹ ≤ fineValue * P * B ^ (-Scale.stressDecay) := by
+    fineValue * P * B ^ (1 - 2 * Scale.α) * d⁻¹ ≤ fineValue * P * B ^ (-Scale.stressDecay) := by
   have h := fineValue_nonneg
   refine (mul_le_mul_of_nonneg_left (inv_le_of_cutoff hB hd) (by positivity)).trans_eq ?_
   rw [mul_assoc, ← Real.rpow_add hB]
-  rw [show -(1 / 10 : ℝ) + Scale.γ₂ = -Scale.stressDecay by unfold Scale.stressDecay; ring]
+  rw [show (1 - 2 * Scale.α) + Scale.γ₂ = -Scale.stressDecay by unfold Scale.stressDecay; ring]
 
 theorem fine_div_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) (hP : 0 ≤ P) :
     P * fineRate B * (d ^ 2)⁻¹ ≤
@@ -159,9 +159,9 @@ theorem fine_div_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) (hP : 0 ≤
     (pow_le_pow_left₀ (inv_pos.mpr hd').le (inv_le_of_cutoff hB hd) 2) (by positivity)).trans_eq ?_
   rw [fineRate, mul_assoc P, add_mul, ← Real.rpow_mul_natCast hB.le, mul_assoc fineValue,
     mul_assoc fineSlope, ← Real.rpow_add hB, ← Real.rpow_add hB,
-    show -(1 / 10 : ℝ) + Scale.γ₂ * ↑(2 : ℕ) = -Scale.forceDecay by
+    show (1 - 2 * Scale.α) + Scale.γ₂ * ↑(2 : ℕ) = -Scale.forceDecay by
       unfold Scale.forceDecay; push_cast; ring,
-    show -(11 / 20 : ℝ) + Scale.γ₂ * ↑(2 : ℕ) = -Scale.fineSlopeDecay by
+    show -Scale.α + Scale.γ₂ * ↑(2 : ℕ) = -Scale.fineSlopeDecay by
       unfold Scale.fineSlopeDecay; push_cast; ring]
 
 end CriticalNS.Damped

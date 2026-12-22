@@ -79,9 +79,9 @@ theorem temporal_pair_le (hu : SolvesOn univ u) (hpq : Real.HolderConjugate p q)
   rw [integral_prod _ hi] at he
   apply hψ.integral_estimate (continuous_pair hc hp hw) hi.integral_prod_left he
   intro t
-  rw [momentum_integral hψ hw t ((hc.1 t).integrable hp₂)
-    (fun j => (flux_mem hpq.pos (hc.1 t) j).integrable hp₁),add_sub_cancel_left,
+  rw [momentum_integral hψ hw t ((hc.memLp t).integrable hp₂)
+    (fun j => (flux_mem hpq.pos (hc.memLp t) j).integrable hp₁),add_sub_cancel_left,
     abs_mul,abs_of_nonneg (hψ.2.2.1 t)]
-  exact mul_le_mul_of_nonneg_left (directions_le hpq (hc.1 t) (hU t) (hM t) hw hN) (hψ.2.2.1 t)
+  exact mul_le_mul_of_nonneg_left (directions_le hpq (hc.memLp t) (hU t) (hM t) hw hN) (hψ.2.2.1 t)
 
 end CriticalNS.Regularity

@@ -42,9 +42,9 @@ theorem restrict_test_integral {f : ℝ × Torus → ℝ}
     (s := I ×ˢ (univ : Set Torus)) (f := f) (fun z hz => h₀ z.1 (fun h => hz ⟨h,trivial⟩) z.2)).trans hf.2⟩
 
 theorem SolvesOn.restrict (h : SolvesOn univ u) (I : Set ℝ) : SolvesOn I u := by
-  refine ⟨⟨?_,fun K hK _ => h.local_l2.2 K hK (subset_univ _)⟩,?_,?_⟩
+  refine ⟨⟨?_,fun K hK _ => h.local_l2.memLp_compact K hK (subset_univ _)⟩,?_,?_⟩
   · rw [timeSpace_restrict]
-    exact h.local_l2.1.restrict
+    exact h.local_l2.aestronglyMeasurable.restrict
   · intro ψ hψ
     refine restrict_test_integral (h.div_free ψ hψ.to_univ) fun t ht x => ?_
     exact Finset.sum_eq_zero fun i _ => mul_eq_zero_of_right _ ((hψ.partialX i).outside_time ht x)
@@ -144,7 +144,7 @@ theorem zero_initial_iff (h : LocalizedSolver) (hT : 0 ≤ T)
       EqOn (energy u) E (Icc 0 T) ∧ AtRest (u 0)) ↔ E 0 = 0 := by
   constructor
   · rintro ⟨u,_,hcont,he,hrest⟩
-    have hu : MemLp (u 0) 2 dx := by simpa using hcont.1 0
+    have hu : MemLp (u 0) 2 dx := by simpa using hcont.memLp 0
     exact (he (left_mem_Icc.mpr hT)).symm.trans ((energy_eq_zero_iff hu).mpr hrest)
   intro hz
   obtain ⟨u,hu,hsol,he,hrest,_⟩ := interval_solution h hT hE hK 0 zero_lt_one

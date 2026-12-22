@@ -36,7 +36,7 @@ theorem Stage.div {pace : Pace} (s : Stage pace E c N n) {ψ : ℝ → Torus →
   rw [timeSpace,integral_prod _ (s.localL2.integrable_divPair hψ)]
   refine integral_eq_zero_of_ae (ae_of_all _ fun t => ?_)
   have hs : SmoothScalar (ψ t) :=
-    hψ.1.comp (g := fun z : ℝ × (Axis → ℝ) => ψ z.1 (project z.2))
+    hψ.smooth.comp (g := fun z : ℝ × (Axis → ℝ) => ψ z.1 (project z.2))
       (f := fun y => (t,y)) (contDiff_const.prodMk contDiff_id)
   exact solenoidal_spatial_test (s.located.trace.leray.smooth t)
     (divergenceX_leray (s.located.trace.smooth t)) hs

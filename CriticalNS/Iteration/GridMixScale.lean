@@ -123,7 +123,7 @@ theorem eventual_grid_mix (hd : 0 < d) (Q : ℝ)
   filter_upwards [eventually_ge_atTop 2,
     eventually_polynomial_decay (pace := pace) (by norm_num : (0:ℝ) < 1/10)
       (gridMixBase_nonneg d Q hZ hH) zero_lt_one 4,
-    eventually_polynomial_decay (pace := pace) (by linarith [γ₂_lt_one_twentieth] : γ₂ < 1 / 2)
+    eventually_polynomial_decay (pace := pace) (by linarith [γ₂_lt_one_fifteenth] : γ₂ < 1 / 2)
       (gridMixBase_nonneg d Q hZ hF') zero_lt_one 4] with N hN hf hs
   intro n κ I S J' b P C J T hS hz hK
   constructor

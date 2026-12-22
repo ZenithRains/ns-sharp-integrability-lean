@@ -29,7 +29,7 @@ theorem strongOn_of_continuousWeakThreeOn {J : Set ℝ} {u : Velocity}
     (hw : ContinuousWeakThreeOn J u) {q : ℝ} (hq : 0 < q) (hs : q < 3) :
     Distribution.StrongOn dx J u (ENNReal.ofReal q) := by
   have hmem (t : ℝ) (ht : t ∈ J) : MemLp (u t) (ENNReal.ofReal q) dx :=
-    Distribution.weak_memLp (hw.1 t ht) hq hs
+    Distribution.weak_memLp (hw.weakThree t ht) hq hs
   refine ⟨hmem, fun t ht => ?_⟩
   have hA : 0 < 3 / (3 - q) := div_pos (by norm_num) (sub_pos.mpr hs)
   have hpow : Tendsto (fun s => (eLpNorm (u s - u t) (ENNReal.ofReal q) dx).toReal ^ q)
@@ -39,9 +39,9 @@ theorem strongOn_of_continuousWeakThreeOn {J : Set ℝ} {u : Velocity}
     let ε := (δ / (2 * (3 / (3 - q)))) ^ (3 / q)
     have hbase : 0 < δ / (2 * (3 / (3 - q))) := by positivity
     have hε : 0 < ε := Real.rpow_pos_of_pos hbase _
-    filter_upwards [self_mem_nhdsWithin, hw.2 t ht ε hε] with s hsJ hbound
+    filter_upwards [self_mem_nhdsWithin, hw.tendsto t ht ε hε] with s hsJ hbound
     have hm_sub : AEStronglyMeasurable (u s - u t) dx :=
-      (hw.1 s hsJ).1.sub (hw.1 t ht).1
+      (hw.weakThree s hsJ).aestronglyMeasurable.sub (hw.weakThree t ht).aestronglyMeasurable
     have hfp := (Distribution.finite_volume_power hm_sub
       (Distribution.torus_cubic.mpr hbound) hq hs).2
     refine hfp.trans_lt ?_

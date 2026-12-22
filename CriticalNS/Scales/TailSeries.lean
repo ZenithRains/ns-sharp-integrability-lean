@@ -25,14 +25,14 @@ theorem limit_bound {a : ℕ → ℝ} (hp : 1 ≤ p) (hs : Summable a)
     (eLpNorm (limitField w t) (ENNReal.ofReal p) dx).toReal ≤ ∑' n, a n := by
   let P := ENNReal.ofReal p
   have : Fact (1 ≤ P) := ⟨by simpa [P] using ENNReal.ofReal_le_ofReal hp⟩
-  let v : ℕ → Lp Vec P dx := fun n => ((hw n).1 t).toLp (w n t)
+  let v : ℕ → Lp Vec P dx := fun n => ((hw n).memLp t).toLp (w n t)
   have hb (n : ℕ) : ‖v n‖ ≤ a n := by simpa only [v,Lp.norm_toLp] using ha n t
   have hsum : Summable (fun n => ‖v n‖) :=
     Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hb hs
   have hv : ⇑(∑' n, v n) =ᵐ[dx] limitField w t := by
     refine (Lp.coeFn_tsum (f := v) (tsum_eNorm_ne_top_iff_summable_norm.mpr hsum)).trans ?_
     have he : ∀ᵐ x ∂dx, ∀ n, v n x = w n t x :=
-      ae_all_iff.mpr fun n => ((hw n).1 t).coeFn_toLp
+      ae_all_iff.mpr fun n => ((hw n).memLp t).coeFn_toLp
     filter_upwards [he] with x hx
     exact tsum_congr hx
   refine ⟨(memLp_congr_ae hv).mp (Lp.memLp _),?_⟩

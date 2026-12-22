@@ -41,7 +41,7 @@ theorem pair_sub (hf : Integrable f dx) (hg : Integrable g dx) (hw : SmoothSlice
 
 theorem continuous_pair {p : ℝ} (h : ContinuousLp p u) (hp : 1 ≤ p) (hw : SmoothSlice w) :
     Continuous (fun t => pair (u t) w) := by
-  have hu (t : ℝ) := (h.1 t).integrable (by simpa using ENNReal.ofReal_le_ofReal hp)
+  have hu (t : ℝ) := (h.memLp t).integrable (by simpa using ENNReal.ofReal_le_ofReal hp)
   simp_rw [pair_sum (hu _) hw]
   exact continuous_finsetSum _ fun i _ => h.scalar_pair hp (hw i) i
 
@@ -84,7 +84,7 @@ theorem solenoidal_multiplier {m : (Axis → ℤ) → ℂ} (hm : FiniteSymbol m)
 
 theorem solenoidal_project_sub {p : ℝ} (hu : SolvesOn univ u) (hc : ContinuousLp p u)
     (hp : 1 ≤ p) (n : ℕ) (x y : ℝ) : divergenceX (project n (u y - u x)) = 0 := by
-  have hi (t : ℝ) := (hc.1 t).integrable (by simpa using ENNReal.ofReal_le_ofReal hp)
+  have hi (t : ℝ) := (hc.memLp t).integrable (by simpa using ENNReal.ofReal_le_ofReal hp)
   apply solenoidal_multiplier (cube_finite n) ((hi y).sub (hi x))
   intro b hb
   rw [pair_sub (hi y) (hi x) (smooth_gradientX hb),divergence_pair hu hc hp hb,

@@ -120,8 +120,8 @@ theorem eventual_lossRate_cell :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ d R : ℝ, 0 ≤ d → d ≤ 2 → B N n ^ (19/20:ℝ) ≤ R →
       lossRate d (zeta n * R) ≤ η (B N n) γ₂ := by
   simpa only [one_mul, η] using eventual_lossRate zero_lt_one
-    (by linarith [γ₂_lt_one_twentieth] : γ₂ < 11 * (19 / 20 : ℝ))
-    (by linarith [γ₂_lt_one_twentieth])
+    (by linarith [γ₂_lt_one_fifteenth] : γ₂ < 11 * (19 / 20 : ℝ))
+    (by linarith [γ₂_lt_one_fifteenth])
 
 
 end CriticalNS.Scheme

@@ -52,7 +52,7 @@ theorem eventual_Hs (h₂ : ContinuousLp 2 u) (hs : 0 ≤ s) (hp : 1 < p) (hp' :
   have h₁ : Tendsto (fun n : ℕ => tailCost (decay p s) (shellCost p s M) *
       (n:ℝ)^(-decay p s)) atTop (𝓝 0) := by
     simpa [Function.comp_def] using h₀.const_mul (tailCost (decay p s) (shellCost p s M))
-  have hm (r : ℝ) : MemLp (u r - u t) 2 dx := by simpa using (h₂.1 r).sub (h₂.1 t)
+  have hm (r : ℝ) : MemLp (u r - u t) 2 dx := by simpa using (h₂.memLp r).sub (h₂.memLp t)
   have ht : Tendsto (fun r => (eLpNorm (u r - u t) 2 dx).toReal^2) (𝓝 t) (𝓝 0) := by
     simpa using (diff_norm_limit h₂ t).pow 2
   refine tendsto_order.mpr ⟨fun a h => Eventually.of_forall fun r =>
@@ -71,7 +71,7 @@ theorem eventual_Hs (h₂ : ContinuousLp 2 u) (hs : 0 ≤ s) (hp : 1 < p) (hp' :
 theorem hs_of_continuous (h₂ : ContinuousLp 2 u) (h : ContinuousW1p p u)
     (hs : 0 ≤ s) (hp : 1 < p) (hp' : p ≤ 2) (ha : 0 < decay p s) :
     ContinuousHs s u := by
-  have hm (r : ℝ) : MemLp (u r) 2 dx := by simpa using h₂.1 r
+  have hm (r : ℝ) : MemLp (u r) 2 dx := by simpa using h₂.memLp r
   have hi (r : ℝ) := (hm r).integrable (by norm_num)
   have hc (t : ℝ) : ∃ M, gradientControl p M (u t) := by
     obtain ⟨A,_,hA⟩ := compact_control h hp.le (isCompact_singleton (x:=t))

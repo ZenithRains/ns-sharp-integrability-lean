@@ -204,7 +204,7 @@ theorem gridModulation_price {ℓ : ℝ} (hb : 1 ≤ b) (hℓ : b^(-γ₂) ≤ �
     ((1+lowMoment)*ℓ + 3/2*separation b)*switchBudget U ≤
       (5/2+lowMoment)*switchBudget U * ℓ := by
   have hs : separation b ≤ ℓ :=
-    (Real.rpow_le_rpow_of_exponent_le hb (by linarith [γ₂_lt_one_twentieth] : -(1 / 10 : ℝ) ≤ -γ₂)).trans hℓ
+    (Real.rpow_le_rpow_of_exponent_le hb (by linarith [γ₂_lt_one_fifteenth] : -(1 / 10 : ℝ) ≤ -γ₂)).trans hℓ
   rw [mul_right_comm (5/2+_)]
   exact mul_le_mul_of_nonneg_right (by linarith) (switchBudget_nonneg hU)
 

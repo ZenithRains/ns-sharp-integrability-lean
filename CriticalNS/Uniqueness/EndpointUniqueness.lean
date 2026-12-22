@@ -145,7 +145,7 @@ theorem right_extension_atRest {T : ℝ} (hT : 0 < T) {u : Velocity}
     dsimp only [ε]
     rw [← Real.rpow_mul hbase.le, show (3 : ℝ) * (1 / 3 : ℝ) = 1 by norm_num, Real.rpow_one]
     field_simp [hpos_a.ne']
-  have hev := hw.2 s hs ε hε
+  have hev := hw.tendsto s hs ε hε
   rw [Filter.Eventually, mem_nhdsWithin] at hev
   obtain ⟨U, hU_open, hsU, hU_bound⟩ := hev
   obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hU_open s hsU

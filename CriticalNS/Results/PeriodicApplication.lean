@@ -21,10 +21,10 @@ variable {u : Velocity} {q T : ℝ}
 theorem ContinuousLp.as_path (hu : ContinuousLp q u) [Fact (1 ≤ ENNReal.ofReal q)]
     (J : Set ℝ) :
     ∃ a : C(J, Lp Vec (ENNReal.ofReal q) dx), ∀ t : J, ⇑(a t) =ᵐ[dx] u t := by
-  have h : Continuous (fun t => (hu.1 t).toLp (u t)) := by
+  have h : Continuous (fun t => (hu.memLp t).toLp (u t)) := by
     refine continuous_iff_continuousAt.mpr fun t => tendsto_iff_edist_tendsto_0.mpr ?_
-    simpa only [Lp.edist_toLp_toLp] using hu.2 t
-  exact ⟨⟨_,h.comp continuous_subtype_val⟩,fun t => (hu.1 t).coeFn_toLp⟩
+    simpa only [Lp.edist_toLp_toLp] using hu.tendsto t
+  exact ⟨⟨_,h.comp continuous_subtype_val⟩,fun t => (hu.memLp t).coeFn_toLp⟩
 
 theorem bump_positive_on (hT : 0 < T) (hu : Profile (exampleEnergy T) u)
     {t : ℝ} (ht : t ∈ Ioo (T/4) (3*T/4)) :

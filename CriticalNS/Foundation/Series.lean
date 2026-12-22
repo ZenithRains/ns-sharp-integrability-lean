@@ -40,15 +40,15 @@ def SummableIn (p : ℝ) (w : ℕ → Velocity) : Prop :=
 theorem ContinuousLp.mono {p q : ℝ} {u : Velocity} (h : ContinuousLp q u) (hp : p ≤ q) :
     ContinuousLp p u := by
   have hpq := ENNReal.ofReal_le_ofReal hp
-  exact ⟨fun t => (h.1 t).mono_exponent hpq, fun t =>
-    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (h.2 t)
+  exact ⟨fun t => (h.memLp t).mono_exponent hpq, fun t =>
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (h.tendsto t)
       (fun _ => bot_le) (fun _ => eLpNorm_le_eLpNorm_of_exponent_le hpq)⟩
 
 theorem SummableIn.mono {p q : ℝ} {w : ℕ → Velocity} (h : SummableIn q w) (hp : p ≤ q) :
     SummableIn p w := by
   obtain ⟨hw, a, hs, ha⟩ := h
   exact ⟨fun n => (hw n).mono hp, a, hs, fun n t =>
-    (ENNReal.toReal_mono ((hw n).1 t).eLpNorm_ne_top
+    (ENNReal.toReal_mono ((hw n).memLp t).eLpNorm_ne_top
       (eLpNorm_le_eLpNorm_of_exponent_le (ENNReal.ofReal_le_ofReal hp))).trans (ha n t)⟩
 
 /-- 不固定代表元时的强收敛。 -/
@@ -77,14 +77,14 @@ theorem SummableIn.limit {p : ℝ} {w : ℕ → Velocity} (h : SummableIn p w) (
   let P := ENNReal.ofReal p
   have : Fact (1 ≤ P) := ⟨by simpa [P] using ENNReal.ofReal_le_ofReal hp⟩
   obtain ⟨hw, a, hs, ha⟩ := h
-  let v : ℕ → ℝ → Lp Vec P dx := fun n t => ((hw n).1 t).toLp (w n t)
+  let v : ℕ → ℝ → Lp Vec P dx := fun n t => ((hw n).memLp t).toLp (w n t)
   have hc (n : ℕ) : Continuous (v n) := by
     rw [continuous_iff_continuousAt]
     intro t
     unfold ContinuousAt
     rw [tendsto_iff_edist_tendsto_0]
     simp only [v, Lp.edist_toLp_toLp]
-    exact (hw n).2 t
+    exact (hw n).tendsto t
   have hb (n : ℕ) (t : ℝ) : ‖v n t‖ ≤ a n := by
     simpa only [v, Lp.norm_toLp] using ha n t
   have hsum (t : ℝ) : Summable (fun n => ‖v n t‖) :=
@@ -95,7 +95,7 @@ theorem SummableIn.limit {p : ℝ} {w : ℕ → Velocity} (h : SummableIn p w) (
     refine (Lp.coeFn_tsum (f := fun n => v n t)
       (tsum_eNorm_ne_top_iff_summable_norm.mpr (hsum t))).trans ?_
     have he : ∀ᵐ x ∂dx, ∀ n, v n t x = w n t x :=
-      ae_all_iff.mpr fun n => ((hw n).1 t).coeFn_toLp
+      ae_all_iff.mpr fun n => ((hw n).memLp t).coeFn_toLp
     filter_upwards [he] with x hx
     exact tsum_congr hx
   have hmem (t : ℝ) : MemLp (limitField w t) P dx :=
@@ -109,7 +109,7 @@ theorem SummableIn.limit {p : ℝ} {w : ℕ → Velocity} (h : SummableIn p w) (
     simp_rw [hed] at hct
     exact hct
   · intro t
-    refine ⟨fun n => memLp_finsetSum (f := fun k => w k t) _ (fun k _ => (hw k).1 t),
+    refine ⟨fun n => memLp_finsetSum (f := fun k => w k t) _ (fun k _ => (hw k).memLp t),
       hmem t, ?_⟩
     have ht := (hsum t).of_norm.tendsto_sum_tsum_nat
     have hd := tendsto_iff_edist_tendsto_0.mp ht
@@ -119,7 +119,7 @@ theorem SummableIn.limit {p : ℝ} {w : ℕ → Velocity} (h : SummableIn p w) (
     apply EventuallyEq.sub _ (hv t)
     refine (Lp.coeFn_fun_finsetSum (Finset.range n) (fun k => v k t)).trans ?_
     have he : ∀ᵐ x ∂dx, ∀ k, v k t x = w k t x :=
-      ae_all_iff.mpr fun k => ((hw k).1 t).coeFn_toLp
+      ae_all_iff.mpr fun k => ((hw k).memLp t).coeFn_toLp
     filter_upwards [he] with x hx
     exact Finset.sum_congr rfl (fun k _ => hx k)
 

@@ -127,7 +127,7 @@ theorem eventual_grid_energy_public (hC : 0 ≤ C) (hF : 0 ≤ F) (k k' : ℝ) :
     ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * pace.B N n ^ (-forceDecay) +
       2 * (F * m N n ^ k' * pace.B N n ^ (-(11 / 20 : ℝ))) ≤ η (pace.B N n) γ₁ / 10 :=
   eventual_grid_energy_budget (pace := pace) hC hF γ₁_lt_forceDecay
-    (by linarith [γ₁_lt_one_thirtieth]) k k'
+    (by linarith [γ₁_lt_one_fifteenth]) k k'
 
 theorem restored_energy_slice (hb : 0 < b) (hl : 0 < l) (u : Slice) :
     (∫ x, ‖(Scale.U b l • u) x‖^2 ∂dx) / (b*l) = physicalEnergy l⁻¹ u := by

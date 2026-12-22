@@ -230,7 +230,7 @@ theorem solenoidalTest_iff {I : Set ℝ} {φ : Velocity} (hφ : Test I φ) :
   apply forall_congr'
   intro t
   apply divergence_free_iff
-  exact fun j => (hφ.component j).1.comp (contDiff_const.prodMk contDiff_id)
+  exact fun j => (hφ.component j).smooth.comp (contDiff_const.prodMk contDiff_id)
 
 theorem hasDerivAt_vec {F : ℝ → Vec} {v : Vec} {t : ℝ}
     (h : ∀ i, HasDerivAt (fun s => F s i) (v i) t) : HasDerivAt F v t := by

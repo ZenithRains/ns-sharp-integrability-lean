@@ -4,6 +4,7 @@ public import Mathlib.Analysis.Fourier.AddCircleMulti
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Function.LpSeminorm.ChebyshevMarkov
 
 /-!
 # Critical Spatial Integrability for Three-Dimensional Navier–Stokes Equations
@@ -68,10 +69,10 @@ def SmoothScalar (ψ : Torus → ℝ) : Prop :=
   ContDiff ℝ ∞ (fun y => ψ (project y))
 
 /-- Smooth space-time test field compactly supported in time inside `I ⊆ ℝ`. -/
-def Test {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (I : Set ℝ) (φ : ℝ → Torus → F) : Prop :=
-  ContDiff ℝ ∞ (fun z : ℝ × (Axis → ℝ) => φ z.1 (project z.2)) ∧
-  ∃ K : Set ℝ, IsCompact K ∧ K ⊆ I ∧ ∀ t ∉ K, ∀ x, φ t x = 0
+structure Test {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (I : Set ℝ) (φ : ℝ → Torus → F) : Prop where
+  smooth : ContDiff ℝ ∞ (fun z : ℝ × (Axis → ℝ) => φ z.1 (project z.2))
+  compact_time : ∃ K : Set ℝ, IsCompact K ∧ K ⊆ I ∧ ∀ t ∉ K, ∀ x, φ t x = 0
 
 /-- Pointwise divergence-free space-time test vector field (`div φ = 0`). -/
 def SolenoidalTest (φ : Velocity) : Prop :=
@@ -82,9 +83,9 @@ def timeSpace (I : Set ℝ) : Measure (ℝ × Torus) :=
   (volume.restrict I).prod dx
 
 /-- Jointly measurable velocity field belonging to `L²(K × 𝕋³)` on every compact `K ⊆ I`. -/
-def LocalL2 (I : Set ℝ) (u : Velocity) : Prop :=
-  AEStronglyMeasurable (Function.uncurry u) (timeSpace I) ∧
-  ∀ K : Set ℝ, IsCompact K → K ⊆ I → MemLp (Function.uncurry u) 2 (timeSpace K)
+structure LocalL2 (I : Set ℝ) (u : Velocity) : Prop where
+  aestronglyMeasurable : AEStronglyMeasurable (Function.uncurry u) (timeSpace I)
+  memLp_compact : ∀ K : Set ℝ, IsCompact K → K ⊆ I → MemLp (Function.uncurry u) 2 (timeSpace K)
 
 /-- Distributional divergence pairing integrand `u · ∇ψ`. -/
 def divPair (u : Velocity) (ψ : ℝ → Torus → ℝ) (z : ℝ × Torus) : ℝ :=
@@ -120,9 +121,9 @@ def AtRest (f : Slice) : Prop := f =ᵐ[dx] 0
 def timeSupport (u : Velocity) : Set ℝ := closure {t | ¬ AtRest (u t)}
 
 /-- Strong continuity of `t ↦ u(t)` into `L^p(𝕋³; ℝ³)`. -/
-def ContinuousLp (p : ℝ) (u : Velocity) : Prop :=
-  (∀ t, MemLp (u t) (ENNReal.ofReal p) dx) ∧
-  ∀ t, Tendsto (fun s => eLpNorm (u s - u t) (ENNReal.ofReal p) dx) (𝓝 t) (𝓝 0)
+structure ContinuousLp (p : ℝ) (u : Velocity) : Prop where
+  memLp : ∀ t, MemLp (u t) (ENNReal.ofReal p) dx
+  tendsto : ∀ t, Tendsto (fun s => eLpNorm (u s - u t) (ENNReal.ofReal p) dx) (𝓝 t) (𝓝 0)
 
 /-- Spatial distributional partial derivative `g = ∂_j f` on `𝕋³`. -/
 def WeakPartial (j : Axis) (f g : Slice) : Prop :=
@@ -130,9 +131,9 @@ def WeakPartial (j : Axis) (f g : Slice) : Prop :=
     (∫ x, g x i * ψ x ∂dx) = -(∫ x, f x i * partialX j ψ x ∂dx)
 
 /-- Strong continuity of `t ↦ u(t)` and all first-order spatial weak partials into `L^p(𝕋³; ℝ³)`. -/
-def ContinuousW1p (p : ℝ) (u : Velocity) : Prop :=
-  ContinuousLp p u ∧
-  ∀ j : Axis, ∃ g : Velocity, ContinuousLp p g ∧ ∀ t, WeakPartial j (u t) (g t)
+structure ContinuousW1p (p : ℝ) (u : Velocity) : Prop where
+  continuous_lp : ContinuousLp p u
+  weak_partials : ∀ j : Axis, ∃ g : Velocity, ContinuousLp p g ∧ ∀ t, WeakPartial j (u t) (g t)
 
 /-- Spatial distributional vorticity support `supp(curl f) ⊆ 𝕋³`. -/
 def curlSupport (f : Slice) : Set Torus :=
@@ -148,13 +149,113 @@ def WeakThreeBound (f : Slice) (C : ℝ) : Prop :=
   ∀ r : ℝ, 0 < r → r ^ 3 * superlevel f r ≤ C
 
 /-- Membership in the scale-critical Lorentz endpoint space `L^{3,∞}(𝕋³; ℝ³)`. -/
-def WeakThree (f : Slice) : Prop :=
-  AEStronglyMeasurable f dx ∧ ∃ C : ℝ, WeakThreeBound f C
+structure WeakThree (f : Slice) : Prop where
+  aestronglyMeasurable : AEStronglyMeasurable f dx
+  exists_bound : ∃ C : ℝ, WeakThreeBound f C
+
+/-- Canonical `ℝ≥0∞`-valued weak-`L^p` (`L^{p,∞}(μ)`) quasi-seminorm
+`‖f‖_{L^{p,∞}(μ)} = sup_{t ≥ 0} t · μ({x : t < ‖f x‖ₑ})^{1 / p.toReal}`. -/
+def eWeakLpNorm {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
+    (f : α → E) (p : ℝ≥0∞) (μ : Measure α) : ℝ≥0∞ :=
+  ⨆ t : ℝ≥0, (t : ℝ≥0∞) * μ {x | (t : ℝ≥0∞) < ‖f x‖ₑ} ^ (1 / p.toReal)
+
+/-- Membership in the Lorentz weak-`L^p` space `L^{p,∞}(μ)`: strong `μ`-measurability together with
+finiteness of the canonical weak-`L^p` quasi-seminorm `eWeakLpNorm f p μ < ⊤`. -/
+structure MemWeakLp {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
+    (f : α → E) (p : ℝ≥0∞) (μ : Measure α) : Prop where
+  aestronglyMeasurable : AEStronglyMeasurable f μ
+  eWeakLpNorm_lt_top : eWeakLpNorm f p μ < ⊤
+
+/-- Chebyshev–Markov embedding `L^p(μ) ↪ L^{p,∞}(μ)`: the weak-`L^p` quasi-seminorm is bounded by
+`eLpNorm` for every `0 < p < ⊤`. -/
+theorem eWeakLpNorm_le_eLpNorm {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
+    {f : α → E} {p : ℝ≥0∞} {μ : Measure α} (hp₀ : p ≠ 0) (hp_top : p ≠ ⊤) :
+    eWeakLpNorm f p μ ≤ eLpNorm f p μ := by
+  have hp_pos : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp_top
+  refine iSup_le fun t => ?_
+  by_cases ht : t = 0
+  · simp [ht]
+  have hsub : μ {x | (t : ℝ≥0∞) < ‖f x‖ₑ} ≤ μ {x | (t : ℝ≥0∞) ≤ ‖f x‖ₑ} :=
+    measure_mono fun x (hx : (t : ℝ≥0∞) < ‖f x‖ₑ) => show (t : ℝ≥0∞) ≤ ‖f x‖ₑ from le_of_lt hx
+  have hmarkov : (t : ℝ≥0∞) ^ p.toReal * μ {x | (t : ℝ≥0∞) < ‖f x‖ₑ} ≤
+      eLpNorm f p μ ^ p.toReal :=
+    (mul_le_mul_right hsub _).trans (mul_meas_ge_le_pow_eLpNorm' μ hp₀ hp_top (t : ℝ≥0∞))
+  have hpow := ENNReal.rpow_le_rpow hmarkov (one_div_nonneg.mpr hp_pos.le)
+  rwa [ENNReal.mul_rpow_of_nonneg _ _ (one_div_nonneg.mpr hp_pos.le),
+    ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, mul_one_div_cancel hp_pos.ne',
+    ENNReal.rpow_one, ENNReal.rpow_one] at hpow
+
+/-- Every `L^p(μ)` field (`0 < p < ⊤`) belongs to weak `L^{p,∞}(μ)`. -/
+theorem _root_.MeasureTheory.MemLp.memWeakLp {α E : Type*} [MeasurableSpace α]
+    [NormedAddCommGroup E] {f : α → E} {p : ℝ≥0∞} {μ : Measure α}
+    (hf : MemLp f p μ) (hp₀ : p ≠ 0) (hp_top : p ≠ ⊤) :
+    MemWeakLp f p μ :=
+  ⟨hf.aestronglyMeasurable, (eWeakLpNorm_le_eLpNorm hp₀ hp_top).trans_lt hf.eLpNorm_lt_top⟩
+
+instance dx_isProbabilityMeasure : IsProbabilityMeasure dx := by
+  unfold dx
+  infer_instance
+
+/-- Equivalence between `WeakThree` and the canonical `ENNReal` Lorentz space `MemWeakLp f 3 dx`. -/
+theorem weakThree_iff_memWeakLp {f : Slice} :
+    WeakThree f ↔ MemWeakLp f 3 dx := by
+  have hto3 : (3 : ℝ≥0∞).toReal = 3 := by norm_num
+  have hset (t : ℝ≥0) : {x : Torus | (t : ℝ≥0∞) < ‖f x‖ₑ} = {x : Torus | (t : ℝ) < ‖f x‖} := by
+    ext x
+    simp only [mem_ofPred_eq, eNorm_eq_nnNorm, ENNReal.coe_lt_coe, ← NNReal.coe_lt_coe,
+      coe_nnNorm]
+  constructor
+  · rintro ⟨hm, C, hC⟩
+    refine ⟨hm, ?_⟩
+    let M : ℝ := max C 0
+    have hM : 0 ≤ M := le_max_right C 0
+    have hbound : eWeakLpNorm f 3 dx ≤ ENNReal.ofReal M ^ (1 / 3 : ℝ) := by
+      unfold eWeakLpNorm
+      rw [hto3]
+      refine iSup_le fun t => ?_
+      by_cases ht : t = 0
+      · simp [ht]
+      have ht_real : (0 : ℝ) < (t : ℝ) := NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr ht)
+      have hcube : (t : ℝ) ^ 3 * superlevel f (t : ℝ) ≤ M :=
+        (hC (t : ℝ) ht_real).trans (le_max_left C 0)
+      have henn := ENNReal.ofReal_le_ofReal hcube
+      rw [ENNReal.ofReal_mul (by positivity), superlevel, Measure.real_def,
+        ENNReal.ofReal_toReal (measure_ne_top dx _), ENNReal.ofReal_pow ht_real.le,
+        ENNReal.ofReal_coe_nnreal, ← hset t] at henn
+      have hpow := ENNReal.rpow_le_rpow henn (by norm_num : (0 : ℝ) ≤ 1 / 3)
+      rwa [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 1 / 3), ← ENNReal.rpow_ofNat,
+        ← ENNReal.rpow_mul, show (3 : ℝ) * (1 / 3 : ℝ) = 1 by norm_num, ENNReal.rpow_one] at hpow
+    exact hbound.trans_lt
+      (ENNReal.rpow_lt_top_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 3) ENNReal.ofReal_lt_top.ne)
+  · rintro ⟨hm, hlt⟩
+    refine ⟨hm, (eWeakLpNorm f 3 dx ^ (3 : ℝ)).toReal, fun r hr => ?_⟩
+    let t : ℝ≥0 := ⟨r, hr.le⟩
+    have hle : (t : ℝ≥0∞) * dx {x | (t : ℝ≥0∞) < ‖f x‖ₑ} ^ (1 / 3 : ℝ) ≤ eWeakLpNorm f 3 dx := by
+      unfold eWeakLpNorm
+      rw [hto3]
+      exact le_iSup (fun s : ℝ≥0 => (s : ℝ≥0∞) * dx {x | (s : ℝ≥0∞) < ‖f x‖ₑ} ^ (1 / 3 : ℝ)) t
+    have hpow := ENNReal.rpow_le_rpow hle (by norm_num : (0 : ℝ) ≤ 3)
+    rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 3), ← ENNReal.rpow_mul,
+      show (1 / 3 : ℝ) * 3 = 1 by norm_num, ENNReal.rpow_one, hset t,
+      show (t : ℝ≥0∞) ^ (3 : ℝ) = ENNReal.ofReal (r ^ 3) by
+        rw [ENNReal.rpow_ofNat, ENNReal.ofReal_pow hr.le]
+        congr 1
+        exact (ENNReal.ofReal_eq_coe_nnreal hr.le).symm] at hpow
+    have hfin : eWeakLpNorm f 3 dx ^ (3 : ℝ) ≠ ⊤ :=
+      (ENNReal.rpow_lt_top_of_nonneg (by norm_num : (0 : ℝ) ≤ 3) hlt.ne).ne
+    have htr := ENNReal.toReal_mono hfin hpow
+    rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), ← Measure.real_def,
+      ← superlevel] at htr
+
+/-- Critical Lebesgue-to-Lorentz embedding `L³(𝕋³) ↪ L^{3,∞}(𝕋³)`. -/
+theorem _root_.MeasureTheory.MemLp.weakThree {f : Slice} (hf : MemLp f 3 dx) :
+    WeakThree f :=
+  weakThree_iff_memWeakLp.mpr (hf.memWeakLp (by norm_num) (by simp))
 
 /-- Strong continuity of `t ↦ u(t)` on `J ⊆ ℝ` with respect to the `L^{3,∞}(𝕋³)` quasi-norm. -/
-def ContinuousWeakThreeOn (J : Set ℝ) (u : Velocity) : Prop :=
-  (∀ t ∈ J, WeakThree (u t)) ∧
-  ∀ t ∈ J, ∀ ε : ℝ, 0 < ε → ∀ᶠ s in 𝓝[J] t, WeakThreeBound (u s - u t) ε
+structure ContinuousWeakThreeOn (J : Set ℝ) (u : Velocity) : Prop where
+  weakThree : ∀ t ∈ J, WeakThree (u t)
+  tendsto : ∀ t ∈ J, ∀ ε : ℝ, 0 < ε → ∀ᶠ s in 𝓝[J] t, WeakThreeBound (u s - u t) ε
 
 /-- Subcritical prescribed-energy regularity profile below the critical `L³ / W^{1,3/2}` threshold:
 global mean-zero weak Navier–Stokes solution tracking kinetic energy `E(t)` with full subcritical

@@ -38,8 +38,8 @@ theorem placement_constraints (a c : ℝ) :
 theorem exclusion_scales (hb : 0 < b) (hℓ : b ^ (-γ₂) ≤ ℓ) :
     separation b ^ 2 / ℓ ^ 3 ≤ b ^ (-pairExclusionDecay) ∧
     separation b ^ 3 / ℓ ^ 3 ≤ b ^ (-tripleExclusionDecay) ∧
-    separation b / ℓ ≤ b ^ (-stressDecay) ∧
-    separation b / ℓ ^ 2 ≤ b ^ (-forceDecay) := by
+    separation b / ℓ ≤ b ^ (-placementStressDecay) ∧
+    separation b / ℓ ^ 2 ≤ b ^ (-placementForceDecay) := by
   have aux (j k : ℕ) : separation b ^ j / ℓ ^ k ≤ b ^ (-(1 / 10 : ℝ) * j + γ₂ * k) := by
     rw [← placement_powers hb]
     exact div_le_div_of_nonneg_left (pow_nonneg (separation_pos hb).le _) (by positivity)
@@ -48,9 +48,9 @@ theorem exclusion_scales (hb : 0 < b) (hℓ : b ^ (-γ₂) ≤ ℓ) :
     (aux 3 3).trans_eq (by congr 1; unfold tripleExclusionDecay; push_cast; ring),
     ?_, ?_⟩
   · simpa only [pow_one] using
-      (aux 1 1).trans_eq (by congr 1; unfold stressDecay; push_cast; ring)
+      (aux 1 1).trans_eq (by congr 1; unfold placementStressDecay; push_cast; ring)
   · simpa only [pow_one] using
-      (aux 1 2).trans_eq (by congr 1; unfold forceDecay; push_cast; ring)
+      (aux 1 2).trans_eq (by congr 1; unfold placementForceDecay; push_cast; ring)
 
 def commonDistanceCost (ℓ d H C p q : ℝ) :=
   Rotations.uniformCost C p q H ℓ d d
@@ -59,7 +59,7 @@ theorem placementCost_fine (hb : 0 < b) (hℓ : b ^ (-γ₂) ≤ ℓ)
     (hH : 0 ≤ H) (hC : 0 ≤ C) (hP : 0 ≤ P) (hQ : 0 ≤ Q) :
     commonDistanceCost ℓ (3 * separation b) H C P Q ≤
       729 * Q * H * b ^ (-pairExclusionDecay) + 2187 * Q * b ^ (-tripleExclusionDecay) +
-      3 * (C + 384 * P) * b ^ (-stressDecay) := by
+      3 * (C + 384 * P) * b ^ (-placementStressDecay) := by
   obtain ⟨h₁, h₂, h₃, _⟩ := exclusion_scales hb hℓ
   have h := add_le_add (add_le_add
     (mul_le_mul_of_nonneg_left h₁ (by positivity : 0 ≤ 729 * Q * H))
@@ -76,7 +76,7 @@ theorem placement_small (hH : 0 ≤ H) (hC : 0 ≤ C) (hP : 0 ≤ P) (hQ : 0 ≤
     (by positivity : 0 ≤ 729 * Q * H) k (by norm_num : (0 : ℝ) < 1 / 3)
   have h₂ := pace.polynomial_rpow_lt tripleExclusionDecay_pos
     (by positivity : 0 ≤ 2187 * Q) k (by norm_num : (0 : ℝ) < 1 / 3)
-  have h₃ := pace.polynomial_rpow_lt stressDecay_pos
+  have h₃ := pace.polynomial_rpow_lt placementStressDecay_pos
     (by positivity : 0 ≤ 3 * (C + 384 * P)) 0 (by norm_num : (0 : ℝ) < 1 / 3)
   filter_upwards [h₁, h₂, h₃] with N h₁ h₂ h₃
   intro n ℓ p q hℓ hp hp' hq hq'
@@ -90,7 +90,7 @@ theorem placement_small (hH : 0 ≤ H) (hC : 0 ≤ C) (hP : 0 ≤ P) (hQ : 0 ≤
     refine lt_of_le_of_lt (mul_le_mul_of_nonneg_right ?_ (by positivity)) (h₂ n)
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left hq' (by norm_num)
-  have w : 3 * (C + 384 * p) * (pace.B N n) ^ (-stressDecay) < 1 / 3 := by
+  have w : 3 * (C + 384 * p) * (pace.B N n) ^ (-placementStressDecay) < 1 / 3 := by
     have hh := h₃ n
     rw [Real.rpow_zero, mul_one] at hh
     exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right (by linarith) (by positivity)) hh

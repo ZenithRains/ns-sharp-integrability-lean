@@ -53,8 +53,8 @@ theorem Test.spaceConvolution {K : Torus → ℝ} (h : Test I ψ) (hK : Continuo
     (measure_ne_top _ _) hc
 
 theorem Test.gradientX (h : Test I ψ) : Test I (fun t => Fourier.gradientX (ψ t)) := by
-  refine ⟨(contDiff_piLp 2).mpr (fun i => (h.partialX i).1),?_⟩
-  obtain ⟨A,hA,hI,hz⟩ := h.2
+  refine ⟨(contDiff_piLp 2).mpr (fun i => (h.partialX i).smooth),?_⟩
+  obtain ⟨A,hA,hI,hz⟩ := h.compact_time
   refine ⟨A,hA,hI,fun t ht x => ?_⟩
   ext i
   simp [Fourier.gradientX,CriticalNS.partialX,hz t ht]
@@ -71,7 +71,6 @@ theorem Test.sub {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
   obtain ⟨hf,A,ha,hi,hf₀⟩ := hf
   obtain ⟨hg,B,hb,hj,hg₀⟩ := hg
   refine ⟨hf.sub hg,A ∪ B,ha.union hb,union_subset hi hj,fun t ht x => ?_⟩
-  dsimp only
   rw [hf₀ t (fun h => ht (Or.inl h)),hg₀ t (fun h => ht (Or.inr h)),sub_self]
 
 theorem smooth_line_comm {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -95,7 +94,7 @@ theorem Test.mixed (h : Test I ψ) (t : ℝ) (x : Torus) (i : Axis) :
     deriv (fun s => CriticalNS.partialX i (ψ s) x) t =
       CriticalNS.partialX i (fun y => deriv (fun s => ψ s y) t) x := by
   obtain ⟨y,rfl⟩ := project_surjective x
-  have he := smooth_line_comm h.1 (t,y) (1,0) (0,Pi.single i 1)
+  have he := smooth_line_comm h.smooth (t,y) (1,0) (0,Pi.single i 1)
   have hd (f : ℝ → ℝ) : deriv (fun s => f (t + s)) 0 = deriv f t := by
     simpa using deriv_comp_const_add f t 0
   simp only [Prod.fst_add,Prod.snd_add,Prod.smul_fst,Prod.smul_snd,smul_zero,add_zero,
@@ -109,7 +108,7 @@ theorem Test.mixed (h : Test I ψ) (t : ℝ) (x : Torus) (i : Axis) :
 theorem Test.timeDifferentiable (h : Test I ψ) (x : Torus) :
     Differentiable ℝ (fun t => ψ t x) := by
   obtain ⟨y,rfl⟩ := project_surjective x
-  exact (h.1.comp (f := fun t => (t,y)) (contDiff_id.prodMk contDiff_const)).differentiable
+  exact (h.smooth.comp (f := fun t => (t,y)) (contDiff_id.prodMk contDiff_const)).differentiable
     (by simp)
 
 theorem Test.poisson (h : Test I ψ) : Test I (fun t => solvePoisson (ψ t)) := by

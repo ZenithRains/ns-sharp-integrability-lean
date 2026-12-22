@@ -71,7 +71,7 @@ theorem SmoothScalar.memLp {f : Torus → ℝ} (hf : SmoothScalar f) (p : ℝ≥
 theorem Test.continuous {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {I : Set ℝ} {φ : ℝ → Torus → F} (h : Test I φ) :
     Continuous (Function.uncurry φ) :=
-  time_project_quotient.continuous_iff.mpr h.1.continuous
+  time_project_quotient.continuous_iff.mpr h.smooth.continuous
 
 theorem Test.component {I : Set ℝ} {φ : Velocity} (h : Test I φ) (i : Axis) :
     Test I (fun t x => φ t x i) := by
@@ -104,7 +104,6 @@ theorem Test.timeDeriv {I : Set ℝ} {f : ℝ → Torus → ℝ} (hf : Test I f)
   · intro t ht x
     have he : (fun s => f s x) =ᶠ[𝓝 t] (fun _ => 0) :=
       (hk.isClosed.isOpen_compl.eventually_mem ht).mono (fun s hs => hz s hs x)
-    dsimp only
     rw [he.deriv_eq, deriv_const]
 
 theorem Test.add {I : Set ℝ} {f g : ℝ → Torus → ℝ} (hf : Test I f) (hg : Test I g) :
@@ -113,7 +112,6 @@ theorem Test.add {I : Set ℝ} {f g : ℝ → Torus → ℝ} (hf : Test I f) (hg
   obtain ⟨hg, B, hb, hj, hg0⟩ := hg
   refine ⟨hf.add hg, A ∪ B, ha.union hb, union_subset hi hj, ?_⟩
   intro t ht x
-  dsimp only
   rw [hf0 t (fun h => ht (Or.inl h)), hg0 t (fun h => ht (Or.inr h)), zero_add]
 
 theorem Test.laplacianX {I : Set ℝ} {f : ℝ → Torus → ℝ} (hf : Test I f) :

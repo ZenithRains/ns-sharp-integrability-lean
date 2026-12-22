@@ -174,13 +174,13 @@ theorem short_transport_exact {C : ℝ} (hL : 0 < L) (hd : 0 < d) (h₀ : 0 < r�
 
 theorem short_transport_scale (hB : 0 < B) (hd : 0 < d) (C : ℝ) :
     C * (coarseCost B d (coarseRadius B d) + (√B)⁻¹*d⁻¹) * Scale.τ B =
-      C * (8*(3/π)^3*(1+B^(-(9/20 : ℝ)))*B^(-(29/20 : ℝ)) + (B^2)⁻¹) * d⁻¹ := by
-  have hb := Real.rpow_pos_of_pos hB (9/20)
+      C * (8 * (3 / π) ^ 3 * (1 + B ^ (-(1 - Scale.α))) * B ^ (-(2 - Scale.α)) + (B ^ 2)⁻¹) * d⁻¹ := by
+  have hb := Real.rpow_pos_of_pos hB (1 - Scale.α)
   have hs := Real.sqrt_pos.mpr hB
-  have he : B^(-(29/20 : ℝ)) = (B * B^(9/20 : ℝ))⁻¹ := by
-    rw [Real.rpow_neg hB.le,show (29/20 : ℝ) = 1+9/20 by norm_num,Real.rpow_add hB,
+  have he : B ^ (-(2 - Scale.α)) = (B * B ^ (1 - Scale.α))⁻¹ := by
+    rw [Real.rpow_neg hB.le, show (2 - Scale.α : ℝ) = 1 + (1 - Scale.α) by ring, Real.rpow_add hB,
       Real.rpow_one]
-  rw [coarseCost,coarseRadius,Scale.τ,he,Real.rpow_neg hB.le]
+  rw [coarseCost, coarseRadius, Scale.τ, he, Real.rpow_neg hB.le]
   field_simp
   rw [Real.sq_sqrt hB.le]
   ring

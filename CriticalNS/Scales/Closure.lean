@@ -54,7 +54,7 @@ theorem approx_dist (h : SummableIn 2 w) (n : ℕ) (t : ℝ) :
     dist (((h.strong_two t).1 n).toLp (approx w n t))
       (((h.strong_two t).1 (n + 1)).toLp (approx w (n + 1) t)) =
       (eLpNorm (w n t) 2 dx).toReal := by
-  have hw : MemLp (w n t) 2 dx := by simpa only [ENNReal.ofReal_ofNat] using (h.1 n).1 t
+  have hw : MemLp (w n t) 2 dx := by simpa only [ENNReal.ofReal_ofNat] using (h.1 n).memLp t
   have he := (h.strong_two t).1 n
   have hs := ((h.strong_two t).1 (n + 1)).toLp_congr (he.add hw)
     (Eventually.of_forall fun x => by simp only [approx_succ, Pi.add_apply])

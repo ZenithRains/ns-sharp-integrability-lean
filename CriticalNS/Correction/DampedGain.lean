@@ -101,11 +101,10 @@ theorem geometric_le_max {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     _ = _ := by rw [← Real.rpow_add hpos]; norm_num
 
 theorem balanced_le_bCost (hB : 0 < B) (hd : 0 < d) :
-    balancedCost B d (3/2) (sigma d) ≤ bCost B d := by
+    balancedCost B d (3 / 2) (sigma d) ≤ bCost Scale.α B d := by
   have hs := (sigma_pos hd).le
-  rw [balanced_eq_geometric hB hd hs (11/20),
-    show (1/2 + 11/20 - 3/2 : ℝ) = -(9/20) by norm_num,
-    show (1 - 2 * (11/20) : ℝ) = -(1/10) by norm_num, bCost]
+  rw [balanced_eq_geometric hB hd hs Scale.α,
+    show (1 / 2 + Scale.α - 3 / 2 : ℝ) = Scale.α - 1 by ring, bCost]
   exact (geometric_le_max (by positivity) (by positivity)).trans
     (max_le (le_add_of_nonneg_right (by positivity)) (le_add_of_nonneg_left (by positivity)))
 

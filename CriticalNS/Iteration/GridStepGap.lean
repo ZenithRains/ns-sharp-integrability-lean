@@ -43,7 +43,7 @@ theorem eventual_gap_budget (Q : ℝ) (hd : 0 ≤ d) (hF : 0 ≤ F)
         pace.B N n^(-(11/20:ℝ))) ≤ η (pace.B N n) γ₁ / 10 := by
   have hc := gridEnergyConstant_nonneg Q hd hF (priorCoreCost_pos Q).le zero_le_one
   simpa using eventual_grid_energy_budget (pace := pace) hC hc hθ
-    (by linarith [γ₁_lt_one_thirtieth] : γ₁ < 11 / 20) 0 0
+    (by linarith [γ₁_lt_one_fifteenth] : γ₁ < 11 / 20) 0 0
 
 theorem SupportedOptions.gap_at
     {z : ↥(timeCells (T/spacing b a)) → OptionSpace (Fin (k+1))}
@@ -125,7 +125,7 @@ theorem eventual_grid_gap {P : ℝ} {A : ℝ≥0}
       gap (E (timeUnit b l * t)) (a*q) (∫ x, ‖(U b l • u') x‖^2 ∂dx) := by
   filter_upwards [eventual_grid_geometry (pace := pace) d Q, eventual_gap_budget (pace := pace) Q hd.le hF hC hθ,
     pace.eventual_laplace_factor Q hP j hj, pace.eventually_η_small γ₁_pos,
-    pace.eventually_scaled_lip hE hd γ₁_pos.le (by linarith [γ₁_lt_one_thirtieth])] with N hgeo hbudget hLap hη he
+    pace.eventually_scaled_lip hE hd γ₁_pos.le (by linarith [γ₁_lt_one_fifteenth])] with N hgeo hbudget hLap hη he
   intro n k κ I level A r K ξ Y c t r₀ W H Z H₀ V G w k₀ l a b D J q v u y z X M
     h g hz hZ ho hsplit hw hk hsep hxy hV hy h₁ h₂
   have hb := pace.B_pos N n

@@ -90,12 +90,13 @@ theorem errorRate_public (hB : 1 ≤ B) (hd : B^(-Scale.γ₂) ≤ d) (hU : 0 �
 
 theorem shortTransportRate_public (hB : 1 ≤ B) (hU : 0 ≤ U) :
     shortTransportRate B U ≤
-      shortConstant U * (16*(3/π)^3+1) * B^(-(29/20 : ℝ)) := by
+      shortConstant U * (16 * (3 / π) ^ 3 + 1) * B ^ (-(2 - Scale.α)) := by
   have hb := zero_lt_one.trans_le hB
-  have h₁ := Real.rpow_le_one_of_one_le_of_nonpos hB (by norm_num : -(9/20:ℝ) ≤ 0)
-  have h₂ : (B^2)⁻¹ ≤ B^(-(29/20 : ℝ)) := by
+  have h₁ := Real.rpow_le_one_of_one_le_of_nonpos hB
+    (by linarith [Scale.α_le_two_thirds] : -(1 - Scale.α) ≤ 0)
+  have h₂ : (B ^ 2)⁻¹ ≤ B ^ (-(2 - Scale.α)) := by
     rw [← Real.rpow_ofNat, ← Real.rpow_neg hb.le]
-    exact Real.rpow_le_rpow_of_exponent_le hB (by norm_num)
+    exact Real.rpow_le_rpow_of_exponent_le hB (by push_cast; linarith [Scale.half_lt_α])
   rw [shortTransportRate,mul_assoc (shortConstant U),add_mul (16*(3/π)^3),one_mul]
   apply mul_le_mul_of_nonneg_left _ (shortConstant_nonneg hU)
   refine add_le_add (mul_le_mul_of_nonneg_right ?_ (by positivity)) h₂
@@ -126,7 +127,8 @@ theorem errorEnvelope_bound (hB : 1 ≤ B) (hU : 0 ≤ U) (hH : 0 ≤ H)
   rw [mul_assoc (shortConstant U * _), ← Real.rpow_add hB', ← Real.rpow_add hB',
     ← Real.rpow_add hB']
   exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hB
-    (by unfold Scale.commutatorDecay; linarith [Scale.γ₂_lt_one_twentieth])) (by positivity)
+    (by unfold Scale.commutatorDecay; linarith [Scale.α_le_two_thirds, Scale.γ₂_lt_one_fifteenth]))
+    (by positivity)
 
 theorem errorEnvelope_public (hB : 1 ≤ B) (hU : 0 ≤ U) (hH : 0 ≤ H)
     (hJ : 0 ≤ J) (D : ℝ) :

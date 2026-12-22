@@ -10,7 +10,7 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # Parametric Critical Logarithmic Superlevel Rates and Non-Equimeasurable Continuum
 
-Proves that every critical superlevel growth rate `a > 18 √15` on the logarithmic scale
+Proves that every critical superlevel growth rate `a > 9 √30` on the logarithmic scale
 `W(R) = √(log R · log log R)` is realized by a vorticity-localized weak Navier–Stokes solution
 with prescribed kinetic energy `E(t)` and arbitrary positive localization radius `c √E(t)`.
 Deduces the existence of continuum-many (`|ℝ|`) vorticity-localized weak solutions sharing the same
@@ -71,38 +71,42 @@ theorem Scheme.Iterates.superlevel_rate [Scale.Exponents] {w : ℕ → Velocity}
   exact ⟨fun _ hH => (hh ha hH).1, fun _ hc => (hh hc (lt_add_one _)).2⟩
 
 /-- **Parametric Critical Superlevel Realization Theorem**:
-every critical logarithmic superlevel rate `a > 18 √15` (`= inf 3 √(K / γ₁)` over the admissible
-exponent cone `0 < γ₁ < γ₂`, `γ₁ + 2 γ₂ < 1/10`, `16 < r`, `r + 2 < K`) is realized by a
-vorticity-localized weak Navier–Stokes solution with prescribed kinetic energy `E` and localization
-radius `c √E(t)` around `x₀` for every `c > 0`. -/
+every critical logarithmic superlevel rate `a > 9 √30` (`= inf 3 √(K / γ₁)` over the admissible
+exponent cone `1/2 < α ≤ 2/3`, `0 < γ₁ < γ₂`, `3 γ₂ < 1/5`, `γ₁ + 2 γ₂ < 2 α - 1`, `16 < r`,
+`r + 2 < K`) is realized by a vorticity-localized weak Navier–Stokes solution with prescribed
+kinetic energy `E` and localization radius `c √E(t)` around `x₀` for every `c > 0`. -/
 theorem exists_localized_superlevel_rate (hE : LipEnergy E) (x₀ : Torus)
-    {c : ℝ} (hc : 0 < c) {a : ℝ} (ha : 18 * √15 < a) :
+    {c : ℝ} (hc : 0 < c) {a : ℝ} (ha : 9 * √30 < a) :
     ∃ u : Velocity, Profile E u ∧
       (∀ t, curlSupport (u t) ⊆ closure {x | flatDist x x₀ < c * √(E t)}) ∧
       SuperlevelRate E u a := by
-  have h15_pos : (0 : ℝ) < √15 := Real.sqrt_pos.mpr (by norm_num)
+  have h30_pos : (0 : ℝ) < √30 := Real.sqrt_pos.mpr (by norm_num)
   have ha_pos : 0 < a := lt_trans (by positivity) ha
-  have hsq15 : (18 * √15) ^ 2 = 4860 := by
-    rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 15)]
+  have hsq30 : (9 * √30) ^ 2 = 2430 := by
+    rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 30)]
     norm_num
-  have ha_sq : 540 < a ^ 2 / 9 := by
-    have h₁ : (18 * √15) ^ 2 < a ^ 2 := sq_lt_sq' (by linarith) ha
-    linarith [hsq15]
-  have h_lo : 18 / (a ^ 2 / 9) < 1 / 30 := by
+  have ha_sq : 270 < a ^ 2 / 9 := by
+    have h₁ : (9 * √30) ^ 2 < a ^ 2 := sq_lt_sq' (by linarith) ha
+    linarith [hsq30]
+  have h_lo : 18 / (a ^ 2 / 9) < 1 / 15 := by
     rw [div_lt_div_iff₀ (by linarith) (by norm_num)]
     linarith
-  let g₁ : ℝ := (18 / (a ^ 2 / 9) + 1 / 30) / 2
+  let g₁ : ℝ := (18 / (a ^ 2 / 9) + 1 / 15) / 2
   have hg₁_pos : 0 < g₁ := by
     have : 0 < 18 / (a ^ 2 / 9) := div_pos (by norm_num) (by linarith)
     unfold g₁; linarith
   have hg₁_gt : 18 / (a ^ 2 / 9) < g₁ := by unfold g₁; linarith
-  have hg₁_lt : g₁ < 1 / 30 := by unfold g₁; linarith
-  let g₂ : ℝ := (g₁ + 1 / 30) / 2
+  have hg₁_lt : g₁ < 1 / 15 := by unfold g₁; linarith
+  let g₂ : ℝ := (g₁ + 1 / 15) / 2
   let _ : Scale.Exponents := {
+    α := 2 / 3
     γ₁ := g₁
     γ₂ := g₂
+    half_lt_α := by norm_num
+    α_le_two_thirds := by norm_num
     γ₁_pos := hg₁_pos
     γ₁_lt_γ₂ := by unfold g₂; linarith
+    three_γ₂_lt := by unfold g₂; linarith
     cone_lt := by unfold g₂; linarith
   }
   let K : ℝ := g₁ * (a ^ 2 / 9)
@@ -190,32 +194,32 @@ time are pairwise distinct (hence achieve cardinality at least `Cardinal.continu
 volume-preserving rearrangements of `𝕋³`). -/
 theorem uncountable_non_equimeasurable_solutions (hE : LipEnergy E) (x₀ : Torus)
     {c : ℝ} (hc : 0 < c) :
-    (∃ u : {a : ℝ // 18 * √15 < a} → Velocity,
+    (∃ u : {a : ℝ // 9 * √30 < a} → Velocity,
       (∀ a, Profile E (u a) ∧
         (∀ t, curlSupport (u a t) ⊆ closure {x | flatDist x x₀ < c * √(E t)}) ∧
         SuperlevelRate E (u a) a.1) ∧
       ∀ a₁ a₂, a₁ ≠ a₂ → ∀ t, 0 < E t → superlevel (u a₁ t) ≠ superlevel (u a₂ t)) ∧
     ∀ t, 0 < E t → Cardinal.continuum ≤ Cardinal.mk (localizedDistributions E x₀ c t) := by
-  have h15 : (0 : ℝ) < 18 * √15 := by
-    have : (0 : ℝ) < √15 := Real.sqrt_pos.mpr (by norm_num)
+  have h30 : (0 : ℝ) < 9 * √30 := by
+    have : (0 : ℝ) < √30 := Real.sqrt_pos.mpr (by norm_num)
     positivity
   choose u hu_prof hu_loc hu_rate using
-    fun (a : {a : ℝ // 18 * √15 < a}) => exists_localized_superlevel_rate hE x₀ hc a.2
-  have hne : ∀ a₁ a₂ : {a : ℝ // 18 * √15 < a}, a₁ ≠ a₂ → ∀ t, 0 < E t →
+    fun (a : {a : ℝ // 9 * √30 < a}) => exists_localized_superlevel_rate hE x₀ hc a.2
+  have hne : ∀ a₁ a₂ : {a : ℝ // 9 * √30 < a}, a₁ ≠ a₂ → ∀ t, 0 < E t →
       superlevel (u a₁ t) ≠ superlevel (u a₂ t) := by
     intro a₁ a₂ h12 t ht
     rcases lt_trichotomy a₁.1 a₂.1 with hlt | heq | hgt
-    · exact (hu_rate a₁).ne_superlevel (hu_rate a₂) hlt (le_trans h15.le a₁.2.le) ht
+    · exact (hu_rate a₁).ne_superlevel (hu_rate a₂) hlt (le_trans h30.le a₁.2.le) ht
     · exact (h12 (Subtype.ext heq)).elim
-    · exact ((hu_rate a₂).ne_superlevel (hu_rate a₁) hgt (le_trans h15.le a₂.2.le) ht).symm
+    · exact ((hu_rate a₂).ne_superlevel (hu_rate a₁) hgt (le_trans h30.le a₂.2.le) ht).symm
   refine ⟨⟨u, fun a => ⟨hu_prof a, hu_loc a, hu_rate a⟩, hne⟩, fun t ht => ?_⟩
-  let lo : ℝ := 19 * √15
-  let hi : ℝ := 20 * √15
-  have hlo_gt : 18 * √15 < lo := by
-    have : (0 : ℝ) < √15 := Real.sqrt_pos.mpr (by norm_num)
+  let lo : ℝ := 10 * √30
+  let hi : ℝ := 11 * √30
+  have hlo_gt : 9 * √30 < lo := by
+    have : (0 : ℝ) < √30 := Real.sqrt_pos.mpr (by norm_num)
     unfold lo; linarith
   have hlo_lt_hi : lo < hi := by
-    have : (0 : ℝ) < √15 := Real.sqrt_pos.mpr (by norm_num)
+    have : (0 : ℝ) < √30 := Real.sqrt_pos.mpr (by norm_num)
     unfold lo hi; linarith
   let emb : ↥(Icc lo hi) → ↥(localizedDistributions E x₀ c t) := fun x =>
     ⟨superlevel (u ⟨x.1, lt_of_lt_of_le hlo_gt x.2.1⟩ t),
@@ -224,7 +228,7 @@ theorem uncountable_non_equimeasurable_solutions (hE : LipEnergy E) (x₀ : Toru
   have hinj : Function.Injective emb := by
     intro x y hxy
     by_contra hxy_ne
-    have hsub : (⟨x.1, lt_of_lt_of_le hlo_gt x.2.1⟩ : {a : ℝ // 18 * √15 < a}) ≠
+    have hsub : (⟨x.1, lt_of_lt_of_le hlo_gt x.2.1⟩ : {a : ℝ // 9 * √30 < a}) ≠
         ⟨y.1, lt_of_lt_of_le hlo_gt y.2.1⟩ := fun h =>
       hxy_ne (Subtype.ext (show x.1 = y.1 from congrArg (·.1) h))
     exact hne _ _ hsub t ht (congrArg Subtype.val hxy)
@@ -235,8 +239,8 @@ theorem uncountable_non_equimeasurable_solutions (hE : LipEnergy E) (x₀ : Toru
 theorem localized_with_superlevel_rate (hE : LipEnergy E) (x₀ : Torus) {c : ℝ} (hc : 0 < c) :
     ∃ u : Velocity, Profile E u ∧
       (∀ t, curlSupport (u t) ⊆ closure {x | flatDist x x₀ < c * √(E t)}) ∧
-      SuperlevelRate E u (19 * √15) := by
-  have : (0 : ℝ) < √15 := Real.sqrt_pos.mpr (by norm_num)
+      SuperlevelRate E u (10 * √30) := by
+  have : (0 : ℝ) < √30 := Real.sqrt_pos.mpr (by norm_num)
   exact exists_localized_superlevel_rate hE x₀ hc (by linarith)
 
 /-- Quantitative near-weak-`L³` two-sided superlevel bounds for smooth prescribed energy. -/
@@ -248,9 +252,9 @@ theorem exists_quantitative_superlevel_bounds (E : ℝ → ℝ) (he : ∀ t, 0 �
       ∀ t, 0 < E t → ∃ r : ℕ → ℝ, Tendsto r atTop atTop ∧ ∀ j : ℕ, 0 < r j ∧
         Real.exp (c * logWeight (r j)) ≤ (r j) ^ 3 * superlevel (u t) (r j) := by
   obtain ⟨u, hu, _, hr⟩ := localized_with_superlevel_rate (.of_smooth he hs hc) 0 zero_lt_one
-  have h15 : (0 : ℝ) < 19 * √15 := by
-    have : (0 : ℝ) < √15 := Real.sqrt_pos.mpr (by norm_num)
+  have h30 : (0 : ℝ) < 10 * √30 := by
+    have : (0 : ℝ) < √30 := Real.sqrt_pos.mpr (by norm_num)
     positivity
-  exact ⟨u, hu, hr.bounds h15⟩
+  exact ⟨u, hu, hr.bounds h30⟩
 
 end CriticalNS

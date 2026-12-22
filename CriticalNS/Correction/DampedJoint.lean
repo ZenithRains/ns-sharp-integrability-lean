@@ -74,10 +74,12 @@ theorem weighted_heat_of_band {ι : Type} [Fintype ι] {w : ι → ℝ} {G : ι 
 
 abbrev Bands (L ℓ : ℝ) := ↥(retained L ℓ)
 
-def coarseRadius (B d : ℝ) := B ^ (9/20 : ℝ) * d
+variable [Scale.Exponents]
+
+def coarseRadius (B d : ℝ) := B ^ (1 - Scale.α) * d
 
 theorem coarseRadius_ge (hB : 1 ≤ B) (hd : 0 < d) : d ≤ coarseRadius B d :=
-  le_mul_of_one_le_left hd.le (Real.one_le_rpow hB (by norm_num))
+  le_mul_of_one_le_left hd.le (Real.one_le_rpow hB (by linarith [Scale.α_le_two_thirds]))
 
 variable {o q : ℤ} {X : ↥(Finset.Ico o q) → Type} [∀ j, Fintype (X j)]
   {P : ∀ j, X j → ℝ} {G : ∀ j, X j → Residual} {v : Velocity} {s : ℤ → ℝ}

@@ -29,9 +29,9 @@ theorem eventual_grid_geometry (d Q : ℝ) :
   have h : ∀ᶠ b : ℝ in atTop,
       100*(d * gridRadiusUpper Q) ≤ b^(2-γ₂/3) ∧
       4*gridRadiusUpper Q ≤ b^(9/10-γ₂/3) :=
-    ((tendsto_rpow_atTop (by linarith [γ₂_lt_one_twentieth] : 0 < 2 - γ₂ / 3)).eventually
+    ((tendsto_rpow_atTop (by linarith [γ₂_lt_one_fifteenth] : 0 < 2 - γ₂ / 3)).eventually
       (eventually_ge_atTop _)).and
-      ((tendsto_rpow_atTop (by linarith [γ₂_lt_one_twentieth] : 0 < 9 / 10 - γ₂ / 3)).eventually
+      ((tendsto_rpow_atTop (by linarith [γ₂_lt_one_fifteenth] : 0 < 9 / 10 - γ₂ / 3)).eventually
         (eventually_ge_atTop _))
   exact pace.eventually_B h
 

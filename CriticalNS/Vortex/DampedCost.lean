@@ -31,9 +31,9 @@ theorem sigma_le_one (d : ℝ) : sigma d ≤ 1 := min_le_left _ _
 theorem mul_sigma_le_one (hd : 0 < d) : d * sigma d ≤ 1 :=
   (mul_le_mul_of_nonneg_left (min_le_right _ _) hd.le).trans_eq (mul_inv_cancel₀ hd.ne')
 
-/-- 原文的两项代价。 -/
-def bCost (B d : ℝ) : ℝ :=
-  B ^ (-(9/20 : ℝ)) * d⁻¹ + B ^ (-(1/10 : ℝ)) * (d * sigma d)
+/-- Two-term damped-pairing cost parameterized by the coarse-cutoff exponent `α ∈ (1/2, 2/3]`. -/
+def bCost (α B d : ℝ) : ℝ :=
+  B ^ (α - 1) * d⁻¹ + B ^ (1 - 2 * α) * (d * sigma d)
 
 theorem mid_scale (hB : 0 < B) (hd : 0 < d) (α β P : ℝ) :
     midConstant * Real.sqrt B * (B ^ α * d) * (P * B ^ (-β) * (d ^ 2)⁻¹) =
@@ -68,17 +68,16 @@ theorem pairing_at_scales {α β P Q s : ℝ} (hL : 0 < L) (h₀ : 0 < r₀)
   exact pairing_bound hL h₀ (mul_pos (Real.rpow_pos_of_pos hB _) hd) hv hΔ hY hU hA
 
 
-theorem pairing_bCost {P Q : ℝ} (hL : 0 < L) (h₀ : 0 < r₀)
+theorem pairing_bCost {α P Q : ℝ} (hL : 0 < L) (h₀ : 0 < r₀)
     (hB : 0 < B) (hd : 0 < d) (hv : SmoothSlice (v t))
     (hΔ : L * (∫ x, ‖laplacianSlice (v t) x‖ ∂dx) ≤ Real.sqrt B)
     (hY : Integrable Y dx) (hU : ∀ᵐ x ∂dx, ‖Y x‖ ≤ P * Scale.τ B * (d ^ 2)⁻¹)
     (hA : L ^ 3 * (∫ x, ‖Y x‖ ∂dx) ≤ Q * Real.sqrt B * d ^ 3 * sigma d) :
     L ^ 3 * (∫ x, ‖majorant L r₀ v t x • Y x‖ ∂dx) ≤
-      max (midConstant * P) (farConstant * Q) * bCost B d := by
+      max (midConstant * P) (farConstant * Q) * bCost α B d := by
   rw [Scale.τ_rpow hB] at hU
-  have hb := pairing_at_scales (α := 11/20) (β := 3/2) hL h₀ hB hd hv hΔ hY hU hA
-  rw [show (1/2 + 11/20 - 3/2 : ℝ) = -(9/20) by norm_num,
-    show (1 - 2 * (11/20) : ℝ) = -(1/10) by norm_num] at hb
+  have hb := pairing_at_scales (α := α) (β := 3/2) hL h₀ hB hd hv hΔ hY hU hA
+  rw [show (1 / 2 + α - 3 / 2 : ℝ) = α - 1 by ring] at hb
   rw [bCost, mul_add]
   have hs := sigma_pos hd
   exact hb.trans (add_le_add (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
@@ -89,9 +88,9 @@ theorem inv_le_of_cutoff {γ : ℝ} (hB : 0 < B) (hd : B ^ (-γ) ≤ d) :
   rw [Real.rpow_neg hB.le] at hd
   exact (inv_anti₀ (inv_pos.mpr (Real.rpow_pos_of_pos hB _)) hd).trans_eq (inv_inv _)
 
-theorem bCost_uniform {γ : ℝ} (hB : 0 < B) (hd : B ^ (-γ) ≤ d) :
-    bCost B d ≤ B ^ (-(9/20 : ℝ) + γ) + B ^ (-(1/10 : ℝ)) ∧
-    d⁻¹ * bCost B d ≤ B ^ (-(9/20 : ℝ) + 2*γ) + B ^ (-(1/10 : ℝ)) := by
+theorem bCost_uniform {α γ : ℝ} (hB : 0 < B) (hd : B ^ (-γ) ≤ d) :
+    bCost α B d ≤ B ^ ((α - 1) + γ) + B ^ (1 - 2 * α) ∧
+    d⁻¹ * bCost α B d ≤ B ^ ((α - 1) + 2 * γ) + B ^ (1 - 2 * α) := by
   have hd' := (Real.rpow_pos_of_pos hB _).trans_le hd
   have hinv := inv_le_of_cutoff hB hd
   unfold bCost
@@ -100,7 +99,7 @@ theorem bCost_uniform {γ : ℝ} (hB : 0 < B) (hd : B ^ (-γ) ≤ d) :
     exact add_le_add (mul_le_mul_of_nonneg_left hinv (by positivity))
       (mul_le_of_le_one_right (by positivity) (mul_sigma_le_one hd'))
   · rw [mul_add, mul_left_comm d⁻¹, mul_left_comm d⁻¹ _ (d * sigma d), inv_mul_cancel_left₀ hd'.ne',
-      Real.rpow_add hB, two_mul, Real.rpow_add hB γ]
+      Real.rpow_add hB, two_mul γ, Real.rpow_add hB γ]
     exact add_le_add (mul_le_mul_of_nonneg_left (mul_self_le_mul_self (by positivity) hinv)
       (by positivity)) (mul_le_of_le_one_right (by positivity) (sigma_le_one d))
 

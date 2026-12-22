@@ -61,12 +61,12 @@ theorem diff_norm_limit (h : ContinuousLp p u) (t : ℝ) :
     Tendsto (fun s => (eLpNorm (u s - u t) (ENNReal.ofReal p) dx).toReal)
       (𝓝 t) (𝓝 0) := by
   simpa only [Function.comp_def,ENNReal.toReal_zero] using
-    (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (h.2 t)
+    (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (h.tendsto t)
 
 theorem continuous_norm (h : ContinuousLp p u) (hp : 1 ≤ p) :
     Continuous (fun t => (eLpNorm (u t) (ENNReal.ofReal p) dx).toReal) := by
   let _ : Fact (1 ≤ ENNReal.ofReal p) := ⟨by simpa using ENNReal.ofReal_le_ofReal hp⟩
-  let F (t : ℝ) := (h.1 t).toLp (u t)
+  let F (t : ℝ) := (h.memLp t).toLp (u t)
   have hc : Continuous F := by
     refine continuous_iff_continuousAt.mpr fun t => ?_
     rw [ContinuousAt,tendsto_iff_dist_tendsto_zero]
@@ -96,13 +96,13 @@ theorem uniform_norm (h : ContinuousLp p u) (hp : 1 ≤ p)
 theorem compact_control (h : ContinuousW1p p u) (hp : 1 ≤ p)
     {S : Set ℝ} (hS : IsCompact S) :
     ∃ M : ℝ, 0 < M ∧ ∀ t ∈ S, gradientControl p M (u t) := by
-  choose v hv hg using h.2
+  choose v hv hg using h.weak_partials
   choose M hM hb using fun j => compact_norm (hv j) hp hS
   let A := Finset.univ.sup' Finset.univ_nonempty M
   have hm (j : Axis) : M j ≤ A :=
     Finset.le_sup' M (Finset.mem_univ j)
   exact ⟨A,(hM 0).trans_le (hm 0),fun t ht i =>
-    ⟨v i t,hg i t,(hv i).1 t,(hb i t ht).trans (hm i)⟩⟩
+    ⟨v i t,hg i t,(hv i).memLp t,(hb i t ht).trans (hm i)⟩⟩
 
 theorem uniform_control (h : ContinuousW1p p u) (hp : 1 ≤ p) (hS : IsCompact (timeSupport u)) :
     ∃ M : ℝ, 0 < M ∧ ∀ t, gradientControl p M (u t) := by

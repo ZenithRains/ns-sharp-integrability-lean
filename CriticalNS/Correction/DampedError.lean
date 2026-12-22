@@ -81,7 +81,7 @@ theorem sliceNorm_error (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
       (add_le_add (sliceNorm_add_le L d 1 le_rfl he hc) le_rfl)) le_rfl)
 
 def shortTransportRate (B U : ℝ) := shortConstant U *
-  (8*(3/π)^3*(1+B^(-(9/20 : ℝ)))*B^(-(29/20 : ℝ)) + (B^2)⁻¹)
+  (8 * (3 / π) ^ 3 * (1 + B ^ (-(1 - Scale.α))) * B ^ (-(2 - Scale.α)) + (B ^ 2)⁻¹)
 
 theorem shortTransportRate_nonneg (hB : 0 < B) (hU : 0 ≤ U) :
     0 ≤ shortTransportRate B U :=

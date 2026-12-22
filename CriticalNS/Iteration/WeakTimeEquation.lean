@@ -84,7 +84,7 @@ theorem stage_residual (hE : LipEnergy E) (hφ : Test univ φ) (hd : SolenoidalT
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (N n : ℕ) (s : Stage pace E c N n),
       let a := pace.δ (1+supEnergy E) γ₁ N n
       |∫ z, momentumPair s.velocity φ z ∂timeSpace univ| ≤ C * a * pace.ρ N n := by
-  obtain ⟨J,hJ,_,hz⟩ := hφ.2
+  obtain ⟨J,hJ,_,hz⟩ := hφ.compact_time
   obtain ⟨C,hC,hr⟩ := hφ.residual_budget hd
   refine ⟨volume.real J*C,by positivity,?_⟩
   intro N n s a
