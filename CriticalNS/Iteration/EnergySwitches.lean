@@ -660,7 +660,9 @@ open Scale Filter
 open scoped Real Topology
 
 open CriticalNS.Fourier
-variable [Scale.Exponents] (pace : Pace) {N n : ℕ} {d g : ℝ} {q : ℝ} {k : ℕ}
+variable {N n : ℕ} {d g : ℝ} {q : ℝ} {k : ℕ}
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 theorem log_spacing_lower (hd : 0 < d) (hg : 0 ≤ g) (N n : ℕ) :
     2 * Real.log d - 2*g*(P (m N n)-P N) - 4 * m N n ^ 3 ≤
@@ -705,8 +707,6 @@ Full-time localization from Section 5.4. Truncate the target energy from below b
 Because the lower truncation does not affect the time switch, differentiation extends down to zero energy.
 -/
 
-variable [Scale.Exponents] (pace : Pace)
-
 open Set Filter
 open scoped Topology NNReal
 
@@ -718,21 +718,18 @@ variable {b a c s t q : ℝ} {E : ℝ → ℝ} {K : ℝ≥0}
 
 @[expose] def gateTime (E : ℝ → ℝ) (b a q : ℝ) := switch (energyTime E b a) q
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem clipEnergy_lip (hK : LipschitzWith K E) (d : ℝ) :
     LipschitzWith K (fun u => max (E u) d) := by
   refine LipschitzWith.of_dist_le_mul fun s t => ?_
   rw [Real.dist_eq]
   exact (abs_max_sub_max_le_abs _ _ d).trans (by rw [← Real.dist_eq]; exact hK.dist_le_mul _ _)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem extendedRadius_floor (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) (hq : 0 < q)
     (E : ℝ → ℝ) (t : ℝ) :
     0 < c*(b/a)*√(a*q) ∧ c*(b/a)*√(a*q) ≤ extendedRadius E c b a q t :=
   ⟨by positivity, mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (le_max_right _ _))
     (by positivity)⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem extendedRadius_upper (hE : LipEnergy E) (hc : 0 < c)
     (hsmall : c * √(1+supEnergy E) < 1/40) (hb : 0 < b) (ha : 0 < a)
     (hq : a*q ≤ 1 + supEnergy E) (t : ℝ) :
@@ -742,14 +739,12 @@ theorem extendedRadius_upper (hE : LipEnergy E) (hc : 0 < c)
   · exact (le_supEnergy hE _).trans (le_add_of_nonneg_left zero_le_one)
   · linarith [mul_lt_mul_of_pos_right hsmall (div_pos hb ha)]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem extendedRadius_eq (ha : 0 < a) (ht : q ≤ energyTime E b a t) (c : ℝ) :
     extendedRadius E c b a q t = shellRadius E c b a t := by
   have h := (le_div_iff₀ ha).mp ht
   rw [mul_comm q] at h
   simp only [extendedRadius, shellRadius, max_eq_left h]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem gateTime_clip (E : ℝ → ℝ) (ha : 0 < a) (hq : 0 < q) (b : ℝ) :
     gateTime E b a q = switch (energyTime (fun u => max (E u) (a*q)) b a) q := by
   funext t
@@ -761,7 +756,6 @@ private theorem gateTime_clip (E : ℝ → ℝ) (ha : 0 < a) (hq : 0 < q) (b : �
   · exact (switch_zero hq (ht.trans (by linarith))).trans
       (switch_zero hq (by rw [h, max_eq_right ht]; linarith)).symm
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem extendedRadius_lip (hK : LipschitzWith K E)
     (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) (hq : 0 < q) (s t : ℝ) :
     let R := extendedRadius E c b a q
@@ -782,7 +776,6 @@ private theorem extendedRadius_lip (hK : LipschitzWith K E)
   · rw [div_mul_eq_mul_div]
     exact div_le_div_of_nonneg_left (by unfold L; positivity) (by positivity) hsum
 
-omit [CriticalNS.Scale.Exponents] in
 theorem extendedRadius_lipschitz (hK : LipschitzWith K E)
     (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) (hq : 0 < q) :
     LipschitzWith ⟨c^2 * b^(-(1/2:ℝ)) * K / (2*c*(b/a)*√(a*q)), by positivity⟩
@@ -792,7 +785,6 @@ theorem extendedRadius_lipschitz (hK : LipschitzWith K E)
   have h := extendedRadius_lip hK hc hb ha hq s t
   exact h.1.trans h.2
 
-omit [CriticalNS.Scale.Exponents] in
 theorem gateTime_lipschitz (he : ∀ u, 0 ≤ E u) (hK : LipschitzWith K E)
     (hb : 0 < b) (ha : 0 < a) (hq : 0 < q) :
     ∃ C, LipschitzWith C (gateTime E b a q) := by
@@ -805,7 +797,8 @@ theorem gateTime_lipschitz (he : ∀ u, 0 ≤ E u) (hK : LipschitzWith K E)
   rw [Real.dist_eq,Real.dist_eq]
   exact switch_lip hm hH hh (shellRadius_sq_lip he hK hb ha 1) s t
 
-theorem extendedRadius_step (hE : LipEnergy E) (hc : 0 < c)
+theorem extendedRadius_step [CriticalNS.Scale.Exponents] (pace : Pace)
+    (hE : LipEnergy E) (hc : 0 < c)
     (hsmall : c * √(1+supEnergy E) < 1/40) {g : ℝ} (hg : 0 ≤ g) (N n : ℕ) :
     let d := 1+supEnergy E
     let b := pace.B N n
@@ -826,14 +819,12 @@ theorem extendedRadius_step (hE : LipEnergy E) (hc : 0 < c)
   exact ⟨by unfold D; positivity, fun t => ⟨(extendedRadius_floor hc hb ha hq E t).2,
     extendedRadius_upper hE hc hsmall hb ha hh t⟩⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem gateTime_on (ha : 0 < a) (hq : 0 < q)
     (ht : gateTime E b a q t ≠ 0) (c : ℝ) :
     2*q < energyTime E b a t ∧ extendedRadius E c b a q t = shellRadius E c b a t := by
   have h : 2*q < energyTime E b a t := lt_of_not_ge (fun he => ht (switch_zero hq he))
   exact ⟨h, extendedRadius_eq ha (by linarith) c⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem gateTime_off (hq : 0 < q) (ht : energyTime E b a t ≤ 2*q) :
     gateTime E b a q t = 0 ∧ deriv (gateTime E b a q) t = 0 := by
   have h : gateTime E b a q t = 0 := switch_zero hq ht
@@ -841,7 +832,6 @@ theorem gateTime_off (hq : 0 < q) (ht : energyTime E b a t ≤ 2*q) :
     h.trans_le (switch_mem (energyTime E b a) q s).1)⟩
 
 /-! The constant depends only on the fixed switch. The radius remains differentiable in the quiet region, with no threshold denominator in the switch term. -/
-omit [CriticalNS.Scale.Exponents] in
 theorem extendedRadius_rate (hK : LipschitzWith K E)
     (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) (hq : 0 < q) :
     let G := gateTime E b a q
@@ -1339,6 +1329,7 @@ private theorem mix_of_peak (hD : 0 < D) (hv : SmoothSlice v) (hz : SmoothSlice 
       (.of_compactSpace _)) (ae_of_all _ fun _ => norm_nonneg _)).trans hH)
     hU hG hu hg
 
+section
 variable [CriticalNS.Scale.Exponents]
 
 private theorem mixInterior_subset (n : ℕ) (hD : 0 < D) (hR : 0 < R) :
@@ -1374,7 +1365,8 @@ theorem mix_outer (n : ℕ) (hD : 0 < D) (R : ℝ) (hv : SmoothSlice v) (hz : Sm
   rw [mixMass_comm,mixSlope_comm]
   exact mix_of_peak hD hz hv (measurable_mixExterior n D R) hM hH hU hG hu hg
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem mix_large (hD : 0 < D) (hv : SmoothSlice v) (hz : SmoothSlice z)
     (hM : physicalL1 D v ≤ M) (hH : (∫ x, ‖spatialGradient D v x‖ ∂boxVolume D⁻¹) ≤ H)
     (hu : ∀ x, ‖z x‖ ≤ U) (hg : ∀ x, ‖spatialGradient D z x‖ ≤ G) :

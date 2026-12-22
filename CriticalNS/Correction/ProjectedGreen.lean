@@ -25,7 +25,6 @@ Monograph chapter `CriticalNS.Correction.ProjectedGreen` consolidating 10 topolo
 public section
 noncomputable section
 
-
 namespace CriticalNS.Hill
 
 /-!
@@ -47,7 +46,6 @@ theorem translated_energy_eq {u : Slice} (c : Torus) (A : ℝ) :
     (∫ x, ‖A • u (x-c)‖^2 ∂dx) = A^2 * ∫ x, ‖u x‖^2 ∂dx := by
   simp_rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, sub_eq_add_neg]
   rw [integral_const_mul, integral_add_right_eq_self (fun x => ‖u x‖^2)]
-
 
 end CriticalNS.Hill
 
@@ -1237,7 +1235,6 @@ theorem profile_gradient_top (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
 
 variable {ι : Type*} {I : Finset ι} {amps rad : ι → ℝ} {center : ι → Torus}
   {dirs : ι → Vec} {z : Slice}
-
 
 end CriticalNS.Pulse
 

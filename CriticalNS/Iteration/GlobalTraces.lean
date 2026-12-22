@@ -108,25 +108,20 @@ private theorem movingInput_global (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 
   · intro t ht
     rw [hz t ht,zero_smul]
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def movingRate (l r : ℝ) (K : Hill.Kernel) (ξ : Vec)
     (A : ℝ → ℝ) (X : ℝ → Vec) (V : Velocity) (s : ℝ) :=
   inputSlope l r K ξ (scaledWrap l (X s)) (A s) (deriv A s) (V s)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem movingInput_zero (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (X : ℝ → Vec)
     (h : A t = 0) : movingInput l r K ξ A X t = 0 := by
   rw [movingInput,h,zero_smul]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem movingRate_zero (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (ξ : Vec) (X : ℝ → Vec) (V : Velocity) (h : A t = 0) (hd : deriv A t = 0) :
     movingRate l r K ξ A X V t = 0 := by
   rw [movingRate,inputSlope,hd,zero_smul,h,along_smul_input (inputProfile_smooth hl hr hk ξ _),
     zero_smul,smul_zero,sub_zero]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem movingInput_ae (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (hX : CenterMotion l (Icc a b) V A ξ X) (hA : LipschitzWith C A)
     (hz : ∀ t, t ≤ a ∨ b ≤ t → A t = 0) :
@@ -149,7 +144,6 @@ private theorem movingInput_ae (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
   refine (hasDerivAt_const t (0:Vec)).congr_of_eventuallyEq ?_
   exact ha.mono fun s hs => congrFun (movingInput_zero l r K ξ X hs) x
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem movingInput_trace (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (hab : a ≤ b) (hX : CenterMotion l (Icc a b) V A ξ X)
     (hL : LipschitzOnWith L X (Icc a b)) (hA : LipschitzWith C A)
@@ -195,11 +189,8 @@ private theorem ae_pull_window {P : ℝ → Prop} (hs : 0 < s)
   rw [ae_restrict_iff' measurableSet_Icc] at hp ⊢
   exact (ae_pull_time hs hp).mono fun _ h ht => h (time_maps hs ht)
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def pullVelocity (s A : ℝ) (V : Velocity) (t : ℝ) : Slice := A • V (s*t)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem pull_lip (hs : 0 < s) (A : ℝ) (hv : ∀ t ∈ Icc (s*a) (s*b), SmoothSlice (V t))
     (hl : TimeLipschitzOn V (s*a) (s*b)) : TimeLipschitzOn (pullVelocity s A V) a b := by
   intro k
@@ -217,7 +208,6 @@ private theorem pull_lip (hs : 0 < s) (A : ℝ) (hv : ∀ t ∈ Icc (s*a) (s*b),
   change |A| * ((C:ℝ) * (s * |t-u|)) = |A| * s * C * |t-u|
   ring
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem pull_trace (hs : 0 < s) (A : ℝ) (hv : TimeTrace V H (s*a) (s*b)) :
     TimeTrace (pullVelocity s A V) (pullVelocity s (A*s) H) a b where
   smooth _ ht := (hv.smooth _ (time_maps hs ht)).smul _
@@ -232,7 +222,6 @@ private theorem pull_trace (hs : 0 < s) (A : ℝ) (hv : TimeTrace V H (s*a) (s*b
 
 @[expose] def rescaledSlope (B l : ℝ) := pullVelocity (timeUnit B l) ((U B l)⁻¹ * timeUnit B l)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem rescaled_trace {B l : ℝ} (hB : 0 < B) (hl : 0 < l)
     (h : TimeTrace V H (timeUnit B l*a) (timeUnit B l*b)) :
     TimeTrace (rescaledVelocity B l V) (rescaledSlope B l H) a b :=
@@ -288,11 +277,8 @@ theorem TimeTrace.sum {ι : Type*} (I : Finset ι) {V H : ι → Velocity}
     exact (h i (Finset.mem_insert_self _ _)).add
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def GlobalTrace (V H : Velocity) := ∀ a b, a ≤ b → TimeTrace V H a b
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem ae_from_intervals {P : ℝ → Prop}
     (h : ∀ a b, a ≤ b → ∀ᵐ t ∂volume.restrict (Icc a b), P t) : ∀ᵐ t, P t := by
   have hh (n : ℕ) : ∀ᵐ t, t ∈ Icc (-(n:ℝ)) n → P t :=
@@ -303,50 +289,40 @@ private theorem ae_from_intervals {P : ℝ → Prop}
 
 namespace GlobalTrace
 
-omit [CriticalNS.Scale.Exponents] in
 theorem smooth (h : GlobalTrace V H) (t : ℝ) : SmoothSlice (V t) :=
   (h t t le_rfl).smooth t (left_mem_Icc.mpr le_rfl)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem slope (h : GlobalTrace V H) : ∀ᵐ t, SmoothSlice (H t) :=
   ae_from_intervals fun a b hab => (h a b hab).slope
 
-omit [CriticalNS.Scale.Exponents] in
 theorem derivative (h : GlobalTrace V H) :
     ∀ᵐ t, ∀ x, HasDerivAt (fun s => V s x) (H t x) t :=
   ae_from_intervals fun a b hab => (h a b hab).derivative
 
-omit [CriticalNS.Scale.Exponents] in
 theorem lip (h : GlobalTrace V H) (a b : ℝ) : TimeLipschitzOn V a b := by
   rcases le_or_gt a b with hab|hab
   · exact (h a b hab).lip
   rw [TimeLipschitzOn,Icc_eq_empty_of_lt hab]
   exact fun _ => ⟨0,fun _ _ _ _ ht => ht.elim⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem add (h : GlobalTrace V H) (g : GlobalTrace U Y) : GlobalTrace (V+U) (H+Y) :=
   fun a b hab => (h a b hab).add (g a b hab)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem zero : GlobalTrace 0 0 := fun a b _ => TimeTrace.zero a b
 
-omit [CriticalNS.Scale.Exponents] in
 theorem sum {ι : Type*} (I : Finset ι) {V H : ι → Velocity}
     (h : ∀ i ∈ I, GlobalTrace (V i) (H i)) :
     GlobalTrace (∑ i ∈ I, V i) (∑ i ∈ I, H i) :=
   fun a b hab => TimeTrace.sum I fun i hi => h i hi a b hab
 
-omit [CriticalNS.Scale.Exponents] in
 theorem leray (h : GlobalTrace V H) :
     GlobalTrace (fun t => Fourier.leray (V t)) (fun t => Fourier.leray (H t)) :=
   fun a b hab => (h a b hab).leray hab
 
-omit [CriticalNS.Scale.Exponents] in
 theorem pull (h : GlobalTrace V H) (hs : 0 < s) (A : ℝ) :
     GlobalTrace (Scale.pullVelocity s A V) (Scale.pullVelocity s (A*s) H) :=
   fun a b hab => Scale.pull_trace hs A (h (s*a) (s*b) (mul_le_mul_of_nonneg_left hab hs.le))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem rescale (h : GlobalTrace V H) {B l : ℝ} (hB : 0 < B) (hl : 0 < l) :
     GlobalTrace (Scale.rescaledVelocity B l V) (Scale.rescaledSlope B l H) :=
   h.pull (Scale.timeUnit_pos hB hl) (Scale.U B l)⁻¹
@@ -440,7 +416,6 @@ Uses the parametric measurable-derivative theorem without requiring regularity o
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart
@@ -450,7 +425,6 @@ open CriticalNS.Scheme
 open scoped RealInnerProductSpace
 variable {V H : Velocity} {D ν : ℝ} {F : ℝ → Residual}
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem GlobalTrace.continuous_partials (h : GlobalTrace V H) (l : List Axis) :
     Continuous (fun p : ℝ × Torus => partialsSlice l (V p.1) p.2) := by
   refine continuous_iff_continuousAt.mpr fun p => ?_
@@ -460,17 +434,14 @@ private theorem GlobalTrace.continuous_partials (h : GlobalTrace V H) (l : List 
   exact ((h.lip a b).continuous (fun t _ => h.smooth t) l).continuousAt
     (prod_mem_nhds hp univ_mem)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem GlobalTrace.continuous (h : GlobalTrace V H) :
     Continuous (fun p : ℝ × Torus => V p.1 p.2) := h.continuous_partials []
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem GlobalTrace.continuous_laplace (h : GlobalTrace V H) (D : ℝ) :
     Continuous (fun p : ℝ × Torus => physicalLaplace D (V p.1) p.2) := by
   simp only [physicalLaplace,Pi.smul_apply,laplacianSlice,Finset.sum_apply]
   exact (continuous_finsetSum _ fun j _ => h.continuous_partials [j,j]).const_smul ((D^2)⁻¹)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem GlobalTrace.continuous_advect (h : GlobalTrace V H) (D : ℝ) :
     Continuous (fun p : ℝ × Torus => physicalAdvection D (V p.1) (V p.1) p.2) := by
   simp only [physicalAdvection,Finset.sum_apply,physicalDiff]
@@ -478,14 +449,12 @@ private theorem GlobalTrace.continuous_advect (h : GlobalTrace V H) (D : ℝ) :
     ((EuclideanSpace.proj j : Vec →L[ℝ] ℝ).continuous.comp h.continuous).smul
       ((h.continuous_partials [j]).const_smul D⁻¹)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem GlobalTrace.deriv_measurable (h : GlobalTrace V H) :
     Measurable (fun p : ℝ × Torus => deriv (fun s => V s p.2) p.1) := by
   have hc : Continuous (Function.uncurry (fun x s => V s x)) :=
     h.continuous.comp continuous_swap
   exact (measurable_deriv_with_param hc).comp measurable_swap
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem GlobalTrace.momentum_measurable (h : GlobalTrace V H)
     (hd : ∀ t, divergenceX (V t) = 0) (D ν : ℝ) (φ : SpatialTest) :
     AEStronglyMeasurable (fun t => boxPair D φ (momentum D ν (V t) (H t))) volume := by
@@ -504,13 +473,11 @@ private theorem GlobalTrace.momentum_measurable (h : GlobalTrace V H)
   exact integral_congr_ae (ae_of_all _ fun x => by
     simp only [W,X,(ht x).deriv,Pi.add_apply,Pi.sub_apply,Pi.smul_apply])
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem GlobalTrace.residual_measurable (h : GlobalTrace V H)
     (hd : ∀ t, divergenceX (V t) = 0) (hf : ∀ᵐ t, StepEquation D ν (V t) (H t) (F t))
     (φ : SpatialTest) : AEStronglyMeasurable (fun t => F t φ) volume :=
   (h.momentum_measurable hd D ν φ).congr (hf.mono fun _ ht => (ht φ).symm)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem GlobalTrace.grid_data (h : GlobalTrace V H)
     (hf : ∀ᵐ t, StepEquation D ν (V t) (H t) (F t)) :
     ∀ᵐ t, SmoothSlice (H t) ∧
@@ -520,6 +487,8 @@ theorem GlobalTrace.grid_data (h : GlobalTrace V H)
   exact ⟨ht,ae_of_all _ hd,he⟩
 
 end CriticalNS.Damped
+
+variable [CriticalNS.Scale.Exponents]
 
 namespace CriticalNS.Scheme
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped Scale Radial
@@ -551,7 +520,6 @@ and then passed columnwise to weak partial derivatives. The initial parameter ch
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Fourier Damped MeasureTheory Scale Filter Set
 open scoped Real ENNReal
 
@@ -567,26 +535,21 @@ namespace IncrementBounds
 
 variable {C b l M d g : ℝ} {u : Velocity} {w : ℕ → Velocity} {N : ℕ}
 
-omit [CriticalNS.Scale.Exponents] in
 theorem continuous (h : IncrementBounds C b l M u) : Continuous (Function.uncurry u) :=
   h.trace.choose_spec.continuous
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem continuous_partial (h : IncrementBounds C b l M u) (i : Axis) :
     Continuous (Function.uncurry (fun t => partialSlice i (u t))) :=
   h.trace.choose_spec.continuous_partials [i]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem smooth (h : IncrementBounds C b l M u) (t : ℝ) : SmoothSlice (u t) :=
   h.trace.choose_spec.smooth t
 
-omit [CriticalNS.Scale.Exponents] in
 theorem velocity (h : IncrementBounds C b l M u) (hC : 0 < C) (hb : 0 < b) (hl : 0 < l)
     (q : ℝ) (hq : 2 ≤ q) (t : ℝ) :
     (eLpNorm (u t) (ENNReal.ofReal q) dx).toReal ≤ C * (b^(2-3/q)*l^(3/q-1)) :=
   velocity_gain (h.smooth t).continuous hC hb hl hq (h.two t) (h.top t)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem partial_bound (h : IncrementBounds C b l M u) (p : ℝ) (hp : 1 ≤ p) (hp' : p ≤ 3/2)
     (i : Axis) (t : ℝ) :
     (eLpNorm (partialSlice i (u t)) (ENNReal.ofReal p) dx).toReal ≤
@@ -599,14 +562,12 @@ private theorem partial_bound (h : IncrementBounds C b l M u) (p : ℝ) (hp : 1 
       (h.gradient p hp hp' t)
   exact fun x => (norm_partialSlice_le_gradient zero_lt_one (u t) x i).trans_eq (one_mul _)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem summable_velocity (h : ∀ n, IncrementBounds C (B N n) (L d g N n) (m N n) (w n))
     (hd : 0 < d) (hg : 0 < g) (hC : 0 < C) :
     ∀ q : ℝ, 2 ≤ q → q < 3 → SummableIn q w :=
   CriticalNS.summable_velocity (N := N) hd hg hC (fun n => (h n).continuous)
     (fun n t => by rw [← B_mul_L]; exact (h n).two t) (fun n => (h n).top)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem summable_partial (h : ∀ n, IncrementBounds C (B N n) (L d g N n) (m N n) (w n))
     (hd : 0 < d) (hg : 0 < g) (p : ℝ) (hp : 1 ≤ p) (hp' : p < 3/2) (i : Axis) :
     SummableIn p (fun n t => partialSlice i (w n t)) := by
@@ -615,7 +576,6 @@ private theorem summable_partial (h : ∀ n, IncrementBounds C (B N n) (L d g N 
   intro n t
   simpa only [mul_assoc,Real.rpow_ofNat] using (h n).partial_bound p hp hp'.le i t
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem weak_partial (h : ∀ n t, SmoothSlice (w n t)) (i : Axis) (n : ℕ) (t : ℝ) :
     WeakPartial i (approx w n t) (approx (fun j s => partialSlice i (w j s)) n t) := by
   suffices hh : SmoothSlice (approx w n t) ∧
@@ -631,7 +591,6 @@ private theorem weak_partial (h : ∀ n t, SmoothSlice (w n t)) (i : Axis) (n : 
     rw [approx_succ,approx_succ,Pi.add_apply,Pi.add_apply]
     exact ⟨ih.1.add (h n t),by rw [partialSlice_add ih.1 (h n t),ih.2]⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem localized (h : ∀ n, IncrementBounds C (B N n) (L d g N n) (m N n) (w n))
     {E : ℝ → ℝ} {x₀ : Torus} {c G : ℝ}
     (hd : 0 < d) (hg : 0 < g) (hC : 0 < C) (hE : LipEnergy E) (hc : 0 < c)
@@ -1045,7 +1004,6 @@ Compactly supported preimage for Section 5. Only properties in physical coordina
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -1058,11 +1016,16 @@ open scoped ENNReal
   b⁻¹ • F (timeUnit b l * t)
 
 /-! Temporal, symmetry, and support properties of the preimage. Radii are measured in unit-torus distance without dividing by L. -/
+section
+variable [CriticalNS.Scale.Exponents]
+
 structure LocatedInput (n : ℕ) (E : ℝ → ℝ) (c a : ℝ) (W Y : Velocity) : Prop where
   trace : GlobalTrace W Y
   equiv : ∀ t, Equivariant (W t)
   outside : ∀ t x, beta n * c * √(E t) < flatDist x 0 → W t x = 0
   quiet : ∀ t, E t ≤ 2*a → W t = 0
+
+end
 
 /-- Inductive equation, error budget, and energy, kept separate from the preimage construction. -/
 structure PhysicalBounds (E : ℝ → ℝ) (b a r : ℝ)
@@ -1074,22 +1037,22 @@ structure PhysicalBounds (E : ℝ → ℝ) (b a r : ℝ)
 
 variable {n : ℕ} {E : ℝ → ℝ} {b a c l r : ℝ} {W Y V H : Velocity} {F : ℝ → Residual}
 
-omit [CriticalNS.Scale.Exponents] in
 theorem equivariant_scale {u : Slice} (h : Equivariant u) (c : ℝ) : Equivariant (c • u) := by
   apply (equivariant_iff_push _).mpr
   intro g
   rw [push_smul,(equivariant_iff_push _).mp h g]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem radius_physical (hb : 0 < b) (hl : 0 < l) (α : ℝ) (t : ℝ) (E : ℝ → ℝ) (c : ℝ) :
     α * shellRadius E c b (b*l) t / (1/l) = α*c*√(E (timeUnit b l * t)) := by
   rw [shellRadius,mul_div_cancel_left₀ _ hb.ne']
   field_simp
 
-omit [CriticalNS.Scale.Exponents] in
 theorem quiet_physical (hb : 0 < b) (hl : 0 < l) (t : ℝ) (E : ℝ → ℝ) (q : ℝ) :
     energyTime E b (b*l) t ≤ q ↔ E (timeUnit b l * t) ≤ q*(b*l) := by
   rw [energyTime,mul_div_cancel_left₀ _ hb.ne',div_le_iff₀ (mul_pos hb hl)]
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 private theorem LocatedInput.rescaled_eqn (h : LocatedInput n E c (b*l) W Y)
     (hb : 0 < b) (hl : 0 < l)
@@ -1116,11 +1079,15 @@ theorem LocatedInput.source (h : LocatedInput n E c (b*l) W Y)
   filter_upwards [ae_pull_time (timeUnit_pos hb hl) g.residual] with t ht
   rwa [rescaledResidual,budget_scaled hb hl]
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem rescale_project (hw : ∀ t, SmoothSlice (W t)) (b l : ℝ) :
     rescaledVelocity b l (projectVelocity W) = projectVelocity (rescaledVelocity b l W) := by
   funext t
   exact (leray_smul (hw _) _).symm
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 theorem LocatedInput.project_eqn (h : LocatedInput n E c a W Y)
     (hb : 0 < b) (hl : 0 < l)
@@ -1144,17 +1111,16 @@ theorem LocatedInput.zero (n : ℕ) (E : ℝ → ℝ) (c a : ℝ) : LocatedInput
   outside _ _ _ := rfl
   quiet _ _ := rfl
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem leray_null : leray 0 = 0 := by
   have h : SmoothSlice 0 := fun _ => contDiff_const
   simpa using leray_smul h 0
 
-omit [CriticalNS.Scale.Exponents] in
 theorem laplacian_null : laplacianSlice 0 = 0 := by
   have h : SmoothSlice 0 := fun _ => contDiff_const
   simpa using laplacianSlice_smul h 0
 
-omit [CriticalNS.Scale.Exponents] in
 theorem StepEquation.null (D ν : ℝ) : StepEquation D ν 0 0 0 := by
   have h : SmoothSlice 0 := fun _ => contDiff_const
   have hd : divergenceX 0 = 0 := by simpa [leray_null] using divergenceX_leray h
@@ -1162,7 +1128,6 @@ theorem StepEquation.null (D ν : ℝ) : StepEquation D ν 0 0 0 := by
   rw [momentum,physicalDiv_outer h h hd,physicalLaplace,laplacian_null]
   simp [physicalAdvection,boxPair]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem PhysicalBounds.initial (hE : LipEnergy E) (hb : 0 < b) (r : ℝ) :
     PhysicalBounds E b (1 + supEnergy E) r (projectVelocity 0) (projectVelocity 0) 0 := by
   have h : projectVelocity 0 = 0 := funext fun _ => leray_null

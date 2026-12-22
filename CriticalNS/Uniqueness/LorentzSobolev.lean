@@ -32,7 +32,6 @@ noncomputable section
 
 open scoped CriticalNS
 
-
 namespace CriticalNS.Fourier
 
 /-!
@@ -121,7 +120,6 @@ private theorem FiniteSymbol.eLpNorm_vector_le {m : (Axis → ℤ) → ℂ} {v :
       ENNReal.ofReal (∫𝕋 z, |kernel m z|) * eLpNorm v p dx := by
   rw [funext (hm.vector_eq_integral hv)]
   exact eLpNorm_convolution_le hp ht hm.smooth_kernel.continuous hv
-
 
 end CriticalNS.Fourier
 
@@ -232,7 +230,6 @@ private theorem split_power {s : ℝ} (hμ : FiniteLevels μ f) (hf : AEStrongly
     lintegral_union measurableSet_Ioi (Ioc_disjoint_Ioi le_rfl),
     ENNReal.ofReal_add (by positivity) (by positivity)]
   exact add_le_add (low_layers hμ hq hp hR hA ha) (high_layers hμ hq hs hR hB hb)
-
 
 end CriticalNS.Distribution
 
@@ -357,7 +354,6 @@ private theorem first_order {G : Axis → Torus → ℝ} (hf : Continuous f) (hg
     (Finset.single_le_sum (f := fun i => |G i y|) (fun _ _ => abs_nonneg _)
       (Finset.mem_univ j)) (by norm_num))
 
-
 end CriticalNS.Sobolev
 
 namespace CriticalNS.Fourier
@@ -471,7 +467,6 @@ private theorem gradient_limit {q c : ℝ≥0∞} {g : Axis → Slice}
     (liminf_le_liminf (.of_forall fun n => hs _ (hY n)))).trans_eq
       (hf'.add (ENNReal.Tendsto.const_mul (a := c) hl (.inr hc))).liminf_eq
 
-
 end CriticalNS.Fourier
 
 namespace CriticalNS.Distribution
@@ -544,7 +539,6 @@ theorem weak_power (hμ : FiniteLevels μ f) (hf : AEStronglyMeasurable f μ) (h
     (add_pos_of_nonneg_of_pos hB ht₀)
     (fun r hr => (ha r hr).trans (le_add_of_nonneg_right ht₀.le))
     (fun r hr => (hb r hr).trans (le_add_of_nonneg_right ht₀.le))).2
-
 
 end CriticalNS.Distribution
 
@@ -722,7 +716,6 @@ private theorem smooth_embedding (hp : 1 ≤ p) (ht : p < 3) (hu : SmoothSlice u
   simpa only [show 2*p/(3-p)/2 = p/(3-p) by ring] using
     smooth_power ha hsp.symm hsq hqa hu
 
-
 end CriticalNS.Sobolev
 
 namespace CriticalNS.Distribution
@@ -775,7 +768,6 @@ theorem weak_memLp {v : Slice} (hf : WeakThree v) (hq : 0 < q) (hs : q < 3) :
 
 /-! The exponent `(q - 2) / q` on `C` corresponds to `3(1 - λ)` for the weak-`L³` quasinorm. -/
 
-
 end CriticalNS.Distribution
 
 namespace CriticalNS.Sobolev
@@ -813,7 +805,6 @@ theorem two_to_six (hu : MemLp u 2 dx) (hg : ∀ j, MemLp (g j) 2 dx)
   simpa only [show (3:ℝ)*2/(3-2)=6 by norm_num, show (2:ℝ)/(3-2)=2 by norm_num,
     ENNReal.ofReal_ofNat] using embedding (p := 2) (g := g) (by norm_num) (by norm_num)
     (by simpa using hu) (by simpa using hg) hd
-
 
 end CriticalNS.Sobolev
 

@@ -523,12 +523,9 @@ private theorem centered_slope_mass {f : Torus → ℝ} (hl : 0 < l) (hr : 0 < r
   simp_rw [abs_mul, abs_of_pos hl, abs_of_pos hr, integral_const_mul]
   ring
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def shiftedError (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (y : Torus) (A : ℝ) : TensorField :=
   fun i j x => A^2 * periodError (l*r) K ξ i j (x-y)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem smooth_shiftedError (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2) (hξ : ‖ξ‖ = 1)
     (y : Torus) (A : ℝ) : SmoothTensor (shiftedError l r K ξ y A) := by
   intro i j
@@ -537,7 +534,6 @@ theorem smooth_shiftedError (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2) (h
       smooth_translate (smooth_periodError (mul_pos hl hr) hk hξ i j) (-y)
   exact contDiff_const.mul h
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem shifted_error_sharp (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (y : Torus) (A : ℝ) :
     let M := shiftedError l r K ξ y A
@@ -560,21 +556,18 @@ private theorem shifted_error_sharp (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/1
 @[expose] def defectSmoothingCost := 9 * (covarianceValueCost + covarianceFirstCost)
 @[expose] def defectPeriodicCost := 9 * (periodValueCost greenCost + periodFirstCost greenCost)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem defectSmoothingCost_pos : 0 < defectSmoothingCost := by
   have hi := covarianceValueCost_nonneg
   have hj := covarianceFirstCost_pos
   unfold defectSmoothingCost
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
 theorem defectPeriodicCost_pos : 0 < defectPeriodicCost := by
   have hi := greenCost_nonneg 0
   have hj := greenCost_nonneg 1
   unfold defectPeriodicCost periodValueCost periodFirstCost
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem shifted_error {L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hL : 1 ≤ L) (hlog : profileLog (l*r) ≤ L)
     (y : Torus) (A : ℝ) :
@@ -734,6 +727,7 @@ theorem new_products (hl : 0 < l) (hb : 0 < b) (hd : 0 < d) (hsep : l*d ≤ flat
     EntryProducts l (A • profile l r K ξ x) (B • profile l s K' η y) (newPairScale b d P Q L) :=
   new_pair hl hb hd hsep hr hr' hK hξ hs hs' hK' hη hA₃ hA₂ hB₃ hB₂ hL ha hc
 
+section
 variable [CriticalNS.Scale.Exponents]
 
 theorem prior_products (hl : 0 < l) (hb : 0 < b) (hsep : l * separation b ≤ flatDist x y)
@@ -746,7 +740,8 @@ theorem prior_products (hl : 0 < l) (hb : 0 < b) (hsep : l * separation b ≤ fl
   fun k i j => prior_pair hl hb hsep hr hr' hK hξ hs hs' hK' hη
     hA₃ hA₂ hs₀ hB hL ha hJ hc i k j
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem correction_products (hl : 0 < l) (hb : 1 ≤ b)
     (hr : 0 < r) (hr' : l*r ≤ 1/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1)
     (hA₃ : |A| * r^3 ≤ P * τ b) (hA₂ : |A| * r^2 ≤ Q * b^(-(1/2:ℝ)))
@@ -766,7 +761,6 @@ theorem correction_products (hl : 0 < l) (hb : 1 ≤ b)
 
 variable {ι : Type*} {I : Finset ι}
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem mass_sum_le {f : ι → Torus → ℝ} (hf : ∀ j ∈ I, Continuous (f j)) (l : ℝ) :
     mass (boxVolume l) (fun x => ∑ j ∈ I, f j x) ≤ ∑ j ∈ I, mass (boxVolume l) (f j) := by
   have hi := fun j hj => integrable_abs (boxVolume l) (hf j hj)
@@ -774,7 +768,6 @@ private theorem mass_sum_le {f : ι → Torus → ℝ} (hf : ∀ j ∈ I, Contin
   exact integral_mono_of_nonneg (ae_of_all _ fun _ => abs_nonneg _)
     (integrable_finsetSum _ hi) (ae_of_all _ fun x => Finset.abs_sum_le_sum_abs _ _)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem EntryProducts.sum_left {w : ι → Slice} {p : ι → ℝ}
     (hw : ∀ j ∈ I, SmoothSlice (w j)) (hv : SmoothSlice v)
     (h : ∀ j ∈ I, EntryProducts l (w j) v (p j)) :
@@ -895,8 +888,6 @@ theorem defect_rate_le {σ X Y Z : ℝ} (hb : 1 ≤ b) (hX : 0 ≤ X) (hY : 0 �
   exact mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow_of_exponent_le hb (by linarith : -6+γ ≤ -σ)) (by positivity)
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def defectPrice (M D C L : ℝ) :=
   M * (defectSmoothingCost + defectPeriodicCost * (D*C)^3 * L)
 
@@ -1013,11 +1004,8 @@ theorem wave_solenoidal (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
   ext x
   simp
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def waveMassCost (P L : ℝ) := 4*π * velocityCost * P * L
 
-omit [CriticalNS.Scale.Exponents] in
 theorem wave_mass_bound {L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (h₃ : |A| * r^3 ≤ P * τ b)
     (hL : 0 ≤ L) (hlog : profileLog (l*r) ≤ L) (y : Torus) :
@@ -1031,6 +1019,8 @@ theorem wave_mass_bound {L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100
   exact (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left h₃ (by positivity : 0 ≤ 4*π*velocityCost))
     hL).trans_eq (by unfold waveMassCost; ring)
+
+variable [CriticalNS.Scale.Exponents]
 
 theorem wave_drift {L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hb : 0 < b) (h₃ : |A| * r^3 ≤ P * τ b)
@@ -1170,17 +1160,13 @@ private theorem separated_energy_gap (hl : 0 < l) (hr : 0 < r) (hk : l*r*(1+K.rO
   exact div_le_div_of_nonneg_left (by positivity) (by positivity)
     (pow_le_pow_left₀ (by positivity) (add_le_add le_rfl hty) 3)
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def crossValueCost : ℝ := 2 * π * (2^3 * valueTailCost greenCost)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem crossValueCost_pos : 0 < crossValueCost := by
   have h := value_cost_pos
   unfold crossValueCost
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem separated_energy (hl : 0 < l) (hr : 0 < r) (hk : l*r*(1+K.rOut) < 1/2)
     (hξ : ‖ξ‖ = 1) (hs : 0 < s) (hs' : l*s ≤ 1/100)
     (hK' : K'.rOut ≤ 1) (hη : ‖η‖ = 1)
@@ -1202,6 +1188,8 @@ private theorem separated_energy (hl : 0 < l) (hr : 0 < r) (hk : l*r*(1+K.rOut) 
   ring
 
 variable {P Q : ℝ}
+
+variable [CriticalNS.Scale.Exponents]
 
 theorem new_pair_energy (hl : 0 < l) (hb : 0 < b) (hr : 0 < r)
     (hk : l*r*(1+K.rOut) < 1/2) (hξ : ‖ξ‖ = 1)
@@ -1233,7 +1221,6 @@ l is the reciprocal physical period.
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale
 
 @[expose] def inputSlope (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (p : Torus)
@@ -1242,14 +1229,12 @@ open MeasureTheory Chart CriticalNS.Fourier Hill Scale
 
 variable {l r : ℝ} {K : Hill.Kernel}
 
-omit [CriticalNS.Scale.Exponents] in
 theorem smooth_inputSlope (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (ξ : Vec) (p : Torus) (A A' : ℝ) (V : Slice) :
     SmoothSlice (inputSlope l r K ξ p A A' V) := by
   have hi := inputProfile_smooth hl hr hk ξ p
   exact (hi.smul A').sub ((smooth_along (hi.smul A) _).smul l)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem leray_inputSlope (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (ξ : Vec) (p : Torus) (A A' : ℝ) (V : Slice) :
     leray (inputSlope l r K ξ p A A' V) =
@@ -1337,17 +1322,13 @@ private theorem profile_travel (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
   funext x
   simp only [Pi.smul_apply, Pi.add_apply, smul_add]
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def pulseTransport (u : Slice) (c : Vec) :=
   outerTensor u u + outerTensor u (fun _ => c)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem smooth_pulseTransport (hu : SmoothSlice u) (c : Vec) :
     SmoothTensor (pulseTransport u c) :=
   smoothTensor_add (smooth_outerTensor hu hu) (smooth_outerTensor hu (fun _ => contDiff_const))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem pulse_transport_div (hu : SmoothSlice u) (l : ℝ) (c : Vec) :
     physicalDiv l⁻¹ (pulseTransport u c) = physicalDiv l⁻¹ (outerTensor u u) + l • along c u := by
   have hc : SmoothSlice (fun _ => c) := fun _ => contDiff_const
@@ -1357,12 +1338,10 @@ private theorem pulse_transport_div (hu : SmoothSlice u) (l : ℝ) (c : Vec) :
   rw [pulseTransport, physicalDiv_add (smooth_outerTensor hu hu) (smooth_outerTensor hu hc), he,
     physicalDiv, physicalDiv, tensorDiv_directionalTensor hu, inv_inv]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem along_add_direction (a c : Vec) (u : Slice) :
     along (a+c) u = along a u + along c u := by
   simp only [along, PiLp.add_apply, add_smul, Finset.sum_add_distrib]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem pulse_equation (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (hξ : ‖ξ‖ = 1) (p : Torus) (A A' : ℝ) (V : Slice) :
     let w := A • profile l r K ξ p
@@ -1385,7 +1364,6 @@ theorem pulse_equation (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
   rw [profile_travel hl hr hk hξ p A]
   abel
 
-omit [CriticalNS.Scale.Exponents] in
 theorem pulse_equation_pair (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (hξ : ‖ξ‖ = 1) (p : Torus) (A A' : ℝ) (V : Slice) (φ : SpatialTest) :
     let w := A • profile l r K ξ p
@@ -1483,12 +1461,9 @@ private theorem scaled_shift_hasDerivAt (hu : SmoothSlice u) {v : Vec} (hX : Has
   rw [along_smul_input (shifted_smooth hu _),Pi.smul_apply,smul_neg,smul_comm (A t)]
   abel
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def movingInput (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (A : ℝ → ℝ) (X : ℝ → Vec)
     (s : ℝ) : Slice := A s • inputProfile l r K ξ (scaledWrap l (X s))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem movingInput_derivative (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
     (hX : CenterMotion l (Icc a b) V A ξ X) (ht : t ∈ Ioo a b) (hA : HasDerivAt A d t)
     (x : Torus) :

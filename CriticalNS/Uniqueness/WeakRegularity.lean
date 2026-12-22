@@ -31,7 +31,6 @@ noncomputable section
 
 open scoped CriticalNS
 
-
 namespace CriticalNS.Regularity
 
 /-!
@@ -751,7 +750,6 @@ theorem continuous_weakThree (hu : ContinuousLp 3 u) (J : Set ℝ) : ContinuousW
   have ht : Tendsto (fun s => eLpNorm (u s - u t) 3 dx) (𝓝 t) (𝓝 0) := by
     simpa only [h3] using hu.tendsto t
   exact ht.mono_left nhdsWithin_le_nhds
-
 
 end CriticalNS.Sobolev
 

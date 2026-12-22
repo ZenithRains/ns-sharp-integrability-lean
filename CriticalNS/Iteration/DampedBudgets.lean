@@ -59,7 +59,6 @@ maximum of the corresponding coefficients is paid, and the ball-volume constant 
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Fourier Chart MeasureTheory Scale
 open scoped Real ENNReal
 
@@ -68,14 +67,12 @@ variable {D R d B P Q r : ℝ} {u : Slice}
 @[expose] def localBandBudget (B R d P Q : ℝ) : ℝ :=
   min (Q * bandMass B d) (π*4/3*P * (R^3 * bandPeak B d))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem localBandBudget_le (hB : 0 < B) (hR : 0 < R) (hd : 0 < d) (P : ℝ) (hQ : 0 ≤ Q) :
     localBandBudget B R d P Q ≤ max Q (π*4/3*P) * localMass B R d := by
   rw [localBandBudget,localMass,mul_min_of_nonneg _ _ (le_max_of_le_left hQ)]
   exact min_le_min (mul_le_mul_of_nonneg_right (le_max_left _ _) (bandMass_pos hB hd).le)
     (mul_le_mul_of_nonneg_right (le_max_right _ _) (mul_nonneg (by positivity) (bandPeak_pos hB hd).le))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem localBoxMass_jet (D : ℝ) (hd : 0 ≤ d) (hu : SmoothSlice u) (r : ℝ) :
     localBoxMass D r u + d * (∑ j, localBoxMass D r (physicalDiff D j u)) =
       ∫ x in {x | flatDist x 0 ≤ r}, jetMass (d/D) 1 (fun l => partialsSlice l u) x
@@ -88,7 +85,6 @@ private theorem localBoxMass_jet (D : ℝ) (hd : 0 ≤ d) (hu : SmoothSlice u) (
       ((integrable_finsetSum _ fun j _ => hi j).const_mul _),
     integral_const_mul,integral_finsetSum _ (fun j _ => hi j)]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem VelocityBounds.localBox_jet (h : VelocityBounds D d B P Q u)
     (hD : 0 < D) (hd : 0 < d) (hB : 0 < B) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
     (hR : 0 < R) (hs : R/D < 1/2) :
@@ -109,7 +105,6 @@ private theorem VelocityBounds.localBox_jet (h : VelocityBounds D d B P Q u)
   rw [setIntegral_const,Scheme.box_ball hD hR.le hs,smul_eq_mul,bandPeak]
   ring
 
-omit [CriticalNS.Scale.Exponents] in
 theorem VelocityBounds.localBox_linear (h : VelocityBounds D d B P Q u)
     (hD : 0 < D) (hd : 0 < d) (hB : 0 < B) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
     (hR : 0 < R) (hs : R/D < 1/2) {A : ℝ} (hA : 0 ≤ A) (C : ℝ) :
@@ -177,6 +172,7 @@ private theorem stepTop_log (hD : 4 ≤ D) (hA : 0 ≤ A) (hp : 0 < p) (hc : c <
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
     (mul_le_of_le_one_left h (by linarith)) hA) (by positivity)
 
+section
 variable [CriticalNS.Scale.Exponents]
 
 private theorem prefixOne_log (hB : 1 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hc : c < 1/4) :
@@ -196,14 +192,19 @@ private theorem prefixOne_log (hB : 1 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hc :
 @[expose] def oneFactor (hc : c < 1/4) :=
   max (prefixOneConstant 1 Scale.γ₂ 1 1 hc 3) (shortConstant 1)
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem topFactor_nonneg (p : ℝ) (hc : c < 1/4) : 0 ≤ topFactor p hc :=
   (shortConstant_nonneg zero_le_one).trans (le_max_right _ _)
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 theorem oneFactor_nonneg (hc : c < 1/4) : 0 ≤ oneFactor hc :=
   (shortConstant_nonneg zero_le_one).trans (le_max_right _ _)
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem potentialTop_log (hD : 4 ≤ D) (hA : 0 ≤ A) (hU : 0 ≤ U) (hp : 0 < p)
     (hc : c < 1/4) (T : Option ℝ) :
     potentialTop D A p hc T U ≤ topFactor p hc * (A+U) * Real.log D ^ 11 := by
@@ -218,6 +219,8 @@ theorem potentialTop_log (hD : 4 ≤ D) (hA : 0 ≤ A) (hU : 0 ≤ U) (hp : 0 < 
   have hu : shortConstant U = shortConstant 1 * U := by unfold shortConstant; ring
   rw [hu]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_right _ _) hU) (by positivity)
+
+variable [CriticalNS.Scale.Exponents]
 
 theorem potentialOne_log (hB : 1 ≤ B) (hA : 0 ≤ A) (hU : 0 ≤ U) (hc : c < 1/4) :
     potentialOne B Scale.γ₂ A hc U ≤ oneFactor hc * (A+U) := by
@@ -428,11 +431,8 @@ theorem PotentialBounds.average (h : PotentialBounds L d B P Q u) :
   ⟨smooth_average h.smooth,(sliceNorm_average h.smooth L d 3 le_top).trans h.top,
     (sliceNorm_average h.smooth L d 3 le_rfl).trans h.one⟩
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def averageVelocity (V : Velocity) (t : ℝ) : Slice := Rotations.average (V t)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem partialsSlice_average (hu : SmoothSlice u) (l : List Axis) (x : Torus) :
     partialsSlice l (Rotations.average u) x =
       (24 : ℝ)⁻¹ • ∑ g : Gamma,
@@ -443,7 +443,6 @@ theorem partialsSlice_average (hu : SmoothSlice u) (l : List Axis) (x : Torus) :
 
 variable {a b : ℝ} {V H : Velocity}
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem timePrimitive_average (hV : ∀ t ∈ Icc a b, SmoothSlice (V t))
     (hH : ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (H t))
     (h : ∀ l x, TimePrimitive (fun t => partialsSlice l (V t) x)
@@ -456,7 +455,6 @@ private theorem timePrimitive_average (hV : ∀ t ∈ Icc a b, SmoothSlice (V t)
   · exact fun t ht => (partialsSlice_average (hV t ht) l x).symm
   exact hH.mono fun _ ht => (partialsSlice_average ht l x).symm
 
-omit [CriticalNS.Scale.Exponents] in
 theorem TimeLipschitzOn.average (h : TimeLipschitzOn V a b)
     (hs : ∀ t ∈ Icc a b, SmoothSlice (V t)) :
     TimeLipschitzOn (averageVelocity V) a b := by
@@ -907,7 +905,6 @@ Quadratic terms incur no band-count loss, while linear terms count bands via log
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
 open scoped ENNReal Real
 
@@ -915,9 +912,11 @@ variable {L ℓ B D ρ A U P Q M N H J p c : ℝ}
 
 @[expose] def shortErrorFactor := shortConstant 1 * (16*(3/π)^3+1)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem shortErrorFactor_nonneg : 0 ≤ shortErrorFactor :=
   mul_nonneg (shortConstant_nonneg zero_le_one) (by positivity)
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def errorFactor (p : ℝ) (hc : c < 1/4) (ρ H J : ℝ) :=
   max H J + longFactor p hc ρ + shortErrorFactor
@@ -927,10 +926,13 @@ private theorem errorFactor_nonneg (hp : 0 < p) (hc₀ : 0 < c) (hc : c < 1/4)
   add_nonneg (add_nonneg (hH.trans (le_max_left _ _)) (longFactor_nonneg hp hc₀ hc hρ))
     shortErrorFactor_nonneg
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 private theorem power_log_le (hD : 4 ≤ D) : Real.log D ^ (22/3 : ℝ) ≤ Real.log D ^ 11 := by
   rw [← Real.rpow_natCast _ 11]
   exact Real.rpow_le_rpow_of_exponent_le (log_ge_one hD) (by norm_num)
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem errorConstant_log (hD : 4 ≤ D) (hB : 1 ≤ B) (hρ : 0 ≤ ρ)
     (hA : 0 ≤ A) (hU : 0 ≤ U) (hp : 0 < p) (hc₀ : 0 < c) (hc : c < 1/4)
@@ -1042,6 +1044,7 @@ theorem BandEvolution.average (h : BandEvolution L ν r a b v V H E J)
     (show SmoothSlice (averageVelocity E t) from smooth_average hE),
     ha,physicalCurl_average hd,h₀,hJ.average_eq_self]
 
+section
 variable [CriticalNS.Scale.Exponents]
 
 theorem BandPrices.average {V E : Bands L ℓ → Velocity} {t : ℝ}
@@ -1051,9 +1054,10 @@ theorem BandPrices.average {V E : Bands L ℓ → Velocity} {t : ℝ}
   have hs := sliceNorm_average (h.smooth w) L (wavelength L w) 1 le_rfl
   exact ⟨hs.trans (h.error w).1,(mul_le_mul_right hs _).trans (h.error w).2⟩
 
+end
+
 variable {ι : Type} [Fintype ι] {F G : ℝ → Residual}
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem equivariant_velocitySource (hL : 0 < L) {t : ℝ}
     (hF : EquivariantResidual (F t)) (hG : EquivariantResidual (G t))
     (ℓ : ℝ) (w : Bands L ℓ) : Equivariant (velocitySource hL F G ℓ w t) := by
@@ -1062,7 +1066,6 @@ private theorem equivariant_velocitySource (hL : 0 < L) {t : ℝ}
   rw [push_add,(equivariant_iff_push _).mp (hF.band (wavelength_pos hL w) hL),
     (equivariant_iff_push _).mp (hG.band (wavelength_pos hL w) hL)]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem equivariant_sum {U : ι → Slice} (h : ∀ j, Equivariant (U j)) :
     Equivariant (∑ j, U j) := by
   rw [equivariant_iff_push]
@@ -1070,13 +1073,11 @@ theorem equivariant_sum {U : ι → Slice} (h : ∀ j, Equivariant (U j)) :
   rw [push_sum]
   exact Finset.sum_congr rfl fun j _ => (equivariant_iff_push _).mp (h j) g
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem equivariant_totalVelocity {V : ι → Velocity} {t : ℝ}
     (h : ∀ i, SmoothSlice (V i t)) (he : ∀ i, Equivariant (V i t)) (L : ℝ) :
     Equivariant (totalVelocity L V t) :=
   equivariant_sum fun i => equivariant_physicalCurl (h i) (he i) L
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem equivariant_totalDiv {V E : ι → Velocity} {t : ℝ}
     (hL : 0 < L) (hv : SmoothSlice (v t)) (hz : divergenceX (v t) = 0)
     (hu : Equivariant (v t)) (hf : ∀ i, SmoothSlice (V i t)) (hE : ∀ i, SmoothSlice (E i t))
@@ -1093,7 +1094,6 @@ private theorem equivariant_totalDiv {V E : ι → Velocity} {t : ℝ}
   intro g
   rw [push_add,(equivariant_iff_push _).mp h₁,(equivariant_iff_push _).mp h₂]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem equivariant_stressResidual {R : TensorField}
     (hL : 0 < L) (hR : SmoothTensor R) (he : Equivariant (physicalDiv L R)) :
     EquivariantResidual (stressResidual L hR) := by
@@ -1103,6 +1103,8 @@ private theorem equivariant_stressResidual {R : TensorField}
   change (∫ x, ⟪φ.val x,push g (physicalDiv L R) x⟫ ∂boxVolume L⁻¹) =
     ∫ x, ⟪φ.val x,physicalDiv L R x⟫ ∂boxVolume L⁻¹
   rw [(equivariant_iff_push _).mp he]
+
+variable [CriticalNS.Scale.Exponents]
 
 section Correction
 

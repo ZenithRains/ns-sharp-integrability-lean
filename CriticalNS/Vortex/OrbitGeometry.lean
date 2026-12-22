@@ -21,7 +21,6 @@ Monograph chapter `CriticalNS.Vortex.OrbitGeometry` consolidating 7 topological 
 public section
 noncomputable section
 
-
 namespace CriticalNS.Rotations
 
 /-!
@@ -409,7 +408,6 @@ private theorem exists_torus_placement :
     rw [← scaledWrap_rotate]
     exact le_of_not_gt fun hbad => hyS (mem_iUnion₂.mpr ⟨j, hj, hy, t, ht, g, h, hbad⟩)
 
-
 end CriticalNS.Rotations
 
 namespace CriticalNS.Hill
@@ -490,7 +488,6 @@ theorem periodInput_on_cube (ha : 0 < a) (hK : a*(1+K.rOut) ≤ 1/2) (ξ : Vec) 
   apply average_input_support
   rw [norm_smul, Real.norm_of_nonneg (inv_pos.mpr ha).le, le_inv_mul_iff₀ ha]
   exact hK.trans h
-
 
 end CriticalNS.Hill
 
@@ -787,7 +784,6 @@ theorem placementCost_le_windows {C ℓ dnew dold H p τ : ℝ} {m n : ℕ}
   have hlen := overlap_length_le (hab j hj) (hwin j hj)
   exact (mul_le_mul_of_nonneg_left hlen (hK j hj)).trans (by linarith [hspeed j hj])
 
-
 end CriticalNS.Rotations
 
 namespace CriticalNS
@@ -951,7 +947,6 @@ theorem periodVelocity_push (g : Gamma) (ha : 0 < a) (hs : a * K.rOut < 1 / 2)
 variable {ε : ℝ}
 
 end Hill
-
 
 end CriticalNS
 
@@ -1201,6 +1196,5 @@ theorem mass_second_log (hR : 0 < R) (hf : ContDiff ℝ ∞ f) (hsf : tsupport f
   refine (h.trans (add_le_add h₁ h₂)).trans_eq ?_
   unfold inverseCost
   ring
-
 
 end CriticalNS.Bogovskii

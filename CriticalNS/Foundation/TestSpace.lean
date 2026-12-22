@@ -28,7 +28,6 @@ Monograph chapter `CriticalNS.Foundation.TestSpace` consolidating 10 topological
 public section
 noncomputable section
 
-
 namespace CriticalNS
 
 /-!
@@ -164,7 +163,6 @@ theorem lp_interpolate (hp : 0 < p) (hpq : p ≤ q)
     (by positivity))
 
 end
-
 
 end CriticalNS
 
@@ -520,7 +518,6 @@ theorem average_eq_zero_of_radius {f : Slice} {r : ℝ} (hf : ∀ x, r < flatDis
     exact hx
   simp [average, orbit, push, h]
 
-
 end CriticalNS.Rotations
 
 /-!
@@ -758,7 +755,6 @@ theorem SummableIn.limit {p : ℝ} {w : ℕ → Velocity} (h : SummableIn p w) (
     filter_upwards [he] with x hx
     exact Finset.sum_congr rfl (fun k _ => hx k)
 
-
 end CriticalNS
 
 namespace CriticalNS.Tail
@@ -784,7 +780,6 @@ theorem strict_level (hp : 0 < p) (hr : 0 < R) (hf : MemLp f (ENNReal.ofReal p) 
       (integral_norm_power hp hf) (R^p))
   intro x hx
   exact Real.rpow_le_rpow hr.le (le_of_lt hx) hp.le
-
 
 end CriticalNS.Tail
 

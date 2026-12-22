@@ -21,7 +21,6 @@ Monograph chapter `CriticalNS.Vortex.DampedHeat` consolidating 9 topological lay
 public section
 noncomputable section
 
-
 namespace CriticalNS.Fourier
 
 /-!
@@ -134,7 +133,6 @@ private theorem priorBand_LInf (hr : 0 < r) (hL : 0 < L) (hv : SmoothSlice v)
   have h := priorBand_partials_LInf hr hL hv [] x
   norm_num [partialsSlice_nil] at h
   exact h.trans (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hΔ (by positivity)) hr.le)
-
 
 end CriticalNS.Fourier
 

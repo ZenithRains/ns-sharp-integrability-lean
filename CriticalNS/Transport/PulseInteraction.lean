@@ -24,7 +24,6 @@ Monograph chapter `CriticalNS.Transport.PulseInteraction` consolidating 9 topolo
 public section
 noncomputable section
 
-
 namespace CriticalNS.Energy
 
 /-!
@@ -187,7 +186,6 @@ theorem fill_rate {I : Set ℝ} {E D P : ℝ → ℝ} {Lₑ L₀ Lₚ : ℝ}
     (mul_le_mul_of_nonneg_left (he s hs t ht) (by positivity)) (by positivity)) (hd s hs t ht))
   exact h₁.trans ((add_le_add (mul_le_mul_of_nonneg_left h₃ (by norm_num))
     (hp' s hs t ht)).trans (le_of_eq (by ring)))
-
 
 end CriticalNS.Energy
 
@@ -470,7 +468,6 @@ theorem AnnularSupport.derivs_green_bound (h : AnnularSupport χ)
     exact pow_le_pow_left₀ (inv_nonneg.mpr hp.le) ((inv_le_iff_one_le_mul₀ hp).mpr
       (by linarith)) _
 
-
 end CriticalNS.Fourier
 
 namespace CriticalNS.Damped
@@ -532,7 +529,6 @@ theorem low_dominated {p : ℕ} {c : ℝ} {W : Vec → ℝ} (hc : 0 < c)
       field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_left
       (mul_le_mul_of_nonneg_left (hW _) (by positivity)) (comparisonCost_nonneg p hc.le)
-
 
 end CriticalNS.Damped
 
@@ -959,7 +955,6 @@ theorem AnnularSupport.derivs_time_green_bound (h : AnnularSupport χ)
       show js.length + 2*(i+1) - 2 + (2 - (js.length + 2*(i+1))) = js.length + 2*i by omega]
     exact h.derivs_time_bound hb i js ξ
 
-
 end CriticalNS.Fourier
 
 namespace CriticalNS.Pulse
@@ -1051,7 +1046,6 @@ theorem primary_summed (hm : 0 < γ) {τ : ℝ} (ht : 0 < τ) (m : ℕ) (C : ℝ
 
 @[expose] def fillValue (η : ℝ) (e d : ℝ → ℝ) (J : Finset ℤ) (w : ℤ → ℝ) (s : ℝ) :=
   Energy.fill η (e s) (d s) (primary J w s)
-
 
 end CriticalNS.Pulse
 
@@ -1151,7 +1145,6 @@ theorem FiniteSymbol.abs_kernel_mixed (hm : FiniteSymbol m) (h : AnnularSupport 
       (3/(π*r))^3 * (|A| * |b|^i / r^js.length * (M * Real.exp (-(b*t/4)))) := by
   rw [hm.kernel_mixed]
   exact hm.abs_heat_deriv h hr ht hs i js hb x
-
 
 end CriticalNS.Fourier
 
@@ -1266,6 +1259,5 @@ theorem active_compensation {T C p s e₀ : ℝ} {M : ℕ}
         compAmp M C (τ b) (fill (η b g) (energyAt E b a s) e₀ p) window s j :=
   comp_large hm hC (τ_pos hb) window_nonneg (fun _ => window_pair)
     (η_pos hb g) hs hl he hp (active_grid hT hb ha (zero_lt_one.trans_le he))
-
 
 end CriticalNS.Scale

@@ -24,7 +24,6 @@ Monograph chapter `CriticalNS.Iteration.StageLimit` consolidating 9 topological 
 public section
 noncomputable section
 
-
 namespace CriticalNS.Scheme
 
 /-!
@@ -215,15 +214,28 @@ Inductive state records only the preimage, remainder, and generation history act
 
 section
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
 open Scale Pulse Radial Hill Directions ChoiceSpace Prior
 open scoped NNReal ENNReal
 variable {n N : ℕ} {E : ℝ → ℝ} {c T p κ ρ₀ d Q : ℝ} {K : ℝ≥0}
+
+private theorem window_order {b a : ℝ} (hT : 0 ≤ T) (hb : 0 < b) (ha : 0 < a) :
+    -gridEnd b (T / spacing b a) ≤ gridEnd b (T / spacing b a) := by
+  have := div_nonneg hT (spacing_pos hb ha).le
+  have := τ_pos hb
+  unfold gridEnd
+  exact neg_le_self (by positivity)
+
+private theorem grid_kernel {b : ℝ} (hb : 0 < b) :
+    ∃ W : Hill.Kernel, W.rOut ≤ 1/b^4 ∧
+      ∀ g y, W.normed volume (rotate g y) = W.normed volume y := by
+  have hk : 0 < 1/b^4 := by positivity
+  exact ⟨Hill.bump hk,le_rfl,fun g => bump_normed_isometry hk (rotate g)⟩
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 structure Stage (E : ℝ → ℝ) (c : ℝ) (N n : ℕ) where
   W : Velocity
@@ -257,21 +269,6 @@ theorem Stage.initial_velocity (hE : LipEnergy E) (c : ℝ) (N : ℕ) :
 theorem Stage.top {pace : Pace} (hE : LipEnergy E) (s : Stage pace E c N n) (t : ℝ) (x : Torus) :
     ‖s.velocity t x‖ ≤ velocityCost 2 * pace.peakLevel (1+supEnergy E) γ₁ N n :=
   s.history.top (start_pos hE) γ₁_pos.le t x
-
-omit [CriticalNS.Scale.Exponents] in
-private theorem window_order {b a : ℝ} (hT : 0 ≤ T) (hb : 0 < b) (ha : 0 < a) :
-    -gridEnd b (T / spacing b a) ≤ gridEnd b (T / spacing b a) := by
-  have := div_nonneg hT (spacing_pos hb ha).le
-  have := τ_pos hb
-  unfold gridEnd
-  exact neg_le_self (by positivity)
-
-omit [CriticalNS.Scale.Exponents] in
-private theorem grid_kernel {b : ℝ} (hb : 0 < b) :
-    ∃ W : Hill.Kernel, W.rOut ≤ 1/b^4 ∧
-      ∀ g y, W.normed volume (rotate g y) = W.normed volume y := by
-  have hk : 0 < 1/b^4 := by positivity
-  exact ⟨Hill.bump hk,le_rfl,fun g => bump_normed_isometry hk (rotate g)⟩
 
 end
 
@@ -412,7 +409,8 @@ open scoped Topology ContDiff
 variable {E : ℝ → ℝ} {c : ℝ} {N n : ℕ} {K : Set ℝ} {f g : ℝ → ℝ} {D : ℝ}
 
 section StageTests
-variable [CriticalNS.Scale.Exponents] (pace : Pace)
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 private theorem Stage.localL2 {pace : Pace} (s : Stage pace E c N n) : LocalL2 univ s.velocity := by
   have hc : Continuous (Function.uncurry s.velocity) := s.located.trace.leray.continuous
@@ -484,7 +482,6 @@ time Lipschitz continuity and the first time derivative of test fields.
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -493,19 +490,16 @@ open scoped NNReal ENNReal RealInnerProductSpace
 variable {V H φ : Velocity} {a b t M : ℝ} {ψ : ℝ → Torus → ℝ}
     {E : ℝ → ℝ} {c : ℝ} {N n : ℕ}
 
-omit [Exponents] in
 private theorem time_section_diff (h : Test univ ψ) (x : Torus) :
     Differentiable ℝ (fun t => ψ t x) := by
   obtain ⟨y,rfl⟩ := project_surjective x
   exact (h.smooth.comp (contDiff_id.prodMk (contDiff_const (c := y)))).differentiable (by simp)
 
-omit [Exponents] in
 private theorem time_section_bound (h : Test univ ψ) :
     ∃ M : ℝ≥0, ∀ t x, ‖ψ t x‖ ≤ M := by
   obtain ⟨L,hL⟩ := h.compact.exists_bound_of_continuous h.continuous
   exact ⟨L.toNNReal,fun t x => (hL (t,x)).trans (Real.le_coe_toNNReal _)⟩
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem time_section_lip (h : Test univ ψ) :
     ∃ L : ℝ≥0, ∀ x, LipschitzWith L (fun t => ψ t x) := by
   obtain ⟨L,hL⟩ := time_section_bound h.timeDeriv
@@ -518,14 +512,12 @@ private theorem time_section_lip (h : Test univ ψ) :
 @[expose] def pairRate (V H φ : Velocity) (t : ℝ) (x : Torus) :=
   ∑ i, (H t x i * φ t x i + V t x i * deriv (fun s => φ s x i) t)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem pairValue_deriv (hφ : Test univ φ) (hd : ∀ x, HasDerivAt (fun s => V s x) (H t x) t)
     (x : Torus) : HasDerivAt (fun s => pairValue V φ s x) (pairRate V H φ t x) t := by
   refine HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => ?_)
   have hv : HasDerivAt (fun s => V s x i) (H t x i) t :=
     (EuclideanSpace.proj i : Vec →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt t (hd x)
   exact hv.mul (time_section_diff (hφ.component i) x t).hasDerivAt
-omit [CriticalNS.Scale.Exponents] in
 private theorem pairValue_lip (h : GlobalTrace V H) (hφ : Test univ φ)
     (hb : ∀ t x, ‖V t x‖ ≤ M) (a b : ℝ) :
     ∃ C : ℝ≥0, ∀ x, LipschitzOnWith C (fun t => pairValue V φ t x) (Icc a b) := by
@@ -551,13 +543,11 @@ private theorem pairValue_lip (h : GlobalTrace V H) (hφ : Test univ φ)
     (mul_le_mul hv (hA i t x) (norm_nonneg _) (by positivity))).trans_eq ?_
   simp only [R,NNReal.coe_add,NNReal.coe_mul]
   ring
-omit [Exponents] in
 private theorem pairValue_cont (hv : SmoothSlice (V t)) (hφ : Test univ φ) :
     Continuous (pairValue V φ t) := by
   refine continuous_finsetSum _ (fun i _ => (hv i).continuous.mul ?_)
   exact (hφ.component i).continuous.comp ((continuous_const (y := t)).prodMk continuous_id)
 
-omit [Exponents] in
 private theorem pairRate_cont (hv : SmoothSlice (V t)) (hh : SmoothSlice (H t)) (hφ : Test univ φ) :
     Continuous (pairRate V H φ t) := by
   refine continuous_finsetSum _ (fun i _ => Continuous.add ((hh i).continuous.mul ?_)
@@ -568,7 +558,6 @@ private theorem pairRate_cont (hv : SmoothSlice (V t)) (hh : SmoothSlice (H t)) 
 
 @[expose] def timePair (V φ : Velocity) (t : ℝ) := ∫ x, pairValue V φ t x ∂dx
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem timePair_ac (h : GlobalTrace V H) (hφ : Test univ φ)
     (hb : ∀ t x, ‖V t x‖ ≤ M) (a b : ℝ) :
     AbsolutelyContinuousOnInterval (timePair V φ) a b := by
@@ -585,7 +574,6 @@ private theorem timePair_ac (h : GlobalTrace V H) (hφ : Test univ φ)
     (ae_of_all dx hsub)).trans_eq ?_
   rw [integral_const,volume_one,one_smul]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem timePair_deriv (h : GlobalTrace V H) (hφ : Test univ φ)
     (hb : ∀ t x, ‖V t x‖ ≤ M) :
     ∀ᵐ t, deriv (timePair V φ) t = ∫ x, pairRate V H φ t x ∂dx := by
@@ -664,9 +652,6 @@ the space-time weak momentum pairing against arbitrary solenoidal test fields.
 
 section
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -677,7 +662,6 @@ variable {V H φ : Velocity} {a b t M : ℝ} {ψ : ℝ → Torus → ℝ}
 
 @[expose] def weakTime (V φ : Velocity) (t : ℝ) := ∫ x, momentumPair V φ (t,x) ∂dx
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem equation_at {F : Residual} (h : StepEquation 1 1 (V t) (H t) F)
     (hv : SmoothSlice (V t)) (hh : SmoothSlice (H t)) (hm : (∫ x, H t x ∂dx) = 0)
     (hφ : Test univ φ) (hd : SolenoidalTest φ)
@@ -697,13 +681,29 @@ private theorem equation_at {F : Residual} (h : StepEquation 1 1 (V t) (H t) F)
   rw [← Finset.sum_sub_distrib,← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl (fun i _ => by ring)
 
-omit [Exponents] in
 private theorem weakTime_int (h : LocalL2 univ V) (hφ : Test univ φ) :
     Integrable (weakTime V φ) ∧
     (∫ z, momentumPair V φ z ∂timeSpace univ) = ∫ t, weakTime V φ t := by
   have hi := h.integrable_momentumPair hφ
   rw [timeSpace,Measure.restrict_univ] at hi ⊢
   exact ⟨hi.integral_prod_left,integral_prod _ hi⟩
+
+private theorem timePair_zero {J : Set ℝ} (hz : ∀ r ∉ J, ∀ x, φ r x = 0)
+    (V : Velocity) (t : ℝ) (ht : t ∉ J) : timePair V φ t = 0 := by
+  simp [timePair,pairValue,hz t ht]
+
+private theorem weakTime_zero {J : Set ℝ} (hJ : IsCompact J)
+    (hz : ∀ r ∉ J, ∀ x, φ r x = 0) (V : Velocity) (t : ℝ) (ht : t ∉ J) :
+    weakTime V φ t = 0 := by
+  have hder (x : Torus) (i : Axis) : deriv (fun s => φ s x i) t = 0 := by
+    have he : (fun s => φ s x i) =ᶠ[𝓝 t] (fun _ => (0:ℝ)) :=
+      (hJ.isClosed.isOpen_compl.eventually_mem ht).mono
+        (fun r hr => by simp [hz r hr x])
+    rw [he.deriv_eq,deriv_const]
+  simp [weakTime,momentumPair,hder,hz t ht,laplacianX,partialX]
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 private theorem Stage.deriv_eq {pace : Pace} (s : Stage pace E c N n) (hE : LipEnergy E)
     (hφ : Test univ φ) (hd : SolenoidalTest φ) :
@@ -717,21 +717,6 @@ private theorem Stage.deriv_eq {pace : Pace} (s : Stage pace E c N n) (hE : LipE
   rw [hr]
   exact equation_at he (s.located.trace.leray.smooth t) (smooth_leray hy)
     (integral_leray hy) hφ hd hi
-omit [Exponents] in
-private theorem timePair_zero {J : Set ℝ} (hz : ∀ r ∉ J, ∀ x, φ r x = 0)
-    (V : Velocity) (t : ℝ) (ht : t ∉ J) : timePair V φ t = 0 := by
-  simp [timePair,pairValue,hz t ht]
-
-omit [Exponents] in
-private theorem weakTime_zero {J : Set ℝ} (hJ : IsCompact J)
-    (hz : ∀ r ∉ J, ∀ x, φ r x = 0) (V : Velocity) (t : ℝ) (ht : t ∉ J) :
-    weakTime V φ t = 0 := by
-  have hder (x : Torus) (i : Axis) : deriv (fun s => φ s x i) t = 0 := by
-    have he : (fun s => φ s x i) =ᶠ[𝓝 t] (fun _ => (0:ℝ)) :=
-      (hJ.isClosed.isOpen_compl.eventually_mem ht).mono
-        (fun r hr => by simp [hz r hr x])
-    rw [he.deriv_eq,deriv_const]
-  simp [weakTime,momentumPair,hder,hz t ht,laplacianX,partialX]
 
 theorem stage_residual (hE : LipEnergy E) (hφ : Test univ φ) (hd : SolenoidalTest φ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (N n : ℕ) (s : Stage pace E c N n),

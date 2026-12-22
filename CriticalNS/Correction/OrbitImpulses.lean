@@ -22,7 +22,6 @@ Monograph chapter `CriticalNS.Correction.OrbitImpulses` consolidating 11 topolog
 public section
 noncomputable section
 
-
 namespace CriticalNS.Fourier
 
 /-!
@@ -77,7 +76,6 @@ theorem integrable_test_tensor (D : ℝ) (hF : Integrable (tensorValue F) μ) (�
   map_smul' a φ := by
     simp only [map_smul, ContinuousMap.smul_apply, real_inner_smul_left, integral_const_mul,
       RingHom.id_apply, smul_eq_mul]
-
 
 end CriticalNS.Fourier
 
@@ -386,7 +384,6 @@ theorem option_bounds (hab : a ≤ b) (hA : ∀ i, Continuous (A i))
   exact ⟨dual_orbit (by positivity) (dual_add (by positivity) (by positivity) hf hf')
     forceTest_push_le, dual_orbit (by positivity) (dual_add (by positivity) (by positivity)
       hs hs') (stressTest_push_le D)⟩
-
 
 end CriticalNS.Scheme
 
@@ -1245,6 +1242,5 @@ theorem option_support (D γ Q : ℝ) (d : ι → ℝ) (hs : IsClosed s) (hs0 : 
       Measure.ae_smul_measure ((ae_dirac_iff (a := (blank : Primary ι)) hm).mpr hs0) _⟩
   exact Measure.support_subset_of_isClosed (hs.preimage (anchor_continuous.comp continuous_fst))
     ((ae_map_iff measurable_fst.aemeasurable hm).mp h) ho
-
 
 end CriticalNS.Scheme

@@ -19,7 +19,6 @@ Monograph chapter `CriticalNS.Foundation.BandMultipliers` consolidating 4 topolo
 public section
 noncomputable section
 
-
 namespace CriticalNS.Fourier
 
 /-!

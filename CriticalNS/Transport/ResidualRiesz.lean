@@ -23,7 +23,6 @@ Monograph chapter `CriticalNS.Transport.ResidualRiesz` consolidating 4 topologic
 public section
 noncomputable section
 
-
 namespace CriticalNS.Fourier
 
 /-!

@@ -19,7 +19,6 @@ Monograph chapter `CriticalNS.Foundation.VectorCalculus` consolidating 6 topolog
 public section
 noncomputable section
 
-
 namespace CriticalNS.Fourier
 
 /-!
@@ -351,7 +350,6 @@ theorem frequencySquare_act (g : Gamma) (k : Axis → ℤ) :
   rw [← Equiv.sum_comp g.perm (fun i => (2 * π * (k i : ℝ)) ^ 2)]
   refine Finset.sum_congr rfl fun i _ => ?_
   rcases Int.units_eq_one_or (g.ε i) with h | h <;> simp [act, h]
-
 
 end CriticalNS.Fourier
 
@@ -1078,7 +1076,6 @@ theorem hasSum_modeEnergy (hu : MemLp u 2 dx) :
   exact hasSum_sum (f := fun i k => ‖sliceCoeff u k i‖ ^ 2)
     (fun i _ => hasSum_sq_mFourierCoeff_real (memLp_component hu i))
 
-
 end CriticalNS.Fourier
 
 namespace CriticalNS
@@ -1263,6 +1260,5 @@ theorem exists_weak_partials_of_smooth_estimate
       (fun n ↦ weakPartial_partialsSlice (hY n) j l)
 
 end Sobolev
-
 
 end CriticalNS

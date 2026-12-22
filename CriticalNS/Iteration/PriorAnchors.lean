@@ -31,7 +31,6 @@ namespace CriticalNS.Scheme
 Pulse data retained across steps. Each generation stores only the realized option, amplitude input, kernel, and center; subsequent energy, area, and velocity upper bounds are recovered from these data.
 -/
 
-variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -74,26 +73,21 @@ structure Valid (w : SavedWave) (Q b l : ℝ) : Prop where
 
 variable {w : SavedWave} {i : GridIndex w.cells}
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem Valid.radius_pos (h : w.Valid Q b l) (hb : 0 < b) (hi : i ∈ w.reps) :
     0 < w.radius Q b i := gridRadius_pos hb h.bands Q hi
 
-omit [CriticalNS.Scale.Exponents] in
 theorem Valid.lower (h : w.Valid Q b l) (hb : 0 < b) (hi : i ∈ w.reps) :
     gridRadiusLower Q ≤ b * w.radius Q b i :=
   gridRadius_lower hb h.bands hi
 
-omit [CriticalNS.Scale.Exponents] in
 theorem Valid.energy (h : w.Valid Q b l) (hb : 0 < b) (hi : i ∈ w.reps) (s : ℝ) :
     w.amp Q b i s ^ 2 * w.radius Q b i ^ 3 ≤ gridEnergy Q :=
   gridAmplitude_energy hb h.bands h.gate h.gap hi
 
-omit [CriticalNS.Scale.Exponents] in
 theorem Valid.support (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (hi : i ∈ w.reps) :
     l * w.radius Q b i * w.K.rOut < 1/2 := by
   nlinarith [mul_pos hl (h.radius_pos hb hi),h.small i hi,h.kernel]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem Valid.representative (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l)
     (hi : i ∈ w.reps) (s : ℝ) :
     Equivariant (pulseOrbit (periodVelocity (l*w.radius Q b i) w.K)
@@ -101,7 +95,6 @@ private theorem Valid.representative (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < 
   pulseOrbit_equivariant (fun g => periodVelocity_push g (mul_pos hl (h.radius_pos hb hi))
     (h.support hb hl hi) (h.rotation g) _) _ _
 
-omit [CriticalNS.Scale.Exponents] in
 theorem valid_of_motion {V : Velocity} (hb : 0 < b)
     (hd : ∀ k, 0 < w.d k) (hm : 0 < w.m₀) (hG : ∀ s, w.G s ≤ 10) (hK : w.K.rOut ≤ 1)
     (hrot : ∀ g y, w.K.normed volume (rotate g y) = w.K.normed volume y)
@@ -130,7 +123,6 @@ Sums run only over the at most 48 nonzero copies. The energy upper bound uses th
 independent of relative center positions and valid up to the closed-window endpoints.
 -/
 
-variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Fourier Damped Chart Pulse Hill Rotations Scale MeasureTheory
 open scoped Real
 
@@ -139,15 +131,12 @@ variable {w : SavedWave} {Q b l : ℝ}
 @[expose] def peakCost (Q : ℝ) := 48 * (valueTailCost greenCost * gridHeight Q)
 @[expose] def slopeCost (Q : ℝ) := 48 * (gradientTailCost greenCost * (gridHeight Q / gridRadiusLower Q))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem peakCost_pos (Q : ℝ) : 0 < peakCost Q :=
   mul_pos (by norm_num) (mul_pos value_cost_pos (gridHeight_pos Q))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem slopeCost_pos (Q : ℝ) : 0 < slopeCost Q :=
   mul_pos (by norm_num) (mul_pos gradient_cost_pos (div_pos (gridHeight_pos Q) (gridRadiusLower_pos Q)))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem Valid.top (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (t : ℝ) (x : Torus) :
     ‖w.wave Q b l t x‖ ≤ peakCost Q * b^(3/2:ℝ) ∧
     ‖spatialGradient l⁻¹ (w.wave Q b l t) x‖ ≤ slopeCost Q * b^(5/2:ℝ) := by
@@ -155,14 +144,12 @@ theorem Valid.top (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (t : ℝ) (x : T
     gridWave_top (z := w.z) (e := w.e) (X := w.path) (Q := Q) (t := t) hb hl h.bands h.kernel
       (fun i hi => h.small i (mem_openOrbits.mp (activeOrbits_subset hi)).1) h.gate h.gap x
 
-omit [CriticalNS.Scale.Exponents] in
 theorem Valid.restored_top (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (t : ℝ) (x : Torus) :
     ‖restoreVelocity b l (w.wave Q b l) t x‖ ≤ peakCost Q * (b^2/l) := by
   rw [restoreVelocity,pullVelocity,Pi.smul_apply,norm_smul,Real.norm_of_nonneg (U_pos hb hl).le]
   refine (mul_le_mul_of_nonneg_left (h.top hb hl _ x).1 (U_pos hb hl).le).trans_eq ?_
   rw [mul_left_comm,← U_peak hb,τ_rpow hb,Real.rpow_neg hb.le,inv_inv]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem Valid.derivatives (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (t : ℝ) :
     (∫ x, ‖spatialGradient l⁻¹ (w.wave Q b l t) x‖ ∂boxVolume l) ≤
       48 * gridGradientCost Q * b^(-(1/2:ℝ)) ∧
@@ -173,7 +160,6 @@ theorem Valid.derivatives (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (t : ℝ
       h.bands h.kernel (fun i hi => h.small i (mem_openOrbits.mp (activeOrbits_subset hi)).1)
       h.gate h.gap
 
-omit [CriticalNS.Scale.Exponents] in
 theorem Valid.smooth (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (t : ℝ) :
     SmoothSlice (w.wave Q b l t) := by
   rw [wave,gridWave_active_sum hb]
@@ -183,7 +169,6 @@ theorem Valid.smooth (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (t : ℝ) :
 @[expose] def energyCost (Q : ℝ) :=
   gridEnergy Q * (CV + (smoothingEnergyCost + periodicEnergyCost greenCost * (1/100)^3))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem profile_self_bound {r A : ℝ} {K : Hill.Kernel} {ξ : Vec}
     (hl : 0 < l) (hr : 0 < r) (hsmall : l*r ≤ 1/100) (hK : K.rOut ≤ 1)
     (hξ : ‖ξ‖ = 1) (hA : A^2 * r^3 ≤ gridEnergy Q) (y : Torus) :
@@ -204,7 +189,6 @@ private theorem profile_self_bound {r A : ℝ} {K : Hill.Kernel} {ξ : Vec}
   · exact mul_le_of_le_one_right h₂ (pow_le_one₀ h₀.le hK)
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (mul_pos hl hr).le hsmall _) h₁
 
-omit [CriticalNS.Scale.Exponents] in
 theorem Valid.energy_bound (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (t : ℝ) :
     √(physicalEnergy l⁻¹ (w.wave Q b l t)) ≤ 48 * √(energyCost Q) := by
   rw [wave,gridWave_active_sum hb]
@@ -275,12 +259,9 @@ theorem priorWindow_iff {J : Finset ℤ} {j : GridIndex J}
     mul_sub,← mul_assoc c (τ b₀/c),mul_div_cancel₀ _ hc.ne']
   field_simp
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def SavedWave.position (w : SavedWave) (b₀ b l₀ l : ℝ) (i : GridIndex w.cells) (t : ℝ) :=
   scaledWrap l₀ (w.path i (clockRatio b₀ b l₀ l * t))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem prior_speed_exact (hb₀ : 0 < b₀) (hB : b₀ ≤ b) (hl : 0 < l) (hL : l ≤ l₀) (C : ℝ) :
     l₀ * (C/τ b₀) * clockRatio b₀ b l₀ l =
       l * (C * ((b₀/b)^2/(l₀/l)/τ b)) := by
@@ -289,7 +270,6 @@ private theorem prior_speed_exact (hb₀ : 0 < b₀) (hB : b₀ ≤ b) (hl : 0 <
   rw [← h.2.2.2.1,← h.1]
   field_simp
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem SavedWave.Valid.moving (h : w.Valid Q b₀ l₀) (hi : i ∈ w.reps)
     (hb₀ : 0 < b₀) (hB : b₀ ≤ b) (hl : 0 < l) (hL : l ≤ l₀) :
     TorusLipschitzOn l ((gridHeight Q+1)/τ b)
@@ -337,10 +317,6 @@ private theorem cell_multiplicity (I : Finset (GridIndex J)) (v : ℤ) :
   exact Prod.ext (Subtype.ext ((Finset.mem_filter.mp hi).2.trans
     (Finset.mem_filter.mp hj).2.symm)) hij
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
-omit [CriticalNS.Scale.Exponents] in
 private theorem grid_neighbors (I : Finset (GridIndex J)) (hb : 0 < b) {i} (hi : i ∈ I) :
     (neighbors I (gridWindow b) i).card ≤ 5 := by
   refine neighbors_card_le_five (fun j => j.1.val) (base := 0) (τ_pos hb)
@@ -351,12 +327,32 @@ private theorem grid_neighbors (I : Finset (GridIndex J)) (hb : 0 < b) {i} (hi :
 
 namespace Prior
 
+abbrev Rep (w : Fin n → SavedWave) := Σ j : Fin n, GridIndex (w j).cells
+abbrev Copy (w : Fin n → SavedWave) := Σ j : Fin n, GridCopy (w j).cells
+
+@[expose] def all (w : Fin n → SavedWave) : Finset (Rep w) := Finset.univ.sigma (fun j => (w j).reps)
+
+theorem mem_all {w : Fin n → SavedWave} {j : Rep w} : j ∈ all w ↔ j.2 ∈ (w j.1).reps := by simp [all]
+
+private theorem level_cell_card {w : Fin n → SavedWave} (A : Finset (Rep w)) (k : ℕ) (v : ℤ) :
+    ((A.filter (fun j => j.1.val = k)).filter (fun j => j.2.1.val = v)).card ≤ 2 := by
+  classical
+  rw [show 2 = (Finset.univ : Finset Bool).card by simp]
+  apply Finset.card_le_card_of_injOn (fun j => j.2.2) (fun _ _ => Finset.mem_univ _)
+  rintro ⟨i,x,p⟩ hi ⟨j,y,q⟩ hj hij
+  obtain ⟨hi',hx⟩ := Finset.mem_filter.mp hi
+  obtain ⟨hj',hy⟩ := Finset.mem_filter.mp hj
+  have he : i = j := Fin.ext ((Finset.mem_filter.mp hi').2.trans
+    (Finset.mem_filter.mp hj').2.symm)
+  subst j
+  have : x = y := Subtype.ext (hx.trans hy.symm)
+  subst y
+  change p = q at hij
+  rw [hij]
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 variable (w : Fin n → SavedWave)
-
-abbrev Rep := Σ j : Fin n, GridIndex (w j).cells
-abbrev Copy := Σ j : Fin n, GridCopy (w j).cells
-
-@[expose] def all : Finset (Rep w) := Finset.univ.sigma (fun j => (w j).reps)
 
 @[expose] def space (d g : ℝ) (N n j : ℕ) :=
   priorSpacing (pace.B N j) (pace.B N n) (pace.L d g N j) (pace.L d g N n)
@@ -384,9 +380,6 @@ abbrev Copy := Σ j : Fin n, GridCopy (w j).cells
 
 variable {w} {i : GridIndex J} {j : Rep w}
 
-omit [CriticalNS.Scale.Exponents] in
-theorem mem_all : j ∈ all w ↔ j.2 ∈ (w j.1).reps := by simp [all]
-
 private theorem space_ge (hd : 0 < d) (hg : 0 ≤ g) {j : ℕ} (hj : j ≤ n) :
     τ (pace.B N n) ≤ space pace d g N n j :=
   (priorSpacing_exact (pace.B_pos N j) (pace.B_monotone N hj) (pace.L_pos hd g N n)
@@ -408,28 +401,6 @@ theorem mem_meetings (hj : j ∈ all w) (hi : t ∈ gridWindow (pace.B N n) i)
     j ∈ meetings pace w d g N i ∧ t ∈ Icc (lower pace w d g N i j) (upper pace w d g N i j) := by
   have hm := (mem_meeting (pace := pace) (j := j) (i := i)).mpr ⟨hi,ht⟩
   exact ⟨Finset.mem_filter.mpr ⟨hj,hm.1.trans hm.2⟩,hm⟩
-
-end Prior
-
-namespace Prior
-variable {w : Fin n → SavedWave} {i : GridIndex J} {j : Rep w}
-
-omit [CriticalNS.Scale.Exponents] in
-private theorem level_cell_card (A : Finset (Rep w)) (k : ℕ) (v : ℤ) :
-    ((A.filter (fun j => j.1.val = k)).filter (fun j => j.2.1.val = v)).card ≤ 2 := by
-  classical
-  rw [show 2 = (Finset.univ : Finset Bool).card by simp]
-  apply Finset.card_le_card_of_injOn (fun j => j.2.2) (fun _ _ => Finset.mem_univ _)
-  rintro ⟨i,x,p⟩ hi ⟨j,y,q⟩ hj hij
-  obtain ⟨hi',hx⟩ := Finset.mem_filter.mp hi
-  obtain ⟨hj',hy⟩ := Finset.mem_filter.mp hj
-  have he : i = j := Fin.ext ((Finset.mem_filter.mp hi').2.trans
-    (Finset.mem_filter.mp hj').2.symm)
-  subst j
-  have : x = y := Subtype.ext (hx.trans hy.symm)
-  subst y
-  change p = q at hij
-  rw [hij]
 
 private theorem meetings_card (hd : 0 < d) (hg : 0 ≤ g) (w : Fin n → SavedWave) (N : ℕ)
     (i : GridIndex J) : (meetings pace w d g N i).card ≤ 6*n := by
@@ -539,9 +510,6 @@ Ideal straight-line paths for the realized grid. Even when a cell has zero energ
 
 section
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -551,18 +519,18 @@ variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 variable {ι : Type} {z : ↥J → OptionSpace ι} {e G E : ℝ → ℝ}
     {D a c ℓ M : ℝ} {u : ι → ℝ} {V : Velocity} {w : Fin n → SavedWave}
 
-private theorem length_domain (hd : 0 < d) (hg : 0 ≤ g) (N n : ℕ) :
-    pace.L d g N n ≤ d / pace.B N n := by
-  apply div_le_div_of_nonneg_right _ (pace.B_pos N n).le
-  exact (pace.δ_antitone hd hg N (Nat.zero_le n)).trans_eq (pace.δ_zero d g N)
+private theorem grid_ideal_position (hb : 0 < b) (hl : 0 < l) (hu : ∀ k, 0 < u k)
+    (hm : 0 < M) (hG : ∀ s, G s ≤ 10)
+    (hA : ∀ i, ContinuousOn (gridAmplitude Q u b M e G z i) (gridWindow b i))
+    (hbase : ∀ j : ↥J, l * (l⁻¹ * flatDist (anchor (z j).1) 0) ≤ 1/40)
+    (hℓ : ℓ ≤ 2) (hsmall : l*(4*gridHeight Q/3+2) < 1/5) (i : GridIndex J)
+    (ht : t ∈ gridWindow b i) :
+    l * (‖gridCenter l⁻¹ Q u b M e G z i t‖ + ℓ) ≤ 1/4 := by
+  have h := gridCenter_norm (inv_pos.mpr hl) hb hu hm hG (hA i) ht
+  have hm' := mul_le_mul_of_nonneg_left (add_le_add h hℓ) hl.le
+  linarith [hbase i.1]
 
-private theorem eventual_length (hd : 0 < d) (hg : 0 ≤ g) {C ε : ℝ} (hC : 0 < C) (hε : 0 < ε) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, pace.L d g N n * C < ε := by
-  filter_upwards [pace.eventually_B (eventually_gt_atTop (d*C/ε))] with N hN
-  intro n
-  refine lt_of_le_of_lt (mul_le_mul_of_nonneg_right (length_domain (pace := pace) hd hg N n) hC.le) ?_
-  rw [div_mul_eq_mul_div,div_lt_iff₀ (pace.B_pos N n)]
-  exact (div_lt_iff₀' hε).mp (hN n)
+variable [CriticalNS.Scale.Exponents]
 
 theorem anchor_bound (hE : LipEnergy E) (hc : 0 < c)
     (hsmall : c * √(1+supEnergy E) < 1/40) (hb : 0 < b) (ha : 0 < a)
@@ -584,17 +552,20 @@ theorem anchor_bound (hE : LipEnergy E) (hc : 0 < c)
     (show l * (b/(b*l)/40) = 1/40 by field_simp)
   exact (shellRadius_upper hE hc hsmall hb ha _).le
 
-omit [CriticalNS.Scale.Exponents] in
-private theorem grid_ideal_position (hb : 0 < b) (hl : 0 < l) (hu : ∀ k, 0 < u k)
-    (hm : 0 < M) (hG : ∀ s, G s ≤ 10)
-    (hA : ∀ i, ContinuousOn (gridAmplitude Q u b M e G z i) (gridWindow b i))
-    (hbase : ∀ j : ↥J, l * (l⁻¹ * flatDist (anchor (z j).1) 0) ≤ 1/40)
-    (hℓ : ℓ ≤ 2) (hsmall : l*(4*gridHeight Q/3+2) < 1/5) (i : GridIndex J)
-    (ht : t ∈ gridWindow b i) :
-    l * (‖gridCenter l⁻¹ Q u b M e G z i t‖ + ℓ) ≤ 1/4 := by
-  have h := gridCenter_norm (inv_pos.mpr hl) hb hu hm hG (hA i) ht
-  have hm' := mul_le_mul_of_nonneg_left (add_le_add h hℓ) hl.le
-  linarith [hbase i.1]
+variable (pace : Pace)
+
+private theorem length_domain (hd : 0 < d) (hg : 0 ≤ g) (N n : ℕ) :
+    pace.L d g N n ≤ d / pace.B N n := by
+  apply div_le_div_of_nonneg_right _ (pace.B_pos N n).le
+  exact (pace.δ_antitone hd hg N (Nat.zero_le n)).trans_eq (pace.δ_zero d g N)
+
+private theorem eventual_length (hd : 0 < d) (hg : 0 ≤ g) {C ε : ℝ} (hC : 0 < C) (hε : 0 < ε) :
+    ∀ᶠ N in atTop, ∀ n : ℕ, pace.L d g N n * C < ε := by
+  filter_upwards [pace.eventually_B (eventually_gt_atTop (d*C/ε))] with N hN
+  intro n
+  refine lt_of_le_of_lt (mul_le_mul_of_nonneg_right (length_domain (pace := pace) hd hg N n) hC.le) ?_
+  rw [div_mul_eq_mul_div,div_lt_iff₀ (pace.B_pos N n)]
+  exact (div_lt_iff₀' hε).mp (hN n)
 
 theorem eventual_ideal_grid (hd : 0 < d) (hg : 0 ≤ g) (Q : ℝ) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ w : Fin n → SavedWave, Prior.Valid pace w Q d g N →
@@ -640,9 +611,6 @@ Amplitudes, radii, and logarithms of prior grids in current units. Ratios Bᵢ/B
 
 section
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace
 open scoped Real Topology ENNReal
 
@@ -653,21 +621,17 @@ variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
 
 @[expose] def priorPulseFactor (Q : ℝ) := √(gridEnergy Q / gridRadiusLower Q)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem priorPulseFactor_pos (Q : ℝ) : 0 < priorPulseFactor Q :=
   Real.sqrt_pos.mpr (div_pos (gridEnergy_pos Q) (gridRadiusLower_pos Q))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem prior_radius_unit (hl : 0 < l) (l₀ r : ℝ) : l * (l₀/l*r) = l₀*r := by
   field_simp
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem prior_profile (hl : 0 < l) (l₀ r : ℝ) (K : Hill.Kernel) (ξ : Vec) (y : Torus) :
     profile l (l₀/l*r) K ξ y = profile l₀ r K ξ y := by
   unfold profile
   rw [prior_radius_unit hl]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem prior_gridWave (hl : 0 < l) (hb : 0 < b) (α : ℝ) :
     α • gridWave l₀ Q w b M e G z K X t =
       ∑ p ∈ copies (activeOrbits Q w b M e G z t),
@@ -676,14 +640,12 @@ private theorem prior_gridWave (hl : 0 < l) (hb : 0 < b) (α : ℝ) :
   rw [gridWave_active hb,Finset.smul_sum]
   exact Finset.sum_congr rfl fun p _ => by rw [smul_smul,prior_profile hl]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem prior_amplitude_bound {r a : ℝ}
     (hl : 0 < l) (hl₀ : 0 < l₀) (hb : 0 < b) (hβ : 0 < β)
     (hr : 0 < r) (hc : gridRadiusLower Q ≤ b*r) (he : a^2*r^3 ≤ gridEnergy Q) :
     |U b l₀ / U β l * a| * (l₀/l*r) ≤ priorPulseFactor Q * (b/β) * √β :=
   (earlier_amplitude hr (gridRadiusLower_pos Q) hb hβ hl₀ hl hc he).2.2
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem prior_profileLog_bound {r : ℝ}
     (hl : 0 < l) (hl₀ : 0 < l₀)
     (hr : 0 < r) (hc : gridRadiusLower Q ≤ b*r) (hs : l₀*r ≤ 1/100) :
@@ -695,7 +657,6 @@ private theorem prior_profileLog_bound {r : ℝ}
   rw [div_le_div_iff₀ h (mul_pos hl₀ (gridRadiusLower_pos Q)),one_mul,mul_left_comm b]
   exact mul_le_mul_of_nonneg_left hc hl₀.le
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem prior_gridCopy (hl : 0 < l) (hl₀ : 0 < l₀) (hb : 0 < b) (hβ : 0 < β)
     (hw : ∀ k, 0 < w k) (hM : 0 < M) (hG : ∀ s, G s ≤ 10)
     (hp : p ∈ copies (activeOrbits Q w b M e G z t))
@@ -711,6 +672,9 @@ private theorem prior_gridCopy (hl : 0 < l) (hl₀ : 0 < l₀) (hb : 0 < b) (hβ
   exact ⟨mul_pos (div_pos hl₀ hl) hr,by rw [prior_radius_unit hl]; exact hs,gridCopyDir_norm z p,
     prior_amplitude_bound hl hl₀ hb hβ hr hc (gridAmplitude_energy hb hw hM hG hi),
     prior_profileLog_bound hl hl₀ hr hc hs⟩
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 private theorem prior_gridProfileLog (hN : 2 ≤ N) (hd : 0 < d) (hi : i ≤ n) (Q : ℝ) :
     gridProfileLog (pace.L d γ₁ N i) (pace.B N i) Q ≤ gridProfileLogBase d γ₁ Q * m N n ^ 4 := by
@@ -855,15 +819,23 @@ Prior small kernels used simultaneously for local energy and mixed stress. Their
 
 section
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace
 open scoped Real Topology ENNReal
 
 variable {N n : ℕ} {d Q F H R : ℝ} {κ : Type} {I : Finset κ}
     {level : κ → Fin n} {A r : κ → ℝ} {K : κ → Hill.Kernel} {ξ : κ → Vec}
     {Y : κ → Torus} {u y : Slice}
+
+@[expose] def priorCoreCost (Q : ℝ) := 2^3 * valueTailCost greenCost * (48 * priorPulseFactor Q)
+
+theorem priorCoreCost_pos (Q : ℝ) : 0 < priorCoreCost Q := by
+  have hv := value_cost_pos
+  have ho := priorPulseFactor_pos Q
+  unfold priorCoreCost
+  positivity
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 /-! A prior small kernel at a given instant. Retains the realized logarithm of its source layer, with position supplied at the point of use. -/
 structure PriorSmallAt (d Q : ℝ) (N n : ℕ) (I : Finset κ) (level : κ → Fin n)
@@ -902,15 +874,6 @@ theorem PriorSmallAt.mass {pace : Pace} (h : PriorSmallAt pace d Q N n I level r
     h.amplitude (prior_grid_weight (pace := pace) h.count Q N)
     (mul_nonneg (gridProfileLogBase_pos d Q γ₁_pos.le).le (pow_nonneg (m_nonneg _ _) _))
     (fun j hj => (h.log j hj).trans (prior_gridProfileLog (pace := pace) hN hd (level j).isLt.le Q)) Y
-
-@[expose] def priorCoreCost (Q : ℝ) := 2^3 * valueTailCost greenCost * (48 * priorPulseFactor Q)
-
-omit [CriticalNS.Scale.Exponents] in
-theorem priorCoreCost_pos (Q : ℝ) : 0 < priorCoreCost Q := by
-  have hv := value_cost_pos
-  have ho := priorPulseFactor_pos Q
-  unfold priorCoreCost
-  positivity
 
 private theorem PriorSmallAt.on_core {pace : Pace} {x t : Torus} (h : PriorSmallAt pace d Q N n I level r A K ξ)
     (hd : 0 < d) (hsep : ∀ j ∈ I, pace.L d γ₁ N n * separation (pace.B N n) ≤ flatDist x (Y j))
@@ -989,9 +952,6 @@ Uniformly retain radii, amplitudes, and copies of prior generations in current n
 
 section
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -1004,6 +964,26 @@ variable {w : Fin n → SavedWave} {p : Copy w}
 
 @[expose] def repOf (p : Copy w) : Rep w := ⟨p.1,p.2.1⟩
 
+@[expose] def currentAxis (w : Fin n → SavedWave) (p : Copy w) :=
+  gridCopyDir (w p.1).z p.2
+
+@[expose] def currentKernel (w : Fin n → SavedWave) (p : Copy w) := (w p.1).K
+
+private theorem sigma_fiber_bound {ι : Type} [DecidableEq ι] [Fintype ι] {κ : ι → Type} {v : ∀ j, Finset (κ j)}
+    {I : Finset (Sigma κ)} (h : I ⊆ Finset.univ.sigma v) (j : ι) :
+    (I.filter (fun p => p.1 = j)).card ≤ (v j).card := by
+  let f : κ j ↪ Sigma κ := ⟨fun p => ⟨j,p⟩,fun a b => by simp⟩
+  have hs : I.filter (fun p => p.1 = j) ⊆ (v j).map f := by
+    rintro ⟨k,p⟩ hp
+    obtain ⟨hp,hk⟩ := Finset.mem_filter.mp hp
+    change k = j at hk
+    subst k
+    exact Finset.mem_map.mpr ⟨p,(Finset.mem_sigma.mp (h hp)).2,rfl⟩
+  exact (Finset.card_le_card hs).trans_eq (Finset.card_map _)
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
+
 @[expose] def ratio (d g : ℝ) (N n j : ℕ) :=
   clockRatio (pace.B N j) (pace.B N n) (pace.L d g N j) (pace.L d g N n)
 
@@ -1015,11 +995,6 @@ variable {w : Fin n → SavedWave} {p : Copy w}
 
 @[expose] def currentAmplitude (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) (p : Copy w) :=
   factor pace d g N n p.1 * (w p.1).amp Q (pace.B N p.1) p.2.1 (ratio pace d g N n p.1*t)
-
-@[expose] def currentAxis (w : Fin n → SavedWave) (p : Copy w) :=
-  gridCopyDir (w p.1).z p.2
-
-@[expose] def currentKernel (w : Fin n → SavedWave) (p : Copy w) := (w p.1).K
 
 @[expose] def currentCenter (w : Fin n → SavedWave) (d g : ℝ) (N : ℕ) (t : ℝ) (p : Copy w) :=
   act p.2.2 (centers pace w d g N (repOf p) t)
@@ -1054,19 +1029,6 @@ theorem active_mem (hp : p ∈ active pace w Q d g N t) :
     p.2.1 ∈ (w p.1).reps ∧ ratio pace d g N n p.1*t ∈ gridWindow (pace.B N p.1) p.2.1 :=
   mem_openOrbits.mp (mem_activeOrbits.mp (copies_mem.mp ((mem_active pace).mp hp))).1
 
-omit [CriticalNS.Scale.Exponents] in
-private theorem sigma_fiber_bound {ι : Type} [DecidableEq ι] [Fintype ι] {κ : ι → Type} {v : ∀ j, Finset (κ j)}
-    {I : Finset (Sigma κ)} (h : I ⊆ Finset.univ.sigma v) (j : ι) :
-    (I.filter (fun p => p.1 = j)).card ≤ (v j).card := by
-  let f : κ j ↪ Sigma κ := ⟨fun p => ⟨j,p⟩,fun a b => by simp⟩
-  have hs : I.filter (fun p => p.1 = j) ⊆ (v j).map f := by
-    rintro ⟨k,p⟩ hp
-    obtain ⟨hp,hk⟩ := Finset.mem_filter.mp hp
-    change k = j at hk
-    subst k
-    exact Finset.mem_map.mpr ⟨p,(Finset.mem_sigma.mp (h hp)).2,rfl⟩
-  exact (Finset.card_le_card hs).trans_eq (Finset.card_map _)
-
 private theorem active_level_card {I : Finset (Copy w)} (h : I ⊆ active pace w Q d g N t) (j : Fin n) :
     (I.filter (fun p => p.1 = j)).card ≤ 48 :=
   (sigma_fiber_bound (v := live pace w Q d g N t) h j).trans (activeCopies_card (pace.B_pos N j))
@@ -1095,9 +1057,6 @@ Termwise estimates of finite prior-generation families in current coordinates. N
 
 section
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -1107,6 +1066,18 @@ variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 
 namespace Prior
 variable {w : Fin n → SavedWave} {p : Copy w}
+
+@[expose] def wideValue (Q : ℝ) := valueTailCost greenCost * (48 * priorPulseFactor Q)
+@[expose] def wideGradient (Q : ℝ) := gradientTailCost greenCost * (48 * priorPulseFactor Q)
+
+theorem wideValue_pos (Q : ℝ) : 0 < wideValue Q :=
+  mul_pos value_cost_pos (mul_pos (by norm_num) (priorPulseFactor_pos Q))
+
+theorem wideGradient_pos (Q : ℝ) : 0 < wideGradient Q :=
+  mul_pos gradient_cost_pos (mul_pos (by norm_num) (priorPulseFactor_pos Q))
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 private theorem Valid.packet {pace : Pace} (h : Valid pace w Q d g N) (hd : 0 < d) (hp : p ∈ active pace w Q d g N t) :
     let r := currentRadius pace w Q d g N p
@@ -1129,17 +1100,6 @@ theorem Valid.small {pace : Pace} (h : Valid pace w Q d γ₁ N) (hd : 0 < d) (t
   intro p hp
   have hh := h.packet hd (hi hp)
   exact ⟨hh.1,hh.2.1,(Finset.mem_filter.mp hp).2.le⟩
-
-@[expose] def wideValue (Q : ℝ) := valueTailCost greenCost * (48 * priorPulseFactor Q)
-@[expose] def wideGradient (Q : ℝ) := gradientTailCost greenCost * (48 * priorPulseFactor Q)
-
-omit [CriticalNS.Scale.Exponents] in
-theorem wideValue_pos (Q : ℝ) : 0 < wideValue Q :=
-  mul_pos value_cost_pos (mul_pos (by norm_num) (priorPulseFactor_pos Q))
-
-omit [CriticalNS.Scale.Exponents] in
-theorem wideGradient_pos (Q : ℝ) : 0 < wideGradient Q :=
-  mul_pos gradient_cost_pos (mul_pos (by norm_num) (priorPulseFactor_pos Q))
 
 theorem Valid.broad {pace : Pace} (h : Valid pace w Q d g N) (hd : 0 < d) (t : ℝ) :
     let v := broadField pace w Q d g N t
@@ -1181,7 +1141,6 @@ open Scale Pulse Radial Hill Directions ChoiceSpace
 open scoped NNReal ENNReal
 variable {Q b l t : ℝ}
 
-variable [CriticalNS.Scale.Exponents]
 namespace SavedWave
 variable {w : SavedWave} {i : GridIndex w.cells}
 
@@ -1189,12 +1148,10 @@ variable {w : SavedWave} {i : GridIndex w.cells}
   pulseOrbit (periodVelocity (l*w.radius Q b i) w.K) (gridDir w.z i)
     (scaledWrap l (w.path i t)) (w.amp Q b i t)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem stroke_zero (h : w.amp Q b i t = 0) (l : ℝ) : w.stroke Q b l i t = 0 := by
   funext x
   simp [stroke,pulseOrbit,h]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem stroke_inactive (hb : 0 < b)
     (hi : i ∉ activeOrbits Q w.d b w.m₀ w.e w.G w.z t) (l : ℝ) :
     w.stroke Q b l i t = 0 := by
@@ -1203,7 +1160,6 @@ private theorem stroke_inactive (hb : 0 < b)
   · exact by_contra fun h' => hi (mem_activeOrbits.mpr ⟨h,h'⟩)
   exact gridAmplitude_off hb h
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem stroke_clamp (w : SavedWave) (Q : ℝ) (hb : 0 < b) (l : ℝ) (i : GridIndex w.cells)
     (t : ℝ) :
     w.stroke Q b l i t =
@@ -1218,7 +1174,6 @@ private theorem stroke_clamp (w : SavedWave) (Q : ℝ) (hb : 0 < b) (l : ℝ) (i
   funext x
   simp [stroke,pulseOrbit,ha]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem Valid.stroke_continuous (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l)
     (hi : i ∈ w.reps) (x : Torus) : Continuous (fun t => w.stroke Q b l i t x) := by
   let c := projIcc (gridStart b i) (gridStop b i) (gridEdge_order hb i)

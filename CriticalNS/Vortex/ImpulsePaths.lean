@@ -33,7 +33,6 @@ Monograph chapter `CriticalNS.Vortex.ImpulsePaths` consolidating 14 topological 
 public section
 noncomputable section
 
-
 namespace CriticalNS.Rotations
 
 /-!
@@ -312,7 +311,6 @@ theorem CenterMotion.rescale {σ r : ℝ} {T : Set ℝ}
   rw [scaledWrap_smul, mul_smul, ← smul_add, mul_smul]
   exact hd
 
-
 end CriticalNS.Rotations
 
 namespace CriticalNS.Pulse
@@ -362,7 +360,6 @@ private theorem ideal_impulse (hab : a ≤ b) (hX : IdealMotion (Icc a b) A ξ X
   rw [(((hφ.differentiable one_ne_zero) _).hasFDerivAt.comp_hasDerivAt t hd).deriv,
     map_smul, smul_eq_mul]
   ring
-
 
 end CriticalNS.Pulse
 
@@ -459,7 +456,6 @@ theorem wave_initial (hτ : 0 < τ) (ℓ s₀ : ℝ) (e : Dir) (y : Vec)
     {t : ℝ} (ht : t ≤ s₀ - τ/4) : wavePath ℓ τ s₀ e y t = y := by
   have h : (t-s₀)/τ ≤ -(1/4:ℝ) := (div_le_iff₀ hτ).mpr (by linarith)
   simp [wavePath, excursion, primitive_zero h]
-
 
 end CriticalNS.Scheme
 
@@ -569,7 +565,6 @@ theorem probe_integrable (hab : a ≤ b) (hX : IdealMotion (Icc a b) A ξ X)
     have he (x) : probe D y ξ (c • φ) x = c * probe D y ξ φ x := real_inner_smul_right _ _ _
     simp only [he, mul_left_comm (deriv _ _) c, integral_const_mul, RingHom.id_apply, smul_eq_mul]
     ring
-
 
 end CriticalNS.Pulse
 
@@ -767,7 +762,6 @@ theorem windowImpulse_stress_le (ha : A a = 0) (hb : A b = 0)
   rw [Real.norm_eq_abs,abs_mul,abs_of_nonneg (sq_nonneg _)]
   exact mul_le_of_le_one_right (sq_nonneg _) ((rankPair_le hD ξ φ _).trans
     (by rw [hξ,one_pow,one_mul]; exact hφ _))
-
 
 end CriticalNS.Pulse
 

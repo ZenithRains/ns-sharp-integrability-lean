@@ -22,7 +22,6 @@ Monograph chapter `CriticalNS.Iteration.GridAdvance` consolidating 12 topologica
 public section
 noncomputable section
 
-
 namespace CriticalNS.Scheme
 
 /-!
@@ -34,7 +33,6 @@ for the restored velocity use only Q, free of constants or polynomials from the 
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Fourier Damped Chart Pulse Scale MeasureTheory
 open scoped Real ENNReal
 
@@ -47,10 +45,8 @@ namespace SavedWave
 
 @[expose] def slopeMax (Q : ℝ) := max (48*gridGradientCost Q) (slopeCost Q)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem slopeMax_pos (Q : ℝ) : 0 < slopeMax Q := (slopeCost_pos Q).trans_le (le_max_right _ _)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem slopeLp_le (Q : ℝ) (hp : 1 ≤ p) : slopeLp Q p ≤ slopeMax Q := by
   have hp₀ := zero_lt_one.trans_le hp
   have h₀ : 0 < 48*gridGradientCost Q := mul_pos (by norm_num) (gridGradientCost_pos Q)
@@ -62,7 +58,6 @@ private theorem slopeLp_le (Q : ℝ) (hp : 1 ≤ p) : slopeLp Q p ≤ slopeMax Q
     (Real.rpow_nonneg (slopeCost_pos Q).le _) (Real.rpow_nonneg (slopeMax_pos Q).le _)).trans_eq ?_
   rw [← Real.rpow_add (slopeMax_pos Q),add_sub_cancel,Real.rpow_one]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem Valid.gradient_lp (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (hp : 1 ≤ p) (t : ℝ) :
     (eLpNorm (spatialGradient l⁻¹ (w.wave Q b l t)) (ENNReal.ofReal p) (boxVolume l)).toReal ≤
       slopeLp Q p * b^(5/2-3/p) := by
@@ -71,7 +66,6 @@ private theorem Valid.gradient_lp (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) 
     (mul_nonneg (by norm_num) (gridGradientCost_pos Q).le) (slopeCost_pos Q).le
     (h.derivatives hb hl t).1 (fun x => (h.top hb hl t x).2)).trans_eq (by rw [he]; rfl)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem Valid.increment_two (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l)
     (hz : SmoothSlice z) (he : physicalEnergy l⁻¹ z ≤ 1) (t : ℝ) :
     (eLpNorm (U b l • (z+w.wave Q b l t)) 2 dx).toReal ≤ (1+48*√(energyCost Q)) * √(b*l) := by
@@ -84,7 +78,6 @@ private theorem Valid.increment_two (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l
     (mul_le_mul_of_nonneg_right ((Real.sqrt_le_sqrt he).trans_eq Real.sqrt_one) (by positivity))
     (mul_le_mul_of_nonneg_right (h.energy_bound hb hl t) (by positivity)))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem Valid.increment_top (h : w.Valid Q b l) (hb : 1 ≤ b) (hl : 0 < l)
     (hz : ∀ x, ‖z x‖ ≤ 1) (t : ℝ) (x : Torus) :
     ‖(U b l • (z+w.wave Q b l t)) x‖ ≤ (1+peakCost Q) * (b^2/l) := by
@@ -97,7 +90,6 @@ end SavedWave
 
 open SavedWave
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem normalized_correction_gradient (hb : 0 < b) (hz : SmoothSlice z)
     (hp : 1 ≤ p) (hA : 0 ≤ A)
     (h₁ : (∫ x, ‖spatialGradient l⁻¹ z x‖ ∂boxVolume l) ≤ A * √b)
@@ -109,7 +101,6 @@ private theorem normalized_correction_gradient (hb : 0 < b) (hz : SmoothSlice z)
   refine (normalized_interpolation (continuous_spatialGradient _ hz) hb hp hA zero_le_one h₁ hh).trans_eq ?_
   rw [Real.one_rpow,mul_one,zero_mul,add_zero,div_mul_eq_div_div,← div_eq_mul_one_div]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem SavedWave.Valid.increment_gradient (h : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l)
     (hz : SmoothSlice z) (hA : 0 ≤ A)
     (h₁ : (∫ x, ‖spatialGradient l⁻¹ z x‖ ∂boxVolume l) ≤ A * √b)
@@ -124,17 +115,14 @@ private theorem SavedWave.Valid.increment_gradient (h : w.Valid Q b l) (hb : 0 <
 @[expose] def incrementCost (Q A : ℝ) :=
   max (max (1+48*√(energyCost Q)) (1+peakCost Q)) (max 1 A + slopeMax Q)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem incrementCost_pos (Q A : ℝ) : 0 < incrementCost Q A :=
   (add_pos zero_lt_one (peakCost_pos Q)).trans_le ((le_max_right _ _).trans (le_max_left _ _))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem increment_powers (hp : 1 ≤ p) (hp' : p ≤ 3/2) :
     1/2+1/(2*p) ≤ 1 ∧ 3-3/p ≤ 1 := by
   have hp₀ := zero_lt_one.trans_le hp
   constructor <;> field_simp <;> linarith
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem increment_unify (hb : 1 ≤ b) (hM : 1 ≤ M) (hA : 0 ≤ A)
     (hp : 1 ≤ p) (hp' : p ≤ 3/2) (Q : ℝ) :
     (A*M^14)^(1/p) * b^(1/2+1/(2*p)) + slopeLp Q p * b^(3-3/p) ≤
@@ -159,7 +147,6 @@ private theorem increment_unify (hb : 1 ≤ b) (hM : 1 ≤ M) (hA : 0 ≤ A)
   rw [← add_mul,← add_mul]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_right _ _) hx) hb₀
 
-omit [CriticalNS.Scale.Exponents] in
 theorem SavedWave.Valid.increment (h : w.Valid Q b l) (hb : 1 ≤ b) (hl : 0 < l)
     (hM : 1 ≤ M) {Z W : Velocity} (htrace : GlobalTrace (Z+w.wave Q b l) W)
     (h₀ : ∀ t, SmoothSlice (Z t))
@@ -436,9 +423,6 @@ evaluated at grid coordinate `t / τ` for arbitrary real times `t`.
 
 section
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
 open scoped Real Topology ENNReal NNReal
 
@@ -446,7 +430,6 @@ variable {d Q F H R C b l a c t T r₀ θ : ℝ} {n k : ℕ}
     {E : ℝ → ℝ} {W Y Z H₀ v : Velocity} {u y : Slice} {G : ℝ → Residual}
     {K : Hill.Kernel} {w : Fin (k+1) → ℝ}
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem gridEnergyConstant_nonneg (Q : ℝ) (hd : 0 ≤ d)
     (hF : 0 ≤ F) (hH : 0 ≤ H) (hR : 0 ≤ R) : 0 ≤ gridEnergyConstant Q d F H R := by
   have hp : 0 ≤ periodicEnergyCost greenCost := by
@@ -455,6 +438,9 @@ private theorem gridEnergyConstant_nonneg (Q : ℝ) (hd : 0 ≤ d)
   have hs := smoothingEnergyCost_nonneg
   unfold gridEnergyConstant familyConstant
   positivity
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 private theorem eventual_gap_budget (Q : ℝ) (hd : 0 ≤ d) (hF : 0 ≤ F)
     (hC : 0 ≤ C) (hθ : γ₁ < θ) :
@@ -775,14 +761,31 @@ Realized primitive and derivative of the band-limited time correction. The deriv
 
 section
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
 open scoped Real Topology ENNReal NNReal
 
 variable {N n k : ℕ} {E : ℝ → ℝ} {c T κ D α β ρ₀ P Q J U : ℝ}
     {hD : 0 < D} {v : Velocity} {F G : ℝ → Residual} {V X Y : Bands D (wavelength D k) → Velocity}
+
+private theorem project_extendZero_on {σ : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ}
+    (M : MovingCut α β σ R R' χ ψ) (u u' : Velocity) {t : ℝ} (ht : t ∈ Icc α β) :
+    projectVelocity (extendZero α β (M.slope u u')) t = M.projectedSlope u u' t := by
+  rw [projectVelocity,extendZero_on ht]
+  rfl
+
+variable [CriticalNS.Scale.Exponents]
+
+private theorem correction_laplace_nonneg (hU : 0 ≤ U) (hκ : κ < 1/4) :
+    0 ≤ laplaceMain (oneScale (timeInputCost U 2) hκ) + 1 := by
+  have hm := massJetBase_nonneg
+  have hY : 0 ≤ oneScale (timeInputCost U 2) hκ :=
+    mul_nonneg (oneFactor_nonneg hκ) (timeInputCost_nonneg hU zero_le_two)
+  have hl : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hγ := γ₁_pos.trans γ₁_lt_γ₂
+  unfold laplaceMain
+  positivity
+
+variable (pace : Pace)
 
 private theorem correction_trace (hE : LipEnergy E) (hc : 0 < c)
     (hsmall : c * √(1+supEnergy E) < 1/40)
@@ -811,23 +814,6 @@ private theorem correction_trace (hE : LipEnergy E) (hc : 0 < c)
   exact localInput_trace (D := b/a) (n := n) M hb ha hq (fun t => h₀.trans_le (h₁ t).1)
     (fun t => (h₁ t).2.1.trans (h₁ t).2.2.le) hbound hwin hab (h.trace_total hX)
     (fun t ht => equivariant_sum (he t ht))
-
-omit [CriticalNS.Scale.Exponents] in
-private theorem project_extendZero_on {σ : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ}
-    (M : MovingCut α β σ R R' χ ψ) (u u' : Velocity) {t : ℝ} (ht : t ∈ Icc α β) :
-    projectVelocity (extendZero α β (M.slope u u')) t = M.projectedSlope u u' t := by
-  rw [projectVelocity,extendZero_on ht]
-  rfl
-
-private theorem correction_laplace_nonneg (hU : 0 ≤ U) (hκ : κ < 1/4) :
-    0 ≤ laplaceMain (oneScale (timeInputCost U 2) hκ) + 1 := by
-  have hm := massJetBase_nonneg
-  have hY : 0 ≤ oneScale (timeInputCost U 2) hκ :=
-    mul_nonneg (oneFactor_nonneg hκ) (timeInputCost_nonneg hU zero_le_two)
-  have hl : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hγ := γ₁_pos.trans γ₁_lt_γ₂
-  unfold laplaceMain
-  positivity
 
 end
 
@@ -1079,13 +1065,29 @@ Single-step update combining the time correction and new wave. Fix the selection
 
 section
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace Radial
 open scoped Real Topology ENNReal NNReal
 
 variable {p κ ρ₀ c C T F H : ℝ} {E : ℝ → ℝ} {K : ℝ≥0}
+
+private theorem SavedWave.Valid.project_gridWaveInput {w : SavedWave} {Q b l : ℝ}
+    (hv : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (hw : ∀ i, 0 < w.d i) :
+    projectVelocity (gridWaveInput l Q w.d b w.m₀ w.e w.G w.z w.K w.path) = w.wave Q b l :=
+  funext fun _ => gridWaveInput_project hb hl hw fun _ hi => hv.support hb hl hi
+
+private theorem correctedStep_extendZero {D ν r A S σ α β : ℝ} {R R' : ℝ → ℝ}
+    {χ ψ : ℝ → Torus → ℝ} {M : MovingCut α β σ R R' χ ψ}
+    {v v' u u' : Velocity} {μ : ℝ → Residual} (hh : 0 < r)
+    (hstep : ∀ᵐ t ∂volume.restrict (Icc α β),
+      CorrectedStep D ν hh (v t) (M.projected u t) (v' t + M.projectedSlope u u' t) (μ t) A S) :
+    ∀ᵐ t ∂volume.restrict (Icc α β),
+      CorrectedStep D ν hh (v t) (projectVelocity (M.localInput u) t)
+        (v' t + projectVelocity (extendZero α β (M.slope u u')) t) (μ t) A S := by
+  filter_upwards [hstep, ae_restrict_mem measurableSet_Icc] with t ht htm
+  rw [project_extendZero_on M u u' htm]
+  exact ht
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem LayerTrace.goodCorrection {n : ℕ} {b a D i q : ℝ} {W Y : Velocity}
     (h : LayerTrace n E c b a D i q W Y)
@@ -1097,6 +1099,8 @@ private theorem LayerTrace.goodCorrection {n : ℕ} {b a D i q : ℝ} {W Y : Vel
       (continuous_id.prodMk (continuous_const (y := x)))
   · exact fun t x => (le_add_of_nonneg_right (norm_nonneg _)).trans (ht t x x)
   · exact fun t x => (le_add_of_nonneg_left (norm_nonneg _)).trans (ht t x x)
+
+variable (pace : Pace)
 
 /-- Eight-part single-step output bundle produced by combining the localized time correction
 `(y, y')` and the new octahedral vortex wave `(M₀, M₁)` at generation `(N, n)`. -/
@@ -1166,25 +1170,6 @@ abbrev GridCorrectedAt (E : ℝ → ℝ) (c T C F H p κ ρ₀ : ℝ)
         let y := M.localInput u; let y' := extendZero α β (M.slope u u')
         GridCorrectedOutput pace E c N n W Y y y' M₀ M₁ wave
 
-omit [CriticalNS.Scale.Exponents] in
-private theorem SavedWave.Valid.project_gridWaveInput {w : SavedWave} {Q b l : ℝ}
-    (hv : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (hw : ∀ i, 0 < w.d i) :
-    projectVelocity (gridWaveInput l Q w.d b w.m₀ w.e w.G w.z w.K w.path) = w.wave Q b l :=
-  funext fun _ => gridWaveInput_project hb hl hw fun _ hi => hv.support hb hl hi
-
-omit [CriticalNS.Scale.Exponents] in
-private theorem correctedStep_extendZero {D ν r A S σ α β : ℝ} {R R' : ℝ → ℝ}
-    {χ ψ : ℝ → Torus → ℝ} {M : MovingCut α β σ R R' χ ψ}
-    {v v' u u' : Velocity} {μ : ℝ → Residual} (hh : 0 < r)
-    (hstep : ∀ᵐ t ∂volume.restrict (Icc α β),
-      CorrectedStep D ν hh (v t) (M.projected u t) (v' t + M.projectedSlope u u' t) (μ t) A S) :
-    ∀ᵐ t ∂volume.restrict (Icc α β),
-      CorrectedStep D ν hh (v t) (projectVelocity (M.localInput u) t)
-        (v' t + projectVelocity (extendZero α β (M.slope u u')) t) (μ t) A S := by
-  filter_upwards [hstep, ae_restrict_mem measurableSet_Icc] with t ht htm
-  rw [project_extendZero_on M u u' htm]
-  exact ht
-
 theorem eventual_grid_corrected (hE : LipEnergy E) (hK : LipschitzWith K E) (hc : 0 < c)
     (hsmall : c * √(1 + supEnergy E) < 1 / 40)
     (hT : 0 ≤ T) (hbound : ∀ t, E t ≠ 0 → |t| ≤ T - 1)
@@ -1232,21 +1217,12 @@ Physical peak at positive-energy times. The one-step conclusion requires only E(
 
 section
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill Directions ChoiceSpace
 open scoped Real Topology ENNReal
 
 variable {d b l a C Q T t : ℝ} {N n : ℕ} {E : ℝ → ℝ} {u v : Velocity}
     {K : Hill.Kernel} {k : ℕ} {w : Fin (k+1) → ℝ}
 
-/-! Above the given step energy threshold, the increment at every such time attains the prescribed height on a full core. -/
-@[expose] def StepPeak (d : ℝ) (N n : ℕ) (E : ℝ → ℝ) (w : Velocity) : Prop :=
-  ∀ t, pace.δ d γ₁ N n ≤ E t → ∃ y : Torus, ∀ x, flatDist x y ≤ pace.coreRadius d γ₁ N n →
-    coreFactor * pace.peakLevel d γ₁ N n ≤ ‖w t x‖
-
-omit [CriticalNS.Scale.Exponents] in
 private theorem peak_grid_time (hb : 0 < b) (hl : 0 < l) (heq : b*l = a) (t : ℝ) :
     (timeUnit b l)⁻¹ * t = τ b * (t / spacing b a) := by
   subst a
@@ -1254,6 +1230,8 @@ private theorem peak_grid_time (hb : 0 < b) (hl : 0 < l) (heq : b*l = a) (t : �
   have h := τ_pos hb
   have g := timeUnit_pos hb hl
   field_simp
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem restored_grid_peak
     {z : ↥(timeCells (T/spacing b a)) → OptionSpace (Fin (k+1))}
@@ -1286,6 +1264,13 @@ private theorem restored_grid_peak
   rw [peak_grid_time hb₀ hl heq] at hx
   rw [restoreVelocity,pullVelocity,peak_grid_time hb₀ hl heq]
   exact h x hx
+
+variable (pace : Pace)
+
+/-! Above the given step energy threshold, the increment at every such time attains the prescribed height on a full core. -/
+@[expose] def StepPeak (d : ℝ) (N n : ℕ) (E : ℝ → ℝ) (w : Velocity) : Prop :=
+  ∀ t, pace.δ d γ₁ N n ≤ E t → ∃ y : Torus, ∀ x, flatDist x y ≤ pace.coreRadius d γ₁ N n →
+    coreFactor * pace.peakLevel d γ₁ N n ≤ ‖w t x‖
 
 private theorem eventual_peak_threshold (hd : 0 < d) :
     ∀ᶠ N in atTop, ∀ n : ℕ,
@@ -1342,9 +1327,6 @@ Rescaling and summation of corrections across generations. Unit bounds are merge
 
 section
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -1354,6 +1336,15 @@ variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 
 namespace Prior
 variable {w : Fin n → SavedWave} {Z : Fin n → Velocity} {V : Velocity}
+
+private theorem grad_add {v u : Slice} (hv : SmoothSlice v) (hu : SmoothSlice u)
+    (D : ℝ) (x : Torus) :
+    spatialGradient D (v + u) x = spatialGradient D v x + spatialGradient D u x := by
+  ext j
+  simp only [spatialGradient_apply,partialSlice_add hv hu,Pi.add_apply,PiLp.add_apply,smul_add]
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 @[expose] def corrections (Z : Fin n → Velocity) (d g : ℝ) (N : ℕ) (t : ℝ) : Slice :=
   ∑ j : Fin n, pullOld pace d g N n j (Z j) t
@@ -1398,20 +1389,9 @@ private theorem corrections_good (h : ∀ j : Fin n, GoodCorrection (1/pace.L d 
     rw [corrections,spatialGradient_finset (hs t),Finset.sum_apply]
     exact (correction_sum_bound (pace := pace) (fun j => ((h j).pull_ratio hd hg j.isLt.le t x).2)).trans he
 
-end Prior
-namespace Prior
-variable {w : Fin n → SavedWave} {Z : Fin n → Velocity} {V : Velocity}
-
 @[expose] def drift (w : Fin n → SavedWave) (Z : Fin n → Velocity)
     (Q d g : ℝ) (N : ℕ) (t : ℝ) : Slice :=
   corrections pace Z d g N t + broadField pace w Q d g N t
-
-omit [CriticalNS.Scale.Exponents] in
-private theorem grad_add {v u : Slice} (hv : SmoothSlice v) (hu : SmoothSlice u)
-    (D : ℝ) (x : Torus) :
-    spatialGradient D (v + u) x = spatialGradient D v x + spatialGradient D u x := by
-  ext j
-  simp only [spatialGradient_apply,partialSlice_add hv hu,Pi.add_apply,PiLp.add_apply,smul_add]
 
 theorem drift_good (hw : Valid pace w Q d g N)
     (hz : ∀ j : Fin n, GoodCorrection (1/pace.L d g N j) (Z j))

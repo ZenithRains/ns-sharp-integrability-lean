@@ -778,19 +778,15 @@ private theorem majorant_partial_bound (hL : 0 < L) (hd : 0 ≤ d) (h₀ : 0 < r
     mul_assoc]
   exact mul_le_mul_of_nonneg_left hb (div_nonneg hd h₀.le)
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def dampingTerm (L r₀ : ℝ) (v : Velocity) (t : ℝ) (f : Slice) : Slice :=
   fixedDamping • (majorant L r₀ v t • f)
 
 @[expose] def dampingProductCost (d r₀ : ℝ) : ℝ :=
   fixedDamping * (1+3*(d/r₀ * envelopeCosts 36 4 0))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem fixedDamping_pos : 0 < fixedDamping :=
   zero_lt_one.trans_le (dampingCoeff_ge _ _ _)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem dampingProductCost_nonneg (hd : 0 ≤ d) (h₀ : 0 < r₀) :
     0 ≤ dampingProductCost d r₀ := by
   have h := envelopeCosts_nonneg 36 4 0
@@ -798,7 +794,6 @@ theorem dampingProductCost_nonneg (hd : 0 ≤ d) (h₀ : 0 < r₀) :
   unfold dampingProductCost
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem sliceNorm_damping (hL : 0 < L) (hd : 0 ≤ d) (h₀ : 0 < r₀)
     (v : Velocity) (t : ℝ) (hf : SmoothSlice f) :
     sliceNorm L d 1 1 (dampingTerm L r₀ v t f) ≤ ENNReal.ofReal (dampingProductCost d r₀) *
@@ -811,7 +806,6 @@ private theorem sliceNorm_damping (hL : 0 < L) (hd : 0 ≤ d) (h₀ : 0 < r₀)
     (mul_nonneg (div_nonneg hd h₀.le) (envelopeCosts_nonneg _ _ _))
     (majorant_partial_bound hL hd h₀ v t)) _
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem sliceNorm_damping_interpolation (hz : 0 < z) (hL : 0 < L) (hd : 0 ≤ d)
     (h₀ : 0 < r₀) (hv : SmoothSlice (v t))
     (hΔ : L * (∫ x, ‖laplacianSlice (v t) x‖ ∂dx) ≤ √B)
@@ -826,7 +820,6 @@ private theorem sliceNorm_damping_interpolation (hz : 0 < z) (hL : 0 < L) (hd : 
     (physicalNorm_interpolation hz hL hd h₀ hv hΔ (k := 1) (g := fun l => partialsSlice l f)
       (fun l _ => (smooth_partialsSlice hf l).integrable) hU hA htop hone) _)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem sliceNorm_damping_balanced {P Q : ℝ} (hz : 0 < z) (hL : 0 < L)
     (hd : 0 < d) (h₀ : 0 < r₀) (hB : 0 < B) (hv : SmoothSlice (v t))
     (hΔ : L * (∫ x, ‖laplacianSlice (v t) x‖ ∂dx) ≤ √B) (hf : SmoothSlice f)
@@ -850,6 +843,8 @@ open Set
 
 variable {o q : ℤ} {ℓ p c a b γ : ℝ} {s : ℤ → ℝ} {Y : ℤ → ℝ → Slice}
   {T : Option ℝ} {hc : c < 1/4} {w : Bands L ℓ}
+
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def selectedDampingConstant (B γ d D A p : ℝ) (hc : c < 1/4) (T : Option ℝ) (z : ℝ) : ℝ :=
   dampingProductCost d (coarseRadius B d) *
@@ -940,34 +935,27 @@ private theorem potential_derivative_test (hm : FiniteSymbol m)
   · simp_rw [curl_order_symbol n (i+2) (i+1)]
     ring
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def bandPotential (hd : 0 < d) (hL : 0 < L) (G : Residual) : Slice :=
   (L/L^3) • vectorPotential ((finite_bandSymbol (div_pos hd hL)).residual G)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem residualInput_self (hd : 0 < d) (hL : 0 < L) (ν s : ℝ) (G : Residual) :
     residualInput hd hL ν s G s = bandPotential hd hL G :=
   residualInput_at_time hd hL ν s G
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem potential_at_zero (hd : 0 < d) (hL : 0 < L) (ν : ℝ) (G : Residual) :
     residualPotential hd hL ν G 0 = bandPotential hd hL G := by
   simpa only [residualInput, sub_self] using residualInput_self hd hL ν 0 G
 
-omit [CriticalNS.Scale.Exponents] in
 theorem smooth_bandPotential (hd : 0 < d) (hL : 0 < L) (hG : forceNorm G ≠ ∞) :
     SmoothSlice (bandPotential hd hL G) := by
   rw [← potential_at_zero hd hL 0]
   exact smooth_residualPotential hd hL 0 0 hG
 
-omit [CriticalNS.Scale.Exponents] in
 theorem curl_bandPotential (hd : 0 < d) (hL : 0 < L) (hG : forceNorm G ≠ ∞) :
     L⁻¹ • curlX (bandPotential hd hL G) = residualBand hd hL G := by
   rw [← potential_at_zero hd hL 0]
   exact residualPotential_initial_curl hd hL 0 hG
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem bandPotential_test (hd : 0 < d) (hL : 0 < L) (hℓ : 0 < ℓ) (hle : ℓ ≤ d)
     (l : List Axis) (x : Torus) (i : Axis) :
     ∃ φ ∈ bandTests (freqBall (ℓ/L) 2), ∀ G : Residual, forceNorm G ≠ ∞ →
@@ -979,7 +967,6 @@ private theorem bandPotential_test (hd : 0 < d) (hL : 0 < L) (hℓ : 0 < ℓ) (h
   rw [bandPotential, partialsSlice_smul (smooth_vectorPotential hs), Pi.smul_apply,
     PiLp.smul_apply, he G hG, map_smul]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem bandPotential_eq (hd : 0 < d) (hL : 0 < L) (hℓ : 0 < ℓ) (hle : ℓ ≤ d)
     {H : Residual} (he : ∀ φ ∈ bandTests (freqBall (ℓ/L) 2), G φ = H φ) :
     bandPotential hd hL G = bandPotential hd hL H := by
@@ -989,13 +976,11 @@ theorem bandPotential_eq (hd : 0 < d) (hL : 0 < L) (hℓ : 0 < ℓ) (hle : ℓ �
     exact he _ (kernelTest_band hm (band_outside hL hℓ hle) x i)
   rw [bandPotential, bandPotential, hc]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem bandPotential_zero (hd : 0 < d) (hL : 0 < L) (hℓ : 0 < ℓ) (hle : ℓ ≤ d)
     (he : ∀ φ ∈ bandTests (freqBall (ℓ/L) 2), G φ = 0) : bandPotential hd hL G = 0 := by
   rw [← potential_at_zero hd hL 0]
   exact residualPotential_initial_zero hd hL 0 (band_centered hd hL hℓ hle he)
 
-omit [CriticalNS.Scale.Exponents] in
 /-- The short primitive is controlled solely by the total variation of the force, requiring neither a stress representative nor the σ gain. -/
 theorem exists_bandPotential_constant (k : ℕ) :
     ∃ C > (0 : ℝ), ∀ {L d R : ℝ} (hd : 0 < d) (hL : 0 < L) {G : Residual}, 0 ≤ R →
@@ -1033,11 +1018,9 @@ theorem exists_bandPotential_constant (k : ℕ) :
 
 @[expose] def bandPotentialConstant (k : ℕ) := (exists_bandPotential_constant k).choose
 
-omit [CriticalNS.Scale.Exponents] in
 theorem bandPotentialConstant_pos (k : ℕ) : 0 < bandPotentialConstant k :=
   (exists_bandPotential_constant k).choose_spec.1
 
-omit [CriticalNS.Scale.Exponents] in
 theorem bandPotential_bound (k : ℕ) (hd : 0 < d) (hL : 0 < L) {R : ℝ} (hR : 0 ≤ R)
     (hf : forceNorm G ≤ ENNReal.ofReal R) :
     sliceNorm L d k 1 (bandPotential hd hL G) ≤ ENNReal.ofReal (bandPotentialConstant k * (R*d)) ∧
@@ -1067,45 +1050,36 @@ structure TimePrimitive (P H : ℝ → E) (a b : ℝ) : Prop where
   integrable : IntegrableOn H (Icc a b)
   value : ∀ t ∈ Icc a b, P t = ∫ r in Ioc a t, H r
 
-variable [CriticalNS.Scale.Exponents]
 namespace TimePrimitive
 
-omit [CriticalNS.Scale.Exponents] in
 theorem start (h : TimePrimitive P H a b) (hab : a ≤ b) : P a = 0 := by
   rw [h.value a ⟨le_rfl,hab⟩]
   simp
 
-omit [CriticalNS.Scale.Exponents] in
 theorem continuous (h : TimePrimitive P H a b) : ContinuousOn P (Icc a b) :=
   (intervalIntegral.continuousOn_primitive h.integrable).congr h.value
 
-omit [CriticalNS.Scale.Exponents] in
 theorem integrableOn (h : TimePrimitive P H a b) : IntegrableOn P (Icc a b) :=
   h.continuous.integrableOn_Icc
 
-omit [CriticalNS.Scale.Exponents] in
 theorem part (h : TimePrimitive P H a b) {t : ℝ} (ht : t ∈ Icc a b) :
     IntegrableOn H (Ioc a t) :=
   h.integrable.mono_set (Ioc_subset_Icc_self.trans (Icc_subset_Icc le_rfl ht.2))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem interval (h : TimePrimitive P H a b) (hab : a ≤ b) :
     IntervalIntegrable H volume a b :=
   (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).mpr (h.part ⟨hab,le_rfl⟩)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem sub (h : TimePrimitive P H a b) (g : TimePrimitive Q K a b) :
     TimePrimitive (fun t => P t - Q t) (fun t => H t - K t) a b := by
   refine ⟨h.integrable.sub g.integrable,fun t ht => ?_⟩
   rw [h.value t ht, g.value t ht, integral_sub (h.part ht) (g.part ht)]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem add (h : TimePrimitive P H a b) (g : TimePrimitive Q K a b) :
     TimePrimitive (fun t => P t + Q t) (fun t => H t + K t) a b := by
   refine ⟨h.integrable.add g.integrable,fun t ht => ?_⟩
   rw [h.value t ht, g.value t ht, integral_add (h.part ht) (g.part ht)]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem sum {ι : Type*} {I : Finset ι} {P H : ι → ℝ → E}
     (h : ∀ j ∈ I, TimePrimitive (P j) (H j) a b) :
     TimePrimitive (fun t => ∑ j ∈ I, P j t) (fun t => ∑ j ∈ I, H j t) a b := by
@@ -1113,13 +1087,11 @@ theorem sum {ι : Type*} {I : Finset ι} {P H : ι → ℝ → E}
   rw [integral_finsetSum _ (fun j hj => (h j hj).part ht)]
   exact Finset.sum_congr rfl fun j hj => (h j hj).value t ht
 
-omit [CriticalNS.Scale.Exponents] in
 theorem map [CompleteSpace E] [CompleteSpace F] (h : TimePrimitive P H a b) (L : E →L[ℝ] F) :
     TimePrimitive (fun t => L (P t)) (fun t => L (H t)) a b := by
   refine ⟨L.integrable_comp h.integrable,fun t ht => ?_⟩
   rw [h.value t ht, L.integral_comp_comm (h.part ht)]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem congr (h : TimePrimitive P H a b) (he : EqOn P Q (Icc a b))
     (hf : H =ᵐ[volume.restrict (Icc a b)] K) : TimePrimitive Q K a b := by
   refine ⟨h.integrable.congr hf,fun t ht => ?_⟩
@@ -1127,7 +1099,6 @@ theorem congr (h : TimePrimitive P H a b) (he : EqOn P Q (Icc a b))
   exact integral_congr_ae (ae_mono (Measure.restrict_mono
     (Ioc_subset_Icc_self.trans (Icc_subset_Icc le_rfl ht.2)) le_rfl) hf)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem derivative [CompleteSpace E] (h : TimePrimitive P H a b) (hab : a ≤ b) :
     ∀ᵐ t, t ∈ Icc a b → HasDerivAt P (H t) t := by
   have hne : ∀ᵐ t : ℝ, t ≠ a ∧ t ≠ b := by
@@ -1139,7 +1110,6 @@ theorem derivative [CompleteSpace E] (h : TimePrimitive P H a b) (hab : a ≤ b)
     (lt_of_le_of_ne hmem.2 ht.2)] with u hu
   rw [h.value u hu, intervalIntegral.integral_of_le hu.1]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem ac_real {P H : ℝ → ℝ} (h : TimePrimitive P H a b) (hab : a ≤ b) :
     AbsolutelyContinuousOnInterval P a b := by
   refine ((h.interval hab).absolutelyContinuousOnInterval_intervalIntegral
@@ -1149,7 +1119,6 @@ private theorem ac_real {P H : ℝ → ℝ} (h : TimePrimitive P H a b) (hab : a
   dsimp only
   rw [h.value t ht, intervalIntegral.integral_of_le ht.1]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem parts_real {P H : ℝ → ℝ} (h : TimePrimitive P H a b) (hab : a ≤ b)
     {φ : ℝ → ℝ} (hφ : ContDiff ℝ 1 φ) :
     (∫ t in Icc a b, φ t * H t + deriv φ t * P t) = φ b * P b := by
@@ -1160,7 +1129,6 @@ private theorem parts_real {P H : ℝ → ℝ} (h : TimePrimitive P H a b) (hab 
   filter_upwards [h.derivative hab] with t hd ht
   rw [(hd (by rw [← uIcc_of_le hab]; exact uIoc_subset_uIcc ht)).deriv,add_comm]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem parts {P H : ℝ → Vec} (h : TimePrimitive P H a b) (hab : a ≤ b)
     {φ : ℝ → ℝ} (hφ : ContDiff ℝ 1 φ) :
     (∫ t in Icc a b, φ t • H t + deriv φ t • P t) = φ b • P b := by
@@ -1174,7 +1142,6 @@ theorem parts {P H : ℝ → Vec} (h : TimePrimitive P H a b) (hab : a ≤ b)
   simp only [map_add, map_smul, smul_eq_mul]
   exact (h.map L).parts_real hab hφ
 
-omit [CriticalNS.Scale.Exponents] in
 theorem increment (h : TimePrimitive P H a b) {s t : ℝ}
     (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hle : s ≤ t) :
     P t - P s = ∫ r in Ioc s t, H r := by
@@ -1187,7 +1154,6 @@ theorem increment (h : TimePrimitive P H a b) {s t : ℝ}
     ((intervalIntegrable_iff_integrableOn_Ioc_of_le hle).mpr
       ((h.part ht).mono_set (Ioc_subset_Ioc hs.1 le_rfl)))).symm
 
-omit [CriticalNS.Scale.Exponents] in
 theorem lipschitz (h : TimePrimitive P H a b) {C : ℝ≥0}
     (hC : ∀ᵐ t ∂volume.restrict (Icc a b), ‖H t‖ ≤ C) :
     LipschitzOnWith C P (Icc a b) := by
@@ -1231,20 +1197,16 @@ structure BandSource (S : Finset Freq) (α β A : ℝ) (F : ℝ → Residual) : 
 
 variable {S : Finset Freq} {a b t α β A : ℝ} {F : ℝ → Residual}
 
-variable [CriticalNS.Scale.Exponents]
 namespace BandSource
 
-omit [CriticalNS.Scale.Exponents] in
 theorem finite_ae (h : BandSource S α β A F) : ∀ᵐ r, forceNorm (F r) ≠ ∞ :=
   h.bound.mono fun _ hr => (hr.trans_lt ENNReal.ofReal_lt_top).ne
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem action_bound (h : BandSource S α β A F) (φ : SpatialTest) :
     ∀ᵐ r, ‖F r φ‖ ≤ A * ‖forceTest φ‖ := by
   simp only [Real.norm_eq_abs]
   exact h.bound.mono fun _ hr => dualSize_bound h.nonneg hr φ
 
-omit [CriticalNS.Scale.Exponents] in
 theorem integrable (h : BandSource S α β A F)
     {φ : SpatialTest} (hφ : φ ∈ bandTests S) (a b : ℝ) :
     IntegrableOn (fun t => F t φ) (Ioc a b) :=
@@ -1262,7 +1224,6 @@ theorem integrable (h : BandSource S α β A F)
     simp only [Submodule.coe_smul_of_tower, map_smul, smul_eq_mul, integral_const_mul,
       RingHom.id_apply]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem actionIntegral_bound (h : BandSource S α β A F) (a b : ℝ) (φ : bandTests S) :
     |h.actionIntegral a b φ| ≤ A * volume.real (Ioc a b ∩ Ioc α β) * ‖forceTest φ.val‖ := by
   have he : (fun t => F t φ.val) =ᵐ[volume] (Ioc α β).indicator (fun t => F t φ.val) := by
@@ -1277,7 +1238,6 @@ private theorem actionIntegral_bound (h : BandSource S α β A F) (a b : ℝ) (�
   exact norm_setIntegral_le_of_norm_le_const_ae
     ((measure_mono inter_subset_left).trans_lt (by simp)) (ae_restrict_of_ae (h.action_bound _))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem extend_test_action {V E : Type*} [AddCommGroup V] [Module ℝ V]
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     {R : ℝ} (hR : 0 ≤ R) (J : V →ₗ[ℝ] E) {U : Submodule ℝ V}
@@ -1291,7 +1251,6 @@ private theorem extend_test_action {V E : Type*} [AddCommGroup V] [Module ℝ V]
     dualSize_le_rep (J := J) (G := H) (L := P) (fun _ => rfl)
   exact ⟨H,hP,hH.trans (ENNReal.ofReal_le_ofReal hp)⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem exists_integral (h : BandSource S α β A F) (a b : ℝ) :
     ∃ G : Residual,
       (∀ φ ∈ bandTests S, G φ = ∫ t in Ioc a b, F t φ) ∧
@@ -1302,17 +1261,14 @@ theorem exists_integral (h : BandSource S α β A F) (a b : ℝ) :
 
 @[expose] def integral (h : BandSource S α β A F) (a b : ℝ) : Residual := (h.exists_integral a b).choose
 
-omit [CriticalNS.Scale.Exponents] in
 theorem integral_apply (h : BandSource S α β A F) (a b : ℝ)
     {φ : SpatialTest} (hφ : φ ∈ bandTests S) :
     h.integral a b φ = ∫ t in Ioc a b, F t φ := (h.exists_integral a b).choose_spec.1 φ hφ
 
-omit [CriticalNS.Scale.Exponents] in
 theorem integral_bound (h : BandSource S α β A F) (a b : ℝ) :
     forceNorm (h.integral a b) ≤ ENNReal.ofReal (A * volume.real (Ioc a b ∩ Ioc α β)) :=
   (h.exists_integral a b).choose_spec.2
 
-omit [CriticalNS.Scale.Exponents] in
 theorem integral_finite (h : BandSource S α β A F) (a b : ℝ) :
     forceNorm (h.integral a b) ≠ ∞ := ((h.integral_bound a b).trans_lt ENNReal.ofReal_lt_top).ne
 
@@ -1320,7 +1276,6 @@ end BandSource
 
 variable {L d ℓ : ℝ}
 
-omit [CriticalNS.Scale.Exponents] in
 theorem integrable_of_components {μ : Measure ℝ} {g : ℝ → Vec}
     (h : ∀ i, Integrable (fun t => g t i) μ) : Integrable g μ := by
   have he (t : ℝ) : (∑ i, g t i • EuclideanSpace.single i (1:ℝ)) = g t := by
@@ -1335,7 +1290,6 @@ theorem integrable_of_components {μ : Measure ℝ} {g : ℝ → Vec}
 
 namespace BandSource
 
-omit [CriticalNS.Scale.Exponents] in
 theorem integrable_bandPotential (h : BandSource (freqBall (ℓ/L) 2) α β A F)
     (hd : 0 < d) (hL : 0 < L) (hℓ : 0 < ℓ) (hle : ℓ ≤ d) (l : List Axis) (x : Torus)
     (a b : ℝ) :
@@ -1346,7 +1300,6 @@ theorem integrable_bandPotential (h : BandSource (freqBall (ℓ/L) 2) α β A F)
   exact (h.integrable hφ a b).congr (ae_restrict_of_ae
     (h.finite_ae.mono fun r hr => (he _ hr).symm))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem integral_bandPotential (h : BandSource (freqBall (ℓ/L) 2) α β A F)
     (hd : 0 < d) (hL : 0 < L) (hℓ : 0 < ℓ) (hle : ℓ ≤ d) (l : List Axis) (x : Torus)
     (a b : ℝ) :
@@ -1360,7 +1313,6 @@ theorem integral_bandPotential (h : BandSource (freqBall (ℓ/L) 2) α β A F)
   rw [← P.integral_comp_comm (h.integrable_bandPotential hd hL hℓ hle l x a b)]
   exact integral_congr_ae (ae_restrict_of_ae (h.finite_ae.mono fun r hr => (he _ hr).symm))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem potential_disjoint (h : BandSource (freqBall (ℓ/L) 2) α β A F)
     (hd : 0 < d) (hL : 0 < L) (hℓ : 0 < ℓ) (hle : ℓ ≤ d)
     (he : Disjoint (Ioc a b) (Ioc α β)) :

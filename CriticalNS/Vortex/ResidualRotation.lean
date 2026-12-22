@@ -21,7 +21,6 @@ Monograph chapter `CriticalNS.Vortex.ResidualRotation` consolidating 10 topologi
 public section
 noncomputable section
 
-
 namespace CriticalNS.Hill
 
 /-!
@@ -63,7 +62,6 @@ theorem product_perturbation {u v f g : X → ℝ} {A B : ℝ}
         integral_add (hv.abs.const_mul A) (hf.abs.const_mul B)
     _ = A * (∫ x, |v x| ∂μ) + B * (∫ x, |f x| ∂μ) := by
         rw [integral_const_mul, integral_const_mul]
-
 
 end CriticalNS.Hill
 

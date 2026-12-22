@@ -191,43 +191,35 @@ private theorem equivariant_square (he : Equivariant z) : EquivariantTensor (out
   intro γ
   rw [outerTensor_push,(equivariant_iff_push _).mp he γ]
 
-variable [CriticalNS.Scale.Exponents]
-
 namespace DualPrice
 
-omit [CriticalNS.Scale.Exponents] in
 theorem of_stress (hD : 0 < D) (h : StressPrice D T S A) :
     DualPrice D (stressResidual D h.smooth) A S :=
   ⟨(h.project hD).2,(h.project hD).1,(physicalL1_nonneg hD _).trans h.div,
     (tensorMass_nonneg _ _).trans h.mass⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem add (h : DualPrice D F A S) (k : DualPrice D G A' S') :
     DualPrice D (F+G) (A+A') (S+S') :=
   ⟨dual_add h.force_nonneg k.force_nonneg h.force k.force,
     dual_add h.stress_nonneg k.stress_nonneg h.stress k.stress,
     add_nonneg h.force_nonneg k.force_nonneg,add_nonneg h.stress_nonneg k.stress_nonneg⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem sub (h : DualPrice D F A S) (k : DualPrice D G A' S') :
     DualPrice D (F-G) (A+A') (S+S') :=
   ⟨dual_sub h.force_nonneg k.force_nonneg h.force k.force,
     dual_sub h.stress_nonneg k.stress_nonneg h.stress k.stress,
     add_nonneg h.force_nonneg k.force_nonneg,add_nonneg h.stress_nonneg k.stress_nonneg⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem mono (h : DualPrice D F A S) (ha : A ≤ A') (hs : S ≤ S') :
     DualPrice D F A' S' :=
   ⟨h.force.trans (ENNReal.ofReal_le_ofReal ha),h.stress.trans (ENNReal.ofReal_le_ofReal hs),
     h.force_nonneg.trans ha,h.stress_nonneg.trans hs⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem budget (h : DualPrice D F A S) :
     forceNorm F + stressNorm D F ≤ ENNReal.ofReal (A+S) := by
   rw [ENNReal.ofReal_add h.force_nonneg h.stress_nonneg]
   exact add_le_add h.force h.stress
 
-omit [CriticalNS.Scale.Exponents] in
 theorem smul (h : DualPrice D F A S) (g : ℝ) :
     DualPrice D (g • F) (|g| * A) (|g| * S) := by
   refine ⟨?_,?_,mul_nonneg (abs_nonneg g) h.force_nonneg,
@@ -236,6 +228,9 @@ theorem smul (h : DualPrice D F A S) (g : ℝ) :
     exact mul_le_mul_of_nonneg_left h.force (by positivity)
   rw [stressNorm_smul,ENNReal.ofReal_mul (abs_nonneg g)]
   exact mul_le_mul_of_nonneg_left h.stress (by positivity)
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 theorem gated (h : DualPrice D F A S) (n : ℕ) (hR : 0 < R) (hr : R ≤ D/40)
     (he : EquivariantResidual F) (g : ℝ) :
@@ -256,7 +251,8 @@ theorem gated_le (h : DualPrice D F A S) (n : ℕ) (hR : 0 < R) (hr : R ≤ D/40
     (mul_le_of_le_one_left (mul_nonneg (activeForce_pos n).le h.force_nonneg) hg)
     (mul_le_of_le_one_left (mul_nonneg (activeStress_pos n).le h.stress_nonneg) hg)
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem square (hD : 0 < D) (hb : 0 < b) (hℓ : 0 < ℓ) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
     (hz : SmoothSlice z) (hd : divergenceX z = 0)
     (he : physicalEnergy D z ≤ squareMass b ℓ P Q)
@@ -366,7 +362,6 @@ The time switch enters quadratically in the new square and linearly in the old s
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Chart Radial Rotations Set Pulse
 open scoped Real
 
@@ -374,20 +369,6 @@ variable {D R b ℓ g P Q : ℝ} {w z : Slice}
 
 namespace Fourier
 
-theorem projected_active_sum {ι : Type} [Fintype ι] {Z : ι → Slice}
-    (n : ℕ) (hD : 0 < D) (hR : 0 < R) (hr : R ≤ D/40)
-    (hZ : ∀ i, SmoothSlice (Z i)) (g : ℝ) :
-    g • leray (unitLocal (div_pos hR hD) (layerCut n D R 13 17) (∑ i, Z i)) =
-      ∑ i, g • leray (unitLocal (div_pos hR hD) (layerCut n D R 13 17) (Z i)) := by
-  have h₀ := (layer_bounds n hR hD (by norm_num : (0:ℝ) ≤ 17) (by norm_num)).1
-  have hb := layer_small n hR hr (by norm_num : (0:ℝ) ≤ 17) (by norm_num)
-  have hχ := layerCut_smooth n hR hr (i := 13) (j := 17) (by norm_num) (by norm_num) (by norm_num)
-  have hc := layerCut_outside n hR hD (by norm_num : (13:ℝ) < 17)
-  have hi (i) := unitLocal_smooth (div_pos hR hD) h₀ hb hχ hc (hZ i)
-  rw [unitLocal_sum _ h₀ hb hχ hc _ (fun i _ => hZ i),leray_sum _ (fun i _ => hi i),
-    Finset.smul_sum]
-
-omit [CriticalNS.Scale.Exponents] in
 private theorem DualPrice.localized_square {W : Bands D ℓ → Slice}
     (hD : 0 < D) (hℓ : 0 < ℓ) (hb : 1 ≤ b) (hR : 1 ≤ R)
     (hp : 0 ≤ P) (hq : 0 ≤ Q)
@@ -401,6 +382,21 @@ private theorem DualPrice.localized_square {W : Bands D ℓ → Slice}
     rw [divergenceX_sum (fun i => (h i).smooth)]
     exact Finset.sum_eq_zero fun i _ => (h i).solenoidal
   exact DualPrice.square hD (zero_lt_one.trans_le hb) hℓ hp hq hw hd he hg
+
+variable [CriticalNS.Scale.Exponents]
+
+theorem projected_active_sum {ι : Type} [Fintype ι] {Z : ι → Slice}
+    (n : ℕ) (hD : 0 < D) (hR : 0 < R) (hr : R ≤ D/40)
+    (hZ : ∀ i, SmoothSlice (Z i)) (g : ℝ) :
+    g • leray (unitLocal (div_pos hR hD) (layerCut n D R 13 17) (∑ i, Z i)) =
+      ∑ i, g • leray (unitLocal (div_pos hR hD) (layerCut n D R 13 17) (Z i)) := by
+  have h₀ := (layer_bounds n hR hD (by norm_num : (0:ℝ) ≤ 17) (by norm_num)).1
+  have hb := layer_small n hR hr (by norm_num : (0:ℝ) ≤ 17) (by norm_num)
+  have hχ := layerCut_smooth n hR hr (i := 13) (j := 17) (by norm_num) (by norm_num) (by norm_num)
+  have hc := layerCut_outside n hR hD (by norm_num : (13:ℝ) < 17)
+  have hi (i) := unitLocal_smooth (div_pos hR hD) h₀ hb hχ hc (hZ i)
+  rw [unitLocal_sum _ h₀ hb hχ hc _ (fun i _ => hZ i),leray_sum _ (fun i _ => hi i),
+    Finset.smul_sum]
 
 private theorem DualPrice.projected_square {Z : Bands D ℓ → Slice}
     (n : ℕ) (hD : 0 < D) (hℓ : 0 < ℓ) (hb : 1 ≤ b) (hR : 1 ≤ R)
@@ -478,13 +474,15 @@ namespace CriticalNS.Scheme
 Identities for the two source types under moving localization. First use the raw support and zeros of the amplitude, then decompose the filtered residual.
 -/
 
-variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
 open Pulse Scale Radial Directions ChoiceSpace
 open scoped ENNReal
 variable {n : ℕ} {E : ℝ → ℝ} {D b a q c R r t g s : ℝ} {F : ℝ → Residual}
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 theorem LocalResidualAt.fixed {G : Residual} (h : LocalResidualAt s G)
     (hR : 0 < R) (hD : R ≤ D/40) (hs : s ≤ layer n R 13 / D) :
@@ -508,7 +506,8 @@ theorem LocalSource.fixed (h : LocalSource n E c b a D r F)
   rw [← hr,← layer_zero]
   exact (layer_strict n hR (by norm_num : (0:ℝ) < 13)).le
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem filtered_sources {F F₀ G : Residual} {ℓ : ℝ} (hℓ : 0 < ℓ)
     (C : Residual →ₗ[ℝ] Residual) (hf : C F = F) (hg : C G = G) :
     F - C (lowResidual hℓ F₀) = C (F - lowResidual hℓ F₀) ∧
@@ -523,13 +522,11 @@ variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
     {Q m l : ℝ} {e G : ℝ → ℝ} {d : ι → ℝ}
     {K : Hill.Kernel} {X : GridIndex J → ℝ → Vec} {V : Velocity}
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem gridPointSource_zero {p : GridCopy J} (hb : 0 < b) (hd : ∀ i, 0 < d i)
     (h : gridAmplitude Q d b m e G z p.1 t = 0) :
     gridPointSource D Q d b m e G z t p = 0 := by
   rw [gridPointSource,gridAmplitude_deriv_zero hb hd h,mul_zero,zero_smul]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem gridPointSource_local {p : GridCopy J} :
     LocalResidualAt (flatDist (scaledWrap D⁻¹ (gridCenter D Q d b m e G z p.1 t)) 0)
       (projectForce (gridPointSource D Q d b m e G z t p)) := by
@@ -539,6 +536,8 @@ private theorem gridPointSource_local {p : GridCopy J} :
     unfold gridCopyPos
     rw [← act_zero p.2,flatDist_act,act_zero]
   rw [projectForce_apply,projectForce_apply,gridPointSource_apply,gridPointSource_apply,h _ he.le]
+
+variable [CriticalNS.Scale.Exponents]
 
 theorem impulseSum_fixed (hb : 0 < b) (hd : ∀ i, 0 < d i)
     (hR : 0 < R) (hD : R ≤ D/40)
@@ -575,15 +574,15 @@ open scoped Real
 
 variable {D R b ℓ g P Q ρ J t : ℝ} {w z : Slice} {v : Velocity}
 
-variable [CriticalNS.Scale.Exponents]
 namespace Fourier
 
-omit [CriticalNS.Scale.Exponents] in
 theorem EquivariantResidual.sub {F G : Residual}
     (hf : EquivariantResidual F) (hg : EquivariantResidual G) :
     EquivariantResidual (F-G) := by
   intro γ
   rw [map_sub,hf γ,hg γ]
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem localDefect_sub (n : ℕ) (hR : 0 < R) (hr : R ≤ D/40) (g : ℝ)
     (T : Residual) (hz : SmoothSlice z) (hw : SmoothSlice w) :
@@ -594,6 +593,8 @@ private theorem localDefect_sub (n : ℕ) (hR : 0 < R) (hr : R ≤ D/40) (g : �
   abel
 
 end Fourier
+
+variable [CriticalNS.Scale.Exponents]
 
 namespace Damped
 
@@ -952,7 +953,6 @@ Low-pass filtering always remains inside the gate. The full prior source A may d
 The advection commutator is summed over bands first and vanishes in quiet regions without taking an advection price at small radii.
 -/
 
-variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set
 open scoped Real ENNReal
 
@@ -961,6 +961,15 @@ variable {D R b ℓ C g P Q : ℝ} {z w y : Slice}
 namespace Fourier
 
 variable {v : Slice}
+
+theorem DualPrice.zero (D : ℝ) : DualPrice D 0 0 0 := by
+  refine ⟨?_,?_,le_rfl,le_rfl⟩ <;> simp [forceNorm,stressNorm,dualSize]
+
+theorem LinearBounds.dual {s A T : ℝ} (h : LinearBounds D s A T y)
+    (hD : 0 < D) (ht : 0 ≤ T) : DualPrice D (sliceResidual D h.smooth) A T :=
+  ⟨h.force hD,h.stress,(physicalL1_nonneg hD _).trans h.mass,ht⟩
+
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def localRemainder (n : ℕ) (hR : 0 < R) (hr : R ≤ D/40) (g : ℝ)
     (hv : SmoothSlice v) (hz : SmoothSlice z) (hw : SmoothSlice w) (hy : SmoothSlice y)
@@ -978,15 +987,6 @@ theorem localResidual_source (n : ℕ) (hR : 0 < R) (hr : R ≤ D/40) (hℓ : 0 
   rw [localResidual_defect]
   unfold localRemainder C
   abel
-
-omit [CriticalNS.Scale.Exponents] in
-theorem DualPrice.zero (D : ℝ) : DualPrice D 0 0 0 := by
-  refine ⟨?_,?_,le_rfl,le_rfl⟩ <;> simp [forceNorm,stressNorm,dualSize]
-
-omit [CriticalNS.Scale.Exponents] in
-theorem LinearBounds.dual {s A T : ℝ} (h : LinearBounds D s A T y)
-    (hD : 0 < D) (ht : 0 ≤ T) : DualPrice D (sliceResidual D h.smooth) A T :=
-  ⟨h.force hD,h.stress,(physicalL1_nonneg hD _).trans h.mass,ht⟩
 
 private theorem advectionCommutator_quiet (n : ℕ) (hR : 0 < R) (hr : R ≤ D/40)
     (hv : SmoothSlice v) (hz : SmoothSlice z) (hw : SmoothSlice w) (h : v = 0) :
@@ -1187,11 +1187,18 @@ while the linear term retains derivatives of the gate.
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Chart Radial Rotations Scale MeasureTheory Set
 open scoped Real
 
 variable {D b a c q P Q K ρ J α β t : ℝ} {E : ℝ → ℝ} {n k : ℕ}
+
+theorem Scale.active_gate_radius (ha : 0 < a) (hq : 0 < q) (h₀ : 5*q ≤ 2)
+    (ht : 2 ≤ energyTime E b a t) (c : ℝ) :
+    gateTime E b a q t = 1 ∧ extendedRadius E c b a q t = shellRadius E c b a t := by
+  have hg : gateTime E b a q t = 1 := switch_one hq (h₀.trans ht)
+  exact ⟨hg,(gateTime_on ha hq (hg.trans_ne one_ne_zero) c).2⟩
+
+variable [CriticalNS.Scale.Exponents]
 
 namespace Scale
 
@@ -1211,13 +1218,6 @@ namespace Scale
   let ℓ := wavelength D k
   linearStressFactor n c K P Q * linearStressSeries b R +
     localAdvPrice n E c b a D ℓ P Q t + defectStress D ℓ b ρ P Q J n
-
-omit [CriticalNS.Scale.Exponents] in
-theorem active_gate_radius (ha : 0 < a) (hq : 0 < q) (h₀ : 5*q ≤ 2)
-    (ht : 2 ≤ energyTime E b a t) (c : ℝ) :
-    gateTime E b a q t = 1 ∧ extendedRadius E c b a q t = shellRadius E c b a t := by
-  have hg : gateTime E b a q t = 1 := switch_one hq (h₀.trans ht)
-  exact ⟨hg,(gateTime_on ha hq (hg.trans_ne one_ne_zero) c).2⟩
 
 end Scale
 
@@ -1303,11 +1303,22 @@ The time derivative, localized equation, and both error bounds share a single fu
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set Filter
 open scoped Real NNReal
 
 variable {D l b a c q α β t : ℝ} {n k : ℕ} {E : ℝ → ℝ}
+
+theorem Scheme.PhysicalBounds.rescaled_energy {V Y : Velocity} {r : ℝ} {A : ℝ → Residual}
+    (h : Scheme.PhysicalBounds E b a r V Y A) (hE : ∀ s, 0 ≤ E s)
+    (hb : 0 < b) (hl : 0 < l) (heq : b*l = a) (t : ℝ) :
+    physicalEnergy (1/l) (rescaledVelocity b l V t) ≤ energyTime E b a t := by
+  subst a
+  rw [rescaledVelocity_energy hb hl,energyTime,mul_div_cancel_left₀ _ hb.ne']
+  have ha := mul_pos hb hl
+  have he := (h.energy_gap (timeUnit b l * t)).2.1
+  exact div_le_div_of_nonneg_right (sub_nonneg.mp ((le_min (hE _) ha.le).trans he)) ha.le
+
+variable [CriticalNS.Scale.Exponents]
 
 theorem Scale.moving_projected_at (n : ℕ) (hE : LipEnergy E) (hc : 0 < c)
     (hsmall : c * √(1+supEnergy E) < 1/40) (hb : 0 < b) (ha : 0 < a)
@@ -1341,17 +1352,6 @@ theorem LocatedInput.rescaled_curl (h : LocatedInput n E c a W H)
   rw [radius_physical hb hl] at hx
   exact curlX_outside (fun x hx => by
     rw [rescaledVelocity,Pi.smul_apply,h.outside _ x hx,smul_zero]) x hx
-
-omit [CriticalNS.Scale.Exponents] in
-theorem PhysicalBounds.rescaled_energy {V Y : Velocity}
-    (h : PhysicalBounds E b a r V Y A) (hE : ∀ s, 0 ≤ E s)
-    (hb : 0 < b) (hl : 0 < l) (heq : b*l = a) (t : ℝ) :
-    physicalEnergy (1/l) (rescaledVelocity b l V t) ≤ energyTime E b a t := by
-  subst a
-  rw [rescaledVelocity_energy hb hl,energyTime,mul_div_cancel_left₀ _ hb.ne']
-  have ha := mul_pos hb hl
-  have he := (h.energy_gap (timeUnit b l * t)).2.1
-  exact div_le_div_of_nonneg_right (sub_nonneg.mp ((le_min (hE _) ha.le).trans he)) ha.le
 
 variable {K : ℝ≥0} {ρ P Q J : ℝ} {F G : ℝ → Residual}
   {U X Y : Bands (1/l) (wavelength (1/l) k) → Velocity}

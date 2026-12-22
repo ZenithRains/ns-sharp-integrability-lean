@@ -21,7 +21,6 @@ Monograph chapter `CriticalNS.Vortex.CompactInverse` consolidating 10 topologica
 public section
 noncomputable section
 
-
 namespace CriticalNS.Fourier
 
 /-!

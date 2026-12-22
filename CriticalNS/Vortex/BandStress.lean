@@ -34,7 +34,6 @@ Monograph chapter `CriticalNS.Vortex.BandStress` consolidating 10 topological la
 public section
 noncomputable section
 
-
 namespace CriticalNS.Directions
 
 /-!
@@ -201,7 +200,6 @@ theorem flux_zero (r : ℝ) (φ : SpatialTest) :
   exact (hasSum_sum (f := fun i k => ‖sliceCoeff φ.val k i‖) (s := Finset.univ)
     (fun i _ => (summable_mFourierCoeff (φ.property.1 i)).norm.hasSum)).summable
 
-
 end CriticalNS.Directions
 
 namespace CriticalNS.Radial
@@ -323,7 +321,6 @@ private theorem affine_norm_jet (n : ℕ) (a b : ℝ) {x : Vec} (hx : x ≠ 0) :
   rw [hfn, iteratedFDeriv_const_smul_apply (a := b⁻¹) (hnorm.sub hconst), hsub,
     iteratedFDeriv_sub_apply hnorm hconst,
     iteratedFDeriv_const_of_ne (Nat.succ_ne_zero n), Pi.zero_apply, sub_zero]
-
 
 end CriticalNS.Radial
 
@@ -622,7 +619,6 @@ theorem exists_separated_translation :
     exact le_of_not_gt fun hlt => he (Or.inr (Or.inr
       (mem_iUnion₂.mpr ⟨i, hi, hy, s, t, g, k, hlt⟩)))
 
-
 end CriticalNS.Rotations
 
 namespace CriticalNS.Radial
@@ -783,7 +779,6 @@ theorem shell_bound (hb : 0 < b) (hba : b ≤ a) (x : Vec) (n : ℕ) :
     ‖iteratedFDeriv ℝ n (shell a b) x‖ ≤ cost n / b^n :=
   shell_bound_of_le hb hba le_rfl x n
 
-
 end CriticalNS.Radial
 
 namespace CriticalNS.Scheme
@@ -857,7 +852,6 @@ theorem band_centered {G : Residual} {D d r : ℝ} (hd : 0 < d) (hD : 0 < D) (hr
     (h : r ≤ d) (hg : ∀ φ ∈ bandTests (freqBall (r/D) 2), G φ = 0) :
     residualBand hd hD G = 0 := by
   rw [residualBand,FiniteSymbol.physicalResidual,symbol_centered _ (band_outside hD hr h) hg,smul_zero]
-
 
 end CriticalNS.Scheme
 
@@ -970,7 +964,6 @@ private theorem cutoff_partials (hD : 0 < D) (hb : 0 < b) (hba : b ≤ a) (hr : 
 theorem min_width_ge {R : ℝ} (hb : 0 ≤ b) (ha : R/3 ≤ a) (hout : a+b ≤ 9*R/10) :
     (10/17)*b ≤ min a b := by
   exact le_min (by linarith) (by linarith)
-
 
 end CriticalNS.Radial
 
@@ -1111,7 +1104,6 @@ theorem sliceNorm_top_of_entries (hL : 0 < L) (hd : 0 ≤ d) (hf : SmoothSlice f
   rw [physicalPartial, Pi.smul_apply, norm_smul, Real.norm_of_nonneg (by positivity)]
   rw [norm_smul, Real.norm_of_nonneg (by positivity), div_pow, div_eq_mul_inv, mul_assoc] at h
   exact h
-
 
 end CriticalNS.Damped
 
@@ -1297,7 +1289,6 @@ theorem layer_distance (n : ℕ) (hD : 0 < D) {x y : Torus}
     (hx : layer n R j ≤ D * flatDist x 0) (hy : D * flatDist y 0 ≤ layer n R i) :
     (j-i)*zeta n*R ≤ D * flatDist x y := by
   linarith [layer_gap n R i j,mul_le_mul_of_nonneg_left (flatDist_triangle x y 0) hD.le]
-
 
 end CriticalNS.Radial
 

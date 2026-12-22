@@ -25,7 +25,6 @@ Monograph chapter `CriticalNS.Vortex.DirectionEnvelope` consolidating 11 topolog
 public section
 noncomputable section
 
-
 namespace CriticalNS.Chart
 
 /-!
@@ -96,7 +95,6 @@ private theorem exterior_integrable {R : ℝ} (hR : 0 < R) (n : ℕ) :
   rw [integral_undef h] at he
   exact (ne_of_gt (by positivity)) he.symm
 
-
 end CriticalNS.Chart
 
 namespace CriticalNS.Hill
@@ -159,7 +157,6 @@ private theorem R_shift (x y : Vec) (hy : ‖y‖ ≤ 1) : R x ≤ 2 * R (x + y)
   rw [norm_neg, sub_neg_eq_add] at h
   exact max_le (by linarith [R_one (x + y)])
     (by linarith [norm_le_R (x + y), R_one (x + y)])
-
 
 end CriticalNS.Hill
 
@@ -284,7 +281,6 @@ theorem integral_norm_period_scaled {a : ℝ} (ha : 0 < a) (hr : a*r < 1/2)
     (hf.comp_smul (inv_ne_zero ha.ne'))]
   exact integral_scaled ha (fun y => ‖f y‖)
 
-
 end CriticalNS.Chart
 
 namespace CriticalNS
@@ -350,7 +346,6 @@ theorem finite_moments {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   obtain ⟨n, z, w, hn, hz, hw, hsum, hbar⟩ := positive_combination hmem
   choose x hx hx' using (fun i => show ∃ x ∈ s, f x = z i from hz i)
   exact ⟨n, x, w, hn, hx, hw, hsum, by simp_rw [hx']; exact hbar⟩
-
 
 end CriticalNS
 
@@ -492,7 +487,6 @@ theorem dist_rotate_rotate (g h : Gamma) (x : Vec) :
   rw [← (rotate g).symm.isometry.dist_eq, LinearIsometryEquiv.symm_apply_apply,
     displacement_apply, rotate_mul, rotate_inv, dist_eq_norm]
 
-
 end CriticalNS.Rotations
 
 namespace CriticalNS.Chart
@@ -587,7 +581,6 @@ theorem other_scaled_decay {C a : ℝ} (ha : 0 < a) (hf : Integrable f)
     (pow_le_pow_left₀ h0.le (Hill.norm_le_R _) _)).trans_eq ?_)
   rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr ha), mul_pow, inv_pow]
   field_simp
-
 
 end CriticalNS.Chart
 

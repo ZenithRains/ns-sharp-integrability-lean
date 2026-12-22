@@ -23,7 +23,6 @@ Monograph chapter `CriticalNS.Transport.DampedTorus` consolidating 14 topologica
 public section
 noncomputable section
 
-
 namespace CriticalNS.Flow
 
 /-!
@@ -100,7 +99,6 @@ theorem measurePreserving_torusFlow (hv : IsC1FieldOn v Dv a b K)
   measurePreserving_torus_map (F := flowOn v a b t s)
     (fun y k => flowOn_add_of_periodic hv.isLipschitzFieldOn
       (fun u hu z => hp u hu z k) hs ht y) (measurePreserving_flowOn volume hv htr hs ht)
-
 
 end CriticalNS.Flow
 
@@ -1736,7 +1734,6 @@ private theorem kernel_band {ξ : Vec} (h : 4 ≤ ‖ξ‖) :
 theorem actual_kernel : Damped.EuclideanEnvelope positiveKernel 36 lowerMass 4 :=
   ⟨lowerMass_pos, kernel_integrable, kernel_lower, kernel_slow, fun _ h => kernel_band h.le⟩
 
-
 end CriticalNS.Scheme
 
 namespace CriticalNS.Damped
@@ -1797,6 +1794,5 @@ theorem normCost_finite (k : ℕ) : normCost k ≠ ∞ :=
 /-- With the same positive kernel fixed, J may be chosen as all dyadic wavelengths satisfying ρ ≥ R₀, including the empty set. -/
 @[expose] def solution (L : ℝ) (J : Finset ι) (ρ : ι → ℝ) (v : Velocity) (a b t s : ℝ) (f : Slice) :=
   evolve positiveKernel 36 lowerMass 4 L J ρ v a b t s f
-
 
 end CriticalNS.Damped

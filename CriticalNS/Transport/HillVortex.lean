@@ -28,7 +28,6 @@ Monograph chapter `CriticalNS.Transport.HillVortex` consolidating 10 topological
 public section
 noncomputable section
 
-
 namespace CriticalNS.Chart
 
 /-!
@@ -121,7 +120,6 @@ theorem integral_scaled {a : ℝ} (ha : 0 < a) (f : Vec → F) :
 theorem integral_period_scaled {a : ℝ} (ha : 0 < a) (hf : Integrable f) :
     (∫ x, period (scaled a f) x ∂dx) = a^3 • ∫ y, f y :=
   (integral_period (hf.comp_smul (inv_ne_zero ha.ne'))).trans (integral_scaled ha f)
-
 
 end CriticalNS.Chart
 
@@ -1374,6 +1372,5 @@ theorem ball_gradient (ha : 0 < a) (hr : 0 ≤ r) :
     (∫ x in Metric.closedBall (0 : Vec) r, tail a 4 ‖x‖) =
     4*π * (a^2/3 * (r/(a+r))^3) := by
   rw [radial_closedBall _ hr, radial_gradient ha hr]
-
 
 end CriticalNS.Chart

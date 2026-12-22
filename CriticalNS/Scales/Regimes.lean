@@ -466,7 +466,9 @@ namespace CriticalNS.Pace
 open Scale Filter
 open scoped Real Topology
 
-variable [Scale.Exponents] (pace : Pace) {N n : ℕ} {d g : ℝ}
+variable {N n : ℕ} {d g : ℝ}
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 theorem slow_large (h : pace.slow N) : pace.K ≤ (N : ℝ) := h.2
 
@@ -532,7 +534,9 @@ open Scale Filter
 open scoped Real Topology NNReal
 
 section
-variable [Scale.Exponents] (pace : Pace) {N n : ℕ} {d g : ℝ}
+variable {N n : ℕ} {d g : ℝ}
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 theorem δ_le_start (hd : 0 < d) (hg : 0 ≤ g) (N n : ℕ) : pace.δ d g N n ≤ d := by
   induction n with
@@ -670,7 +674,9 @@ section
 open Scale Filter
 open scoped Real Topology
 
-variable [Scale.Exponents] (pace : Pace) {N n : ℕ} {d g : ℝ} {C : ℝ} {w : ℕ → Velocity}
+variable {N n : ℕ} {d g : ℝ} {C : ℝ} {w : ℕ → Velocity}
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 open MeasureTheory
 

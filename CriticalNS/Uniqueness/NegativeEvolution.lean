@@ -24,7 +24,6 @@ noncomputable section
 
 open scoped CriticalNS
 
-
 namespace CriticalNS
 
 /-!

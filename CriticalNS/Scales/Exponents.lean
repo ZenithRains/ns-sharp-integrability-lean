@@ -23,7 +23,6 @@ Monograph chapter `CriticalNS.Scales.Exponents` consolidating 11 topological lay
 public section
 noncomputable section
 
-
 namespace CriticalNS.Energy
 
 /-!
@@ -178,7 +177,6 @@ theorem next_gap (hη : 0 < η) (hsmall : η ≤ 1/16) (hl : min e 1 ≤ d)
   have hg := remaining_gap hη hsmall hl ho h.le
   have herr := abs_le.mp (herror h)
   exact ⟨(min_le_right _ _).trans (by linarith), by linarith⟩
-
 
 end CriticalNS.Energy
 
@@ -390,7 +388,6 @@ private theorem relative_L2_tail {u : Slice} {v : ℕ → Slice} {δ : ℕ → �
   simp_rw [fun n => sqError_eq_dist_sq hu (hv (n + 1))]
   exact relative_tail (X := Lp Vec 2 dx) (x := fun n => (hv n).toLp (v n))
     (u := hu.toLp u) (δ := δ) hC ht hδ hr hi
-
 
 end CriticalNS
 
@@ -937,7 +934,6 @@ theorem gradient_summable (hd : 0 < d) (hg : 0 < g) (N : ℕ) {k p : ℝ}
   simpa only [gain, Real.rpow_one] using
     polynomial_gain_summable hd hg 1 (θ_gradient h1 h3) hk N
 
-
 end CriticalNS.Scale
 
 namespace CriticalNS.Pulse
@@ -1043,7 +1039,6 @@ theorem grid_covers {t T τ : ℝ} (hτ : 0 < τ) (ht : |t| ≤ T) :
   apply adjacent_grid
   rw [abs_div, abs_of_pos hτ]
   exact div_le_div_of_nonneg_right ht hτ.le
-
 
 end CriticalNS.Pulse
 
@@ -1154,7 +1149,6 @@ private theorem strongLimit_spaceTime (hE : Integrable E)
   rw [integral_zero] at ht
   exact ht.congr' (Eventually.of_forall fun n => (integral_prod _ (hi n)).symm)
 
-
 end CriticalNS
 
 namespace CriticalNS.Scale
@@ -1242,7 +1236,6 @@ theorem next_residual {F S : ℝ} (hd : 0 < d)
     rw [δ_succ, show -h + g = -h - -g by ring, Real.rpow_sub (B_pos N n)]
     field_simp
   rwa [he]
-
 
 end CriticalNS.Scale
 
@@ -1418,7 +1411,6 @@ theorem localized_of_increments {dw : Axis → ℕ → Velocity} {x₀ : Torus} 
   · intro p h1 hp
     exact (h2.mono (show p ≤ 2 by linarith)).continuousW1p h1 (hdw p h1 hp) hw
 
-
 end CriticalNS
 
 namespace CriticalNS.Scale
@@ -1573,7 +1565,6 @@ theorem log_spacing (hd : 0 < d) (g : ℝ) (N n : ℕ) :
   push_cast
   ring
 
-
 end CriticalNS.Scale
 
 namespace CriticalNS
@@ -1661,7 +1652,6 @@ theorem summable_velocity (hd : 0 < d) (hg : 0 < g) (hc : 0 < C)
   have hf : Continuous (w n t) := (hw n).comp (continuous_const.prodMk continuous_id)
   exact velocity_gain hf hc (B_pos _ _) (L_pos hd _ _ _) hq
     (by rw [B_mul_L]; exact ha n t) (hs n t)
-
 
 end CriticalNS
 

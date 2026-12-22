@@ -788,10 +788,6 @@ private theorem windowRate_eq (K : ℝ) (hb : 0 < b) (a g : ℝ) :
 private theorem windowRate_nonneg (K : ℝ≥0) (hb : 0 < b) (ha : 0 < a) (g : ℝ) :
     0 ≤ windowRate K b a g := by unfold windowRate; positivity
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
-omit [CriticalNS.Scale.Exponents] in
 private theorem energy_window (hK : LipschitzWith K E) (hb : 0 < b) (ha : 0 < a)
     (hst : |s-t| ≤ 4 * τ b) (g : ℝ) :
     |energyTime E b a s - energyTime E b a t| ≤ 4 * windowRate K b a g * η b g := by
@@ -799,14 +795,12 @@ private theorem energy_window (hK : LipschitzWith K E) (hb : 0 < b) (ha : 0 < a)
   rw [mul_assoc,windowRate_eq _ hb,mul_comm 4]
   exact mul_le_mul_of_nonneg_left ((div_le_iff₀ (τ_pos hb)).mpr hst) (by positivity)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem energy_window_active (hK : LipschitzWith K E) (hb : 0 < b) (ha : 0 < a)
     (hst : |s-t| ≤ 4 * τ b) (h : windowRate K b a g < 1)
     (ht : 6 * η b g ≤ energyTime E b a t) : 2 * η b g < energyTime E b a s := by
   have hm := (abs_le.mp (energy_window hK hb ha hst g)).1
   linarith [mul_lt_mul_of_pos_right h (η_pos hb g)]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem relative_of_square {x y q : ℝ} (hx : 0 ≤ x) (hy : 0 < y)
     (he : |x^2-y^2| ≤ q * y^2) : |x-y| / y ≤ q := by
   rw [sq_sub_sq,abs_mul,abs_of_pos (add_pos_of_nonneg_of_pos hx hy),mul_comm (x+y)] at he
@@ -815,7 +809,6 @@ private theorem relative_of_square {x y q : ℝ} (hx : 0 ≤ x) (hy : 0 < y)
   rw [mul_assoc,← sq]
   exact le_trans (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left hx) (abs_nonneg _)) he
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem radius_window {w : ℝ} (hw : 0 < w) (he : ∀ t, 0 ≤ E t) (hK : LipschitzWith K E)
     (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) (hst : |s-t| ≤ 4 * τ b)
     (ht : w * η b g ≤ energyTime E b a t) :
@@ -837,6 +830,9 @@ private theorem radius_window {w : ℝ} (hw : 0 < w) (he : ∀ t, 0 ≤ E t) (hK
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left ht
     (by positivity : 0 ≤ 4/w * windowRate K b a g))
   field_simp
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 theorem zeta_small (n : ℕ) : zeta n ≤ 1/160 := Radial.zeta_small_base n
 

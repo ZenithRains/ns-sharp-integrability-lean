@@ -51,7 +51,6 @@ Monograph chapter `CriticalNS.Vortex.BogovskiiOperator` consolidating 12 topolog
 public section
 noncomputable section
 
-
 namespace CriticalNS.Bogovskii
 
 /-! ## Bogovskii Kernel -/
@@ -134,7 +133,6 @@ lemma isCompact_segJoin {K₁ K₂ : Set (EuclideanSpace ℝ (Fin d))}
 
 end CoreOperator
 
-
 end CriticalNS.Bogovskii
 
 namespace CriticalNS.Pulse
@@ -189,7 +187,6 @@ theorem core_parameters [Scale.Exponents] (pace : Pace) {d g : ℝ} (hd : 0 < d)
   exact ⟨h₁, (div_le_one (pace.B_pos _ _)).mpr ((pace.δ_le_start hd hg _ _).trans h₂), h₃, h₄⟩
 
 /-! In each nonzero compensating window, an arbitrary rotated copy suffices, while the remaining copies still enter the separation estimates. -/
-
 
 end CriticalNS.Pulse
 

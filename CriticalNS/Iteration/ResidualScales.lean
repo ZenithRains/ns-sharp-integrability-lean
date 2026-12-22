@@ -181,6 +181,7 @@ private theorem filterBase_nonneg {C K : ℝ} (hc : 0 ≤ C) (hK : 0 ≤ K)
   unfold filterBase
   positivity
 
+section
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
@@ -231,7 +232,8 @@ private theorem eventual_filtered_grid (d : ℝ) (hU : 0 ≤ U) :
   unfold switchStressBase
   ring
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 private theorem eventual_price_restore {d g h C S : ℝ} (hd : 0 < d) (hgh : g < h)
     (hC : 0 ≤ C) (i j : ℕ) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ F : Residual,
@@ -255,6 +257,9 @@ private theorem eventual_price_restore {d g h C S : ℝ} (hd : 0 < d) (hgh : g <
   exact budget_next hd hf'.force_nonneg hf'.force hf'.stress
     (by simpa only [Real.rpow_natCast] using hb n)
 
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
+
 private theorem filtered_and_local {R r g A' S' : ℝ} {v z w y : Slice}
     {F F' G T : Residual} (hR : 0 < R) (hr : R ≤ D/40) (h : 0 < r)
     (hv : SmoothSlice v) (hz : SmoothSlice z) (hw : SmoothSlice w) (hy : SmoothSlice y)
@@ -277,7 +282,6 @@ while the remaining point forces are supplied by pulse modulation terms.
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set Filter
 open scoped Real NNReal
 
@@ -288,7 +292,6 @@ variable {D l b a c q α β r ν A₀ S₀ A₁ S₁ : ℝ} {n k : ℕ} {E : ℝ
   SmoothSlice v ∧ SmoothSlice y ∧ SmoothSlice U ∧
     ∃ H : Residual, StepEquation D ν (v+y) U H ∧ DualPrice D (H + lowResidual hh G) A S
 
-omit [CriticalNS.Scale.Exponents] in
 theorem CorrectedStep.mono {v y U : Slice} {G : Residual} {hh : 0 < r}
     (h : CorrectedStep D ν hh v y U G A₀ S₀) (ha : A₀ ≤ A₁) (hs : S₀ ≤ S₁) :
     CorrectedStep D ν hh v y U G A₁ S₁ := by
@@ -297,6 +300,8 @@ theorem CorrectedStep.mono {v y U : Slice} {G : Residual} {hh : 0 < r}
 
 variable {W H : Velocity} {A F G : ℝ → Residual} {K : ℝ≥0} {ρ P Q J : ℝ}
   {U X Y : Bands (1/l) (wavelength (1/l) k) → Velocity}
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem LocatedInput.corrected_price (h : LocatedInput n E c a W H)
     (g : PhysicalBounds E b a r (projectVelocity W) (projectVelocity H) A)
@@ -1234,10 +1239,6 @@ private theorem priorPairCoefficient_le {A A' K K' : ℝ}
   unfold priorPairCoefficient
   gcongr
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
-omit [CriticalNS.Scale.Exponents] in
 private theorem priorPairCoefficient_sum_le (hP : 0 ≤ P) (hC : 0 ≤ C) (hJ : 0 ≤ J)
     (hj : J ≤ J₀) (hS : ∀ j ∈ I, 0 ≤ S j) (hs : ∑ j ∈ I, S j ≤ Z)
     (hK : ∀ j ∈ I, 0 ≤ J' j ∧ J' j ≤ J₀) :
@@ -1252,7 +1253,6 @@ private theorem priorPairCoefficient_sum_le (hP : 0 ≤ P) (hC : 0 ≤ C) (hJ : 
     _ ≤ _ := priorPairCoefficient_le hP hC (hJ.trans hj) le_rfl (Finset.sum_nonneg hS)
       hs (hJ.trans hj) le_rfl
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem mixCoefficient_le (C : ℝ) (hP : 0 ≤ P) (hR : 0 ≤ R)
     (hj : J ≤ J₀) (ht : T ≤ T₀) :
     mixCoefficient 48 P C J T R ≤ mixCoefficient 48 P C J₀ T₀ R := by
@@ -1262,20 +1262,21 @@ private theorem mixCoefficient_le (C : ℝ) (hP : 0 ≤ P) (hR : 0 ≤ R)
 @[expose] def fixedMix (P C J Z R : ℝ) :=
   mixCoefficient 48 P C J (priorPairCoefficient Z J P C J) R
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem fixedMix_nonneg (hP : 0 ≤ P) (hC : 0 ≤ C) (hJ : 0 ≤ J)
     (hZ : 0 ≤ Z) (hR : 0 ≤ R) : 0 ≤ fixedMix P C J Z R := by
   have ho := priorPairCoefficient_nonneg hP hC hJ hZ hJ
   unfold fixedMix mixCoefficient waveMassCost newPairCoefficient
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem fixedMix_scale {x : ℝ} (hP : 0 ≤ P) (hC : 0 ≤ C) (hZ : 0 ≤ Z) (hR : 0 ≤ R)
     (hx : 1 ≤ x) : fixedMix P C (J*x) Z R ≤ fixedMix P C J Z R * x := by
   have h := fixedMix_nonneg hP hC (le_refl (0:ℝ)) hZ hR
   refine (le_add_of_nonneg_right (mul_nonneg (sub_nonneg.mpr hx) h)).trans_eq ?_
   unfold fixedMix mixCoefficient waveMassCost newPairCoefficient priorPairCoefficient
   ring
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 @[expose] def gridMixBase (d Q Z R : ℝ) :=
   fixedMix gridMass (gridMass / gridRadiusLower Q) (gridProfileLogBase d γ₁ Q) Z R

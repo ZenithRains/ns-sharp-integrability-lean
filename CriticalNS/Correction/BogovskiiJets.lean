@@ -27,7 +27,6 @@ Monograph chapter `CriticalNS.Correction.BogovskiiJets` consolidating 17 topolog
 public section
 noncomputable section
 
-
 namespace CriticalNS.Bogovskii
 
 /-!
@@ -348,7 +347,6 @@ private theorem sliceMass_tensorApply_le (hr : 0 < r) (hp : 0 < s)
     (fun j _ => cutPiece_smooth hχ hF i j [j]) js).trans (sum_axes_le fun j => ?_)
   simpa only [List.length_singleton, pow_one] using
     cutPiece_bound hr hp hχ hF i j [j] js le_rfl hK hB ha hb
-
 
 end CriticalNS.Fourier
 
@@ -671,7 +669,6 @@ private theorem localError_physical {R S : ℝ} (hD : 0 < D) (hR : 0 < R)
   refine (mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ D^3 * (D^js.length)⁻¹)).trans_eq ?_
   rw [div_pow]
   field_simp
-
 
 end CriticalNS.Fourier
 
@@ -1032,7 +1029,6 @@ private theorem localErrorCost_uniform (hz : 0 ≤ z) (hz₁ : z ≤ 1) (hL : 0 
   exact (localErrorCost_compare hz hz₁ hL (le_max_left _ _) (le_max_right _ _) hK hB n
     (fun k hk => hK' k (by omega)) (fun k hk => hB' k (by omega))).trans
       (mul_le_mul_of_nonneg_right (localErrorCost_le_max K' B' hn) (by positivity))
-
 
 end CriticalNS.Fourier
 
@@ -1800,7 +1796,6 @@ theorem cutoff_hessian (hD : 0 < D) (hb : 0 < b) (hba : b ≤ a)
       Real.sqrt 3 * (cost 2 / b^2) := by
   simpa only [sq] using cutoff_hessian_of_le hD hb hba le_rfl hr x
 
-
 end CriticalNS.Radial
 
 namespace CriticalNS.Fourier
@@ -1887,6 +1882,5 @@ theorem stressNorm_scaled (hD : 0 < D) (hR : 0 < R) (hB : 1/16 ≤ B)
   refine (stressNorm_localize hD (div_pos hR hD) (scaled_radius hD hR hB)
     hb hχ hc hA hG hH hact hF).trans_eq ?_
   rw [width_scale hD,mul_div_cancel₀ _ hD.ne',localStressCost_scale hR]
-
 
 end CriticalNS.Fourier

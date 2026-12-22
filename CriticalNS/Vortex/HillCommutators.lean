@@ -25,7 +25,6 @@ Monograph chapter `CriticalNS.Vortex.HillCommutators` consolidating 10 topologic
 public section
 noncomputable section
 
-
 namespace CriticalNS.Scheme
 
 /-!
@@ -196,7 +195,6 @@ private theorem target_mass_bounds {H : Mat} (hs : ∀ i j, H i j = H j i) {A B 
   simpa [Axis] using Finset.sum_le_card_nsmul Finset.univ (fun i : Axis => |H i i|) B
     (fun i _ => hb i)
 
-
 end CriticalNS.Scheme
 
 namespace CriticalNS
@@ -261,7 +259,6 @@ private theorem occupied_integral [NormedSpace ℝ F] (hg : StronglyMeasurable g
     hg.aestronglyMeasurable
 
 end ChoiceSpace
-
 
 end CriticalNS
 
@@ -461,7 +458,6 @@ private theorem exists_positive_weights [FiniteDimensional ℝ V] {H : X → Mat
     simp_rw [he]
     exact target_identity (hs x) _ _ _
 
-
 end CriticalNS.Scheme
 
 namespace CriticalNS
@@ -530,7 +526,6 @@ theorem law_integral {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [Com
     occupied_mass]
 
 end ChoiceSpace
-
 
 end CriticalNS
 
@@ -968,7 +963,6 @@ theorem bandStress_div (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞) :
     inv_mul_cancel_left₀ hD.ne', smul_neg]
   rfl
 
-
 end CriticalNS.Fourier
 
 namespace CriticalNS.Scheme
@@ -1112,7 +1106,6 @@ private theorem integral_majorant (hh : 0 < h) (Q : ℝ) (H : TensorField) :
   unfold majorant
   rw [integral_const_mul, integral_positiveAverage hh]
   ac_rfl
-
 
 end CriticalNS.Scheme
 
@@ -1359,7 +1352,6 @@ theorem bandStress_mass :
   intro D d ρ hd hD G hρ hf hs
   simpa only [physicalTensorPartial_nil, pow_zero, div_one] using hb hd hD hρ hf hs [] rfl
 
-
 end CriticalNS.Fourier
 
 namespace CriticalNS.Scheme
@@ -1438,6 +1430,5 @@ theorem starts_mass_bound (hh : 0 < h) (hQ : 0 < Q)
       change 9 * majorant h Q H x + (∑ i, atPoint H x i i) ≤ 39/4 * majorant h Q H x
       linarith [(abs_le.mp htrace).2]
     _ = _ := by rw [integral_const_mul, integral_majorant hh, densityCost]; ring
-
 
 end CriticalNS.Scheme

@@ -24,7 +24,6 @@ Monograph chapter `CriticalNS.Foundation.HeatSobolev` consolidating 6 topologica
 public section
 noncomputable section
 
-
 namespace CriticalNS.Kernel
 
 /-!
@@ -175,7 +174,6 @@ theorem inverse_kernel {m : E → ℂ} (hm : ContDiff ℝ ∞ m) (hm' : HasCompa
   exact ⟨hi, hm.continuous.fourier_fourierInv_eq f.integrable (𝓕 f).integrable⟩
 
 end Fourier
-
 
 end CriticalNS.Kernel
 

@@ -29,7 +29,6 @@ Monograph chapter `CriticalNS.Foundation.TorusFourier` consolidating 6 topologic
 public section
 noncomputable section
 
-
 namespace CriticalNS
 
 /-!
@@ -113,7 +112,6 @@ theorem integral_translation_deriv_zero (hp : Measurable p)
     integral_add_right_eq_self, integral_add_right_eq_self, sub_self]
 
 end
-
 
 end CriticalNS
 
@@ -608,7 +606,6 @@ theorem axisSet_comm (hij : i ≠ j) (x : Torus) (s t : ℝ) :
 theorem axisSet_idem (i : Axis) (x : Torus) (s t : ℝ) :
     axisSet i (axisSet i x s) t = axisSet i x t :=
   Function.update_idem _ _ _
-
 
 end CriticalNS.Damped
 

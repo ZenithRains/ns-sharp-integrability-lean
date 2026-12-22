@@ -36,7 +36,6 @@ Only single-step regularity is treated here, so constants may depend on the step
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Bogovskii Chart MeasureTheory Set Filter Metric
 open scoped Topology NNReal ContDiff
 
@@ -45,7 +44,6 @@ variable {I : Set ℝ} {a b σ : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Toru
 
 namespace Bogovskii
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem weighted_dirs_time_control {F G : ℝ → Vec → ℝ}
     (hF : ∀ l : List Axis, TimeControl I (fun s => dirs (l.map Hill.axis) (F s)))
     (hG : ∀ l : List Axis, TimeControl I (fun s => dirs (l.map Hill.axis) (G s)))
@@ -75,7 +73,6 @@ private theorem weighted_dirs_time_control {F G : ℝ → Vec → ℝ}
       dirs_dir_weighted (hf s hs) (hg s hs) (h₀ s hs) (h₁ s hs) contDiff_id contDiff_id,
       Pi.add_apply]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem curlAdj_dirs_time_control {F : ℝ → Vec → ℝ} {G : ℝ → Vec → Vec}
     (hF : ∀ l : List Axis, TimeControl I (fun s => dirs (l.map Hill.axis) (F s)))
     (hG : ∀ l : List Axis, TimeControl I (fun s => dirs (l.map Hill.axis) (G s)))
@@ -95,7 +92,6 @@ end Bogovskii
 
 namespace Fourier
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem compactVectorLift_derivatives (hσ : σ < 1/2)
     (hv : ∀ l, TimeControl I (fun t => partialsSlice l (V t)))
     (hs : ∀ s ∈ I, SmoothSlice (V s))
@@ -109,7 +105,6 @@ private theorem compactVectorLift_derivatives (hσ : σ < 1/2)
   rw [← coordDerivs_eq_dirs,coordDerivs_compactLift hσ (hs s h i) (component_outside (hm s h) i)]
   simp only [partialsSlice_apply]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem unitCurlAdj_derivatives_control (hR : ∀ s, 0 < R s)
     {K : ℝ≥0} (hr : LipschitzOnWith K R (Icc a b))
     (h₀ : ∀ s ∈ Icc a b, R s/16 ≤ σ) (hσ : σ < 1/2)
@@ -131,17 +126,14 @@ private theorem unitCurlAdj_derivatives_control (hR : ∀ s, 0 < R s)
   rw [unitCurlAdj_eq_period (hR s) (h₀ s h) hσ (hm s h),partialsSlice_period hσ hu hg,
     period_eq_rep hσ ((support_coordDerivs _ _).trans hu),coordDerivs_eq_dirs]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem partials_time_control (hχ : ∀ l, TimeControl I (fun s => partials l (χ s)))
     (j : Axis) (k : List Axis) :
     TimeControl I (fun s => partials k (partialX j (χ s))) := by
   simpa only [partials_append,partials_cons,partials_nil] using hχ (k++[j])
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem smooth_mul_pair {f g : Torus → ℝ} (hf : SmoothScalar f) (hg : SmoothScalar g) :
     SmoothScalar (fun x => f x * g x) := ContDiff.mul hf hg
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem mul_partials_control (hχ : ∀ l, TimeControl I (fun s => partials l (χ s)))
     (hψ : ∀ l, TimeControl I (fun s => partials l (ψ s)))
     (hf : ∀ s ∈ I, SmoothScalar (χ s)) (hg : ∀ s ∈ I, SmoothScalar (ψ s))
@@ -161,13 +153,11 @@ private theorem mul_partials_control (hχ : ∀ l, TimeControl I (fun s => parti
       partials_add (smooth_mul_pair ((hf s hs).partialX j) (hg s hs))
         (smooth_mul_pair (hf s hs) ((hg s hs).partialX j)),Pi.add_apply]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem component_partials_control
     (hv : ∀ l, TimeControl I (fun t => partialsSlice l (V t))) (i : Axis) (l : List Axis) :
     TimeControl I (fun t => partials l (fun x => V t x i)) :=
   ((hv l).coord i).congr fun _ _ x => partialsSlice_apply _ _ x i
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem smul_partials_control (hχ : ∀ l, TimeControl I (fun s => partials l (χ s)))
     (hv : ∀ l, TimeControl I (fun t => partialsSlice l (V t)))
     (hf : ∀ s ∈ I, SmoothScalar (χ s)) (hg : ∀ s ∈ I, SmoothSlice (V s))
@@ -177,7 +167,6 @@ private theorem smul_partials_control (hχ : ∀ l, TimeControl I (fun s => part
     (fun s h => hg s h i) l).congr fun s _ x => ?_
   simp only [partialsSlice_apply,PiLp.smul_apply,smul_eq_mul]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem cutoffCross_derivatives_control
     (hχ : ∀ l, TimeControl I (fun s => partials l (χ s)))
     (hv : ∀ l, TimeControl I (fun t => partialsSlice l (V t)))
@@ -193,7 +182,6 @@ private theorem cutoffCross_derivatives_control
 
 namespace MovingCut
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem derivatives_control (h : MovingCut a b σ R R' χ ψ)
     (hl : TimeLipschitzOn V a b) (hs : ∀ s ∈ Icc a b, SmoothSlice (V s)) (l : List Axis) :
     TimeControl (Icc a b) (fun s => partialsSlice l (h.localInput V s)) := by
@@ -210,7 +198,6 @@ private theorem derivatives_control (h : MovingCut a b σ R R' χ ψ)
   exact (congrFun (partialsSlice_add hg
     (unitCurlAdj_smooth (h.pos s) (h.radius s h') h.small (hf s h') (hm s h')) l) x).symm
 
-omit [CriticalNS.Scale.Exponents] in
 theorem lipschitz (h : MovingCut a b σ R R' χ ψ)
     (hl : TimeLipschitzOn V a b) (hs : ∀ s ∈ Icc a b, SmoothSlice (V s)) :
     TimeLipschitzOn (h.localInput V) a b := by
@@ -233,7 +220,6 @@ difference quotients converge uniformly across all spatial points on the same fu
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier MeasureTheory Set Filter
 open scoped Topology NNReal
 
@@ -241,7 +227,6 @@ variable {a b σ : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ} {V 
 
 namespace Damped
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem TimePrimitive.of_lipschitz_real {P G : ℝ → ℝ} {C : ℝ≥0} (hab : a ≤ b)
     (h₀ : P a = 0) (hP : LipschitzOnWith C P (Icc a b))
     (hd : ∀ᵐ t ∂volume.restrict (Icc a b), HasDerivAt P (G t) t) :
@@ -257,7 +242,6 @@ private theorem TimePrimitive.of_lipschitz_real {P G : ℝ → ℝ} {C : ℝ≥0
   intro t ht
   rw [← intervalIntegral.integral_of_le ht.1,(hf t ht).integral_deriv_eq_sub,h₀,sub_zero]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem TimePrimitive.of_lipschitz_vec {P G : ℝ → Vec} {C : ℝ≥0} (hab : a ≤ b)
     (h₀ : P a = 0) (hP : LipschitzOnWith C P (Icc a b))
     (hd : ∀ᵐ t ∂volume.restrict (Icc a b), HasDerivAt P (G t) t) :
@@ -273,7 +257,6 @@ private theorem TimePrimitive.of_lipschitz_vec {P G : ℝ → Vec} {C : ℝ≥0}
   filter_upwards [hd] with t ht
   exact (EuclideanSpace.proj i : Vec →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt t ht
 
-omit [CriticalNS.Scale.Exponents] in
 theorem TimeControl.primitive (hv : TimeControl (Icc a b) V) (hab : a ≤ b)
     (h₀ : V a = 0)
     (hd : ∀ᵐ t ∂volume.restrict (Icc a b), ∀ x, HasDerivAt (fun s => V s x) (H t x) t)
@@ -281,7 +264,6 @@ theorem TimeControl.primitive (hv : TimeControl (Icc a b) V) (hab : a ≤ b)
   obtain ⟨_,_,hl⟩ := hv
   exact TimePrimitive.of_lipschitz_vec hab (by simp [h₀]) (hl x) (hd.mono fun _ h => h x)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem TimeControl.strong_primitive (hv : TimeControl (Icc a b) V) (hab : a ≤ b)
     (h₀ : V a = 0) (hs : ∀ t ∈ Icc a b, Continuous (V t))
     (hh : ∀ᵐ t ∂volume.restrict (Icc a b), Continuous (H t))
@@ -295,7 +277,6 @@ private theorem TimeControl.strong_primitive (hv : TimeControl (Icc a b) V) (hab
   rw [← (hd' x).deriv]
   exact norm_deriv_le_of_lipschitzOn (Icc_mem_nhds ht.1 ht.2) (hl x)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem TimeControl.strong_derivative (hv : TimeControl (Icc a b) V) (hab : a ≤ b)
     (hs : ∀ t ∈ Icc a b, Continuous (V t))
     (hh : ∀ᵐ t ∂volume.restrict (Icc a b), Continuous (H t))
@@ -319,12 +300,10 @@ end Damped
 
 namespace Fourier.MovingCut
 
-omit [CriticalNS.Scale.Exponents] in
 theorem initial (h : MovingCut a b σ R R' χ ψ) (h₀ : V a = 0) :
     h.localInput V a = 0 := by
   rw [localInput,h₀,unitLocal_zero]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem primitive (h : MovingCut a b σ R R' χ ψ) (hab : a ≤ b) (h₀ : V a = 0)
     (hv : TimeControl (Icc a b) V) (hs : ∀ s ∈ Icc a b, SmoothSlice (V s))
     (hh : ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (H t))
@@ -346,7 +325,6 @@ This argument uses only local hypotheses at the time of the difference quotient,
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier MeasureTheory Set Filter
 open scoped Topology NNReal
 
@@ -354,7 +332,6 @@ variable {a b t D W : ℝ} {V H : Velocity} {u : Slice}
 
 namespace Fourier
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem leray_uniform_limit {α : Type*} {l : Filter α} {v : α → Slice} {U : α → ℝ}
     (hD : 0 < D) (hs : ∀ᶠ i in l, SmoothSlice (v i)) (ht : Tendsto U l (𝓝 0))
     (hu : ∀ᶠ i in l, ∀ x, ‖v i x‖ ≤ U i)
@@ -374,20 +351,17 @@ private theorem leray_uniform_limit {α : Type*} {l : Filter α} {v : α → Sli
   filter_upwards [hs,hu,hw,hg.eventually (eventually_lt_nhds hW)] with i h₁ h₂ h₃ h₄
   exact fun x => (leray_point_log hr hrD.le h₁ h₂ h₃ x).trans_lt h₄
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem leray_slope_error {s : ℝ} (hs : SmoothSlice (V s))
     (ht : SmoothSlice (V t)) (hu : SmoothSlice u) :
     leray (slope V t s - u) = slope (fun r => leray (V r)) t s - leray u := by
   rw [slope_def_module,slope_def_module,leray_sub ((hs.sub ht).smul _) hu,
     leray_smul (hs.sub ht),leray_sub hs ht]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem smooth_slope {s : ℝ} (hs : SmoothSlice (V s))
     (ht : SmoothSlice (V t)) : SmoothSlice (slope V t s) := by
   rw [slope_def_module]
   exact (hs.sub ht).smul _
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem leray_derivAt (hD : 0 < D) (hs : ∀ᶠ s in 𝓝 t, SmoothSlice (V s))
     (hu : SmoothSlice (H t))
     (hd : HasDerivAt (sliceMap V) (sliceMap H t) t)
@@ -435,7 +409,6 @@ end Fourier
 
 namespace Damped
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem TimeLipschitzOn.curl_increment (hl : TimeLipschitzOn V a b)
     (hs : ∀ t ∈ Icc a b, SmoothSlice (V t)) :
     ∃ C : ℝ≥0, ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, ∀ x,
@@ -452,7 +425,6 @@ private theorem TimeLipschitzOn.curl_increment (hl : TimeLipschitzOn V a b)
       exact (hC [i] le_rfl x).dist_le_mul s hs' t ht'
     _ = _ := by simp [Axis,mul_assoc]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem TimeLipschitzOn.curl_slope (hl : TimeLipschitzOn V a b)
     (hs : ∀ t ∈ Icc a b, SmoothSlice (V t)) {t : ℝ} (ht : t ∈ Ioo a b) :
     ∃ C : ℝ≥0, ∀ᶠ s in 𝓝[≠] t, ∀ x, ‖physicalCurl 1 (slope V t s) x‖ ≤ C := by
@@ -468,7 +440,6 @@ private theorem TimeLipschitzOn.curl_slope (hl : TimeLipschitzOn V a b)
   refine (mul_le_mul_of_nonneg_left (hC s hs' t ht' x) (by positivity)).trans_eq ?_
   rw [dist_eq_norm_sub,mul_left_comm,inv_mul_cancel₀ hs₀,mul_one]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem TimeLipschitzOn.partials (hl : TimeLipschitzOn V a b) (j : List Axis) :
     TimeLipschitzOn (fun t => partialsSlice j (V t)) a b := by
   intro k
@@ -477,7 +448,6 @@ private theorem TimeLipschitzOn.partials (hl : TimeLipschitzOn V a b) (j : List 
   simpa only [partialsSlice_append] using hC (l++j)
     (by rw [List.length_append]; exact Nat.add_le_add_right hl' _) x
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem TimeLipschitzOn.leray_lipschitz (hl : TimeLipschitzOn V a b)
     (hs : ∀ t ∈ Icc a b, SmoothSlice (V t)) :
     ∃ C : ℝ≥0, ∀ x, LipschitzOnWith C (fun s => leray (V s) x) (Icc a b) := by
@@ -494,7 +464,6 @@ private theorem TimeLipschitzOn.leray_lipschitz (hl : TimeLipschitzOn V a b)
   rw [Real.coe_toNNReal _ (by positivity)]
   ring
 
-omit [CriticalNS.Scale.Exponents] in
 theorem TimeLipschitzOn.leray (hl : TimeLipschitzOn V a b)
     (hs : ∀ t ∈ Icc a b, SmoothSlice (V t)) :
     TimeLipschitzOn (fun t => Fourier.leray (V t)) a b := by
@@ -507,7 +476,6 @@ theorem TimeLipschitzOn.leray (hl : TimeLipschitzOn V a b)
   rw [partialsSlice_leray (hs s hs'),partialsSlice_leray (hs t ht')]
   exact he.dist_le_mul s hs' t ht'
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem TimeLipschitzOn.leray_strong_derivative (hl : TimeLipschitzOn V a b) (hab : a ≤ b)
     (hs : ∀ t ∈ Icc a b, SmoothSlice (V t))
     (hh : ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (H t))
@@ -524,7 +492,6 @@ private theorem TimeLipschitzOn.leray_strong_derivative (hl : TimeLipschitzOn V 
     ((show ∀ᶠ s in 𝓝 t, s ∈ Icc a b from Icc_mem_nhds ht.1 ht.2).mono hs)
     hh' hd' hB
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem pointwise_of_strong_derivative (hs : ∀ t ∈ Icc a b, Continuous (V t))
     (hh : ∀ᵐ t ∂volume.restrict (Icc a b), Continuous (H t))
     (hd : ∀ᵐ t ∂volume.restrict (Icc a b), HasDerivAt (sliceMap V) (sliceMap H t) t) :
@@ -538,7 +505,6 @@ private theorem pointwise_of_strong_derivative (hs : ∀ t ∈ Icc a b, Continuo
   filter_upwards [Icc_mem_nhds ht.1 ht.2] with s h
   exact (sliceMap_apply (hs s h) x).symm
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem TimeLipschitzOn.leray_derivative (hl : TimeLipschitzOn V a b) (hab : a ≤ b)
     (hs : ∀ t ∈ Icc a b, SmoothSlice (V t))
     (hh : ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (H t))
@@ -561,7 +527,6 @@ both before and after projection, without introducing additional temporal atoms 
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier MeasureTheory Set Filter
 open scoped Topology NNReal
 
@@ -575,13 +540,11 @@ namespace Fourier.MovingCut
 @[expose] def projectedSlope (m : MovingCut a b σ R R' χ ψ) (V H : Velocity) (t : ℝ) : Slice :=
   leray (m.slope V H t)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem projected_initial (m : MovingCut a b σ R R' χ ψ) (h₀ : V a = 0) :
     m.projected V a = 0 := by
   rw [projected,m.initial h₀]
   exact leray_const 0
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem localInput_sum {ι : Type*} [Fintype ι] {Z : ι → Velocity}
     (m : MovingCut a b σ R R' χ ψ) {t : ℝ} (ht : t ∈ Icc a b)
     (hs : ∀ i, SmoothSlice (Z i t)) :
@@ -589,7 +552,6 @@ private theorem localInput_sum {ι : Type*} [Fintype ι] {Z : ι → Velocity}
   unitLocal_sum (m.pos t) (m.radius t ht) m.small (m.smooth t ht) (m.support t ht)
     Finset.univ (V := fun i => Z i t) (fun i _ => hs i)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem projected_sum {ι : Type*} [Fintype ι] {Z : ι → Velocity}
     (m : MovingCut a b σ R R' χ ψ) {t : ℝ} (ht : t ∈ Icc a b)
     (hs : ∀ i, SmoothSlice (Z i t)) :
@@ -610,39 +572,32 @@ structure TimeTrace (V H : Velocity) (a b : ℝ) : Prop where
 
 namespace TimeTrace
 
-omit [CriticalNS.Scale.Exponents] in
 theorem control (h : TimeTrace V H a b) : TimeControl (Icc a b) V :=
   h.lip.control h.smooth []
 
-omit [CriticalNS.Scale.Exponents] in
 theorem strong_derivative (h : TimeTrace V H a b) (hab : a ≤ b) :
     ∀ᵐ t ∂volume.restrict (Icc a b), HasDerivAt (sliceMap V) (sliceMap H t) t :=
   h.control.strong_derivative hab (fun t ht => (h.smooth t ht).continuous)
     (h.slope.mono fun _ ht => ht.continuous) h.derivative
 
-omit [CriticalNS.Scale.Exponents] in
 theorem primitive (h : TimeTrace V H a b) (hab : a ≤ b) (h₀ : V a = 0) (x : Torus) :
     TimePrimitive (fun t => V t x) (fun t => H t x) a b :=
   h.control.primitive hab h₀ h.derivative x
 
-omit [CriticalNS.Scale.Exponents] in
 theorem leray (h : TimeTrace V H a b) (hab : a ≤ b) :
     TimeTrace (fun t => Fourier.leray (V t)) (fun t => Fourier.leray (H t)) a b :=
   ⟨fun t ht => smooth_leray (h.smooth t ht),h.slope.mono fun _ ht => smooth_leray ht,
     h.lip.leray h.smooth,h.lip.leray_derivative hab h.smooth h.slope h.derivative⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem localize (h : TimeTrace V H a b) (m : MovingCut a b σ R R' χ ψ) :
     TimeTrace (m.localInput V) (m.slope V H) a b :=
   ⟨fun t ht => m.smooth_input ht (h.smooth t ht),m.smooth_slope h.smooth h.slope,
     m.lipschitz h.lip h.smooth,m.hasDeriv h.control h.smooth h.slope h.derivative⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem projected (h : TimeTrace V H a b) (hab : a ≤ b) (m : MovingCut a b σ R R' χ ψ) :
     TimeTrace (m.projected V) (m.projectedSlope V H) a b :=
   (h.localize m).leray hab
 
-omit [CriticalNS.Scale.Exponents] in
 theorem moving (h : TimeTrace V H a b) (hab : a ≤ b) (h₀ : V a = 0)
     (m : MovingCut a b σ R R' χ ψ) :
     TimeTrace (m.localInput V) (m.slope V H) a b ∧
@@ -653,7 +608,6 @@ theorem moving (h : TimeTrace V H a b) (hab : a ≤ b) (h₀ : V a = 0)
   ⟨h.localize m,h.projected hab m,(h.localize m).primitive hab (m.initial h₀),
     (h.projected hab m).primitive hab (m.projected_initial h₀)⟩
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem unique_slope_sum {ι : Type*} [Fintype ι] {Z X : ι → Velocity}
     (h : TimeTrace V H a b) (hZ : ∀ i, TimeTrace (Z i) (X i) a b)
     (he : ∀ t ∈ Icc a b, V t = ∑ i, Z i t) :
@@ -675,6 +629,8 @@ variable {L B ρ P Q K : ℝ} {hL : 0 < L} {n : ℕ} {v : Velocity}
   {F G : ℝ → Residual} {U X E : Bands L (wavelength L n) → Velocity}
 
 namespace TimeCorrection
+
+variable [CriticalNS.Scale.Exponents]
 
 theorem trace_band (h : TimeCorrection hL n B ρ P Q K a b v F G U X E)
     (hX : ∀ w, BoundedPartialsOn (X w) a b) (w : Bands L (wavelength L n)) :
@@ -741,10 +697,8 @@ open scoped RealInnerProductSpace ENNReal Topology
 variable {a b σ D : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ}
   {V H : Velocity} {u : Slice}
 
-variable [CriticalNS.Scale.Exponents]
 namespace Damped
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem equivariant_of_derivative {t : ℝ}
     (he : ∀ᶠ s in 𝓝 t, Equivariant (V s))
     (hd : ∀ x, HasDerivAt (fun s => V s x) (u x) t) :
@@ -754,7 +708,6 @@ private theorem equivariant_of_derivative {t : ℝ}
     (hd x)
   exact (hd (act g x)).unique (hg.congr_of_eventuallyEq (he.mono fun _ h => h g x))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem equivariant_physicalLaplace (hu : SmoothSlice u) (he : Equivariant u) (D : ℝ) :
     Equivariant (physicalLaplace D u) := by
   refine (equivariant_iff_push _).mpr fun g => ?_
@@ -764,7 +717,6 @@ end Damped
 
 namespace Fourier
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem MovingCut.motion_equivariant (m : MovingCut a b σ R R' χ ψ)
     (he : ∀ t ∈ Icc a b, ∀ g : Gamma, ∀ x, χ t (act g x) = χ t x) :
     ∀ᵐ t ∂volume.restrict (Icc a b), ∀ u, SmoothSlice u → Equivariant u →
@@ -785,7 +737,6 @@ private theorem MovingCut.motion_equivariant (m : MovingCut a b σ R R' χ ψ)
     (fun y => hasDerivAt_const _ (u y)) ht.2.2.1 ht.2.2.2 x
   rwa [unitLocal_zero,Pi.zero_apply,zero_add] at h
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem diffusionInput_equivariant {r : ℝ} {φ : Torus → ℝ}
     (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hφ : SmoothScalar φ) (hc : ∀ x, b < flatDist x 0 → φ x = 0)
@@ -798,7 +749,6 @@ private theorem diffusionInput_equivariant {r : ℝ} {φ : Torus → ℝ}
   intro g x
   rw [diffusionInput,Pi.sub_apply,Pi.sub_apply,h₁,h₂,map_sub]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem sliceResidual_equivariant (hD : 0 < D) (hu : SmoothSlice u) (he : Equivariant u) :
     EquivariantResidual (sliceResidual D hu) := by
   intro g
@@ -806,13 +756,11 @@ private theorem sliceResidual_equivariant (hD : 0 < D) (hu : SmoothSlice u) (he 
   ext φ
   rw [forceAction_apply,forceAction_apply,(equivariant_iff_push _).mp he]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem forceNorm_sliceResidual (hD : 0 < D) (hu : SmoothSlice u) :
     forceNorm (sliceResidual D hu) ≤ ENNReal.ofReal (physicalL1 D u) := by
   rw [physicalL1_boxVolume hD]
   exact forceNorm_le_mass (smooth_integrable_finite hu) fun _ => rfl
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem boxPair_average_local (hD : 0 < D) (hu : SmoothSlice u)
     (hs : ∀ x, b < flatDist x 0 → u x = 0)
     {φ : SpatialTest} (hφ : ‖stressTest D φ‖ ≤ 1) :
@@ -827,7 +775,6 @@ private theorem boxPair_average_local (hD : 0 < D) (hu : SmoothSlice u)
     ((averageTest_bound hD hφ x).trans
       (mul_le_mul_of_nonneg_left (le_of_not_gt hx) hD.le)) (norm_nonneg _))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem stressNorm_sliceResidual (hD : 0 < D) (hu : SmoothSlice u) (he : Equivariant u)
     (hb : 0 ≤ b) (hs : ∀ x, b < flatDist x 0 → u x = 0) :
     stressNorm D (sliceResidual D hu) ≤ ENNReal.ofReal (D*b * physicalL1 D u) := by
@@ -836,7 +783,6 @@ private theorem stressNorm_sliceResidual (hD : 0 < D) (hu : SmoothSlice u) (he :
   rw [← (sliceResidual_equivariant hD hu he).average_test]
   exact boxPair_average_local hD hu hs ((stressTest_norm_le_iff D φ).mpr hφ)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem boxPair_partialSlice (hD : 0 < D) (hu : SmoothSlice u)
     (φ : SpatialTest) (j : Axis) :
     boxPair D φ (partialSlice j u) =
@@ -853,7 +799,6 @@ private theorem boxPair_partialSlice (hD : 0 < D) (hu : SmoothSlice u)
   refine congrArg (_ * ·) (Finset.sum_congr rfl fun i _ => ?_)
   simpa only [partialSlice_apply,neg_neg] using (congrArg Neg.neg (integral_partialX_mul (hp i) (hu i) j)).symm
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem boxPair_partial_average (hD : 0 < D) (hu : SmoothSlice u)
     {φ : SpatialTest} (hφ : ‖stressTest D φ‖ ≤ 1) (j : Axis) :
     |boxPair D (averageTest φ) (partialSlice j u)| ≤ D * physicalL1 D u := by
@@ -885,7 +830,6 @@ at unit scale. The costs invoke the second and third derivatives of the cutoff f
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Damped Chart Bogovskii MeasureTheory Set Metric
 open scoped ContDiff
 
@@ -896,6 +840,9 @@ variable {D r : ℝ} {ρ : Vec → ℝ} {u : Slice} {χ : Torus → ℝ} {K : �
 
 @[expose] def cutDoubleCost (K : ℕ → ℝ) : ℝ :=
   K 2 + 17/32 * (K 3 + 2*densityMass 1 * K 2 + densityMass 2 * K 1)
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def cutMotionCost (n : ℕ) : ℝ :=
   Scale.movingCost n 0 + 17/32 *
@@ -909,7 +856,8 @@ private theorem cutMotionCost_nonneg (n : ℕ) : 0 ≤ cutMotionCost n := by
   unfold cutMotionCost
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem cutSingleCost_nonneg (hK : ∀ k, 0 ≤ K k) : 0 ≤ cutSingleCost K := by
   have h₁ := densityMass_nonneg 1
   have hc := hK 1
@@ -917,7 +865,6 @@ theorem cutSingleCost_nonneg (hK : ∀ k, 0 ≤ K k) : 0 ≤ cutSingleCost K := 
   unfold cutSingleCost
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
 theorem cutDoubleCost_nonneg (hK : ∀ k, 0 ≤ K k) : 0 ≤ cutDoubleCost K := by
   have h₁ := densityMass_nonneg 1
   have h₂ := densityMass_nonneg 2
@@ -927,7 +874,6 @@ theorem cutDoubleCost_nonneg (hK : ∀ k, 0 ≤ K k) : 0 ≤ cutDoubleCost K := 
   unfold cutDoubleCost
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem AdjKernel.cross_bound (h : AdjKernel r ρ) (hD : 0 < D) (hr : 0 < r)
     (hb : r < 1/2) (hχ : SmoothScalar χ) (hc : ∀ x, r < flatDist x 0 → χ x = 0)
     (hu : SmoothSlice u) {G M : ℝ} (hg : ∀ x, ‖gradientX χ x‖ ≤ G) (hm : mass ρ ≤ M) :
@@ -943,7 +889,6 @@ private theorem AdjKernel.cross_bound (h : AdjKernel r ρ) (hD : 0 < D) (hr : 0 
 
 namespace CutJet
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem commutator_mass (h : CutJet r K χ) (hD : 0 < D) (hr : 0 < r) (hb : r < 1/2)
     (hu : SmoothSlice u) (j : Axis) :
     physicalL1 D (cutCommutator hr χ j u) ≤ cutSingleCost K / r * localBoxMass D r u := by
@@ -961,7 +906,6 @@ private theorem commutator_mass (h : CutJet r K χ) (hD : 0 < D) (hr : 0 < r) (h
   field_simp
   ring
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem double_mass (h : CutJet r K χ) (hD : 0 < D) (hr : 0 < r) (hb : r < 1/2)
     (hu : SmoothSlice u) (j : Axis) :
     physicalL1 D (cutDouble hr χ j u) ≤ cutDoubleCost K / r^2 * localBoxMass D r u := by
@@ -1046,11 +990,8 @@ private theorem diffusion_stress_exact (hD : 0 < D) (hr : 0 < r) (h₀ : r/16 �
     exact mul_le_mul_of_nonneg_left (boxPair_partial_average hD (hc₁ j) hφ' j) (by norm_num)
   exact boxPair_average_local hD (hc₂ j) (cutDouble_outside hr h₀ hb hc j u) hφ'
 
-variable [CriticalNS.Scale.Exponents]
-
 namespace CutJet
 
-omit [CriticalNS.Scale.Exponents] in
 theorem smul (h : CutJet r K χ) {c : ℝ} (hc : |c| ≤ 1) :
     CutJet r K (fun x => c * χ x) := by
   refine ⟨ContDiff.mul contDiff_const h.smooth,fun x hx => by rw [h.outside x hx,mul_zero],?_,?_⟩
@@ -1062,7 +1003,6 @@ theorem smul (h : CutJet r K χ) {c : ℝ} (hc : |c| ≤ 1) :
     Pi.smul_apply,norm_smul,Real.norm_eq_abs]
   exact (mul_le_of_le_one_left (norm_nonneg _) hc).trans (h.grad l x)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem diffusion_mass (h : CutJet (R/D) K χ) (hD : 0 < D) (hR : 0 < R)
     (hs : R/D < 1/2) (hu : SmoothSlice u) :
     physicalL1 D (diffusionInput D (div_pos hR hD) χ u) ≤
@@ -1080,7 +1020,6 @@ private theorem diffusion_mass (h : CutJet (R/D) K χ) (hD : 0 < D) (hR : 0 < R)
     show Fintype.card Axis = 3 by decide,Nat.cast_ofNat]
   field_simp
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem diffusion_stress (h : CutJet (R/D) K χ) (hD : 0 < D) (hR : 0 < R)
     (hs : R/D < 1/2) (ha : ∀ g : Gamma, ∀ x, χ (act g x) = χ x)
     (hu : SmoothSlice u) (he : Equivariant u) :
@@ -1113,7 +1052,6 @@ Both test pairings use the same input, and support and strong mass estimates hol
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Damped Chart Pulse Rotations CriticalNS.Scheme MeasureTheory Set
 open scoped Real ENNReal
 
@@ -1122,7 +1060,6 @@ variable {D R r b ν q M : ℝ} {u X : Slice} {χ ψ : Torus → ℝ} {K : ℕ �
 @[expose] def linearInput (D ν : ℝ) (hr : 0 < r) (χ ψ : Torus → ℝ) (q : ℝ) (u : Slice) : Slice :=
   unitLocalMotion hr χ ψ q u - ν • diffusionInput D hr χ u
 
-omit [CriticalNS.Scale.Exponents] in
 theorem linearInput_smooth (D ν : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hχ : SmoothScalar χ) (hψ : SmoothScalar ψ)
     (hc : ∀ x, b < flatDist x 0 → χ x = 0) (hd : ∀ x, b < flatDist x 0 → ψ x = 0)
@@ -1130,7 +1067,6 @@ theorem linearInput_smooth (D ν : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b
   (unitLocalMotion_smooth hr h₀ hb hχ hψ hc hd hu q).sub
     ((diffusionInput_smooth D hr h₀ hb hχ hc hu).smul ν)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem linearInput_outside (D ν : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hc : ∀ x, b < flatDist x 0 → χ x = 0) (hd : ∀ x, b < flatDist x 0 → ψ x = 0)
     (q : ℝ) (u : Slice) (x : Torus) (hx : b < flatDist x 0) :
@@ -1138,7 +1074,6 @@ private theorem linearInput_outside (D ν : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b
   rw [linearInput,Pi.sub_apply,Pi.smul_apply,unitLocalMotion_outside hr h₀ hb hc hd q u x hx,
     diffusionInput_outside D hr h₀ hb hc u x hx,smul_zero,sub_zero]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem linearInput_equivariant (D ν : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
     (ha : ∀ g : Gamma, ∀ x, χ (act g x) = χ x)
@@ -1148,7 +1083,6 @@ private theorem linearInput_equivariant (D ν : ℝ) (hr : 0 < r) (h₀ : r/16 �
   intro g x
   simp only [linearInput,Pi.sub_apply,Pi.smul_apply,hm g,hh g,map_sub,map_smul]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem unitLocal_sub (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
     (hu : SmoothSlice u) (hX : SmoothSlice X) :
@@ -1157,7 +1091,6 @@ private theorem unitLocal_sub (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
   rw [unitLocal_smul,neg_one_smul,neg_one_smul] at hh
   simpa only [sub_eq_add_neg] using hh
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem linearInput_raw (D ν : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hχ : SmoothScalar χ) (hc : ∀ x, b < flatDist x 0 → χ x = 0)
     (hu : SmoothSlice u) (hX : SmoothSlice X) (ψ : Torus → ℝ) (q : ℝ) :
@@ -1167,7 +1100,6 @@ private theorem linearInput_raw (D ν : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (h
     unitLocal_smul,linearInput,diffusionInput,smul_sub]
   abel
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem linearInput_projected (D ν : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hχ : SmoothScalar χ) (hψ : SmoothScalar ψ)
     (hc : ∀ x, b < flatDist x 0 → χ x = 0) (hd : ∀ x, b < flatDist x 0 → ψ x = 0)
@@ -1195,7 +1127,6 @@ private theorem linearInput_projected (D ν : ℝ) (hr : 0 < r) (h₀ : r/16 ≤
 @[expose] def linearForceCost (K : ℕ → ℝ) (M : ℝ) :=
   max (M + 3 * cutDoubleCost K) (2 * cutSingleCost K)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem linearStressCost_nonneg (hK : ∀ j, 0 ≤ K j) (hM : 0 ≤ M) :
     0 ≤ linearStressCost K M := by
   have h₁ := cutSingleCost_nonneg hK
@@ -1203,14 +1134,12 @@ private theorem linearStressCost_nonneg (hK : ∀ j, 0 ≤ K j) (hM : 0 ≤ M) :
   unfold linearStressCost
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem linearForceCost_nonneg (hK : ∀ j, 0 ≤ K j) :
     0 ≤ linearForceCost K M :=
   le_max_of_le_right (mul_nonneg (by norm_num) (cutSingleCost_nonneg hK))
 
 namespace CutJet
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem linear_mass (h : CutJet (R/D) K χ) (hD : 0 < D) (hR : 0 < R)
     (hs : R/D < 1/2) (hν : 0 ≤ ν) (hu : SmoothSlice u)
     (hψ : SmoothScalar ψ) (hp : ∀ x, R/D < flatDist x 0 → ψ x = 0)
@@ -1228,7 +1157,6 @@ private theorem linear_mass (h : CutJet (R/D) K χ) (hD : 0 < D) (hR : 0 < R)
   exact (add_le_add hm (mul_le_mul_of_nonneg_left (h.diffusion_mass hD hR hs hu) hν)).trans_eq
     (by ring)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem linear_stress (h : CutJet (R/D) K χ) (hD : 0 < D) (hR : 0 < R)
     (hs : R/D < 1/2) (hν : 0 ≤ ν) (hu : SmoothSlice u) (he : Equivariant u)
     (ha : ∀ g : Gamma, ∀ x, χ (act g x) = χ x)
@@ -1278,13 +1206,23 @@ Time variation of the radius consumes only one additional cutoff derivative, wit
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Radial
 
 open Damped CriticalNS.Fourier Chart Bogovskii MeasureTheory Set Metric Filter
 open scoped ContDiff Real NNReal
 
 variable {D r i j : ℝ} {R G : ℝ → ℝ} {t : ℝ}
+
+private theorem gatedSlope_gradient {f : Vec → ℝ} (hf : ContDiff ℝ ∞ f)
+    (hs : tsupport f ⊆ closedBall 0 1) (hr : 0 < R t) (hr' : R t < 1/2)
+    (G : ℝ → ℝ) (l : List Axis) (x : Torus) :
+    gradientX (partials l (gatedSlope f R G t)) x =
+      deriv G t • gradientX (partials l (placed f (R t))) x +
+      (G t * (deriv R t/R t)) • gradientX (partials l (placed (motion f) (R t))) x := by
+  ext p
+  exact gatedSlope_partials hf hs hr hr' G (p::l) x
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem layerProfile_motion_dirs (n : ℕ) (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20)
     {l : List Vec} (hl : ∀ z ∈ l, ‖z‖ ≤ 1) (x : Vec) :
@@ -1321,16 +1259,6 @@ private theorem placed_layerMotion_gradient (n : ℕ) (hr : 0 < r) (hr' : r < 1/
   apply div_le_div_of_nonneg_right _ (by positivity)
   exact (layerProfile_motion_dirs n hi hij hj hm _).trans_eq (by rw [hk])
 
-omit [CriticalNS.Scale.Exponents] in
-private theorem gatedSlope_gradient {f : Vec → ℝ} (hf : ContDiff ℝ ∞ f)
-    (hs : tsupport f ⊆ closedBall 0 1) (hr : 0 < R t) (hr' : R t < 1/2)
-    (G : ℝ → ℝ) (l : List Axis) (x : Torus) :
-    gradientX (partials l (gatedSlope f R G t)) x =
-      deriv G t • gradientX (partials l (placed f (R t))) x +
-      (G t * (deriv R t/R t)) • gradientX (partials l (placed (motion f) (R t))) x := by
-  ext p
-  exact gatedSlope_partials hf hs hr hr' G (p::l) x
-
 private theorem layerMotion_gradient (n : ℕ) (hr : 0 < R t) (hd : R t ≤ D/40)
     (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) (hR : DifferentiableAt ℝ R t)
     (G : ℝ → ℝ) (l : List Axis) (x : Torus) :
@@ -1364,6 +1292,8 @@ private theorem layerMotion_outside (n : ℕ) (hr : 0 < R t) (hd : R t ≤ D/40)
     placed_outside ((tsupport_motion _).trans hs) hp hp' hx,mul_zero,mul_zero,zero_add]
 
 end CriticalNS.Radial
+
+variable [CriticalNS.Scale.Exponents]
 
 namespace CriticalNS.Scale
 
@@ -1441,7 +1371,6 @@ The diffusion part commutes pointwise with the finite sum, while the time part u
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Chart Bogovskii Pulse Rotations MeasureTheory Set Filter
 
 variable {a b σ r : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ}
@@ -1449,14 +1378,12 @@ variable {a b σ r : ℝ} {R R' : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ}
 
 namespace Fourier
 
-omit [CriticalNS.Scale.Exponents] in
 theorem physicalLaplace_zero (D : ℝ) : physicalLaplace D 0 = 0 := by
   have hc : SmoothSlice 0 := fun _ => contDiff_const
   have h := physicalLaplace_add hc hc D
   rw [add_zero] at h
   exact add_left_cancel (h.symm.trans (add_zero _).symm)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem diffusionInput_sum {ι : Type} [Fintype ι] {Z : ι → Slice} {φ : Torus → ℝ}
     (D : ℝ) (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
     (hφ : SmoothScalar φ) (hc : ∀ x, b < flatDist x 0 → φ x = 0)
@@ -1473,7 +1400,6 @@ namespace MovingCut
 @[expose] def linear (m : MovingCut a b σ R R' χ ψ) (D ν : ℝ) (V : Velocity) (t : ℝ) : Slice :=
   linearInput D ν (m.pos t) (χ t) (ψ t) (R' t / R t) (V t)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem linear_raw (m : MovingCut a b σ R R' χ ψ) (D ν : ℝ) {t : ℝ}
     (ht : t ∈ Icc a b) (hv : SmoothSlice (V t)) (hh : SmoothSlice (H t)) :
     m.slope V H t - ν • physicalLaplace D (m.localInput V t) =
@@ -1481,7 +1407,6 @@ private theorem linear_raw (m : MovingCut a b σ R R' χ ψ) (D ν : ℝ) {t : �
   linearInput_raw D ν (m.pos t) (m.radius t ht) m.small (m.smooth t ht) (m.support t ht)
     hv hh _ _
 
-omit [CriticalNS.Scale.Exponents] in
 theorem slope_outside (m : MovingCut a b σ R R' χ ψ) :
     ∀ᵐ t ∂volume.restrict (Icc a b), SmoothScalar (ψ t) ∧
       ∀ x, σ < flatDist x 0 → ψ t x = 0 := by
@@ -1491,7 +1416,6 @@ theorem slope_outside (m : MovingCut a b σ R R' χ ψ) :
   filter_upwards [Icc_mem_nhds ht.1 ht.2] with s hs
   exact m.support s hs x hx
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem linear_projected (m : MovingCut a b σ R R' χ ψ) (D ν : ℝ)
     (hv : ∀ t ∈ Icc a b, SmoothSlice (V t))
     (hh : ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (H t)) :
@@ -1505,6 +1429,8 @@ private theorem linear_projected (m : MovingCut a b σ R R' χ ψ) (D ν : ℝ)
 
 end MovingCut
 end Fourier
+
+variable [CriticalNS.Scale.Exponents]
 
 namespace Damped
 
@@ -1537,13 +1463,17 @@ the raw d⁻¹, using a single joint budget for the zeroth-order and directional
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Chart Bogovskii Pulse Rotations MeasureTheory Set Scale
 open scoped Real ENNReal
 
 variable {D R B d P Q ν q M : ℝ} {u : Slice} {χ ψ : Torus → ℝ} {K : ℕ → ℝ}
 
+section
+
 namespace Fourier
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 private theorem moving_mass (n : ℕ) (hD : 0 < D) (hR : 0 < R) (hs : R/D < 1/2)
     (hχ : CutJet (R/D) (layerCutCost n 13 17) χ)
@@ -1564,7 +1494,8 @@ private theorem moving_mass (n : ℕ) (hD : 0 < D) (hR : 0 < R) (hs : R/D < 1/2)
   unfold cutMotionCost
   field_simp
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 private theorem linearForceCost_split (hR : 0 < R) (hd : 0 < d) (hK : ∀ k, 0 ≤ K k) (M : ℝ) :
     max ((M + 3 * cutDoubleCost K) / R^2) (2 * cutSingleCost K / R / d) ≤
       linearForceCost K M * (R⁻¹^2 + R⁻¹*d⁻¹) := by
@@ -1580,9 +1511,10 @@ private theorem linearForceCost_split (hR : 0 < R) (hd : 0 < d) (hK : ∀ k, 0 �
 
 end Fourier
 
+end
+
 namespace Damped.VelocityBounds
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem linear_mass_exact (h : VelocityBounds D d B P Q u)
     (hD : 0 < D) (hd : 0 < d) (hB : 0 < B) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
     (hR : 0 < R) (hs : R/D < 1/2) (hν : 0 ≤ ν)
@@ -1597,7 +1529,6 @@ private theorem linear_mass_exact (h : VelocityBounds D d B P Q u)
   exact (hχ.linear_mass hD hR hs hν h.smooth hψ hp hm).trans (mul_le_mul_of_nonneg_left
     (h.localBox_linear hD hd hB hP hQ hR hs (by positivity) _) hν)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem linear_mass (h : VelocityBounds D d B P Q u)
     (hD : 0 < D) (hd : 0 < d) (hB : 0 < B) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
     (hR : 0 < R) (hs : R/D < 1/2) (hχ : CutJet (R/D) K χ) (hψ : SmoothScalar ψ)
@@ -1619,7 +1550,6 @@ private theorem linear_mass (h : VelocityBounds D d B P Q u)
   unfold linearForce
   ring
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem linear_stress (h : VelocityBounds D d B P Q u)
     (hD : 0 < D) (hd : 0 < d) (hB : 0 < B) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
     (hR : 0 < R) (hs : R/D < 1/2) (hχ : CutJet (R/D) K χ) (hψ : SmoothScalar ψ)
@@ -1656,7 +1586,6 @@ Here s is the unit radius of the realized support, A bounds the pre-projection m
 The finite sum shares a single support ball, and these representatives may be substituted outside any null set of times.
 -/
 
-variable [CriticalNS.Scale.Exponents]
 open Damped Chart Pulse Rotations CriticalNS.Scheme MeasureTheory Set Filter
 open scoped Real ENNReal Topology
 
@@ -1671,25 +1600,21 @@ structure LinearBounds (D s A T : ℝ) (u : Slice) : Prop where
 
 namespace LinearBounds
 
-omit [CriticalNS.Scale.Exponents] in
 theorem force (h : LinearBounds D s A T u) (hD : 0 < D) :
     forceNorm (sliceResidual D h.smooth) ≤ ENNReal.ofReal A :=
   (forceNorm_sliceResidual hD h.smooth).trans (ENNReal.ofReal_le_ofReal h.mass)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem project (h : LinearBounds D s A T u) (hD : 0 < D) :
     sliceResidual D (smooth_leray h.smooth) = sliceResidual D h.smooth := by
   ext φ
   exact boxPair_leray hD φ h.smooth
 
-omit [CriticalNS.Scale.Exponents] in
 theorem mono {s' A' T' : ℝ} (h : LinearBounds D s A T u)
     (hs : s ≤ s') (ha : A ≤ A') (ht : T ≤ T') :
     LinearBounds D s' A' T' u :=
   ⟨h.smooth,h.equivariant,fun x hx => h.outside x (hs.trans_lt hx),h.mass.trans ha,
     h.stress.trans (ENNReal.ofReal_le_ofReal ht)⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem sum {ι : Type} [Fintype ι] {U : ι → Slice} {A T : ι → ℝ} (hD : 0 < D)
     (hT : ∀ i, 0 ≤ T i) (h : ∀ i, LinearBounds D s (A i) (T i) (U i)) :
     LinearBounds D s (∑ i, A i) (∑ i, T i) (∑ i, U i) := by
@@ -1711,7 +1636,6 @@ variable {a b σ : ℝ} {R R' S : ℝ → ℝ} {χ ψ : ℝ → Torus → ℝ}
 
 namespace MovingCut
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem slope_support (m : MovingCut a b σ R R' χ ψ)
     (hS : ContinuousOn S (Icc a b))
     (hc : ∀ t ∈ Icc a b, ∀ x, S t < flatDist x 0 → χ t x = 0) :
@@ -1724,7 +1648,6 @@ private theorem slope_support (m : MovingCut a b σ R R' χ ψ)
   filter_upwards [hi,hs.eventually (eventually_lt_nhds hx)] with s h₁ h₂
   exact hc s h₁ x h₂
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem linear_support (m : MovingCut a b σ R R' χ ψ)
     (hS : ContinuousOn S (Icc a b)) (h₀ : ∀ t ∈ Icc a b, R t/16 ≤ S t)
     (hs : ∀ t ∈ Icc a b, S t < 1/2)
@@ -1849,7 +1772,6 @@ open scoped Real ENNReal NNReal
 
 variable {D b a c q R s α β P Q A T : ℝ} {k n : ℕ}
 
-variable [CriticalNS.Scale.Exponents]
 namespace Scale
 
 @[expose] def linearStressSeries (b R : ℝ) := 22/7 * ((√b)⁻¹ * R^(-(1/4:ℝ)))
@@ -1858,18 +1780,15 @@ namespace Scale
   linearStressSeries b R / R +
     min (((k:ℝ)+1) / R) (4 * √(((√b)⁻¹ * R^(-(1/4:ℝ)))/R))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem linearStressSeries_nonneg (hb : 0 < b) (hR : 0 < R) : 0 ≤ linearStressSeries b R := by
   unfold linearStressSeries
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
 theorem linearForceSeries_nonneg (hb : 0 < b) (hR : 0 < R) (k : ℕ) :
     0 ≤ linearForceSeries b R k := by
   unfold linearForceSeries linearStressSeries
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem retained_linearForce (hb : 0 < b) (hR : 0 < R) (hD : 0 < D) (k : ℕ) :
     (∑ w : Bands D (wavelength D k), linearForce b R (wavelength D w)) ≤
       linearForceSeries b R k := by
@@ -1879,7 +1798,6 @@ private theorem retained_linearForce (hb : 0 < b) (hR : 0 < R) (hD : 0 < D) (k :
   have hh := sum_linearForce hb hR hD (retained D (wavelength D k))
   simpa only [hc,Nat.cast_add,Nat.cast_one,linearForceSeries,linearStressSeries] using hh
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem retained_linearStress (hb : 0 < b) (hR : 0 < R) (hD : 0 < D) (k : ℕ) :
     (∑ w : Bands D (wavelength D k), linearStress b R (wavelength D w)) ≤
       linearStressSeries b R := by
@@ -1890,7 +1808,6 @@ end Scale
 
 namespace Fourier.LinearBounds
 
-omit [CriticalNS.Scale.Exponents] in
 theorem bands {U : Bands D (wavelength D k) → Slice}
     (hD : 0 < D) (hb : 0 < b) (hR : 0 < R) (hA : 0 ≤ A) (hT : 0 ≤ T)
     (h : ∀ w : Bands D (wavelength D k), LinearBounds D s (A * linearForce b R (wavelength D w))
@@ -1904,6 +1821,8 @@ theorem bands {U : Bands D (wavelength D k) → Slice}
   exact mul_le_mul_of_nonneg_left (retained_linearStress hb hR hD k) hT
 
 end Fourier.LinearBounds
+
+variable [CriticalNS.Scale.Exponents]
 
 namespace Damped.TimeCorrection
 

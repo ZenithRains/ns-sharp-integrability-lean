@@ -26,7 +26,6 @@ Monograph chapter `CriticalNS.Results.WeakSolutions` consolidating 10 topologica
 public section
 noncomputable section
 
-
 namespace CriticalNS
 
 /-!
@@ -444,7 +443,6 @@ theorem solvePoisson_hessian_abs {A : ℝ} (hf : SmoothScalar f) (i j : Axis)
   rw [← solvePoisson_partialX hf,← solvePoisson_partialX (hf.partialX i)]
   exact solvePoisson_abs ((hf.partialX i).partialX j) h x
 
-
 end CriticalNS.Fourier
 
 namespace CriticalNS.Regularity
@@ -544,7 +542,6 @@ theorem continuous_Hs (h₂ : ContinuousLp 2 u)
 theorem profile_Hs (h : Profile E u) (hs : 0 ≤ s) (hs' : s < 1/2) :
     ContinuousHs s u :=
   continuous_Hs (h.continuous_lp 2 (by norm_num) (by norm_num)) h.continuous_w1p hs hs'
-
 
 end CriticalNS.Regularity
 

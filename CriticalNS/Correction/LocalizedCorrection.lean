@@ -548,7 +548,6 @@ Bandwise estimates and totals for the localized correction. Interpolate on each 
 summation requires no orthogonality, and the L² and pointwise bounds carry no extra band-count factor.
 -/
 
-variable [CriticalNS.Scale.Exponents]
 open MeasureTheory UnitAddTorus Rotations Chart Set Filter
 open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff ComplexConjugate
 
@@ -558,7 +557,6 @@ variable {D ℓ R b d P M : ℝ} {u : Slice} {U : Bands D ℓ → Slice}
 abbrev LocalizedBand (D R b d P M : ℝ) (u : Slice) :=
   LocalizedBounds D (min d R) (P * bandPeak b d) (M * localMass b R d) u
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem local_energy_one (hD : 0 < D) (hb : 1 ≤ b) (hr : 1 ≤ R) (hd : 0 < d)
     (hp : 0 ≤ P) (hm : 0 ≤ M) (h : LocalizedBand D R b d P M u) :
     physicalEnergy D u ≤ P*M * (1/(b*d)) ∧
@@ -572,7 +570,6 @@ private theorem local_energy_one (hD : 0 < D) (hb : 1 ≤ b) (hr : 1 ≤ R) (hd 
   rw [h₀,mul_div_assoc]
   exact mul_le_mul_of_nonneg_left h₂ (mul_nonneg hp hm)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem local_energy_sum (hD : 0 < D) (hℓ : 0 < ℓ) (hb : 1 ≤ b) (hr : 1 ≤ R)
     (hp : 0 ≤ P) (hm : 0 ≤ M) (h : ∀ w : Bands D ℓ, LocalizedBand D R b (wavelength D w) P M (U w)) :
     physicalEnergy D (∑ w, U w) ≤ P*M * (sqrtBandFactor 0)^2 * (1/(b*ℓ)) ∧
@@ -587,7 +584,6 @@ theorem local_energy_sum (hD : 0 < D) (hℓ : 0 < ℓ) (hb : 1 ≤ b) (hr : 1 �
   exact sum_energy_bound hb' hD hℓ 1 (mul_nonneg hp hm)
     (fun w => continuous_spatialGradient D (h w).smooth) (fun w => (H w).2)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem local_top_sum (hD : 0 < D) (hℓ : 0 < ℓ) (hb : 0 < b) (hr : ℓ ≤ R)
     (hp : 0 ≤ P) (h : ∀ w : Bands D ℓ, LocalizedBand D R b (wavelength D w) P M (U w)) (x : Torus) :
     let z := ∑ w, U w
@@ -628,23 +624,19 @@ open scoped Real ENNReal
 
 variable {D R d B P Q r s : ℝ} {u v : Slice}
 
-variable [CriticalNS.Scale.Exponents]
 namespace Fourier
 
 @[expose] def localBoxMass (D r : ℝ) (u : Slice) : ℝ :=
   ∫ x in {x | flatDist x 0 ≤ r}, ‖u x‖ ∂boxVolume D⁻¹
 
-omit [CriticalNS.Scale.Exponents] in
 theorem localBoxMass_nonneg (D r : ℝ) (u : Slice) : 0 ≤ localBoxMass D r u :=
   integral_nonneg fun _ => norm_nonneg _
 
-omit [CriticalNS.Scale.Exponents] in
 theorem localBoxMass_le (hD : 0 < D) (hu : SmoothSlice u) (r : ℝ) :
     localBoxMass D r u ≤ physicalL1 D u := by
   rw [physicalL1_boxVolume hD]
   exact setIntegral_le_integral (smooth_integrable_finite hu).norm (.of_forall fun _ => norm_nonneg _)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem localBoxMass_peak (hD : 0 < D) (hR : 0 ≤ R) (hs : R/D < 1/2)
     (hu : ∀ x, ‖u x‖ ≤ P) :
     localBoxMass D (R/D) u ≤ (R^3 * (π*4/3)) * P := by
@@ -652,12 +644,10 @@ private theorem localBoxMass_peak (hD : 0 < D) (hR : 0 ≤ R) (hs : R/D < 1/2)
     (integrable_const P) (.of_forall hu)).trans_eq ?_
   rw [setIntegral_const,Scheme.box_ball hD hR hs,smul_eq_mul]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem localBoxMass_smul (D r c : ℝ) (u : Slice) :
     localBoxMass D r (c • u) = |c| * localBoxMass D r u := by
   simp only [localBoxMass,Pi.smul_apply,norm_smul,Real.norm_eq_abs,integral_const_mul]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem localBoxMass_physicalPartial (hD : 0 < D) (r : ℝ) (l : List Axis) (v : Slice) :
     localBoxMass D r (physicalPartial D l v) =
       D^3 * ((D^l.length)⁻¹ * ∫ x in {x | flatDist x 0 ≤ r}, ‖partialsSlice l v x‖ ∂dx) := by
@@ -665,7 +655,6 @@ private theorem localBoxMass_physicalPartial (hD : 0 < D) (r : ℝ) (l : List Ax
     Measure.restrict_smul,integral_smul_measure,inv_pow,inv_inv,
     ENNReal.toReal_ofReal (by positivity),smul_eq_mul,mul_left_comm]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem physicalL1_le_localBoxMass (hD : 0 < D) (hu : SmoothSlice u)
     (hv : ∀ x, r < flatDist x 0 → v x = 0) (h : ∀ x, ‖v x‖ ≤ P * ‖u x‖) :
     physicalL1 D v ≤ P * localBoxMass D r u := by
@@ -680,7 +669,6 @@ end Fourier
 
 namespace Damped
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem physicalPartial_le_jetMass (D : ℝ) (hd : 0 ≤ d) (u : Slice)
     {k : ℕ} (l : List Axis) (hl : l.length ≤ k) (x : Torus) :
     d^l.length * ‖physicalPartial D l u x‖ ≤
@@ -692,7 +680,6 @@ private theorem physicalPartial_le_jetMass (D : ℝ) (hd : 0 ≤ d) (u : Slice)
 
 namespace VelocityBounds
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem physicalPartial_point (h : VelocityBounds D d B P Q u) (hD : 0 < D) (hd : 0 < d)
     (hB : 0 < B) (hP : 0 ≤ P) (l : List Axis) (hl : l.length ≤ 2) (x : Torus) :
     ‖physicalPartial D l u x‖ ≤ P * bandPeak B d / d^l.length := by
@@ -701,7 +688,6 @@ private theorem physicalPartial_point (h : VelocityBounds D d B P Q u) (hD : 0 <
   exact (physicalPartial_le_jetMass D hd.le u l hl x).trans
     (jetMass_le_top hD hd.le h.smooth (by positivity) h.top x)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem physicalPartial_mass (h : VelocityBounds D d B P Q u) (hD : 0 < D) (hd : 0 < d)
     (hQ : 0 ≤ Q) (l : List Axis) (hl : l.length ≤ 2) :
     physicalL1 D (physicalPartial D l u) ≤ Q * bandMass B d / d^l.length := by
@@ -713,7 +699,6 @@ private theorem physicalPartial_mass (h : VelocityBounds D d B P Q u) (hD : 0 < 
     ((continuous_jetMass h.smooth (d/D) 2).integrable_of_hasCompactSupport (.of_compactSpace _))
     (.of_forall (physicalPartial_le_jetMass D hd.le u l hl))).trans hj
 
-omit [CriticalNS.Scale.Exponents] in
 theorem localBox_exact (h : VelocityBounds D d B P Q u) (hD : 0 < D) (hd : 0 < d)
     (hB : 0 < B) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hR : 0 < R) (hs : R/D < 1/2)
     (l : List Axis) (hl : l.length ≤ 2) :
@@ -727,7 +712,6 @@ theorem localBox_exact (h : VelocityBounds D d B P Q u) (hD : 0 < D) (hd : 0 < d
   exact (localBoxMass_peak hD hR.le hs (h.physicalPartial_point hD hd hB hP l hl)).trans_eq
     (by ring)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem localBox (h : VelocityBounds D d B P Q u) (hD : 0 < D) (hd : 0 < d)
     (hB : 0 < B) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hR : 0 < R) (hs : R/D < 1/2)
     (l : List Axis) (hl : l.length ≤ 2) :
@@ -753,7 +737,6 @@ Second-order cutoff bounds at physical scale h transferred to projection and amp
 the second-order input enters only the post-projection first-order bound and the logarithm-free Laplacian bound.
 -/
 
-variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Damped Chart
 open scoped Real
 
@@ -767,23 +750,18 @@ structure RawCut (D h P M : ℝ) (u : Slice) : Prop where
 
 variable {D h P M : ℝ} {u : Slice}
 
-omit [CriticalNS.Scale.Exponents] in
 theorem rawPeakCost_nonneg (hh : 0 < h) (hhD : h ≤ D) : 0 ≤ rawPeakCost D h :=
   mul_nonneg (Real.sqrt_nonneg _) (lerayJetLog_nonneg hh hhD (Real.sqrt_nonneg _))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem rawMassCost_nonneg (D h : ℝ) : 0 ≤ rawMassCost D h :=
   le_trans (by norm_num : (0:ℝ) ≤ 9) (le_max_left _ _)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem RawCut.peak_nonneg (H : RawCut D h P M u) : 0 ≤ P := by
   simpa using (norm_nonneg _).trans (H.point [] (by simp) 0)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem RawCut.mass_nonneg (H : RawCut D h P M u) (hD : 0 < D) : 0 ≤ M := by
   simpa using (physicalL1_nonneg hD _).trans (H.mass [] (by simp))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem RawCut.leray_point (H : RawCut D h P M u) (hh : 0 < h) (hhD : h ≤ D)
     (l : List Axis) (hl : l.length ≤ 1) (x : Torus) :
     ‖physicalPartial D l (leray u) x‖ ≤ lerayJetLog D h (√6) * P / h^l.length := by
@@ -791,7 +769,6 @@ theorem RawCut.leray_point (H : RawCut D h P M u) (hh : 0 < h) (hhD : h ≤ D)
     (fun i => H.point (i::l) (by simp [hl])) x).trans ?_
   exact lerayPrice_le_jetLog hh hhD (Real.sqrt_nonneg _) H.peak_nonneg l.length
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem RawCut.leray_mass (H : RawCut D h P M u) (hh : 0 < h) (hhD : h ≤ D)
     (l : List Axis) (hl : l.length ≤ 1) :
     physicalL1 D (physicalPartial D l (leray u)) ≤ lerayJetLog D h 3 * M / h^l.length := by
@@ -800,13 +777,11 @@ private theorem RawCut.leray_mass (H : RawCut D h P M u) (hh : 0 < h) (hhD : h �
     (fun i => H.mass (i::l) (by simp [hl]))).trans ?_
   exact lerayPrice_le_jetLog hh hhD (by norm_num) (H.mass_nonneg hD) l.length
 
-omit [CriticalNS.Scale.Exponents] in
 theorem RawCut.leray_laplace (H : RawCut D h P M u) (hD : 0 < D) :
     physicalL1 D (physicalLaplace D (leray u)) ≤ 9 * M / h^2 := by
   rw [mul_div_assoc]
   exact laplace_leray_jet_mass hD H.smooth (fun i j => H.mass [i,j] (by simp))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem RawCut.project (H : RawCut D h P M u) (hh : 0 < h) (hhD : h ≤ D) :
     LocalizedBounds D h (rawPeakCost D h * P) (rawMassCost D h * M) (leray u) := by
   have hD := hh.trans_le hhD
@@ -1056,13 +1031,15 @@ the only parameters entering constants are the variation factor and the two cuto
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
 open scoped ENNReal RealInnerProductSpace
 
 variable {o q : ℤ} {L ℓ B A U ρ p c a b M N : ℝ} {v : Velocity}
   {s : ℤ → ℝ} {F G : ℝ → Residual} {n : ℕ}
   {Z : ↥(Finset.Ico o q) → ℝ → Residual} {hc : c < 1/4}
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def appliedPotential (hL : 0 < L) (v : Velocity) (a b : ℝ) (s : ℤ → ℝ)
     (Y : Bands L ℓ → ℤ → ℝ → Slice)
@@ -1110,11 +1087,14 @@ variable {o q : ℤ} {L ℓ B A U ρ p c a b M N : ℝ} {v : Velocity}
     (appliedPotential hL v a b s Y hZ T) (appliedSlope hL B v a b s Y Z T)
     (appliedError hL v a b s Y hZ T)
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem errorConstant_nonneg {D : ℝ} (hU : 0 ≤ U) (hM : 0 ≤ M) (hD : 0 ≤ D) (N : ℝ) :
     0 ≤ errorConstant U M N D :=
   add_nonneg (add_nonneg (hM.trans (le_max_left _ _)) hD)
     (mul_nonneg (shortConstant_nonneg hU) (by positivity))
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem variation_transfer {T T₀ : Option ℝ} (he : variationFactor T = variationFactor T₀)
     (B D A p : ℝ) (hc : c < 1/4) (U ρ : ℝ) :
@@ -1231,15 +1211,12 @@ private theorem HeatImpulse.solution_joint (h : HeatImpulse L d ν s R Y)
   exact ⟨continuousOn_of_wrap (hs.1.trans hs.2) (continuousOn_of_coords fun i => (he i).1),
     continuousOn_of_wrap (hs.1.trans hs.2) (continuousOn_of_coords fun i => (he i).2)⟩
 
-variable [CriticalNS.Scale.Exponents]
-
 section Prefix
 
 variable {ι : Type} {I : Finset ι} {s : ι → ℝ} {ω : ι → ℝ → ℝ}
   {Y : ι → ℝ → Slice} {R : ι → ℝ} {lo hi : ↥I → ℝ}
   {S : Finset Freq} {Z : ↥I → ℝ → Residual}
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem prefixSlope_bound (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
     (hv : ContinuousOn (Function.uncurry v) (Icc a b ×ˢ univ))
     (hs : ∀ j ∈ I, s j ∈ Icc a b)
@@ -1269,7 +1246,6 @@ private theorem prefixSlope_bound (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
 @[expose] def shortSlopeCost (L d A : ℝ) (k : ℕ) :=
   ((d/L)^k)⁻¹ * (bandPotentialConstant k * (A * (d^2)⁻¹))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem bandPotential_partial_bound (hd : 0 < d) (hL : 0 < L) (hA : 0 ≤ A)
     {G : Residual} (hG : forceNorm G ≤ ENNReal.ofReal A) (l : List Axis) (x : Torus) :
     ‖partialsSlice l (bandPotential hd hL G) x‖ ≤ shortSlopeCost L d A l.length := by
@@ -1283,7 +1259,6 @@ private theorem bandPotential_partial_bound (hd : 0 < d) (hL : 0 < L) (hA : 0 �
   rw [norm_smul,Real.norm_of_nonneg (by positivity)] at hf
   exact (le_inv_mul_iff₀ (by positivity : 0 < (d/L)^l.length)).mpr hf
 
-omit [CriticalNS.Scale.Exponents] in
 theorem correctedSlope_bound (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
     (hv : ContinuousOn (Function.uncurry v) (Icc a b ×ˢ univ))
     (hs : ∀ j ∈ I, s j ∈ Icc a b)
@@ -1375,26 +1350,21 @@ private theorem CutJet.raw_band (H : CutJet (R/D) K χ) (hD : 0 < D) (hR : 0 < R
   H.raw hD hR hd hr' hu.smooth (hu.physicalPartial_point hD hd hB hP)
     (hu.localBox hD hd hB hP hQ hR hr')
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def loczPeakCost (D ℓ P : ℝ) (K : ℕ → ℝ) := rawPeakCost D ℓ * rawJetMax K curlTopFactor * P
 
 @[expose] def loczMassCost (D ℓ P Q : ℝ) (K : ℕ → ℝ) :=
   rawMassCost D ℓ * rawJetMax K curlMassFactor * max Q (π*4/3*P)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem loczPeakCost_nonneg (hℓ : 0 < ℓ) (hℓD : ℓ ≤ D) (hP : 0 ≤ P) (hK : ∀ k, 0 ≤ K k) :
     0 ≤ loczPeakCost D ℓ P K :=
   mul_nonneg (mul_nonneg (rawPeakCost_nonneg hℓ hℓD)
     (rawJetMax_nonneg hK curlTopFactor_nonneg)) hP
 
-omit [CriticalNS.Scale.Exponents] in
 theorem loczMassCost_nonneg (D ℓ P : ℝ) (hQ : 0 ≤ Q) (hK : ∀ k, 0 ≤ K k) :
     0 ≤ loczMassCost D ℓ P Q K :=
   mul_nonneg (mul_nonneg (rawMassCost_nonneg _ _) (rawJetMax_nonneg hK curlMassFactor_nonneg))
     (le_max_of_le_left hQ)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem CutJet.loczd (H : CutJet (R/D) K χ) (hD : 0 < D) (hR : 0 < R) (hr' : R/D < 1/2)
     (hℓ : 0 < ℓ) (hℓd : ℓ ≤ d) (hℓR : ℓ ≤ R) (hB : 0 < B) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
     (hu : VelocityBounds D d B P Q u) (ha : |a| ≤ 1) :
@@ -1404,6 +1374,8 @@ private theorem CutJet.loczd (H : CutJet (R/D) K χ) (hD : 0 < D) (hR : 0 < R) (
   have h := H.raw_band hD hR (hℓ.trans_le hℓd) hr' hB hP hQ hu
   simpa only [LocalizedBand,loczPeakCost,loczMassCost,mul_assoc] using
     h.project_minimum_smul hℓ (le_min hℓd hℓR) ((min_le_right _ _).trans hRD) ha
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem loczd_layer (n : ℕ) {i j : ℝ} (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20)
     (hR : 0 < R) (hr : R ≤ D/40) (hℓ : 0 < ℓ) (hℓd : ℓ ≤ d) (hℓR : ℓ ≤ R)
@@ -1437,7 +1409,6 @@ All ordered partial derivatives up to a given spatial order and all spatial poin
 The slope is bounded only almost everywhere in time, while the primitive bound covers the entire closed interval and all switching times.
 -/
 
-variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
 open scoped ENNReal NNReal
 
@@ -1450,7 +1421,6 @@ variable {a b L : ℝ} {V H : Velocity}
   ∀ k : ℕ, ∃ C : ℝ≥0, ∀ l : List Axis, l.length ≤ k → ∀ x,
     LipschitzOnWith C (fun t => partialsSlice l (V t) x) (Icc a b)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem BoundedPartialsOn.lipschitz (h : BoundedPartialsOn H a b)
     (hp : ∀ l x, TimePrimitive (fun t => partialsSlice l (V t) x)
       (fun t => partialsSlice l (H t) x) a b) :
@@ -1461,7 +1431,6 @@ theorem BoundedPartialsOn.lipschitz (h : BoundedPartialsOn H a b)
   exact ((hp l x).lipschitz ((hC l).mono fun _ ht => ht x)).weaken
     (Finset.le_sup (f := C) (mem_words.mpr hl))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem TimeLipschitzOn.continuous (h : TimeLipschitzOn V a b)
     (hs : ∀ t ∈ Icc a b, SmoothSlice (V t)) (l : List Axis) :
     ContinuousOn (Function.uncurry fun t => partialsSlice l (V t)) (Icc a b ×ˢ univ) := by
@@ -1470,13 +1439,11 @@ theorem TimeLipschitzOn.continuous (h : TimeLipschitzOn V a b)
     (fun t ht => (smooth_partialsSlice (hs t ht) l).continuous.continuousOn)
     (fun x _ => hC l le_rfl x)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem TimeLipschitzOn.transport (h : TimeLipschitzOn V a b)
     (hs : ∀ t ∈ Icc a b, SmoothSlice (V t))
     (hd : ∀ t ∈ Icc a b, divergenceX (V t) = 0) :
     TransportOn V a b := ⟨h.continuous hs [],hs,hd⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem BoundedPartialsOn.curl (h : BoundedPartialsOn H a b)
     (hs : ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (H t)) (L : ℝ) :
     BoundedPartialsOn (fun t => physicalCurl L (H t)) a b := by
@@ -1490,7 +1457,6 @@ theorem BoundedPartialsOn.curl (h : BoundedPartialsOn H a b)
   exact (mul_le_mul_of_nonneg_left ((norm_curlX_le _ _).trans
     (Finset.sum_le_sum fun j _ => hc j x)) (norm_nonneg _)).trans (Real.le_coe_toNNReal _)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem BoundedPartialsOn.sum {ι : Type} [Fintype ι] {Y : ι → Velocity}
     (h : ∀ i, BoundedPartialsOn (Y i) a b)
     (hs : ∀ i, ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (Y i t)) :
@@ -1503,7 +1469,6 @@ theorem BoundedPartialsOn.sum {ι : Type} [Fintype ι] {Y : ι → Velocity}
   rw [partialsSlice_sum (fun i => ht i),Finset.sum_apply,NNReal.coe_sum]
   exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => hc i x)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem BoundedPartialsOn.total {ι : Type} [Fintype ι] {Y : ι → Velocity}
     (h : ∀ i, BoundedPartialsOn (Y i) a b)
     (hs : ∀ i, ∀ᵐ t ∂volume.restrict (Icc a b), SmoothSlice (Y i t)) (L : ℝ) :
@@ -1516,6 +1481,8 @@ variable {o q : ℤ} {B ℓ A U p c ν ρ P Q K : ℝ} {v : Velocity}
   {s : ℤ → ℝ} {F G : ℝ → Residual} {n : ℕ}
   {Z : ↥(Finset.Ico o q) → ℝ → Residual} {hc : c < 1/4}
   {Y : Bands L ℓ → ℤ → ℝ → Slice} {T : Bands L ℓ → Option ℝ}
+
+variable [CriticalNS.Scale.Exponents]
 
 theorem TimeCorrection.start {hL : 0 < L}
     {V H E : Bands L (wavelength L n) → Velocity}

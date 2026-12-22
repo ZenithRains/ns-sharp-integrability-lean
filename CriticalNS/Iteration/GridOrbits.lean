@@ -87,12 +87,9 @@ private theorem advective_finset (u : Slice) (I : Finset ι) (w : ι → Slice) 
     advectiveStress u (∑ i ∈ I, w i) = ∑ i ∈ I, advectiveStress u (w i) := by
   simp only [advectiveStress, outer_sum_left, outer_sum_right, Finset.sum_add_distrib]
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def crossStress (I : Finset ι) (w : ι → Slice) :=
   outerTensor (∑ i ∈ I, w i) (∑ i ∈ I, w i) - ∑ i ∈ I, outerTensor (w i) (w i)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem crossStress_eq [DecidableEq ι] (I : Finset ι) (w : ι → Slice) :
     crossStress I w = ∑ i ∈ I, ∑ j ∈ I.erase i, outerTensor (w i) (w j) := by
   rw [crossStress, outer_sum_left, ← Finset.sum_sub_distrib]
@@ -105,26 +102,22 @@ private theorem crossStress_eq [DecidableEq ι] (I : Finset ι) (w : ι → Slic
 @[expose] def mixStress (I : Finset ι) (u v z : Slice) (p : ι → Torus) (w : ι → Slice) :=
   (∑ i ∈ I, backgroundStress u v z (p i) (w i)) + crossStress I w
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem smooth_backgroundStress (hu : SmoothSlice u) (hv : SmoothSlice v) (hz : SmoothSlice z)
     (p : Torus) {f : Slice} (hf : SmoothSlice f) :
     SmoothTensor (backgroundStress u v z p f) :=
   smoothTensor_add (smoothTensor_add (smooth_driftStress hu hf p) (smooth_advectiveStress hv hf))
     (smooth_advectiveStress hz hf)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem smooth_crossStress (hw : ∀ i ∈ I, SmoothSlice (w i)) : SmoothTensor (crossStress I w) :=
   (smooth_outerTensor (smoothSlice_sum I hw) (smoothSlice_sum I hw)).sub
     (smoothTensor_finset (fun i hi => smooth_outerTensor (hw i hi) (hw i hi)))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem smooth_mixStress (hu : SmoothSlice u) (hv : SmoothSlice v) (hz : SmoothSlice z)
     (p : ι → Torus) (hw : ∀ i ∈ I, SmoothSlice (w i)) :
     SmoothTensor (mixStress I u v z p w) :=
   smoothTensor_add (smoothTensor_finset (fun i hi =>
     smooth_backgroundStress hu hv hz (p i) (hw i hi))) (smooth_crossStress hw)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem background_split (u v z : Slice) (p : Torus) (f : Slice) :
     backgroundStress u v z p f + pulseTransport f (u p) =
       advectiveStress (u+v+z) f + outerTensor f f := by
@@ -132,7 +125,6 @@ private theorem background_split (u v z : Slice) (p : Torus) (f : Slice) :
     ← driftStress_split p u f]
   abel
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem mix_split (I : Finset ι) (u v z : Slice) (p : ι → Torus) (w : ι → Slice) :
     let W := ∑ i ∈ I, w i
     outerTensor (u+v+z+W) (u+v+z+W) =
@@ -147,7 +139,6 @@ private theorem mix_split (I : Finset ι) (u v z : Slice) (p : ι → Torus) (w 
       ∑ i ∈ I, backgroundStress u v z (p i) (w i) from eq_sub_of_add_eq' he]
   abel
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem momentum_split (hu : SmoothSlice u) (hv : SmoothSlice v) (hz : SmoothSlice z)
     (hw : ∀ i ∈ I, SmoothSlice (w i)) (D ν : ℝ) (p : ι → Torus)
     (X Z : Slice) (Y : ι → Slice) :
@@ -171,18 +162,15 @@ private theorem momentum_split (hu : SmoothSlice u) (hv : SmoothSlice v) (hz : S
     physicalDiv_finset h₃, Finset.sum_add_distrib, smul_add, smul_add]
   abel
 
-omit [CriticalNS.Scale.Exponents] in
 theorem boxPair_finset (D : ℝ) (φ : SpatialTest) (hw : ∀ i ∈ I, SmoothSlice (w i)) :
     boxPair D φ (∑ i ∈ I, w i) = ∑ i ∈ I, boxPair D φ (w i) :=
   energyPair_sum_right (test_smooth φ) hw D⁻¹
 
-omit [CriticalNS.Scale.Exponents] in
 theorem smooth_rawMomentum {Z : Slice} (hv : SmoothSlice v) (hz : SmoothSlice z)
     (hZ : SmoothSlice Z) (D ν : ℝ) : SmoothSlice (rawMomentum D ν v z Z) :=
   (hZ.sub ((smooth_physicalLaplace hz D).smul _)).add
     ((smoothTensor_add (smooth_advectiveStress hv hz) (smooth_outerTensor hz hz)).div.smul _)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem momentum_pair_split {X Z : Slice} {Y : ι → Slice}
     (hu : SmoothSlice u) (hv : SmoothSlice v) (hz : SmoothSlice z)
     (hw : ∀ i ∈ I, SmoothSlice (w i)) (hX : SmoothSlice X) (hZ : SmoothSlice Z)
@@ -214,7 +202,6 @@ private theorem momentum_pair_split {X Z : Slice} {Y : ι → Slice}
     (Finset.sum_congr rfl fun i hi => boxPair_add D φ (hY i hi) (h₃ i hi))
 
 /-! Full pulse expansion tested against the projected time slope; here X and Z are the velocity slopes of the prior field and correction. -/
-omit [CriticalNS.Scale.Exponents] in
 private theorem pulse_momentum_pair {X Z : Slice} {l : ℝ} {K : ι → Hill.Kernel}
     {r : ι → ℝ} {ξ : ι → Vec}
     (hu : SmoothSlice u) (hv : SmoothSlice v) (hz : SmoothSlice z)
@@ -328,7 +315,6 @@ while cross terms use the same componentwise estimate without double-counting wh
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
 
 variable {ι : Type*} {I : Finset ι} {u v z : Slice} {w : ι → Slice} {p : ι → Torus}
@@ -337,7 +323,6 @@ variable {ι : Type*} {I : Finset ι} {u v z : Slice} {w : ι → Slice} {p : ι
 @[expose] def stressWeight (l a c : ℝ) (F : TensorField) :=
   a * tensorMass (boxVolume l) F + c * physicalL1 l⁻¹ (physicalDiv l⁻¹ F)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem stressWeight_add (hl : 0 < l) (ha : 0 ≤ a) (hc : 0 ≤ c)
     (hF : SmoothTensor F) (hH : SmoothTensor H) :
     stressWeight l a c (F+H) ≤ stressWeight l a c F + stressWeight l a c H := by
@@ -349,7 +334,6 @@ private theorem stressWeight_add (hl : 0 < l) (ha : 0 ≤ a) (hc : 0 ≤ c)
     (integral_norm_add_le (continuous_tensorValue hF) (continuous_tensorValue hH) _) ha)
     (mul_le_mul_of_nonneg_left (integral_norm_add_le h₁ h₂ _) hc)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem integral_norm_finset_le {E : Type*} [NormedAddCommGroup E] {f : ι → Torus → E}
     (hf : ∀ i ∈ I, Continuous (f i)) (μ : Measure Torus) [IsFiniteMeasure μ] :
     (∫ x, ‖∑ i ∈ I, f i x‖ ∂μ) ≤ ∑ i ∈ I, ∫ x, ‖f i x‖ ∂μ := by
@@ -359,7 +343,6 @@ private theorem integral_norm_finset_le {E : Type*} [NormedAddCommGroup E] {f : 
   exact integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
     (integrable_finsetSum _ hi) (ae_of_all _ fun _ => norm_sum_le _ _)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem stressWeight_sum (hl : 0 < l) (ha : 0 ≤ a) (hc : 0 ≤ c)
     (hM : ∀ i ∈ I, SmoothTensor (M i)) :
     stressWeight l a c (∑ i ∈ I, M i) ≤ ∑ i ∈ I, stressWeight l a c (M i) := by
@@ -372,7 +355,6 @@ theorem stressWeight_sum (hl : 0 < l) (ha : 0 ≤ a) (hc : 0 ≤ c)
     (integral_norm_finset_le (fun i hi => continuous_tensorValue (hM i hi)) _) ha)
     (mul_le_mul_of_nonneg_left (integral_norm_finset_le h₁ _) hc)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem stressWeight_joint (hl : 0 < l) (ha : a ≤ 1) (hc : c ≤ 1) (F : TensorField) :
     stressWeight l a c F ≤ tensorMass (boxVolume l) F + physicalL1 l⁻¹ (physicalDiv l⁻¹ F) := by
   have hd : 0 ≤ physicalL1 l⁻¹ (physicalDiv l⁻¹ F) := by
@@ -381,7 +363,6 @@ private theorem stressWeight_joint (hl : 0 < l) (ha : a ≤ 1) (hc : c ≤ 1) (F
   exact add_le_add (mul_le_of_le_one_left (tensorMass_nonneg _ _) ha)
     (mul_le_of_le_one_left hd hc)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem stressWeight_background {T U V W : ℝ} {f : Slice} {y : Torus}
     (hl : 0 < l) (ha : a ∈ Set.Icc (0:ℝ) 1) (hc : c ∈ Set.Icc (0:ℝ) 1)
     (hu : SmoothSlice u) (hv : SmoothSlice v) (hz : SmoothSlice z) (hf : SmoothSlice f)
@@ -400,7 +381,6 @@ private theorem stressWeight_background {T U V W : ℝ} {f : Slice} {y : Torus}
   · exact (stressWeight_joint hl ha.2 hc.2 _).trans (hV.advective hl hv hf)
   · exact (stressWeight_joint hl ha.2 hc.2 _).trans (hW.advective hl hz hf)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem stressWeight_cross [DecidableEq ι] {P : ι → ι → ℝ}
     (hl : 0 < l) (ha : a ∈ Set.Icc (0:ℝ) 1) (hc : c ∈ Set.Icc (0:ℝ) 1)
     (hw : ∀ i ∈ I, SmoothSlice (w i))
@@ -417,7 +397,6 @@ private theorem stressWeight_cross [DecidableEq ι] {P : ι → ι → ℝ}
   exact (stressWeight_joint hl ha.2 hc.2 _).trans
     ((hp i hi j hj' (Finset.ne_of_mem_erase hj)).outer hl (hw i hi) (hw j hj'))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem stressWeight_mix [DecidableEq ι] {T U V W : ι → ℝ} {P : ι → ι → ℝ}
     (hl : 0 < l) (ha : a ∈ Set.Icc (0:ℝ) 1) (hc : c ∈ Set.Icc (0:ℝ) 1)
     (hu : SmoothSlice u) (hv : SmoothSlice v) (hz : SmoothSlice z)
@@ -439,7 +418,6 @@ private theorem stressWeight_mix [DecidableEq ι] {T U V W : ι → ℝ} {P : ι
 @[expose] def mixCost (n : ℕ) (a c T U V W P : ℝ) :=
   (n:ℝ) * (a*T + c*U + 18*V + 18*W + ((n-1 : ℕ) : ℝ) * (9*P))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem mix_cost_uniform {T U V W P : ℝ}
     (hl : 0 < l) (ha : a ∈ Set.Icc (0:ℝ) 1) (hc : c ∈ Set.Icc (0:ℝ) 1)
     (hu : SmoothSlice u) (hv : SmoothSlice v) (hz : SmoothSlice z)
@@ -487,8 +465,6 @@ private theorem sum_selected (z : ↥J → OptionSpace ι) (f : ℤ → Unit ⊕
   simp_rw [selectedKind_eq]
   rfl
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def primaryNominal (Q : ℝ) (d : ι → ℝ) (b s : ℝ) (j : ℤ) (i : Unit ⊕ ι) :=
   let l := choiceLength Q d i
   nominal orbitCount CV (primaryRadius amplitudeFactor (τ b) l)
@@ -499,7 +475,6 @@ variable [CriticalNS.Scale.Exponents]
   nominal orbitCount CV b⁻¹
     (cellAmp Q d (τ b) (η b γ) (energyAt E b a) G j i (τ b * s))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem selected_primary [Fintype ι] [MeasurableSpace ι] [TopologicalSpace ι]
     [DiscreteTopology ι] [BorelSpace ι] (hb : 0 < b) (hd : ∀ i, 0 < d i) (Q : ℝ)
     {μ : ↥J → Measure (Primary ι)} {z : ↥J → OptionSpace ι} {e : ℝ → ℝ}
@@ -518,7 +493,6 @@ private theorem selected_primary [Fintype ι] [MeasurableSpace ι] [TopologicalS
   dsimp only [l]
   rw [hk,he]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem cellAmp_global (hb : 0 < b) (z : ↥J → OptionSpace ι) {j : ℤ} (hj : j ∈ J)
     (Q : ℝ) (d : ι → ℝ) (γ : ℝ) (e G : ℝ → ℝ) (s : ℝ) :
     cellAmp Q d (τ b) (η b γ) e G j (selectedKind z j) (τ b * s) =
@@ -530,7 +504,6 @@ private theorem cellAmp_global (hb : 0 < b) (z : ↥J → OptionSpace ι) {j : �
   rw [mul_div_cancel_left₀ _ (τ_pos hb).ne'] at h
   exact h
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem selected_compensation (hb : 0 < b) (z : ↥J → OptionSpace ι) (Q : ℝ) (d : ι → ℝ)
     (a γ : ℝ) (E G : ℝ → ℝ) (s : ℝ) :
     let e := energyAt E b a
@@ -543,7 +516,6 @@ private theorem selected_compensation (hb : 0 < b) (z : ↥J → OptionSpace ι)
   exact Finset.sum_congr rfl fun j hj => congrArg (nominal orbitCount CV b⁻¹)
     (cellAmp_global hb z hj Q d γ e G s)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem grid_nominal [Fintype ι] [MeasurableSpace ι] [TopologicalSpace ι]
     [DiscreteTopology ι] [BorelSpace ι] (hb : 0 < b) (ha : 0 < a) (hd : ∀ i, 0 < d i)
     (Q : ℝ) (hT : ∀ t, E t ≠ 0 → |t| ≤ T-1) (hs : η b γ ≤ 1/16)
@@ -657,20 +629,16 @@ private theorem impulse_stress (hh : 0 < h) (hD : 0 < D) (hu : Integrable u μ)
   exact (norm_low_sub_le hh (test_smooth φ).integrable (mul_nonneg hD.le zero_le_one)
     hl y).trans_eq (by unfold lowMoment; ring)
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def impulseMass (r A : ℝ) := 2*π*(|A| * r^3)
 
 @[expose] def modulationRadius (l r : ℝ) (K : Hill.Kernel) (p y : Torus) :=
   r*(1+K.rOut) + l⁻¹ * flatDist y p
 
-omit [CriticalNS.Scale.Exponents] in
 theorem modulationRadius_nonneg (hl : 0 < l) (hr : 0 < r) (K : Hill.Kernel) (p y : Torus) :
     0 ≤ modulationRadius l r K p y := by
   have hk := K.rOut_pos
   exact add_nonneg (by positivity) (mul_nonneg (inv_pos.mpr hl).le (flatDist_nonneg _ _))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem inputProfile_modulationRadius (hl : 0 < l) (hr : 0 < r) (K : Hill.Kernel) (ξ : Vec)
     (p y : Torus) (A : ℝ) {x : Torus} (hx : (A • inputProfile l r K ξ p) x ≠ 0) :
     l⁻¹ * flatDist y x ≤ modulationRadius l r K p y := by
@@ -683,7 +651,6 @@ private theorem inputProfile_modulationRadius (hl : 0 < l) (hr : 0 < r) (K : Hil
   field_simp
   ring
 
-omit [CriticalNS.Scale.Exponents] in
 theorem profile_modulation (hl : 0 < l) (hr : 0 < r) (hk : l*r*(1+K.rOut) < 1/2)
     (hξ : ‖ξ‖ = 1) (hh : 0 < h) (y : Torus)
     (hu : SmoothSlice (A • inputProfile l r K ξ p)) :
@@ -1131,7 +1098,6 @@ Compute the realized energy difference quotient in the time variable of unit gri
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
 open scoped Real FourierTransform Topology ContDiff
 
@@ -1143,7 +1109,6 @@ variable {D b a l γ C r : ℝ} {E : ℝ → ℝ} {v u : Velocity}
 @[expose] def gapAt (E : ℝ → ℝ) (u : Velocity) (b a s : ℝ) :=
   (E (spacing b a * s) - energy u (spacing b a * s)) / a
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem gapAt_eq (E : ℝ → ℝ) (u : Velocity) (hb : 0 < b) (hl : 0 < l) (s : ℝ) :
     gapAt E u b (b*l) s = energyAt E b (b*l) s -
       physicalEnergy (1/l) (rescaledVelocity b l u (τ b*s)) := by
@@ -1151,14 +1116,12 @@ private theorem gapAt_eq (E : ℝ → ℝ) (u : Velocity) (hb : 0 < b) (hl : 0 <
     ← mul_assoc, mul_comm (timeUnit b l) (τ b)]
   rfl
 
-omit [CriticalNS.Scale.Exponents] in
 theorem gapAt_mem (ha : 0 < a) (hg : ∀ t, gap (E t) a (energy u t)) (s : ℝ) :
     min (energyAt E b a s) 1 ≤ gapAt E u b a s ∧ gapAt E u b a s ≤ 10 ∧
       (energyAt E b a s ≤ 1 → gapAt E u b a s = energyAt E b a s) := by
   have h := gap_scaled ha (hg (spacing b a*s))
   exact ⟨h.1,h.2.1,fun h' => h.2.2 (h'.trans one_le_two)⟩
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem gapAt_rate {L M : ℝ} (hb : 0 < b) (hl : 0 < l)
     (he : ∀ s t, |energyAt E b (b*l) s - energyAt E b (b*l) t| ≤ L * |s-t|)
     (hv : ∀ s t, |physicalEnergy (1/l) (rescaledVelocity b l u s) -
@@ -1168,12 +1131,10 @@ private theorem gapAt_rate {L M : ℝ} (hb : 0 < b) (hl : 0 < l)
   refine (abs_sub _ _).trans ((add_le_add (he s t) (hv (τ b*s) (τ b*t))).trans_eq ?_)
   rw [← mul_sub,abs_mul,abs_of_pos (τ_pos hb),add_mul,mul_assoc]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem small_sqrt {q : ℝ} (hs : q ≤ 1/16) : √q ≤ 1/4 := by
   rw [Real.sqrt_le_iff]
   exact ⟨by norm_num,by linarith⟩
 
-omit [CriticalNS.Scale.Exponents] in
 theorem gapAt_uniform (hb : 0 < b) (hl : 0 < l) (hC : 0 ≤ C)
     (hs : η b γ ≤ 1/16) (hr : r ≤ 1)
     (he : ∀ s t, |energyAt E b (b*l) s - energyAt E b (b*l) t| ≤ √(η b γ) * |s-t|)
@@ -1188,14 +1149,12 @@ theorem gapAt_uniform (hb : 0 < b) (hl : 0 < l) (hC : 0 ≤ C)
   orbitLip window_lipschitz.choose Energy.transition_lip.choose 1 (1/4 + 4*C) 1
     primaryWindow_sq_lipschitz.choose
 
-omit [CriticalNS.Scale.Exponents] in
 theorem amplitudePrice_nonneg (hC : 0 ≤ C) : 0 ≤ amplitudePrice C := by
   have hp := Pulse.coefficient_pos orbitCount_pos CV_pos
   have hk := Energy.transition_lip.choose_spec.1
   unfold amplitudePrice orbitLip ampCost fillCost
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem orbitLip_cancel {q T K L L₀ : ℝ} (hq : 0 < q) :
     orbitLip T K (√q) L₀ q L = orbitLip T K 1 L₀ 1 L := by
   unfold orbitLip ampCost fillCost
@@ -1203,7 +1162,6 @@ private theorem orbitLip_cancel {q T K L L₀ : ℝ} (hq : 0 < q) :
   rw [Real.sqrt_one,mul_one,mul_one]
   field_simp
 
-omit [CriticalNS.Scale.Exponents] in
 theorem cellAmp_uniform {ι : Type} {d : ι → ℝ} (hd : ∀ i, 0 < d i)
     (hb : 0 < b) (ha : 0 < a) (hs : η b γ ≤ 1/16)
     (hg : ∀ t, gap (E t) a (energy u t))

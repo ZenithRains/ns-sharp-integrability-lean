@@ -140,7 +140,6 @@ private theorem physicalNorm_integral_le {C : α → ℝ} (hL : 0 < L) (hd : 0 �
         rw [physicalNorm_one_jetMass hL hd hr, ← ENNReal.ofReal_mul hD] at h₁
         exact (ENNReal.ofReal_le_ofReal_iff h₂).mp h₁
 
-
 end CriticalNS.Damped
 
 namespace CriticalNS.Rounding
@@ -427,7 +426,6 @@ theorem grouped_rounding (c : ∀ j, L j → R → ℝ) (p : ∀ j, L j → ℝ)
   simpa only [C, P, hsum] using hr
 
 end
-
 
 end CriticalNS.Rounding
 
@@ -1034,6 +1032,7 @@ private theorem commutatorScale_le (hB : 0 < B) (hd : 0 < d) (β : ℝ) :
   exact mul_le_of_le_one_right (by unfold balancedCost; positivity)
     (Real.rpow_le_one hs.le (sigma_le_one d) (by norm_num))
 
+section
 variable [CriticalNS.Scale.Exponents]
 
 theorem commutatorScale_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) :
@@ -1044,7 +1043,8 @@ theorem commutatorScale_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) :
   obtain ⟨hu, hu'⟩ := balanced_public hB hd
   exact ⟨h.trans hu, (mul_le_mul_of_nonneg_left h (inv_nonneg.mpr hd'.le)).trans hu'⟩
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem commutatorScale_interpolation (hB : 0 < B) (hd : 0 < d)
     (hP : 0 ≤ P) (hQ : 0 ≤ Q) (β : ℝ) :
     Real.sqrt B * ((P * B ^ (-β) * (d ^ 2)⁻¹ * sigma d) ^ (2/3 : ℝ) *
@@ -1061,7 +1061,6 @@ theorem commutatorScale_interpolation (hB : 0 < B) (hd : 0 < d)
 @[expose] def prefixOneConstant (B γ A W : ℝ) (hq : q < 1/4) (k : ℕ) : ℝ :=
   (normCost k).toReal * impulseConstant hq k * A * W * (B ^ (2*γ-2) + q⁻¹)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem prefixOneConstant_nonneg (hB : 0 < B) (hA : 0 ≤ A) (hW : 0 ≤ W)
     (hq : 0 < q) (hq' : q < 1/4) (γ : ℝ) (k : ℕ) :
     0 ≤ prefixOneConstant B γ A W hq' k := by
@@ -1069,7 +1068,6 @@ theorem prefixOneConstant_nonneg (hB : 0 < B) (hA : 0 ≤ A) (hW : 0 ≤ W)
   have hc := impulseConstant_pos hq' k
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
 /-- Substitute spaced heat impulses and L¹ summation. The only remaining prefix hypothesis is the signed L∞ bound,
 without taking L∞ absolute values on individual atoms beforehand. -/
 theorem TransportOn.commutator_heat_impulses (hv : TransportOn v a b)

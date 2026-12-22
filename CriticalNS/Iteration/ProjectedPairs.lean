@@ -211,9 +211,6 @@ Even without regularity of the potential outside the selection interval, the swi
 Decomposing bandwise via the realized moving operator allows spatial estimates to be applied directly at every instant.
 -/
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale CriticalNS.Scheme MeasureTheory Set
 open scoped Real
 
@@ -221,13 +218,11 @@ variable {D R d b ℓ P Q c a q α β T t : ℝ} {n k : ℕ} {E : ℝ → ℝ}
 
 namespace Fourier
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem spatialGradient_null (D : ℝ) : spatialGradient D 0 = 0 := by
   have hs : SmoothSlice 0 := fun _ => contDiff_const
   funext x
   simpa only [zero_smul,Pi.zero_apply] using spatialGradient_smul hs D 0 x
 
-omit [CriticalNS.Scale.Exponents] in
 theorem LocalizedBounds.zero (hd : 0 < d) (hp : 0 ≤ P) (hq : 0 ≤ Q) (D : ℝ) :
     LocalizedBounds D d P Q 0 := by
   have hs : SmoothSlice 0 := fun _ => contDiff_const
@@ -238,7 +233,6 @@ theorem LocalizedBounds.zero (hd : 0 < d) (hp : 0 ≤ P) (hq : 0 ≤ Q) (D : ℝ
   · simpa [spatialGradient_null] using div_nonneg hq hd.le
   simpa [physicalLaplace_zero,physicalL1] using div_nonneg hq (sq_nonneg d)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem projected_top {W : Bands D ℓ → Slice} {u : Slice}
     (hD : 0 < D) (hℓ : 0 < ℓ) (hb : 0 < b) (hr : ℓ ≤ R) (hp : 0 ≤ P)
     (he : u = ∑ i, W i)
@@ -253,6 +247,8 @@ private theorem projected_top {W : Bands D ℓ → Slice} {u : Slice}
 end Fourier
 
 namespace Scale
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem projected_off (n : ℕ) (hE : LipEnergy E) (hc : 0 < c)
     (hsmall : c * √(1+supEnergy E) < 1/40) (hb : 0 < b) (ha : 0 < a)
@@ -272,6 +268,7 @@ end Scale
 
 namespace Damped.TimeCorrection
 
+variable [CriticalNS.Scale.Exponents]
 variable {ρ J : ℝ} {v : Velocity} {hD : 0 < D} {F G : ℝ → Residual}
   {V X Y : Bands D (wavelength D k) → Velocity}
 
@@ -317,6 +314,9 @@ private theorem projected_bands (h : TimeCorrection hD k b ρ P Q J α β v F G 
   exact LocalizedBounds.zero (lt_min hd hR) (mul_nonneg
     (loczPeakCost_nonneg hℓ (wavelength_le hD.le k) hp hK) (bandPeak_pos hb hd).le)
     (mul_nonneg (loczMassCost_nonneg D ℓ P hh hK) (localMass_pos hb hR hd).le) D
+
+variable (pace : Pace)
+
 private theorem projected_bands_step {N : ℕ} (h : TimeCorrection hD k (pace.B N n) ρ P Q J α β v F G V X Y)
     (hE : LipEnergy E) (hc : 0 < c) (hsmall : c * √(1+supEnergy E) < 1/40)
     (heq : D = 1/pace.L (1+supEnergy E) γ₁ N n)
@@ -430,7 +430,6 @@ private theorem sum_mul_sigma_le (hD : 0 < D) (hR : 1 ≤ R) (hr : 0 < r)
     exact (Finset.sum_le_sum_of_subset_of_nonneg hsub (fun i _ _ => (wavelength_pos hD i).le)).trans
       ((sum_middle hD hr zero_le_one).trans_eq (by norm_num))
   exact (add_le_add ht (hs.trans hc)).trans_eq (by ring)
-variable [CriticalNS.Scale.Exponents]
 
 @[expose] def clipMass (b R d P Q : ℝ) :=
   min (Q * bandMass b d) (π*4/3*P * (R^3 * bandPeak b d))
@@ -438,20 +437,17 @@ variable [CriticalNS.Scale.Exponents]
 @[expose] def clipSeries (D ℓ b R P Q : ℝ) (j : ℕ) :=
   ∑ i : Bands D ℓ, clipMass b R (wavelength D i) P Q / (min (wavelength D i) R)^j
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem clipMass_nonneg (hb : 0 < b) (hR : 0 < R) (hd : 0 < d) (hp : 0 ≤ P) (hq : 0 ≤ Q) :
     0 ≤ clipMass b R d P Q :=
   le_min (mul_nonneg hq (bandMass_pos hb hd).le)
     (mul_nonneg (by positivity) (mul_nonneg (by positivity) (bandPeak_pos hb hd).le))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem clipSeries_nonneg (hD : 0 < D) (hb : 0 < b) (hR : 0 < R)
     (hp : 0 ≤ P) (hq : 0 ≤ Q) (ℓ : ℝ) (j : ℕ) :
     0 ≤ clipSeries D ℓ b R P Q j :=
   Finset.sum_nonneg fun i _ => div_nonneg (clipMass_nonneg hb hR (wavelength_pos hD i) hp hq)
     (pow_nonneg (lt_min (wavelength_pos hD _) hR).le _)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem clipSeries_bound (hD : 0 < D) (hℓ : 0 < ℓ) (hℓR : ℓ ≤ R) (hb : 0 < b)
     (hp : 0 ≤ P) (Q : ℝ) (j : ℕ) :
     clipSeries D ℓ b R P Q j ≤
@@ -481,7 +477,6 @@ private theorem clipSeries_bound (hD : 0 < D) (hℓ : 0 < ℓ) (hℓR : ℓ ≤ 
   norm_num
   field_simp
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem clipSeries_one (hD : 0 < D) (hℓ : 0 < ℓ) (hℓR : ℓ ≤ R) (hb : 0 < b)
     (hR : 1 ≤ R) (hp : 0 ≤ P) (hq : 0 ≤ Q) :
     clipSeries D ℓ b R P Q 1 ≤
@@ -493,7 +488,6 @@ private theorem clipSeries_one (hD : 0 < D) (hℓ : 0 < ℓ) (hℓR : ℓ ≤ R)
   refine add_le_add (mul_le_mul_of_nonneg_left (le_trans (le_of_eq ?_) h) (by positivity)) le_rfl
   exact Finset.sum_congr rfl fun i _ => by have := wavelength_pos hD i; field_simp
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem clipSeries_two (hD : 0 < D) (hℓR : ℓ ≤ R) (hb : 0 < b)
     (hr : 0 < r) (hr₁ : r ≤ 1) (hrℓ : r ≤ ℓ) (hp : 0 ≤ P) (hq : 0 ≤ Q) :
     clipSeries D ℓ b R P Q 2 ≤
@@ -642,22 +636,22 @@ directly as a second-order differential operator avoids the logarithmic factor o
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Damped CriticalNS.Fourier Chart Radial Bogovskii Rotations Scale CriticalNS.Scheme MeasureTheory Set
 open scoped Real
 
 variable {D R d b ℓ P Q c a q α β T t g : ℝ} {n k : ℕ} {E : ℝ → ℝ}
 
-namespace Fourier
-
-omit [CriticalNS.Scale.Exponents] in
-private theorem RawCut.leray_laplace_smul {u : Slice} (h : RawCut D d P Q u)
+private theorem Fourier.RawCut.leray_laplace_smul {u : Slice} (h : Fourier.RawCut D d P Q u)
     (hD : 0 < D) (hg : |g| ≤ 1) :
     physicalL1 D (physicalLaplace D (g • leray u)) ≤ 9 * Q / d^2 := by
   have he : physicalLaplace D (g • leray u) = g • physicalLaplace D (leray u) := by
     rw [physicalLaplace,laplacianSlice_smul (smooth_leray h.smooth),smul_comm,physicalLaplace]
   rw [he,physicalL1_smul_eq]
   exact (mul_le_of_le_one_left (physicalL1_nonneg hD _) hg).trans (h.leray_laplace hD)
+
+variable [CriticalNS.Scale.Exponents]
+
+namespace Fourier
 
 @[expose] def activeJet (n : ℕ) := rawJetMax (layerCutCost n 13 17) curlMassFactor
 
@@ -836,13 +830,16 @@ Both long-wavelength tails retain an extra inverse radius.
 
 section
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open Damped CriticalNS.Fourier Chart Radial Bogovskii Filter
 open scoped Real
 
 variable {N n : ℕ} {D ℓ R P Q A X Y : ℝ}
+
+@[expose] def volumeTail (X : ℝ) := 8/7 * (π*4/3*X)
+
+private theorem volumeTail_nonneg (hx : 0 ≤ X) : 0 ≤ volumeTail X := by unfold volumeTail; positivity
+
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def massJetBase := rawJetMax Radial.cost curlMassFactor * refLayerScale^3
 
@@ -864,6 +861,13 @@ private theorem activeJet_depth (hN : 2 ≤ N) (hℓ : 0 < ℓ) (hD : ℓ ≤ D)
     rawMassCost D ℓ * activeJet n ≤ loczMassBase * A * refLayerScale^3 * m N n^10 := by
   simpa only [loczMassCost,mul_zero,max_eq_left zero_le_one,mul_one,activeJet]
     using loczMassCost_scale hN hℓ hD ha 0 zero_le_one
+
+@[expose] def gradientMain (A Y : ℝ) := loczMassBase * A * refLayerScale^3 * (Y * (2+A))
+@[expose] def gradientTail (A X : ℝ) := loczMassBase * A * refLayerScale^3 * volumeTail X
+@[expose] def laplaceMain (Y : ℝ) := 9 * massJetBase * (Y * (3+γ₂/Real.log 2))
+@[expose] def laplaceTail (X : ℝ) := 9 * massJetBase * volumeTail X
+
+variable (pace : Pace)
 
 private theorem gradient_count (hm : 1 ≤ m N n) (hR : 0 < R) (hr : R ≤ D)
     (ha : lerayDepth D (η (pace.B N n) γ₂) ≤ A * m N n^4) :
@@ -887,11 +891,6 @@ private theorem laplace_count (hm : 1 ≤ m N n) :
   exact div_le_div_of_nonneg_right
     (mul_le_mul_of_nonneg_left (pace.log_B_le N n) (γ₁_pos.trans γ₁_lt_γ₂).le)
     (Real.log_nonneg (by norm_num))
-
-@[expose] def volumeTail (X : ℝ) := 8/7 * (π*4/3*X)
-
-omit [CriticalNS.Scale.Exponents] in
-private theorem volumeTail_nonneg (hx : 0 ≤ X) : 0 ≤ volumeTail X := by unfold volumeTail; positivity
 
 private theorem clipSeries_scale (hm : 1 ≤ m N n)
     (hR : 1 ≤ R) (hr : R ≤ D) (hℓ : η (pace.B N n) γ₂ ≤ ℓ) (hℓR : ℓ ≤ R)
@@ -927,11 +926,6 @@ private theorem clipSeries_scale (hm : 1 ≤ m N n)
   refine (clipSeries_two hD hℓR hb hmin hmin₁ hℓ hp hq).trans
     (add_le_add ?_ (div_le_div_of_nonneg_right hv (sq_nonneg _)))
   exact (mul_le_mul hg (laplace_count (pace := pace) hm) (by positivity) (by positivity)).trans_eq (by ring)
-
-@[expose] def gradientMain (A Y : ℝ) := loczMassBase * A * refLayerScale^3 * (Y * (2+A))
-@[expose] def gradientTail (A X : ℝ) := loczMassBase * A * refLayerScale^3 * volumeTail X
-@[expose] def laplaceMain (Y : ℝ) := 9 * massJetBase * (Y * (3+γ₂/Real.log 2))
-@[expose] def laplaceTail (X : ℝ) := 9 * massJetBase * volumeTail X
 
 private theorem projected_derivatives_scale (hN : 2 ≤ N)
     (hR : 1 ≤ R) (hr : R ≤ D) (hℓ : η (pace.B N n) γ₂ ≤ ℓ) (hℓR : ℓ ≤ R)
@@ -977,13 +971,23 @@ without incurring an extra wavelength count.
 
 section
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Radial MeasureTheory Set Filter
 open scoped Real
 
 variable {N n : ℕ} {E : ℝ → ℝ} {d g T U p c κ A C R b x ε : ℝ}
+
+private theorem derivative_absorb {B F : ℝ} {i : ℕ} (hx : 1 ≤ x) (hb : 0 < b) (hR : 1 ≤ R)
+    (hε : 0 ≤ ε) (hB : B ≤ ε * √b) (hF : F ≤ A*x^i*√b + B/R) :
+    F ≤ (A+ε)*x^i*√b := by
+  have h := mul_le_mul_of_nonneg_right (le_mul_of_one_le_right hε (one_le_pow₀ hx (n := i)))
+    (Real.sqrt_nonneg b)
+  rw [add_mul,add_mul]
+  refine hF.trans (add_le_add le_rfl ?_)
+  exact ((div_le_div_of_nonneg_right hB (zero_le_one.trans hR)).trans
+    (div_le_self (by positivity) hR)).trans h
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 theorem step_domain (d g : ℝ) (N n : ℕ) :
     1/pace.L d g N n = pace.B N n / pace.δ d g N n := by
@@ -1014,17 +1018,6 @@ private theorem eventual_tail_sqrt (hC : 0 ≤ C) (hε : 0 < ε) (j : ℕ) :
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right hh.le (Real.sqrt_nonneg _))
   rw [mul_assoc _ (pace.B N n ^ (-(2:ℝ))),Real.sqrt_eq_rpow,← Real.rpow_add hb,τ_rpow hb]
   norm_num
-
-omit [CriticalNS.Scale.Exponents] in
-private theorem derivative_absorb {B F : ℝ} {i : ℕ} (hx : 1 ≤ x) (hb : 0 < b) (hR : 1 ≤ R)
-    (hε : 0 ≤ ε) (hB : B ≤ ε * √b) (hF : F ≤ A*x^i*√b + B/R) :
-    F ≤ (A+ε)*x^i*√b := by
-  have h := mul_le_mul_of_nonneg_right (le_mul_of_one_le_right hε (one_le_pow₀ hx (n := i)))
-    (Real.sqrt_nonneg b)
-  rw [add_mul,add_mul]
-  refine hF.trans (add_le_add le_rfl ?_)
-  exact ((div_le_div_of_nonneg_right hB (zero_le_one.trans hR)).trans
-    (div_le_self (by positivity) hR)).trans h
 
 theorem eventual_projected_derivatives (hE : LipEnergy E) (hc : 0 < c)
     (hsmall : c * √(1+supEnergy E) < 1/40)

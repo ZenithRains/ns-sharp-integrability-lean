@@ -26,7 +26,6 @@ Monograph chapter `CriticalNS.Correction.LayerMisfits` consolidating 12 topologi
 public section
 noncomputable section
 
-
 namespace CriticalNS.Fourier
 
 /-!
@@ -860,7 +859,6 @@ theorem layerCut_jet [CriticalNS.Scale.Exponents] (n : ℕ) (hR : 0 < R) (hD : R
       (by rw [layer_gap]; exact layer_small n hR hD (hi.trans hij.le) hj) l x
 
 end Fourier
-
 
 end CriticalNS
 

@@ -199,7 +199,6 @@ theorem weighted_bernstein_band {h Q A : ℝ} {p : ℕ} {f : Torus → ℝ}
   have h₂ := mul_le_mul_of_nonneg_left h₁ (pow_pos hQ' l.length).le
   rwa [← mul_assoc, ← mul_pow, mul_div_cancel₀ _ hQ'.ne', ← mul_assoc] at h₂
 
-
 end CriticalNS.Fourier
 
 namespace CriticalNS.Damped
@@ -576,7 +575,6 @@ theorem measurePreserving_of_variation (μ : Measure E) [μ.IsAddHaarMeasure]
   rw [det_eq_of_trace_zero hS (hJ x) (htr x) hs ht, hinit,
     show (ContinuousLinearMap.id ℝ E).det = 1 from LinearMap.det_id, abs_one]
 
-
 end CriticalNS.Flow
 
 namespace CriticalNS.Hill
@@ -721,7 +719,6 @@ theorem k_nonneg (x : Vec) : 0 ≤ k x := mul_nonneg (by norm_num) (le_max_left 
 theorem norm_input (hξ : ‖ξ‖ = 1) (x : Vec) : ‖input ξ x‖ = k x := by
   rw [input, norm_smul, hξ, mul_one, Real.norm_of_nonneg (k_nonneg x)]
 
-
 end CriticalNS.Hill
 
 namespace CriticalNS.Scheme
@@ -796,7 +793,6 @@ theorem seed_band {ξ : Vec} (h : 4 ≤ ‖ξ‖) : 𝓕 (fun y => (seed y : ℂ
   rw [neg_neg, ← SchwartzMap.fourierInv_coe, FourierTransform.fourierInv_fourier_eq] at he
   rw [← he]
   exact seedSpectrum_zero (by rwa [norm_neg])
-
 
 end CriticalNS.Scheme
 
@@ -1406,7 +1402,6 @@ theorem decayWeight_smooth (n : ℕ) : ContDiff ℝ ∞ (fun u : Vec => decayWei
   simp only [decayWeight, Fin.prod_univ_three]
   exact ((h 0).mul (h 1)).mul (h 2)
 
-
 end CriticalNS.Scheme
 
 namespace CriticalNS.Damped
@@ -1569,7 +1564,6 @@ theorem characteristic_estimate {A : ℝ} (hst : s ≤ t)
 
 end Along
 
-
 end CriticalNS.Damped
 
 namespace CriticalNS.Scheme
@@ -1646,6 +1640,5 @@ theorem decayWeight_integrable {n : ℕ} (hn : 3 < 2*n) :
   rw [Real.norm_of_nonneg (decayWeight_pos z _).le, Real.rpow_neg (by positivity),
     Real.rpow_natCast, ← div_eq_mul_inv]
   exact decayWeight_norm_bound _ _
-
 
 end CriticalNS.Scheme

@@ -28,13 +28,13 @@ namespace CriticalNS.Fourier
 Logarithms and inverse layer widths are accounted for separately. The inverse relative width of layers 13 through 17 is exactly 20(n+1)(n+2).
 -/
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
 open Scale Bogovskii Radial
 open scoped Real
 
 variable {D ℓ i j P Q : ℝ} {N n : ℕ}
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 theorem layerFactor_ref_sharp (hN : 2 ≤ N) (n : ℕ) :
     layerFactor n 13 17 ≤ refLayerScale * m N n ^ shellExp := by
@@ -59,14 +59,14 @@ theorem layerFactor_ref_scale (hN : 2 ≤ N) (n : ℕ) :
     (Real.rpow_le_rpow_of_exponent_le hm (by push_cast; exact shellExp_le_two))
     refLayerScale_pos.le
 
+end
+
 @[expose] def lerayDepth (D ℓ : ℝ) := 1 + Real.log (D/ℓ) / Real.log 2
 
-omit [CriticalNS.Scale.Exponents] in
 theorem lerayDepth_ge_one (hℓ : 0 < ℓ) (hℓD : ℓ ≤ D) : 1 ≤ lerayDepth D ℓ :=
   le_add_of_nonneg_right (div_nonneg (Real.log_nonneg ((one_le_div hℓ).mpr hℓD))
     (Real.log_nonneg (by norm_num)))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem lerayDepth_dyadic (hD : 0 < D) (k : ℕ) :
     lerayDepth D (D/2^k) = (k:ℝ)+1 := by
   have h := Real.log_pos (by norm_num : (1:ℝ) < 2)
@@ -75,11 +75,9 @@ private theorem lerayDepth_dyadic (hD : 0 < D) (k : ℕ) :
 
 @[expose] def lerayJetBase (c : ℝ) := lerayBandCost + 2*c*curlBandCost
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem lerayJetBase_nonneg {c : ℝ} (hc : 0 ≤ c) : 0 ≤ lerayJetBase c :=
   add_nonneg lerayBandCost_nonneg (mul_nonneg (by positivity) curlBandCost_nonneg)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem lerayJetLog_depth (hℓ : 0 < ℓ) (hℓD : ℓ ≤ D) {c : ℝ} (hc : 0 ≤ c) :
     lerayJetLog D ℓ c ≤ lerayJetBase c * lerayDepth D ℓ := by
   rw [lerayJetBase,add_mul,mul_comm lerayBandCost]
@@ -90,29 +88,28 @@ private theorem lerayJetLog_depth (hℓ : 0 < ℓ) (hℓD : ℓ ≤ D) {c : ℝ}
 
 @[expose] def loczMassBase := max 9 (3 * lerayJetBase 3) * rawJetMax Radial.cost curlMassFactor
 
-omit [CriticalNS.Scale.Exponents] in
 theorem loczPeakBase_nonneg : 0 ≤ loczPeakBase :=
   mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) (lerayJetBase_nonneg (Real.sqrt_nonneg _)))
     (rawJetMax_nonneg cost_nonneg curlTopFactor_nonneg)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem loczMassBase_nonneg : 0 ≤ loczMassBase :=
   mul_nonneg (le_max_of_le_left (by norm_num)) (rawJetMax_nonneg cost_nonneg curlMassFactor_nonneg)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem rawPeakCost_depth (hℓ : 0 < ℓ) (hℓD : ℓ ≤ D) :
     rawPeakCost D ℓ ≤ √3 * lerayJetBase (√6) * lerayDepth D ℓ := by
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left (lerayJetLog_depth hℓ hℓD (Real.sqrt_nonneg _))
     (Real.sqrt_nonneg _)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem rawMassCost_depth (hℓ : 0 < ℓ) (hℓD : ℓ ≤ D) :
     rawMassCost D ℓ ≤ max 9 (3 * lerayJetBase 3) * lerayDepth D ℓ := by
   have h := lerayDepth_ge_one hℓ hℓD
   rw [max_mul_of_nonneg _ _ (zero_le_one.trans h),mul_assoc]
   exact max_le_max (le_mul_of_one_le_right (by norm_num) h)
     (mul_le_mul_of_nonneg_left (lerayJetLog_depth hℓ hℓD (by norm_num)) (by norm_num))
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 private theorem loczPeakCost_layer (n : ℕ) (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20)
     (hℓ : 0 < ℓ) (hℓD : ℓ ≤ D) (hP : 0 ≤ P) :
@@ -183,12 +180,14 @@ Cross-energies among prior pulses, new pulses, and corrections. Far-field constr
 The preliminary bound retains the kernel width, the geometric ratio, and the actual pulse count.
 -/
 
-variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale
 open scoped Real
 
 variable {l r s b d A B P Q S F G M γ C D : ℝ} {K : Hill.Kernel}
   {ξ : Vec} {u v z : Slice} {x y : Torus}
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 theorem core_gap_of_radius (hb : 0 < b) (hr : 0 < r) (hK : K.rOut ≤ 1)
     (hr' : r ≤ C*b^(-1+γ/3)) (hg : 4*C ≤ b^(1-separationExp-γ/3)) :
@@ -202,7 +201,8 @@ theorem core_gap_of_radius (hb : 0 < b) (hr : 0 < r) (hK : K.rOut ≤ 1)
     ring
   linarith [mul_le_mul_of_nonneg_left hK hr.le]
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem small_profile_of_radius (hl : 0 < l) (hr : 0 < r) (hb : 0 < b)
     (hl' : l ≤ D/b) (hr' : r ≤ C*b^(-1+γ/3)) (hg : 100*(D*C) ≤ b^(2-γ/3)) :
     l*r ≤ 1/100 := by
@@ -217,6 +217,8 @@ theorem small_profile_of_radius (hl : 0 < l) (hr : 0 < r) (hb : 0 < b)
   have he := mul_le_mul_of_nonneg_right hg (Real.rpow_pos_of_pos hb (-2+γ/3)).le
   rw [← Real.rpow_add hb, show 2-γ/3+(-2+γ/3) = 0 by ring, Real.rpow_zero] at he
   linarith
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem prior_on_core (hl : 0 < l) (hb : 0 < b)
     (hs : 0 < s) (hs' : l*s ≤ 1/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1)
@@ -355,17 +357,23 @@ Prior-field data and the two classes of active bands for the localized advection
 whereas global masses and gradients consume only the B^(1/2) factor supplied by the Laplacian mass.
 -/
 
-variable [CriticalNS.Scale.Exponents]
 open Set MeasureTheory Chart Radial Damped Scale CriticalNS.Scheme HarmonicMean
 open scoped Real
 
 variable {D R B C d P Q : ℝ} {n : ℕ} {u v z : Slice}
 
 @[expose] def innerOldCost (C : ℝ) := √(π * 4/3 * C)
+section
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def outerOldCost (n : ℕ) (C : ℝ) := outerConstant n * √C
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem innerOldCost_nonneg (C : ℝ) : 0 ≤ innerOldCost C := Real.sqrt_nonneg _
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 theorem outerOldCost_nonneg (n : ℕ) (C : ℝ) : 0 ≤ outerOldCost n C :=
   mul_nonneg (outerConstant_nonneg n) (Real.sqrt_nonneg _)
@@ -398,7 +406,8 @@ private theorem advectionBase_of_energy (n : ℕ) (hR : 0 < R) (hr : R ≤ D/40)
     rw [Real.sqrt_div hc]
     simp only [outerOldCost,div_eq_mul_inv,mul_assoc]
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem band_unprojected (hD : 0 < D) (hd : 0 < d) (hB : 0 < B)
     (hP : 0 ≤ P) (hQ : 0 ≤ Q) (h : VelocityBounds D d B P Q z) :
     LocalizedBounds D d (P * bandPeak B d) (Q * bandMass B d) z where
@@ -413,12 +422,13 @@ theorem band_unprojected (hD : 0 < D) (hd : 0 < d) (hB : 0 < B)
     ((h.gradient_one hD hd hQ).trans_eq (by rw [bandMass]; field_simp))
   laplace := (h.laplace_one hD hd hQ).trans_eq (by rw [bandMass]; field_simp)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem band_localized_small (hh : LocalizedBand D R B d P Q u) (hd : 0 < d) (hdR : d ≤ R)
     (hQ : 0 ≤ Q) : LocalizedBounds D d (P * bandPeak B d) (Q * bandMass B d) u := by
   unfold LocalizedBand at hh
   rw [min_eq_left hdR] at hh
   exact hh.mono hd le_rfl (mul_le_mul_of_nonneg_left (min_le_left _ _) hQ)
+
+variable [CriticalNS.Scale.Exponents]
 
 theorem advectionBase_of_shell (n : ℕ) (hR : 0 < R) (hr : R ≤ D/40) (hb : 0 < B)
     {E : ℝ → ℝ} {a c t : ℝ} (hE : LipEnergy E) (hc : 0 < c)
@@ -517,6 +527,7 @@ private theorem rotated_core_bound (he : Equivariant u) {x : Torus}
   have hb := h _ (hx.trans_lt ht)
   rwa [he, LinearIsometryEquiv.norm_map] at hb
 
+section
 variable [CriticalNS.Scale.Exponents]
 
 theorem orbit_family_energy (hl : 0 < l) (hb : 1 ≤ b) (hl' : l ≤ D/b)
@@ -544,7 +555,8 @@ theorem orbit_family_energy (hl : 0 < l) (hb : 1 ≤ b) (hl' : l ≤ D/b)
     hsep hu he.integral_eq_zero hud ?_
   exact fun p hp => rotated_core_bound he (hF p.1 (copies_mem.mp hp)) p.2
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem copies_count (hI : I.card ≤ 4) : (copies I).card ≤ 96 := by
   rw [copies_card]
   omega
@@ -559,11 +571,13 @@ namespace CriticalNS.Fourier
 Inner-ball, outer-region, and global products for active bands, keeping the separate derivative losses in R, d, and h.
 -/
 
-variable [CriticalNS.Scale.Exponents]
 open Set MeasureTheory Chart Radial Damped Scale HarmonicMean
 open scoped Real
 
 variable {D R B C d h P Q M : ℝ} {n : ℕ} {v w z : Slice}
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def advVelocity (n : ℕ) := innerVelocityFactor jetLeading * (zeta n)⁻¹^3
 @[expose] def advGradient (n : ℕ) := innerGradientFactor jetLeading * (zeta n)⁻¹^4
@@ -576,31 +590,30 @@ private theorem advGradient_nonneg (n : ℕ) : 0 ≤ advGradient n :=
   mul_nonneg (innerGradientFactor_nonneg jetLeading_nonneg)
     (pow_nonneg (inv_nonneg.mpr (zeta_pos _).le) _)
 
+end
+
 abbrev advLocal (B R d : ℝ) := (√B)⁻¹ * bandMass B d / R
 abbrev advDrift (B R d : ℝ) := √B * bandMass B d / R^2
 abbrev advShort (B R d : ℝ) := advLocal B R d + advDrift B R d
 abbrev advFar (B R d : ℝ) := advLocal B R d * (1+d⁻¹)
 abbrev advLong (B R d : ℝ) := √B * R^2 * bandPeak B d
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem advLocal_nonneg (hb : 0 < B) (hr : 0 < R) (hd : 0 < d) : 0 ≤ advLocal B R d :=
   div_nonneg (mul_nonneg (by positivity) (bandMass_pos hb hd).le) hr.le
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem advDrift_nonneg (hb : 0 < B) (R : ℝ) (hd : 0 < d) : 0 ≤ advDrift B R d :=
   div_nonneg (mul_nonneg (Real.sqrt_nonneg _) (bandMass_pos hb hd).le) (sq_nonneg _)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem advShort_nonneg (hb : 0 < B) (hr : 0 < R) (hd : 0 < d) : 0 ≤ advShort B R d :=
   add_nonneg (advLocal_nonneg hb hr hd) (advDrift_nonneg hb _ hd)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem advFar_nonneg (hb : 0 < B) (hr : 0 < R) (hd : 0 < d) : 0 ≤ advFar B R d :=
   mul_nonneg (advLocal_nonneg hb hr hd) (by positivity)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem advLong_nonneg (hb : 0 < B) (R : ℝ) (hd : 0 < d) : 0 ≤ advLong B R d :=
   mul_nonneg (by positivity) (bandPeak_pos hb hd).le
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem AdvectionBase.inner_exact (V : AdvectionBase n D R B C v)
     (hR : 0 < R) (hr : R ≤ D/40)
@@ -677,7 +690,6 @@ namespace CriticalNS.Scale
 Total price of the nonlinear commutator derived from bandwise estimates where the two effective ranges overlap. The cutoff X may be adjusted with the two-sided constants, while inner-ball and outer-region coefficients are kept separate.
 -/
 
-variable [CriticalNS.Scale.Exponents]
 open Set Filter
 open scoped Topology NNReal
 
@@ -690,7 +702,6 @@ variable {b d D R I O G X : ℝ}
 @[expose] def switchSum (b R I O G X : ℝ) :=
   2 * ((I * (1/R + b/R^2) + 2*O/R) * X) + 8/7 * (G * (b⁻¹*R^2 / X^3))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem switchCost_nonneg (hb : 0 < b) (hr : 0 < R) (hd : 0 < d)
     (hi : 0 ≤ I) (ho : 0 ≤ O) (hg : 0 ≤ G) (X : ℝ) :
     0 ≤ switchCost b R I O G X d := by
@@ -699,21 +710,18 @@ private theorem switchCost_nonneg (hb : 0 < b) (hr : 0 < R) (hd : 0 < d)
   · exact add_nonneg (mul_nonneg hi (advShort_nonneg hb hr hd)) (mul_nonneg ho (advFar_nonneg hb hr hd))
   exact mul_nonneg hg (advLong_nonneg hb R hd)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem advection_far_exact (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
     advFar b R d = d / R * (d * sigma d + sigma d) := by
   have hp := Real.sqrt_pos.mpr hb
   unfold advFar advLocal bandMass
   field_simp
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem advection_far_linear (hb : 0 < b) (hr : 0 < R) (hd : 0 < d) :
     advFar b R d ≤ 2*d/R := by
   rw [advection_far_exact hb hr hd, mul_div_assoc, mul_comm 2]
   exact mul_le_mul_of_nonneg_left (by linarith [sigma_le_one d,mul_sigma_le_one hd])
     (by positivity)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem advection_short_linear (hb : 0 < b) (hr : 0 < R) (hd : 0 < d)
     (hi : 0 ≤ I) (ho : 0 ≤ O) :
     I * advShort b R d + O * advFar b R d ≤
@@ -722,7 +730,6 @@ private theorem advection_short_linear (hb : 0 < b) (hr : 0 < R) (hd : 0 < d)
     (mul_le_mul_of_nonneg_left (advection_far_linear hb hr hd) ho)).trans_eq ?_
   ring
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem switch_sum (hb : 0 < b) (hr : 0 < R) (hD : 0 < D)
     (hi : 0 ≤ I) (ho : 0 ≤ O) (hg : 0 ≤ G) (hx : 0 < X) (J : Finset ℕ) :
     (∑ i ∈ J, switchCost b R I O G X (wavelength D i)) ≤ switchSum b R I O G X := by
@@ -757,7 +764,6 @@ private theorem switch_sum (hb : 0 < b) (hr : 0 < R) (hD : 0 < D)
 @[expose] def advCost (b R I O G : ℝ) :=
   advFactor b R I O G * ((R+b)^((3:ℝ)/4) / (R*b^((1:ℝ)/4)))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem switch_balanced (hb : 0 < b) (hr : 0 < R) (I O G : ℝ) :
     switchSum b R I O G (advSwitch b R) = advCost b R I O G := by
   obtain ⟨_,hp,hq,_⟩ := balance_crossing hb hr (d := 1) zero_lt_one
@@ -770,11 +776,9 @@ private theorem switch_balanced (hb : 0 < b) (hr : 0 < R) (I O G : ℝ) :
   rw [hf, mul_assoc (I + _), ← hp, hq]
   ring
 
-omit [CriticalNS.Scale.Exponents] in
 theorem advFactor_nonneg (hb : 0 < b) (hr : 0 < R) (hi : 0 ≤ I) (ho : 0 ≤ O) (hg : 0 ≤ G) :
     0 ≤ advFactor b R I O G := by unfold advFactor; positivity
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem advFactor_upper (hb : 0 < b) (hr : 0 < R) (ho : 0 ≤ O) (I G : ℝ) :
     advFactor b R I O G ≤ 2 * (I + 2*O) + 8/7 * G := by
   have h : 2*O*R/(R+b) ≤ 2*O := by
@@ -783,7 +787,6 @@ private theorem advFactor_upper (hb : 0 < b) (hr : 0 < R) (ho : 0 ≤ O) (I G : 
   unfold advFactor
   linarith
 
-omit [CriticalNS.Scale.Exponents] in
 theorem advCost_active {κ : ℝ} (hb : 0 < b) (hk : 0 < κ) (hr : κ*b ≤ R)
     (hi : 0 ≤ I) (ho : 0 ≤ O) (hg : 0 ≤ G) :
     advCost b R I O G ≤ (2*(I + 2*O) + 8/7 * G) *
@@ -792,7 +795,6 @@ theorem advCost_active {κ : ℝ} (hb : 0 < b) (hk : 0 < κ) (hr : κ*b ≤ R)
   exact mul_le_mul (advFactor_upper hb hr' ho I G) (active_crossing_bound hb hk hr)
     (by positivity) (by positivity)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem switch_bands {ℓ : ℝ} (hb : 0 < b) (hr : 0 < R) (hD : 0 < D)
     (hi : 0 ≤ I) (ho : 0 ≤ O) (hg : 0 ≤ G) :
     (∑ w : Bands D ℓ, switchCost b R I O G (advSwitch b R) (wavelength D w)) ≤
@@ -815,7 +817,9 @@ Two independent prices for the energy error, neither incurring the dual cost of 
 
 section
 
+section
 variable [CriticalNS.Scale.Exponents]
+
 @[expose] def energyShortCost (n : ℕ) (C Q Q' : ℝ) :=
   innerOldCost C * advVelocity n * Q + (Q'+Q) * outerOldCost n C
 
@@ -826,7 +830,8 @@ theorem energyShortCost_nonneg (n : ℕ) (C : ℝ) {Q Q' : ℝ} (hQ : 0 ≤ Q) (
   add_nonneg (mul_nonneg (mul_nonneg (innerOldCost_nonneg _) (advVelocity_nonneg _)) hQ)
     (mul_nonneg (add_nonneg hQ' hQ) (outerOldCost_nonneg _ _))
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem energyLongCost_nonneg {D R P P' : ℝ} (hR : 0 < R) (hr : R ≤ D)
     (hP : 0 ≤ P) (hP' : 0 ≤ P') : 0 ≤ energyLongCost D R P P' :=
   mul_nonneg (localVelocityCost_nonneg hR hr) (add_nonneg hP' hP)
@@ -1130,11 +1135,13 @@ and provide a price compatible with both residual norms.
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Set MeasureTheory Chart Radial Damped Scale
 open scoped Real RealInnerProductSpace
 
 variable {D R B C d h P Q P' Q' M : ℝ} {n : ℕ} {v w z : Slice}
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 theorem AdvectionBase.energy_short_exact (V : AdvectionBase n D R B C v)
     (hR : 0 < R) (hr : R ≤ D/40)
@@ -1166,7 +1173,8 @@ theorem AdvectionBase.energy_long_exact (V : AdvectionBase n D R B C v)
   (mixMass_sub_le D univ V.smooth W.smooth Z.smooth).trans
     ((add_le_add (V.large_exact hD hR W).1 (V.large_exact hD hR Z).1).trans_eq (by ring))
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem locen {ι : Type*} [Fintype ι] (D : ℝ) (hv : SmoothSlice v)
     {Z W : ι → Slice} (hz : ∀ i, SmoothSlice (Z i)) (hw : ∀ i, SmoothSlice (W i)) :
     |∫ x, ⟪v x, (∑ i, W i) x⟫ ∂boxVolume D⁻¹| ≤

@@ -23,7 +23,6 @@ Monograph chapter `CriticalNS.Results.Nonuniqueness` consolidating 6 topological
 public section
 noncomputable section
 
-
 namespace CriticalNS
 
 /-!

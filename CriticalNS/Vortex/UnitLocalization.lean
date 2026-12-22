@@ -18,7 +18,6 @@ Monograph chapter `CriticalNS.Vortex.UnitLocalization` consolidating 7 topologic
 public section
 noncomputable section
 
-
 namespace CriticalNS.Fourier
 
 /-!

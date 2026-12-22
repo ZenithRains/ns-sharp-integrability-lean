@@ -36,6 +36,7 @@ theorem adv_m_ge_one (hN : 2 ≤ N) (n : ℕ) : 1 ≤ m N n := by
   have h : (2:ℝ) ≤ N := by exact_mod_cast hN
   exact le_add_of_le_of_nonneg (by linarith) (Nat.cast_nonneg n)
 
+section
 variable [CriticalNS.Scale.Exponents]
 
 private theorem inv_zeta_scale (hN : 2 ≤ N) (n : ℕ) : (zeta n)⁻¹ ≤ zetaFactor * m N n ^ 2 := by
@@ -107,15 +108,15 @@ private theorem outerOldCost_scale (hN : 2 ≤ N) (n : ℕ) (C : ℝ) :
   unfold advOutsideBase
   ring
 
+end
+
 @[expose] def advGlobalBase :=
   4/3 * kernelMoment (greenProfile bandProfile) 0 + greenTaylorCost [] + velocityGradientCost
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem advGlobalBase_nonneg : 0 ≤ advGlobalBase :=
   add_nonneg (add_nonneg (mul_nonneg (by norm_num) (kernelMoment_nonneg _ _))
     (greenTaylorCost_nonneg _)) velocityGradientCost_nonneg
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem localVelocityCost_depth (hR : 0 < R) (hRD : R ≤ D) (hℓ : 0 < ℓ) (hℓR : ℓ ≤ R) :
     localVelocityCost D R + velocityGradientCost ≤ advGlobalBase * lerayDepth D ℓ := by
   have hD := hR.trans_le hRD
@@ -128,6 +129,8 @@ private theorem localVelocityCost_depth (hR : 0 < R) (hRD : R ≤ D) (hℓ : 0 <
     (le_mul_of_one_le_right (mul_nonneg (by norm_num) (kernelMoment_nonneg _ _)) hl)
     (mul_le_mul_of_nonneg_left hd (greenTaylorCost_nonneg _)))
     (le_mul_of_one_le_right velocityGradientCost_nonneg hl)
+
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def activeForceBase := layerForceConstant * refLayerScale
 @[expose] def activeStressBase := layerStressConstant * refLayerScale^2
@@ -476,7 +479,6 @@ Perturbations with a fixed full-window indexing and their finite representation 
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
 open scoped Real ContDiff NNReal
 
@@ -494,7 +496,6 @@ open Hill
   ∑ i ∈ selectedOrbits z, pulseOrbit (periodVelocity (l*gridRadius Q d b z i) K)
     (gridDir z i) (scaledWrap l (X i t)) (gridAmplitude Q d b m e G z i t)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem sum_openOrbits {F : Type*} [AddCommMonoid F] (hb : 0 < b)
     {f : GridIndex J → F} (hf : ∀ i, gridAmplitude Q d b m e G z i t = 0 → f i = 0) :
     (∑ i ∈ openOrbits b z t, f i) = ∑ j : ↥J, (f (j,false) + f (j,true)) := by
@@ -502,7 +503,6 @@ private theorem sum_openOrbits {F : Type*} [AddCommMonoid F] (hb : 0 < b)
     (fun i _ hi => hf i (gridAmplitude_off hb hi)),Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun j _ => (Fintype.sum_bool _).trans (add_comm _ _)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem gridWave_open (hb : 0 < b) :
     gridWave l Q d b m e G z K X t =
       ∑ i ∈ openOrbits b z t, pulseOrbit (periodVelocity (l*gridRadius Q d b z i) K)
@@ -512,7 +512,6 @@ private theorem gridWave_open (hb : 0 < b) :
   funext x
   simp [pulseOrbit,gridAmplitude_off hb hi]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem gridWave_copies (hb : 0 < b) :
     gridWave l Q d b m e G z K X t =
       ∑ p ∈ copies (openOrbits b z t), gridAmplitude Q d b m e G z p.1 t •
@@ -522,7 +521,6 @@ theorem gridWave_copies (hb : 0 < b) :
   exact orbit_sum_profiles _ _ _ (fun i => gridAmplitude Q d b m e G z i t) _ _
     (fun i => scaledWrap l (X i t))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem gridWave_smooth (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
     (hs : ∀ i ∈ openOrbits b z t, l*gridRadius Q d b z i*K.rOut < 1/2) :
     SmoothSlice (gridWave l Q d b m e G z K X t) := by
@@ -532,7 +530,6 @@ theorem gridWave_smooth (hb : 0 < b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
   exact (smooth_profile hl (gridRadius_pos hb hd Q (mem_openOrbits.mp hi).1)
     (hs _ hi) _ _).smul _
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem openOrbits_nominal_sum (hb : 0 < b) :
     (∑ i ∈ openOrbits b z (τ b * s), nominal orbitCount CV (gridRadius Q d b z i)
       (gridAmplitude Q d b (η b γ) (energyAt E b a) G z i (τ b * s))) =
@@ -544,7 +541,6 @@ private theorem openOrbits_nominal_sum (hb : 0 < b) :
   rw [gridAmplitude_primary hb]
   rfl
 
-omit [CriticalNS.Scale.Exponents] in
 theorem openOrbits_nominal [Fintype ι] [MeasurableSpace ι] [TopologicalSpace ι]
     [DiscreteTopology ι] [BorelSpace ι] (hb : 0 < b) (ha : 0 < a) (hd : ∀ k, 0 < d k)
     (Q : ℝ) (hT : ∀ t, E t ≠ 0 → |t| ≤ T-1) (hs : η b γ ≤ 1/16)
@@ -561,7 +557,6 @@ theorem openOrbits_nominal [Fintype ι] [MeasurableSpace ι] [TopologicalSpace �
     Energy.target (η b γ) (energyAt E b a s) (G s) ^ 2 :=
   (openOrbits_nominal_sum hb).trans (grid_nominal hb ha hd Q hT hs he hg hG hblank hz)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem gridAmplitude_of_zero_nominal (hb : 0 < b) (hd : ∀ k, 0 < d k)
     (hn : (∑ i ∈ openOrbits b z t, nominal orbitCount CV (gridRadius Q d b z i)
       (gridAmplitude Q d b m e G z i t)) = 0) (i : GridIndex J) :
@@ -576,13 +571,11 @@ theorem gridAmplitude_of_zero_nominal (hb : 0 < b) (hd : ∀ k, 0 < d k)
     exact sq_eq_zero_iff.mp ((mul_eq_zero.mp he).resolve_left (hpos i hi).ne')
   · exact gridAmplitude_off hb hi
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem gridWave_of_zero (ha : ∀ i, gridAmplitude Q d b m e G z i t = 0) :
     gridWave l Q d b m e G z K X t = 0 := by
   funext x
   simp [gridWave,Finset.sum_apply,pulseOrbit,ha]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem gridWave_low (hb : 0 < b) (hd : ∀ k, 0 < d k) (hm : 0 < m)
     (he : e s ≤ 6*m)
     (hn : (∑ i ∈ openOrbits b z (τ b*s), nominal orbitCount CV (gridRadius Q d b z i)
@@ -604,11 +597,13 @@ Two prices for advection and energy, keeping pre-projection (P, Q) and post-proj
 In particular, the layer-width loss of the outer stress acts only on Q, while that of the long-wave part acts only on P.
 -/
 
-variable [CriticalNS.Scale.Exponents]
 open Scale
 open scoped Real
 
 variable {D R ℓ C P Q P' Q' : ℝ} {N n : ℕ}
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def advInnerBase (C : ℝ) :=
   max (2 * (innerOldCost C * advVelocityBase))
@@ -653,12 +648,15 @@ private theorem energyShortCost_terms (hN : 2 ≤ N) (n : ℕ) (C : ℝ) (hQ : 0
     (mul_le_mul_of_nonneg_left (advVelocity_scale hN n) (innerOldCost_nonneg C)) hQ)
     (mul_le_mul_of_nonneg_left (outerOldCost_scale hN n C) (add_nonneg hQ' hQ))
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 private theorem energyLongCost_terms (hR : 0 < R) (hRD : R ≤ D) (hℓ : 0 < ℓ) (hℓR : ℓ ≤ R)
     (hP : 0 ≤ P) (hP' : 0 ≤ P') :
     energyLongCost D R P P' ≤ advGlobalBase * lerayDepth D ℓ * (P'+P) :=
   mul_le_mul_of_nonneg_right ((le_add_of_nonneg_right velocityGradientCost_nonneg).trans
     (localVelocityCost_depth hR hRD hℓ hℓR)) (add_nonneg hP' hP)
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem activeOuter_stress (hN : 2 ≤ N) (n : ℕ) :
     2 * (2 + layerStressCost n 13 17) ≤ advOuterBase * m N n ^ 4 := by
@@ -738,7 +736,6 @@ Expand point forces of realized cells to their rotated copies across the full wi
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
 open scoped Real ContDiff NNReal
 
@@ -770,11 +767,9 @@ abbrev GridCopy (J : Finset ℤ) := GridIndex J × Gamma
   (2*π*(gridRadius Q d b z p.1)^3 * deriv (gridAmplitude Q d b m e G z p.1) t) •
     forceAt (gridCopyPos D⁻¹ (gridCenter D Q d b m e G z) t p) (gridCopyDir z p)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem gridCopyDir_norm (z : ↥J → OptionSpace ι) (p : GridCopy J) :
     ‖gridCopyDir z p‖ = 1 := ((rotate _).norm_map _).trans (gridDir_norm z p.1)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem gridAmplitude_deriv_zero (hb : 0 < b) (hd : ∀ k, 0 < d k)
     (h : gridAmplitude Q d b m e G z i t = 0) :
     deriv (gridAmplitude Q d b m e G z i) t = 0 := by
@@ -782,13 +777,11 @@ theorem gridAmplitude_deriv_zero (hb : 0 < b) (hd : ∀ k, 0 < d k)
     Filter.Eventually.of_forall fun s => h.le.trans (gridAmplitude_nonneg hb hd _ _ _ _ _ i s)
   exact hmin.deriv_eq_zero
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem gridRawPulse_zero (hb : 0 < b) (hd : ∀ k, 0 < d k)
     (h : gridAmplitude Q d b m e G z i t = 0) :
     gridRawPulse D Q d b m e G z i t = 0 := by
   simp [gridRawPulse,pointImpulse,gridAmplitude_deriv_zero hb hd h]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem gridRawPulse_primary (j : ↥J) :
     gridRawPulse D Q d b m e G z (j,false) t =
     rawPrimary (gridStart b (j,false)) (gridStop b (j,false)) (midpoint b j)
@@ -802,7 +795,6 @@ private theorem gridRawPulse_primary (j : ↥J) :
       gridRadius,gridPath,ho]
     rfl
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem rawCell_gridRawPulse (j : ↥J) :
     rawCell D b Q m d e G j (z j) t =
       rawOrbit (gridRawPulse D Q d b m e G z (j,false) t) +
@@ -813,7 +805,6 @@ private theorem rawCell_gridRawPulse (j : ↥J) :
   simp only [LinearMap.add_apply,Finset.sum_add_distrib]
   rfl
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem rawImpulseSum_openOrbits (hb : 0 < b) (hd : ∀ k, 0 < d k) :
     rawImpulseSum (fun j : ↥J => rawCell D b Q m d e G j) z t =
       ∑ i ∈ openOrbits b z t, rawOrbit (gridRawPulse D Q d b m e G z i t) := by
@@ -824,7 +815,6 @@ private theorem rawImpulseSum_openOrbits (hb : 0 < b) (hd : ∀ k, 0 < d k) :
     ext f
     simp [rawOrbit_apply]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem rawPush_gridRawPulse (hD : 0 < D) (hb : 0 < b) (hd : ∀ k, 0 < d k)
     (p : GridCopy J) :
     rawPush p.2 (gridRawPulse D Q d b m e G z p.1 t) =
@@ -839,7 +829,6 @@ private theorem rawPush_gridRawPulse (hD : 0 < D) (hb : 0 < b) (hd : ∀ k, 0 < 
       gridAmplitude_deriv_zero hb hd (gridAmplitude_outside hb (ht.imp_right le_of_lt))
     simp [pointImpulse,ha]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem rawImpulseSum_copies (hD : 0 < D) (hb : 0 < b) (hd : ∀ k, 0 < d k) :
     rawImpulseSum (fun j : ↥J => rawCell D b Q m d e G j) z t =
       ∑ p ∈ copies (openOrbits b z t), gridPointSource D Q d b m e G z t p := by
@@ -847,7 +836,6 @@ private theorem rawImpulseSum_copies (hD : 0 < D) (hb : 0 < b) (hd : ∀ k, 0 < 
   refine Finset.sum_congr rfl fun i _ => ?_
   exact Finset.sum_congr rfl fun g _ => rawPush_gridRawPulse hD hb hd (i,g)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem impulseSum_copies (hD : 0 < D) (hb : 0 < b) (hd : ∀ k, 0 < d k) :
     impulseSum (fun j : ↥J => rawCell D b Q m d e G j) z t =
       ∑ p ∈ copies (openOrbits b z t), projectForce (gridPointSource D Q d b m e G z t p) := by
@@ -856,7 +844,6 @@ theorem impulseSum_copies (hD : 0 < D) (hb : 0 < b) (hd : ∀ k, 0 < d k) :
   rw [projectForce_apply,LinearMap.sum_apply,LinearMap.sum_apply]
   rfl
 
-omit [CriticalNS.Scale.Exponents] in
 theorem gridPointSource_apply (D Q : ℝ) (d : ι → ℝ) (b m : ℝ) (e G : ℝ → ℝ)
     (z : ↥J → OptionSpace ι) (t : ℝ) (p : GridCopy J) (f : Slice) :
     gridPointSource D Q d b m e G z t p f =
@@ -873,7 +860,6 @@ Cross-energies and compensating cores on the realized grid. The prior field and 
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
 open scoped Real ContDiff NNReal
 
@@ -888,6 +874,9 @@ open Hill
 variable {u : Slice} {F H R C : ℝ}
 
 /-! Separation of all copies in the window at the current time; X uses current physical coordinates. -/
+section
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def GridSeparated (l b : ℝ) (z : ↥J → OptionSpace ι) (X : GridIndex J → ℝ → Vec) (t : ℝ) :=
   ∀ p ∈ copies (openOrbits b z t), ∀ q ∈ copies (openOrbits b z t), q ≠ p →
     l * separation b ≤ flatDist (act p.2 (scaledWrap l (X p.1 t)))
@@ -906,7 +895,8 @@ theorem gridSeparated_of_placement {κ : Type*} {W : GridIndex J → Finset κ}
       (a := α) (e := β) (d := l * separation b) (d' := r) h hh
     exact fun p hp' q hq hn => hp p hp' q hq hn
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem gridRadius_small (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
     (hg : 0 ≤ γ) (hd : ∀ k, b^(-γ) ≤ d k)
     (hs : 100*(D*gridRadiusUpper Q) ≤ b^(2-γ/3)) (hi : i ∈ selectedOrbits z) :
@@ -915,6 +905,9 @@ theorem gridRadius_small (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
   have hd' : ∀ k, 0 < d k := fun k => (Real.rpow_pos_of_pos hb' _).trans_le (hd k)
   exact small_profile_of_radius hl (gridRadius_pos hb' hd' Q hi) hb' hl'
     (gridRadius_upper hb hg hd hi) hs
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 theorem gridRadius_core (hb : 1 ≤ b) (hK : K.rOut ≤ 1) (hg : 0 ≤ γ)
     (hd : ∀ k, b^(-γ) ≤ d k) (hgap : 4*gridRadiusUpper Q ≤ b^(1-separationExp-γ/3))
@@ -967,10 +960,11 @@ private theorem GridScale.gridWave_energy (hs : GridScale Q D b l γ K d)
     (fun _ hi => gridAmplitude_energy hs.b_pos hs.d_pos hm hG (mem_openOrbits.mp hi).1)
     hsep hu he hud hF
 
+end
+
 @[expose] def gridEnergyConstant (Q D F H R : ℝ) :=
   familyConstant 96 gridMass F H R (gridRadiusUpper Q) D (gridEnergy Q)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem gridEnergyConstant_bound (hD : 0 ≤ D) (hF : 0 ≤ F) (hH : 0 ≤ H) (hR : 0 ≤ R)
     {n : ℕ} (hn : n ≤ 96) (Q : ℝ) :
     familyConstant n gridMass F H R (gridRadiusUpper Q) D (gridEnergy Q) ≤
@@ -984,6 +978,8 @@ private theorem gridEnergyConstant_bound (hD : 0 ≤ D) (hF : 0 ≤ F) (hH : 0 �
   have he := gridEnergy_pos Q
   unfold gridEnergyConstant familyConstant
   gcongr
+
+variable [CriticalNS.Scale.Exponents]
 
 theorem GridScale.gridWave_energy_rate (hs : GridScale Q D b l γ K d)
     (hm : 0 < m) (hG : ∀ s, G s ≤ 10) (hsep : GridSeparated l b z X t)
@@ -1341,20 +1337,18 @@ theorem lerayDepth_antitone (hD : 0 < D) (hh : 0 < h) (hr : h ≤ R) :
     (Real.log_le_log (div_pos hD (hh.trans_le hr)) (div_le_div_of_nonneg_left hD.le hh hr))
     (Real.log_nonneg (by norm_num)))
 
-variable [CriticalNS.Scale.Exponents]
-variable (pace : Pace)
-
-omit [CriticalNS.Scale.Exponents] in
 private theorem localVelocityCost_antitone (hD : 0 < D) (hh : 0 < h) (hr : h ≤ R) :
     localVelocityCost D R ≤ localVelocityCost D h :=
   add_le_add le_rfl (mul_le_mul_of_nonneg_left (lerayDepth_antitone hD hh hr)
     (greenTaylorCost_nonneg []))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem loczPeakCost_antitone {K : ℕ → ℝ} (hD : 0 < D) (hh : 0 < h) (hℓ : h ≤ ℓ)
     (hP : 0 ≤ P) (hK : ∀ k, 0 ≤ K k) : loczPeakCost D ℓ P K ≤ loczPeakCost D h P K :=
   mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (rawPeakCost_antitone hD hh hℓ)
     (rawJetMax_nonneg hK curlTopFactor_nonneg)) hP
+
+variable [CriticalNS.Scale.Exponents]
+variable (pace : Pace)
 
 theorem advLargeCost_floor (hN : 2 ≤ N) (hh : 0 < h) (hℓ : h ≤ ℓ) (hD : ℓ ≤ D)
     (hr : h ≤ R) (hA : lerayDepth D h ≤ A * m N n ^ 4) (hP : 0 ≤ P) :

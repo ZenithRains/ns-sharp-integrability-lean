@@ -121,13 +121,10 @@ theorem cell_sub_enlarged (hτ : 0 ≤ τ) (s : ℝ) :
     cell τ s ⊆ Ioc (s-2*τ/3) (s+2*τ/3) :=
   Ioc_subset_Ioc (by linarith) (by linarith)
 
-variable [CriticalNS.Scale.Exponents]
-
 section Family
 
 variable {ι : Type} {I : Finset ι} {u : ι → ℝ}
 
-omit [CriticalNS.Scale.Exponents] in
 theorem Spaced.unique_cell (h : Spaced I u τ) {i j : ↥I} {t : ℝ}
     (hi : t ∈ cell τ (u i)) (hj : t ∈ cell τ (u j)) : i = j := by
   apply Subtype.ext
@@ -136,7 +133,6 @@ theorem Spaced.unique_cell (h : Spaced I u τ) {i j : ↥I} {t : ℝ}
   obtain ⟨h₃,h₄⟩ := hj
   exact (not_lt_of_ge (h i i.property j j.property hne)) (abs_lt.mpr ⟨by linarith,by linarith⟩)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem Spaced.cells_sum (h : Spaced I u τ) (F : ℝ → Residual) (t : ℝ)
     (hs : (∀ j : ↥I, t ∉ cell τ (u j)) → F t = 0) :
     (∑ j : ↥I, (cell τ (u j)).indicator F t) = F t := by
@@ -147,7 +143,6 @@ private theorem Spaced.cells_sum (h : Spaced I u τ) (F : ℝ → Residual) (t :
   push Not at ht
   rw [Finset.sum_eq_zero fun i _ => indicator_of_notMem (ht i) _, hs ht]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem Spaced.cellSource_sum (h : Spaced I u τ)
     (hs : ∀ᵐ t, (∀ j : ↥I, t ∉ cell τ (u j)) → F t = 0)
     (μ : ↥I → ℝ → Residual) :
@@ -155,7 +150,6 @@ private theorem Spaced.cellSource_sum (h : Spaced I u τ)
   filter_upwards [hs] with t ht
   simp only [cellSource, Pi.add_apply, Finset.sum_add_distrib, h.cells_sum F t ht]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem curlX_sum {κ : Type} [Fintype κ] {V : κ → Slice} (hV : ∀ j, SmoothSlice (V j)) :
     curlX (∑ j, V j) = ∑ j, curlX (V j) := by
   ext x i
@@ -171,7 +165,6 @@ theorem curlX_sum {κ : Type} [Fintype κ] {V : κ → Slice} (hV : ∀ j, Smoot
   change _ = ∑ a, curlX (V a) x i
   simp only [curlX_apply,h,Finset.sum_sub_distrib]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem residualBand_add {L d : ℝ} (hd : 0 < d) (hL : 0 < L) (G H : Residual) :
     residualBand hd hL (G + H) = residualBand hd hL G + residualBand hd hL H := by
   have hm := finite_bandSymbol (div_pos hd hL)
@@ -179,7 +172,6 @@ private theorem residualBand_add {L d : ℝ} (hd : 0 < d) (hL : 0 < L) (G H : Re
   rw [residualBand, residualBand, residualBand,FiniteSymbol.physicalResidual,he,smul_add]
   rfl
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem Spaced.curl_cellSource {L d : ℝ} (h : Spaced I u τ) (hd : 0 < d) (hL : 0 < L)
     (hs : ∀ᵐ t, (∀ j : ↥I, t ∉ cell τ (u j)) → F t = 0)
     {μ : ↥I → ℝ → Residual} {lo hi : ↥I → ℝ}
@@ -455,8 +447,6 @@ private theorem primary_raw (hγ : 0 < γ) (hτ : 0 < τ) (hd : ∀ i, 0 < d i)
   rw [primary_rate hγ hτ hℓ]
   exact mul_le_mul_of_nonneg_left (primaryPeak_bound _) hγ.le
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def rawCompensation (a b D R : ℝ) (A : Unit ⊕ ι → ℝ → ℝ) (o : OptionSpace ι) :=
   pointImpulse a b D R 0 o.2.val (idealPath a 0 o.2.val (A (kind o.1))) (A (kind o.1))
 
@@ -466,7 +456,6 @@ variable [CriticalNS.Scale.Exponents]
 
 @[expose] def optionRate (γ R K : ℝ) := 24 * (2*π*(γ*primaryPeak) + 2*π*(R^3*K))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem option_raw (hab : a ≤ b) (hA : ∀ i, Continuous (A i))
     (hac : ∀ i, AbsolutelyContinuousOnInterval (A i) a b)
     (hγ : 0 < γ) (hτ : 0 < τ) (hR : 0 ≤ R) (hd : ∀ i, 0 < d i)
@@ -482,7 +471,6 @@ private theorem option_raw (hab : a ≤ b) (hA : ∀ i, Continuous (A i))
 variable {S : Finset Freq} {U K a₀ b₀ : ℝ} {F : ℝ → Residual} {H : ℝ → RawForce}
   {q m : Residual}
 
-omit [CriticalNS.Scale.Exponents] in
 theorem RawImpulse.cell (h : RawImpulse a b K H q)
     (hU : 0 ≤ U)
     (hF : ∀ φ ∈ bandTests S, AEStronglyMeasurable (fun t => F t φ) volume)
@@ -496,13 +484,11 @@ theorem RawImpulse.cell (h : RawImpulse a b K H q)
   ⟨cellSource_band hU hF hb (h.source S) hsub,
     cellSource_centered hU hF hb (h.source S) hsub hw hmean (fun φ _ => h.moment φ)⟩
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem optionRate_le (hK : R^3*K ≤ U) (γ : ℝ) :
     optionRate γ R K ≤ 24 * (2*π*(γ*primaryPeak) + 2*π*U) := by
   unfold optionRate
   gcongr
 
-omit [CriticalNS.Scale.Exponents] in
 theorem option_raw_scaled (hab : a ≤ b) (hA : ∀ i, Continuous (A i))
     (hac : ∀ i, AbsolutelyContinuousOnInterval (A i) a b)
     (hγ : 0 < γ) (hτ : 0 < τ) (hR : 0 ≤ R) (hd : ∀ i, 0 < d i)
@@ -523,7 +509,6 @@ Short terms use only the coarse drift and its first derivative, accounting for t
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Fourier Chart MeasureTheory
 open scoped ENNReal Real
 
@@ -535,23 +520,19 @@ variable {L d B C ν r₀ t : ℝ} {f g u : Slice} {v : Velocity} {m : Torus →
 @[expose] def transportPart (L ν : ℝ) (u f : Slice) : Slice :=
   physicalAdvection L u f - ν • physicalLaplace L f
 
-omit [CriticalNS.Scale.Exponents] in
 theorem smooth_physicalAdvection (hu : SmoothSlice u) (hf : SmoothSlice f) (L : ℝ) :
     SmoothSlice (physicalAdvection L u f) :=
   smoothSlice_sum _ fun j _ => smooth_scalar_product (hu j) (smooth_physicalDiff hf L j)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem smooth_transportPart (hu : SmoothSlice u) (hf : SmoothSlice f) (L ν : ℝ) :
     SmoothSlice (transportPart L ν u f) :=
   (smooth_physicalAdvection hu hf L).sub ((smooth_physicalLaplace hf L).smul _)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem physicalAdvection_apply (L : ℝ) (u f : Slice) (x : Torus) :
     physicalAdvection L u f x = ∑ j, u x j • physicalDiff L j f x := by
   rw [physicalAdvection, Finset.sum_apply]
   rfl
 
-omit [CriticalNS.Scale.Exponents] in
 theorem physicalAdvection_coord (L : ℝ) (u f : Slice) (x : Torus) (i : Axis) :
     physicalAdvection L u f x i =
       ∑ j, u x j * (L⁻¹ * partialX j (fun z => f z i) x) := by
@@ -559,19 +540,16 @@ theorem physicalAdvection_coord (L : ℝ) (u f : Slice) (x : Torus) (i : Axis) :
   exact map_sum (EuclideanSpace.proj i : Vec →L[ℝ] ℝ)
     (fun j => u x j • physicalDiff L j f x) Finset.univ
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem physicalAdvection_add (hf : SmoothSlice f) (hg : SmoothSlice g) (L : ℝ) (u : Slice) :
     physicalAdvection L u (f+g) = physicalAdvection L u f + physicalAdvection L u g := by
   simp only [physicalAdvection,physicalDiff,partialSlice_add hf hg,smul_add,Finset.sum_add_distrib]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem transportPart_add (hf : SmoothSlice f) (hg : SmoothSlice g) (L ν : ℝ) (u : Slice) :
     transportPart L ν u (f+g) = transportPart L ν u f + transportPart L ν u g := by
   rw [transportPart,physicalAdvection_add hf hg,physicalLaplace_add hf hg,
     smul_add,transportPart,transportPart]
   abel
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem physicalGenerator_eq (L r₀ : ℝ) (v : Velocity) (t : ℝ) (f : Slice) :
     physicalGenerator L r₀ v t f =
       physicalAdvection L (coarseVelocity L r₀ (v t)) f + dampingTerm L r₀ v t f := by
@@ -583,7 +561,6 @@ private theorem physicalGenerator_eq (L r₀ : ℝ) (v : Velocity) (t : ℝ) (f 
   congr 1
   exact Finset.sum_congr rfl fun _ _ => by ring
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem transportDiffusion_eq (ν L r₀ : ℝ) (v : Velocity) (t : ℝ) (f : Slice) :
     transportDiffusion ν L r₀ v t f =
       transportPart L ν (coarseVelocity L r₀ (v t)) f + dampingTerm L r₀ v t f := by
@@ -591,7 +568,6 @@ private theorem transportDiffusion_eq (ν L r₀ : ℝ) (v : Velocity) (t : ℝ)
     smul_smul,div_eq_mul_inv]
   abel
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem sliceNorm_product_abs (hL : 0 < L) (hd : 0 ≤ d) (hm : SmoothScalar m)
     (hf : SmoothSlice f) (hC : 0 ≤ C)
     (hb : ∀ x, |m x| + ∑ i, |d/L * partialX i m x| ≤ C) :
@@ -611,7 +587,6 @@ private theorem sliceNorm_product_abs (hL : 0 < L) (hd : 0 ≤ d) (hm : SmoothSc
   exact add_le_add le_rfl (mul_le_mul_of_nonneg_left (jetMass_one_le _ _ _)
     (Finset.sum_nonneg fun _ _ => abs_nonneg _))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem advection_scalar_bound (hd : 0 ≤ d)
     (hu : ∀ x, ‖u x‖ + d * (∑ i, ‖physicalDiff L i u x‖) ≤ C) (j : Axis) (x : Torus) :
     |u x j| + ∑ i, |d/L * partialX i (fun y => u y j) x| ≤ C := by
@@ -622,7 +597,6 @@ private theorem advection_scalar_bound (hd : 0 ≤ d)
   exact mul_le_mul_of_nonneg_left ((Real.norm_eq_abs _).symm.trans_le
     (PiLp.norm_apply_le (physicalDiff L i u x) j)) hd
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem sliceNorm_advection (hL : 0 < L) (hd : 0 < d) (hu : SmoothSlice u)
     (hf : SmoothSlice f) (hC : 0 ≤ C)
     (hb : ∀ x, ‖u x‖ + d * (∑ i, ‖physicalDiff L i u x‖) ≤ C) :
@@ -636,7 +610,6 @@ private theorem sliceNorm_advection (hL : 0 < L) (hd : 0 < d) (hu : SmoothSlice 
   rw [← Finset.mul_sum]
   exact mul_le_mul_right (sliceNorm_gradient hf hd L 1 1) _
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem sliceNorm_transportPart (hL : 0 < L) (hd : 0 < d) (hu : SmoothSlice u)
     (hf : SmoothSlice f) (hC : 0 ≤ C)
     (hb : ∀ x, ‖u x‖ + d * (∑ i, ‖physicalDiff L i u x‖) ≤ C) (ν : ℝ) :
@@ -654,11 +627,9 @@ private theorem sliceNorm_transportPart (hL : 0 < L) (hd : 0 < d) (hu : SmoothSl
 @[expose] def coarseCost (B d r₀ : ℝ) :=
   8 * (3/π)^3 * √B / r₀ * (1+d/r₀)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem coarseCost_nonneg (hd : 0 ≤ d) (h₀ : 0 < r₀) (B : ℝ) :
     0 ≤ coarseCost B d r₀ := by unfold coarseCost; positivity
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem coarseCost_bound (hL : 0 < L) (hd : 0 ≤ d) (h₀ : 0 < r₀)
     (hu : SmoothSlice u) (hΔ : L * (∫ x, ‖laplacianSlice u x‖ ∂dx) ≤ √B) (x : Torus) :
     ‖coarseVelocity L r₀ u x‖ + d * (∑ i, ‖physicalDiff L i (coarseVelocity L r₀ u) x‖)
@@ -673,7 +644,6 @@ private theorem coarseCost_bound (hL : 0 < L) (hd : 0 ≤ d) (h₀ : 0 < r₀)
   field_simp
   ring
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem short_transport_exact {C : ℝ} (hL : 0 < L) (hd : 0 < d) (h₀ : 0 < r₀)
     (hB : 0 < B) (hu : SmoothSlice u) (hΔ : L * (∫ x, ‖laplacianSlice u x‖ ∂dx) ≤ √B)
     (hf : SmoothSlice f) (h : sliceNorm L d 3 1 f ≤ ENNReal.ofReal (C * Scale.τ B * d)) :
@@ -685,6 +655,8 @@ private theorem short_transport_exact {C : ℝ} (hL : 0 < L) (hd : 0 < d) (h₀ 
   rw [← ENNReal.ofReal_mul (by positivity),abs_of_nonneg (by positivity : 0 ≤ (√B)⁻¹)]
   congr 1
   field_simp
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem short_transport_scale (hB : 0 < B) (hd : 0 < d) (C : ℝ) :
     C * (coarseCost B d (coarseRadius B d) + (√B)⁻¹*d⁻¹) * Scale.τ B =
@@ -999,16 +971,12 @@ private theorem lamb_coord (D : ℝ) (u v : Slice) (x : Torus) (i : Axis) :
     curlX_apply,sum_cyclic i,h₁,h₂,h₃,h₄]
   ring
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def scalarProduct (u v : Slice) (x : Torus) := ∑ j, u x j * v x j
 
-omit [CriticalNS.Scale.Exponents] in
 theorem scalarProduct_smooth (hu : SmoothSlice u) (hv : SmoothSlice v) :
     SmoothScalar (scalarProduct u v) :=
   ContDiff.sum (fun j _ => ContDiff.mul (hu j) (hv j))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem scalarProduct_partial (hu : SmoothSlice u) (hv : SmoothSlice v) (i : Axis) (x : Torus) :
     partialX i (scalarProduct u v) x =
       ∑ j, (partialX i (fun z => u z j) x * v x j + u x j * partialX i (fun z => v z j) x) := by
@@ -1017,7 +985,6 @@ private theorem scalarProduct_partial (hu : SmoothSlice u) (hv : SmoothSlice v) 
     (fun j _ => ContDiff.mul (hu j) (hv j))]
   exact Finset.sum_congr rfl fun j _ => partialX_mul (hu j) (hv j) i x
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem mixed_lamb (hu : SmoothSlice u) (hv : SmoothSlice v) (D : ℝ) :
     physicalAdvection D u v + physicalAdvection D v u =
       lamb D u v + lamb D v u + D⁻¹ • gradientX (scalarProduct u v) := by
@@ -1028,7 +995,6 @@ private theorem mixed_lamb (hu : SmoothSlice u) (hv : SmoothSlice v) (D : ℝ) :
     ∑ j, v x j * partialX i (fun z => u z j) x from Finset.sum_congr rfl fun _ _ => mul_comm _ _]
   ring
 
-omit [CriticalNS.Scale.Exponents] in
 theorem advection_lamb (hu : SmoothSlice u) (D : ℝ) :
     physicalAdvection D u u = lamb D u u + (D⁻¹/2) • gradientX (scalarProduct u u) := by
   have h := mixed_lamb hu hu D
@@ -1048,7 +1014,6 @@ The first two bands are empty, and for any cutoff N the geometric sum starts fro
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Damped Filter
 
 variable {D r U W : ℝ}
@@ -1062,7 +1027,6 @@ variable {D r U W : ℝ}
   ((N - max i 2 : ℕ) : ℝ) * (lerayBandCost * U) +
     2 * wavelength D (max N (max i 2)) * (curlBandCost * W)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem lerayEntry_nonneg (hD : 0 < D) (hU : 0 ≤ U) (hW : 0 ≤ W) (i : ℕ) :
     0 ≤ lerayEntry D U W i := by
   unfold lerayEntry
@@ -1070,7 +1034,6 @@ private theorem lerayEntry_nonneg (hD : 0 < D) (hU : 0 ≤ U) (hW : 0 ≤ W) (i 
   · exact le_rfl
   exact lerayBandPrice_nonneg (wavelength_pos hD i).le hU hW
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem lerayTail_nonneg (hD : 0 < D) (hU : 0 ≤ U) (hW : 0 ≤ W) (N i : ℕ) :
     0 ≤ lerayTail D U W N i := by
   have hc := lerayBandCost_nonneg
@@ -1079,7 +1042,6 @@ private theorem lerayTail_nonneg (hD : 0 < D) (hU : 0 ≤ U) (hW : 0 ≤ W) (N i
   unfold lerayTail
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem lerayEntry_le_sub (D U W : ℝ) (N i : ℕ) :
     lerayEntry D U W i ≤ lerayTail D U W N i - lerayTail D U W N (i+1) := by
   unfold lerayEntry lerayTail
@@ -1094,19 +1056,16 @@ private theorem lerayEntry_le_sub (D U W : ℝ) (N i : ℕ) :
       wavelength_succ]
     exact (min_le_right _ _).trans_eq (by ring)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem lerayEntry_sum_le (D U W : ℝ) (N k : ℕ) :
     (∑ i ∈ Finset.range k, lerayEntry D U W i) ≤ lerayTail D U W N 0 - lerayTail D U W N k :=
   (Finset.sum_le_sum fun i _ => lerayEntry_le_sub D U W N i).trans_eq
     (Finset.sum_range_sub' (lerayTail D U W N) k)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem summable_lerayEntry (hD : 0 < D) (hU : 0 ≤ U) (hW : 0 ≤ W) :
     Summable (lerayEntry D U W) :=
   summable_of_sum_range_le (c := lerayTail D U W 0 0) (lerayEntry_nonneg hD hU hW)
     fun k => (lerayEntry_sum_le D U W 0 k).trans (sub_le_self _ (lerayTail_nonneg hD hU hW _ _))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem lerayPrice_le_split (hD : 0 < D) (hU : 0 ≤ U) (hW : 0 ≤ W) (N : ℕ) :
     lerayPrice D U W ≤ ((N-2 : ℕ) : ℝ) * (lerayBandCost * U) +
       2 * wavelength D (max N 2) * (curlBandCost * W) := by
@@ -1114,7 +1073,6 @@ private theorem lerayPrice_le_split (hD : 0 < D) (hU : 0 ≤ U) (hW : 0 ≤ W) (
   exact Eventually.of_forall fun k =>
     (lerayEntry_sum_le D U W N k).trans (sub_le_self _ (lerayTail_nonneg hD hU hW _ _))
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem wavelength_retained_card_lt (hD : 0 < D) (hr : 0 < r) :
     wavelength D (retained D r).card < r := by
   by_contra! h
@@ -1128,7 +1086,6 @@ private theorem wavelength_retained_card_lt (hD : 0 < D) (hr : 0 < r) :
 @[expose] def lerayLog (D r U W : ℝ) := (1 + Real.log (D/r) / Real.log 2) * (lerayBandCost * U) +
   2 * r * (curlBandCost * W)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem lerayPrice_le_log (hr : 0 < r) (hrD : r ≤ D) (hU : 0 ≤ U) (hW : 0 ≤ W) :
     lerayPrice D U W ≤ lerayLog D r U W := by
   have hD := hr.trans_le hrD
@@ -1139,7 +1096,6 @@ theorem lerayPrice_le_log (hr : 0 < r) (hrD : r ≤ D) (hU : 0 ≤ U) (hW : 0 �
       (((wavelength_strictAnti hD).antitone (le_max_left _ _)).trans
         (wavelength_retained_card_lt hD hr).le) (by norm_num)) (mul_nonneg curlBandCost_nonneg hW)
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem lerayEntry_mono (hD : 0 < D) {U' W' : ℝ} (hU : U ≤ U') (hW : W ≤ W') (i : ℕ) :
     lerayEntry D U W i ≤ lerayEntry D U' W' i := by
   unfold lerayEntry
@@ -1148,13 +1104,11 @@ private theorem lerayEntry_mono (hD : 0 < D) {U' W' : ℝ} (hU : U ≤ U') (hW :
   exact min_le_min (mul_le_mul_of_nonneg_left hU lerayBandCost_nonneg)
     (mul_le_mul_of_nonneg_left hW (mul_nonneg curlBandCost_nonneg (wavelength_pos hD i).le))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem lerayPrice_mono (hD : 0 < D) {U' W' : ℝ} (hU : 0 ≤ U) (hW : 0 ≤ W)
     (hu : U ≤ U') (hw : W ≤ W') : lerayPrice D U W ≤ lerayPrice D U' W' :=
   (summable_lerayEntry hD hU hW).tsum_le_tsum (lerayEntry_mono hD hu hw)
     (summable_lerayEntry hD (hU.trans hu) (hW.trans hw))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem lerayPrice_le_curl (hD : 0 < D) (hU : 0 ≤ U) (hW : 0 ≤ W) :
     lerayPrice D U W ≤ D/2 * (curlBandCost * W) := by
   refine (lerayPrice_le_split hD hU hW 2).trans_eq ?_
@@ -1214,11 +1168,8 @@ private theorem shortRatio_margin (hB : 1 ≤ B) (hγ : 0 ≤ γ) (hd : B^(-γ) 
   ring_nf
   simp
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def shortConstant (U : ℝ) := bandPotentialConstant 3 * (U * (2/3))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem shortConstant_nonneg (hU : 0 ≤ U) : 0 ≤ shortConstant U :=
   mul_nonneg (bandPotentialConstant_pos _).le (mul_nonneg hU (by norm_num))
 
@@ -1234,7 +1185,6 @@ structure VelocityBounds (L d B P Q : ℝ) (f : Slice) : Prop where
   top : sliceNorm L d 2 ∞ f ≤ ENNReal.ofReal (P * Scale.τ B * (d^3)⁻¹)
   one : sliceNorm L d 2 1 f ≤ ENNReal.ofReal (Q * (√B * d^2 * sigma d))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem PotentialBounds.curl (h : PotentialBounds L d B P Q f) (hd : 0 < d) :
     VelocityBounds L d B P Q (physicalCurl L f) := by
   refine ⟨smooth_physicalCurl h.smooth _,physicalCurl_zero_mean h.smooth _,
@@ -1250,7 +1200,6 @@ theorem PotentialBounds.curl (h : PotentialBounds L d B P Q f) (hd : 0 < d) :
     congr 1
     field_simp
 
-omit [CriticalNS.Scale.Exponents] in
 theorem PotentialBounds.mono (h : PotentialBounds L d B P Q f) (hB : 0 < B) (hd : 0 < d)
     {P' Q' : ℝ} (hP : P ≤ P') (hQ : Q ≤ Q') : PotentialBounds L d B P' Q' f := by
   have hτ := Scale.τ_pos hB
@@ -1258,7 +1207,6 @@ theorem PotentialBounds.mono (h : PotentialBounds L d B P Q f) (hB : 0 < B) (hd 
   exact ⟨h.smooth,h.top.trans (ENNReal.ofReal_le_ofReal (by gcongr)),
     h.one.trans (ENNReal.ofReal_le_ofReal (by gcongr))⟩
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem add_short_bounds (hB : 0 < B) (hd : 0 < d) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
     (hU : 0 ≤ U) (hf : SmoothSlice f) (hg : SmoothSlice g)
     (hft : sliceNorm L d 3 ∞ f ≤ ENNReal.ofReal (P * Scale.τ B * (d^2)⁻¹ * sigma d))
@@ -1286,6 +1234,9 @@ private theorem add_short_bounds (hB : 0 < B) (hd : 0 < d) (hP : 0 ≤ P) (hQ : 
 variable {o q : ℤ} {p c a b t ℓ : ℝ} {s : ℤ → ℝ} {v : Velocity}
   {Y : ℤ → ℝ → Slice} {Z : ↥(Finset.Ico o q) → ℝ → Residual}
   {T : Option ℝ} {hc : c < 1/4} {w : Bands L ℓ}
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 theorem JointBound.potential (hy : JointBound o q L ℓ B A p hc v a b s w Y)
     (hv : TransportOn v a b) (hB : 1 ≤ B) (hL : 0 < L) (hℓ : B ^ (-γ) ≤ ℓ)
@@ -1317,24 +1268,26 @@ theorem JointBound.potential (hy : JointBound o q L ℓ B A p hc v a b s w Y)
     (prefixOneConstant_nonneg hB' hA zero_le_one hc₀ hc γ 3) hU hf
     (shortSum_smooth hd hL a b s h t) htop hone hgt hgo
 
+end
+
 @[expose] def potentialTop (D A p : ℝ) (hc : c < 1/4) (T : Option ℝ) (U : ℝ) :=
   stepTopConstant D A p hc T + shortConstant U
 
 @[expose] def potentialOne (B γ A : ℝ) (hc : c < 1/4) (U : ℝ) :=
   prefixOneConstant B γ A 1 hc 3 + shortConstant U * B^(2*γ-2)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem potentialTop_nonneg (D : ℝ) (hA : 0 ≤ A) (hp : 0 < p) (hc : c < 1/4)
     (T : Option ℝ) (hU : 0 ≤ U) :
     0 ≤ potentialTop D A p hc T U :=
   add_nonneg (stepTopConstant_nonneg D hA hp hc T) (shortConstant_nonneg hU)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem potentialOne_nonneg (hB : 0 < B) (γ : ℝ) (hA : 0 ≤ A) (hc₀ : 0 < c)
     (hc : c < 1/4) (hU : 0 ≤ U) :
     0 ≤ potentialOne B γ A hc U :=
   add_nonneg (prefixOneConstant_nonneg hB hA zero_le_one hc₀ hc γ 3)
     (mul_nonneg (shortConstant_nonneg hU) (Real.rpow_nonneg hB.le _))
+
+variable [CriticalNS.Scale.Exponents]
 
 theorem JointBound.uniform (hy : JointBound o q L ℓ B A p hc v a b s w Y)
     (hv : TransportOn v a b) (hB : 1 ≤ B) (hL : 0 < L) (hℓ : B ^ (-γ) ≤ ℓ)
@@ -1375,7 +1328,6 @@ Damping is omitted from the advection generator in the potential equation, so it
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open CriticalNS.Fourier CriticalNS.Scheme Set MeasureTheory Filter
 open scoped ENNReal Real
 
@@ -1390,7 +1342,6 @@ variable {ι : Type} {I : Finset ι} {s : ι → ℝ} {ω : ι → ℝ → ℝ} 
     dampingTerm L r₀ v t (prefixSolution L r₀ v a b I s ω Y t t) +
     transportPart L ν (coarseVelocity L r₀ (v t)) (shortSum hd hL a b s h t)
 
-omit [CriticalNS.Scale.Exponents] in
 theorem potential_equation (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
     (hv : ContinuousOn (Function.uncurry v) (Icc a b ×ˢ univ)) (ht : t ∈ Icc a b)
     (hs : ∀ j ∈ I, s j ∈ Icc a b) (hY : ∀ j ∈ I, SmoothSlice (Y j t))
@@ -1402,12 +1353,10 @@ theorem potential_equation (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
     transportPart_add (smooth_prefixSolution hL h₀ hv ht hs hY ω) (shortSum_smooth hd hL a b s h t)]
   abel
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem smooth_dampingTerm {f : Slice} (hL : 0 < L) (r₀ : ℝ) (v : Velocity)
     (t : ℝ) (hf : SmoothSlice f) : SmoothSlice (dampingTerm L r₀ v t f) :=
   (smooth_scalar_product (majorant_smooth hL r₀ v t) hf).smul _
 
-omit [CriticalNS.Scale.Exponents] in
 theorem smooth_potentialError (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
     (hv : ContinuousOn (Function.uncurry v) (Icc a b ×ˢ univ)) (ht : t ∈ Icc a b)
     (hs : ∀ j ∈ I, s j ∈ Icc a b) (hY : ∀ j ∈ I, SmoothSlice (Y j t))
@@ -1420,7 +1369,6 @@ theorem smooth_potentialError (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
   have hr := smooth_transportPart (smooth_coarse hL r₀ (v t)) (shortSum_smooth hd hL a b s h t) L ν
   exact ((he.add hc).sub hk).add hr
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem sliceNorm_error (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
     (hv : ContinuousOn (Function.uncurry v) (Icc a b ×ˢ univ)) (ht : t ∈ Icc a b)
     (hs : ∀ j ∈ I, s j ∈ Icc a b) (hY : ∀ j ∈ I, SmoothSlice (Y j t))
@@ -1439,6 +1387,8 @@ private theorem sliceNorm_error (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
   exact (sliceNorm_add_le L d 1 le_rfl ((he.add hc).sub hk) hr).trans (add_le_add
     ((sliceNorm_sub_le L d 1 le_rfl (he.add hc) hk).trans
       (add_le_add (sliceNorm_add_le L d 1 le_rfl he hc) le_rfl)) le_rfl)
+
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def shortTransportRate (B U : ℝ) := shortConstant U *
   (8 * (3 / π) ^ 3 * (1 + B ^ (-(1 - Scale.α))) * B ^ (-(2 - Scale.α)) + (B ^ 2)⁻¹)

@@ -22,7 +22,6 @@ noncomputable section
 
 open scoped CriticalNS
 
-
 namespace CriticalNS.Distribution
 
 /-!
@@ -1101,6 +1100,5 @@ theorem flux_pairing_le {u : Slice} {C : ℝ}
     _ = productConst * C ^ (1 / 3 : ℝ) * ‖u‖_{L[2]} *
           Real.sqrt ((∑ j : Axis, ‖g j‖_{L[2]} ^ 2) +
             ∑ l : Axis, ∑ j : Axis, ‖dg l j‖_{L[2]} ^ 2) := by ring
-
 
 end CriticalNS.Distribution

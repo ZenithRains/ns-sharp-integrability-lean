@@ -27,7 +27,6 @@ Monograph chapter `CriticalNS.Vortex.TransportCommutator` consolidating 10 topol
 public section
 noncomputable section
 
-
 namespace CriticalNS.Damped
 
 /-!
@@ -144,7 +143,6 @@ theorem Spaced.weighted_prefix {D W : ℝ} {ω : ι → ℝ}
   exact Finset.sum_le_sum fun j hj => mul_le_mul_of_nonneg_right
     (hb j (hJ (hJ' hj)) (Finset.mem_filter.mp (hJ' hj)).2) (by positivity)
 
-
 end CriticalNS.Damped
 
 namespace CriticalNS
@@ -198,7 +196,6 @@ theorem ae_densityLaw (μ : Measure X) (w : X → ℝ) (hS : Measurable S)
     {P : Y → Prop} (hm : MeasurableSet {y | P y}) (h : ∀ x, P (S x)) :
     ∀ᵐ y ∂densityLaw μ w S, P y := by
   exact Measure.ae_smul_measure ((ae_map_iff hS.aemeasurable hm).mpr (ae_of_all _ h)) _
-
 
 end CriticalNS
 
@@ -295,7 +292,6 @@ theorem integral_sphereLaw {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
     (show MeasurableSet (sphere (0:Vec) 1) from isClosed_sphere.measurableSet)).integral_map (μ := sphereLaw) f
   rw [sphereLaw_spec.2] at h
   exact h.symm
-
 
 end CriticalNS.Directions
 
@@ -493,7 +489,6 @@ finitely many derivatives it suffices to take the minimum of the respective δ. 
     ∃ δ : ℝ, 0 < δ ∧ ∀ r ∈ I, ∀ t ∈ I, |r - t| < δ → ∀ x ∈ S,
       |jet w l (Y r) x - jet w l (Y t) x - (r - t) * jet w l (G t) x| ≤ ε * |r - t|
 
-
 end CriticalNS.Damped
 
 namespace CriticalNS.Pulse
@@ -588,7 +583,6 @@ theorem primitive_bounds (s : ℝ) : primitive s ∈ Icc 0 (5/12) := by
 theorem primitive_zero {s : ℝ} (hs : s ≤ -(1/4:ℝ)) : primitive s = 0 := by
   refine setIntegral_eq_zero_of_forall_eq_zero (fun t (ht : t ≤ s) => ?_)
   exact primaryWindow_zero (le_abs.mpr (Or.inr (by linarith)))
-
 
 end CriticalNS.Pulse
 

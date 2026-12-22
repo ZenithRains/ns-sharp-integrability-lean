@@ -54,6 +54,7 @@ private theorem stressResidual_agree (D : ℝ) (hF : SmoothTensor F)
   · rw [h x hx]
   · rw [tensorDiv_outside hs hx,smul_zero,inner_zero_right,inner_zero_right]
 
+section
 variable [CriticalNS.Scale.Exponents]
 
 private theorem layerLocalize_stress_inside (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
@@ -64,7 +65,8 @@ private theorem layerLocalize_stress_inside (n : ℕ) (hR : 0 < R) (hD : R ≤ D
   ext φ
   exact layerLocalize_apply_of_agree n hR hD hi hij hj hb (stressResidual_agree D hF hs) φ
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem outerTensor_push (g : Gamma) (v z : Slice) :
     pushTensor g (outerTensor v z) = outerTensor (push g v) (push g z) := by
   ext i j x
@@ -72,34 +74,31 @@ theorem outerTensor_push (g : Gamma) (v z : Slice) :
   simp only [outerTensor,push,rotate_apply]
   ring
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem advectiveStress_push (g : Gamma) (v z : Slice) :
     pushTensor g (advectiveStress v z) = advectiveStress (push g v) (push g z) := by
   rw [advectiveStress,map_add,outerTensor_push,outerTensor_push,advectiveStress]
 
-omit [CriticalNS.Scale.Exponents] in
 theorem equivariant_advectiveStress (hv : Equivariant v) (hz : Equivariant z) :
     EquivariantTensor (advectiveStress v z) := by
   intro g
   rw [advectiveStress_push,(equivariant_iff_push _).mp hv g,(equivariant_iff_push _).mp hz g]
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem advectiveStress_sub (v w z : Slice) :
     advectiveStress v (w-z) = advectiveStress v w - advectiveStress v z := by
   ext i j x
   simp only [advectiveStress,outerTensor,Pi.add_apply,Pi.sub_apply,PiLp.sub_apply]
   ring
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem cutoffTensor_compl (χ : Torus → ℝ) (F : TensorField) :
     cutoffTensor (1-χ) F = F - cutoffTensor χ F := by
   ext i j x
   simp only [cutoffTensor,Pi.sub_apply,Pi.one_apply]
   ring
 
-omit [CriticalNS.Scale.Exponents] in
 theorem smooth_compl_cutoff (hχ : SmoothScalar χ) : SmoothScalar (1-χ) :=
   (contDiff_const (c := (1:ℝ))).sub hχ
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem layerLocalize_compl (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20)
@@ -379,8 +378,6 @@ private theorem local_derivative_split (hL : 0 < L) (hr : 0 < r) (hb : R/L < 1/2
   exact (physicalL1_split hL hv r [j]).trans (add_le_add (fine_gradient_L1 hL hr hv hz hΔ j)
     (ht.trans (mul_le_mul_of_nonneg_left (sum_retained_inv hL hr) (by positivity))))
 
-variable [CriticalNS.Scale.Exponents]
-
 @[expose] def localVelocityCost (L R : ℝ) : ℝ :=
   4/3 * kernelMoment (greenProfile bandProfile) 0 + greenTaylorCost [] *
     (1 + Real.log (L/R) / Real.log 2)
@@ -390,7 +387,6 @@ variable [CriticalNS.Scale.Exponents]
 
 @[expose] def velocityGradientCost : ℝ := ∑ j, localDerivativeCost j
 
-omit [CriticalNS.Scale.Exponents] in
 theorem localVelocityCost_nonneg (hR : 0 < R) (hRL : R ≤ L) : 0 ≤ localVelocityCost L R := by
   have h := Real.log_nonneg ((one_le_div hR).mpr hRL)
   have hl := Real.log_pos (by norm_num : (1:ℝ) < 2)
@@ -399,15 +395,12 @@ theorem localVelocityCost_nonneg (hR : 0 < R) (hRL : R ≤ L) : 0 ≤ localVeloc
   unfold localVelocityCost
   positivity
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem localDerivativeCost_nonneg (j : Axis) : 0 ≤ localDerivativeCost j :=
   mul_nonneg (by norm_num) (add_nonneg (kernelMoment_nonneg _ _) (greenTaylorCost_nonneg [j]))
 
-omit [CriticalNS.Scale.Exponents] in
 theorem velocityGradientCost_nonneg : 0 ≤ velocityGradientCost :=
   Finset.sum_nonneg fun j _ => localDerivativeCost_nonneg j
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem local_velocity_L1 (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
     (hv : SmoothSlice v) (hz : (∫ x, v x ∂dx) = 0) (hd : divergenceX v = 0)
     (hs : ∀ x, R/L < flatDist x 0 → curlX v x = 0)
@@ -420,7 +413,6 @@ private theorem local_velocity_L1 (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
   unfold localVelocityCost
   ring
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem local_derivative_L1 (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
     (hv : SmoothSlice v) (hz : (∫ x, v x ∂dx) = 0) (hd : divergenceX v = 0)
     (hs : ∀ x, R/L < flatDist x 0 → curlX v x = 0)
@@ -430,7 +422,6 @@ private theorem local_derivative_L1 (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
   unfold localDerivativeCost
   field_simp
 
-omit [CriticalNS.Scale.Exponents] in
 private theorem local_directionalMass (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
     (hv : SmoothSlice v) (hz : (∫ x, v x ∂dx) = 0) (hd : divergenceX v = 0)
     (hs : ∀ x, R/L < flatDist x 0 → curlX v x = 0)
@@ -441,13 +432,11 @@ private theorem local_directionalMass (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
   simpa only [physicalPartial, List.length_singleton, pow_one, partialsSlice_cons,
     partialsSlice_nil, physicalDiff] using local_derivative_L1 hL hR hb hv hz hd hs hΔ j
 
-omit [CriticalNS.Scale.Exponents] in
 theorem physicalL1_laplace (hL : 0 < L) (v : Slice) :
     physicalL1 L (physicalLaplace L v) = L * ∫ x, ‖laplacianSlice v x‖ ∂dx := by
   rw [physicalLaplace, physicalL1_smul, abs_of_pos (inv_pos.mpr (pow_pos hL 2))]
   field_simp
 
-omit [CriticalNS.Scale.Exponents] in
 theorem vlocalone (hL : 0 < L) (hR : 0 < R) (hb : R/L < 1/2)
     (hv : SmoothSlice v) (hz : (∫ x, v x ∂dx) = 0) (hd : divergenceX v = 0)
     (hs : ∀ x, R/L < flatDist x 0 → curlX v x = 0)
@@ -1152,9 +1141,11 @@ Two refined constants and a uniform quartic inverse-width bound at layer 11.
 
 section
 
-variable [CriticalNS.Scale.Exponents]
 open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
 open scoped ContDiff Real
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 @[expose] def innerSpan (n : ℕ) := 1/16 + layerRatio n 17
 
@@ -1199,13 +1190,16 @@ private theorem gapMoment_eleven_le (n : ℕ) :
         (by linarith : innerSpan n/2 ≤ (13:ℝ)/32) 4
       linarith
 
-omit [CriticalNS.Scale.Exponents] in
+end
+
 theorem jetLeading_nonneg : 0 ≤ jetLeading := by
   have hc := Radial.cost_nonneg 1
   have h₁ := densityTop_nonneg 1
   have h₂ := densityTop_nonneg 2
   unfold jetLeading
   positivity
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem innerJet_scaled (n : ℕ) :
     (zeta n)^5 * innerJetCost n 11 2 = Radial.cost 1 / 2 *

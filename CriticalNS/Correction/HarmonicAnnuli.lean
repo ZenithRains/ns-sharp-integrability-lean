@@ -38,7 +38,6 @@ Monograph chapter `CriticalNS.Correction.HarmonicAnnuli` consolidating 16 topolo
 public section
 noncomputable section
 
-
 namespace CriticalNS.HarmonicMean
 
 /-!
@@ -135,7 +134,6 @@ private theorem zero_outside {K : Vec → ℝ} (hs : tsupport K ⊆ closedBall 0
   image_eq_zero_of_notMem_tsupport (fun h => hy.not_ge
     (by simpa only [mem_closedBall,dist_zero_right] using hs h))
 
-
 end CriticalNS.HarmonicMean
 
 namespace CriticalNS.Hill
@@ -230,7 +228,6 @@ theorem hessian_mass :
   exact derivative_L1_of_translation hC.le (average_isIntegrable K hi)
     ((average_smooth K hi.locallyIntegrable).of_le (by simp)) (axis_norm j)
     (fun y hy => (average_translation_L1 K hi y).trans (hL hξ (axis_norm i) hy))
-
 
 end CriticalNS.Hill
 
@@ -345,7 +342,6 @@ private theorem mean_laplacian (hf : SmoothScalar f) (t : ℝ) (x : Torus) :
   simp_rw [← fun j => mean_partial_weight (hf.partialX j) j t x,← Finset.mul_sum]
   simp only [mean,laplacianX,Finset.smul_sum]
   rw [integral_finsetSum _ (fun j _ => h j)]
-
 
 end CriticalNS.HarmonicMean
 
@@ -484,7 +480,6 @@ theorem GreenComparison.gradw (h : GreenComparison (r/D) K ξ H)
   refine add_le_add (add_le_add (mul_le_of_le_one_right (by positivity) ?_) le_rfl)
     (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ha.le ha' 2) (by positivity))
   exact pow_le_one₀ (by positivity) ((div_le_iff₀ (by positivity)).mpr (by linarith))
-
 
 end CriticalNS.Hill
 
@@ -1737,7 +1732,6 @@ theorem defect_harmonic (ha : 0 < a) (hk : a*(1+K.rOut) ≤ 1/4) (hξ : ‖ξ‖
   filter_upwards [inside_nhds hx] with z hz
   exact defect_gradient ha hk ξ hz j
 
-
 end CriticalNS.Hill
 
 namespace CriticalNS.HarmonicMean
@@ -1835,6 +1829,5 @@ theorem norm_leray_bump_decay (ht : 0 < t) (ht' : t < 1/2)
   rw [mul_comm _ (5:ℝ),← mul_assoc]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (le_max_right _ _) (by norm_num))
     (norm_nonneg _)
-
 
 end CriticalNS.HarmonicMean

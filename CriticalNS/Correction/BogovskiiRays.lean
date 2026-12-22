@@ -29,7 +29,6 @@ Monograph chapter `CriticalNS.Correction.BogovskiiRays` consolidating 15 topolog
 public section
 noncomputable section
 
-
 namespace CriticalNS.Bogovskii
 
 /-!

@@ -29,7 +29,6 @@ Monograph chapter `CriticalNS.Transport.HillAveraging` consolidating 10 topologi
 public section
 noncomputable section
 
-
 namespace CriticalNS.Hill
 
 /-!
@@ -158,7 +157,6 @@ theorem normed_dilation {ε : ℝ} (hε : 0 < ε) (x : Vec) :
   simp only [bump, one_pow, one_mul, inv_one, one_smul, div_eq_mul_inv, mul_inv]
   ring
 
-
 end CriticalNS.Hill
 
 namespace CriticalNS
@@ -258,7 +256,6 @@ theorem project_travel (hF : SmoothTensor F) (hu : SmoothSlice u) (hp : SmoothSc
     tensorDiv_sub hF (smooth_directionalTensor hu ξ), tensorDiv_directionalTensor hu,
     tensorDiv_isotropic hp, sub_eq_zero] at hd
   rw [← leray_along hu, ← sub_eq_zero, ← leray_sub hF.div (smooth_along hu ξ), hd, leray_gradientX hp]
-
 
 end CriticalNS
 
@@ -382,7 +379,6 @@ theorem FiniteSymbol.slow_transfer (hm : FiniteSymbol m) (hW : Integrable W) (ha
   have hb := hslow z v
   rw [hnorm] at hb
   exact (mul_le_mul_of_nonneg_right hb (hw0 _)).trans_eq (mul_assoc _ _ _)
-
 
 end CriticalNS.Fourier
 
@@ -694,7 +690,6 @@ theorem inverse_τ_ge (hb : 1 ≤ b) : b ≤ (τ b)⁻¹ := by
   rw [τ, inv_inv]
   exact le_mul_of_one_le_right (by linarith) (Real.one_le_sqrt.mpr hb)
 
-
 end CriticalNS.Pulse
 
 namespace CriticalNS.Chart
@@ -876,7 +871,6 @@ theorem averaged_div {v : Axis → Vec → ℝ} (ha : 0 < a) (hK : a*K.rOut < 1/
   refine (tsum_congr (g := fun _ : Index => (0 : ℝ)) (fun k => ?_)).trans tsum_zero
   simp_rw [fun j => scaled_deriv ((average_smooth K (hv j).locallyIntegrable).differentiable
     (by simp)) a (y + lattice k) (axis j), ← Finset.smul_sum, hdiv, smul_zero]
-
 
 end CriticalNS.Chart
 
@@ -1244,6 +1238,5 @@ theorem scaled_gradient (hl : 0 < l) (hr : 0 < r) (hA : 0 ≤ A) (hF : 0 ≤ F)
   refine (scaled_tail_mass_le hl hr hf 4 h).trans
     ((mul_le_mul_of_nonneg_left (torus_gradient (mul_pos hl hr) c) (by positivity)).trans_eq ?_)
   field_simp
-
 
 end CriticalNS.Chart

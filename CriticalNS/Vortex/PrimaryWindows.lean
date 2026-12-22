@@ -26,7 +26,6 @@ Monograph chapter `CriticalNS.Vortex.PrimaryWindows` consolidating 11 topologica
 public section
 noncomputable section
 
-
 namespace CriticalNS.Damped
 
 /-!
@@ -207,7 +206,6 @@ theorem TransportOn.prefix_Aone (hv : TransportOn v a b) (hL : 0 < L)
   refine (mul_le_mul_of_nonneg_left (add_le_add hm le_rfl) (by positivity)).trans_eq ?_
   rw [bandTime_scale]
   ring
-
 
 end CriticalNS.Damped
 
@@ -596,7 +594,6 @@ theorem EquivariantTensor.residual (h : EquivariantTensor F) (hD : 0 < D)
   ext φ
   rw [stressResidual_apply, stressResidual_apply, h g]
 
-
 end CriticalNS.Fourier
 
 namespace CriticalNS.Damped
@@ -649,7 +646,6 @@ theorem HeatImpulse.hasDerivAt (h : HeatImpulse L d ν s R Y) (hd : 0 < d) (hL :
 @[expose] def derivativeConstant (hc : c < 1/4) (k : ℕ) := (mixed_norm_estimates hc 1 k).choose
 
 /-! Each heat derivative incurs T₀⁻¹, while spatial estimates still require only the same order k. -/
-
 
 end CriticalNS.Damped
 
@@ -743,7 +739,6 @@ theorem mass_higher_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
       have hB₀ := mass_nonneg (dirs b f)
       gcongr
     _ = _ := by ring
-
 
 end CriticalNS.Bogovskii
 
@@ -928,7 +923,6 @@ theorem tensorAverage_mass_gradient_le (hD : 0 < D) (hF : SmoothTensor F) :
   add_le_add (tensorMass_average_le hD ((continuous_tensorValue hF).integrable_of_hasCompactSupport
     (.of_compactSpace _))) (tensorGradientMass_average_le hD hF)
 
-
 end CriticalNS.Fourier
 
 namespace CriticalNS.Bogovskii
@@ -1042,7 +1036,6 @@ theorem mass_higher_input_log_on {E : Set Vec} (hE : ∀ v ∈ E, ‖v‖ ≤ 1)
   rw [dirs_cons,List.length_cons] at h₂
   have hL := Real.log_nonneg ((one_le_div hs).2 hsR)
   gcongr
-
 
 end CriticalNS.Bogovskii
 
@@ -1252,6 +1245,5 @@ theorem radialImpulse_continuous (hab : a ≤ b) (hA : Continuous A)
   exact (((EuclideanSpace.proj i : Vec →L[ℝ] ℝ).continuous.comp hx).mul
     ((EuclideanSpace.proj j : Vec →L[ℝ] ℝ).continuous.comp hx)).mul
       ((stressEntry_smooth D φ i j).continuous.comp hy)
-
 
 end CriticalNS.Directions

@@ -23,7 +23,6 @@ Monograph chapter `CriticalNS.Vortex.GreenTails` consolidating 7 topological lay
 public section
 noncomputable section
 
-
 namespace CriticalNS.Fourier
 
 /-!
@@ -137,7 +136,6 @@ theorem localSegment_id_input_scaled (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 
   rw [pow_succ]
   field_simp
   ring
-
 
 end CriticalNS.Fourier
 

@@ -19,7 +19,6 @@ Monograph chapter `CriticalNS.Scales.Logarithmic` consolidating 12 topological l
 public section
 noncomputable section
 
-
 namespace CriticalNS.Tail
 
 /-!
@@ -190,7 +189,6 @@ theorem log_domain_le (hN : 1 ≤ N) (hd : 0 < d) (hg : 0 ≤ g)
 theorem ρ_eq_inv (r : ℝ) (N n : ℕ) : ρ r N n = (m N n ^ r)⁻¹ :=
   Real.rpow_neg (m_nonneg N n) r
 
-
 end CriticalNS.Slow
 
 namespace CriticalNS.Tail
@@ -249,7 +247,6 @@ theorem growth_summable (hN : 1 ≤ N) (hb : ∀ n, 0 < b n) (hl : ∀ n, 0 < l 
   have hln := hl n
   rw [Real.norm_of_nonneg (by positivity)]
   exact mul_le_mul_of_nonneg_left hn (by positivity)
-
 
 end CriticalNS.Tail
 
@@ -832,7 +829,6 @@ theorem lower_tail (hN : 1 ≤ N) (hd : 0 < d) (hg : 0 < g) (hK : 0 < K)
     fun j => ⟨peak_pos hN ha hd g K _,hn₀ _ (Nat.le_add_left n₀ j)⟩⟩
 
 end Slow
-
 
 end CriticalNS
 
