@@ -7,8 +7,9 @@ import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 
 /-!
-单位环面上的旋度及向量势。第 2.2 节中的频带势由向量势作用于该频带得到。
-旋度采用正向循环坐标，向量势取 curl (−Δ)⁻¹，常数频率为零。
+Curl and Biot–Savart vector potential on the three-dimensional unit torus `𝕋³`.
+Curl is defined in positively oriented cyclic coordinates, and the zero-mean solenoidal
+vector potential is given by `curl (-Δ)⁻¹`, vanishing on the zero frequency mode.
 -/
 
 @[expose] public section
@@ -115,7 +116,7 @@ theorem neg_curlX_curlX (hu : SmoothSlice u) :
   rw [curlX_leray hu, divergenceX_leray hu, gradientX_zero, zero_sub] at h
   rw [h, neg_neg]
 
-/-- 第 5.1 节式 (5.5) 的空间恒等式。 -/
+/-- Vector calculus identity `Δ(ℙ u) = Δ u - ∇(div u)` on smooth periodic slices. -/
 theorem laplacianSlice_leray (hu : SmoothSlice u) :
     laplacianSlice (leray u) = laplacianSlice u - gradientX (divergenceX u) := by
   rw [← neg_curlX_curlX hu, curlX_curlX hu, neg_sub]
@@ -142,7 +143,7 @@ theorem poissonSlice_curlX (hu : SmoothSlice u) :
   simp only [poissonSlice_apply, curlX_apply,
     solvePoisson_sub ((hu _).partialX _) ((hu _).partialX _), solvePoisson_partialX (hu _)]
 
-/-- 第 2.2 节的势在频带截断前的表达。solvePoisson 取 Δ⁻¹，故此处带负号。 -/
+/-- Zero-mean Biot–Savart vector potential `curl (-Δ)⁻¹ u = -curl (Δ⁻¹ u)`. -/
 def vectorPotential (u : Slice) : Slice := -curlX (poissonSlice u)
 
 theorem smooth_vectorPotential (hu : SmoothSlice u) : SmoothSlice (vectorPotential u) :=
@@ -194,7 +195,7 @@ theorem vectorPotential_eq_of_curlX (hv : SmoothSlice v) (hm : (∫ x, v x ∂dx
     (hd : divergenceX v = 0) (hc : curlX v = u) : vectorPotential u = v := by
   rw [← hc, vectorPotential_curlX hv, leray_eq_self hm hd]
 
-/-- 使用 Mathlib 的三维叉积，值域取速度所用的欧氏空间。 -/
+/-- Three-dimensional Euclidean cross product on `Vec = EuclideanSpace ℝ (Fin 3)`. -/
 def crossVec (x y : Vec) : Vec := WithLp.toLp 2 (crossProduct x.ofLp y.ofLp)
 
 theorem inner_crossVec (x y z : Vec) :
@@ -203,7 +204,7 @@ theorem inner_crossVec (x y z : Vec) :
   simp only [PiLp.inner_apply, Real.inner_apply]
   rfl
 
-/-- 保向性只用于此处的行列式。 -/
+/-- Orientation-preserving cube rotations intertwine the three-dimensional cross product. -/
 theorem rotate_crossVec (g : Gamma) (y z : Vec) :
     rotate g (crossVec y z) = crossVec (rotate g y) (rotate g z) := by
   apply ext_inner_left ℝ
@@ -329,7 +330,7 @@ theorem vectorPotential_partialSlice (hu : SmoothSlice u) (j : Axis) :
   ext x i
   exact (congrFun (partialX_const_mul (h i) (-1) j) x).symm
 
-/-- 一次列出速度的三个 Fourier 系数，便于使用复向量的叉积。 -/
+/-- Vector of complex Fourier coefficients of a velocity slice at frequency `k`. -/
 def sliceCoeff (u : Slice) (k : Axis → ℤ) : Axis → ℂ :=
   fun i => mFourierCoeff (fun x => (u x i : ℂ)) k
 
@@ -387,7 +388,7 @@ def modeEnergy (u : Slice) (k : Axis → ℤ) : ℝ := ∑ i, ‖sliceCoeff u k 
 theorem modeEnergy_nonneg (u : Slice) (k : Axis → ℤ) : 0 ≤ modeEnergy u k :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 
-/-- 逐频散度、旋度的平方和正好等于一阶导数能量。 -/
+/-- Mode-by-mode Pythagoras identity relating curl energy, divergence energy, and gradient energy. -/
 theorem modeEnergy_curlX_add_divergenceX (hu : SmoothSlice u) (k : Axis → ℤ) :
     modeEnergy (curlX u) k +
       ‖mFourierCoeff (fun x => (divergenceX u x : ℂ)) k‖ ^ 2 =

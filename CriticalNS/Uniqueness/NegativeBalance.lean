@@ -1,5 +1,6 @@
 module
 
+public import CriticalNS.Foundation.Notation
 public import CriticalNS.Uniqueness.NegativeOperator
 public import CriticalNS.Uniqueness.IntervalEvolution
 import Mathlib.Tactic.Positivity
@@ -8,9 +9,11 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 
 /-!
-从有限频率截断的 Ḣ⁻¹ 能量平衡通过 K → ∞ 取极限，建立闭区间 [0, T] 上任意子区间
-[s, t] 的精确负阶 Sobolev 能量恒等式 (4.28)。利用紧像上 L² 投影的一致收敛与
-H¹ ↪ L⁶ 嵌入直接传递三线性对流配对项的时间连续性与区间积分。
+Exact `Ḣ⁻¹` negative-Sobolev energy identity on arbitrary subintervals `[s, t] ⊆ [0, T]`,
+obtained by passing to the frequency-cube limit `n → ∞` from the truncated energy balance.
+Uniform `L²` projection convergence over compact time images together with the `H¹ ↪ L⁶`
+torus Sobolev embedding transfers time continuity and interval integrals of the trilinear
+convective flux pairing.
 -/
 
 @[expose] public section
@@ -22,24 +25,8 @@ open scoped Real ENNReal Topology RealInnerProductSpace
 
 theorem continuousOn_of_tendstoUniformlyOn_seq {K : Set ℝ} {F : ℕ → ℝ → ℝ} {f : ℝ → ℝ}
     (hF : ∀ n, ContinuousOn (F n) K) (hu : TendstoUniformlyOn F f atTop K) :
-    ContinuousOn f K := by
-  intro t ht
-  rw [ContinuousWithinAt, Metric.tendsto_nhds]
-  intro ε hε
-  have hε₃ : 0 < ε / 3 := by positivity
-  obtain ⟨N, hN⟩ := ((Metric.tendstoUniformlyOn_iff.mp hu) (ε / 3) hε₃).exists
-  have hcont := (Metric.tendsto_nhds.mp (hF N t ht)) (ε / 3) hε₃
-  filter_upwards [self_mem_nhdsWithin, hcont] with s hsK hsN
-  have h1 := hN s hsK
-  have h2 := hN t ht
-  rw [Real.dist_eq] at h1 h2 hsN ⊢
-  have htri : |f s - f t| ≤ |f s - F N s| + |F N s - F N t| + |F N t - f t| := by
-    calc
-      |f s - f t| = |(f s - F N s) + (F N s - F N t) + (F N t - f t)| := by ring_nf
-      _ ≤ |f s - F N s| + |F N s - F N t| + |F N t - f t| :=
-        (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
-  rw [abs_sub_comm (F N t) (f t)] at htri
-  linarith
+    ContinuousOn f K :=
+  hu.continuousOn (Frequently.of_forall hF)
 
 theorem tendsto_intervalIntegral_of_tendstoUniformlyOn {s t : ℝ} (hst : s ≤ t)
     {F : ℕ → ℝ → ℝ} {f : ℝ → ℝ}
@@ -286,39 +273,19 @@ theorem continuousOn_flux_invLapCube_sum {T : ℝ} {u : Velocity}
       (∫ x, ‖Regularity.flux (u τ) j x - Regularity.flux (u r) j x‖ ∂dx) ≤
         2 * M₂ * (eLpNorm (u τ - u r) 2 dx).toReal := by
     have hsum_mem : MemLp (fun x => ‖u τ x‖ + ‖u r x‖) 2 dx := huτ2.norm.add hur2.norm
-    have hdiff_mem : MemLp (fun x => ‖u τ x - u r x‖) 2 dx := (huτ2.sub hur2).norm
-    have hprod_int := hsum_mem.integrable_mul hdiff_mem
+    have hsub_mem : MemLp (u τ - u r) 2 dx := huτ2.sub hur2
     have hmono : (∫ x, ‖Regularity.flux (u τ) j x - Regularity.flux (u r) j x‖ ∂dx) ≤
-        ∫ x, (‖u τ x‖ + ‖u r x‖) * ‖u τ x - u r x‖ ∂dx :=
-      integral_mono (hflux_τ.sub hflux_r).norm hprod_int hflux_diff_pt
-    have hcs := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := dx) Real.HolderConjugate.two_two
-      (ae_of_all _ fun x => add_nonneg (norm_nonneg _) (norm_nonneg _))
-      (ae_of_all _ fun x => norm_nonneg _)
-      (by simpa using hsum_mem) (by simpa using hdiff_mem)
-    have hL2_eq (g : Torus → ℝ) (hg : MemLp g 2 dx) :
-        (∫ x, g x ^ (2 : ℝ) ∂dx) ^ (1 / (2 : ℝ)) = (eLpNorm g 2 dx).toReal := by
-      have hg' : MemLp g (ENNReal.ofReal 2) dx := by simpa using hg
-      have hp := lp_rpow_eq_integral zero_lt_two hg'
-      simp only [ENNReal.ofReal_ofNat] at hp
-      have hn : (∫ x, ‖g x‖ ^ (2 : ℝ) ∂dx) = ∫ x, g x ^ (2 : ℝ) ∂dx :=
-        integral_congr_ae (ae_of_all _ fun x => by
-          dsimp only
-          rw [Real.rpow_two, Real.rpow_two, Real.norm_eq_abs, sq_abs])
-      rw [← hn, ← hp, one_div, Real.rpow_rpow_inv ENNReal.toReal_nonneg two_ne_zero]
-    rw [hL2_eq _ hsum_mem, hL2_eq _ hdiff_mem] at hcs
+        ∫ x, ‖‖u τ x‖ + ‖u r x‖‖ * ‖(u τ - u r) x‖ ∂dx :=
+      integral_mono (hflux_τ.sub hflux_r).norm (hsum_mem.norm.integrable_mul hsub_mem.norm)
+        fun x => by
+          rw [Real.norm_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
+          exact hflux_diff_pt x
+    have hcs := integral_norm_mul_le_eLpNorm_two hsum_mem hsub_mem
     have hsum_le : (eLpNorm (fun x => ‖u τ x‖ + ‖u r x‖) 2 dx).toReal ≤ 2 * M₂ := by
-      have hne : eLpNorm (fun x => ‖u τ x‖) 2 dx + eLpNorm (fun x => ‖u r x‖) 2 dx ≠ ∞ :=
-        ENNReal.add_ne_top.mpr ⟨huτ2.norm.eLpNorm_ne_top, hur2.norm.eLpNorm_ne_top⟩
-      have hadd := ENNReal.toReal_mono hne
-        (eLpNorm_add_le (μ := dx) (p := 2)
-          (f := fun x => ‖u τ x‖) (g := fun x => ‖u r x‖) (by norm_num))
-      rw [ENNReal.toReal_add huτ2.norm.eLpNorm_ne_top hur2.norm.eLpNorm_ne_top,
-        eLpNorm_norm _ huτ2.aestronglyMeasurable,
-        eLpNorm_norm _ hur2.aestronglyMeasurable] at hadd
+      have hadd := eLpNorm_toReal_add_le huτ2.norm hur2.norm (by norm_num)
+      rw [eLpNorm_norm _ huτ2.aestronglyMeasurable, eLpNorm_norm _ hur2.aestronglyMeasurable] at hadd
       change (eLpNorm (fun x => ‖u τ x‖ + ‖u r x‖) 2 dx).toReal ≤ _ at hadd
       linarith [hM₂ τ hτ, hM₂ r hr]
-    change _ ≤ _ * (eLpNorm (fun x => ‖(u τ - u r) x‖) 2 dx).toReal at hcs
-    rw [eLpNorm_norm _ (huτ2.sub hur2).aestronglyMeasurable] at hcs
     exact hmono.trans (hcs.trans (mul_le_mul_of_nonneg_right hsum_le ENNReal.toReal_nonneg))
   have hflux_r_int : (∫ x, ‖Regularity.flux (u r) j x‖ ∂dx) ≤ M₂ ^ 2 := by
     have hr21 : MemLp (u r) (ENNReal.ofReal (2 * 1)) dx := by
@@ -425,7 +392,7 @@ theorem continuousOn_flux_invLapGrad {T : ℝ} {u : Velocity}
   continuousOn_of_tendstoUniformlyOn_seq (continuousOn_flux_invLapCube_sum hw)
     (tendstoUniformlyOn_flux_invLapGrad hw)
 
-/-- 公开版公式 (4.28)：闭区间上任意 0 ≤ s ≤ t ≤ T 的 Ḣ⁻¹ 负阶 Sobolev 能量等式。 -/
+/-- Exact `Ḣ⁻¹` negative-Sobolev energy balance on any closed subinterval `0 ≤ s ≤ t ≤ T`. -/
 theorem negative_energy_balance {T : ℝ} (hT : 0 < T) {u : Velocity}
     (hu : SolvesOn (Ioo 0 T) u) (hw : ContinuousWeakThreeOn (Icc 0 T) u)
     (h0 : AtRest (u 0)) {s t : ℝ} (hs0 : 0 ≤ s) (hst : s ≤ t) (htT : t ≤ T) :

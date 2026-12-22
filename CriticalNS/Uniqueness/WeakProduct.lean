@@ -1,5 +1,6 @@
 module
 
+public import CriticalNS.Foundation.Notation
 public import CriticalNS.Uniqueness.WeakSize
 public import CriticalNS.Uniqueness.SobolevTorus
 public import CriticalNS.Uniqueness.RegularityFlux
@@ -10,7 +11,10 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 
-/-! 弱 L³ 与 H¹ 的端点乘积估计 (4.29) 及对流通量配对界。对光滑向量族的平方和作光滑二进水平分解，导数支集两两不交，再经统一低通逼近与 Fatou 引理推广到一般 H¹ 族。 -/
+/-! Endpoint Lorentz–Sobolev product estimate `L^{3,∞}(𝕋³) · H¹(𝕋³) → L²(𝕋³)` and trilinear
+convective flux pairing bound. Smooth vector families are decomposed into dyadic level shells
+whose spatial gradients have pairwise disjoint supports, then extended to general `H¹` families
+via uniform low-pass approximation and Fatou's lemma. -/
 
 @[expose] public section
 noncomputable section
@@ -19,7 +23,7 @@ namespace CriticalNS.Distribution
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology Real RealInnerProductSpace
 
-/-- 弱 L³ 向量场在任意子集上的平方积分估计，对应论文 3 ‖f‖_{3,∞}² |A|^{1/3}。 -/
+/-- Local `L²` energy bound `∫_A ‖f‖² ≤ 3 ‖f‖_{3,∞}² |A|^{1/3}` for a weak-`L³` slice on `A ⊆ 𝕋³`. -/
 theorem setIntegral_norm_sq_le {f : Slice} {C : ℝ}
     (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C) (A : Set Torus) :
     IntegrableOn (fun x => ‖f x‖ ^ 2) A dx ∧
@@ -100,7 +104,7 @@ private theorem partialSlice_liftScalar {w : Torus → ℝ} (hw : SmoothScalar w
   simp only [liftScalar, PiLp.smul_apply, smul_eq_mul, mul_comm _ (unitVec0 i)]
   exact congrFun (Fourier.partialX_const_mul hw (unitVec0 i) l) x
 
-/-- 标量周期函数的弱偏导定义。 -/
+/-- Distributional partial derivative along axis `j` for scalar fields on `𝕋³`. -/
 abbrev ScalarWeakPartial (j : Axis) (w dw : Torus → ℝ) : Prop :=
   ∀ ψ : Torus → ℝ, SmoothScalar ψ →
     (∫ x, dw x * ψ x ∂dx) = -(∫ x, w x * partialX j ψ x ∂dx)
@@ -158,7 +162,7 @@ private theorem scalar_two_to_six_sq {ψ : Torus → ℝ} (hψ : SmoothScalar ψ
   nlinarith [sq_nonneg (2 * a - b0), sq_nonneg (2 * a - b1), sq_nonneg (2 * a - b2),
     sq_nonneg (b0 - b1), sq_nonneg (b0 - b2), sq_nonneg (b1 - b2)]
 
-/-- 光滑过渡函数导数的全局上界常数。 -/
+/-- Global upper bound on the derivative of `Real.smoothTransition`. -/
 def transitionSlope : ℝ :=
   max (sSup ((fun t : ℝ => |deriv Real.smoothTransition t|) '' Icc 0 1)) 1
 
@@ -167,45 +171,39 @@ theorem one_le_transitionSlope : 1 ≤ transitionSlope := le_max_right _ _
 private theorem continuous_deriv_smoothTransition : Continuous (deriv Real.smoothTransition) :=
   (Real.smoothTransition.contDiff (n := (1 : ℕ))).continuous_deriv le_rfl
 
-private theorem deriv_smoothTransition_zero_of_nonpos {t : ℝ} (ht : t ≤ 0) :
+private theorem deriv_smoothTransition_zero_outside {t : ℝ} (ht : t ≤ 0 ∨ 1 ≤ t) :
     deriv Real.smoothTransition t = 0 := by
-  have hneg : ∀ s : ℝ, s < 0 → deriv Real.smoothTransition s = 0 := by
-    intro s hs
-    have hev : Real.smoothTransition =ᶠ[𝓝 s] fun _ => (0 : ℝ) :=
-      (isOpen_Iio.eventually_mem hs).mono fun u hu =>
-        Real.smoothTransition.zero_of_nonpos (le_of_lt hu)
+  have h0 : Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 1)) atTop (𝓝 0) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat
+  rcases ht with ht0 | ht1
+  · have hlim := (continuous_deriv_smoothTransition.tendsto t).comp
+      (by simpa using tendsto_const_nhds.sub h0 : Tendsto (fun n : ℕ => t - 1 / ((n : ℝ) + 1)) atTop (𝓝 t))
+    refine tendsto_nhds_unique hlim (tendsto_const_nhds.congr' (.of_forall fun n => ?_))
+    have hs : t - 1 / ((n : ℝ) + 1) < 0 := by
+      have : 0 < 1 / ((n : ℝ) + 1) := by positivity
+      linarith
+    have hev : Real.smoothTransition =ᶠ[𝓝 (t - 1 / ((n : ℝ) + 1))] fun _ => (0 : ℝ) :=
+      (isOpen_Iio.eventually_mem hs).mono fun u hu => Real.smoothTransition.zero_of_nonpos hu.le
+    dsimp only [Function.comp_def]
     rw [hev.deriv_eq, deriv_const]
-  have hseq : Tendsto (fun n : ℕ => t - 1 / ((n : ℝ) + 1)) atTop (𝓝 t) := by
-    have h0 : Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 1)) atTop (𝓝 0) :=
-      tendsto_one_div_add_atTop_nhds_zero_nat
-    simpa using tendsto_const_nhds.sub h0
-  have hlim := (continuous_deriv_smoothTransition.tendsto t).comp hseq
-  have hzero : ∀ n : ℕ, deriv Real.smoothTransition (t - 1 / ((n : ℝ) + 1)) = 0 := by
-    intro n
-    apply hneg
-    have : 0 < 1 / ((n : ℝ) + 1) := by positivity
-    linarith
-  exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr' (.of_forall fun n => (hzero n).symm))
+  · have hlim := (continuous_deriv_smoothTransition.tendsto t).comp
+      (by simpa using tendsto_const_nhds.add h0 : Tendsto (fun n : ℕ => t + 1 / ((n : ℝ) + 1)) atTop (𝓝 t))
+    refine tendsto_nhds_unique hlim (tendsto_const_nhds.congr' (.of_forall fun n => ?_))
+    have hs : 1 < t + 1 / ((n : ℝ) + 1) := by
+      have : 0 < 1 / ((n : ℝ) + 1) := by positivity
+      linarith
+    have hev : Real.smoothTransition =ᶠ[𝓝 (t + 1 / ((n : ℝ) + 1))] fun _ => (1 : ℝ) :=
+      (isOpen_Ioi.eventually_mem hs).mono fun u hu => Real.smoothTransition.one_of_one_le hu.le
+    dsimp only [Function.comp_def]
+    rw [hev.deriv_eq, deriv_const]
+
+private theorem deriv_smoothTransition_zero_of_nonpos {t : ℝ} (ht : t ≤ 0) :
+    deriv Real.smoothTransition t = 0 :=
+  deriv_smoothTransition_zero_outside (Or.inl ht)
 
 private theorem deriv_smoothTransition_zero_of_one_le {t : ℝ} (ht : 1 ≤ t) :
-    deriv Real.smoothTransition t = 0 := by
-  have hgt : ∀ s : ℝ, 1 < s → deriv Real.smoothTransition s = 0 := by
-    intro s hs
-    have hev : Real.smoothTransition =ᶠ[𝓝 s] fun _ => (1 : ℝ) :=
-      (isOpen_Ioi.eventually_mem hs).mono fun u hu =>
-        Real.smoothTransition.one_of_one_le (le_of_lt hu)
-    rw [hev.deriv_eq, deriv_const]
-  have hseq : Tendsto (fun n : ℕ => t + 1 / ((n : ℝ) + 1)) atTop (𝓝 t) := by
-    have h0 : Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 1)) atTop (𝓝 0) :=
-      tendsto_one_div_add_atTop_nhds_zero_nat
-    simpa using tendsto_const_nhds.add h0
-  have hlim := (continuous_deriv_smoothTransition.tendsto t).comp hseq
-  have hzero : ∀ n : ℕ, deriv Real.smoothTransition (t + 1 / ((n : ℝ) + 1)) = 0 := by
-    intro n
-    apply hgt
-    have : 0 < 1 / ((n : ℝ) + 1) := by positivity
-    linarith
-  exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr' (.of_forall fun n => (hzero n).symm))
+    deriv Real.smoothTransition t = 0 :=
+  deriv_smoothTransition_zero_outside (Or.inr ht)
 
 private theorem abs_deriv_smoothTransition_le (t : ℝ) :
     |deriv Real.smoothTransition t| ≤ transitionSlope := by
@@ -220,7 +218,7 @@ private theorem abs_deriv_smoothTransition_le (t : ℝ) :
     (isCompact_Icc.image continuous_deriv_smoothTransition.abs).bddAbove
   exact (le_csSup hbdd ⟨t, ⟨h0.le, h1.le⟩, rfl⟩).trans (le_max_left _ _)
 
-/-- 端点乘积不等式 (4.29) 的普适常数。 -/
+/-- Universal constant in the endpoint `L^{3,∞} · H¹ → L²` product inequality. -/
 def productConst : ℝ := 40 * transitionSlope
 
 theorem productConst_pos : 0 < productConst := by
@@ -831,7 +829,32 @@ private theorem weak_product_smooth_sq {ι : Type*} [Fintype ι] {f : Slice} {C 
   rw [integral_indicator (hU_meas N)]
   exact hU_bound N
 
-/-- 有限族 H¹ 切片与弱 L³ 场的乘积 L² 估计。 -/
+private theorem coeFn_familySq_toLp_ae {ι : Type*} [Fintype ι] [Fact (1 ≤ (1 : ℝ≥0∞))]
+    {H : ι → Slice} (hH : ∀ a : ι, MemLp (H a) 2 dx) :
+    ((∑ a : ι, ∑ i : Axis,
+      ((memLp_component (hH a) i).mul (r := 1) (memLp_component (hH a) i)).toLp
+        (fun x => H a x i * H a x i) : Lp ℝ 1 dx) : Torus → ℝ) =ᵐ[dx] familySq H := by
+  refine (Lp.coeFn_fun_finsetSum Finset.univ _).trans ?_
+  have hae_a : ∀ᵐ x ∂dx, ∀ a : ι,
+      (∑ i : Axis, ((memLp_component (hH a) i).mul (r := 1)
+        (memLp_component (hH a) i)).toLp
+        (fun y => H a y i * H a y i)) x = ∑ i : Axis, H a x i * H a x i := by
+    rw [ae_all_iff]
+    intro a
+    refine (Lp.coeFn_fun_finsetSum Finset.univ _).trans ?_
+    have hae_i : ∀ᵐ x ∂dx, ∀ i : Axis,
+        (((memLp_component (hH a) i).mul (r := 1)
+          (memLp_component (hH a) i)).toLp
+          (fun y => H a y i * H a y i)) x = H a x i * H a x i :=
+      ae_all_iff.mpr fun i =>
+        ((memLp_component (hH a) i).mul (memLp_component (hH a) i)).coeFn_toLp
+    filter_upwards [hae_i] with x hx
+    exact Finset.sum_congr rfl fun i _ => hx i
+  filter_upwards [hae_a] with x hx
+  rw [familySq_coords]
+  exact Finset.sum_congr rfl fun a _ => hx a
+
+/-- Endpoint `L²` product bound between a weak-`L³` field and a finite family of `H¹` slices. -/
 theorem weak_product_family {ι : Type*} [Fintype ι] {f : Slice} {C : ℝ}
     (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C)
     {g : ι → Slice} (hg : ∀ a : ι, MemLp (g a) 2 dx)
@@ -872,46 +895,10 @@ theorem weak_product_family {ι : Type*} [Fintype ι] {f : Slice} {C : ℝ}
         (memLp_component (hG_lim a).2.1 i)).toLp (fun x => g a x i * g a x i)
   have hP_tendsto : Tendsto P atTop (𝓝 P_lim) :=
     tendsto_finsetSum _ fun a _ => tendsto_finsetSum _ fun i _ => (hG_lim a).product i i
-  have hP_ae (n : ℕ) : (P n : Torus → ℝ) =ᵐ[dx] familySq (G n) := by
-    refine (Lp.coeFn_fun_finsetSum Finset.univ _).trans ?_
-    have hae_a : ∀ᵐ x ∂dx, ∀ a : ι,
-        (∑ i : Axis, ((memLp_component ((hG_lim a).1 n) i).mul (r := 1)
-          (memLp_component ((hG_lim a).1 n) i)).toLp
-          (fun y => G n a y i * G n a y i)) x = ∑ i : Axis, G n a x i * G n a x i := by
-      rw [ae_all_iff]
-      intro a
-      refine (Lp.coeFn_fun_finsetSum Finset.univ _).trans ?_
-      have hae_i : ∀ᵐ x ∂dx, ∀ i : Axis,
-          (((memLp_component ((hG_lim a).1 n) i).mul (r := 1)
-            (memLp_component ((hG_lim a).1 n) i)).toLp
-            (fun y => G n a y i * G n a y i)) x = G n a x i * G n a x i :=
-        ae_all_iff.mpr fun i => ((memLp_component ((hG_lim a).1 n) i).mul
-          (memLp_component ((hG_lim a).1 n) i)).coeFn_toLp
-      filter_upwards [hae_i] with x hx
-      exact Finset.sum_congr rfl fun i _ => hx i
-    filter_upwards [hae_a] with x hx
-    rw [familySq_coords]
-    exact Finset.sum_congr rfl fun a _ => hx a
-  have hPlim_ae : (P_lim : Torus → ℝ) =ᵐ[dx] familySq g := by
-    refine (Lp.coeFn_fun_finsetSum Finset.univ _).trans ?_
-    have hae_a : ∀ᵐ x ∂dx, ∀ a : ι,
-        (∑ i : Axis, ((memLp_component (hG_lim a).2.1 i).mul (r := 1)
-          (memLp_component (hG_lim a).2.1 i)).toLp
-          (fun y => g a y i * g a y i)) x = ∑ i : Axis, g a x i * g a x i := by
-      rw [ae_all_iff]
-      intro a
-      refine (Lp.coeFn_fun_finsetSum Finset.univ _).trans ?_
-      have hae_i : ∀ᵐ x ∂dx, ∀ i : Axis,
-          (((memLp_component (hG_lim a).2.1 i).mul (r := 1)
-            (memLp_component (hG_lim a).2.1 i)).toLp
-            (fun y => g a y i * g a y i)) x = g a x i * g a x i :=
-        ae_all_iff.mpr fun i => ((memLp_component (hG_lim a).2.1 i).mul
-          (memLp_component (hG_lim a).2.1 i)).coeFn_toLp
-      filter_upwards [hae_i] with x hx
-      exact Finset.sum_congr rfl fun i _ => hx i
-    filter_upwards [hae_a] with x hx
-    rw [familySq_coords]
-    exact Finset.sum_congr rfl fun a _ => hx a
+  have hP_ae (n : ℕ) : (P n : Torus → ℝ) =ᵐ[dx] familySq (G n) :=
+    coeFn_familySq_toLp_ae (fun a => (hG_lim a).1 n)
+  have hPlim_ae : (P_lim : Torus → ℝ) =ᵐ[dx] familySq g :=
+    coeFn_familySq_toLp_ae (fun a => (hG_lim a).2.1)
   have hL1 : Tendsto (fun n => eLpNorm (familySq (G n) - familySq g) 1 dx) atTop (𝓝 0) := by
     have hed := tendsto_iff_edist_tendsto_0.mp hP_tendsto
     refine hed.congr' (.of_forall fun n => ?_)
@@ -1003,7 +990,7 @@ theorem weak_product_family {ι : Type*} [Fintype ι] {f : Slice} {C : ℝ}
   rw [← ht_sq] at hsq_le
   exact (pow_le_pow_iff_left₀ ENNReal.toReal_nonneg ht_nonneg (by norm_num : 2 ≠ 0)).mp hsq_le
 
-/-- 单个 H¹ 向量切片与弱 L³ 向量场的乘积 L² 估计。 -/
+/-- Endpoint `L²` product bound between a single `H¹` slice and a weak-`L³` field. -/
 theorem weak_product_slice {f g : Slice} {dg : Axis → Slice} {C : ℝ}
     (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C)
     (hg : MemLp g 2 dx) (hdg : ∀ l : Axis, MemLp (dg l) 2 dx)
@@ -1022,7 +1009,7 @@ theorem weak_product_slice {f g : Slice} {dg : Axis → Slice} {C : ℝ}
   rw [← hcongr]
   simpa only [Finset.univ_unique, Finset.sum_singleton] using h
 
-/-- 标量 H¹ 函数与弱 L³ 向量场的数乘 L² 估计，对应论文公式 (4.29)。 -/
+/-- Endpoint `L²` product bound for scalar `H¹` multiplication of a weak-`L³` vector field. -/
 theorem weak_product_scalar {f : Slice} {w : Torus → ℝ} {dw : Axis → Torus → ℝ} {C : ℝ}
     (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C)
     (hw : MemLp w 2 dx) (hdw : ∀ l : Axis, MemLp (dw l) 2 dx)
@@ -1050,7 +1037,7 @@ theorem weak_product_scalar {f : Slice} {w : Torus → ℝ} {dw : Axis → Torus
   rw [← heq_norm] at hle
   exact ⟨heq_norm.trans_lt hmem_norm.eLpNorm_lt_top, hle⟩
 
-/-- 标量弱 L³ 函数与标量 H¹ 函数的乘积 L² 估计 (4.29) 实标量形式。 -/
+/-- Scalar-valued `L^{3,∞}(𝕋³) · H¹(𝕋³) → L²(𝕋³)` endpoint product bound. -/
 theorem weak_product_scalar_real {f w : Torus → ℝ} {dw : Axis → Torus → ℝ} {C : ℝ}
     (hf : AEStronglyMeasurable f dx) (hc : Cubic dx f C)
     (hw : MemLp w 2 dx) (hdw : ∀ l : Axis, MemLp (dw l) 2 dx)
@@ -1074,7 +1061,7 @@ theorem weak_product_scalar_real {f w : Torus → ℝ} {dw : Axis → Torus → 
     exact hmem.eLpNorm_lt_top
   exact ⟨hlt, hle⟩
 
-/-- 对流通量 u_j u 与 H¹ 矩阵列族 g_j 的空间积分配对上界。 -/
+/-- Spatial trilinear pairing bound between the convective flux `u_j u` and an `H¹` column family `g_j`. -/
 theorem flux_pairing_le {u : Slice} {C : ℝ}
     (hu : MemLp u 2 dx) (hc : WeakThreeBound u C)
     {g : Axis → Slice} (hg : ∀ j : Axis, MemLp (g j) 2 dx)
@@ -1142,26 +1129,11 @@ theorem flux_pairing_le {u : Slice} {C : ℝ}
       ∫ x, U x * V x ∂dx :=
     (abs_integral_le_integral_abs).trans (integral_mono
       (integrable_finsetSum Finset.univ fun j _ => hint_each j).abs hUV_int hpt)
-  have hUV_nonneg : ∀ x, 0 ≤ U x * V x := fun x =>
-    mul_nonneg (norm_nonneg _) (mul_nonneg (norm_nonneg _) (Real.sqrt_nonneg _))
-  have hholder : ∫ x, U x * V x ∂dx ≤ (eLpNorm u 2 dx).toReal * (eLpNorm V 2 dx).toReal := by
-    let _ : ENNReal.HolderTriple 2 2 1 :=
-      (Regularity.double_holder (p := 1) zero_lt_one).ennrealOfReal |> fun h => by
-        simpa only [mul_one, ENNReal.ofReal_ofNat, ENNReal.ofReal_one] using h
-    have heq1 : ENNReal.ofReal (∫ x, U x * V x ∂dx) = eLpNorm (fun x => U x • V x) 1 dx := by
-      have habs : (∫ x, U x * V x ∂dx) = ∫ x, ‖U x * V x‖ ∂dx :=
-        integral_congr_ae (ae_of_all _ fun x => (Real.norm_of_nonneg (hUV_nonneg x)).symm)
-      rw [habs, ofReal_integral_norm_eq_lintegral_eNorm hUV_int,
-        ← eLpNorm_one_eq_lintegral_eNorm hUV_int.aestronglyMeasurable]
-      rfl
-    have hle_enn : ENNReal.ofReal (∫ x, U x * V x ∂dx) ≤ eLpNorm U 2 dx * eLpNorm V 2 dx := by
-      rw [heq1]
-      exact eLpNorm_smul_le_mul_eLpNorm hU_mem.aestronglyMeasurable hV_mem.aestronglyMeasurable
-    have hfin : eLpNorm U 2 dx * eLpNorm V 2 dx ≠ ∞ :=
-      ENNReal.mul_ne_top hU_mem.eLpNorm_ne_top hV_mem.eLpNorm_ne_top
-    have hreal := ENNReal.toReal_mono hfin hle_enn
-    rwa [ENNReal.toReal_ofReal (integral_nonneg hUV_nonneg), ENNReal.toReal_mul,
-      show eLpNorm U 2 dx = eLpNorm u 2 dx from eLpNorm_norm u hu.aestronglyMeasurable] at hreal
+  have hholder : (∫ x, U x * V x ∂dx) ≤ (eLpNorm u 2 dx).toReal * (eLpNorm V 2 dx).toReal := by
+    refine (integral_congr_ae (ae_of_all _ fun x => ?_)).trans_le
+      (integral_norm_mul_le_eLpNorm_two hu hV_mem)
+    dsimp only [U, V]
+    rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (Real.sqrt_nonneg _))]
   calc
     |∫ x, ∑ j : Axis, ⟪Regularity.flux u j x, g j x⟫ ∂dx|
       ≤ (eLpNorm u 2 dx).toReal * (eLpNorm V 2 dx).toReal := hint_le.trans hholder

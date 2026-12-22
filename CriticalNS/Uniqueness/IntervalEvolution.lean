@@ -1,7 +1,10 @@
 module
 
+public import CriticalNS.Foundation.Notation
+public import CriticalNS.Foundation.BandPotential
 public import CriticalNS.Uniqueness.WeakTime
 public import CriticalNS.Uniqueness.RegularityMomentum
+public import CriticalNS.Uniqueness.NegativeOperator
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Choose
 import Mathlib.Tactic.FieldSimp
@@ -10,10 +13,13 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-闭区间 [0, T] 上具有连续弱 L³ 轨迹的弱解演化理论：
-1. 对一切 0 < q < 3 的闭区间 L^q 强连续性及一致范数上界；
-2. 闭区间逐时刻切片无散性与空间均值守恒（零初值下零频恒为零）；
-3. 闭区间上任意固定光滑无散测试场的时间演化公式、单侧导数与截断 Ḣ⁻¹ 能量平衡恒等式。
+Evolution theory on the closed interval `[0, T]` for weak Navier–Stokes solutions
+with continuous weak-`L³` trajectories:
+1. Strong `L^q` continuity and uniform norm bounds on `[0, T]` for every `0 < q < 3`;
+2. Slicewise incompressibility and spatial mean conservation on `[0, T]`
+   (with zero mean mode throughout `[0, T]` under zero initial data);
+3. Integral evolution formulas, one-sided derivatives along fixed smooth solenoidal tests,
+   and the frequency-truncated `Ḣ⁻¹` negative-Sobolev energy identity.
 -/
 
 @[expose] public section
@@ -23,7 +29,7 @@ namespace CriticalNS
 open MeasureTheory Filter Set UnitAddTorus
 open scoped Real ENNReal NNReal Topology ContDiff Convolution RealInnerProductSpace ComplexConjugate
 
-/-! ### 1. 闭区间上的 L^q 强连续性与一致范数界 -/
+/-! ### 1. Subcritical `L^q` Strong Continuity and Uniform Bounds on `[0, T]` -/
 
 theorem strongOn_of_continuousWeakThreeOn {J : Set ℝ} {u : Velocity}
     (hw : ContinuousWeakThreeOn J u) {q : ℝ} (hq : 0 < q) (hs : q < 3) :
@@ -141,7 +147,7 @@ theorem exists_bound_L12_5_Icc {T : ℝ} {u : Velocity}
       ∀ t ∈ Icc 0 T, (eLpNorm (u t) (ENNReal.ofReal (12 / 5)) dx).toReal ≤ M₁₂ :=
   exists_bound_Lq_Icc hw (by norm_num) (by norm_num)
 
-/-! ### 2. 闭区间上的配对连续性与切片无散性 -/
+/-! ### 2. Pairing Continuity and Slicewise Incompressibility on `[0, T]` -/
 
 theorem continuousOn_scalar_pair {J : Set ℝ} {u : Velocity}
     (h1 : Distribution.StrongOn dx J u 1) {ψ : Torus → ℝ} (hψ : SmoothScalar ψ) (i : Axis) :
@@ -230,35 +236,12 @@ theorem continuousOn_flux_pair {J : Set ℝ} {u : Velocity}
   unfold Regularity.pair
   rw [← Real.norm_eq_abs]
   have hsub2 : MemLp (u s - u t) 2 dx := (h2.1 s hsJ).sub (h2.1 t ht)
-  have hhpq : Real.HolderConjugate 2 2 := by
-    rw [Real.holderConjugate_iff]
-    norm_num
   have hcs1 : (∫ x, ‖(u s - u t) x‖ * ‖u s x‖ ∂dx) ≤
-      (eLpNorm (u s - u t) 2 dx).toReal * (eLpNorm (u s) 2 dx).toReal := by
-    have hh := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := dx) hhpq
-      (ae_of_all _ fun _ => norm_nonneg _) (ae_of_all _ fun _ => norm_nonneg _)
-      (by simpa using hsub2.norm) (by simpa using (h2.1 s hsJ).norm)
-    have h1 := lp_rpow_eq_integral (by norm_num : (0 : ℝ) < 2)
-      (by simpa using hsub2 : MemLp (u s - u t) (ENNReal.ofReal 2) dx)
-    have h2' := lp_rpow_eq_integral (by norm_num : (0 : ℝ) < 2)
-      (by simpa using h2.1 s hsJ : MemLp (u s) (ENNReal.ofReal 2) dx)
-    simp only [ENNReal.ofReal_ofNat, Pi.sub_apply] at h1 h2'
-    rw [← h1, ← h2', one_div, Real.rpow_rpow_inv ENNReal.toReal_nonneg (by norm_num),
-      Real.rpow_rpow_inv ENNReal.toReal_nonneg (by norm_num)] at hh
-    simpa only [Pi.sub_apply] using hh
+      (eLpNorm (u s - u t) 2 dx).toReal * (eLpNorm (u s) 2 dx).toReal :=
+    integral_norm_mul_le_eLpNorm_two hsub2 (h2.1 s hsJ)
   have hcs2 : (∫ x, ‖(u s - u t) x‖ * ‖u t x‖ ∂dx) ≤
-      (eLpNorm (u s - u t) 2 dx).toReal * (eLpNorm (u t) 2 dx).toReal := by
-    have hh := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := dx) hhpq
-      (ae_of_all _ fun _ => norm_nonneg _) (ae_of_all _ fun _ => norm_nonneg _)
-      (by simpa using hsub2.norm) (by simpa using (h2.1 t ht).norm)
-    have h1 := lp_rpow_eq_integral (by norm_num : (0 : ℝ) < 2)
-      (by simpa using hsub2 : MemLp (u s - u t) (ENNReal.ofReal 2) dx)
-    have h2' := lp_rpow_eq_integral (by norm_num : (0 : ℝ) < 2)
-      (by simpa using h2.1 t ht : MemLp (u t) (ENNReal.ofReal 2) dx)
-    simp only [ENNReal.ofReal_ofNat, Pi.sub_apply] at h1 h2'
-    rw [← h1, ← h2', one_div, Real.rpow_rpow_inv ENNReal.toReal_nonneg (by norm_num),
-      Real.rpow_rpow_inv ENNReal.toReal_nonneg (by norm_num)] at hh
-    simpa only [Pi.sub_apply] using hh
+      (eLpNorm (u s - u t) 2 dx).toReal * (eLpNorm (u t) 2 dx).toReal :=
+    integral_norm_mul_le_eLpNorm_two hsub2 (h2.1 t ht)
   have hint1 : Integrable (fun x => ‖(u s - u t) x‖ * ‖u s x‖) dx :=
     hsub2.norm.integrable_mul (h2.1 s hsJ).norm
   have hint2 : Integrable (fun x => ‖(u s - u t) x‖ * ‖u t x‖) dx :=
@@ -387,7 +370,7 @@ theorem solenoidal_slice_Icc {T : ℝ} (hT : 0 < T) {u : Velocity}
     (∫ x, ∑ i, u t x i * partialX i ψ x ∂dx) = 0 :=
   solenoidal_slice_Icc_of_strongOn hT hu (strongOn_one_Icc hw) ht hψ
 
-/-! ### 3. 无散测试场在 [0, T] 上的演化公式、空间均值守恒与截断 Ḣ⁻¹ 能量恒等式 -/
+/-! ### 3. Solenoidal Pairing Evolution, Mean Conservation, and Truncated `Ḣ⁻¹` Identity -/
 
 private theorem momentum_product_smooth (u : Velocity) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ)
     {w : Slice} (hw : Fourier.SmoothSlice w) (t : ℝ) (x : Torus) :
@@ -426,24 +409,6 @@ private theorem momentum_integral_smooth {u : Velocity} {ψ : ℝ → ℝ} (hψ 
   congr 2
   exact Finset.sum_congr rfl fun j _ => integral_add (h₁ j) (h₂ j)
 
-private theorem contDiff_primitive_zero {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) :
-    ContDiff ℝ ∞ (fun r => ∫ τ in (0 : ℝ)..r, g τ) := by
-  let Ψ : ℝ → ℝ := fun r => ∫ τ in (0 : ℝ)..r, g τ
-  have hderiv (r : ℝ) : HasDerivAt Ψ (g r) r :=
-    intervalIntegral.integral_hasDerivAt_right
-      (hg.continuous.intervalIntegrable 0 r)
-      (hg.continuous.stronglyMeasurableAtFilter volume (𝓝 r))
-      hg.continuous.continuousAt
-  have hdiff : Differentiable ℝ Ψ := fun r => (hderiv r).differentiableAt
-  have hdeq : deriv Ψ = g := funext fun r => (hderiv r).deriv
-  refine contDiff_infty.mpr fun m => ?_
-  induction m with
-  | zero => exact contDiff_zero.mpr hdiff.continuous
-  | succ m _ =>
-    rw [Nat.cast_add, Nat.cast_one]
-    exact show ContDiff ℝ ((m : ℕ∞ω) + 1) Ψ from
-      contDiff_succ_iff_deriv.mpr ⟨hdiff, by simp, hdeq ▸ hg.of_le (by simp)⟩
-
 private theorem test_vector_on {I K : Set ℝ} {ψ : ℝ → ℝ} {w : Slice}
     (hψ : ContDiff ℝ ∞ ψ) (hK : IsCompact K) (hKI : K ⊆ I) (hψ0 : ∀ t ∉ K, ψ t = 0)
     (hw : Fourier.SmoothSlice w) :
@@ -470,298 +435,103 @@ theorem solenoidal_pair_evolution_of_strongOn {T : ℝ} (hT : 0 < T) {u : Veloci
   have hB_ext : Continuous B_ext :=
     hB_cont.comp_continuous (continuous_subtype_val.comp continuous_projIcc)
       fun r => (projIcc 0 T hT.le r).2
+  obtain ⟨MB, hMB⟩ := isCompact_Icc.exists_bound_of_continuousOn hB_cont
+  have hMB_all (r : ℝ) : ‖B_ext r‖ ≤ MB := hMB _ (projIcc 0 T hT.le r).2
   have h_open : ∀ {a b : ℝ}, 0 < a → a < b → b < T →
       A b - A a = ∫ r in a..b, B r := by
     intro a b ha hab hbT
-    have hδ : 0 < min (a / 2) (min ((b - a) / 2) ((T - b) / 2)) :=
-      lt_min (half_pos ha) (lt_min (half_pos (sub_pos.mpr hab)) (half_pos (sub_pos.mpr hbT)))
+    let A_n (n : ℕ) : ℝ → ℝ :=
+      (Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A_ext
+    let B_n (n : ℕ) : ℝ → ℝ :=
+      (Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] B_ext
+    have hBn_cont (n : ℕ) : Continuous (B_n n) :=
+      ((Regularity.bumpSeq n).hasCompactSupport_normed.contDiff_convolution_left _
+        ((Regularity.bumpSeq n).contDiff_normed : ContDiff ℝ ∞ _) hB_ext.locallyIntegrable).continuous
     have hrOut : Tendsto (fun n => (Regularity.bumpSeq n).rOut) atTop (𝓝 0) :=
       tendsto_one_div_add_atTop_nhds_zero_nat
-    let α (n : ℕ) (τ : ℝ) : ℝ := (Regularity.bumpSeq n).normed volume (a - τ)
-    let β (n : ℕ) (τ : ℝ) : ℝ := (Regularity.bumpSeq n).normed volume (b - τ)
-    let Ψ (n : ℕ) (r : ℝ) : ℝ := ∫ τ in (0 : ℝ)..r, (α n τ - β n τ)
-    let K : Set ℝ := Icc (a / 2) ((b + T) / 2)
-    have hK_sub : K ⊆ Ioo 0 T := by
-      intro r hr
-      exact ⟨by linarith [hr.1], by linarith [hr.2]⟩
-    have hα_avg (n : ℕ) : Regularity.average (α n) :=
-      Regularity.bump_average (Regularity.bumpSeq n) a
-    have hβ_avg (n : ℕ) : Regularity.average (β n) :=
-      Regularity.bump_average (Regularity.bumpSeq n) b
-    have hΨ_smooth (n : ℕ) : ContDiff ℝ ∞ (Ψ n) :=
-      contDiff_primitive_zero ((hα_avg n).1.sub (hβ_avg n).1)
-    have hΨ_deriv (n : ℕ) (r : ℝ) : deriv (Ψ n) r = α n r - β n r := by
-      have hg : Continuous (fun τ => α n τ - β n τ) := ((hα_avg n).1.sub (hβ_avg n).1).continuous
-      exact (intervalIntegral.integral_hasDerivAt_right
-        (hg.intervalIntegrable 0 r)
-        (hg.stronglyMeasurableAtFilter volume (𝓝 r))
-        hg.continuousAt).deriv
-    have hα_int (n : ℕ) : Integrable (α n) volume :=
-      (hα_avg n).1.continuous.integrable_of_hasCompactSupport (hα_avg n).2.1
-    have hβ_int (n : ℕ) : Integrable (β n) volume :=
-      (hβ_avg n).1.continuous.integrable_of_hasCompactSupport (hβ_avg n).2.1
-    have hΨ_props : ∀ᶠ n in atTop,
-        (∀ r ∉ K, Ψ n r = 0) ∧ (∀ r ∉ K, deriv (Ψ n) r = 0) ∧
-        (∀ r, 0 ≤ Ψ n r ∧ Ψ n r ≤ 1) ∧
-        (∀ r, a + (Regularity.bumpSeq n).rOut ≤ r → r ≤ b - (Regularity.bumpSeq n).rOut →
-          Ψ n r = 1) ∧
-        (∀ r, r ≤ a - (Regularity.bumpSeq n).rOut ∨ b + (Regularity.bumpSeq n).rOut ≤ r →
-          Ψ n r = 0) := by
-      filter_upwards [hrOut.eventually (gt_mem_nhds hδ)] with n hn
-      let rn := (Regularity.bumpSeq n).rOut
-      have hrn_pos : 0 < rn := (Regularity.bumpSeq n).rOut_pos
-      have hrn1 : rn < a / 2 := lt_of_lt_of_le hn (min_le_left _ _)
-      have hrn2 : rn < (b - a) / 2 :=
-        lt_of_lt_of_le hn ((min_le_right _ _).trans (min_le_left _ _))
-      have hrn3 : rn < (T - b) / 2 :=
-        lt_of_lt_of_le hn ((min_le_right _ _).trans (min_le_right _ _))
-      have hα0 (τ : ℝ) (hτ : rn ≤ |a - τ|) : α n τ = 0 :=
-        bumpSeq_normed_zero_of_abs_ge n hτ
-      have hβ0 (τ : ℝ) (hτ : rn ≤ |b - τ|) : β n τ = 0 :=
-        bumpSeq_normed_zero_of_abs_ge n hτ
-      have h_out : ∀ r, r ≤ a - rn ∨ b + rn ≤ r → Ψ n r = 0 := by
-        intro r hr
-        rcases hr with hleft | hright
-        · have hzero : ∀ τ ∈ uIcc 0 r, α n τ - β n τ = 0 := by
-            intro τ hτ
-            have hτ_max : τ ≤ max 0 r := hτ.2.trans (by simp)
-            have h1 : rn ≤ |a - τ| := by
-              rw [abs_of_nonneg (by linarith [max_le (by linarith : 0 ≤ a - rn) hleft])]
-              linarith [max_le (by linarith : 0 ≤ a - rn) hleft]
-            have h2 : rn ≤ |b - τ| := by
-              rw [abs_of_nonneg (by linarith [max_le (by linarith : 0 ≤ a - rn) hleft])]
-              linarith [max_le (by linarith : 0 ≤ a - rn) hleft]
-            rw [hα0 τ h1, hβ0 τ h2, sub_self]
-          dsimp only [Ψ]
-          rw [intervalIntegral.integral_congr hzero, intervalIntegral.integral_zero]
-        · have hr0 : 0 ≤ r := by linarith
-          dsimp only [Ψ]
-          rw [intervalIntegral.integral_sub (hα_int n).intervalIntegrable
-            (hβ_int n).intervalIntegrable,
-            intervalIntegral.integral_of_le hr0, intervalIntegral.integral_of_le hr0,
-            MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero (fun τ hτ => by
-              apply hα0
-              by_contra hlt
-              have habs := abs_lt.mp (not_le.mp hlt)
-              exact hτ ⟨by linarith, by linarith⟩),
-            MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero (fun τ hτ => by
-              apply hβ0
-              by_contra hlt
-              have habs := abs_lt.mp (not_le.mp hlt)
-              exact hτ ⟨by linarith, by linarith⟩),
-            (hα_avg n).2.2.2, (hβ_avg n).2.2.2, sub_self]
-      have h_mid : ∀ r, a + rn ≤ r → r ≤ b - rn → Ψ n r = 1 := by
-        intro r hra hrb
-        have hr0 : 0 ≤ r := by linarith
-        dsimp only [Ψ]
-        rw [intervalIntegral.integral_sub (hα_int n).intervalIntegrable
-          (hβ_int n).intervalIntegrable,
-          intervalIntegral.integral_of_le hr0, intervalIntegral.integral_of_le hr0,
-          MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero (fun τ hτ => by
-            apply hα0
-            by_contra hlt
-            have habs := abs_lt.mp (not_le.mp hlt)
-            exact hτ ⟨by linarith, by linarith⟩),
-          MeasureTheory.setIntegral_eq_zero_of_forall_eq_zero (fun τ hτ => by
-            apply hβ0
-            rw [abs_of_nonneg (by linarith [hτ.2])]
-            linarith [hτ.2]),
-          (hα_avg n).2.2.2, sub_zero]
-      have h_bounds : ∀ r, 0 ≤ Ψ n r ∧ Ψ n r ≤ 1 := by
-        intro r
-        by_cases hr0 : r ≤ 0
-        · rw [h_out r (Or.inl (by linarith))]
-          exact ⟨le_rfl, zero_le_one⟩
-        have hr0' : 0 < r := not_le.mp hr0
-        dsimp only [Ψ]
-        rw [intervalIntegral.integral_sub (hα_int n).intervalIntegrable
-          (hβ_int n).intervalIntegrable,
-          intervalIntegral.integral_of_le hr0'.le, intervalIntegral.integral_of_le hr0'.le]
-        have hIα_0 : 0 ≤ ∫ τ in Ioc 0 r, α n τ :=
-          setIntegral_nonneg measurableSet_Ioc fun τ _ => (hα_avg n).2.2.1 τ
-        have hIα_1 : (∫ τ in Ioc 0 r, α n τ) ≤ 1 :=
-          (setIntegral_le_integral (hα_int n) (ae_of_all _ (hα_avg n).2.2.1)).trans_eq
-            (hα_avg n).2.2.2
-        have hIβ_0 : 0 ≤ ∫ τ in Ioc 0 r, β n τ :=
-          setIntegral_nonneg measurableSet_Ioc fun τ _ => (hβ_avg n).2.2.1 τ
-        have hIβ_1 : (∫ τ in Ioc 0 r, β n τ) ≤ 1 :=
-          (setIntegral_le_integral (hβ_int n) (ae_of_all _ (hβ_avg n).2.2.1)).trans_eq
-            (hβ_avg n).2.2.2
-        by_cases hrb : r ≤ b - rn
-        · have hβ_zero : (∫ τ in Ioc 0 r, β n τ) = 0 :=
-            MeasureTheory.setIntegral_eq_zero_of_forall_eq_zero fun τ hτ => by
-              apply hβ0
-              rw [abs_of_nonneg (by linarith [hτ.2])]
-              linarith [hτ.2]
-          rw [hβ_zero, sub_zero]
-          exact ⟨hIα_0, hIα_1⟩
-        · have hrb' : b - rn < r := not_le.mp hrb
-          have hα_one : (∫ τ in Ioc 0 r, α n τ) = 1 := by
-            rw [MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero (fun τ hτ => by
-              apply hα0
-              by_contra hlt
-              have habs := abs_lt.mp (not_le.mp hlt)
-              exact hτ ⟨by linarith, by linarith⟩)]
-            exact (hα_avg n).2.2.2
-          rw [hα_one]
-          exact ⟨by linarith, by linarith⟩
-      have hK_Ψ : ∀ r ∉ K, Ψ n r = 0 := by
-        intro r hr
-        apply h_out
-        by_cases hl : r < a / 2
-        · exact Or.inl (by linarith)
-        · have hgt : (b + T) / 2 < r := lt_of_not_ge fun hge => hr ⟨not_lt.mp hl, hge⟩
-          exact Or.inr (by linarith)
-      have hK_dΨ : ∀ r ∉ K, deriv (Ψ n) r = 0 := by
-        intro r hr
-        rw [hΨ_deriv]
-        by_cases hl : r < a / 2
-        · rw [hα0 r (by rw [abs_of_nonneg (by linarith)]; linarith),
-            hβ0 r (by rw [abs_of_nonneg (by linarith)]; linarith), sub_self]
-        · have hgt : (b + T) / 2 < r := lt_of_not_ge fun hge => hr ⟨not_lt.mp hl, hge⟩
-          rw [hα0 r (by rw [abs_of_nonpos (by linarith)]; linarith),
-            hβ0 r (by rw [abs_of_nonpos (by linarith)]; linarith), sub_self]
-      exact ⟨hK_Ψ, hK_dΨ, h_bounds, h_mid, h_out⟩
-    have heq_ev : ∀ᶠ n in atTop,
-        (((Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A_ext) a -
-          ((Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A_ext) b) +
-          (∫ r, Ψ n r * B_ext r) = 0 := by
-      filter_upwards [hΨ_props] with n ⟨hK_Ψ, hK_dΨ, _, _, _⟩
-      have htest := test_vector_on (hΨ_smooth n) isCompact_Icc hK_sub hK_Ψ hw
-      have hsol := Regularity.test_solenoidal (Ψ n) hw hd
-      obtain ⟨hi, hz⟩ := hu.momentum _ htest hsol
-      unfold timeSpace at hi hz
-      rw [integral_prod _ hi] at hz
-      have h_inner : ∀ r ∈ Ioo 0 T,
-          (∫ x, momentumPair u (fun s y => Ψ n s • w y) (r, x) ∂dx) =
-            deriv (Ψ n) r * A_ext r + Ψ n r * B_ext r := by
-        intro r hr
-        have hr_icc : r ∈ Icc 0 T := Ioo_subset_Icc_self hr
-        have hur2 : MemLp (u r) (ENNReal.ofReal (2 * 1)) dx := by
-          simpa only [mul_one, ENNReal.ofReal_ofNat] using h2.1 r hr_icc
-        have hur_int : Integrable (u r) dx := (h1.1 r hr_icc).integrable le_rfl
-        have hflux_int (j : Axis) : Integrable (Regularity.flux (u r) j) dx := by
-          simpa only [ENNReal.ofReal_one] using
-            (Regularity.flux_mem zero_lt_one hur2 j).integrable (by norm_num)
-        rw [momentum_integral_smooth (hΨ_smooth n) hw r hur_int hflux_int]
-        simp only [A_ext, B_ext, A, B, projIcc_of_mem hT.le hr_icc]
-      rw [MeasureTheory.setIntegral_congr_fun measurableSet_Ioo h_inner] at hz
-      have hαA : Integrable (fun r => α n r * A_ext r) volume :=
-        ((hα_avg n).1.continuous.mul hA_ext).integrable_of_hasCompactSupport
-          (hα_avg n).2.1.mul_right
-      have hβA : Integrable (fun r => β n r * A_ext r) volume :=
-        ((hβ_avg n).1.continuous.mul hA_ext).integrable_of_hasCompactSupport
-          (hβ_avg n).2.1.mul_right
-      have hdΨ_int : Integrable (fun r => deriv (Ψ n) r * A_ext r) volume := by
-        have heq_sub : (fun r => deriv (Ψ n) r * A_ext r) =
-            fun r => α n r * A_ext r - β n r * A_ext r := by
-          funext r
-          rw [hΨ_deriv, sub_mul]
-        rw [heq_sub]
-        exact hαA.sub hβA
-      have hΨ_cs : HasCompactSupport (Ψ n) :=
-        HasCompactSupport.of_support_subset_isCompact isCompact_Icc
-          (fun r hr => by by_contra hnot; exact hr (hK_Ψ r hnot))
-      have hΨB_int : Integrable (fun r => Ψ n r * B_ext r) volume :=
-        ((hΨ_smooth n).continuous.mul hB_ext).integrable_of_hasCompactSupport
-          hΨ_cs.mul_right
-      rw [integral_add hdΨ_int.integrableOn hΨB_int.integrableOn,
-        MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero (fun r hr => by
-          rw [hK_dΨ r (fun hk => hr (hK_sub hk)), zero_mul]),
-        MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero (fun r hr => by
-          rw [hK_Ψ r (fun hk => hr (hK_sub hk)), zero_mul])] at hz
-      have hconv : (∫ r, deriv (Ψ n) r * A_ext r) =
-          ((Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A_ext) a -
-          ((Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A_ext) b := by
-        simp_rw [hΨ_deriv, sub_mul]
-        rw [integral_sub hαA hβA, Regularity.bump_value, Regularity.bump_value]
-      rwa [← hconv]
-    have hlim1 : Tendsto (fun n =>
-        ((Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A_ext) a -
-        ((Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A_ext) b)
-        atTop (𝓝 (A_ext a - A_ext b)) :=
-      (Regularity.tendsto_bump hA_ext a).sub (Regularity.tendsto_bump hA_ext b)
-    obtain ⟨MB, hMB⟩ := isCompact_Icc.exists_bound_of_continuousOn hB_ext.continuousOn
-    have hMB₀ : 0 ≤ MB := (norm_nonneg (B_ext 0)).trans (hMB 0 ⟨le_rfl, hT.le⟩)
-    let bound : ℝ → ℝ := (Icc 0 T).indicator (fun _ => MB)
-    have hbound_int : Integrable bound volume :=
-      (integrableOn_const (hs := measure_Icc_lt_top.ne)).integrable_indicator measurableSet_Icc
-    have hae_ne : ∀ᵐ r : ℝ ∂volume, r ≠ a ∧ r ≠ b := by
-      have ha_ae : ∀ᵐ r : ℝ ∂volume, r ≠ a := ae_iff.mpr (by simp)
-      have hb_ae : ∀ᵐ r : ℝ ∂volume, r ≠ b := ae_iff.mpr (by simp)
-      exact ha_ae.and hb_ae
-    have hlim2 : Tendsto (fun n => ∫ r, Ψ n r * B_ext r) atTop
-        (𝓝 (∫ r, (Ioc a b).indicator B_ext r)) := by
-      refine MeasureTheory.tendsto_integral_filter_of_dominated_convergence bound
-        (Eventually.of_forall fun n => ((hΨ_smooth n).continuous.mul hB_ext).aestronglyMeasurable)
-        ?_ hbound_int ?_
-      · filter_upwards [hΨ_props] with n ⟨hK_Ψ, _, h_bounds, _, _⟩
-        exact ae_of_all _ fun r => by
-          by_cases hrK : r ∈ K
-          · have hr_icc : r ∈ Icc 0 T := Ioo_subset_Icc_self (hK_sub hrK)
-            dsimp only [bound]
-            rw [indicator_of_mem hr_icc, norm_mul, Real.norm_of_nonneg (h_bounds r).1]
-            exact (mul_le_mul_of_nonneg_right (h_bounds r).2 (norm_nonneg _)).trans
-              (by simpa only [one_mul] using hMB r hr_icc)
-          · rw [hK_Ψ r hrK, zero_mul, norm_zero]
-            dsimp only [bound]
-            by_cases hr_icc : r ∈ Icc 0 T
-            · rw [indicator_of_mem hr_icc]
-              exact hMB₀
-            · rw [indicator_of_notMem hr_icc]
-      · filter_upwards [hae_ne] with r hr_ne
-        obtain ⟨hra, hrb⟩ := hr_ne
-        by_cases hrab : r ∈ Ioo a b
-        · have h_ind : (Ioc a b).indicator B_ext r = B_ext r :=
-            indicator_of_mem (s := Ioc a b) ⟨hrab.1, hrab.2.le⟩ B_ext
-          rw [h_ind]
-          have hgap : 0 < min (r - a) (b - r) :=
-            lt_min (sub_pos.mpr hrab.1) (sub_pos.mpr hrab.2)
-          refine tendsto_const_nhds.congr' ?_
-          filter_upwards [hΨ_props, hrOut.eventually (gt_mem_nhds hgap)] with n ⟨_, _, _, h_mid, _⟩ hn
-          have h1 : a + (Regularity.bumpSeq n).rOut ≤ r := by
-            linarith [lt_of_lt_of_le hn (min_le_left _ _)]
-          have h2 : r ≤ b - (Regularity.bumpSeq n).rOut := by
-            linarith [lt_of_lt_of_le hn (min_le_right _ _)]
-          rw [h_mid r h1 h2, one_mul]
-        · have h_not_ioc : r ∉ Ioc a b := by
-            intro hmem
-            rcases hmem.2.lt_or_eq with hlt | heq
-            · exact hrab ⟨hmem.1, hlt⟩
-            · exact hrb heq
-          rw [indicator_of_notMem h_not_ioc]
-          have h_out_r : r < a ∨ b < r := by
-            rcases lt_trichotomy r a with hlt | rfl | hgt
-            · exact Or.inl hlt
-            · exact (hra rfl).elim
-            · rcases lt_trichotomy r b with hltb | rfl | hgtb
-              · exact (hrab ⟨hgt, hltb⟩).elim
-              · exact (hrb rfl).elim
-              · exact Or.inr hgtb
-          refine tendsto_const_nhds.congr' ?_
-          rcases h_out_r with hl | hr
-          · filter_upwards [hΨ_props,
-              hrOut.eventually (gt_mem_nhds (sub_pos.mpr hl))] with n ⟨_, _, _, _, h_out⟩ hn
-            rw [h_out r (Or.inl (by linarith)), zero_mul]
-          · filter_upwards [hΨ_props,
-              hrOut.eventually (gt_mem_nhds (sub_pos.mpr hr))] with n ⟨_, _, _, _, h_out⟩ hn
-            rw [h_out r (Or.inr (by linarith)), zero_mul]
-    have hsum_zero : (A_ext a - A_ext b) + ∫ r, (Ioc a b).indicator B_ext r = 0 :=
-      tendsto_nhds_unique (hlim1.add hlim2)
-        (tendsto_const_nhds.congr' (heq_ev.mono fun _ h => h.symm))
+    have hev_ftc : ∀ᶠ n in atTop, (∫ x in a..b, B_n n x) = A_n n b - A_n n a := by
+      filter_upwards [hrOut.eventually (gt_mem_nhds (lt_min ha (sub_pos.mpr hbT)))] with n hn
+      have hderiv : ∀ x ∈ uIcc a b, HasDerivAt (A_n n) (B_n n x) x := by
+        intro x hx
+        rw [uIcc_of_le hab.le] at hx
+        let rn := (Regularity.bumpSeq n).rOut
+        let ψ : ℝ → ℝ := fun y => (Regularity.bumpSeq n).normed volume (x - y)
+        let K : Set ℝ := Icc (x - rn) (x + rn)
+        have hψ_avg : Regularity.average ψ := Regularity.bump_average (Regularity.bumpSeq n) x
+        have hK_sub : K ⊆ Ioo 0 T := fun y hy =>
+          ⟨by linarith [hy.1, hx.1, lt_of_lt_of_le hn (min_le_left _ _)],
+           by linarith [hy.2, hx.2, lt_of_lt_of_le hn (min_le_right _ _)]⟩
+        have hψ0 : ∀ y ∉ K, ψ y = 0 := fun y hy =>
+          bumpSeq_normed_zero_of_abs_ge n <| not_lt.mp fun hlt =>
+            hy ⟨by linarith [(abs_lt.mp hlt).2], by linarith [(abs_lt.mp hlt).1]⟩
+        have hdψ0 : ∀ y ∉ K, deriv ψ y = 0 := fun y hy => by
+          have hev : ψ =ᶠ[𝓝 y] fun _ => (0 : ℝ) :=
+            (isClosed_Icc.isOpen_compl.eventually_mem hy).mono fun z hz => hψ0 z hz
+          rw [hev.deriv_eq, deriv_const]
+        obtain ⟨hi, hz⟩ := hu.momentum _
+          (test_vector_on hψ_avg.1 isCompact_Icc hK_sub hψ0 hw)
+          (Regularity.test_solenoidal ψ hw hd)
+        unfold timeSpace at hi hz
+        rw [integral_prod _ hi] at hz
+        have h_inner : ∀ y ∈ Ioo 0 T,
+            (∫ z, momentumPair u (fun s q => ψ s • w q) (y, z) ∂dx) =
+              deriv ψ y * A_ext y + ψ y * B_ext y := by
+          intro y hy
+          have hy_icc : y ∈ Icc 0 T := Ioo_subset_Icc_self hy
+          have huy2 : MemLp (u y) (ENNReal.ofReal (2 * 1)) dx := by
+            simpa only [mul_one, ENNReal.ofReal_ofNat] using h2.1 y hy_icc
+          have hflux (j : Axis) : Integrable (Regularity.flux (u y) j) dx := by
+            simpa only [ENNReal.ofReal_one] using
+              (Regularity.flux_mem zero_lt_one huy2 j).integrable (by norm_num)
+          rw [momentum_integral_smooth hψ_avg.1 hw y ((h1.1 y hy_icc).integrable le_rfl) hflux]
+          simp only [A_ext, B_ext, A, B, projIcc_of_mem hT.le hy_icc]
+        rw [MeasureTheory.setIntegral_congr_fun measurableSet_Ioo h_inner] at hz
+        have hdψ_cs : HasCompactSupport (deriv ψ) :=
+          HasCompactSupport.of_support_subset_isCompact isCompact_Icc
+            fun y hy => by by_contra hnot; exact hy (hdψ0 y hnot)
+        have hdψA_int : Integrable (fun y => deriv ψ y * A_ext y) volume :=
+          ((hψ_avg.1.continuous_deriv (by simp)).mul hA_ext).integrable_of_hasCompactSupport
+            hdψ_cs.mul_right
+        have hψB_int : Integrable (fun y => ψ y * B_ext y) volume :=
+          (hψ_avg.1.continuous.mul hB_ext).integrable_of_hasCompactSupport hψ_avg.2.1.mul_right
+        rw [integral_add hdψA_int.integrableOn hψB_int.integrableOn,
+          MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero
+            (fun y hy => by rw [hdψ0 y (fun hk => hy (hK_sub hk)), zero_mul]),
+          MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero
+            (fun y hy => by rw [hψ0 y (fun hk => hy (hK_sub hk)), zero_mul])] at hz
+        have hderiv_eq : -(∫ y, deriv ψ y * A_ext y) = B_n n x := by
+          rw [show B_n n x = ∫ y, ψ y * B_ext y from Regularity.bump_value _ _ _]
+          linarith
+        simpa only [A_n, ψ, hderiv_eq] using Regularity.bump_derivative (Regularity.bumpSeq n) hA_ext x
+      exact intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv ((hBn_cont n).intervalIntegrable a b)
+    have hBn_bound (n : ℕ) (x : ℝ) : ‖B_n n x‖ ≤ MB := by
+      have hψ_avg := Regularity.bump_average (Regularity.bumpSeq n) x
+      have hψ_int : Integrable (fun y => (Regularity.bumpSeq n).normed volume (x - y)) volume :=
+        hψ_avg.1.continuous.integrable_of_hasCompactSupport hψ_avg.2.1
+      rw [show B_n n x = ∫ y, (Regularity.bumpSeq n).normed volume (x - y) * B_ext y from
+        Regularity.bump_value _ _ _]
+      refine (norm_integral_le_of_norm_le (hψ_int.mul_const MB) (ae_of_all _ fun y => ?_)).trans ?_
+      · rw [norm_mul, Real.norm_of_nonneg (hψ_avg.2.2.1 y)]
+        exact mul_le_mul_of_nonneg_left (hMB_all y) (hψ_avg.2.2.1 y)
+      · rw [integral_mul_const, hψ_avg.2.2.2, one_mul]
+    have hlim_int : Tendsto (fun n => ∫ x in a..b, B_n n x) atTop (𝓝 (∫ x in a..b, B_ext x)) :=
+      intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ => MB)
+        (Eventually.of_forall fun n => (hBn_cont n).aestronglyMeasurable)
+        (Eventually.of_forall fun n => ae_of_all _ fun x _ => hBn_bound n x)
+        intervalIntegrable_const
+        (ae_of_all _ fun x _ => Regularity.tendsto_bump hB_ext x)
+    have hlim_sub : Tendsto (fun n => A_n n b - A_n n a) atTop (𝓝 (A_ext b - A_ext a)) :=
+      (Regularity.tendsto_bump hA_ext b).sub (Regularity.tendsto_bump hA_ext a)
+    have heq : (∫ x in a..b, B_ext x) = A_ext b - A_ext a :=
+      tendsto_nhds_unique hlim_int (hlim_sub.congr' (hev_ftc.mono fun _ h => h.symm))
     have ha_icc : a ∈ Icc 0 T := ⟨ha.le, (hab.trans hbT).le⟩
     have hb_icc : b ∈ Icc 0 T := ⟨(ha.trans hab).le, hbT.le⟩
-    have hAa : A_ext a = A a := by simp [A_ext, projIcc_of_mem hT.le ha_icc]
-    have hAb : A_ext b = A b := by simp [A_ext, projIcc_of_mem hT.le hb_icc]
-    have hB_int : (∫ r, (Ioc a b).indicator B_ext r) = ∫ r in a..b, B r := by
-      rw [MeasureTheory.integral_indicator measurableSet_Ioc,
-        ← intervalIntegral.integral_of_le hab.le]
+    have hB_int : (∫ r in a..b, B_ext r) = ∫ r in a..b, B r := by
       refine intervalIntegral.integral_congr fun r hr => ?_
       rw [uIcc_of_le hab.le] at hr
-      have hr_icc : r ∈ Icc 0 T := ⟨ha.le.trans hr.1, hr.2.trans hbT.le⟩
-      simp [B_ext, projIcc_of_mem hT.le hr_icc]
-    rw [hAa, hAb, hB_int] at hsum_zero
-    linarith
+      simp [B_ext, projIcc_of_mem hT.le ⟨ha.le.trans hr.1, hr.2.trans hbT.le⟩]
+    simp only [A_ext, projIcc_of_mem hT.le ha_icc, projIcc_of_mem hT.le hb_icc, hB_int] at heq
+    exact heq.symm
   let t₀ : ℝ := T / 2
   have ht₀ : t₀ ∈ Ioo 0 T := ⟨half_pos hT, half_lt_self hT⟩
   let G : ℝ → ℝ := fun τ => ∫ r in t₀..τ, B_ext r
@@ -904,23 +674,7 @@ theorem sliceCoeff_zero_Icc_of_atRest {T : ℝ} (hT : 0 < T) {u : Velocity}
     (L.integral_comp_comm ((h1.1 t ht).integrable le_rfl))
   rw [hi, integral_zero_Icc_of_atRest hT hu hw h0 ht, map_zero, Complex.ofReal_zero]
 
-/-! ### 4. 截断逆 Laplace 乘子与截断 Ḣ⁻¹ 能量平衡恒等式 -/
-
-/-- 与 `NegativeOperator.invLapSymbol` 定义全等的有限立方体逆 Laplace 符号。 -/
-def gSymbol (n : ℕ) (k : Axis → ℤ) : ℂ :=
-  if k ∈ Fourier.frequencyCube n then ((Fourier.frequencySquare k : ℂ))⁻¹ else 0
-
-theorem gSymbol_finite (n : ℕ) : Fourier.FiniteSymbol (gSymbol n) := by
-  refine ⟨(Fourier.frequencyCube n).finite_toSet.subset ?_, ?_⟩
-  · intro k hk
-    by_contra h
-    exact hk (ite_eq_right h)
-  · intro k
-    simp only [gSymbol, Fourier.mem_frequencyCube, norm_neg, Fourier.frequencySquare_neg]
-    split_ifs <;> simp
-
-theorem gSymbol_zero (n : ℕ) : gSymbol n 0 = 0 := by
-  simp [gSymbol, Fourier.frequencySquare_zero]
+/-! ### 4. Truncated Inverse-Laplacian Multiplier and Truncated `Ḣ⁻¹` Energy Identity -/
 
 private def modeTestRe (k : Axis → ℤ) (i : Axis) : Slice :=
   fun x => (mFourier (-k) x).re • EuclideanSpace.single i (1 : ℝ)
@@ -997,33 +751,6 @@ private theorem pair_leray_eq_pair {f η : Slice} (hf : Integrable f dx)
     simp only [Fourier.leray, b, c, inner_sub_right]
   rw [heq, integral_sub hi_sub hi_g, integral_sub hi_η hi_c, h_const, h_grad, sub_zero, sub_zero]
 
-private theorem smoothSlice_finsetSum {ι : Type*} (s : Finset ι) {f : ι → Slice}
-    (hf : ∀ a ∈ s, Fourier.SmoothSlice (f a)) :
-    Fourier.SmoothSlice (∑ a ∈ s, f a) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    rw [Finset.sum_empty]
-    exact fun _ => contDiff_const
-  | @insert a s ha ih =>
-    rw [Finset.sum_insert ha]
-    exact (hf a (Finset.mem_insert_self a s)).add
-      (ih fun b hb => hf b (Finset.mem_insert_of_mem hb))
-
-private theorem leray_finsetSum {ι : Type*} (s : Finset ι) {f : ι → Slice}
-    (hf : ∀ a ∈ s, Fourier.SmoothSlice (f a)) :
-    Fourier.leray (∑ a ∈ s, f a) = ∑ a ∈ s, Fourier.leray (f a) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    rw [Finset.sum_empty, Finset.sum_empty]
-    exact Fourier.leray_const 0
-  | @insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha,
-      Fourier.leray_add (hf a (Finset.mem_insert_self a s))
-        (smoothSlice_finsetSum s fun b hb => hf b (Finset.mem_insert_of_mem hb)),
-      ih fun b hb => hf b (Finset.mem_insert_of_mem hb)]
-
 private theorem partialSlice_add {w₁ w₂ : Slice}
     (hw₁ : Fourier.SmoothSlice w₁) (hw₂ : Fourier.SmoothSlice w₂) (j : Axis) :
     Fourier.partialSlice j (w₁ + w₂) = Fourier.partialSlice j w₁ + Fourier.partialSlice j w₂ := by
@@ -1037,11 +764,6 @@ private theorem partialSlice_add {w₁ w₂ : Slice}
   have hsum : HasDerivAt (fun s : ℝ => (w₁ + w₂) (x + project (Pi.single j s)) i)
       (partialX j (fun y => w₁ y i) x + partialX j (fun y => w₂ y i) x) 0 := h1.add h2
   exact hsum.deriv
-
-private theorem partialSlice_smul {w : Slice} (hw : Fourier.SmoothSlice w) (c : ℝ) (j : Axis) :
-    Fourier.partialSlice j (c • w) = c • Fourier.partialSlice j w := by
-  ext x i
-  exact congrFun (Fourier.partialX_const_mul (hw i) c j) x
 
 private theorem pair_add_right {f w₁ w₂ : Slice} (hf : Integrable f dx)
     (hw₁ : Fourier.SmoothSlice w₁) (hw₂ : Fourier.SmoothSlice w₂) :
@@ -1065,7 +787,7 @@ private theorem pair_finsetSum_right {ι : Type*} (s : Finset ι) {f : Slice} {w
   | @insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha,
       pair_add_right hf (hw a (Finset.mem_insert_self a s))
-        (smoothSlice_finsetSum s fun b hb => hw b (Finset.mem_insert_of_mem hb)),
+        (Fourier.smoothSlice_sum s fun b hb => hw b (Finset.mem_insert_of_mem hb)),
       ih fun b hb => hw b (Finset.mem_insert_of_mem hb)]
 
 private theorem partialSlice_finsetSum {ι : Type*} (s : Finset ι) {w : ι → Slice}
@@ -1079,7 +801,7 @@ private theorem partialSlice_finsetSum {ι : Type*} (s : Finset ι) {w : ι → 
   | @insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha,
       partialSlice_add (hw a (Finset.mem_insert_self a s))
-        (smoothSlice_finsetSum s fun b hb => hw b (Finset.mem_insert_of_mem hb)),
+        (Fourier.smoothSlice_sum s fun b hb => hw b (Finset.mem_insert_of_mem hb)),
       ih fun b hb => hw b (Finset.mem_insert_of_mem hb)]
 
 private theorem directionalPair_add_right {f w₁ w₂ : Slice} {j : Axis} (hf : Integrable f dx)
@@ -1099,8 +821,8 @@ private theorem directionalPair_smul_right {f w : Slice} {j : Axis}
     (hw : Fourier.SmoothSlice w) (c : ℝ) :
     Regularity.directionalPair f (c • w) j = c * Regularity.directionalPair f w j := by
   unfold Regularity.directionalPair
-  rw [partialSlice_smul hw c j,
-    partialSlice_smul (Fourier.smooth_partialSlice hw j) c j,
+  rw [Fourier.partialSlice_smul hw c j,
+    Fourier.partialSlice_smul (Fourier.smooth_partialSlice hw j) c j,
     pair_smul_right f _ c, pair_smul_right (Regularity.flux f j) _ c]
   ring
 
@@ -1120,35 +842,35 @@ private theorem directionalPair_finsetSum_right {ι : Type*} (s : Finset ι) {f 
   | @insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha,
       directionalPair_add_right hf hflux (hw a (Finset.mem_insert_self a s))
-        (smoothSlice_finsetSum s fun b hb => hw b (Finset.mem_insert_of_mem hb)),
+        (Fourier.smoothSlice_sum s fun b hb => hw b (Finset.mem_insert_of_mem hb)),
       ih fun b hb => hw b (Finset.mem_insert_of_mem hb)]
 
-private theorem gOperator_basis_expansion (n : ℕ) (v : Slice) :
-    Fourier.vectorMultiplier (gSymbol n) v =
+private theorem invLapCube_basis_expansion (n : ℕ) (v : Slice) :
+    invLapCube n v =
       ∑ k ∈ Fourier.frequencyCube n, (Fourier.frequencySquare k)⁻¹ •
         ∑ i : Axis, ((Fourier.sliceCoeff v k i).re • modeTestRe k i +
           (Fourier.sliceCoeff v k i).im • modeTestIm k i) := by
   ext x l
   let L : Vec →L[ℝ] ℝ := EuclideanSpace.proj l
-  change Fourier.scalarMultiplier (gSymbol n) (fun y => v y l) x =
+  change Fourier.scalarMultiplier (invLapSymbol n) (fun y => v y l) x =
     L ((∑ k ∈ Fourier.frequencyCube n, (Fourier.frequencySquare k)⁻¹ •
       ∑ i : Axis, ((Fourier.sliceCoeff v k i).re • modeTestRe k i +
         (Fourier.sliceCoeff v k i).im • modeTestIm k i)) x)
   rw [Finset.sum_apply, map_sum]
-  have hsum_c : (Fourier.scalarMultiplier (gSymbol n) (fun y => v y l) x : ℂ) =
+  have hsum_c : (Fourier.scalarMultiplier (invLapSymbol n) (fun y => v y l) x : ℂ) =
       ∑ k ∈ Fourier.frequencyCube n,
-        gSymbol n k * mFourierCoeff (fun y => (v y l : ℂ)) k * mFourier k x := by
-    refine (((gSymbol_finite n).apply_real (fun y => v y l)).kernel_sum
-      (s := Fourier.frequencyCube n) (fun k hk => by simp [gSymbol, hk]) x)
+        invLapSymbol n k * mFourierCoeff (fun y => (v y l : ℂ)) k * mFourier k x := by
+    refine (((invLap_finite n).apply_real (fun y => v y l)).kernel_sum
+      (s := Fourier.frequencyCube n) (fun k hk => by simp [invLapSymbol, hk]) x)
   have hre := congrArg Complex.re hsum_c
   rw [Complex.ofReal_re, Complex.re_sum] at hre
   rw [hre]
   refine Finset.sum_congr rfl fun k hk => ?_
   rw [Pi.smul_apply, Finset.sum_apply, map_smul, map_sum]
   rw [Finset.sum_eq_single_of_mem l (Finset.mem_univ l)]
-  · have h_lhs : (gSymbol n k * mFourierCoeff (fun y => (v y l : ℂ)) k * mFourier k x).re =
+  · have h_lhs : (invLapSymbol n k * mFourierCoeff (fun y => (v y l : ℂ)) k * mFourier k x).re =
         ((Fourier.frequencySquare k : ℂ)⁻¹ * Fourier.sliceCoeff v k l * mFourier k x).re := by
-      rw [gSymbol, ite_eq_left hk]
+      rw [invLapSymbol, ite_eq_left hk]
       rfl
     have h_rhs : L (((Fourier.sliceCoeff v k l).re • modeTestRe k l +
         (Fourier.sliceCoeff v k l).im • modeTestIm k l) x) =
@@ -1162,21 +884,20 @@ private theorem gOperator_basis_expansion (n : ℕ) (v : Slice) :
   · intro i _ hil
     simp [L, modeTestRe, modeTestIm, hil.symm]
 
-private theorem laplacian_gOperator_eq_neg_project (n : ℕ) {v : Slice}
+private theorem laplacian_invLapCube_eq_neg_project (n : ℕ) {v : Slice}
     (hv0 : Fourier.sliceCoeff v 0 = 0) :
-    (∑ j : Axis, Fourier.partialSlice j
-      (Fourier.partialSlice j (Fourier.vectorMultiplier (gSymbol n) v))) =
+    (∑ j : Axis, Fourier.partialSlice j (Fourier.partialSlice j (invLapCube n v))) =
       -Regularity.project n v := by
-  have hm := gSymbol_finite n
+  have hm := invLap_finite n
   have hterm (j : Axis) :
-      Fourier.partialSlice j (Fourier.partialSlice j (Fourier.vectorMultiplier (gSymbol n) v)) =
-        Fourier.vectorMultiplier (Fourier.derivSymbol j (Fourier.derivSymbol j (gSymbol n))) v := by
-    rw [hm.partialSlice_vector, (hm.deriv j).partialSlice_vector]
+      Fourier.partialSlice j (Fourier.partialSlice j (invLapCube n v)) =
+        Fourier.vectorMultiplier (Fourier.derivSymbol j (Fourier.derivSymbol j (invLapSymbol n))) v := by
+    rw [invLapCube, hm.partialSlice_vector, (hm.deriv j).partialSlice_vector]
   simp_rw [hterm]
   rw [← Fourier.vectorMultiplier_sum Finset.univ (fun j _ => (hm.deriv j).deriv j) v]
   ext x i
   change Fourier.scalarMultiplier
-      (fun k => ∑ j : Axis, Fourier.derivSymbol j (Fourier.derivSymbol j (gSymbol n)) k)
+      (fun k => ∑ j : Axis, Fourier.derivSymbol j (Fourier.derivSymbol j (invLapSymbol n)) k)
       (fun y => v y i) x =
     -Fourier.scalarMultiplier (Regularity.cubeSymbol n) (fun y => v y i) x
   unfold Fourier.scalarMultiplier Fourier.realSynthesis Fourier.synthesis
@@ -1189,8 +910,8 @@ private theorem laplacian_gOperator_eq_neg_project (n : ℕ) {v : Slice}
   by_cases hk0 : k = 0
   · have hc0 : mFourierCoeff (fun y => (v y i : ℂ)) 0 = 0 := congrFun hv0 i
     rw [hk0, hc0, mul_zero, mul_zero, neg_zero]
-  have hsum_sq : (∑ j : Axis, Fourier.derivSymbol j (Fourier.derivSymbol j (gSymbol n)) k) =
-      -(Fourier.frequencySquare k : ℂ) * gSymbol n k := by
+  have hsum_sq : (∑ j : Axis, Fourier.derivSymbol j (Fourier.derivSymbol j (invLapSymbol n)) k) =
+      -(Fourier.frequencySquare k : ℂ) * invLapSymbol n k := by
     unfold Fourier.derivSymbol Fourier.frequencySquare
     rw [Complex.ofReal_sum, neg_mul, Finset.sum_mul, ← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -1202,20 +923,19 @@ private theorem laplacian_gOperator_eq_neg_project (n : ℕ) {v : Slice}
   · have hne : (Fourier.frequencySquare k : ℂ) ≠ 0 :=
       Complex.ofReal_ne_zero.mpr (Fourier.frequencySquare_pos hk0).ne'
     rw [hsum_sq]
-    simp only [gSymbol, Regularity.cubeSymbol, ite_eq_left hk, neg_mul]
+    simp only [invLapSymbol, Regularity.cubeSymbol, ite_eq_left hk, neg_mul]
     rw [mul_inv_cancel₀ hne]
   · rw [hsum_sq]
-    simp [gSymbol, Regularity.cubeSymbol, ite_eq_right hk]
+    simp [invLapSymbol, Regularity.cubeSymbol, ite_eq_right hk]
 
 theorem hasDerivWithinAt_negativeCubeEnergy {T : ℝ} (hT : 0 < T) {u : Velocity}
     (hu : SolvesOn (Ioo 0 T) u) (hw : ContinuousWeakThreeOn (Icc 0 T) u)
     (h0 : AtRest (u 0)) (n : ℕ) {r : ℝ} (hr : r ∈ Icc 0 T) :
     HasDerivWithinAt
-      (fun τ => (1 / 2 : ℝ) * ∑ k ∈ Fourier.frequencyCube n,
-        (Fourier.frequencySquare k)⁻¹ * Fourier.modeEnergy (u τ) k)
+      (fun τ => (1 / 2 : ℝ) * negativeCubeSq n (u τ))
       (-(eLpNorm (Regularity.project n (u r)) 2 dx).toReal ^ 2 +
         ∑ j : Axis, ∫ x, ⟪Regularity.flux (u r) j x,
-          Fourier.partialSlice j (Fourier.vectorMultiplier (gSymbol n) (u r)) x⟫ ∂dx)
+          Fourier.partialSlice j (invLapCube n (u r)) x⟫ ∂dx)
       (Icc 0 T) r := by
   have h1 := strongOn_one_Icc hw
   have h2 := strongOn_two_Icc hw
@@ -1276,13 +996,13 @@ theorem hasDerivWithinAt_negativeCubeEnergy {T : ℝ} (hT : 0 < T) {u : Velocity
     (HasDerivWithinAt.fun_sum (u := Finset.univ) fun i _ =>
       (hd_re k i).add (hd_im k i)).const_mul ((Fourier.frequencySquare k)⁻¹)).const_mul (1 / 2 : ℝ)
   have hfn_congr : ∀ τ ∈ Icc 0 T,
-      ((1 / 2 : ℝ) * ∑ k ∈ Fourier.frequencyCube n,
-        (Fourier.frequencySquare k)⁻¹ * Fourier.modeEnergy (u τ) k) =
+      ((1 / 2 : ℝ) * negativeCubeSq n (u τ)) =
       ((1 / 2 : ℝ) * ∑ k ∈ Fourier.frequencyCube n,
         (Fourier.frequencySquare k)⁻¹ *
           ∑ i : Axis, (Regularity.pair (u τ) (wre k i) ^ 2 +
             Regularity.pair (u τ) (wim k i) ^ 2)) := by
     intro τ hτ
+    unfold negativeCubeSq
     congr 1
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [hmode_eq τ hτ k]
@@ -1295,12 +1015,12 @@ theorem hasDerivWithinAt_negativeCubeEnergy {T : ℝ} (hT : 0 < T) {u : Velocity
   have hflux_int (j : Axis) : Integrable (Regularity.flux (u r) j) dx := by
     simpa only [ENNReal.ofReal_one] using
       (Regularity.flux_mem zero_lt_one hur2 j).integrable (by norm_num)
-  let Gn : Slice := Fourier.vectorMultiplier (gSymbol n) (u r)
-  have hGn_smooth : Fourier.SmoothSlice Gn := (gSymbol_finite n).smooth_vector (u r)
+  let Gn : Slice := invLapCube n (u r)
+  have hGn_smooth : Fourier.SmoothSlice Gn := smooth_invLapCube n (u r)
   have hGn_mean : (∫ x, Gn x ∂dx) = 0 :=
-    (gSymbol_finite n).integral_vector_zero (gSymbol_zero n) (u r)
+    (invLap_finite n).integral_vector_zero (invLapSymbol_zero n) (u r)
   have hGn_div : Fourier.divergenceX Gn = 0 := by
-    refine Regularity.solenoidal_multiplier (gSymbol_finite n) hur_int fun b hb => ?_
+    refine Regularity.solenoidal_multiplier (invLap_finite n) hur_int fun b hb => ?_
     unfold Regularity.pair
     simp_rw [Regularity.inner_coords]
     exact solenoidal_slice_Icc hT hu hw hr hb
@@ -1312,7 +1032,7 @@ theorem hasDerivWithinAt_negativeCubeEnergy {T : ℝ} (hT : 0 < T) {u : Velocity
     conv_lhs =>
       rw [← hGn_leray]
       dsimp only [Gn]
-      rw [gOperator_basis_expansion n (u r)]
+      rw [invLapCube_basis_expansion n (u r)]
     have hinner_smooth (k : Axis → ℤ) (i : Axis) :
         Fourier.SmoothSlice ((Fourier.sliceCoeff (u r) k i).re • modeTestRe k i +
           (Fourier.sliceCoeff (u r) k i).im • modeTestIm k i) :=
@@ -1320,12 +1040,12 @@ theorem hasDerivWithinAt_negativeCubeEnergy {T : ℝ} (hT : 0 < T) {u : Velocity
     have hsum_smooth (k : Axis → ℤ) :
         Fourier.SmoothSlice (∑ i : Axis, ((Fourier.sliceCoeff (u r) k i).re • modeTestRe k i +
           (Fourier.sliceCoeff (u r) k i).im • modeTestIm k i)) :=
-      smoothSlice_finsetSum Finset.univ fun i _ => hinner_smooth k i
-    rw [leray_finsetSum (Fourier.frequencyCube n)
+      Fourier.smoothSlice_sum Finset.univ fun i _ => hinner_smooth k i
+    rw [Fourier.leray_sum (Fourier.frequencyCube n)
       (fun k _ => (hsum_smooth k).smul _)]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [Fourier.leray_smul (hsum_smooth k),
-      leray_finsetSum Finset.univ (fun i _ => hinner_smooth k i)]
+      Fourier.leray_sum Finset.univ (fun i _ => hinner_smooth k i)]
     congr 1
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Fourier.leray_add ((smooth_modeTestRe k i).smul _) ((smooth_modeTestIm k i).smul _),
@@ -1345,7 +1065,7 @@ theorem hasDerivWithinAt_negativeCubeEnergy {T : ℝ} (hT : 0 < T) {u : Velocity
     have hsum_w (k : Axis → ℤ) :
         Fourier.SmoothSlice (∑ i : Axis, ((Fourier.sliceCoeff (u r) k i).re • wre k i +
           (Fourier.sliceCoeff (u r) k i).im • wim k i)) :=
-      smoothSlice_finsetSum Finset.univ fun i _ => hinner_w k i
+      Fourier.smoothSlice_sum Finset.univ fun i _ => hinner_w k i
     have hj_eq (j : Axis) : Regularity.directionalPair (u r) Gn j =
         ∑ k ∈ Fourier.frequencyCube n, (Fourier.frequencySquare k)⁻¹ *
           ∑ i : Axis, ((Fourier.sliceCoeff (u r) k i).re *
@@ -1380,7 +1100,7 @@ theorem hasDerivWithinAt_negativeCubeEnergy {T : ℝ} (hT : 0 < T) {u : Velocity
   rw [← pair_finsetSum_right Finset.univ hur_int
     (fun j _ => Fourier.smooth_partialSlice (Fourier.smooth_partialSlice hGn_smooth j) j)]
   dsimp only [Gn]
-  rw [laplacian_gOperator_eq_neg_project n (sliceCoeff_zero_Icc_of_atRest hT hu hw h0 hr),
+  rw [laplacian_invLapCube_eq_neg_project n (sliceCoeff_zero_Icc_of_atRest hT hu hw h0 hr),
     ← neg_one_smul ℝ (Regularity.project n (u r)),
     pair_smul_right (u r) (Regularity.project n (u r)) (-1),
     neg_one_mul]
@@ -1391,24 +1111,21 @@ theorem hasDerivWithinAt_negativeCubeEnergy {T : ℝ} (hT : 0 < T) {u : Velocity
 theorem truncated_negative_energy_identity {T : ℝ} (hT : 0 < T) {u : Velocity}
     (hu : SolvesOn (Ioo 0 T) u) (hw : ContinuousWeakThreeOn (Icc 0 T) u)
     (h0 : AtRest (u 0)) (n : ℕ) {s t : ℝ} (hs0 : 0 ≤ s) (hst : s ≤ t) (htT : t ≤ T) :
-    (1 / 2 : ℝ) * (∑ k ∈ Fourier.frequencyCube n,
-        (Fourier.frequencySquare k)⁻¹ * Fourier.modeEnergy (u t) k) +
+    (1 / 2 : ℝ) * negativeCubeSq n (u t) +
       (∫ r in s..t, (eLpNorm (Regularity.project n (u r)) 2 dx).toReal ^ 2) =
-    (1 / 2 : ℝ) * (∑ k ∈ Fourier.frequencyCube n,
-        (Fourier.frequencySquare k)⁻¹ * Fourier.modeEnergy (u s) k) +
+    (1 / 2 : ℝ) * negativeCubeSq n (u s) +
       ∫ r in s..t, ∑ j : Axis, ∫ x,
         ⟪Regularity.flux (u r) j x,
-          Fourier.partialSlice j (Fourier.vectorMultiplier (gSymbol n) (u r)) x⟫ ∂dx := by
+          Fourier.partialSlice j (invLapCube n (u r)) x⟫ ∂dx := by
   rcases hst.eq_or_lt with rfl | hlt
   · simp
   have h1 := strongOn_one_Icc hw
   have h2 := strongOn_two_Icc hw
-  let E : ℝ → ℝ := fun r => (1 / 2 : ℝ) * ∑ k ∈ Fourier.frequencyCube n,
-    (Fourier.frequencySquare k)⁻¹ * Fourier.modeEnergy (u r) k
+  let E : ℝ → ℝ := fun r => (1 / 2 : ℝ) * negativeCubeSq n (u r)
   let D₁ : ℝ → ℝ := fun r => (eLpNorm (Regularity.project n (u r)) 2 dx).toReal ^ 2
   let D₂ : ℝ → ℝ := fun r => ∑ j : Axis, ∫ x,
     ⟪Regularity.flux (u r) j x,
-      Fourier.partialSlice j (Fourier.vectorMultiplier (gSymbol n) (u r)) x⟫ ∂dx
+      Fourier.partialSlice j (invLapCube n (u r)) x⟫ ∂dx
   have hmode_cont (k : Axis → ℤ) : ContinuousOn (fun r => Fourier.modeEnergy (u r) k) (Icc 0 T) := by
     refine (continuousOn_finsetSum Finset.univ fun i _ =>
       ((continuousOn_pair h1 (smooth_modeTestRe k i)).pow 2).add
@@ -1446,7 +1163,7 @@ theorem truncated_negative_energy_identity {T : ℝ} (hT : 0 < T) {u : Velocity}
       simpa only [ENNReal.ofReal_one] using
         (Regularity.flux_mem zero_lt_one hr2 j).integrable (by norm_num)
     change Regularity.pair (Regularity.flux (u r) j)
-      (Fourier.partialSlice j (Fourier.vectorMultiplier (gSymbol n) (u r))) = _
+      (Fourier.partialSlice j (invLapCube n (u r))) = _
     have hinner_s (k : Axis → ℤ) (i : Axis) :
         Fourier.SmoothSlice ((Fourier.sliceCoeff (u r) k i).re • modeTestRe k i +
           (Fourier.sliceCoeff (u r) k i).im • modeTestIm k i) :=
@@ -1454,14 +1171,14 @@ theorem truncated_negative_energy_identity {T : ℝ} (hT : 0 < T) {u : Velocity}
     have hsum_s (k : Axis → ℤ) :
         Fourier.SmoothSlice (∑ i : Axis, ((Fourier.sliceCoeff (u r) k i).re • modeTestRe k i +
           (Fourier.sliceCoeff (u r) k i).im • modeTestIm k i)) :=
-      smoothSlice_finsetSum Finset.univ fun i _ => hinner_s k i
-    rw [gOperator_basis_expansion n (u r),
+      Fourier.smoothSlice_sum Finset.univ fun i _ => hinner_s k i
+    rw [invLapCube_basis_expansion n (u r),
       partialSlice_finsetSum (Fourier.frequencyCube n) (fun k _ => (hsum_s k).smul _) j,
       pair_finsetSum_right (Fourier.frequencyCube n) hflux_int
         (fun k _ => Fourier.smooth_partialSlice ((hsum_s k).smul _) j)]
     refine Finset.sum_congr rfl fun k _ => ?_
     dsimp only [Pi.mul_apply, Pi.add_apply]
-    rw [partialSlice_smul (hsum_s k) _ j,
+    rw [Fourier.partialSlice_smul (hsum_s k) _ j,
       pair_smul_right (Regularity.flux (u r) j) _ _,
       partialSlice_finsetSum Finset.univ (fun i _ => hinner_s k i) j,
       pair_finsetSum_right Finset.univ hflux_int
@@ -1472,8 +1189,8 @@ theorem truncated_negative_energy_identity {T : ℝ} (hT : 0 < T) {u : Velocity}
       pair_add_right hflux_int
         (Fourier.smooth_partialSlice ((smooth_modeTestRe k i).smul _) j)
         (Fourier.smooth_partialSlice ((smooth_modeTestIm k i).smul _) j),
-      partialSlice_smul (smooth_modeTestRe k i) _ j,
-      partialSlice_smul (smooth_modeTestIm k i) _ j,
+      Fourier.partialSlice_smul (smooth_modeTestRe k i) _ j,
+      Fourier.partialSlice_smul (smooth_modeTestIm k i) _ j,
       pair_smul_right (Regularity.flux (u r) j) (Fourier.partialSlice j (modeTestRe k i)),
       pair_smul_right (Regularity.flux (u r) j) (Fourier.partialSlice j (modeTestIm k i)),
       pair_modeTestRe hr_int, pair_modeTestIm hr_int]

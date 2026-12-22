@@ -8,8 +8,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-单位环面上的 Poisson 方程和零均值 Leray 投影。以 Δ 的负特征值构造逆，
-常数频率单独消去。投影同时扣除梯度和均值。
+Poisson equation and zero-mean Leray projection on the three-dimensional unit torus `𝕋³`.
+The inverse Laplacian is constructed from the negative eigenvalues of `Δ`, annihilating
+the zero frequency mode; the Leray projector subtracts both the irrotational gradient
+and the spatial mean.
 -/
 
 @[expose] public section
@@ -55,7 +57,7 @@ theorem frequencySquare_gap {k : Axis → ℤ} (hk : k ≠ 0) : (2 * π) ^ 2 ≤
 theorem frequencySquare_pos {k : Axis → ℤ} (hk : k ≠ 0) : 0 < frequencySquare k :=
   lt_of_lt_of_le (by positivity) (frequencySquare_gap hk)
 
-/-- 取 Δ 的逆。实数和复数的零逆元均为零，故常数频率为零。 -/
+/-- Fourier symbol `-(4π²|k|²)⁻¹` of `Δ⁻¹`, vanishing at zero frequency via `0⁻¹ = 0`. -/
 def poissonSymbol (k : Axis → ℤ) : ℂ := (-(frequencySquare k : ℂ))⁻¹
 
 theorem poissonSymbol_zero : poissonSymbol 0 = 0 := by
@@ -207,7 +209,7 @@ theorem solvePoisson_partialX (hf : SmoothScalar f) (j : Axis) :
   rw [mFourierCoeff_solvePoisson (hf.partialX j), mFourierCoeff_partialX hf,
     mFourierCoeff_partialX (smooth_solvePoisson hf), mFourierCoeff_solvePoisson hf, mul_left_comm]
 
-/-- 光滑周期标量的二阶混合偏导可用精确的频率乘子交换。 -/
+/-- Mixed second-order partial derivatives of smooth periodic scalars commute via Fourier multipliers. -/
 theorem partialX_comm (hf : SmoothScalar f) (i j : Axis) :
     partialX i (partialX j f) = partialX j (partialX i f) := by
   apply smooth_ext_of_mFourierCoeff ((hf.partialX j).partialX i) ((hf.partialX i).partialX j)
@@ -221,8 +223,8 @@ def gradientX (f : Torus → ℝ) : Slice := fun x => WithLp.toLp 2 (fun i => pa
 
 def divergenceX (u : Slice) (x : Torus) : ℝ := ∑ i, partialX i (fun y => u y i) x
 
-/-- 第 2.1 节规定 P(0) = 0。因而在 u − ∇Δ⁻¹ div u 之外，还必须减去常向量 ∫ u。
-对均值为零的输入，两种公式一致。 -/
+/-- Zero-mean Leray projector `ℙ u = u - ∫ u - ∇Δ⁻¹(div u)`, annihilating constant fields
+and agreeing with `u - ∇Δ⁻¹(div u)` on zero-mean inputs. -/
 def leray (u : Slice) : Slice :=
   fun x => u x - (∫ y, u y ∂dx) - gradientX (solvePoisson (divergenceX u)) x
 
@@ -338,7 +340,7 @@ theorem poissonSymbol_gradient_divergence (k : Axis → ℤ) (i : Axis) (z : ℂ
     _ = (c ^ 2 * (c ^ 2)⁻¹) * (k i * z * (∑ j, (k j : ℂ) ^ 2)⁻¹) := by ring
     _ = _ := by rw [mul_inv_cancel₀ (pow_ne_zero 2 hc), one_mul]
 
-/-- 逐个非零频率得到第 2.1 节中的精确投影矩阵，零频率整项消失。 -/
+/-- Exact Fourier multiplier formula for the zero-mean Leray projection on each frequency mode. -/
 theorem mFourierCoeff_leray (hu : SmoothSlice u) (i : Axis) (k : Axis → ℤ) :
     mFourierCoeff (fun x => (leray u x i : ℂ)) k =
       if k = 0 then 0 else
@@ -422,7 +424,7 @@ theorem integral_norm_sq_leray_le (hu : SmoothSlice u) :
   rw [← leray_pythagoras hu]
   exact le_add_of_nonneg_right (integral_nonneg fun _ => sq_nonneg _)
 
-/-- 梯度修正对每个测试导数的贡献是 Hessian 配对。 -/
+/-- Integration by parts of the Leray projection against a partial derivative yields a Hessian pairing. -/
 theorem integral_leray_mul_partialX (hu : SmoothSlice u) (hf : SmoothScalar f)
     (i j : Axis) :
     (∫ x, leray u x j * partialX i f x ∂dx) =
@@ -452,7 +454,7 @@ theorem curlPair_leray_iff (hu : SmoothSlice u) (hf : SmoothScalar f) (i j : Axi
   rw [integral_leray_mul_partialX hu hf, integral_leray_mul_partialX hu hf,
     partialX_comm hf j i, add_left_inj]
 
-/-- 对任意光滑输入，投影严格保留分布涡量的支撑。 -/
+/-- The zero-mean Leray projector preserves distributional vorticity support on smooth slices. -/
 theorem curlSupport_leray (hu : SmoothSlice u) : curlSupport (leray u) = curlSupport u := by
   ext x
   simp only [curlSupport, Set.mem_ofPred_eq]

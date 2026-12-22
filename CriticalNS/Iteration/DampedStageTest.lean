@@ -6,15 +6,15 @@ public import CriticalNS.Iteration.IterateSeries
 import Mathlib.Tactic.Linarith
 
 /-!
-# 归纳场的无散测试和时间积分收尾
+# Solenoidal Testing and Compact-Support Time Integration for Inductive Stages
 
-只按给定紧集的实际测度计入残差。包含该紧集的区间仅用于绝对连续
-函数的微积分基本定理，选取时允许紧集为空。
+Residual errors are charged strictly to the measure of the compact time support `K`.
+An enclosing interval is chosen solely to apply the fundamental theorem of calculus
+to absolutely continuous time pairings, allowing `K` to be empty.
 -/
 
 @[expose] public section
 noncomputable section
-variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 variable (pace : Pace)
@@ -23,6 +23,9 @@ open CriticalNS.Fourier Damped MeasureTheory Set Filter
 open scoped Topology ContDiff
 
 variable {E : ℝ → ℝ} {c : ℝ} {N n : ℕ} {K : Set ℝ} {f g : ℝ → ℝ} {D : ℝ}
+
+section StageTests
+variable [CriticalNS.Scale.Exponents]
 
 theorem Stage.localL2 {pace : Pace} (s : Stage pace E c N n) : LocalL2 univ s.velocity := by
   have hc : Continuous (Function.uncurry s.velocity) := s.located.trace.leray.continuous
@@ -40,6 +43,8 @@ theorem Stage.div {pace : Pace} (s : Stage pace E c N n) {ψ : ℝ → Torus →
       (f := fun y => (t,y)) (contDiff_const.prodMk contDiff_id)
   exact solenoidal_spatial_test (s.located.trace.leray.smooth t)
     (divergenceX_leray (s.located.trace.smooth t)) hs
+
+end StageTests
 
 theorem compact_derivative_zero (hf : ∀ a b, AbsolutelyContinuousOnInterval f a b)
     (hK : IsCompact K) (hf₀ : ∀ t ∉ K, f t = 0) :

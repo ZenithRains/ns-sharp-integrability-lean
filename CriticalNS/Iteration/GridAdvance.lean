@@ -6,7 +6,8 @@ public import CriticalNS.Iteration.DampedGridSources
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 
-/-! 网格更新的归纳结论。每个时刻允许使用不同的有限旧核集，无需在换窗时拼接该指标集。 -/
+/-! Inductive grid advancement step. Each time slice may witness separation against its own
+finite set of prior Hill vortex cores without splicing index sets across window transitions. -/
 
 @[expose] public section
 noncomputable section
@@ -20,7 +21,7 @@ open scoped Real Topology ENNReal NNReal
 
 variable {d Q F H P C C₀ T θ : ℝ} {E : ℝ → ℝ}
 
-/-- 旧场分解与实际新轨道的分离，按单个时间切片给出。 -/
+/-- Time-slice separation between the prior core decomposition and active new grid orbits. -/
 def PriorSeparatedAt {ι : Type} {J : Finset ℤ} (d Q : ℝ) (N n : ℕ)
     (z : ↥J → OptionSpace ι) (X : GridIndex J → ℝ → Vec) (t : ℝ) (u v : Slice) : Prop :=
   ∃ (κ : Type) (I : Finset κ) (level : κ → Fin n) (r A : κ → ℝ)
@@ -98,32 +99,29 @@ theorem eventual_grid_advance {A : ℝ≥0} {c : ℝ}
     with N heq hgap hdrift hη he
   intro n k α β ℓ W Y Z H₀ V G w K l a b D J q e g u u' y U z X μ M M'
     h hphys hpeak hz hw hk hℓ hℓ' hwin hZ hM hV h₀ h₁ hsep ho hmove hy hyLap hyEnergy hstep
-  have hb := pace.B_pos N n
-  have ha := pace.δ_pos hd γ₁ N n
-  have hl := pace.L_pos hd γ₁ N n
-  have hscale := pace.B_mul_L d γ₁ N n
-  have hw₀ (i) := (η_pos hb γ₂).trans_le (hw i)
-  have hg (s) : g s ≤ 10 := (gapAt_mem ha hphys.energy_gap s).2.1
+  let ctx : Pace.StepContext pace d γ₁ γ₂ N n := ⟨hd⟩
+  have hw₀ (i) := ctx.q₂_pos.trans_le (hw i)
+  have hg (s) : g s ≤ 10 := (gapAt_mem ctx.a_pos hphys.energy_gap s).2.1
   have he₀ (s t : ℝ) :=
     (he n s t).trans (mul_le_mul_of_nonneg_right (small_sqrt (hη n)) (abs_nonneg _))
-  have hg₀ := h.gap_rate hphys hb hl hscale hC (hη n) (pace.ρ_pos N n).le (pace.ρ_le_one N n)
+  have hg₀ := h.gap_rate hphys ctx.b_pos ctx.l_pos ctx.b_mul_l hC (hη n) ctx.ρ_pos.le ctx.ρ_le_one
     hE.continuous (he n) hpeak
   have hy₀ (t) (ht : t ∈ Icc α β) (x) : ‖y t x‖ ≤ 1 :=
     (le_add_of_nonneg_right (norm_nonneg _)).trans (hy t ht x)
   have hy₁ (t) (ht : t ∈ Icc α β) (x) : ‖spatialGradient D (y t) x‖ ≤ 1 :=
     (le_add_of_nonneg_left (norm_nonneg _)).trans (hy t ht x)
   rw [pace.δ_succ]
-  refine h.next_bounds hb hl hscale hc (η_pos hb γ₁)
-    (mul_le_of_le_one_right zero_le_two (η_le_one (pace.B_ge_one N n) γ₁_pos.le))
-    (pace.B_pos N (n+1)).le hT hwin hZ hM ?_ ?_
+  refine h.next_bounds ctx.b_pos ctx.l_pos ctx.b_mul_l hc ctx.q₁_pos
+    (mul_le_of_le_one_right zero_le_two (η_le_one ctx.b_ge_one γ₁_pos.le))
+    (by positivity) hT hwin hZ hM ?_ ?_
   · filter_upwards [hstep,ae_restrict_mem measurableSet_Icc] with t hcorrect ht
     obtain ⟨κ,I,level,r,A,K',ξ,Y',hsmall,hsplit,hxy⟩ := ho t ht
     have hdist (i) (hi : i ∈ openOrbits b z t) :=
       (hmove t ht i hi).trans (add_le_add_right (hdrift n) ℓ)
-    exact heq n (V := V) (e := e) hsmall hsplit hw (η_pos hb γ₁) hg hk hℓ hℓ'
+    exact heq n (V := V) (e := e) hsmall hsplit hw ctx.q₁_pos hg hk hℓ hℓ'
       (hsep t ht) hxy hdist
-      (fun i => cellAmp_uniform hw₀ hb ha (hη n) hphys.energy_gap (he n) hg₀ Q i (kind (z i).1))
-      (hz.nominal_le hb ha hw₀ Q hT (hη n) he₀ hphys.energy_gap t)
+      (fun i => cellAmp_uniform hw₀ ctx.b_pos ctx.a_pos (hη n) hphys.energy_gap (he n) hg₀ Q i (kind (z i).1))
+      (hz.nominal_le ctx.b_pos ctx.a_pos hw₀ Q hT (hη n) he₀ hphys.energy_gap t)
       (hV t ht).1 (hV t ht).2 (h₀ t ht) (h₁ t ht) (hy₀ t ht) (hy₁ t ht) hcorrect
   · intro t ht
     obtain ⟨κ,I,level,r,A,K',ξ,Y',hsmall,hsplit,hxy⟩ := ho t ht

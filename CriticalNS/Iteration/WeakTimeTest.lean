@@ -9,7 +9,8 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-! 时空弱形式的时间配对。差商只用时间 Lipschitz 性和测试函数一阶时间导数。 -/
+/-! Time pairing for space-time weak formulations: difference quotients rely solely on
+time Lipschitz continuity and the first time derivative of test fields. -/
 
 @[expose] public section
 noncomputable section
@@ -24,11 +25,13 @@ open scoped NNReal ENNReal RealInnerProductSpace
 variable {V H φ : Velocity} {a b t M : ℝ} {ψ : ℝ → Torus → ℝ}
     {E : ℝ → ℝ} {c : ℝ} {N n : ℕ}
 
+omit [Exponents] in
 theorem time_section_diff (h : Test univ ψ) (x : Torus) :
     Differentiable ℝ (fun t => ψ t x) := by
   obtain ⟨y,rfl⟩ := project_surjective x
   exact (h.smooth.comp (contDiff_id.prodMk (contDiff_const (c := y)))).differentiable (by simp)
 
+omit [Exponents] in
 theorem time_section_bound (h : Test univ ψ) :
     ∃ M : ℝ≥0, ∀ t x, ‖ψ t x‖ ≤ M := by
   obtain ⟨L,hL⟩ := h.compact.exists_bound_of_continuous h.continuous
@@ -77,11 +80,13 @@ theorem pairValue_lip (h : GlobalTrace V H) (hφ : Test univ φ)
     (mul_le_mul hv (hA i t x) (norm_nonneg _) (by positivity))).trans_eq ?_
   simp only [R,NNReal.coe_add,NNReal.coe_mul]
   ring
+omit [Exponents] in
 theorem pairValue_cont (hv : SmoothSlice (V t)) (hφ : Test univ φ) :
     Continuous (pairValue V φ t) := by
   refine continuous_finsetSum _ (fun i _ => (hv i).continuous.mul ?_)
   exact (hφ.component i).continuous.comp ((continuous_const (y := t)).prodMk continuous_id)
 
+omit [Exponents] in
 theorem pairRate_cont (hv : SmoothSlice (V t)) (hh : SmoothSlice (H t)) (hφ : Test univ φ) :
     Continuous (pairRate V H φ t) := by
   refine continuous_finsetSum _ (fun i _ => Continuous.add ((hh i).continuous.mul ?_)

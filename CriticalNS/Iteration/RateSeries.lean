@@ -7,7 +7,8 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
 
-/-! 统一两套频率的极限。速度与一阶导数的可和性分别依赖 3/q−1 和 3/p−2 的严格正性。 -/
+/-! Unified subcritical `L^q` velocity (`2 ≤ q < 3`) and `W^{1,p}` gradient (`1 ≤ p < 3/2`)
+series convergence across scale regimes, driven by strict positivity of `3/q - 1` and `3/p - 2`. -/
 
 @[expose] public section
 noncomputable section
@@ -21,23 +22,42 @@ open CriticalNS.Fourier CriticalNS.Scheme Damped MeasureTheory Set
 open scoped ENNReal
 variable (pace : Pace) {N n : ℕ} {d g : ℝ} {w : ℕ → Velocity} {C : ℝ}
 
+/-- Stage-scale regime equipped with subcritical `L^q` velocity (`2 ≤ q < 3`) and `W^{1,p}`
+gradient (`1 ≤ p < 3/2`) series summability. -/
+structure SummableRegime (N : ℕ) extends ScaleRegime N where
+  velocity_summable : ∀ {d g : ℝ}, 0 < d → 0 < g → ∀ {q : ℝ}, 2 ≤ q → q < 3 →
+    Summable (fun n => B n ^ (2 - 3 / q) * (δ d g n / B n) ^ (3 / q - 1))
+  gradient_summable : ∀ {d g : ℝ}, 0 < d → 0 < g → ∀ {k p : ℝ}, 0 ≤ k → 1 ≤ p → p < 3 / 2 →
+    Summable (fun n => Scale.m N n ^ k * (B n * (δ d g n / B n) ^ (3 / p - 2)))
+
+def summableRegime (N : ℕ) : SummableRegime N where
+  toScaleRegime := pace.regime N
+  velocity_summable hd hg _ h2 h3 := by
+    by_cases hs : pace.slow N
+    · simpa only [regime, dif_pos hs, ScaleRegime.logarithmic, Slow.L, Real.rpow_zero, one_mul]
+        using Slow.gain_summable (pace.slow_start hs) hd hg pace.K_pos 0 _ (θ_velocity h2 h3)
+    · simpa only [regime, dif_neg hs, ScaleRegime.cubic, Scale.L]
+        using Scale.velocity_summable hd hg N h2 h3
+  gradient_summable hd hg _ _ hk h1 h3 := by
+    by_cases hs : pace.slow N
+    · simpa only [regime, dif_pos hs, ScaleRegime.logarithmic, Slow.L, Real.rpow_one]
+        using Slow.gain_summable (pace.slow_start hs) hd hg pace.K_pos _ 1 (θ_gradient h1 h3)
+    · simpa only [regime, dif_neg hs, ScaleRegime.cubic, Scale.L]
+        using Scale.gradient_summable hd hg N hk h1 h3
+
 theorem velocity_summable (hd : 0 < d) (hg : 0 < g) (N : ℕ) {q : ℝ}
     (h2 : 2 ≤ q) (h3 : q < 3) :
     Summable (fun n => pace.B N n ^ (2 - 3 / q) * pace.L d g N n ^ (3 / q - 1)) := by
-  by_cases hs : pace.slow N
-  · simpa only [pace.L_slow hs, B, ite_eq_left hs, Real.rpow_zero, one_mul] using
-      Slow.gain_summable (pace.slow_start hs) hd hg pace.K_pos
-        0 (2 - 3 / q) (θ_velocity h2 h3)
-  · simpa only [pace.L_cubic hs, B, ite_eq_right hs] using Scale.velocity_summable hd hg N h2 h3
+  have h := (pace.summableRegime N).velocity_summable hd hg h2 h3
+  dsimp only [summableRegime] at h
+  simpa only [← pace.regime_B, ← pace.regime_L, ScaleRegime.L] using h
 
 theorem gradient_summable (hd : 0 < d) (hg : 0 < g) (N : ℕ) {k p : ℝ}
     (hk : 0 ≤ k) (h1 : 1 ≤ p) (h3 : p < 3 / 2) :
     Summable (fun n => m N n ^ k * (pace.B N n * pace.L d g N n ^ (3 / p - 2))) := by
-  by_cases hs : pace.slow N
-  · simpa only [pace.L_slow hs, B, ite_eq_left hs, Real.rpow_one] using
-      Slow.gain_summable (pace.slow_start hs) hd hg pace.K_pos
-        k 1 (θ_gradient h1 h3)
-  · simpa only [pace.L_cubic hs, B, ite_eq_right hs] using Scale.gradient_summable hd hg N hk h1 h3
+  have h := (pace.summableRegime N).gradient_summable hd hg hk h1 h3
+  dsimp only [summableRegime] at h
+  simpa only [← pace.regime_B, ← pace.regime_L, ScaleRegime.L] using h
 
 theorem summable_velocity (hd : 0 < d) (hg : 0 < g) (hc : 0 < C)
     (hw : ∀ n, Continuous (Function.uncurry (w n)))

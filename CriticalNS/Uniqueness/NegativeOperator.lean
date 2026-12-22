@@ -1,5 +1,6 @@
 module
 
+public import CriticalNS.Foundation.Notation
 public import CriticalNS.Uniqueness.RegularityCubes
 public import CriticalNS.Uniqueness.RegularityTest
 public import CriticalNS.Uniqueness.SobolevTorus
@@ -11,8 +12,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-三维单位环面上负 Laplace 逆算子 𝒢 = (-Δ)⁻¹ 的空间 L² 理论、Ḣ⁻¹ 半范数、
-∇𝒢 截断逼近的 H¹ 与 L⁶ 收敛界，以及有限立方体投影在紧时间像集上的一致 L² 收敛。
+Spatial `L²` theory of the inverse negative-Laplacian `𝒢 = (-Δ)⁻¹` on the three-dimensional
+unit torus `𝕋³`: the `Ḣ⁻¹` homogeneous negative-Sobolev seminorm, `H¹` and `L⁶` convergence
+bounds for frequency-cube truncations of `∇𝒢`, and uniform `L²` projection convergence
+over compact time images.
 -/
 
 @[expose] public section
@@ -22,7 +25,7 @@ namespace CriticalNS
 open MeasureTheory Filter Set UnitAddTorus
 open scoped Real ENNReal Topology RealInnerProductSpace ComplexConjugate
 
-/-! ### 1. 有限立方体上的逆 Laplace 乘子与 Ḣ⁻¹ 半范数 -/
+/-! ### 1. Truncated Inverse-Laplacian Multiplier and `Ḣ⁻¹` Seminorm -/
 
 def poissonCubeSymbol (n : ℕ) (k : Axis → ℤ) : ℂ :=
   if k ∈ Fourier.frequencyCube n then Fourier.poissonSymbol k else 0
@@ -42,7 +45,8 @@ theorem poissonCubeSymbol_zero (n : ℕ) : poissonCubeSymbol n 0 = 0 := by
 def solvePoissonCube (n : ℕ) (v : Slice) : Slice :=
   Fourier.vectorMultiplier (poissonCubeSymbol n) v
 
-/-- 𝒢 = (-Δ)⁻¹ 在频率立方体上的截断符号 +(4π²|k|²)⁻¹，零频处由 0⁻¹ = 0 自动置零。 -/
+/-- Truncated Fourier symbol `+(4π²|k|²)⁻¹` of `𝒢 = (-Δ)⁻¹` on `frequencyCube n`,
+vanishing at zero frequency via `0⁻¹ = 0`. -/
 def invLapSymbol (n : ℕ) (k : Axis → ℤ) : ℂ :=
   if k ∈ Fourier.frequencyCube n then ((Fourier.frequencySquare k : ℂ))⁻¹ else 0
 
@@ -146,7 +150,7 @@ theorem tendsto_negativeCubeSq {v : Slice} (hv : MemLp v 2 dx) :
     Tendsto (fun n => negativeCubeSq n v) atTop (𝓝 (negativeNormSq v)) :=
   tendsto_sum_frequencyCube (summable_negativeMode hv)
 
-/-! ### 2. 截断 Fourier 乘子的 L² 极限与 ∇𝒢 的 H¹ / L⁶ 估计 -/
+/-! ### 2. `L²` Limits of Truncated Multipliers and `H¹` / `L⁶` Bounds for `∇𝒢` -/
 
 def truncSymbol (M : (Axis → ℤ) → ℂ) (n : ℕ) (k : Axis → ℤ) : ℂ :=
   if k ∈ Fourier.frequencyCube n then M k else 0
@@ -178,27 +182,31 @@ private theorem vectorMultiplier_sub_symbol {m₁ m₂ : (Axis → ℤ) → ℂ}
   rw [← hs₁.tsum_sub hs₂]
   exact tsum_congr fun k => by ring
 
+private theorem summable_tail {a : (Axis → ℤ) → ℝ} (ha : Summable a)
+    (ha_nn : ∀ k, 0 ≤ a k) (n : ℕ) :
+    Summable (fun k => if k ∈ Fourier.frequencyCube n then 0 else a k) :=
+  Summable.of_nonneg_of_le
+    (fun k => by split_ifs <;> [exact le_rfl; exact ha_nn k])
+    (fun k => by split_ifs <;> [exact ha_nn k; exact le_rfl]) ha
+
 private theorem tsum_tail_eq {a : (Axis → ℤ) → ℝ} (ha : Summable a)
     (ha_nn : ∀ k, 0 ≤ a k) (n : ℕ) :
     (∑' k, if k ∈ Fourier.frequencyCube n then 0 else a k) =
       (∑' k, a k) - ∑ k ∈ Fourier.frequencyCube n, a k := by
   let f₁ : (Axis → ℤ) → ℝ := fun k => if k ∈ Fourier.frequencyCube n then a k else 0
-  let f₂ : (Axis → ℤ) → ℝ := fun k => if k ∈ Fourier.frequencyCube n then 0 else a k
   have hf₁ : Summable f₁ := Summable.of_nonneg_of_le
     (fun k => by dsimp only [f₁]; split_ifs <;> [exact ha_nn k; exact le_rfl])
     (fun k => by dsimp only [f₁]; split_ifs <;> [exact le_rfl; exact ha_nn k]) ha
-  have hf₂ : Summable f₂ := Summable.of_nonneg_of_le
-    (fun k => by dsimp only [f₂]; split_ifs <;> [exact le_rfl; exact ha_nn k])
-    (fun k => by dsimp only [f₂]; split_ifs <;> [exact ha_nn k; exact le_rfl]) ha
+  have hf₂ := summable_tail ha ha_nn n
   have hsum₁ : (∑' k, f₁ k) = ∑ k ∈ Fourier.frequencyCube n, a k := by
     rw [tsum_eq_sum (s := Fourier.frequencyCube n) (fun k hk => ite_eq_right hk)]
     exact Finset.sum_congr rfl fun k hk => ite_eq_left hk
-  have hadd : (∑' k, a k) = (∑' k, f₁ k) + ∑' k, f₂ k := by
+  have hadd : (∑' k, a k) = (∑' k, f₁ k) +
+      ∑' k, if k ∈ Fourier.frequencyCube n then 0 else a k := by
     rw [← hf₁.tsum_add hf₂]
     refine tsum_congr fun k => ?_
-    dsimp only [f₁, f₂]
+    dsimp only [f₁]
     split_ifs <;> ring
-  dsimp only [f₂] at hadd
   linarith
 
 private theorem truncMultiplier_diff_norm_sq {M : (Axis → ℤ) → ℂ}
@@ -259,10 +267,7 @@ theorem truncMultiplier_cauchySeq {M : (Axis → ℤ) → ℂ}
         (fun k => mul_nonneg (sq_nonneg _) (Fourier.modeEnergy_nonneg v k))
         (fun k => mul_le_mul_of_nonneg_right
           (norm_truncSymbol_sub_sq_le M n N k) (Fourier.modeEnergy_nonneg v k)) ha
-    have htail_sum : Summable (fun k => if k ∈ Fourier.frequencyCube N then 0 else a k) :=
-      Summable.of_nonneg_of_le
-        (fun k => by split_ifs <;> [exact le_rfl; exact ha_nn k])
-        (fun k => by split_ifs <;> [exact ha_nn k; exact le_rfl]) ha
+    have htail_sum := summable_tail ha ha_nn N
     refine hdiff_sum.tsum_le_tsum (fun k => ?_) htail_sum
     by_cases hk : k ∈ Fourier.frequencyCube N
     · have hkn : k ∈ Fourier.frequencyCube n := Fourier.frequencyCube_mono hn hk
@@ -484,12 +489,12 @@ private theorem partialSlice_partialSlice_invLapCube_eq (n : ℕ) (l j : Axis) (
   simp only [Fourier.derivSymbol, invLapSymbol, truncSymbol, hessInvLapSymbol]
   split_ifs <;> ring
 
-/-- ∇ⱼ 𝒢 v 的空间 L² 强极限代表元（非 L² 输入时取零）。 -/
+/-- Strong `L²` limit representative of `∂ⱼ 𝒢 v` (zero outside `L²`). -/
 def invLapGrad (j : Axis) (v : Slice) : Slice :=
   truncMultiplierLimit (gradInvLapSymbol j) (gradInvLapSymbol_conj j)
     (norm_gradInvLapSymbol_le_one j) v
 
-/-- ∂ₗ ∂ⱼ 𝒢 v 的空间 L² 强极限代表元（非 L² 输入时取零）。 -/
+/-- Strong `L²` limit representative of `∂ₗ ∂ⱼ 𝒢 v` (zero outside `L²`). -/
 def invLapHess (l j : Axis) (v : Slice) : Slice :=
   truncMultiplierLimit (hessInvLapSymbol l j) (hessInvLapSymbol_conj l j)
     (norm_hessInvLapSymbol_le_one l j) v
@@ -584,7 +589,7 @@ theorem invLapGrad_H1_le {v : Slice} (hv : MemLp v 2 dx) :
       (Fourier.modeEnergy_nonneg v k)
   linarith
 
-/-! ### 3. 有限立方体投影的尾项恒等式、∇𝒢 的 L⁶ 逼近与紧集一致收敛 -/
+/-! ### 3. Frequency-Cube Tail Identity, `L⁶` Approximation of `∇𝒢`, and Uniform Convergence -/
 
 theorem project_sub_self_sq (n : ℕ) {v : Slice} (hv : MemLp v 2 dx) :
     (eLpNorm (Regularity.project n v - v) 2 dx).toReal ^ 2 =
@@ -636,6 +641,29 @@ theorem memLp_six_invLapGrad (j : Axis) {v : Slice} (hv : MemLp v 2 dx) :
     (fun l => weakPartial_invLapGrad l j hv)
   simpa only [show (3 : ℝ) * 2 / (3 - 2) = 6 by norm_num, ENNReal.ofReal_ofNat] using h
 
+private theorem tail_multiplier_le_project_sub {M : (Axis → ℤ) → ℂ}
+    (hM : ∀ k, M (-k) = conj (M k)) (hM1 : ∀ k, ‖M k‖ ≤ 1)
+    {v : Slice} (hv : MemLp v 2 dx) (n : ℕ) :
+    (eLpNorm (Fourier.vectorMultiplier (truncSymbol M n) v -
+      truncMultiplierLimit M hM hM1 v) 2 dx).toReal ≤
+      (eLpNorm (Regularity.project n v - v) 2 dx).toReal := by
+  have htail_sum := summable_tail (Regularity.hasSum_L2 hv).summable (Fourier.modeEnergy_nonneg v) n
+  have hterm_le (k : Axis → ℤ) :
+      (if k ∈ Fourier.frequencyCube n then 0 else ‖M k‖ ^ 2 * Fourier.modeEnergy v k) ≤
+        if k ∈ Fourier.frequencyCube n then 0 else Fourier.modeEnergy v k := by
+    split_ifs
+    · exact le_rfl
+    · exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hM1 k) 2)
+        (Fourier.modeEnergy_nonneg v k)).trans_eq (by ring)
+  have hsq : (eLpNorm (Fourier.vectorMultiplier (truncSymbol M n) v -
+        truncMultiplierLimit M hM hM1 v) 2 dx).toReal ^ 2 ≤
+      (eLpNorm (Regularity.project n v - v) 2 dx).toReal ^ 2 := by
+    rw [(truncMultiplierLimit_spec hM hM1 hv).2.2.2 n, project_sub_self_tail n hv]
+    refine (Summable.of_nonneg_of_le
+      (fun k => by split_ifs <;> [exact le_rfl; exact mul_nonneg (sq_nonneg _) (Fourier.modeEnergy_nonneg v k)])
+      hterm_le htail_sum).tsum_le_tsum hterm_le htail_sum
+  exact le_of_pow_le_pow_left₀ (by decide) ENNReal.toReal_nonneg hsq
+
 theorem invLapGrad_L6_sub_le (n : ℕ) (j : Axis) {v : Slice} (hv : MemLp v 2 dx) :
     (eLpNorm (Fourier.partialSlice j (invLapCube n v) - invLapGrad j v) 6 dx).toReal ≤
       7 * (eLpNorm (Regularity.project n v - v) 2 dx).toReal := by
@@ -668,71 +696,17 @@ theorem invLapGrad_L6_sub_le (n : ℕ) (j : Axis) {v : Slice} (hv : MemLp v 2 dx
       (ENNReal.mul_ne_top (by norm_num) hsum_ne_top),
       ENNReal.toReal_mul, ENNReal.toReal_ofNat,
       ENNReal.toReal_sum (fun l _ => (hd2 l).eLpNorm_ne_top)]
-  have htail_sum : Summable (fun k =>
-      if k ∈ Fourier.frequencyCube n then 0 else Fourier.modeEnergy v k) :=
-    Summable.of_nonneg_of_le
-      (fun k => by split_ifs <;> [exact le_rfl; exact Fourier.modeEnergy_nonneg v k])
-      (fun k => by split_ifs <;> [exact Fourier.modeEnergy_nonneg v k; exact le_rfl])
-      (Regularity.hasSum_L2 hv).summable
   have hbound_grad : (eLpNorm (g_n - invLapGrad j v) 2 dx).toReal ≤
       (eLpNorm (Regularity.project n v - v) 2 dx).toReal := by
-    have hsq : (eLpNorm (g_n - invLapGrad j v) 2 dx).toReal ^ 2 ≤
-        (eLpNorm (Regularity.project n v - v) 2 dx).toReal ^ 2 := by
-      have hid := (truncMultiplierLimit_spec (gradInvLapSymbol_conj j)
-        (norm_gradInvLapSymbol_le_one j) hv).2.2.2 n
-      rw [← partialSlice_invLapCube_eq] at hid
-      dsimp only [g_n, invLapGrad]
-      rw [hid, project_sub_self_tail n hv]
-      have hs1 : Summable (fun k => if k ∈ Fourier.frequencyCube n then 0 else
-          ‖gradInvLapSymbol j k‖ ^ 2 * Fourier.modeEnergy v k) :=
-        Summable.of_nonneg_of_le
-          (fun k => by split_ifs <;> [exact le_rfl; exact mul_nonneg (sq_nonneg _) (Fourier.modeEnergy_nonneg v k)])
-          (fun k => by
-            split_ifs
-            · exact le_rfl
-            · exact (mul_le_mul_of_nonneg_right
-                (pow_le_pow_left₀ (norm_nonneg _) (norm_gradInvLapSymbol_le_one j k) 2)
-                (Fourier.modeEnergy_nonneg v k)).trans_eq (by ring))
-          htail_sum
-      refine hs1.tsum_le_tsum (fun k => ?_) htail_sum
-      split_ifs
-      · exact le_rfl
-      · exact (mul_le_mul_of_nonneg_right
-          (pow_le_pow_left₀ (norm_nonneg _) (norm_gradInvLapSymbol_le_one j k) 2)
-          (Fourier.modeEnergy_nonneg v k)).trans_eq (by ring)
-    exact le_of_pow_le_pow_left₀ (by decide) ENNReal.toReal_nonneg hsq
+    simpa only [g_n, invLapGrad, partialSlice_invLapCube_eq] using
+      tail_multiplier_le_project_sub (gradInvLapSymbol_conj j) (norm_gradInvLapSymbol_le_one j) hv n
   have hbound_hess (l : Axis) : (eLpNorm (h_n l - invLapHess l j v) 2 dx).toReal ≤
       (eLpNorm (Regularity.project n v - v) 2 dx).toReal := by
-    have hsq : (eLpNorm (h_n l - invLapHess l j v) 2 dx).toReal ^ 2 ≤
-        (eLpNorm (Regularity.project n v - v) 2 dx).toReal ^ 2 := by
-      have hid := (truncMultiplierLimit_spec (hessInvLapSymbol_conj l j)
-        (norm_hessInvLapSymbol_le_one l j) hv).2.2.2 n
-      rw [← partialSlice_partialSlice_invLapCube_eq] at hid
-      dsimp only [h_n, g_n, invLapHess]
-      rw [hid, project_sub_self_tail n hv]
-      have hs1 : Summable (fun k => if k ∈ Fourier.frequencyCube n then 0 else
-          ‖hessInvLapSymbol l j k‖ ^ 2 * Fourier.modeEnergy v k) :=
-        Summable.of_nonneg_of_le
-          (fun k => by split_ifs <;> [exact le_rfl; exact mul_nonneg (sq_nonneg _) (Fourier.modeEnergy_nonneg v k)])
-          (fun k => by
-            split_ifs
-            · exact le_rfl
-            · exact (mul_le_mul_of_nonneg_right
-                (pow_le_pow_left₀ (norm_nonneg _) (norm_hessInvLapSymbol_le_one l j k) 2)
-                (Fourier.modeEnergy_nonneg v k)).trans_eq (by ring))
-          htail_sum
-      refine hs1.tsum_le_tsum (fun k => ?_) htail_sum
-      split_ifs
-      · exact le_rfl
-      · exact (mul_le_mul_of_nonneg_right
-          (pow_le_pow_left₀ (norm_nonneg _) (norm_hessInvLapSymbol_le_one l j k) 2)
-          (Fourier.modeEnergy_nonneg v k)).trans_eq (by ring)
-    exact le_of_pow_le_pow_left₀ (by decide) ENNReal.toReal_nonneg hsq
-  refine hsob_real.trans ?_
+    simpa only [h_n, g_n, invLapHess, partialSlice_partialSlice_invLapCube_eq] using
+      tail_multiplier_le_project_sub (hessInvLapSymbol_conj l j) (norm_hessInvLapSymbol_le_one l j) hv n
   have hsum_le : (∑ l : Axis, (eLpNorm (h_n l - invLapHess l j v) 2 dx).toReal) ≤
-      3 * (eLpNorm (Regularity.project n v - v) 2 dx).toReal := by
-    refine (Finset.sum_le_sum fun l _ => hbound_hess l).trans_eq ?_
-    simp [Axis]
+      3 * (eLpNorm (Regularity.project n v - v) 2 dx).toReal :=
+    (Finset.sum_le_sum fun l _ => hbound_hess l).trans_eq (by simp [Axis])
   linarith
 
 theorem project_sub_le (n : ℕ) {v w : Slice} (hv : MemLp v 2 dx) (hw : MemLp w 2 dx) :
@@ -823,30 +797,9 @@ theorem tendstoUniformlyOn_project_L2 {K : Set ℝ} {u : Velocity}
       ext x i
       dsimp only [Pi.add_apply, Pi.sub_apply, PiLp.add_apply, PiLp.sub_apply]
       ring
-    have hm1 := hpt.sub hut
-    have hm2 := hps.sub hpt
-    have hm3 := hus.sub hut
-    have h2 : eLpNorm (Regularity.project n (u s) - u s) 2 dx ≤
-        eLpNorm ((Regularity.project n (u t.1) - u t.1) +
-          (Regularity.project n (u s) - Regularity.project n (u t.1))) 2 dx +
-          eLpNorm (u s - u t.1) 2 dx := by
-      rw [h1]
-      exact eLpNorm_sub_le (by norm_num)
-    have h3 : eLpNorm ((Regularity.project n (u t.1) - u t.1) +
-          (Regularity.project n (u s) - Regularity.project n (u t.1))) 2 dx ≤
-        eLpNorm (Regularity.project n (u t.1) - u t.1) 2 dx +
-          eLpNorm (Regularity.project n (u s) - Regularity.project n (u t.1)) 2 dx :=
-      eLpNorm_add_le (by norm_num)
-    have hne12 : eLpNorm (Regularity.project n (u t.1) - u t.1) 2 dx +
-        eLpNorm (Regularity.project n (u s) - Regularity.project n (u t.1)) 2 dx ≠ ∞ :=
-      ENNReal.add_ne_top.mpr ⟨hm1.eLpNorm_ne_top, hm2.eLpNorm_ne_top⟩
-    have hne : (eLpNorm (Regularity.project n (u t.1) - u t.1) 2 dx +
-        eLpNorm (Regularity.project n (u s) - Regularity.project n (u t.1)) 2 dx) +
-        eLpNorm (u s - u t.1) 2 dx ≠ ∞ :=
-      ENNReal.add_ne_top.mpr ⟨hne12, hm3.eLpNorm_ne_top⟩
-    refine (ENNReal.toReal_mono hne (h2.trans (add_le_add_left h3 _))).trans_eq ?_
-    rw [ENNReal.toReal_add hne12 hm3.eLpNorm_ne_top,
-      ENNReal.toReal_add hm1.eLpNorm_ne_top hm2.eLpNorm_ne_top]
+    rw [h1]
+    exact (eLpNorm_toReal_sub_le ((hpt.sub hut).add (hps.sub hpt)) (hus.sub hut) (by norm_num)).trans
+      (add_le_add_left (eLpNorm_toReal_add_le (hpt.sub hut) (hps.sub hpt) (by norm_num)) _)
   have hp_diff := project_sub_le n hus hut
   have hs_diff := hU_bound t s ⟨hsU, hs⟩
   have ht_small := hn t htF

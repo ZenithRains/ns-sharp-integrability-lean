@@ -199,6 +199,7 @@ public import CriticalNS.Foundation.LineIntegral
 public import CriticalNS.Foundation.ListPartials
 public import CriticalNS.Foundation.LowKernel
 public import CriticalNS.Foundation.MeasureMultiplier
+public import CriticalNS.Foundation.Notation
 public import CriticalNS.Foundation.Pairing
 public import CriticalNS.Foundation.Profile
 public import CriticalNS.Foundation.ProfileTranslate

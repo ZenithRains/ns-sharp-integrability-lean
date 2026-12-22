@@ -25,6 +25,34 @@ variable {b l a β : ℝ} {F : Residual}
 def residualBudget (b a : ℝ) (F : Residual) :=
   ENNReal.ofReal b⁻¹ * forceNorm F + ENNReal.ofReal a⁻¹ * stressNorm 1 F
 
+/-- Real-valued dual force-norm bound `‖F‖_{force} ≤ C` hiding `ENNReal.ofReal` coercion noise. -/
+abbrev ForceBound (F : Residual) (C : ℝ) : Prop :=
+  forceNorm F ≤ ENNReal.ofReal C
+
+/-- Real-valued dual stress-norm bound `‖F‖_{stress, D} ≤ S` hiding `ENNReal.ofReal` coercion noise. -/
+abbrev StressBound (D : ℝ) (F : Residual) (S : ℝ) : Prop :=
+  stressNorm D F ≤ ENNReal.ofReal S
+
+/-- Real-valued weighted slice-norm bound `‖f‖_{L, d, k, p} ≤ C` hiding `ENNReal.ofReal` coercion noise. -/
+abbrev SliceBound (L d : ℝ) (k : ℕ) (p : ℝ≥0∞) (f : Slice) (C : ℝ) : Prop :=
+  sliceNorm L d k p f ≤ ENNReal.ofReal C
+
+@[gcongr]
+theorem ForceBound.mono {C₁ C₂ : ℝ} (h : ForceBound F C₁) (hle : C₁ ≤ C₂) :
+    ForceBound F C₂ :=
+  h.trans (ENNReal.ofReal_le_ofReal hle)
+
+@[gcongr]
+theorem StressBound.mono {D S₁ S₂ : ℝ} (h : StressBound D F S₁) (hle : S₁ ≤ S₂) :
+    StressBound D F S₂ :=
+  h.trans (ENNReal.ofReal_le_ofReal hle)
+
+@[gcongr]
+theorem SliceBound.mono {L d C₁ C₂ : ℝ} {k : ℕ} {p : ℝ≥0∞} {f : Slice}
+    (h : SliceBound L d k p f C₁) (hle : C₁ ≤ C₂) :
+    SliceBound L d k p f C₂ :=
+  h.trans (ENNReal.ofReal_le_ofReal hle)
+
 theorem budget_scaled (hb : 0 < b) (hl : 0 < l) (F : Residual) :
     forceNorm (b⁻¹ • F) + stressNorm (1/l) (b⁻¹ • F) =
       residualBudget b (b*l) F := by

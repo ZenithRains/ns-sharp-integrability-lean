@@ -9,7 +9,9 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-! 对所有代统一选取起始频率。每一步用同一个实际选项给出修正、轨道、能量与下一步输入。 -/
+/-! Uniform base-frequency selection across all stages: each inductive step constructs
+the velocity perturbation, transported orbits, energy profile, and next-stage state
+from a single synchronized grid choice. -/
 
 @[expose] public section
 noncomputable section
@@ -46,24 +48,19 @@ theorem eventual_stage_step (hE : LipEnergy E) (hK : LipschitzWith K E)
     eventual_grid_corrected (pace := pace) hE hK hc hsmall hT hbound hC hF hH hp hκ₀ hκ' hρ]
     with N hgrid hinc hpeak hflow hstep
   intro n s
-  let b := pace.B N n
-  let l := pace.L d γ₁ N n
-  let a := pace.δ d γ₁ N n
-  let D := 1/l
-  let r := gridEnd b (T/spacing b a)
-  have hb := pace.B_pos N n
-  have ha := pace.δ_pos hd γ₁ N n
-  have hab : -r ≤ r := window_order hT hb ha
+  let ctx : Pace.StepContext pace d γ₁ γ₂ N n := ⟨hd⟩
+  let r := gridEnd ctx.b (T / spacing ctx.b ctx.a)
+  have hab : -r ≤ r := window_order hT ctx.b_pos ctx.a_pos
   have hwin : Icc (-r) r ⊆ Icc (-r) r := Subset.rfl
   obtain ⟨k,j,hj,hk,hℓ,hℓ',h₁,h₂,h₃,hoptions⟩ := hgrid n
-  let d₀ := wavelength D j
+  let d₀ := wavelength ctx.D j
   have hd₀ : 0 < d₀ := zero_lt_one.trans_le h₁
-  have hw : η b γ₂ ≤ wavelength d₀ (k-j) := hℓ.trans_eq h₃.symm
+  have hw : η ctx.b γ₂ ≤ wavelength d₀ (k-j) := hℓ.trans_eq h₃.symm
   obtain ⟨z,hz,hbase,F',_,heF,_,hf,hs,R,S,B₀,Z,hS,heR,heZ⟩ :=
     hoptions s.located s.physical (s.top hE) (-r) r hwin
   obtain ⟨X,hX⟩ := hflow n s.located s.physical s.history (gridBand_pos hd₀ (k-j))
     hbase hℓ hℓ'.le
-  obtain ⟨K₀,hk₀,hrot⟩ := grid_kernel hb
+  obtain ⟨K₀,hk₀,hrot⟩ := grid_kernel ctx.b_pos
   obtain ⟨_,hV,h₀,h₁',h₂'⟩ := drift_good (pace := pace) s.history.valid s.history.good hd γ₁_pos.le
   obtain ⟨h',g',hu,hvalid,hproj,hM,hZ,hgood⟩ :=
     hstep n k (k-j) d₀ (-r) r hℓ hℓ' hd₀ hw hab hwin s.located s.physical

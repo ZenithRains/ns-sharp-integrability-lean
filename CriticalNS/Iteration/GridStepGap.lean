@@ -6,7 +6,8 @@ public import CriticalNS.Iteration.GridLaplace
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 
-/-! 能量与拉普拉斯质量的逐时归纳。按真实时间 t 取网格坐标 t / τ，不要求位于窗口内部。 -/
+/-! Pointwise-in-time inductive bounds for kinetic energy and Laplacian L¹ mass,
+evaluated at grid coordinate `t / τ` for arbitrary real times `t`. -/
 
 @[expose] public section
 noncomputable section
@@ -128,42 +129,38 @@ theorem eventual_grid_gap {P : ℝ} {A : ℝ≥0}
     pace.eventually_scaled_lip hE hd γ₁_pos.le (by linarith [γ₁_lt_one_fifteenth])] with N hgeo hbudget hLap hη he
   intro n k κ I level A r K ξ Y c t r₀ W H Z H₀ V G w k₀ l a b D J q v u y z X M
     h g hz hZ ho hsplit hw hk hsep hxy hV hy h₁ h₂
-  have hb := pace.B_pos N n
-  have hb' := pace.B_ge_one N n
-  have hl := pace.L_pos hd γ₁ N n
-  have ha := pace.δ_pos hd γ₁ N n
-  have heq := pace.B_mul_L d γ₁ N n
-  have hl' : l ≤ d/b := div_le_div_of_nonneg_right (pace.δ_le_start hd γ₁_pos.le N n) hb.le
-  have hw' (i) := (η_pos hb γ₂).trans_le (hw i)
-  have hk' := kernel_radius_le_one hb' hk
+  let ctx : Pace.StepContext pace d γ₁ γ₂ N n := ⟨hd⟩
+  have hl' : l ≤ d/b := div_le_div_of_nonneg_right (pace.δ_le_start hd γ₁_pos.le N n) ctx.b_pos.le
+  have hw' (i) := ctx.q₂_pos.trans_le (hw i)
+  have hk' := kernel_radius_le_one ctx.b_ge_one hk
   obtain ⟨hs,hgap⟩ := hgeo n
   have hr := grid_radius_uniform (pace := pace) (z := z) hd hw hs
   have hsy : SmoothSlice y := smooth_leray (hZ.trace.smooth t)
   constructor
   · have hp (i) (hi : i ∈ selectedOrbits z) : l * gridRadius Q w b z i * k₀.rOut < 1/2 :=
-      (mul_le_of_le_one_right (mul_pos hl (gridRadius_pos hb hw' Q hi)).le hk').trans_lt
+      (mul_le_of_le_one_right (mul_pos ctx.l_pos (gridRadius_pos ctx.b_pos hw' Q hi)).le hk').trans_lt
         ((hr i hi).trans_lt (by norm_num))
     have hproj : projectVelocity M t =
         gridWave l Q w b q (energyAt E b a) (gapAt E (projectVelocity W) b a) z k₀ X t :=
-      gridWaveInput_project hb hl hw' hp
+      gridWaveInput_project ctx.b_pos ctx.l_pos hw' hp
     rw [hproj]
-    exact (h.grid_laplace (t := t) (e := energyAt E b a) (Z := X) g hb hl hw' hk' hr
-      (η_pos hb γ₁) (fun s => (gapAt_mem ha g.energy_gap s).2.1) hsy h₁).trans (hLap n)
+    exact (h.grid_laplace (t := t) (e := energyAt E b a) (Z := X) g ctx.b_pos ctx.l_pos hw' hk' hr
+      ctx.q₁_pos (fun s => (gapAt_mem ctx.a_pos g.energy_gap s).2.1) hsy h₁).trans (hLap n)
   · have he' (s t : ℝ) :=
       (he n s t).trans (mul_le_mul_of_nonneg_right (small_sqrt (hη n)) (abs_nonneg _))
-    have hsu : SmoothSlice u := (h.trace.leray.rescale hb hl).smooth t
+    have hsu : SmoothSlice u := (h.trace.leray.rescale ctx.b_pos ctx.l_pos).smooth t
     have heu : Equivariant u := equivariant_scale
       (equivariant_leray (h.trace.smooth _) (h.equiv _)) _
     have hdu : divergenceX u = 0 := by
       unfold u
       rw [rescale_project h.trace.smooth]
-      exact divergenceX_leray ((h.trace.rescale hb hl).smooth t)
+      exact divergenceX_leray ((h.trace.rescale ctx.b_pos ctx.l_pos).smooth t)
     have hey : Equivariant y := equivariant_leray (hZ.trace.smooth _) (hZ.localAt t).2.1
     have hdy : divergenceX y = 0 := divergenceX_leray (hZ.trace.smooth _)
     have hy₀ : energyTime E b a t ≤ 2*q → y = 0 := fun ht => by
       unfold y projectVelocity
       rw [(hZ.localAt t).1 ht,leray_null]
-    refine hz.gap_at hb' hl heq hl' hk hw hs hgap hT (hη n) he' g.energy_gap rfl
+    refine hz.gap_at ctx.b_ge_one ctx.l_pos ctx.b_mul_l hl' hk hw hs hgap hT (hη n) he' g.energy_gap rfl
       hsu heu hdu hsy hey hdy hy₀ h₂ hsep hF (priorCoreCost_pos Q).le zero_le_one ?_ (hbudget n)
     rw [hsplit]
     exact ho.open_core hd hxy hV hy

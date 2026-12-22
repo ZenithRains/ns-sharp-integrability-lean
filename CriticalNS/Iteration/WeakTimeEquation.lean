@@ -9,7 +9,8 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-! 将物理残差作用在零均值投影上，再恢复任意无散测试函数的时空配对。 -/
+/-! Evaluates the physical residual on zero-mean Leray projections of test slices to recover
+the space-time weak momentum pairing against arbitrary solenoidal test fields. -/
 
 @[expose] public section
 noncomputable section
@@ -47,6 +48,7 @@ theorem equation_at {F : Residual} (h : StepEquation 1 1 (V t) (H t) F)
   rw [← Finset.sum_sub_distrib,← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl (fun i _ => by ring)
 
+omit [Exponents] in
 theorem weakTime_int (h : LocalL2 univ V) (hφ : Test univ φ) :
     Integrable (weakTime V φ) ∧
     (∫ z, momentumPair V φ z ∂timeSpace univ) = ∫ t, weakTime V φ t := by
@@ -66,10 +68,12 @@ theorem Stage.deriv_eq {pace : Pace} (s : Stage pace E c N n) (hE : LipEnergy E)
   rw [hr]
   exact equation_at he (s.located.trace.leray.smooth t) (smooth_leray hy)
     (integral_leray hy) hφ hd hi
+omit [Exponents] in
 theorem timePair_zero {J : Set ℝ} (hz : ∀ r ∉ J, ∀ x, φ r x = 0)
     (V : Velocity) (t : ℝ) (ht : t ∉ J) : timePair V φ t = 0 := by
   simp [timePair,pairValue,hz t ht]
 
+omit [Exponents] in
 theorem weakTime_zero {J : Set ℝ} (hJ : IsCompact J)
     (hz : ∀ r ∉ J, ∀ x, φ r x = 0) (V : Velocity) (t : ℝ) (ht : t ∉ J) :
     weakTime V φ t = 0 := by

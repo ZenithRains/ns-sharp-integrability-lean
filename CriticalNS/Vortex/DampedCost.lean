@@ -2,6 +2,7 @@ module
 
 public import CriticalNS.Vortex.DampedPairing
 public import CriticalNS.Scales.Units
+public import Mathlib.Tactic.Positivity.Core
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -135,3 +136,22 @@ theorem pairing_constraints (α β γ η : ℝ) (j : ℕ) :
   constructor <;> rintro ⟨h₁, h₂⟩ <;> exact ⟨by linarith, by linarith⟩
 
 end CriticalNS.Damped
+
+namespace Mathlib.Meta.Positivity
+
+open Lean Qq CriticalNS
+
+/-- `positivity` extension: `Damped.sigma d > 0` when `d > 0`. -/
+@[positivity CriticalNS.Damped.sigma _]
+meta def evalDampedSigma : PositivityExt where eval {u α} _zα pα? e :=
+  match pα? with | none => pure .none | some _ => do
+  match u, α, e with
+  | 0, ~q(ℝ), ~q(CriticalNS.Damped.sigma $d) =>
+    assertInstancesCommute
+    let rd ← core q(inferInstance) (some q(inferInstance)) d
+    match rd with
+    | .positive pd => pure (.positive q(CriticalNS.Damped.sigma_pos $pd))
+    | _ => failure
+  | _, _, _ => throwError "not Damped.sigma"
+
+end Mathlib.Meta.Positivity
