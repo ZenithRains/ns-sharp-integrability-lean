@@ -50,7 +50,7 @@ variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 namespace Prior
 variable {w : Fin n → SavedWave} {Z : Fin n → Velocity} {V : Velocity}
 
-@[expose] def increment (d g Q : ℝ) (N j : ℕ) (w : SavedWave) (Z : Velocity) :=
+def increment (d g Q : ℝ) (N j : ℕ) (w : SavedWave) (Z : Velocity) :=
   restoreVelocity (pace.B N j) (pace.L d g N j) (Z + w.wave Q (pace.B N j) (pace.L d g N j))
 
 structure History (w : Fin n → SavedWave) (Z : Fin n → Velocity) (Q d g : ℝ)
@@ -96,7 +96,7 @@ end Prior
 namespace Prior
 variable {w : Fin n → SavedWave} {Z : Fin n → Velocity} {V : Velocity}
 
-@[expose] def velocityCost (Q : ℝ) := 1 + SavedWave.peakCost Q
+def velocityCost (Q : ℝ) := 1 + SavedWave.peakCost Q
 
 omit [CriticalNS.Scale.Exponents] in
 private theorem velocityCost_pos (Q : ℝ) : 0 < velocityCost Q :=
@@ -486,10 +486,10 @@ private theorem time_section_lip (h : Test univ ψ) :
   exact ⟨L,fun x => lipschitzWith_of_nnNorm_deriv_le (time_section_diff h x)
     (fun t => hL t x)⟩
 
-@[expose] def pairValue (V φ : Velocity) (t : ℝ) (x : Torus) :=
+def pairValue (V φ : Velocity) (t : ℝ) (x : Torus) :=
   ∑ i, V t x i * φ t x i
 
-@[expose] def pairRate (V H φ : Velocity) (t : ℝ) (x : Torus) :=
+private def pairRate (V H φ : Velocity) (t : ℝ) (x : Torus) :=
   ∑ i, (H t x i * φ t x i + V t x i * deriv (fun s => φ s x i) t)
 
 private theorem pairValue_deriv (hφ : Test univ φ) (hd : ∀ x, HasDerivAt (fun s => V s x) (H t x) t)
@@ -536,7 +536,7 @@ private theorem pairRate_cont (hv : SmoothSlice (V t)) (hh : SmoothSlice (H t)) 
   · exact (hφ.component i).timeDeriv.continuous.comp
       ((continuous_const (y := t)).prodMk continuous_id)
 
-@[expose] def timePair (V φ : Velocity) (t : ℝ) := ∫ x, pairValue V φ t x ∂dx
+def timePair (V φ : Velocity) (t : ℝ) := ∫ x, pairValue V φ t x ∂dx
 
 private theorem timePair_ac (h : GlobalTrace V H) (hφ : Test univ φ)
     (hb : ∀ t x, ‖V t x‖ ≤ M) (a b : ℝ) :
@@ -636,7 +636,7 @@ open scoped ENNReal
 variable {V H φ : Velocity} {a b t M : ℝ} {ψ : ℝ → Torus → ℝ}
     {E : ℝ → ℝ} {c : ℝ} {N n : ℕ}
 
-@[expose] def weakTime (V φ : Velocity) (t : ℝ) := ∫ x, momentumPair V φ (t,x) ∂dx
+def weakTime (V φ : Velocity) (t : ℝ) := ∫ x, momentumPair V φ (t,x) ∂dx
 
 private theorem equation_at {F : Residual} (h : StepEquation 1 1 (V t) (H t) F)
     (hv : SmoothSlice (V t)) (hh : SmoothSlice (H t)) (hm : (∫ x, H t x ∂dx) = 0)

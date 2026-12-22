@@ -359,7 +359,7 @@ open Chart Bogovskii
 variable {a r D : ℝ} {K : Kernel} {ξ : Vec} {H : ℕ → ℝ}
 
 /-! Ordered partial derivatives, with the outermost index acting last. -/
-@[expose] def velocityHessian (D : ℝ) (u : Slice) (x : Torus) : TensorGradientSpace :=
+def velocityHessian (D : ℝ) (u : Slice) (x : Torus) : TensorGradientSpace :=
   D⁻¹^2 • WithLp.toLp 2 (fun j => WithLp.toLp 2 (fun i => partialsSlice [j,i] u x))
 
 private theorem velocityHessian_apply (D : ℝ) (u : Slice) (x : Torus) (j i : Axis) :
@@ -462,7 +462,7 @@ private theorem GreenComparison.gradw_sharp (h : GreenComparison (r/D) K ξ H)
     (mul_le_mul_of_nonneg_left (h.hessian_mass_physical hD hr hξ) hr.le)).trans_eq ?_
   ring
 
-@[expose] def gradientMassCost (H : ℕ → ℝ) :=
+def gradientMassCost (H : ℕ → ℝ) :=
   4*π/3 * gradientTailCost H + 9 * hessianConstant + 3 * √3 * H 2 * (1/100)^2
 
 theorem GreenComparison.gradw (h : GreenComparison (r/D) K ξ H)
@@ -981,7 +981,7 @@ private theorem norm_integral_smul_le_sq (hg : Continuous f) {g : Torus → ℝ}
 
 @[expose] def profileL2 (K : Vec → ℝ) := Real.sqrt (∫ y, ‖K y‖^2)
 
-@[expose] def localScale (t : ℝ) (f : Torus → E) :=
+def localScale (t : ℝ) (f : Torus → E) :=
   Real.sqrt (∫ z, ‖f z‖^2 ∂dx) / Real.sqrt (t^3)
 
 theorem profileL2_nonneg (K : Vec → ℝ) : 0 ≤ profileL2 K := Real.sqrt_nonneg _
@@ -1015,8 +1015,8 @@ section
 
 variable {f : Vec → ℝ} {x y : Vec} {t M : ℝ}
 
-@[expose] def cutPatch (f : Vec → ℝ) (x : Vec) (y : Vec) := shell (1/3) (1/12) y * f (x+y)
-@[expose] def patch (f : Vec → ℝ) (x : Vec) := period (cutPatch f x)
+def cutPatch (f : Vec → ℝ) (x : Vec) (y : Vec) := shell (1/3) (1/12) y * f (x+y)
+def patch (f : Vec → ℝ) (x : Vec) := period (cutPatch f x)
 
 private theorem cutPatch_support (f : Vec → ℝ) (x : Vec) :
     tsupport (cutPatch f x) ⊆ closedBall 0 (1/3+1/12:ℝ) :=
@@ -1276,7 +1276,7 @@ private theorem weight_zero {x : Vec} (hx : 1 ≤ ‖x‖) : weight x = 0 := by
   rw [weight_support,mem_ball_zero_iff] at hi
   exact not_lt_of_ge hx hi
 
-@[expose] def annulus (x : Vec) := weight x - weight ((2:ℝ) • x)
+def annulus (x : Vec) := weight x - weight ((2:ℝ) • x)
 
 private theorem annulus_nonneg (x : Vec) : 0 ≤ annulus x := by
   apply sub_nonneg.mpr
@@ -1654,7 +1654,7 @@ private theorem average_potential_dir (ξ : Vec) (K : Kernel) (i : Axis) (x : Ve
       (average_integrable K (component_continuous ξ i).locallyIntegrable x)]
   simp only [component,smul_sub]
 
-@[expose] def pressureGap (a : ℝ) (K : Kernel) (ξ : Vec) : Vec → ℝ :=
+def pressureGap (a : ℝ) (K : Kernel) (ξ : Vec) : Vec → ℝ :=
   (fun y => a • scaled a (average K (pot ξ)) y) -
   (solvePoisson (divergenceX (periodInput a K ξ)) ∘ wrap)
 

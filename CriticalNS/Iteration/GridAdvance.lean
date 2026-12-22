@@ -44,7 +44,7 @@ variable {b l Q A M p : ℝ} {w : SavedWave} {z : Slice}
 
 namespace SavedWave
 
-@[expose] def slopeLp (Q p : ℝ) :=
+private def slopeLp (Q p : ℝ) :=
   (48*gridGradientCost Q)^(1/p) * (slopeCost Q)^(1-1/p)
 
 @[expose] def slopeMax (Q : ℝ) := max (48*gridGradientCost Q) (slopeCost Q)
@@ -632,7 +632,7 @@ open scoped ENNReal
 variable {d Q F H P C C₀ T θ : ℝ} {E : ℝ → ℝ}
 
 /-! Time-slice separation between the prior core decomposition and active new grid orbits. -/
-@[expose] def PriorSeparatedAt {ι : Type} {J : Finset ℤ} (d Q : ℝ) (N n : ℕ)
+private def PriorSeparatedAt {ι : Type} {J : Finset ℤ} (d Q : ℝ) (N n : ℕ)
     (z : ↥J → OptionSpace ι) (X : GridIndex J → ℝ → Vec) (t : ℝ) (u v : Slice) : Prop :=
   ∃ (κ : Type) (I : Finset κ) (level : κ → Fin n) (r A : κ → ℝ)
       (K : κ → Hill.Kernel) (ξ : κ → Vec) (Y : κ → Torus),

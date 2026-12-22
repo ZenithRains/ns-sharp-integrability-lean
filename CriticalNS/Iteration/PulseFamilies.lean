@@ -99,7 +99,7 @@ private theorem component_first_tail (ha : 0 < a) (ha' : a ≤ 1/100) (hK : K.rO
     (pow_le_pow_left₀ (by positivity) (by linarith : 2+K.rOut ≤ 3) 4) (by norm_num))
     (tail_nonneg ha _ (flatDist_nonneg _ _))
 
-@[expose] def entry (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (y : Torus) (A : ℝ) (i : Axis) (x : Torus) :=
+def entry (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (y : Torus) (A : ℝ) (i : Axis) (x : Torus) :=
   A * profile l r K ξ y x i
 
 private theorem smooth_entry (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 1/2)
@@ -1232,7 +1232,7 @@ open CriticalNS.Scheme
 
 variable {l r A A' : ℝ} {K : Hill.Kernel} {ξ : Vec} {M : TensorField} {u : Slice}
 
-@[expose] def movedTensor (p : Torus) (M : TensorField) : TensorField := fun i j x => M i j (x-p)
+def movedTensor (p : Torus) (M : TensorField) : TensorField := fun i j x => M i j (x-p)
 
 private theorem smooth_movedTensor (hM : SmoothTensor M) (p : Torus) :
     SmoothTensor (movedTensor p M) := by

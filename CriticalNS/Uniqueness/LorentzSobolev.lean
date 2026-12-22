@@ -138,7 +138,7 @@ variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
 @[expose] def FiniteLevels (μ : Measure X) (f : X → F) : Prop :=
   ∀ r : ℝ, 0 < r → μ {x | r < ‖f x‖} ≠ ∞
 
-@[expose] def layer (μ : Measure X) (f : X → F) (q r : ℝ) :=
+def layer (μ : Measure X) (f : X → F) (q r : ℝ) :=
   μ {x | r < ‖f x‖} * ENNReal.ofReal (q * r^(q-1))
 
 private theorem integral_power (hq : 0 < q) (x : ℝ) :
@@ -622,7 +622,7 @@ private theorem power_holder {v : Slice} {g : Torus → ℝ}
   rw [eLpNorm_norm_rpow u hu.continuous.aestronglyMeasurable ha',
     ← ENNReal.ofReal_mul hsp.pos.le, hsq]
 
-@[expose] def powerDerivative (a : ℝ) (u : Slice) (j : Axis) (x : Torus) : ℝ :=
+private def powerDerivative (a : ℝ) (u : Slice) (j : Axis) (x : Torus) : ℝ :=
   fderiv ℝ (fun w : Vec => ‖w‖ ^ a) (u x) (partialSlice j u x)
 
 private theorem powerDerivative_continuous (ha : 1 < a) (hu : SmoothSlice u) (j : Axis) :

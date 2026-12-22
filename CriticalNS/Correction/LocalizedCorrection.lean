@@ -1242,7 +1242,7 @@ private theorem prefixSlope_bound (hd : 0 < d) (hL : 0 < L) (h₀ : 0 < r₀)
     (Finset.filter_subset _ I) (fun j _ _ => norm_nonneg (F j (t,x)))).trans
     (hh.trans (Real.le_coe_toNNReal _)))
 
-@[expose] def shortSlopeCost (L d A : ℝ) (k : ℕ) :=
+private def shortSlopeCost (L d A : ℝ) (k : ℕ) :=
   ((d/L)^k)⁻¹ * (bandPotentialConstant k * (A * (d^2)⁻¹))
 
 private theorem bandPotential_partial_bound (hd : 0 < d) (hL : 0 < L) (hA : 0 ≤ A)

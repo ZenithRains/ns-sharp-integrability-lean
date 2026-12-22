@@ -723,12 +723,12 @@ open scoped ENNReal
 
 variable {L r B : ℝ} {u v f : Slice}
 
-@[expose] def pushSlice (g : Gamma) : Slice →ₗ[ℝ] Slice where
+private def pushSlice (g : Gamma) : Slice →ₗ[ℝ] Slice where
   toFun := push g
   map_add' _ _ := by funext x; simp [push]
   map_smul' _ _ := by funext x; simp [push]
 
-@[expose] def averageSlice : Slice →ₗ[ℝ] Slice where
+private def averageSlice : Slice →ₗ[ℝ] Slice where
   toFun := Rotations.average
   map_add' f h := by
     funext x

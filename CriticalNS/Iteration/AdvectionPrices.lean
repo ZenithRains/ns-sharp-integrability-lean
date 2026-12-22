@@ -742,7 +742,7 @@ abbrev GridCopy (J : Finset ℤ) := GridIndex J × Gamma
 @[expose] def gridCopyPos (l : ℝ) (X : GridIndex J → ℝ → Vec) (t : ℝ) (p : GridCopy J) :=
   act p.2 (scaledWrap l (X p.1 t))
 
-@[expose] def gridRawPulse (D Q : ℝ) (d : ι → ℝ) (b m : ℝ) (e G : ℝ → ℝ)
+def gridRawPulse (D Q : ℝ) (d : ι → ℝ) (b m : ℝ) (e G : ℝ → ℝ)
     (z : ↥J → OptionSpace ι) (i : GridIndex J) : ℝ → RawForce :=
   pointImpulse (gridStart b i) (gridStop b i) D (gridRadius Q d b z i)
     (gridBase z i) (gridDir z i) (gridPath Q d b m e G z i) (gridAmplitude Q d b m e G z i)

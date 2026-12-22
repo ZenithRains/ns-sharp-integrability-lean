@@ -413,7 +413,7 @@ open scoped ENNReal
 variable {F H : TensorField} {u : Slice} {G : Residual} {D d r : ℝ}
   {m : (Axis → ℤ) → ℂ}
 
-@[expose] def tensorAt (x : Torus) : TensorField →ₗ[ℝ] StressSpace where
+private def tensorAt (x : Torus) : TensorField →ₗ[ℝ] StressSpace where
   toFun F := tensorValue F x
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -643,7 +643,7 @@ theorem HeatImpulse.hasDerivAt (h : HeatImpulse L d ν s R Y) (hd : 0 < d) (hL :
   simpa only [one_smul, Function.comp_def] using
     h'.scomp t ((hasDerivAt_id' t).sub_const s)
 
-@[expose] def derivativeConstant (hc : c < 1/4) (k : ℕ) := (mixed_norm_estimates hc 1 k).choose
+private def derivativeConstant (hc : c < 1/4) (k : ℕ) := (mixed_norm_estimates hc 1 k).choose
 
 /-! Each heat derivative incurs T₀⁻¹, while spatial estimates still require only the same order k. -/
 

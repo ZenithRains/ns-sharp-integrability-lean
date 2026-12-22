@@ -120,7 +120,7 @@ variable [CriticalNS.Scale.Exponents]
 
 @[expose] def patchGain (r x : ℝ) := patchWeight x * (x ^ r)⁻¹
 
-@[expose] def occupationGain (r x : ℝ) := x ^ occupationExp * logFactor x ^ 4 * (x ^ r)⁻¹
+private def occupationGain (r x : ℝ) := x ^ occupationExp * logFactor x ^ 4 * (x ^ r)⁻¹
 
 end
 
@@ -910,7 +910,7 @@ variable {D b p c ℓ T A K α β : ℝ} {v : Velocity} {I : Finset ℤ}
 
 variable [CriticalNS.Scale.Exponents]
 
-@[expose] def EvolvedCellBand (hD : 0 < D) (hc : c < 1/4) (b ℓ T A p α β : ℝ)
+private def EvolvedCellBand (hD : 0 < D) (hc : c < 1/4) (b ℓ T A p α β : ℝ)
     (v : Velocity) (F G : ℝ → Residual)
     (w : Bands D ℓ) (Y : ℤ → ℝ → Slice)
     {Z : ↥(timeCells T) → ℝ → Residual}

@@ -50,7 +50,7 @@ variable {w : ℕ → Velocity} {N : ℕ} {p k σ C G : ℝ}
 theorem m_ge_one (hN : 1 ≤ N) (n : ℕ) : 1 ≤ m N n :=
   le_add_of_le_of_nonneg (by exact_mod_cast hN) (Nat.cast_nonneg n)
 
-@[expose] def polyWeight (N : ℕ) (k σ : ℝ) (n : ℕ) :=
+private def polyWeight (N : ℕ) (k σ : ℝ) (n : ℕ) :=
   m N n ^ k * Real.exp (-σ * m N n)
 
 private theorem polyWeight_nonneg (N : ℕ) (k σ : ℝ) (n : ℕ) : 0 ≤ polyWeight N k σ n :=
@@ -421,7 +421,7 @@ bounds the error by `n(n+1)/2` without integral comparison or Stirling's formula
 
 variable {N n : ℕ} {x y : ℝ}
 
-@[expose] def T (N n : ℕ) := ∑ i ∈ Finset.range n, m N i
+def T (N n : ℕ) := ∑ i ∈ Finset.range n, m N i
 
 private theorem T_eq (N n : ℕ) : T N n = ((m N n^2 - m N n) - ((N:ℝ)^2 - N))/2 := by
   induction n with
@@ -614,7 +614,7 @@ private theorem weight_limit (hN : 1 ≤ N) (hA : 0 < A)
     Real.sqrt_sq (by positivity)]
   rfl
 
-@[expose] def peak (a d g K : ℝ) (N n : ℕ) := a * B K N n^2 / L d g K N n
+def peak (a d g K : ℝ) (N n : ℕ) := a * B K N n^2 / L d g K N n
 
 private theorem peak_pos (hN : 1 ≤ N) (ha : 0 < a) (hd : 0 < d) (g K : ℝ) (n : ℕ) :
     0 < peak a d g K N n :=
@@ -845,7 +845,7 @@ private theorem weight_mono {r R : ℝ} (hr : 0 < r) (hs : 1 ≤ Real.log r) (h 
   exact Real.sqrt_le_sqrt (mul_le_mul hl (Real.log_le_log hc hl)
     (Real.log_nonneg hs) (hc.le.trans hl))
 
-@[expose] def prefixCost (q C : ℝ) := C*q/(q-1)
+def prefixCost (q C : ℝ) := C*q/(q-1)
 
 private theorem prefixCost_pos (hq : 1 < q) (hC : 0 < C) : 0 < prefixCost q C :=
   div_pos (mul_pos hC (zero_lt_one.trans hq)) (sub_pos.mpr hq)

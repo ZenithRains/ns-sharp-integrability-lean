@@ -935,7 +935,7 @@ private theorem k_oscillation (x y : Vec) (hy : ‖y‖ < K.rOut) :
   push_cast
   linarith
 
-@[expose] def axialV (ξ x : Vec) := ⟪ξ, V ξ x⟫
+def axialV (ξ x : Vec) := ⟪ξ, V ξ x⟫
 
 private theorem axialV_continuous (ξ : Vec) : Continuous (axialV ξ) :=
   continuous_const.inner (V_continuous ξ)
@@ -990,7 +990,7 @@ private theorem covariance_energy (hξ : ‖ξ‖ = 1) (K : Kernel) :
   rw [axialV, axialV, ← inner_sub_right]
   simpa only [hξ, one_mul] using abs_real_inner_le_norm ξ (V ξ (x-y)-V ξ x)
 
-@[expose] def averagedPair (K : Kernel) (ξ x : Vec) : ℝ :=
+def averagedPair (K : Kernel) (ξ x : Vec) : ℝ :=
   ⟪average K (input ξ) x, average K (V ξ) x⟫
 
 private theorem averagedPair_eq (K : Kernel) (ξ x : Vec) :

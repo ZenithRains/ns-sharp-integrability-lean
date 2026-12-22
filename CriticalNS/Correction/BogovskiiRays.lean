@@ -351,7 +351,7 @@ Three-dimensional curl and time primitives along segments, retaining the diverge
 
 open Hill
 
-@[expose] def crossL : Vec →L[ℝ] Vec →L[ℝ] Vec :=
+private def crossL : Vec →L[ℝ] Vec →L[ℝ] Vec :=
   LinearMap.toContinuousLinearMap
     { toFun := fun x => LinearMap.toContinuousLinearMap
         { toFun := fun y => crossVec x y
@@ -380,7 +380,7 @@ open Hill
 
 private theorem crossL_apply (x y : Vec) : crossL x y = crossVec x y := rfl
 
-@[expose] def curlL : (Vec →L[ℝ] Vec) →L[ℝ] Vec :=
+def curlL : (Vec →L[ℝ] Vec) →L[ℝ] Vec :=
   LinearMap.toContinuousLinearMap
     { toFun := fun D => WithLp.toLp 2 fun i =>
         D (axis (i+1)) (i+2) - D (axis (i+2)) (i+1)
@@ -398,9 +398,9 @@ private theorem crossL_apply (x y : Vec) : crossL x y = crossVec x y := rfl
 private theorem curlL_apply (D : Vec →L[ℝ] Vec) (i : Axis) :
     curlL D i = D (axis (i+1)) (i+2) - D (axis (i+2)) (i+1) := rfl
 
-@[expose] def curl (f : Vec → Vec) (x : Vec) : Vec := curlL (fderiv ℝ f x)
+def curl (f : Vec → Vec) (x : Vec) : Vec := curlL (fderiv ℝ f x)
 
-@[expose] def div (f : Vec → Vec) (x : Vec) := ∑ i, fderiv ℝ f x (axis i) i
+def div (f : Vec → Vec) (x : Vec) := ∑ i, fderiv ℝ f x (axis i) i
 
 private theorem curlL_cross (a : Vec) : curlL (crossL a) = (2:ℝ) • a := by
   ext i
@@ -457,7 +457,7 @@ private theorem curl_ray (hφ : ContDiff ℝ ∞ φ) (y u : Vec) (t : ℝ) :
   unfold div
   module
 
-@[expose] def Solenoidal (φ : Vec → Vec) : Prop := ∀ x, div φ x = 0
+private def Solenoidal (φ : Vec → Vec) : Prop := ∀ x, div φ x = 0
 
 private theorem ray_primitive (hφ : ContDiff ℝ ∞ φ) (hdiv : Solenoidal φ) (y u : Vec) (t : ℝ) :
     HasDerivAt (fun s : ℝ => s^2 • φ ((1-s) • u + s • y)) (curl (fun z => ray φ z u t) y) t := by
@@ -767,7 +767,7 @@ private theorem gradientX_inside {a : ℝ} (hi : ∀ x, flatDist x 0 < a → χ 
   rw [partialX_sub_const] at h
   exact h
 
-@[expose] def unitTestPotential (hr : 0 < r) (χ : Torus → ℝ) (φ : Slice) : Slice :=
+def unitTestPotential (hr : 0 < r) (χ : Torus → ℝ) (φ : Slice) : Slice :=
   period (compactLift χ • curlLift (density hr) (φ ∘ wrap))
 
 private theorem compactLift_smul_support (hc : ∀ x, b < flatDist x 0 → χ x = 0) (H : Vec → Vec) :
@@ -823,7 +823,7 @@ private theorem gradientX_dual (hf : SmoothScalar f) (x v : Vec) :
   rw [partialX_lift (v := f ∘ wrap) (fun _ => rfl)
     ((Damped.smooth_wrap hf).differentiable (by simp))]
 
-@[expose] def torusTaylor (f : Torus → ℝ) (x a : Torus) : ℝ :=
+def torusTaylor (f : Torus → ℝ) (x a : Torus) : ℝ :=
   f (x-a) - f x + ⟪gradientX f x, rep a⟫
 
 private theorem torusTaylor_eq (hf : SmoothScalar f) (x a : Torus) :
@@ -1047,7 +1047,7 @@ and is differentiated only after multiplication by a compactly supported factor;
 
 variable {b : ℝ} {f : Torus → ℝ} {u : Slice}
 
-@[expose] def coordProduct (i : Axis) (f : Torus → ℝ) (x : Torus) : ℝ := rep x i * f x
+def coordProduct (i : Axis) (f : Torus → ℝ) (x : Torus) : ℝ := rep x i * f x
 
 private theorem coordProduct_lift (i : Axis) :
     compactLift (coordProduct i f) = fun y => y i * compactLift f y := by
@@ -1644,7 +1644,7 @@ First-order test bound in physical coordinates: take column norms before applyin
 
 section
 
-@[expose] def rowSizes {E : Type*} [NormedAddCommGroup E] (A : PiLp 2 (fun _ : Axis => E)) : Vec :=
+def rowSizes {E : Type*} [NormedAddCommGroup E] (A : PiLp 2 (fun _ : Axis => E)) : Vec :=
   WithLp.toLp 2 (fun j => ‖A j‖)
 
 private theorem norm_rowSizes {E : Type*} [NormedAddCommGroup E] (A : PiLp 2 (fun _ : Axis => E)) :

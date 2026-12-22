@@ -694,7 +694,7 @@ theorem mFourierCoeff_realSynthesis (ha : Summable a) (hc : ∀ k, a (-k) = conj
   exact mFourierCoeff_synthesis ha k
 
 /-- Linear phase functional for the complex exponential on the periodic lift. -/
-@[expose] def phase (k : Axis → ℤ) : (Axis → ℝ) →L[ℝ] ℂ :=
+def phase (k : Axis → ℤ) : (Axis → ℝ) →L[ℝ] ℂ :=
   ∑ j, (2 * (π : ℂ) * Complex.I * k j) • (Complex.ofRealCLM.comp
     (ContinuousLinearMap.proj (φ := fun _ : Axis => ℝ) j))
 

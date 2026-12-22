@@ -459,7 +459,7 @@ private theorem capRate_loss (hH : 0 ≤ H) (hJ : 0 ≤ J)
 section
 variable [CriticalNS.Scale.Exponents]
 
-@[expose] def errorEnvelope (B U H J D X : ℝ) :=
+def errorEnvelope (B U H J D X : ℝ) :=
   max (H * (B ^ 10)⁻¹) (J * X * (B ^ 2)⁻¹) +
   D * (X * B ^ (-Scale.commutatorDecay)) + shortTransportRate B U * (X * B ^ Scale.γ₂)
 

@@ -109,7 +109,7 @@ private theorem movingInput_global (hl : 0 < l) (hr : 0 < r) (hk : l*r*K.rOut < 
   · intro t ht
     rw [hz t ht,zero_smul]
 
-@[expose] def movingRate (l r : ℝ) (K : Hill.Kernel) (ξ : Vec)
+def movingRate (l r : ℝ) (K : Hill.Kernel) (ξ : Vec)
     (A : ℝ → ℝ) (X : ℝ → Vec) (V : Velocity) (s : ℝ) :=
   inputSlope l r K ξ (scaledWrap l (X s)) (A s) (deriv A s) (V s)
 
@@ -875,7 +875,7 @@ structure SummableRegime (N : ℕ) extends ScaleRegime N where
   gradient_summable : ∀ {d g : ℝ}, 0 < d → 0 < g → ∀ {k p : ℝ}, 0 ≤ k → 1 ≤ p → p < 3 / 2 →
     Summable (fun n => Scale.m N n ^ k * (B n * (δ d g n / B n) ^ (3 / p - 2)))
 
-@[expose] def summableRegime (N : ℕ) : SummableRegime N where
+private def summableRegime (N : ℕ) : SummableRegime N where
   toScaleRegime := pace.regime N
   velocity_summable hd hg _ h2 h3 := by
     by_cases hs : pace.slow N

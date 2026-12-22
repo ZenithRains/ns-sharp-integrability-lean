@@ -434,7 +434,7 @@ section
 
 variable {L d : ℝ} {u f : Slice} {x : Torus}
 
-@[expose] def gradRow (L : ℝ) (u : Slice) (x : Torus) (i : Axis) : Vec :=
+private def gradRow (L : ℝ) (u : Slice) (x : Torus) (i : Axis) : Vec :=
   WithLp.toLp 2 fun j => physicalDiff L j u x i
 
 private theorem gradRow_apply (L : ℝ) (u : Slice) (x : Torus) (i j : Axis) :
@@ -611,7 +611,7 @@ open scoped ENNReal
 
 variable {n : ℕ} {L ℓ ν a b : ℝ} {u f : Slice} {F G : Residual}
 
-@[expose] def bandsEquiv (hL : 0 < L) (n : ℕ) : Fin (n+1) ≃ Bands L (wavelength L n) where
+private def bandsEquiv (hL : 0 < L) (n : ℕ) : Fin (n+1) ≃ Bands L (wavelength L n) where
   toFun j := ⟨j.val,(mem_retained (wavelength_pos hL n)).mpr
     ((wavelength_strictAnti hL).antitone (Nat.le_of_lt_succ j.isLt))⟩
   invFun j := ⟨j.val,Nat.lt_succ_of_le ((wavelength_strictAnti hL).le_iff_ge.mp
@@ -1116,7 +1116,7 @@ private theorem advectiveStress_div (hL : 0 < L) (hd : 0 < d) (hu : SmoothSlice 
 section
 variable [CriticalNS.Scale.Exponents]
 
-@[expose] def fineRate (B : ℝ) :=
+def fineRate (B : ℝ) :=
   fineValue * B ^ (1 - 2 * Scale.α) + fineSlope * B ^ (-Scale.α)
 
 end
@@ -1543,7 +1543,7 @@ variable {u w X Y : Slice} {D ν : ℝ} {F : Residual}
 @[expose] def momentum (D ν : ℝ) (u X : Slice) :=
   X - ν • physicalLaplace D u + physicalDiv D (outerTensor u u)
 
-@[expose] def compactMomentum (D ν : ℝ) (w Y : Slice) :=
+def compactMomentum (D ν : ℝ) (w Y : Slice) :=
   Y - ν • physicalLaplace D w + lamb D (leray w) (leray w)
 
 theorem momentum_smooth (hu : SmoothSlice u) (hX : SmoothSlice X) (D ν : ℝ) :

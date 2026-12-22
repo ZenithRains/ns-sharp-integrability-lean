@@ -177,7 +177,7 @@ open scoped ContDiff
 
 variable {t b r M : ℝ} {u y x : Vec} {φ : Vec → Vec}
 
-@[expose] def angleSpan (t W Y : ℝ) := Real.arctan ((W-Y)/t) - Real.arctan (-Y/t)
+def angleSpan (t W Y : ℝ) := Real.arctan ((W-Y)/t) - Real.arctan (-Y/t)
 
 private theorem angleSpan_le (t W Y : ℝ) : angleSpan t W Y ≤ π := by
   unfold angleSpan
@@ -249,7 +249,7 @@ variable {D R r b : ℝ} {u z : Slice}
 
 variable [CriticalNS.Scale.Exponents]
 
-@[expose] def innerInput (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (z : Slice) : Slice :=
+def innerInput (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (z : Slice) : Slice :=
   unitLocal (div_pos hR (by linarith : 0 < D)) (layerCut n D R 13 17) z - z
 
 private theorem innerInput_eq (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (z : Slice) (x : Torus)
@@ -607,9 +607,9 @@ open scoped ContDiff
 
 variable [CriticalNS.Scale.Exponents] {D R a : ℝ} {z : Slice} {x : Torus}
 
-@[expose] def innerGap (n : ℕ) (a : ℝ) := (13-a)*zeta n / (1/16 + layerRatio n 17)
+def innerGap (n : ℕ) (a : ℝ) := (13-a)*zeta n / (1/16 + layerRatio n 17)
 
-@[expose] def innerJetCost (n : ℕ) (a : ℝ) (k : ℕ) :=
+def innerJetCost (n : ℕ) (a : ℝ) (k : ℕ) :=
   2 * gapCost id (innerGap n a) (layerRatio n 17) 0 k * layerCutCost n 13 17 1
 
 private theorem innerRatio_pos (n : ℕ) : 0 < layerRatio n 17 :=
@@ -871,7 +871,7 @@ open scoped ContDiff
 
 variable [CriticalNS.Scale.Exponents] {D R a : ℝ} {z : Slice} {x : Torus}
 
-@[expose] def innerWidth (n : ℕ) (a : ℝ) := (a-8)*zeta n
+def innerWidth (n : ℕ) (a : ℝ) := (a-8)*zeta n
 
 private theorem innerWidth_pos (n : ℕ) (ha : 8 < a) : 0 < innerWidth n a :=
   mul_pos (sub_pos.mpr ha) (zeta_pos n)
@@ -1125,7 +1125,7 @@ open scoped ContDiff
 section
 variable [CriticalNS.Scale.Exponents]
 
-@[expose] def innerSpan (n : ℕ) := 1/16 + layerRatio n 17
+def innerSpan (n : ℕ) := 1/16 + layerRatio n 17
 
 @[expose] def jetLeading : ℝ := Radial.cost 1 / 2 * ((13/32)^4/4) *
     ((13/16)*densityTop 2 + 2*densityTop 1)

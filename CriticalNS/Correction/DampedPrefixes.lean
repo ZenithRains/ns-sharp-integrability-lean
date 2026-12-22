@@ -40,7 +40,7 @@ open scoped ENNReal
 variable {o q i j : ℤ} {L d r₀ a b σ t C A p c P S rate : ℝ}
   {v : Velocity} {s : ℤ → ℝ} {Y : ℤ → ℝ → Slice}
 
-@[expose] def weightVariation (i j : ℤ) (h : i < j) (ω : ℤ → ℝ) : ℝ :=
+def weightVariation (i j : ℤ) (h : i < j) (ω : ℤ → ℝ) : ℝ :=
   (Finset.Ico i j).sup' ⟨i, Finset.mem_Ico.mpr ⟨le_rfl,h⟩⟩ (fun m => |ω m|) +
     ∑ m ∈ Finset.Ico i (j-1), |ω (m+1) - ω m|
 
@@ -1207,7 +1207,7 @@ theorem integrable (h : BandSource S α β A F)
   IntegrableOn.of_bound (by simp) (h.measurable _ hφ).restrict _
     (ae_restrict_of_ae (h.action_bound φ))
 
-@[expose] def actionIntegral (h : BandSource S α β A F) (a b : ℝ) : bandTests S →ₗ[ℝ] ℝ where
+private def actionIntegral (h : BandSource S α β A F) (a b : ℝ) : bandTests S →ₗ[ℝ] ℝ where
   toFun φ := ∫ t in Ioc a b, F t φ.val
   map_add' := by
     intro φ ψ

@@ -1130,7 +1130,7 @@ variable {Q b l t : ℝ}
 namespace SavedWave
 variable {w : SavedWave} {i : GridIndex w.cells}
 
-@[expose] def stroke (w : SavedWave) (Q b l : ℝ) (i : GridIndex w.cells) (t : ℝ) :=
+def stroke (w : SavedWave) (Q b l : ℝ) (i : GridIndex w.cells) (t : ℝ) :=
   pulseOrbit (periodVelocity (l*w.radius Q b i) w.K) (gridDir w.z i)
     (scaledWrap l (w.path i t)) (w.amp Q b i t)
 
@@ -1198,11 +1198,11 @@ variable {n N : ℕ} {Q d g b l t : ℝ} {J : Finset ℤ}
 namespace Prior
 variable {w : Fin n → SavedWave} {p : Copy w}
 
-@[expose] def broadReps (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) :=
+def broadReps (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) :=
   (all w).filter (fun j => pace.B N n ^ (-ρ_s) ≤
     pace.L d g N j.1 / pace.L d g N n * (w j.1).radius Q (pace.B N j.1) j.2)
 
-@[expose] def orbitValue (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) (j : Rep w) :=
+def orbitValue (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) (j : Rep w) :=
   factor pace d g N n j.1 • (w j.1).stroke Q (pace.B N j.1) (pace.L d g N j.1) j.2
     (ratio pace d g N n j.1 * t)
 

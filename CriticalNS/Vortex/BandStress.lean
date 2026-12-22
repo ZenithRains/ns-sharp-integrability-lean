@@ -134,7 +134,7 @@ private theorem character (r : ℝ) (x : Vec) (k : Axis → ℤ) :
   congr 3
   ring
 
-@[expose] def mode (r : ℝ) (φ : SpatialTest) (k : Axis → ℤ) (x : Vec) : ℂ :=
+def mode (r : ℝ) (φ : SpatialTest) (k : Axis → ℤ) (x : Vec) : ℂ :=
   (∑ i, (x i : ℂ) * sliceCoeff φ.val k i) * mFourier k (wrap (r • x))
 
 private theorem mode_continuous (r : ℝ) (φ : SpatialTest) (k : Axis → ℤ) :
@@ -347,7 +347,7 @@ private theorem volume_displacementBall_pos {ℓ : ℝ} (hℓ : 0 < ℓ) :
     0 < volume.real (closedBall (0 : Vec) ℓ) :=
   ENNReal.toReal_pos (measure_closedBall_pos volume _ hℓ).ne' measure_closedBall_lt_top.ne
 
-@[expose] def slab (n : Vec) (a ℓ w : ℝ) : Set Vec :=
+private def slab (n : Vec) (a ℓ w : ℝ) : Set Vec :=
   closedBall (0 : Vec) ℓ ∩ {y | |⟪n, y⟫ + a| < w}
 
 private theorem measurableSet_slab (n : Vec) (a ℓ w : ℝ) : MeasurableSet (slab n a ℓ w) := by
@@ -485,7 +485,7 @@ private theorem inner_le_projection {g : Gamma} {n : Vec} (hn : ‖n‖ = 1) (hp
   simpa only [hproj, hn, one_mul] using abs_real_inner_le_norm n ((normalPlane g).starProjection z)
 
 /-- Allows arbitrary longitudinal parameters along the two lines without coupling their values. -/
-@[expose] def lineBad (x ξ z η : Vec) (ℓ d : ℝ) : Set Vec :=
+private def lineBad (x ξ z η : Vec) (ℓ d : ℝ) : Set Vec :=
   {y | y ∈ closedBall (0 : Vec) ℓ ∧
     ∃ s t : ℝ, dist (x + s • ξ + y) (z + t • η) < d}
 
@@ -503,7 +503,7 @@ private theorem lineBad_fraction (x ξ z η : Vec) {ℓ d : ℝ} (hℓ : 0 < ℓ
     add_zero, add_zero, add_comm, add_sub_assoc] at hb
   exact hb.trans_lt h
 
-@[expose] def relativeBad (g : Gamma) (x ξ : Vec) (ℓ d : ℝ) : Set Vec :=
+private def relativeBad (g : Gamma) (x ξ : Vec) (ℓ d : ℝ) : Set Vec :=
   {y | y ∈ closedBall (0 : Vec) ℓ ∧ ∃ s : ℝ, ‖displacement g (x + s • ξ + y)‖ < d}
 
 private theorem relativeBad_fraction :
@@ -522,7 +522,7 @@ private theorem relativeBad_fraction :
   exact hb.trans_lt (mul_lt_mul_of_pos_left h hC)
 
 /-- The ideal path need only lie on this line; the bad set already takes the union over all times simultaneously. -/
-@[expose] def orbitBad (x ξ : Vec) (ℓ d : ℝ) : Set Vec :=
+private def orbitBad (x ξ : Vec) (ℓ d : ℝ) : Set Vec :=
   {y | y ∈ closedBall (0 : Vec) ℓ ∧ ∃ (s : ℝ) (g h : Gamma), g ≠ h ∧
     dist (rotate g (x + s • ξ + y)) (rotate h (x + s • ξ + y)) < d}
 
@@ -548,7 +548,7 @@ private theorem orbitBad_fraction :
     _ = _ := by rw [hI]; push_cast; ring
 
 /-- Two complete orbits require checking only 24 relative orientations. -/
-@[expose] def otherOrbitBad (x ξ z η : Vec) (ℓ d : ℝ) : Set Vec :=
+private def otherOrbitBad (x ξ z η : Vec) (ℓ d : ℝ) : Set Vec :=
   {y | y ∈ closedBall (0 : Vec) ℓ ∧ ∃ (s t : ℝ) (g h : Gamma),
     dist (rotate g (x + s • ξ + y)) (rotate h (z + t • η)) < d}
 
@@ -799,7 +799,7 @@ open scoped FourierTransform ContDiff
   zero_mem' := fun _ => (band S).zero_mem
   smul_mem' := fun c φ hφ i => (band S).smul_mem c (hφ i)
 
-@[expose] def testEmbedding (S : Finset Freq) : bandTests S →ₗ[ℝ] (Axis → band S) where
+def testEmbedding (S : Finset Freq) : bandTests S →ₗ[ℝ] (Axis → band S) where
   toFun φ i := ⟨fun x => φ.val.val x i, φ.property i⟩
   map_add' := by intros; rfl
   map_smul' := by intros; rfl

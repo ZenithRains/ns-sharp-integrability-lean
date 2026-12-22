@@ -1023,7 +1023,7 @@ private theorem outerCut_inside (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (x : To
 
 @[expose] def mixInterior (n : ℕ) (D R : ℝ) : Set Torus := {x | D * flatDist x 0 ≤ layer n R 8}
 @[expose] def mixExterior (n : ℕ) (D R : ℝ) : Set Torus := {x | layer n R 2 ≤ D * flatDist x 0}
-@[expose] def mixAnnulus (n : ℕ) (D R : ℝ) : Set Torus :=
+private def mixAnnulus (n : ℕ) (D R : ℝ) : Set Torus :=
   {x | layer n R 3 < D * flatDist x 0 ∧ D * flatDist x 0 ≤ layer n R 7}
 
 theorem measurable_mixInterior (n : ℕ) (D R : ℝ) : MeasurableSet (mixInterior n D R) :=

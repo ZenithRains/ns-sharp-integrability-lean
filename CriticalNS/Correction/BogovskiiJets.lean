@@ -77,7 +77,7 @@ theorem densityRate_compact (hr : 0 < r) : HasCompactSupport (densityRate hr) :=
   HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall 0 (r/16))
     ((subset_tsupport _).trans (densityRate_tsupport hr))
 
-@[expose] def densityRateTop := sSup (range fun x => |rateProfile x|)
+private def densityRateTop := sSup (range fun x => |rateProfile x|)
 
 theorem density_hasDerivAt (hR : ∀ s, 0 < R s) (ht : HasDerivAt R d t) (x : Vec) :
     HasDerivAt (fun s => density (hR s) x) ((d / R t) * densityRate (hR t) x) t := by
@@ -269,14 +269,14 @@ variable {χ : Torus → ℝ} {F : TensorField} {r s b t : ℝ} {K B : ℕ → �
   ∀ ks : List Axis, 1 ≤ ks.length → ks.length ≤ n →
     ∀ x, |partials ks χ x| ≤ K ks.length / r^ks.length
 
-@[expose] def TensorPartials (s t : ℝ) (B : ℕ → ℝ) (n : ℕ) (F : TensorField) : Prop :=
+private def TensorPartials (s t : ℝ) (B : ℕ → ℝ) (n : ℕ) (F : TensorField) : Prop :=
   ∀ i j, ∀ ks : List Axis, ks.length ≤ n →
     partialMass ks (F i j) ≤ B ks.length * (t / s^ks.length)
 
-@[expose] def cutPiece (χ : Torus → ℝ) (F : TensorField) (i j : Axis) (is : List Axis) (x : Torus) : ℝ :=
+def cutPiece (χ : Torus → ℝ) (F : TensorField) (i j : Axis) (is : List Axis) (x : Torus) : ℝ :=
   partials is χ x * F i j x
 
-@[expose] def divProduct (χ : Torus → ℝ) (F : TensorField) (i k : Axis) (x : Torus) : ℝ :=
+def divProduct (χ : Torus → ℝ) (F : TensorField) (i k : Axis) (x : Torus) : ℝ :=
   tensorDiv F x i * partialX k χ x
 
 @[expose] def cutoffCost (z : ℝ) (K B : ℕ → ℝ) (m n : ℕ) : ℝ :=
@@ -785,7 +785,7 @@ Truncated time integrals in the far region of the segment, keeping the constant 
 
 variable {δ : ℝ} {w : ℝ → ℝ}
 
-@[expose] def inverseMoment (δ : ℝ) (k : ℕ) := ((δ^(k+1))⁻¹ - 1) / (k + 1 : ℝ)
+def inverseMoment (δ : ℝ) (k : ℕ) := ((δ^(k+1))⁻¹ - 1) / (k + 1 : ℝ)
 
 @[expose] def gapMoment (w : ℝ → ℝ) (δ : ℝ) (k : ℕ) :=
   ∫ t in (0:ℝ)..1-δ, ‖w t‖ * ((1-t)^(k+3))⁻¹
@@ -1333,7 +1333,7 @@ variable {χ : Torus → ℝ} {D d R S b ρ M : ℝ} {K K' : ℕ → ℝ} {G : R
 theorem bandStressConstant_pos (k : ℕ) : 0 < bandStressConstant k :=
   (bandStress_mass_cell k).choose_spec.1
 
-@[expose] def scaledBandCost (z : ℝ) (k : ℕ) : ℝ := bandStressConstant k * z^k
+def scaledBandCost (z : ℝ) (k : ℕ) : ℝ := bandStressConstant k * z^k
 
 private theorem scaledBandCost_nonneg {z : ℝ} (hz : 0 ≤ z) (k : ℕ) : 0 ≤ scaledBandCost z k :=
   mul_nonneg (bandStressConstant_pos k).le (pow_nonneg hz k)
@@ -1787,8 +1787,8 @@ open scoped ENNReal
 
 variable {R D B G H M N : ℝ} {χ : Torus → ℝ} {φ : Slice}
 
-@[expose] def localGradientCost (W G : ℝ) := 1 + Real.sqrt 3 * (G * (W/3))
-@[expose] def localValueCost (W G H : ℝ) := G + (W/2*H + Real.sqrt 3 * (G/2))
+def localGradientCost (W G : ℝ) := 1 + Real.sqrt 3 * (G * (W/3))
+def localValueCost (W G H : ℝ) := G + (W/2*H + Real.sqrt 3 * (G/2))
 
 private theorem localForceCost_scale (hR : 0 < R) (W G : ℝ) :
     localForceCost (W*R) (G/R) = localForceCost W G := by

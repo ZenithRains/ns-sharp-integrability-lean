@@ -594,7 +594,7 @@ theorem integral_norm_density (hR : 0 < R) : (∫ x, ‖density hR x‖) = 1 := 
   simp_rw [Real.norm_of_nonneg (density_nonneg hR _)]
   exact density_unit hR
 
-@[expose] def densityUpper : ℝ :=
+private def densityUpper : ℝ :=
   1 / ∫ y, (Hill.bump (show 0 < (1:ℝ)/16 by norm_num)).raw y
 
 end

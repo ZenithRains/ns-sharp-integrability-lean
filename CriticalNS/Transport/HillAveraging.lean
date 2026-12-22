@@ -52,7 +52,7 @@ structure Kernel where
   nonneg : ∀ x, 0 ≤ raw x
   support_eq : support raw = ball 0 rOut
 
-@[expose] def ofBump (B : ContDiffBump (0 : Vec)) : Kernel where
+private def ofBump (B : ContDiffBump (0 : Vec)) : Kernel where
   rOut := B.rOut
   rOut_pos := B.rOut_pos
   raw := B
@@ -695,7 +695,7 @@ open Hill
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {f : Vec → F} {a : ℝ} {K : Kernel}
 
-@[expose] def kernelAt (a : ℝ) (K : Kernel) (y : Vec) : ℝ :=
+def kernelAt (a : ℝ) (K : Kernel) (y : Vec) : ℝ :=
   (a^3)⁻¹ * scaled a (K.normed volume) y
 
 private theorem kernelAt_smooth (a : ℝ) (K : Kernel) : ContDiff ℝ ∞ (kernelAt a K) :=

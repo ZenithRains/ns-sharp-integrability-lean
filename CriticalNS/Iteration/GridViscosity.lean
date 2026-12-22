@@ -47,7 +47,7 @@ variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
 
 variable {u : Slice} {P S ν : ℝ}
 
-@[expose] def velocityTensor (D : ℝ) (u : Slice) : TensorField :=
+def velocityTensor (D : ℝ) (u : Slice) : TensorField :=
   fun i j x => physicalDiff D j u x i
 
 theorem velocityTensor_smooth (D : ℝ) (hu : SmoothSlice u) : SmoothTensor (velocityTensor D u) :=
@@ -466,7 +466,7 @@ variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
 
 variable {M C σ L : ℝ}
 
-@[expose] def profileDefectFactor (b γ D C L : ℝ) :=
+private def profileDefectFactor (b γ D C L : ℝ) :=
   defectSmoothingCost * b^(-(8:ℝ)) + defectPeriodicCost * ((D*C)^3 * b^(-6+γ)) * L
 
 private theorem orbit_energy_weight {κ : Type*} (I : Finset κ) (r A : κ → ℝ) :
@@ -848,7 +848,7 @@ variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
 variable {V : Velocity} {v y U w : Slice} {F H M : Residual} {ℓ ν : ℝ}
     {R T : TensorField} {A₀ S₀ A₁ S₁ A₂ S₂ A₃ S₃ A₄ S₄ : ℝ}
 
-@[expose] def waveResidual (D ν : ℝ) (H M : Residual) {R T : TensorField} {w : Slice}
+private def waveResidual (D ν : ℝ) (H M : Residual) {R T : TensorField} {w : Slice}
     (hR : SmoothTensor R) (hw : SmoothSlice w) (hT : SmoothTensor T) : Residual :=
   H + stressResidual D hR + M - ν • sliceResidual D (smooth_physicalLaplace hw D) +
     stressResidual D hT

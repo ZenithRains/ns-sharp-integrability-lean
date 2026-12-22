@@ -536,7 +536,7 @@ section
 @[expose] def mixedBandSymbol (D d ν t : ℝ) (i : ℕ) (js : List Axis) : (Axis → ℤ) → ℂ :=
   mixedHeatSymbol (d/D) (ν/d^2) t i js (bandSymbol (d/D))
 
-@[expose] def physicalBand (D d ν : ℝ) (μ : Measure Torus) (u : Slice) (t : ℝ) : Slice :=
+private def physicalBand (D d ν : ℝ) (μ : Measure Torus) (u : Slice) (t : ℝ) : Slice :=
   (D^3)⁻¹ • vectorDensity (heatBandSymbol D d ν t) μ u
 
 @[expose] def physicalProjected (D d ν : ℝ) (μ : Measure Torus) (u : Slice) (t : ℝ) : Slice :=

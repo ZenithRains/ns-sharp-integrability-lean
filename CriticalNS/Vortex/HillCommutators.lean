@@ -276,7 +276,7 @@ and an inverse norm bound; finite dimensionality then yields surjectivity.
 
 variable {X : Type*} {A f g : X → ℝ} {B C D δ : ℝ}
 
-@[expose] def Dominated (A : X → ℝ) (C : ℝ) (f : X → ℝ) : Prop :=
+def Dominated (A : X → ℝ) (C : ℝ) (f : X → ℝ) : Prop :=
   ∀ x, |f x| ≤ C * A x
 
 theorem Dominated.mono (hf : Dominated A C f) (hA : ∀ x, 0 ≤ A x)
@@ -307,7 +307,7 @@ private theorem Dominated.eq_zero (hf : Dominated A 0 f) : f = 0 := by
 
 variable {V : Submodule ℝ (X → ℝ)} {T : V →ₗ[ℝ] V}
 
-@[expose] def weightSpace (V : Submodule ℝ (X → ℝ)) (A : X → ℝ) : Submodule ℝ V where
+private def weightSpace (V : Submodule ℝ (X → ℝ)) (A : X → ℝ) : Submodule ℝ V where
   carrier := {f | ∃ C : ℝ, 0 ≤ C ∧ Dominated A C f.val}
   zero_mem' := ⟨0, le_rfl, fun x => by simp⟩
   add_mem' := by
@@ -318,7 +318,7 @@ variable {V : Submodule ℝ (X → ℝ)} {T : V →ₗ[ℝ] V}
     exact ⟨|r| * C, mul_nonneg (abs_nonneg _) hC, hf.smul r⟩
 
 /-! Local requirement on band-limited functions f, tested only against functions admitting the given upper bound. -/
-@[expose] def CloseToId (T : V →ₗ[ℝ] V) (A : X → ℝ) (δ : ℝ) : Prop :=
+def CloseToId (T : V →ₗ[ℝ] V) (A : X → ℝ) (δ : ℝ) : Prop :=
   ∀ f : V, ∀ C : ℝ, 0 ≤ C → Dominated A C f.val →
     Dominated A (δ * C) ((T f).val - f.val)
 
@@ -579,7 +579,7 @@ private theorem mem_band : f ∈ band S ↔ SmoothScalar f ∧ ∀ k ∉ S, coef
 private theorem band_mono {S' : Finset Freq} (hS : S ⊆ S') : band S ≤ band S' :=
   fun _ hf => ⟨hf.1, fun k hk => hf.2 k (fun h => hk (hS h))⟩
 
-@[expose] def bandCoeffs (S : Finset Freq) : band S →ₗ[ℝ] (S → ℂ) where
+def bandCoeffs (S : Finset Freq) : band S →ₗ[ℝ] (S → ℂ) where
   toFun f k := coeff f.val k.val
   map_add' f g := funext fun k => coeff_add f.property.1 g.property.1 k.val
   map_smul' c f := funext fun k => coeff_smul f.val c k.val
@@ -602,7 +602,7 @@ private theorem finite_coeff (hf : f ∈ band S) : FiniteSymbol (coeff f) := by
 @[expose] def pathMean (μ : Measure Torus) (f : Torus → ℝ) (x : Torus) :=
   ∫ y, f (x - y) ∂μ
 
-@[expose] def pathSymbol (μ : Measure Torus) (k : Freq) : ℂ := ∫ y, mFourier (-k) y ∂μ
+def pathSymbol (μ : Measure Torus) (k : Freq) : ℂ := ∫ y, mFourier (-k) y ∂μ
 
 private theorem pathSymbol_neg (μ : Measure Torus) (k : Freq) :
     pathSymbol μ (-k) = conj (pathSymbol μ k) := by
@@ -651,7 +651,7 @@ theorem shifted_integrable (μ : Measure Torus) [IsFiniteMeasure μ] (hf : Conti
   (hf.comp (continuous_const.sub continuous_id)).integrable_of_hasCompactSupport
     (isClosed_tsupport _).isCompact
 
-@[expose] def pathMap (S : Finset Freq) (μ : Measure Torus) [IsFiniteMeasure μ] :
+private def pathMap (S : Finset Freq) (μ : Measure Torus) [IsFiniteMeasure μ] :
     band S →ₗ[ℝ] band S where
   toFun f := ⟨pathMean μ f.val, pathMean_mem_band μ f.property⟩
   map_add' f g := by
@@ -691,7 +691,7 @@ theorem mem_freq_band (hh : 0 < h) :
     f ∈ band (freqBall h Q) ↔ SmoothScalar f ∧ ∀ k, Q < ‖scaledFrequency h k‖ → coeff f k = 0 := by
   simp only [mem_band, mem_freqBall hh, not_le]
 
-@[expose] def Slow (A : Torus → ℝ) (h : ℝ) (p : ℕ) : Prop :=
+private def Slow (A : Torus → ℝ) (h : ℝ) (p : ℕ) : Prop :=
   ∀ x y, A y ≤ (1 + flatDist x y / h)^p * A x
 
 private theorem axis_op_bound {T : Vec →L[ℝ] ℝ} (hC : 0 ≤ C)
@@ -759,7 +759,7 @@ private theorem short_shift (hh : 0 < h) (hQ : 1 ≤ Q) (hA : ∀ x, 0 ≤ A x) 
     ← dist_eq_norm, hdist] at he
   exact he.trans_eq (by unfold M; ring)
 
-@[expose] def shiftCost (Q : ℝ) (p : ℕ) (r : ℝ) := 3 * (Q * momentMax p 1) * (1+r)^p * r
+private def shiftCost (Q : ℝ) (p : ℕ) (r : ℝ) := 3 * (Q * momentMax p 1) * (1+r)^p * r
 
 private theorem path_close (hh : 0 < h) (hQ : 1 ≤ Q) (hA : ∀ x, 0 ≤ A x) (hs : Slow A h p)
     {μ : Measure Torus} [IsProbabilityMeasure μ] (hr : 0 ≤ r)

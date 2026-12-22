@@ -42,10 +42,10 @@ section
 
 /-! ### 1. Truncated Inverse-Laplacian Multiplier and `Ḣ⁻¹` Seminorm -/
 
-@[expose] def poissonCubeSymbol (n : ℕ) (k : Axis → ℤ) : ℂ :=
+private def poissonCubeSymbol (n : ℕ) (k : Axis → ℤ) : ℂ :=
   if k ∈ Fourier.frequencyCube n then Fourier.poissonSymbol k else 0
 
-@[expose] def solvePoissonCube (n : ℕ) (v : Slice) : Slice :=
+private def solvePoissonCube (n : ℕ) (v : Slice) : Slice :=
   Fourier.vectorMultiplier (poissonCubeSymbol n) v
 
 /-! Truncated Fourier symbol `+(4π²|k|²)⁻¹` of `𝒢 = (-Δ)⁻¹` on `frequencyCube n`,

@@ -85,11 +85,11 @@ private theorem grid_source_equivariant :
 
 variable [CriticalNS.Scale.Exponents]
 
-@[expose] def filteredForce (n : ℕ) (A P M : ℝ) :=
+private def filteredForce (n : ℕ) (A P M : ℝ) :=
   layerForceCost n 13 17 * ((1+lowMass)*A + lowMass*P) +
     (1+layerForceCost n 13 17) * ((1+lowMass)*M)
 
-@[expose] def filteredStress (n : ℕ) (A P M : ℝ) :=
+private def filteredStress (n : ℕ) (A P M : ℝ) :=
   layerStressCost n 13 17 * (lowMoment*A + lowMass*P) +
     (1+layerStressCost n 13 17) * (lowMoment*M)
 
@@ -586,7 +586,7 @@ theorem gridProfileLog_scale (hd : 0 < d) (hg : 0 ≤ g) (hm : 1 ≤ m N n) (Q :
 
 variable [CriticalNS.Scale.Exponents]
 
-@[expose] def gridDefectBase (d Q : ℝ) :=
+private def gridDefectBase (d Q : ℝ) :=
   defectPrice (10/CV) d (gridRadiusUpper Q) (gridProfileLogBase d γ₁ Q)
 
 private theorem gridDefectBase_nonneg (hd : 0 < d) (Q : ℝ) :
@@ -642,10 +642,10 @@ private theorem eventual_grid_defect (hd : 0 < d) (Q : ℝ) :
   · exact (mul_le_mul_of_nonneg_right h (Real.rpow_pos_of_pos hb _).le).trans
       (by simpa [Pace.B, Pace.slow, η] using (h₁ n).le)
 
-@[expose] def gridStepForce (Q U : ℝ) :=
+private def gridStepForce (Q U : ℝ) :=
   switchForceBase U + 1 + (1 + (1+lowMass)*switchBudget U + 48*gridLaplaceCost Q + 1)
 
-@[expose] def gridStepStress (Q U : ℝ) :=
+private def gridStepStress (Q U : ℝ) :=
   switchStressBase U + 1 + (1 + 2*((5/2+lowMoment)*switchBudget U) + 48*gridGradientCost Q + 1)
 
 private theorem gridStepForce_nonneg (Q : ℝ) (hU : 0 ≤ U) : 0 ≤ gridStepForce Q U := by
@@ -1250,7 +1250,7 @@ private theorem mixCoefficient_le (C : ℝ) (hP : 0 ≤ P) (hR : 0 ≤ R)
   unfold mixCoefficient waveMassCost newPairCoefficient
   gcongr
 
-@[expose] def fixedMix (P C J Z R : ℝ) :=
+private def fixedMix (P C J Z R : ℝ) :=
   mixCoefficient 48 P C J (priorPairCoefficient Z J P C J) R
 
 private theorem fixedMix_nonneg (hP : 0 ≤ P) (hC : 0 ≤ C) (hJ : 0 ≤ J)
@@ -1269,7 +1269,7 @@ private theorem fixedMix_scale {x : ℝ} (hP : 0 ≤ P) (hC : 0 ≤ C) (hZ : 0 �
 variable [CriticalNS.Scale.Exponents]
 variable (pace : Pace)
 
-@[expose] def gridMixBase (d Q Z R : ℝ) :=
+private def gridMixBase (d Q Z R : ℝ) :=
   fixedMix gridMass (gridMass / gridRadiusLower Q) (gridProfileLogBase d γ₁ Q) Z R
 
 private theorem gridMixBase_nonneg (d Q : ℝ) (hZ : 0 ≤ Z) (hR : 0 ≤ R) :

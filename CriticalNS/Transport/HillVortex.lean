@@ -39,7 +39,7 @@ namespace CriticalNS.Chart
 Defines periodization via lattice sums of integrable functions, changing variables cell by cell while preserving exact integral constants.
 -/
 
-@[expose] def latticeEquiv : Index ≃ lattice.range := Equiv.ofInjective lattice lattice_injective
+private def latticeEquiv : Index ≃ lattice.range := Equiv.ofInjective lattice lattice_injective
 
 theorem fundamental : IsAddFundamentalDomain lattice.range cube volume := by
   apply IsAddFundamentalDomain.mk' cube_measurable.nullMeasurableSet
@@ -140,12 +140,12 @@ section
   ((dk x + b x) * ⟪x, h⟫) • ξ +
   ((b x * z ξ x) • h + (db x * ⟪x, h⟫ * z ξ x + b x * ⟪h, ξ⟫) • x)
 
-@[expose] def dq (ξ x h : Vec) : ℝ :=
+def dq (ξ x h : Vec) : ℝ :=
   ⟪V ξ x, dV ξ x h⟫ - dk x * ⟪x, h⟫ +
   3 / 2 * (dk x * ⟪x, h⟫) * s ξ x +
   3 / 2 * k x * (2 * ⟪x, h⟫ - 2 * z ξ x * ⟪h, ξ⟫)
 
-@[expose] def dflux (ξ : Vec) (i j : Axis) (x h : Vec) : ℝ :=
+private def dflux (ξ : Vec) (i j : Axis) (x h : Vec) : ℝ :=
   dV ξ x h i * V ξ x j + V ξ x i * dV ξ x h j -
     dk x * ⟪x, h⟫ * ξ i * ξ j - dq ξ x h * axis i j
 
@@ -1067,10 +1067,10 @@ theorem k_integrable : Integrable k :=
   (cut_continuous.integrable_of_hasCompactSupport cut_compact).const_mul _
 
 /-! Compactly supported vector field with divergence equal to 2 cut² − 4 s cut. -/
-@[expose] def transverse (ξ : Vec) (j : Axis) (x : Vec) :=
+def transverse (ξ : Vec) (j : Axis) (x : Vec) :=
   (x j - z ξ x * ξ j) * cut x ^ 2
 
-@[expose] def transverseD (ξ : Vec) (j : Axis) (x : Vec) :=
+def transverseD (ξ : Vec) (j : Axis) (x : Vec) :=
   (1 - ξ j ^ 2) * cut x ^ 2 - (x j - z ξ x * ξ j) * (4 * cut x * x j)
 
 private theorem cut_sq_deriv {u : ℝ → Vec} {h : Vec} {t : ℝ}

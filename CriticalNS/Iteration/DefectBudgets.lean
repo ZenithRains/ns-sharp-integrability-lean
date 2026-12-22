@@ -875,7 +875,7 @@ private theorem gated_band_polynomial (hN : 2 ≤ N)
   rw [← mul_assoc]
   exact mul_le_mul_of_nonneg_right hc (by positivity)
 
-@[expose] def projectedProduct (A X Y : ℝ) :=
+def projectedProduct (A X Y : ℝ) :=
   (loczPeakBase * A * Scale.refLayerScale^3 * X) * (loczMassBase * A * Scale.refLayerScale^3 * Y)
 
 private theorem projectedProduct_nonneg (hA : 0 ≤ A) (hX : 0 ≤ X) (hY : 0 ≤ Y) :

@@ -725,11 +725,11 @@ namespace CriticalNS.Scheme
 Taking the squared modulus of the Fourier transform of the low-pass cutoff yields a nonnegative Schwartz function of spectral radius 4.
 -/
 
-@[expose] def bump : 𝓢(Vec, ℂ) := compactSupport_lowProfile.toSchwartzMap smooth_lowProfile
+def bump : 𝓢(Vec, ℂ) := compactSupport_lowProfile.toSchwartzMap smooth_lowProfile
 
 @[expose] def seed (x : Vec) : ℝ := ‖𝓕 lowProfile x‖^2
 
-@[expose] def seedSpectrum : 𝓢(Vec, ℂ) :=
+def seedSpectrum : 𝓢(Vec, ℂ) :=
   SchwartzMap.convolution (ContinuousLinearMap.mul ℂ ℂ) bump bump
 
 theorem seed_nonneg (x : Vec) : 0 ≤ seed x := sq_nonneg _

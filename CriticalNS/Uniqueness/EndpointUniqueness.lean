@@ -485,7 +485,7 @@ resting time; a continuity argument over the supremum of resting times extends v
 -/
 
 /-- Absorption constant for the trilinear convective term in the negative-order energy balance. -/
-@[expose] def absorbConst : ℝ :=
+def absorbConst : ℝ :=
   Distribution.productConst * Real.sqrt (1 + ((2 * π) ^ 2)⁻¹)
 
 theorem absorbConst_pos : 0 < absorbConst :=

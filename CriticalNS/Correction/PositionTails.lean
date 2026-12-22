@@ -628,7 +628,7 @@ private theorem exclusion_scales (hb : 0 < b) (hℓ : b ^ (-γ₂) ≤ ℓ) :
   · simpa only [pow_one] using
       (aux 1 2).trans_eq (by congr 1; unfold placementForceDecay separationExp; push_cast; ring)
 
-@[expose] def commonDistanceCost (ℓ d H C p q : ℝ) :=
+private def commonDistanceCost (ℓ d H C p q : ℝ) :=
   Rotations.uniformCost C p q H ℓ d d
 
 private theorem placementCost_fine (hb : 0 < b) (hℓ : b ^ (-γ₂) ≤ ℓ)
@@ -1344,9 +1344,9 @@ open scoped ContDiff
 variable {D d d₀ ρ Q : ℝ} {s : Set Torus} {F : TensorField}
     {χ : Torus → ℝ} {w : Dir → Torus → ℝ}
 
-@[expose] def clip (χ : Torus → ℝ) (w : Dir → Torus → ℝ) (e : Dir) (x : Torus) := χ x * w e x
+def clip (χ : Torus → ℝ) (w : Dir → Torus → ℝ) (e : Dir) (x : Torus) := χ x * w e x
 
-@[expose] def removed (D : ℝ) (χ : Torus → ℝ) (w : Dir → Torus → ℝ) :=
+def removed (D : ℝ) (χ : Torus → ℝ) (w : Dir → Torus → ℝ) :=
   ∑ e, ∫ x, |w e x - clip χ w e x| ∂boxVolume D⁻¹
 
 private theorem removed_nonneg (D : ℝ) (χ : Torus → ℝ) (w : Dir → Torus → ℝ) :
@@ -1417,7 +1417,7 @@ variable {n : ℕ} {m : Fin (n+1) → Dir → Torus → ℝ}
 @[expose] def lossRate (d₀ ρ : ℝ) :=
   54 * lowCost (2*π/2) * positionCost d₀ ρ * (1024/1023)
 
-@[expose] def weightedLoss (D : ℝ) {ι : Type*} [Fintype ι] (d : ι → ℝ)
+def weightedLoss (D : ℝ) {ι : Type*} [Fintype ι] (d : ι → ℝ)
     (χ : Torus → ℝ) (m : ι → Dir → Torus → ℝ) :=
   ∑ b, removed D χ (m b) / min (d b) 1
 
@@ -1522,7 +1522,7 @@ private theorem expectation_diff (D : ℝ) (hg : 0 < γ) (Q : ℝ) (hd : ∀ b, 
     (hp b e) (fun x => mul_nonneg (hc x) (hp b e x))
     (hf.comp (continuous_inr.comp (continuous_const.prodMk continuous_id))) (hb b e)
 
-@[expose] def primaryMean (D γ Q τ : ℝ) (d : ι → ℝ) (w : ι → Dir → Torus → ℝ)
+def primaryMean (D γ Q τ : ℝ) (d : ι → ℝ) (w : ι → Dir → Torus → ℝ)
     [IsFiniteMeasure (primaryLaw D γ Q d w)] : Residual :=
   meanResidual (primaryLaw D γ Q d w) (primarySource D γ Q τ d)
     (primarySource_continuous D γ Q τ d)
@@ -1544,7 +1544,7 @@ private theorem weightedLoss_nonneg (D : ℝ) (hd : ∀ b, 0 < d b)
 variable [IsFiniteMeasure (primaryLaw D γ Q d w)]
   [IsFiniteMeasure (primaryLaw D γ Q d (fun b => clip χ (w b)))]
 
-@[expose] def removedResidual (D γ Q τ : ℝ) (d : ι → ℝ) (χ : Torus → ℝ) (w : ι → Dir → Torus → ℝ)
+def removedResidual (D γ Q τ : ℝ) (d : ι → ℝ) (χ : Torus → ℝ) (w : ι → Dir → Torus → ℝ)
     [IsFiniteMeasure (primaryLaw D γ Q d w)]
     [IsFiniteMeasure (primaryLaw D γ Q d (fun b => clip χ (w b)))] : Residual :=
   τ⁻¹ • (primaryMean D γ Q τ d w - primaryMean D γ Q τ d (fun b => clip χ (w b)))

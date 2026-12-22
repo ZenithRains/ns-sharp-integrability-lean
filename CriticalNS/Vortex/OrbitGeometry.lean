@@ -149,7 +149,7 @@ private theorem scaled_ball_fraction_le {l ℓ r : ℝ} (hl : 0 < l) (hℓ : 0 <
     mul_div_mul_right _ _ hv.ne', mul_pow, mul_pow, mul_div_mul_left _ _ (by positivity)]
 
 /-- Path net of radius δ on the overlap time window, accounting for endpoints and zero velocity. -/
-@[expose] def curveCount (K a b δ : ℝ) : ℕ := ⌊K * (b - a) / (2 * δ)⌋₊ + 1
+def curveCount (K a b δ : ℝ) : ℕ := ⌊K * (b - a) / (2 * δ)⌋₊ + 1
 
 private theorem interval_cover {K a b δ : ℝ} (hK : 0 ≤ K) (hδ : 0 < δ) :
     ∃ q : ℕ → ℝ, ∀ t ∈ Icc a b, ∃ i ∈ Finset.range (curveCount K a b δ),
@@ -188,7 +188,7 @@ private theorem interval_cover {K a b δ : ℝ} (hK : 0 ≤ K) (hδ : 0 < δ) :
 @[expose] def TorusLipschitzOn (l K : ℝ) (I : Set ℝ) (P : ℝ → Torus) : Prop :=
   ∀ s ∈ I, ∀ t ∈ I, flatDist (P s) (P t) ≤ l * K * |s - t|
 
-@[expose] def curveBad (l ℓ d a b : ℝ) (P : ℝ → Torus) : Set Vec :=
+private def curveBad (l ℓ d a b : ℝ) (P : ℝ → Torus) : Set Vec :=
   {y | y ∈ closedBall (0 : Vec) ℓ ∧ ∃ t ∈ Icc a b, flatDist (scaledWrap l y) (P t) < l * d}
 
 private theorem curveBad_fraction_grid {l ℓ d K a b δ : ℝ} {P : ℝ → Torus}
@@ -244,7 +244,7 @@ theorem torusLipschitzOn_scaledWrap {l K : ℝ} (hl : 0 < l) {I : Set ℝ} {X : 
   exact (flatDist_scaledWrap_le hl _ _).trans (mul_le_mul_of_nonneg_left (hX s hs t ht) hl.le)
 
 /-- For one old orbit and one new orbit to be placed, it suffices to track the center offset for each relative rotation. -/
-@[expose] def offset (l : ℝ) (g : Gamma) (X : ℝ → Vec) (Y : ℝ → Torus) (t : ℝ) : Torus :=
+def offset (l : ℝ) (g : Gamma) (X : ℝ → Vec) (Y : ℝ → Torus) (t : ℝ) : Torus :=
   act g (Y t) - scaledWrap l (X t)
 
 private theorem offset_distance (l : ℝ) (g h : Gamma) (X : ℝ → Vec) (Y : ℝ → Torus)
@@ -265,7 +265,7 @@ private theorem offset_lipschitz {l Knew Kold : ℝ} {I : Set ℝ} {X : ℝ → 
   exact add_le_add (hY s hs t ht) (torusLipschitzOn_scaledWrap hl hX s hs t ht)
 
 /-- Since Y takes values directly on the torus, no case split is needed when crossing fundamental-domain boundaries. -/
-@[expose] def priorOrbitBad (l ℓ d a b : ℝ) (X : ℝ → Vec) (Y : ℝ → Torus) : Set Vec :=
+private def priorOrbitBad (l ℓ d a b : ℝ) (X : ℝ → Vec) (Y : ℝ → Torus) : Set Vec :=
   {y | y ∈ closedBall (0 : Vec) ℓ ∧ ∃ t ∈ Icc a b, ∃ g h : Gamma,
     flatDist (scaledWrap l (rotate g (X t + y))) (act h (Y t)) < l * d}
 
@@ -429,7 +429,7 @@ open Chart
 @[expose] def periodVelocity (a : ℝ) (K : Kernel) (ξ : Vec) : Slice := leray (periodInput a K ξ)
 @[expose] def periodTensor (a : ℝ) (K : Kernel) (ξ : Vec) (i j : Axis) : Torus → ℝ :=
   averaged a K (fun y => V ξ y i * V ξ y j)
-@[expose] def periodPressure (a : ℝ) (K : Kernel) (ξ : Vec) : Torus → ℝ := averaged a K (q ξ)
+private def periodPressure (a : ℝ) (K : Kernel) (ξ : Vec) : Torus → ℝ := averaged a K (q ξ)
 @[expose] def squareTensor (u : Slice) (i j : Axis) (x : Torus) : ℝ := u x i * u x j
 @[expose] def periodError (a : ℝ) (K : Kernel) (ξ : Vec) (i j : Axis) :=
   squareTensor (periodVelocity a K ξ) i j - periodTensor a K ξ i j

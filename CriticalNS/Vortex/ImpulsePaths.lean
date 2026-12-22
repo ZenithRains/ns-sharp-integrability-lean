@@ -417,7 +417,7 @@ private theorem shift_le (hD : 0 < D) (hℓ : 0 ≤ ℓ) (e : Dir) (s : ℝ) :
   exact h.trans ((mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hp.2 hℓ)
     (inv_pos.mpr hD).le).trans_eq (by ring))
 
-@[expose] def pathLaw (D ℓ : ℝ) (e : Dir) := densityLaw volume primarySq (shift D ℓ e)
+def pathLaw (D ℓ : ℝ) (e : Dir) := densityLaw volume primarySq (shift D ℓ e)
 
 instance pathLaw_prob (D ℓ : ℝ) (e : Dir) : IsProbabilityMeasure (pathLaw D ℓ e) :=
   densityLaw_probability (shift_continuous _ _ _).measurable primarySq_int primarySq_nonneg c₂_pos
@@ -937,7 +937,7 @@ theorem primaryLaw_probability (D : ℝ) (hg : 0 < γ) (hQ : 0 < Q) (hd : ∀ b,
   law_probability ((totalWeight D hg hQ hd hr hw hp hm hH).trans
     ((ENNReal.ofReal_le_ofReal hsmall).trans_eq ENNReal.ofReal_one))
 
-@[expose] def primaryImpulse (D γ Q τ : ℝ) (d : ι → ℝ) (i j : Axis) (f : Torus → ℝ) : Primary ι → ℝ :=
+def primaryImpulse (D γ Q τ : ℝ) (d : ι → ℝ) (i j : Axis) (f : Torus → ℝ) : Primary ι → ℝ :=
   value 0 (fun a => impulse D γ (travelLength Q (d a.1)) τ a.2 i j f)
 
 variable [TopologicalSpace ι] [DiscreteTopology ι]

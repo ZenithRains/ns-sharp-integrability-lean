@@ -134,7 +134,7 @@ the subsequent physical derivative factor.
 
 abbrev Tensor3 := Axis → Axis → Axis → Torus → ℝ
 
-@[expose] def SmoothTensor3 (C : Tensor3) : Prop := ∀ i j k, SmoothScalar (C i j k)
+private def SmoothTensor3 (C : Tensor3) : Prop := ∀ i j k, SmoothScalar (C i j k)
 
 @[expose] def thirdDiv (C : Tensor3) : TensorField := fun i j x => ∑ k, partialX k (C i j k) x
 

@@ -432,10 +432,10 @@ private theorem sum_mul_sigma_le (hD : 0 < D) (hR : 1 ≤ R) (hr : 0 < r)
       ((sum_middle hD hr zero_le_one).trans_eq (by norm_num))
   exact (add_le_add ht (hs.trans hc)).trans_eq (by ring)
 
-@[expose] def clipMass (b R d P Q : ℝ) :=
+def clipMass (b R d P Q : ℝ) :=
   min (Q * bandMass b d) (π*4/3*P * (R^3 * bandPeak b d))
 
-@[expose] def clipSeries (D ℓ b R P Q : ℝ) (j : ℕ) :=
+def clipSeries (D ℓ b R P Q : ℝ) (j : ℕ) :=
   ∑ i : Bands D ℓ, clipMass b R (wavelength D i) P Q / (min (wavelength D i) R)^j
 
 private theorem clipMass_nonneg (hb : 0 < b) (hR : 0 < R) (hd : 0 < d) (hp : 0 ≤ P) (hq : 0 ≤ Q) :
@@ -654,7 +654,7 @@ variable [CriticalNS.Scale.Exponents]
 
 namespace Fourier
 
-@[expose] def activeJet (n : ℕ) := rawJetMax (layerCutCost n 13 17) curlMassFactor
+def activeJet (n : ℕ) := rawJetMax (layerCutCost n 13 17) curlMassFactor
 
 private theorem activeJet_nonneg (n : ℕ) : 0 ≤ activeJet n :=
   rawJetMax_nonneg (layerCutCost_nonneg n (by norm_num)) curlMassFactor_nonneg
@@ -834,7 +834,7 @@ open Bogovskii
 
 variable {N n : ℕ} {D ℓ R P Q A X Y : ℝ}
 
-@[expose] def volumeTail (X : ℝ) := 8/7 * (π*4/3*X)
+private def volumeTail (X : ℝ) := 8/7 * (π*4/3*X)
 
 private theorem volumeTail_nonneg (hx : 0 ≤ X) : 0 ≤ volumeTail X := by unfold volumeTail; positivity
 
@@ -862,9 +862,9 @@ private theorem activeJet_depth (hN : 2 ≤ N) (hℓ : 0 < ℓ) (hD : ℓ ≤ D)
     using loczMassCost_scale hN hℓ hD ha 0 zero_le_one
 
 @[expose] def gradientMain (A Y : ℝ) := loczMassBase * A * refLayerScale^3 * (Y * (2+A))
-@[expose] def gradientTail (A X : ℝ) := loczMassBase * A * refLayerScale^3 * volumeTail X
+private def gradientTail (A X : ℝ) := loczMassBase * A * refLayerScale^3 * volumeTail X
 @[expose] def laplaceMain (Y : ℝ) := 9 * massJetBase * (Y * (3+γ₂/Real.log 2))
-@[expose] def laplaceTail (X : ℝ) := 9 * massJetBase * volumeTail X
+private def laplaceTail (X : ℝ) := 9 * massJetBase * volumeTail X
 
 variable (pace : Pace)
 
@@ -1195,7 +1195,7 @@ variable {n k : ℕ} {b D R ℓ c P Q C : ℝ}
 
 namespace Fourier
 
-@[expose] def activePairPrice (n : ℕ) (D ℓ b R C P Q : ℝ) :=
+private def activePairPrice (n : ℕ) (D ℓ b R C P Q : ℝ) :=
   let K := layerCutCost n 13 17
   let p := loczPeakCost D ℓ P K
   let q := loczMassCost D ℓ P Q K
@@ -1321,7 +1321,7 @@ open Damped Chart Pulse Radial
 
 variable {N n : ℕ} {b D R ℓ C A P Q X Y c T d U p κ ρ₀ : ℝ}
 
-@[expose] def pairScale (A C X Y c : ℝ) :=
+def pairScale (A C X Y c : ℝ) :=
   22/7 * (((energyShortScale A C * Y)^3 * (energyLongScale A * X) / c)^((1:ℝ)/4))
 
 private theorem pairScale_nonneg (ha : 0 ≤ A) (C : ℝ) (hx : 0 ≤ X) (hy : 0 ≤ Y) (hc : 0 < c) :
@@ -1356,7 +1356,7 @@ private theorem active_pair_polynomial (hN : 2 ≤ N) (hb : 0 < b) (hc : 0 < c)
   rw [pairScale,Real.rpow_neg hb.le,← Real.sqrt_eq_rpow]
   ring
 
-@[expose] def originalPairScale (T d U p : ℝ) (hκ : κ < 1/4) (ρ : ℝ) :=
+private def originalPairScale (T d U p : ℝ) (hκ : κ < 1/4) (ρ : ℝ) :=
   linearFactor (selectionScale T d γ₁) (timeInputCost U 2) p hκ ρ 0 0
 
 private theorem originalPairScale_nonneg (T d : ℝ) (hU : 0 ≤ U)
@@ -1407,7 +1407,7 @@ private theorem eventual_original_pair (hT : 0 ≤ T) (hd : 0 < d) (hU : 0 ≤ U
   exact mul_le_mul_of_nonneg_right h₄ (by positivity)
 variable {E : ℝ → ℝ}
 
-@[expose] def localPairScale (E : ℝ → ℝ) (c T U p : ℝ) (hκ : κ < 1/4) :=
+private def localPairScale (E : ℝ → ℝ) (c T U p : ℝ) (hκ : κ < 1/4) :=
   let d := 1+supEnergy E
   let W := timeInputCost U 2
   let A := depthCost d γ₁ γ₂

@@ -55,7 +55,7 @@ structure CutRule (F : (Torus → ℝ) → Slice → Slice) (G : (Torus → ℝ)
   norm : ∀ f v x, ‖F f v x‖ ≤ G f x * ‖v x‖
   nonneg : ∀ f x, 0 ≤ G f x
 
-@[expose] def cutoffMul (χ : Torus → ℝ) (u : Slice) : Slice := fun x => χ x • u x
+def cutoffMul (χ : Torus → ℝ) (u : Slice) : Slice := fun x => χ x • u x
 
 private theorem cutoffMul_rule : CutRule cutoffMul (fun f x => |f x|) where
   smooth hχ hu := fun i => ContDiff.mul hχ (hu i)
@@ -169,7 +169,7 @@ open scoped RealInnerProductSpace ENNReal
 
 variable {χ : Torus → ℝ} {D R b ρ M L T : ℝ} {K K' : ℕ → ℝ} {G : Residual}
 
-@[expose] def compactStress (hD : 0 < D) (hR : 0 < R) (χ : Torus → ℝ) (G : Residual)
+def compactStress (hD : 0 < D) (hR : 0 < R) (χ : Torus → ℝ) (G : Residual)
     (N : ℕ) : TensorField :=
   tensorAverage (∑ j : Fin (N+1), bandPatch (wavelength_pos hD j.val) hD hR χ G)
 
@@ -920,7 +920,7 @@ private theorem layerCut_hessian (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     (by rw [layer_gap]; exact layer_small n hR hD (hi.trans hij.le) hj) x).trans_eq ?_
   rw [layerCutCost,layerFactor,inv_pow,mul_pow,← div_eq_mul_inv,div_mul_eq_div_div,mul_div_assoc]
 
-@[expose] def layerTest (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
+private def layerTest (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) : SpatialTest →ₗ[ℝ] SpatialTest :=
   localizeTest (div_pos hR (by linarith : 0 < D))
     (layer_small n hR hD (hi.trans hij.le) hj)

@@ -218,7 +218,7 @@ private theorem BandSize.integrate (hL : 0 < L) (hxy : x ≤ y)
 @[expose] def ageProfile (T p u : ℝ) (F : ℝ → Slice) (z : ℝ) : Slice :=
   z⁻¹ • F (age T p u z)
 
-@[expose] def ageSlope (T p u : ℝ) (F G : ℝ → Slice) (z : ℝ) : Slice :=
+def ageSlope (T p u : ℝ) (F G : ℝ → Slice) (z : ℝ) : Slice :=
   (-(z^2)⁻¹) • (F (age T p u z) + (T/p) • G (age T p u z))
 
 private theorem age_eq (hT : 0 < T) (hp : 0 < p) (u w : ℝ) :
@@ -762,7 +762,7 @@ private theorem ageOrder_pos (hc : c < 1/4) (j : ℕ) : 0 < ageOrder hc j :=
 theorem ageConstant_pos (hc : c < 1/4) (k : ℕ) : 0 < ageConstant hc k :=
   Finset.sum_pos (fun _ _ => ageOrder_pos hc _) ⟨[], by simp⟩
 
-@[expose] def weightedMixed (L d : ℝ) (i : ℕ) (l : List Axis) (U : ℝ → Slice) (t : ℝ) : Slice :=
+def weightedMixed (L d : ℝ) (i : ℕ) (l : List Axis) (U : ℝ → Slice) (t : ℝ) : Slice :=
   d ^ l.length • physicalMixed L i l U t
 
 private theorem weightedMixed_zero (L d : ℝ) (l : List Axis) (U : ℝ → Slice) (t : ℝ) :

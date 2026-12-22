@@ -1086,7 +1086,7 @@ private theorem tensorGradientMass_sub_le (hF : SmoothTensor F) (hH : SmoothTens
   exact integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _) (hi.add hj)
     (ae_of_all _ fun _ => norm_sub_le _ _)
 
-@[expose] def bandMassKernel : ℝ := ∫ y, ‖𝓕⁻ bandProfile y‖
+private def bandMassKernel : ℝ := ∫ y, ‖𝓕⁻ bandProfile y‖
 
 @[expose] def bandMoment : ℝ := 2 * π * ∫ y, ‖y‖ * ‖𝓕⁻ bandProfile y‖
 

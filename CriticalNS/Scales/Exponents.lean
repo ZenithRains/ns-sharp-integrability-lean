@@ -769,7 +769,7 @@ macro "scale_rpow " hb:term : tactic =>
 
 @[expose] def L (d g : ℝ) (N n : ℕ) : ℝ := δ d g N n / B N n
 
-@[expose] def step (x : ℝ) : ℝ := 3 * x ^ 2 + 3 * x + 1
+def step (x : ℝ) : ℝ := 3 * x ^ 2 + 3 * x + 1
 
 variable {d g : ℝ} {N n : ℕ}
 
@@ -836,7 +836,7 @@ theorem log_domain (hd : 0 < d) (g : ℝ) (N n : ℕ) :
   ring
 
 /-- Weighted scale gain `B^a L^θ`, allowing arbitrary powers of `B` to absorb polynomial losses. -/
-@[expose] def gain (d g a θ : ℝ) (N n : ℕ) : ℝ := B N n ^ a * L d g N n ^ θ
+def gain (d g a θ : ℝ) (N n : ℕ) : ℝ := B N n ^ a * L d g N n ^ θ
 
 private theorem gain_pos (hd : 0 < d) (g a θ : ℝ) (N n : ℕ) : 0 < gain d g a θ N n :=
   mul_pos (Real.rpow_pos_of_pos (B_pos N n) a) (Real.rpow_pos_of_pos (L_pos hd g N n) θ)

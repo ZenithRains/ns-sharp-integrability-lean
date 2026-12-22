@@ -257,7 +257,7 @@ section
 
 variable {E : Type*} [NormedAddCommGroup E]
 
-@[expose] def upperGraph (z : C(Torus, ℝ) × C(Torus, E)) : ℝ :=
+def upperGraph (z : C(Torus, ℝ) × C(Torus, E)) : ℝ :=
   ⨆ x : Torus, z.1 x + ‖z.2 x‖
 
 private theorem le_upperGraph (z : C(Torus, ℝ) × C(Torus, E)) (x : Torus) :
@@ -508,7 +508,7 @@ section Pairing
 variable {X : Type*} [MeasurableSpace X] {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   {μ : Measure X} {σ : VectorMeasure X H} {w : X → H}
 
-@[expose] def vectorPairing (σ : VectorMeasure X H) (f : X → H) : ℝ :=
+private def vectorPairing (σ : VectorMeasure X H) (f : X → H) : ℝ :=
   σ.integral f (innerSL ℝ)
 
 variable [CompleteSpace H]

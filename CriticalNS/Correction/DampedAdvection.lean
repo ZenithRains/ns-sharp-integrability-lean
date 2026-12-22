@@ -456,7 +456,7 @@ private theorem primary_raw (hγ : 0 < γ) (hτ : 0 < τ) (hd : ∀ i, 0 < d i)
     (o : OptionSpace ι) (t : ℝ) : RawForce :=
   rawOrbit (rawPrimary a b s D γ Q τ d o.1 t + rawCompensation a b D R A o t)
 
-@[expose] def optionRate (γ R K : ℝ) := 24 * (2*π*(γ*primaryPeak) + 2*π*(R^3*K))
+private def optionRate (γ R K : ℝ) := 24 * (2*π*(γ*primaryPeak) + 2*π*(R^3*K))
 
 private theorem option_raw (hab : a ≤ b) (hA : ∀ i, Continuous (A i))
     (hac : ∀ i, AbsolutelyContinuousOnInterval (A i) a b)
@@ -625,7 +625,7 @@ private theorem sliceNorm_transportPart (hL : 0 < L) (hd : 0 < d) (hu : SmoothSl
   rw [sliceNorm_smul _ _ _ _ (smooth_physicalLaplace hf L)]
   exact mul_le_mul_right (sliceNorm_laplace hf hd L 1 le_rfl) _
 
-@[expose] def coarseCost (B d r₀ : ℝ) :=
+def coarseCost (B d r₀ : ℝ) :=
   8 * (3/π)^3 * √B / r₀ * (1+d/r₀)
 
 private theorem coarseCost_nonneg (hd : 0 ≤ d) (h₀ : 0 < r₀) (B : ℝ) :
@@ -1022,7 +1022,7 @@ variable {D r U W : ℝ}
 
 @[expose] def lerayPrice (D U W : ℝ) := ∑' i, lerayEntry D U W i
 
-@[expose] def lerayTail (D U W : ℝ) (N i : ℕ) :=
+private def lerayTail (D U W : ℝ) (N i : ℕ) :=
   ((N - max i 2 : ℕ) : ℝ) * (lerayBandCost * U) +
     2 * wavelength D (max N (max i 2)) * (curlBandCost * W)
 
@@ -1133,7 +1133,7 @@ open scoped ENNReal
 
 variable {L d B γ P Q U A : ℝ} {f g : Slice}
 
-@[expose] def shortRatio (B d : ℝ) := (B^2)⁻¹ * max ((d^2)⁻¹) d⁻¹
+def shortRatio (B d : ℝ) := (B^2)⁻¹ * max ((d^2)⁻¹) d⁻¹
 
 private theorem shortRatio_eq (hB : 0 < B) (hd : 0 < d) :
     shortRatio B d * (√B * d^3 * sigma d) = Scale.τ B * d := by

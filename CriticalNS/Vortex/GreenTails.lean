@@ -622,7 +622,7 @@ private theorem GreenComparison.square_value (h : GreenComparison a K ξ H) (ha 
   unfold squareGap
   ring
 
-@[expose] def squarePart (a : ℝ) (K : Kernel) (ξ : Vec) (l i j : Axis) (x : Torus) :=
+def squarePart (a : ℝ) (K : Kernel) (ξ : Vec) (l i j : Axis) (x : Torus) :=
   a * partialX l (fun y => periodVelocity a K ξ y i) x * periodVelocity a K ξ x j -
     central a K (partialV ξ l i) x * central a K (component ξ j) x
 
@@ -881,8 +881,8 @@ private theorem GreenComparison.error_tensor_gradient (h : GreenComparison (r/D)
     (tensorGradientMass_of_entries hD (smooth_periodError ha hk hξ) hc) hr.le).trans_eq ?_
   field_simp
 
-@[expose] def smoothingErrorCost := 9 * covarianceValueCost + 27 * covarianceFirstCost
-@[expose] def periodicErrorCost (H : ℕ → ℝ) := 9 * periodValueCost H + 27 * periodFirstCost H
+def smoothingErrorCost := 9 * covarianceValueCost + 27 * covarianceFirstCost
+def periodicErrorCost (H : ℕ → ℝ) := 9 * periodValueCost H + 27 * periodFirstCost H
 
 private theorem GreenComparison.errorw_sharp (h : GreenComparison (r/D) K ξ H)
     (hD : 0 < D) (hr : 0 < r) (hk : (r/D)*K.rOut < 1/2) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) :

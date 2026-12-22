@@ -691,10 +691,10 @@ Total price of the nonlinear commutator derived from bandwise estimates where th
 open Damped
 variable {b d D R I O G X : ℝ}
 
-@[expose] def switchCost (b R I O G X d : ℝ) :=
+def switchCost (b R I O G X d : ℝ) :=
   if d ≤ X then I * advShort b R d + O * advFar b R d else G * advLong b R d
 
-@[expose] def switchSum (b R I O G X : ℝ) :=
+private def switchSum (b R I O G X : ℝ) :=
   2 * ((I * (1/R + b/R^2) + 2*O/R) * X) + 8/7 * (G * (b⁻¹*R^2 / X^3))
 
 private theorem switchCost_nonneg (hb : 0 < b) (hr : 0 < R) (hd : 0 < d)
@@ -752,7 +752,7 @@ private theorem switch_sum (hb : 0 < b) (hr : 0 < R) (hD : 0 < D)
       (fun i h => mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left (by positivity)
         (by positivity) (pow_le_pow_left₀ hx.le (le_of_not_ge (Finset.mem_filter.mp h).2) 3)) hg)
 
-@[expose] def advSwitch (b R : ℝ) := R / (b*(R+b))^((1:ℝ)/4)
+private def advSwitch (b R : ℝ) := R / (b*(R+b))^((1:ℝ)/4)
 
 @[expose] def advFactor (b R I O G : ℝ) := 2 * (I + (2*O)*R/(R+b)) + 8/7 * G
 

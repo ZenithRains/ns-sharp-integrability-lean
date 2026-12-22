@@ -1126,7 +1126,7 @@ theorem flatDist_triangle (x y z : Torus) :
   exact dist_triangle _ _ _
 
 /-! Coordinate cube of side length `r` centered at `y`. -/
-@[expose] def coreCube (y : Torus) (r : ℝ) : Set Torus :=
+def coreCube (y : Torus) (r : ℝ) : Set Torus :=
   univ.pi fun i => Metric.closedBall (y i) (r / 2)
 
 private theorem coreCube_volume (y : Torus) {r : ℝ} (hr : 0 ≤ r) (hr' : r ≤ 1) :
@@ -1162,7 +1162,7 @@ section
 section
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 
-@[expose] def IntegralLimit (μ : Measure X) (f : ℕ → X → ℝ) (g : X → ℝ) : Prop :=
+def IntegralLimit (μ : Measure X) (f : ℕ → X → ℝ) (g : X → ℝ) : Prop :=
   (∀ n, Integrable (f n) μ) ∧ Integrable g μ ∧
   Tendsto (fun n => ∫ x, f n x ∂μ) atTop (𝓝 (∫ x, g x ∂μ))
 

@@ -1410,7 +1410,7 @@ private theorem placed_control (hf : ContDiff ℝ ∞ f) (hs : tsupport f ⊆ cl
 
 variable {G : ℝ → ℝ} {C : ℝ≥0}
 
-@[expose] def gated (f : Vec → ℝ) (R G : ℝ → ℝ) (t : ℝ) (x : Torus) :=
+def gated (f : Vec → ℝ) (R G : ℝ → ℝ) (t : ℝ) (x : Torus) :=
   G t * placed f (R t) x
 
 @[expose] def gatedSlope (f : Vec → ℝ) (R G : ℝ → ℝ) (t : ℝ) :=

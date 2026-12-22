@@ -425,7 +425,7 @@ open scoped ENNReal
 
 variable {S : Finset Freq} {a b t s ρ τ α β A L d ℓ : ℝ} {F : ℝ → Residual}
 
-@[expose] def remainderLength (ρ t s : ℝ) := max (ρ - |t-s|) 0
+def remainderLength (ρ t s : ℝ) := max (ρ - |t-s|) 0
 
 private theorem remainderLength_nonneg (ρ t s : ℝ) : 0 ≤ remainderLength ρ t s :=
   le_max_right _ _

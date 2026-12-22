@@ -68,9 +68,9 @@ private theorem cutoff_lip (hη : 0 < η) (hK : ∀ s t : ℝ,
     abs_of_pos (show 0 < 2 * η by positivity), mul_div_assoc]
 
 /-! Truncation of the target function in the low-energy regime, ensuring a uniform positive lower bound inside the square root. -/
-@[expose] def lowRoot (η e : ℝ) := √(max (min e 1 - 2*η) η)
-@[expose] def lowPart (η e : ℝ) := cutoff η e * lowRoot η e
-@[expose] def highRoot (η d : ℝ) := √(max (d - 2*η) (1-2*η))
+def lowRoot (η e : ℝ) := √(max (min e 1 - 2*η) η)
+def lowPart (η e : ℝ) := cutoff η e * lowRoot η e
+private def highRoot (η d : ℝ) := √(max (d - 2*η) (1-2*η))
 
 private theorem target_split (hη : 0 < η) (hsmall : η ≤ 1/16) (hl : min e 1 ≤ d)
     (ho : e ≤ 1 → d = e) :
@@ -207,7 +207,7 @@ open Rotations
 
 @[expose] def greenProfile (χ : Vec → ℂ) (ξ : Vec) : ℂ := χ ξ / ((‖ξ‖^2 : ℝ) : ℂ)
 
-@[expose] def dampedProfile (τ : ℝ) (χ : Vec → ℂ) (ξ : Vec) : ℂ :=
+def dampedProfile (τ : ℝ) (χ : Vec → ℂ) (ξ : Vec) : ℂ :=
   Real.exp (-(‖ξ‖^2 * τ)) • χ ξ
 
 @[expose] def heatSymbol (r τ : ℝ) (m : (Axis → ℤ) → ℂ) (k : Axis → ℤ) : ℂ :=

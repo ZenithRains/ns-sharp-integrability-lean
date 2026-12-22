@@ -434,7 +434,7 @@ theorem displacement_mem_normalPlane (g : Gamma) (x : Vec) : displacement g x �
   rw [displacement_apply, inner_sub_right, h, sub_self]
 
 /-- Defined uniformly even at the identity element, where the orthogonal complement is trivial. -/
-@[expose] def planeMap (g : Gamma) : normalPlane g →ₗ[ℝ] normalPlane g :=
+def planeMap (g : Gamma) : normalPlane g →ₗ[ℝ] normalPlane g :=
   (displacement g).restrict (fun x _ => displacement_mem_normalPlane g x)
 
 theorem planeMap_injective (g : Gamma) : Function.Injective (planeMap g) := by
@@ -445,7 +445,7 @@ theorem planeMap_injective (g : Gamma) : Function.Injective (planeMap g) := by
   exact sub_eq_zero.mp ((mem_left_iff_eq_zero_of_disjoint
     (fixedSpace g).orthogonal_disjoint).mp hz)
 
-@[expose] def planeEquiv (g : Gamma) : normalPlane g ≃L[ℝ] normalPlane g :=
+private def planeEquiv (g : Gamma) : normalPlane g ≃L[ℝ] normalPlane g :=
   (LinearEquiv.ofBijective (planeMap g) ⟨planeMap_injective g,
     LinearMap.injective_iff_surjective.mp (planeMap_injective g)⟩).toContinuousLinearEquiv
 
@@ -716,7 +716,7 @@ private theorem unit_shell_volume_le {h : ℝ} (h0 : 0 ≤ h) (h1 : h ≤ 1) :
   have hpi : 0 ≤ π * h := by positivity
   nlinarith
 
-@[expose] def crossing (h : ℝ) := closedBall (0 : Vec) (1+h) \ ball 0 (1-h)
+def crossing (h : ℝ) := closedBall (0 : Vec) (1+h) \ ball 0 (1-h)
 
 private theorem crossing_measurable (h : ℝ) : MeasurableSet (crossing h) :=
   isClosed_closedBall.measurableSet.diff measurableSet_ball
@@ -734,7 +734,7 @@ private theorem no_crossing {x y : Vec} {h : ℝ} (hd : ‖y - x‖ ≤ h) (hx :
     exact Or.inr ⟨by linarith, by linarith⟩
 
 /-! Outside the sphere, the gradient equals a cubic angular polynomial times r⁻⁴, avoiding direct construction of surface measures. -/
-@[expose] def angular (ξ h u : Vec) : Vec :=
+def angular (ξ h u : Vec) : Vec :=
   ((3/2 : ℝ) * ⟪u,h⟫) • ξ +
   (((3/2 : ℝ) * z ξ u) • h +
     ((-(15/2 : ℝ) * ⟪u,h⟫ * z ξ u + (3/2) * ⟪h,ξ⟫) • u))

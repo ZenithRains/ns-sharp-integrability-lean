@@ -483,7 +483,7 @@ theorem time_deriv_jet (hY : SpatiallySmooth Y (Icc a b)) (hG : SpatiallySmooth 
 /-- Time difference quotients of each ordered spatial derivative converge
 uniformly on compact spatial sets and across the whole time interval; for
 finitely many derivatives it suffices to take the minimum of the respective δ. -/
-@[expose] def UniformTimeDerivativeOn (Y G : ℝ → Vec → ℝ) (I : Set ℝ) : Prop :=
+private def UniformTimeDerivativeOn (Y G : ℝ → Vec → ℝ) (I : Set ℝ) : Prop :=
   ∀ (w : ℝ) (l : List Axis) (S : Set Vec), IsCompact S → ∀ ε : ℝ, 0 < ε →
     ∃ δ : ℝ, 0 < δ ∧ ∀ r ∈ I, ∀ t ∈ I, |r - t| < δ → ∀ x ∈ S,
       |jet w l (Y r) x - jet w l (Y t) x - (r - t) * jet w l (G t) x| ≤ ε * |r - t|
@@ -832,7 +832,7 @@ theorem advect_laplacian_commutator (hv : IsC1FieldOn u Du a b K)
   simp only [neg_one_mul, neg_neg, D]
 
 /-- After ordered spatial differentiation, time difference quotients converge uniformly across the entire unit torus. -/
-@[expose] def UniformSliceDerivativeOn (F G : Velocity) (I : Set ℝ) : Prop :=
+private def UniformSliceDerivativeOn (F G : Velocity) (I : Set ℝ) : Prop :=
   ∀ (i : Axis) (l : List Axis) (ε : ℝ), 0 < ε → ∃ δ : ℝ, 0 < δ ∧
     ∀ r ∈ I, ∀ t ∈ I, |r - t| < δ → ∀ x : Torus,
       |partialsSlice l (F r) x i - partialsSlice l (F t) x i -

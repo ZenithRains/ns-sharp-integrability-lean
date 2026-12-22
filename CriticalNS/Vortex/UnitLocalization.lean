@@ -76,7 +76,7 @@ theorem tensorDiv_cutoff (hχ : SmoothScalar χ) (hF : SmoothTensor F) :
 theorem tensorValue_cutoff (χ : Torus → ℝ) (F : TensorField) (x : Torus) :
     tensorValue (cutoffTensor χ F) x = χ x • tensorValue F x := rfl
 
-@[expose] def gradientOuter (v : Vec) (M : StressSpace) : TensorGradientSpace :=
+private def gradientOuter (v : Vec) (M : StressSpace) : TensorGradientSpace :=
   WithLp.toLp 2 fun j => v j • M
 
 private theorem norm_gradientOuter (v : Vec) (M : StressSpace) : ‖gradientOuter v M‖ = ‖v‖ * ‖M‖ := by

@@ -625,7 +625,7 @@ theorem integrable_test_push (hK : Integrable K μ) (hp : Measurable p) (f : C(T
   hK.mul_bdd (f.continuous.measurable.comp hp).aestronglyMeasurable
     (ae_of_all _ fun x => f.norm_coe_le_norm (p x))
 
-@[expose] def testPush (hK : Integrable K μ) (hp : Measurable p) : C(Torus, ℂ) →L[ℂ] ℂ :=
+private def testPush (hK : Integrable K μ) (hp : Measurable p) : C(Torus, ℂ) →L[ℂ] ℂ :=
   LinearMap.mkContinuous
     { toFun := fun f => ∫ x, K x * f (p x) ∂μ
       map_add' := by
@@ -780,7 +780,7 @@ theorem FiniteSymbol.potential_eq_curl (hm : FiniteSymbol m) (u : Slice) :
     hm.coeff_vector, hm.green.coeff_vector, map_smul, map_smul, smul_smul, smul_smul, greenSymbol,
     div_mul_eq_mul_div, mul_div_assoc]
 
-@[expose] def bandPotential (D d : ℝ) (u : Slice) : Slice :=
+def bandPotential (D d : ℝ) (u : Slice) : Slice :=
   D • vectorPotential (vectorMultiplier (bandSymbol (d/D)) u)
 
 theorem smooth_bandPotential (hd : 0 < d) (hD : 0 < D) (u : Slice) :

@@ -156,17 +156,17 @@ Moving along a conservative direction until some weight hits zero preserves unit
 open Finset
 variable {I J R : Type*} [Fintype I] [DecidableEq J] [Fintype R]
 
-@[expose] def Prob (g : I → J) (p : I → ℝ) : Prop :=
+def Prob (g : I → J) (p : I → ℝ) : Prop :=
   (∀ i, 0 ≤ p i) ∧ ∀ j, ∑ i with g i = j, p i = 1
 
-@[expose] def active (p : I → ℝ) : Finset I := univ.filter fun i => 0 < p i ∧ p i < 1
+def active (p : I → ℝ) : Finset I := univ.filter fun i => 0 < p i ∧ p i < 1
 
-@[expose] def mass (c : I → R → ℝ) (s : Finset I) (r : R) : ℝ := ∑ i ∈ s, |c i r|
+private def mass (c : I → R → ℝ) (s : Finset I) (r : R) : ℝ := ∑ i ∈ s, |c i r|
 
-@[expose] def protectedRows (c : I → R → ℝ) (Λ : ℝ) (s : Finset I) : Finset R :=
+private def protectedRows (c : I → R → ℝ) (Λ : ℝ) (s : Finset I) : Finset R :=
   univ.filter fun r => 2 * Λ < mass c s r
 
-@[expose] def value (c : I → R → ℝ) (p : I → ℝ) (r : R) : ℝ := ∑ i, p i * c i r
+def value (c : I → R → ℝ) (p : I → ℝ) (r : R) : ℝ := ∑ i, p i * c i r
 
 variable {g : I → J} {p : I → ℝ} {c : I → R → ℝ} {Λ : ℝ}
 
@@ -666,7 +666,7 @@ private theorem integrable_time_prefix {G : ι → ℝ → Slice}
     Finset.sum_filter]
 
 /-- Fix the terminal time t and retain the full signed sum at the intermediate time r. -/
-@[expose] def commutatorProfile (L r₀ : ℝ) (v : Velocity) (a b : ℝ) (I : Finset ι)
+private def commutatorProfile (L r₀ : ℝ) (v : Velocity) (a b : ℝ) (I : Finset ι)
     (s : ι → ℝ) (ω : ι → ℝ → ℝ) (Y : ι → ℝ → Slice) (t r : ℝ) : Slice :=
   transportedCommutator L r₀ v a b t r (prefixSolution L r₀ v a b I s ω Y r t)
 

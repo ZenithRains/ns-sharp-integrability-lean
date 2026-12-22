@@ -79,7 +79,7 @@ private theorem cutDoubleCost_layer (n : ℕ) (hi : 0 ≤ i) (hij : i < j) (hj :
 
 end
 
-@[expose] def movingCostBase (k : ℕ) :=
+def movingCostBase (k : ℕ) :=
   5/3 * transition_bound.choose * cost k +
     (1/2) * (3/4 * cost (k+1) + k * cost k)
 
@@ -111,7 +111,7 @@ private theorem movingCost_layer (n k : ℕ) :
 
 end
 
-@[expose] def cutMotionBase :=
+def cutMotionBase :=
   movingCostBase 0 + 17/32 * (movingCostBase 1 + (1/2)*densityRateMass * cost 1)
 
 private theorem cutMotionBase_nonneg : 0 ≤ cutMotionBase := by
@@ -408,7 +408,7 @@ variable {U h R : ℝ}
     (z : ↥J → OptionSpace ι) (t : ℝ) (i : GridIndex J) :=
   impulseMass (gridRadius Q d b z i) (deriv (gridAmplitude Q d b m e G z i) t)
 
-@[expose] def switchRadius (l Q : ℝ) (d : ι → ℝ) (b m : ℝ) (e G : ℝ → ℝ)
+private def switchRadius (l Q : ℝ) (d : ι → ℝ) (b m : ℝ) (e G : ℝ → ℝ)
     (z : ↥J → OptionSpace ι) (K : Hill.Kernel) (X : GridIndex J → ℝ → Vec)
     (t : ℝ) (i : GridIndex J) :=
   modulationRadius l (gridRadius Q d b z i) K (scaledWrap l (X i t))
@@ -834,7 +834,7 @@ private theorem linearForceSeries_count (hb : 1 ≤ b) (hc : 0 < C) (hp : 0 ≤ 
 variable [CriticalNS.Scale.Exponents]
 variable {K V W A : ℝ} {j : ℕ}
 
-@[expose] def linearBudget (c K A : ℝ) :=
+def linearBudget (c K A : ℝ) :=
   (cutMotionBase * refLayerScale^2 * (c^2*K) +
     3 * (2*(cutSingleCost cost * refLayerScale^2) + cutDoubleCost cost * refLayerScale^3)) * A
 
@@ -879,10 +879,10 @@ private theorem linearFactor_polynomial (hN : 2 ≤ N) (hm : 1 ≤ m N n) (c : �
   rw [linearBudget,pow_add]
   ring
 
-@[expose] def linearStressBudget (c K A C : ℝ) :=
+def linearStressBudget (c K A C : ℝ) :=
   linearBudget c K A * (22/7 * C^(-(1/4:ℝ)))
 
-@[expose] def linearForceBudget (c K A C d : ℝ) :=
+def linearForceBudget (c K A C d : ℝ) :=
   linearBudget c K A * ((22/7 * C^(-(1/4:ℝ)) + depthCost d γ₁ γ₂) / C)
 
 variable (pace : Pace)
@@ -1175,7 +1175,7 @@ private theorem advCost_split (hN : 2 ≤ N) (hb : 0 < b) (hκ : 0 < κ) (hR : �
     ((advInnerCost_nonneg n C hQ).trans hi)
     ((advOuterCost_nonneg n C hQ (loczMassCost_nonneg D ℓ P hQ hK)).trans ho) (by positivity))
 
-@[expose] def advectionBudget (A C W κ : ℝ) :=
+def advectionBudget (A C W κ : ℝ) :=
   (2*(advInnerBase C + 2*advOuterScale A C) + 8/7 * advLargeScale A) *
     W * ((κ+1)^((3:ℝ)/4) / κ)
 

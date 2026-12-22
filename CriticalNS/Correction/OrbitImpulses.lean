@@ -70,7 +70,7 @@ theorem integrable_test_tensor (D : ℝ) (hF : Integrable (tensorValue F) μ) (�
   exact (norm_inner_le_norm _ _).trans
     (mul_le_mul_of_nonneg_right ((stressTest D φ).norm_coe_le_norm x) (norm_nonneg _))
 
-@[expose] def tensorAction (D : ℝ) (μ : Measure Torus) (F : TensorField)
+private def tensorAction (D : ℝ) (μ : Measure Torus) (F : TensorField)
     (hF : Integrable (tensorValue F) μ) : Residual where
   toFun φ := ∫ x, ⟪stressTest D φ x, tensorValue F x⟫ ∂μ
   map_add' φ ψ := by
@@ -398,7 +398,7 @@ section
 
 variable {n m : ℕ} {f : Torus → ℝ} {A B C D r : ℝ} {F : ℝ → Torus → ℝ}
 
-@[expose] def spatialDiff (n : ℕ) (z y x : Index) (f : Torus → ℝ) :=
+def spatialDiff (n : ℕ) (z y x : Index) (f : Torus → ℝ) :=
   axisDiff 0 n x (axisDiff 1 n y (axisDiff 2 n z f))
 
 private theorem axisSet_three (x : Torus) (u v w : ℝ) :
@@ -453,14 +453,14 @@ private theorem mass_three (hf : SmoothScalar f) (n : ℕ) (ha : mass f ≤ A)
 
 abbrev BoxIndex := Index × Index × Index × Index
 
-@[expose] def boxIndices (n m : ℕ) : Finset BoxIndex :=
+def boxIndices (n m : ℕ) : Finset BoxIndex :=
   indices m ×ˢ indices n ×ˢ indices n ×ˢ indices n
 
-@[expose] def spatialRow (n : ℕ) (z y x : Index) : (Torus → ℝ) →ₗ[ℝ] ℝ :=
+def spatialRow (n : ℕ) (z y x : Index) : (Torus → ℝ) →ₗ[ℝ] ℝ :=
   (LinearMap.proj (0 : Torus)) ∘ₗ axisDiffLinear 0 n x ∘ₗ
     axisDiffLinear 1 n y ∘ₗ axisDiffLinear 2 n z
 
-@[expose] def boxRow (n m : ℕ) (b : BoxIndex) : (ℝ → Torus → ℝ) →ₗ[ℝ] ℝ :=
+def boxRow (n m : ℕ) (b : BoxIndex) : (ℝ → Torus → ℝ) →ₗ[ℝ] ℝ :=
   spatialRow n b.2.1 b.2.2.1 b.2.2.2 ∘ₗ
     (LinearMap.proj (R := ℝ) (φ := fun _ : ℝ => Torus → ℝ) (hi 1 m b.1) - LinearMap.proj (R := ℝ) (φ := fun _ : ℝ => Torus → ℝ) (lo 1 m b.1))
 
@@ -610,10 +610,10 @@ section
 
 variable {n m : ℕ} {f : Torus → ℝ} {A B C r z : ℝ} {F : ℝ → Torus → ℝ}
 
-@[expose] def InteriorNode (n : ℕ) (i : ℤ) : Prop :=
+private def InteriorNode (n : ℕ) (i : ℤ) : Prop :=
   i ∈ Finset.Icc 0 (2^n : ℤ) ∧ 1 ≤ point 2 n i
 
-@[expose] def samplePoint (n : ℕ) (i j k : ℤ) := project ![point 2 n i, point 2 n j, point 2 n k]
+private def samplePoint (n : ℕ) (i j k : ℤ) := project ![point 2 n i, point 2 n j, point 2 n k]
 
 private theorem reconstruct_space (hB : 0 ≤ B)
     (h : ∀ z ∈ indices n, ∀ y ∈ indices n, ∀ x ∈ indices n,
@@ -762,7 +762,7 @@ variable {I : Finset ℤ} {X : ↥I → Type}
   {F : ∀ j, X j → Index → E → ℝ → Torus → ℝ}
   {o : ℤ} {h n m : ℕ} {C : ℝ}
 
-@[expose] def blockCells (I : Finset ℤ) (o : ℤ) (z : Index) : Finset ↥I :=
+def blockCells (I : Finset ℤ) (o : ℤ) (z : Index) : Finset ↥I :=
   Finset.univ.filter fun j => (j : ℤ) ∈ block o z
 
 @[simp] theorem mem_blockCells {j : ↥I} {z : Index} :
@@ -782,7 +782,7 @@ private theorem blockCells_card (I : Finset ℤ) (o : ℤ) (z : Index) :
   simpa using Finset.card_le_univ (blockCells I o z)
 
 /-! Matrix entry already restricted to the true interval. -/
-@[expose] def columnRow (o : ℤ) (n m : ℕ) (F : ∀ j, X j → Index → E → ℝ → Torus → ℝ)
+def columnRow (o : ℤ) (n m : ℕ) (F : ∀ j, X j → Index → E → ℝ → Torus → ℝ)
     (j : ↥I) (l : X j) (z : Index) (e : E) (b : BoxIndex) : ℝ :=
   if block o z ⊆ I ∧ (j : ℤ) ∈ block o z then boxRow n m b (F j l z e) else 0
 
@@ -813,7 +813,7 @@ private theorem columnRow_mass (hr : ∀ e, 0 < r e) (hC : 0 ≤ C)
 abbrev SelectionRows (E : Type) (h n m : ℕ) :=
   ↥(indices h) × E × ↥(boxIndices n m)
 
-@[expose] def selectionMatrix (o : ℤ) (h n m : ℕ)
+def selectionMatrix (o : ℤ) (h n m : ℕ)
     (F : ∀ j, X j → Index → E → ℝ → Torus → ℝ)
     (j : ↥I) (l : X j) (q : SelectionRows E h n m) : ℝ :=
   columnRow o n m F j l q.1 q.2.1 q.2.2
@@ -866,7 +866,7 @@ private theorem simultaneous_box_selection
   rw [blockCells, Finset.sum_filter]
   simpa only [selectionMatrix, columnRow, hsub, true_and] using he
 
-@[expose] def sampleCost (h n m N : ℕ) (r : E → ℝ) (C : ℝ) (e : E) : ℝ :=
+private def sampleCost (h n m N : ℕ) (r : E → ℝ) (C : ℝ) (e : E) : ℝ :=
   reconstructionCost n m * (2 * columnBudget h n m r C) +
     samplingError n m (r e) * (N * C)
 
@@ -919,7 +919,7 @@ abbrev Feature (W : Type) := W × ↥(words 3) × Axis
 
 @[expose] def width (L : ℝ) (d : W → ℝ) (e : Feature W) := d e.1 / L
 
-@[expose] def featureColumn (o : ℤ) (L : ℝ) (d r₀ : W → ℝ) (ν τ p : ℝ) (v : Velocity)
+private def featureColumn (o : ℤ) (L : ℝ) (d r₀ : W → ℝ) (ν τ p : ℝ) (v : Velocity)
     (a b : ℝ) (s : ℤ → ℝ) (Y : ∀ j, X j → W → ℝ → Slice)
     (j : ↥I) (l : X j) (z : Index) (e : Feature W) (t : ℝ) : Torus → ℝ :=
   scaledEntry (width L d e) e.2.1 e.2.2
