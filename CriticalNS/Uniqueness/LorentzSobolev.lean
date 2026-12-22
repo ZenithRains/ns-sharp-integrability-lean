@@ -81,45 +81,42 @@ private theorem eLpNorm_convolution_le (hp : 1 ≤ p) (ht : p ≠ ∞)
       ENNReal.ofReal (∫𝕋 z, |K z|) * eLpNorm u p dx := by
   have h0 := ENNReal.toReal_pos (zero_lt_one.trans_le hp).ne' ht
   have h1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono ht hp
-  have hi : Integrable K dx := hK.integrable_of_hasCompactSupport (.of_compactSpace _)
   have hm := hu.aestronglyMeasurable
   let W (z : Torus) := ‖K z‖ₑ
   let M := ∫⁻ z, W z ∂dx
   have hW : Measurable W := hK.measurable.eNorm
   have hF : AEMeasurable
-      (fun z : Torus × Torus => W (z.1-z.2) * ‖u z.2‖ₑ ^ p.toReal) (dx.prod dx) :=
-    ((hW.comp (measurable_fst.sub measurable_snd)).aemeasurable).mul
-      ((hm.eNorm.pow_const _).comp_snd)
-  have hb (x : Torus) : ‖∫ y, K (x-y) • u y ∂dx‖ₑ ^ p.toReal ≤
-      (∫⁻ y, W (x-y) * ‖u y‖ₑ ^ p.toReal ∂dx) * M ^ (p.toReal - 1) := by
+      (fun z : Torus × Torus => W (z.1 - z.2) * ‖u z.2‖ₑ ^ p.toReal) (dx.prod dx) :=
+    (hW.comp (measurable_fst.sub measurable_snd)).aemeasurable.mul ((hm.eNorm.pow_const _).comp_snd)
+  have hb (x : Torus) : ‖∫𝕋 y, K (x - y) • u y‖ₑ ^ p.toReal ≤
+      (∫⁻ y, W (x - y) * ‖u y‖ₑ ^ p.toReal ∂dx) * M ^ (p.toReal - 1) := by
     refine (ENNReal.rpow_le_rpow (eNorm_integral_le_lintegral_eNorm _) h0.le).trans ?_
     simp_rw [eNorm_smul]
-    have hw : Measurable (fun y => W (x-y)) := hW.comp (measurable_const.sub measurable_id)
-    simpa only [lintegral_sub_left_eq_self W] using weighted_jensen hp ht hm hw
-  have hmass : ENNReal.ofReal (∫ z, |K z| ∂dx) = M := by
-    simp_rw [← Real.norm_eq_abs]
-    exact ofReal_integral_norm_eq_lintegral_eNorm hi
+    simpa only [lintegral_sub_left_eq_self W] using
+      weighted_jensen hp ht hm (K := fun y => W (x - y)) (hW.comp (measurable_const.sub measurable_id))
+  have hmass : ENNReal.ofReal (∫𝕋 z, |K z|) = M := by
+    simpa only [Real.norm_eq_abs] using
+      ofReal_integral_norm_eq_lintegral_eNorm (hK.integrable_of_hasCompactSupport (.of_compactSpace _))
   rw [← ENNReal.rpow_le_rpow_iff h0,
     eLpNorm_rpow_integral hp ht (integrable_smul_prod hK hu).integral_prod_left.aestronglyMeasurable,
     hmass, ENNReal.mul_rpow_of_nonneg _ _ h0.le, eLpNorm_rpow_integral hp ht hm]
   refine (lintegral_mono hb).trans_eq ?_
   rw [lintegral_mul_const'' _ hF.lintegral_prod_right', lintegral_lintegral_swap hF]
-  have he (y : Torus) : (∫⁻ x, W (x-y) * ‖u y‖ₑ ^ p.toReal ∂dx) =
-      M * ‖u y‖ₑ ^ p.toReal := by
-    rw [lintegral_mul_const _ (f := fun x => W (x-y)) (hW.comp (measurable_id.sub measurable_const)),
-      lintegral_sub_right_eq_self]
-  simp_rw [he]
-  have hs := ENNReal.rpow_add_of_nonneg (x := M) 1 (p.toReal-1)
-    zero_le_one (sub_nonneg.mpr h1)
-  rw [show 1+(p.toReal-1) = p.toReal by ring, ENNReal.rpow_one] at hs
-  rw [lintegral_const_mul'' M (hm.eNorm.pow_const p.toReal), mul_right_comm, ← hs]
+  simp_rw [show ∀ y : Torus, (∫⁻ x, W (x - y) * ‖u y‖ₑ ^ p.toReal ∂dx) = M * ‖u y‖ₑ ^ p.toReal from
+    fun y => by rw [lintegral_mul_const _ (f := fun x => W (x - y))
+      (hW.comp (measurable_id.sub measurable_const)), lintegral_sub_right_eq_self]]
+  have hs : M * M ^ (p.toReal - 1) = M ^ p.toReal := by
+    simpa only [ENNReal.rpow_one, add_sub_cancel] using
+      (ENNReal.rpow_add_of_nonneg (x := M) 1 (p.toReal - 1) zero_le_one (sub_nonneg.mpr h1)).symm
+  rw [lintegral_const_mul'' M (hm.eNorm.pow_const p.toReal), mul_right_comm, hs]
 
-private theorem FiniteSymbol.eLpNorm_vector_le {m : (Axis → ℤ) → ℂ} {v : Slice}
-    (hm : FiniteSymbol m) (hp : 1 ≤ p) (ht : p ≠ ∞) (hv : Integrable v dx) :
-    eLpNorm (vectorMultiplier m v) p dx ≤
-      ENNReal.ofReal (∫𝕋 z, |kernel m z|) * eLpNorm v p dx := by
-  rw [funext (hm.vector_eq_integral hv)]
-  exact eLpNorm_convolution_le hp ht hm.smooth_kernel.continuous hv
+private theorem FiniteSymbol.eLpNorm_toReal_vector_le {m : (Axis → ℤ) → ℂ} {v : Slice}
+    (hm : FiniteSymbol m) (hp : 1 ≤ p) (ht : p ≠ ∞) (hv : MemLp v p dx) :
+    ‖vectorMultiplier m v‖_{L[p]} ≤ (∫𝕋 z, |kernel m z|) * ‖v‖_{L[p]} := by
+  rw [funext (hm.vector_eq_integral (hv.integrable hp))]
+  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hv.eLpNorm_ne_top)
+    (eLpNorm_convolution_le hp ht hm.smooth_kernel.continuous (hv.integrable hp))
+  rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal (integral_nonneg fun _ => abs_nonneg _)] at h
 
 end CriticalNS.Fourier
 
@@ -141,24 +138,18 @@ variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
 def layer (μ : Measure X) (f : X → F) (q r : ℝ) :=
   μ {x | r < ‖f x‖} * ENNReal.ofReal (q * r^(q-1))
 
-private theorem integral_power (hq : 0 < q) (x : ℝ) :
-    (∫ t in (0:ℝ)..x, q * t^(q-1)) = x^q := by
-  rw [intervalIntegral.integral_const_mul,integral_rpow (Or.inl (show -1 < q-1 by linarith)),
-    sub_add_cancel,Real.zero_rpow hq.ne',sub_zero,mul_div_cancel₀ _ hq.ne']
-
 theorem layers (hf : AEStronglyMeasurable f μ) (hq : 0 < q) :
-    eLpNorm f (ENNReal.ofReal q) μ ^ q = ∫⁻ r in Ioi (0:ℝ), layer μ f q r := by
+    eLpNorm f (ENNReal.ofReal q) μ ^ q = ∫⁻ r in Ioi (0 : ℝ), layer μ f q r := by
   rw [eLpNorm_eq_eLpNorm' (ENNReal.ofReal_pos.mpr hq).ne' ENNReal.ofReal_ne_top hf,
-    ENNReal.toReal_ofReal hq.le,← lintegral_rpow_eNorm_eq_rpow_eLpNorm' hq]
+    ENNReal.toReal_ofReal hq.le, ← lintegral_rpow_eNorm_eq_rpow_eLpNorm' hq]
   have h := lintegral_comp_eq_lintegral_meas_lt_mul (f := fun x => ‖f x‖)
-    (g := fun r => q * r^(q-1)) μ (ae_of_all _ fun _ => norm_nonneg _)
-    hf.norm.aemeasurable (fun t _ => (intervalIntegral.intervalIntegrable_rpow'
-      (by linarith : -1 < q-1)).const_mul q)
-    (by
-      filter_upwards [ae_restrict_mem measurableSet_Ioi] with r (hr : 0 < r)
-      exact mul_nonneg hq.le (Real.rpow_nonneg hr.le _))
-  refine Eq.trans (lintegral_congr (fun x => ?_)) h
-  rw [integral_power hq,← ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hq.le,ofReal_norm]
+    (g := fun r => q * r ^ (q - 1)) μ (ae_of_all _ fun _ => norm_nonneg _)
+    hf.norm.aemeasurable (fun _ _ => (intervalIntegral.intervalIntegrable_rpow' (by linarith)).const_mul q)
+    (by filter_upwards [ae_restrict_mem measurableSet_Ioi] with r (hr : 0 < r); positivity)
+  refine (lintegral_congr fun x => ?_).trans h
+  rw [intervalIntegral.integral_const_mul, integral_rpow (Or.inl (by linarith)), sub_add_cancel,
+    Real.zero_rpow hq.ne', sub_zero, mul_div_cancel₀ _ hq.ne',
+    ← ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hq.le, ofReal_norm]
 
 private theorem layer_le {r : ℝ} (hμ : FiniteLevels μ f) (hr : 0 < r) (hq : 0 < q)
     (h : r^p * μ.real {x | r < ‖f x‖} ≤ A) :
@@ -174,56 +165,49 @@ private theorem layer_le {r : ℝ} (hμ : FiniteLevels μ f) (hr : 0 < r) (hq : 
     _ ≤ q * A * r ^ (q - p - 1) := by gcongr
 
 private theorem low_layers (hμ : FiniteLevels μ f) (hq : 0 < q) (hp : p < q) (hR : 0 < R) (hA : 0 ≤ A)
-    (h : ∀ r : ℝ, 0 < r → r^p * μ.real {x | r < ‖f x‖} ≤ A) :
-    (∫⁻ r in Ioc 0 R, layer μ f q r) ≤ ENNReal.ofReal (q*A*(R^(q-p)/(q-p))) := by
-  have hd := sub_pos.mpr hp
-  have he : -1 < q-p-1 := by linarith
-  have hi : IntervalIntegrable (fun r : ℝ => q*A*r^(q-p-1)) volume 0 R :=
-    (intervalIntegral.intervalIntegrable_rpow' he).const_mul _
-  refine (setLIntegral_mono' measurableSet_Ioc
-    (fun r hr => layer_le hμ hr.1 hq (h r hr.1))).trans_eq ?_
-  have hn : 0 ≤ᵐ[volume.restrict (Ioc 0 R)] (fun r : ℝ => q*A*r^(q-p-1)) := by
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with r hr
-    exact mul_nonneg (mul_nonneg hq.le hA) (Real.rpow_nonneg hr.1.le _)
-  rw [← ofReal_integral_eq_lintegral_ofReal hi.1 hn,← intervalIntegral.integral_of_le hR.le,
-    intervalIntegral.integral_const_mul,integral_rpow (Or.inl he),sub_add_cancel,
-    Real.zero_rpow hd.ne',sub_zero]
+    (h : ∀ r : ℝ, 0 < r → r ^ p * μ.real {x | r < ‖f x‖} ≤ A) :
+    (∫⁻ r in Ioc 0 R, layer μ f q r) ≤ ENNReal.ofReal (q * A * (R ^ (q - p) / (q - p))) := by
+  have he : -1 < q - p - 1 := by linarith
+  have hi := (intervalIntegral.intervalIntegrable_rpow' he (a := 0) (b := R)).const_mul (q * A)
+  refine (setLIntegral_mono' measurableSet_Ioc fun r hr => layer_le hμ hr.1 hq (h r hr.1)).trans_eq ?_
+  have hn : 0 ≤ᵐ[volume.restrict (Ioc 0 R)] fun r : ℝ => q * A * r ^ (q - p - 1) := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with r hr; have := hr.1; positivity
+  rw [← ofReal_integral_eq_lintegral_ofReal hi.1 hn, ← intervalIntegral.integral_of_le hR.le,
+    intervalIntegral.integral_const_mul, integral_rpow (Or.inl he), sub_add_cancel,
+    Real.zero_rpow (sub_pos.mpr hp).ne', sub_zero]
 
 private theorem high_layers (hμ : FiniteLevels μ f) (hq : 0 < q) (hp : q < p) (hR : 0 < R) (hB : 0 ≤ B)
-    (h : ∀ r : ℝ, 0 < r → r^p * μ.real {x | r < ‖f x‖} ≤ B) :
-    (∫⁻ r in Ioi R, layer μ f q r) ≤ ENNReal.ofReal (q*B*(R^(q-p)/(p-q))) := by
-  have he : q-p-1 < -1 := by linarith
-  have hi := (integrableOn_Ioi_rpow_of_lt he hR).const_mul (q*B)
+    (h : ∀ r : ℝ, 0 < r → r ^ p * μ.real {x | r < ‖f x‖} ≤ B) :
+    (∫⁻ r in Ioi R, layer μ f q r) ≤ ENNReal.ofReal (q * B * (R ^ (q - p) / (p - q))) := by
+  have he : q - p - 1 < -1 := by linarith
+  have hi := (integrableOn_Ioi_rpow_of_lt he hR).const_mul (q * B)
   refine (setLIntegral_mono' measurableSet_Ioi
-    (fun r hr => layer_le hμ (hR.trans hr) hq (h r (hR.trans hr)))).trans_eq ?_
-  have hn : 0 ≤ᵐ[volume.restrict (Ioi R)] (fun r : ℝ => q*B*r^(q-p-1)) := by
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
-    exact mul_nonneg (mul_nonneg hq.le hB) (Real.rpow_nonneg (hR.trans hr).le _)
-  rw [← ofReal_integral_eq_lintegral_ofReal hi hn,integral_const_mul,
-    integral_Ioi_rpow_of_lt he hR,sub_add_cancel,neg_div,← div_neg,neg_sub]
+    fun r hr => layer_le hμ (hR.trans hr) hq (h r (hR.trans hr))).trans_eq ?_
+  have hn : 0 ≤ᵐ[volume.restrict (Ioi R)] fun r : ℝ => q * B * r ^ (q - p - 1) := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr; have := hR.trans hr; positivity
+  rw [← ofReal_integral_eq_lintegral_ofReal hi hn, integral_const_mul,
+    integral_Ioi_rpow_of_lt he hR, sub_add_cancel, neg_div, ← div_neg, neg_sub]
 
 theorem norm_of_power_le {K : ℝ} (hq : 0 < q) (hK : 0 ≤ K)
     (h : eLpNorm f (ENNReal.ofReal q) μ ^ q ≤ ENNReal.ofReal K) :
     MemLp f (ENNReal.ofReal q) μ ∧ (eLpNorm f (ENNReal.ofReal q) μ).toReal ^ q ≤ K := by
   have hh := ENNReal.rpow_le_rpow h (inv_nonneg.mpr hq.le)
   rw [ENNReal.rpow_rpow_inv hq.ne'] at hh
-  have ht := ENNReal.rpow_lt_top_of_nonneg (inv_nonneg.mpr hq.le)
-    (ENNReal.ofReal_ne_top (r := K))
-  refine ⟨hh.trans_lt ht,?_⟩
+  refine ⟨hh.trans_lt (ENNReal.rpow_lt_top_of_nonneg (inv_nonneg.mpr hq.le) ENNReal.ofReal_ne_top), ?_⟩
   rw [ENNReal.toReal_rpow]
   exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top h).trans_eq (ENNReal.toReal_ofReal hK)
 
-private theorem split_power {s : ℝ} (hμ : FiniteLevels μ f) (hf : AEStronglyMeasurable f μ) (hq : 0 < q) (hp : p < q)
-    (hs : q < s) (hR : 0 < R) (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (ha : ∀ r : ℝ, 0 < r → r^p * μ.real {x | r < ‖f x‖} ≤ A)
-    (hb : ∀ r : ℝ, 0 < r → r^s * μ.real {x | r < ‖f x‖} ≤ B) :
+private theorem split_power {s : ℝ} (hμ : FiniteLevels μ f) (hf : AEStronglyMeasurable f μ)
+    (hq : 0 < q) (hp : p < q) (hs : q < s) (hR : 0 < R) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (ha : ∀ r : ℝ, 0 < r → r ^ p * μ.real {x | r < ‖f x‖} ≤ A)
+    (hb : ∀ r : ℝ, 0 < r → r ^ s * μ.real {x | r < ‖f x‖} ≤ B) :
     MemLp f (ENNReal.ofReal q) μ ∧
       (eLpNorm f (ENNReal.ofReal q) μ).toReal ^ q ≤
-        q*A*(R^(q-p)/(q-p)) + q*B*(R^(q-s)/(s-q)) := by
+        q * A * (R ^ (q - p) / (q - p)) + q * B * (R ^ (q - s) / (s - q)) := by
   have hl := sub_pos.mpr hp
   have hu := sub_pos.mpr hs
   apply norm_of_power_le hq (by positivity)
-  rw [layers hf hq,← Ioc_union_Ioi_eq_Ioi hR.le,
+  rw [layers hf hq, ← Ioc_union_Ioi_eq_Ioi hR.le,
     lintegral_union measurableSet_Ioi (Ioc_disjoint_Ioi le_rfl),
     ENNReal.ofReal_add (by positivity) (by positivity)]
   exact add_le_add (low_layers hμ hq hp hR hA ha) (high_layers hμ hq hs hR hB hb)
@@ -240,113 +224,102 @@ namespace CriticalNS.Sobolev
 
 variable {f g H : Torus → ℝ} {j : Axis}
 
-/-! Periodic interval representation on `[a, a + 1]` by integration by parts around the midpoint. -/
-private theorem interval_repr {F G : ℝ → ℝ} {a : ℝ} (hF : Continuous F) (hG : Continuous G)
-    (hd : ∀ t, HasDerivAt F (G t) t) (hp : F (a+1) = F a) :
-    (∫ t in a..a+1, F t + (t-a-1/2) * G t) = F a := by
-  have hder (t : ℝ) : HasDerivAt (fun s => (s-a-1/2)*F s) (F t + (t-a-1/2)*G t) t := by
-    simpa only [one_mul] using
-      (((hasDerivAt_id' t).sub_const a).sub_const (1/2)).fun_mul (hd t)
-  have hc : Continuous (fun t => F t + (t-a-1/2) * G t) :=
-    hF.add (((continuous_id.sub continuous_const).sub continuous_const).mul hG)
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hder t)
-    (hc.intervalIntegrable _ _), hp]
-  ring
-
+/-! Periodic interval representation on `[a, a + 1]` via midpoint integration by parts. -/
 private theorem line_bound (hf : Continuous f) (hg : Continuous g) (hH : Continuous H)
     (hd : ∀ x t, HasDerivAt (fun s => f (axisSet j x s)) (g (axisSet j x t)) t)
-    (hm : ∀ x, |f x| + 1/2 * |g x| ≤ H x) (x : Torus) :
+    (hm : ∀ x, |f x| + 1 / 2 * |g x| ≤ H x) (x : Torus) :
     |f x| ≤ ∫ y : UnitAddCircle, H (Function.update x j y) := by
-  let a := (AddCircle.equivIoc (1:ℝ) 1 (x j)).val
+  let a := (AddCircle.equivIoc (1 : ℝ) 1 (x j)).val
   have hax : axisSet j x a = x := Function.update_eq_self_iff.mpr AddCircle.coe_equivIoc
-  have hper : axisSet j x (a+1) = x := by
-    unfold axisSet
-    rw [AddCircle.coe_add, AddCircle.coe_period, add_zero]
-    exact hax
-  have hc : Continuous (axisSet j x) :=
-    continuous_const.update j (AddCircle.continuous_mk' 1)
-  let F (t : ℝ) := f (axisSet j x t)
-  let G (t : ℝ) := g (axisSet j x t)
-  have hF : Continuous F := hf.comp hc
-  have hG : Continuous G := hg.comp hc
-  have hv : Continuous (fun t => F t + (t-a-1/2) * G t) :=
-    hF.add (((continuous_id.sub continuous_const).sub continuous_const).mul hG)
-  have hr : (∫ t in a..a+1, F t + (t-a-1/2) * G t) = f x := by
-    rw [interval_repr hF hG (hd x) (by simp only [F, hax, hper])]
-    simp only [F, hax]
-  have hl : a ≤ a+1 := by linarith
+  have hper : axisSet j x (a + 1) = x := by
+    unfold axisSet; rw [AddCircle.coe_add, AddCircle.coe_period, add_zero]; exact hax
+  have hc : Continuous (axisSet j x) := continuous_const.update j (AddCircle.continuous_mk' 1)
+  have hv : Continuous (fun t => f (axisSet j x t) + (t - a - 1 / 2) * g (axisSet j x t)) :=
+    (hf.comp hc).add (((continuous_id.sub continuous_const).sub continuous_const).mul (hg.comp hc))
+  have hr : (∫ t in a..a + 1, f (axisSet j x t) + (t - a - 1 / 2) * g (axisSet j x t)) = f x := by
+    have hder (t : ℝ) : HasDerivAt (fun s => (s - a - 1 / 2) * f (axisSet j x s))
+        (f (axisSet j x t) + (t - a - 1 / 2) * g (axisSet j x t)) t := by
+      simpa only [one_mul] using (((hasDerivAt_id' t).sub_const a).sub_const (1 / 2)).fun_mul (hd x t)
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hder t)
+      (hv.intervalIntegrable _ _), hper, hax]; ring
+  have hl : a ≤ a + 1 := by linarith
   rw [← hr, ← UnitAddCircle.intervalIntegral_preimage a (fun y => H (Function.update x j y))]
   refine (intervalIntegral.abs_integral_le_integral_abs hl).trans
     (intervalIntegral.integral_mono_on hl (hv.abs.intervalIntegrable _ _)
-      ((hH.comp hc).intervalIntegrable _ _) ?_)
-  intro t ht
-  refine (abs_add_le _ _).trans (le_trans (add_le_add le_rfl ?_) (hm (axisSet j x t)))
-  rw [abs_mul]
-  exact mul_le_mul_of_nonneg_right
-    (abs_le.mpr ⟨by linarith [ht.1], by linarith [ht.2]⟩) (abs_nonneg _)
+      ((hH.comp hc).intervalIntegrable _ _) fun t ht => (abs_add_le _ _).trans <|
+        (add_le_add le_rfl (by
+          rw [abs_mul]
+          exact mul_le_mul_of_nonneg_right
+            (abs_le.mpr ⟨by linarith [ht.1], by linarith [ht.2]⟩) (abs_nonneg _))).trans
+        (hm (axisSet j x t)))
 
 /-- Axis-wise line-average bounds yield the `L^{3/2}` estimate on the 3-torus. -/
 private theorem grid_bound {E : Type*} [NormedAddCommGroup E] {u : Torus → E}
-    (hu : AEStronglyMeasurable u dx) (hH : Continuous H) (hpos : ∀ x, 0 ≤ H x)
+    (hu : Continuous u) (hH : Continuous H) (hpos : ∀ x, 0 ≤ H x)
     (hb : ∀ x j, ‖u x‖ ≤ ∫ y : UnitAddCircle, H (Function.update x j y)) :
-    eLpNorm u (3 / 2) dx ≤ ENNReal.ofReal (∫𝕋 x, H x) := by
-  have hp : Real.HolderConjugate (Fintype.card Axis : ℝ) (3/2) := by
+    ‖u‖_{L[3 / 2]} ≤ ∫𝕋 x, H x := by
+  have hp : Real.HolderConjugate (Fintype.card Axis : ℝ) (3 / 2) := by
     norm_num [Axis, Real.holderConjugate_iff]
   have hg := lintegral_prod_lintegral_pow_le
     (fun _ : Axis => (volume : Measure UnitAddCircle)) hp hH.measurable.ennreal_ofReal
   have he : Measure.pi (fun _ : Axis => (volume : Measure UnitAddCircle)) = dx := by
-    unfold dx
-    simp_rw [haar_unit_eq_volume]
+    unfold dx; simp_rw [haar_unit_eq_volume]
   rw [he, ← ofReal_integral_eq_lintegral_ofReal
     (hH.integrable_of_hasCompactSupport (.of_compactSpace _)) (ae_of_all _ hpos)] at hg
-  have hi : (∫⁻ x, ‖u x‖ₑ ^ (3 / 2 : ℝ) ∂dx) ≤
-      ENNReal.ofReal (∫ x, H x ∂dx) ^ (3/2:ℝ) := by
-    refine le_trans ?_ hg
-    refine lintegral_mono fun x => ?_
-    have hx : ‖u x‖ₑ ^ (3 / 2 : ℝ) =
-        ∏ _i : Axis, ‖u x‖ₑ ^ (1 / ((Fintype.card Axis:ℝ) - 1)) := by
-      rw [Finset.prod_const, Finset.card_univ, ← ENNReal.rpow_mul_natCast]
-      norm_num [Axis]
+  have hi : (∫⁻ x, ‖u x‖ₑ ^ (3 / 2 : ℝ) ∂dx) ≤ ENNReal.ofReal (∫𝕋 x, H x) ^ (3 / 2 : ℝ) := by
+    refine le_trans (lintegral_mono fun x => ?_) hg
+    have hx : ‖u x‖ₑ ^ (3 / 2 : ℝ) = ∏ _i : Axis, ‖u x‖ₑ ^ (1 / ((Fintype.card Axis : ℝ) - 1)) := by
+      rw [Finset.prod_const, Finset.card_univ, ← ENNReal.rpow_mul_natCast]; norm_num [Axis]
     rw [hx]
-    refine Finset.prod_le_prod fun i _ => ?_
-    refine ENNReal.rpow_le_rpow ?_ (by norm_num [Axis])
+    refine Finset.prod_le_prod fun i _ => ENNReal.rpow_le_rpow ?_ (by norm_num [Axis])
     have hc : Continuous (fun y : UnitAddCircle => H (Function.update x i y)) :=
       hH.comp (continuous_const.update i continuous_id)
     rw [← ofReal_integral_eq_lintegral_ofReal
       (hc.integrable_of_hasCompactSupport (.of_compactSpace _))
-      (ae_of_all _ (fun y => hpos (Function.update x i y))), ← ofReal_norm]
+      (ae_of_all _ fun y => hpos _), ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (hb x i)
+  refine (eLpNorm_toReal_le_iff (hu.memLp_of_hasCompactSupport (.of_compactSpace _))
+    (integral_nonneg hpos)).mpr ?_
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num)
-    (ENNReal.div_ne_top (by norm_num) (by norm_num)) hu]
+    (ENNReal.div_ne_top (by norm_num) (by norm_num)) hu.aestronglyMeasurable]
   norm_num only [ENNReal.toReal_div, ENNReal.toReal_ofNat]
-  refine (ENNReal.rpow_le_rpow hi (by norm_num : (0:ℝ) ≤ 2/3)).trans_eq ?_
-  rw [← ENNReal.rpow_mul]
-  norm_num
+  refine (ENNReal.rpow_le_rpow hi (by norm_num : (0 : ℝ) ≤ 2 / 3)).trans_eq ?_
+  rw [← ENNReal.rpow_mul]; norm_num
+
+/-- Shared `W^{1,1} ↪ L^{3/2}` reduction from an axis-wise line average of `a + ½ ∑ b_j`. -/
+private theorem grid_sum_bound {E : Type*} [NormedAddCommGroup E] {u : Torus → E}
+    {a : Torus → ℝ} {b : Axis → Torus → ℝ}
+    (hu : Continuous u) (ha : Continuous a) (hb : ∀ j, Continuous (b j))
+    (ha0 : ∀ x, 0 ≤ a x) (hb0 : ∀ j x, 0 ≤ b j x)
+    (hline : Continuous (fun x => a x + 1 / 2 * ∑ i, b i x) → ∀ x j,
+      ‖u x‖ ≤ ∫ y : UnitAddCircle,
+        (a (Function.update x j y) + 1 / 2 * ∑ i, b i (Function.update x j y))) :
+    ‖u‖_{L[3 / 2]} ≤ (∫𝕋 x, a x) + 1 / 2 * ∑ j, ∫𝕋 x, b j x := by
+  let H (x : Torus) := a x + 1 / 2 * ∑ j, b j x
+  have hsum : Continuous (fun x => ∑ j, b j x) := continuous_finsetSum _ fun j _ => hb j
+  have hH : Continuous H := ha.add (continuous_const.mul hsum)
+  have hH0 : ∀ x, 0 ≤ H x := fun x => add_nonneg (ha0 x)
+    (mul_nonneg (by norm_num) (Finset.sum_nonneg fun j _ => hb0 j x))
+  have he : (∫𝕋 x, H x) = (∫𝕋 x, a x) + 1 / 2 * ∑ j, ∫𝕋 x, b j x := by
+    unfold H
+    rw [integral_add (g := fun x => 1 / 2 * ∑ j, b j x)
+      (ha.integrable_of_hasCompactSupport (.of_compactSpace _))
+      ((continuous_const.mul hsum).integrable_of_hasCompactSupport (.of_compactSpace _)),
+      integral_const_mul, integral_finsetSum _ fun j _ =>
+        (hb j).integrable_of_hasCompactSupport (.of_compactSpace _)]
+  rw [← he]
+  exact grid_bound hu hH hH0 (hline hH)
 
 /-- First-order `W^{1,1} ↪ L^{3/2}` inequality for periodic functions with continuous directional derivatives. -/
 private theorem first_order {G : Axis → Torus → ℝ} (hf : Continuous f) (hg : ∀ j, Continuous (G j))
     (hd : ∀ j x t, HasDerivAt (fun s => f (axisSet j x s)) (G j (axisSet j x t)) t) :
-    eLpNorm f (3 / 2) dx ≤ ENNReal.ofReal
-      ((∫𝕋 x, |f x|) + 1 / 2 * ∑ j, ∫𝕋 x, |G j x|) := by
-  let H (x : Torus) := |f x| + 1/2 * ∑ j, |G j x|
-  have hsum : Continuous (fun x => ∑ j, |G j x|) :=
-    continuous_finsetSum _ fun j _ => (hg j).abs
-  have hc : Continuous H := hf.abs.add (continuous_const.mul hsum)
-  have hp : ∀ x, 0 ≤ H x := by intro x; unfold H; positivity
-  have he : (∫ x, H x ∂dx) = (∫ x, |f x| ∂dx) + 1/2 * ∑ j, ∫ x, |G j x| ∂dx := by
-    unfold H
-    rw [integral_add (g := fun x => 1/2 * ∑ j, |G j x|)
-      (hf.abs.integrable_of_hasCompactSupport (.of_compactSpace _))
-      ((continuous_const.mul hsum).integrable_of_hasCompactSupport (.of_compactSpace _)),
-      integral_const_mul, integral_finsetSum _ fun j _ =>
-        (hg j).abs.integrable_of_hasCompactSupport (.of_compactSpace _)]
-  rw [← he]
-  refine grid_bound hf.aestronglyMeasurable hc hp fun x j => ?_
+    ‖f‖_{L[3 / 2]} ≤ (∫𝕋 x, |f x|) + 1 / 2 * ∑ j, ∫𝕋 x, |G j x| := by
+  refine grid_sum_bound hf hf.abs (fun j => (hg j).abs) (fun _ => abs_nonneg _)
+    (fun _ _ => abs_nonneg _) fun hH x j => ?_
   rw [Real.norm_eq_abs]
-  refine line_bound hf (hg j) hc (hd j) (fun y => ?_) x
-  exact add_le_add le_rfl (mul_le_mul_of_nonneg_left
-    (Finset.single_le_sum (f := fun i => |G i y|) (fun _ _ => abs_nonneg _)
-      (Finset.mem_univ j)) (by norm_num))
+  refine line_bound hf (hg j) hH (hd j) (fun y => ?_) x
+  gcongr
+  exact Finset.single_le_sum (f := fun i => |G i y|) (fun _ _ => abs_nonneg _) (Finset.mem_univ j)
 
 end CriticalNS.Sobolev
 
@@ -362,38 +335,6 @@ open scoped FourierTransform
 
 variable {p : ℝ≥0∞} {u v : Slice}
 
-private theorem eLpNorm_low_sub_le {r δ L : ℝ} (hp : 1 ≤ p) (ht : p ≠ ∞) (hr : 0 < r)
-    (hu : Integrable u dx) (hv : Integrable v dx)
-    (hδ : 0 ≤ δ) (hL : 0 ≤ L) (hl : ∀ x y, ‖v y - v x‖ ≤ δ + L * flatDist x y) :
-    eLpNorm (vectorMultiplier (lowSymbol r) u - u) p dx ≤
-      (ENNReal.ofReal (∫ y, ‖𝓕⁻ lowProfile y‖) + 1) * eLpNorm (u-v) p dx +
-      ENNReal.ofReal ((∫ y, ‖𝓕⁻ lowProfile y‖) * δ +
-        (2*π*r * ∫ y, ‖y‖ * ‖𝓕⁻ lowProfile y‖) * L) := by
-  let T := vectorMultiplier (lowSymbol r)
-  have hm := finite_lowSymbol hr
-  have he : vectorMultiplier (lowSymbol r) u - u = (T (u - v) - (u-v)) + (T v - v) := by
-    unfold T
-    rw [hm.vector_sub_integrable hu hv]
-    abel
-  rw [he, add_mul, one_mul]
-  have htail := eLpNorm_le_of_ae_bound (p := p)
-    (((hm.smooth_vector v).integrable.sub hv).aestronglyMeasurable)
-    (ae_of_all _ (norm_low_sub_le_modulus hr hv hδ hL hl))
-  simp only [measure_univ, ENNReal.one_rpow, one_mul] at htail
-  have hconv : eLpNorm (T (u - v)) p dx ≤
-      ENNReal.ofReal (∫ y, ‖𝓕⁻ lowProfile y‖) * eLpNorm (u - v) p dx :=
-    (hm.eLpNorm_vector_le hp ht (hu.sub hv)).trans
-      (mul_le_mul_left (ENNReal.ofReal_le_ofReal (integral_abs_low hr)) _)
-  calc
-    eLpNorm ((T (u - v) - (u - v)) + (T v - v)) p dx
-      ≤ eLpNorm (T (u - v) - (u - v)) p dx + eLpNorm (T v - v) p dx := eLpNorm_add_le hp
-    _ ≤ (eLpNorm (T (u - v)) p dx + eLpNorm (u - v) p dx) + eLpNorm (T v - v) p dx := by
-        gcongr
-        exact eLpNorm_sub_le hp
-    _ ≤ (ENNReal.ofReal (∫ y, ‖𝓕⁻ lowProfile y‖) * eLpNorm (u - v) p dx + eLpNorm (u - v) p dx) +
-          ENNReal.ofReal ((∫ y, ‖𝓕⁻ lowProfile y‖) * δ +
-            (2 * π * r * ∫ y, ‖y‖ * ‖𝓕⁻ lowProfile y‖) * L) := by gcongr
-
 theorem strongLimit_low_lp (hp : 1 ≤ p) (ht : p ≠ ∞) (hu : MemLp u p dx)
     {r : ℕ → ℝ} (hr : ∀ n, 0 < r n) (hlim : Tendsto r atTop (𝓝 0)) :
     StrongLimit dx p (fun n => vectorMultiplier (lowSymbol (r n)) u) u := by
@@ -401,46 +342,49 @@ theorem strongLimit_low_lp (hp : 1 ≤ p) (ht : p ≠ ∞) (hu : MemLp u p dx)
   let J := ∫ y, ‖y‖ * ‖𝓕⁻ lowProfile y‖
   have hM : 0 ≤ M := integral_nonneg fun _ => norm_nonneg _
   have hJ : 0 ≤ J := integral_nonneg fun _ => by positivity
-  refine ⟨fun n => ((finite_lowSymbol (hr n)).smooth_vector u).memLp p, hu, ?_⟩
-  apply tendsto_order.2
-  refine ⟨fun a ha => .of_forall fun n => ha.trans_le bot_le, fun b hb => ?_⟩
-  obtain ⟨a,ha,hab⟩ := exists_between hb
-  have hat := (hab.trans_le le_top).ne
-  let ε := a.toReal
-  have hε : 0 < ε := ENNReal.toReal_pos ha.ne' hat
-  let δ := ε / (4*M + 2)
-  have hδ : 0 < δ := by unfold δ; positivity
-  obtain ⟨v,_,hv,hvc,hvi⟩ :=
+  have hmem (n : ℕ) : MemLp (vectorMultiplier (lowSymbol (r n)) u) p dx :=
+    ((finite_lowSymbol (hr n)).smooth_vector u).memLp p
+  refine ⟨hmem, hu, ?_⟩
+  suffices hreal : Tendsto (fun n => ‖vectorMultiplier (lowSymbol (r n)) u - u‖_{L[p]}) atTop (𝓝 0) by
+    simpa only [ENNReal.ofReal_zero, ENNReal.ofReal_toReal ((hmem _).sub hu).eLpNorm_ne_top] using
+      ENNReal.tendsto_ofReal hreal
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  let δ := ε / (4 * M + 2)
+  have hδ : 0 < δ := by positivity
+  obtain ⟨v, _, hv, hvc, hvi⟩ :=
     hu.exists_hasCompactSupport_eLpNorm_sub_le ht (ENNReal.ofReal_pos.mpr hδ).ne'
-  obtain ⟨L,hL,hl⟩ := exists_flat_modulus hvc hδ
-  have hz : Tendsto (fun n => 2*π*r n * J * L) atTop (𝓝 0) := by
-    simpa using ((hlim.const_mul (2*π)).mul_const J).mul_const L
+  have hv' : ‖u - v‖_{L[p]} ≤ δ := (eLpNorm_toReal_le_iff (hu.sub hvi) hδ.le).mpr hv
+  obtain ⟨L, hL, hl⟩ := exists_flat_modulus hvc hδ
+  have hz : Tendsto (fun n => 2 * π * r n * J * L) atTop (𝓝 0) := by
+    simpa using ((hlim.const_mul (2 * π)).mul_const J).mul_const L
   filter_upwards [hz.eventually (gt_mem_nhds (half_pos hε))] with n hn
-  have hδe : δ * (4*M + 2) = ε := div_mul_cancel₀ _ (by positivity)
-  refine (eLpNorm_low_sub_le hp ht (hr n) (hu.integrable hp)
-    (hvi.integrable hp) hδ.le hL hl).trans_lt ?_
-  refine lt_of_le_of_lt (add_le_add (mul_le_mul_right hv _) le_rfl) (lt_of_le_of_lt ?_ hab)
-  change (ENNReal.ofReal M + 1) * ENNReal.ofReal δ +
-    ENNReal.ofReal (M*δ + 2*π*r n*J*L) ≤ a
-  rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_add hM zero_le_one,
-    ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add
-      (by positivity) (by have := hr n; positivity)]
-  exact (ENNReal.ofReal_le_ofReal (show (M+1)*δ + (M*δ + 2*π*r n*J*L) ≤ ε by linarith)).trans_eq
-    (ENNReal.ofReal_toReal hat)
-
-private theorem exists_smooth_gradient_lp {g : Axis → Slice}
-    (hp : 1 ≤ p) (ht : p ≠ ∞) (hu : MemLp u p dx)
-    (hg : ∀ j, MemLp (g j) p dx) (hd : ∀ j, WeakPartial j u (g j)) :
-    ∃ Y : ℕ → Slice, (∀ n, SmoothSlice (Y n)) ∧ StrongLimit dx p Y u ∧
-      ∀ j, StrongLimit dx p (fun n => partialSlice j (Y n)) (g j) := by
-  let r (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
-  have hr n : 0 < r n := by unfold r; positivity
-  have hm n := finite_lowSymbol (hr n)
-  refine ⟨fun n => vectorMultiplier (lowSymbol (r n)) u, fun n => (hm n).smooth_vector _,
-    strongLimit_low_lp hp ht hu hr tendsto_one_div_add_atTop_nhds_zero_nat, fun j => ?_⟩
-  have he n := (hm n).vector_weakPartial (hu.integrable hp) ((hg j).integrable hp) (hd j)
-  simp_rw [he]
-  exact strongLimit_low_lp hp ht (hg j) hr tendsto_one_div_add_atTop_nhds_zero_nat
+  let T := vectorMultiplier (lowSymbol (r n))
+  have hm := finite_lowSymbol (hr n)
+  have hTuv : MemLp (T (u - v)) p dx := (hm.smooth_vector _).memLp p
+  have hTv : MemLp (T v) p dx := (hm.smooth_vector _).memLp p
+  have he : T u - u = (T (u - v) - (u - v)) + (T v - v) := by
+    unfold T; rw [hm.vector_sub_integrable (hu.integrable hp) (hvi.integrable hp)]; abel
+  have hrn := hr n
+  have htail : ‖T v - v‖_{L[p]} ≤ M * δ + 2 * π * r n * J * L :=
+    eLpNorm_toReal_le_of_ae_bound (by positivity) (hTv.sub hvi).aestronglyMeasurable
+      (ae_of_all _ fun x => by
+        simpa only [T, M, J, Pi.sub_apply, mul_assoc] using
+          norm_low_sub_le_modulus hrn (hvi.integrable hp) hδ.le hL hl x)
+  have hconv : ‖T (u - v)‖_{L[p]} ≤ M * ‖u - v‖_{L[p]} :=
+    (hm.eLpNorm_toReal_vector_le hp ht (hu.sub hvi)).trans (by gcongr; exact integral_abs_low (hr n))
+  have hbound : ‖T u - u‖_{L[p]} ≤ (M + 1) * ‖u - v‖_{L[p]} + (M * δ + 2 * π * r n * J * L) :=
+    calc
+      ‖T u - u‖_{L[p]} = ‖(T (u - v) - (u - v)) + (T v - v)‖_{L[p]} := by rw [he]
+      _ ≤ ‖T (u - v) - (u - v)‖_{L[p]} + ‖T v - v‖_{L[p]} :=
+          eLpNorm_toReal_add_le (hTuv.sub (hu.sub hvi)) (hTv.sub hvi) hp
+      _ ≤ (‖T (u - v)‖_{L[p]} + ‖u - v‖_{L[p]}) + ‖T v - v‖_{L[p]} := by
+          gcongr; exact eLpNorm_toReal_sub_le hTuv (hu.sub hvi) hp
+      _ ≤ (M * ‖u - v‖_{L[p]} + ‖u - v‖_{L[p]}) + (M * δ + 2 * π * r n * J * L) := by gcongr
+      _ = _ := by ring
+  have hδe : δ * (4 * M + 2) = ε := div_mul_cancel₀ _ (by positivity)
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg eLpNorm_toReal_nonneg]
+  nlinarith
 
 private theorem gradient_limit {q c : ℝ≥0∞} {g : Axis → Slice}
     (hp : 1 ≤ p) (ht : p ≠ ∞) (hc : c ≠ ∞) (hu : MemLp u p dx)
@@ -449,15 +393,23 @@ private theorem gradient_limit {q c : ℝ≥0∞} {g : Axis → Slice}
       eLpNorm v p dx + c * ∑ j, eLpNorm (partialSlice j v) p dx) :
     eLpNorm u q dx ≤ eLpNorm u p dx + c * ∑ j, eLpNorm (g j) p dx := by
   let : Fact (1 ≤ p) := ⟨hp⟩
-  obtain ⟨Y,hY,hf,hg'⟩ := exists_smooth_gradient_lp hp ht hu hg hd
-  have hf' := hf.tendsto.eNorm
-  simp only [Lp.eNorm_toLp] at hf'
+  let r (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
+  have hr n : 0 < r n := by unfold r; positivity
+  have hm n := finite_lowSymbol (hr n)
+  let Y (n : ℕ) : Slice := vectorMultiplier (lowSymbol (r n)) u
+  have hf : StrongLimit dx p Y u :=
+    strongLimit_low_lp hp ht hu hr tendsto_one_div_add_atTop_nhds_zero_nat
+  have hg' (j : Axis) : StrongLimit dx p (fun n => partialSlice j (Y n)) (g j) := by
+    simp_rw [show ∀ n, partialSlice j (Y n) = vectorMultiplier (lowSymbol (r n)) (g j) from fun n =>
+      (hm n).vector_weakPartial (hu.integrable hp) ((hg j).integrable hp) (hd j)]
+    exact strongLimit_low_lp hp ht (hg j) hr tendsto_one_div_add_atTop_nhds_zero_nat
+  have hf' : Tendsto (fun n => eLpNorm (Y n) p dx) atTop (𝓝 (eLpNorm u p dx)) := by
+    simpa only [Lp.eNorm_toLp] using hf.tendsto.eNorm
   have hl : Tendsto (fun n => ∑ j, eLpNorm (partialSlice j (Y n)) p dx)
-      atTop (𝓝 (∑ j, eLpNorm (g j) p dx)) := by
-    refine tendsto_finsetSum _ fun j _ => ?_
-    simpa only [Lp.eNorm_toLp] using (hg' j).tendsto.eNorm
+      atTop (𝓝 (∑ j, eLpNorm (g j) p dx)) :=
+    tendsto_finsetSum _ fun j _ => by simpa only [Lp.eNorm_toLp] using (hg' j).tendsto.eNorm
   exact ((hf.eLpNorm_le_liminf (zero_lt_one.trans_le hp).ne' q).trans
-    (liminf_le_liminf (.of_forall fun n => hs _ (hY n)))).trans_eq
+    (liminf_le_liminf (.of_forall fun n => hs _ ((hm n).smooth_vector _)))).trans_eq
       (hf'.add (ENNReal.Tendsto.const_mul (a := c) hl (.inr hc))).liminf_eq
 
 end CriticalNS.Fourier
@@ -473,60 +425,52 @@ Marcinkiewicz-style interpolation by splitting at the crossover threshold of two
 variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
     {μ : Measure X} {f : X → F} {p q s A B : ℝ}
 
-private theorem balance_low (hp : p < s) (hA : 0 < A) (hB : 0 < B) :
-    A * ((B/A)^((s-p)⁻¹))^(q-p) = A^((s-q)/(s-p))*B^((q-p)/(s-p)) := by
-  have h := (sub_pos.mpr hp).ne'
-  rw [← Real.rpow_mul (by positivity),show (s-p)⁻¹ * (q-p) = (q-p)/(s-p) by ring,
-    Real.div_rpow hB.le hA.le,
-    show (s-q)/(s-p) = 1-(q-p)/(s-p) by field_simp; ring,
-    Real.rpow_sub hA,Real.rpow_one]
-  ring
-
-private theorem balance_high (hp : p < s) (hA : 0 < A) (hB : 0 < B) :
-    B * ((B/A)^((s-p)⁻¹))^(q-s) = A^((s-q)/(s-p))*B^((q-p)/(s-p)) := by
-  have h := (sub_pos.mpr hp).ne'
-  rw [← Real.rpow_mul (by positivity),show (s-p)⁻¹ * (q-s) = -((s-q)/(s-p)) by ring,
-    Real.rpow_neg (by positivity),Real.div_rpow hB.le hA.le,
-    show (q-p)/(s-p) = 1-(s-q)/(s-p) by field_simp; ring,
-    Real.rpow_sub hB,Real.rpow_one, inv_div]
-  ring
+private theorem balance_pow {a b x y : ℝ} (ha : 0 < a) (hb : 0 < b) (hxy : x + y = 1) :
+    a * (b / a) ^ y = a ^ x * b ^ y := by
+  rw [Real.div_rpow hb.le ha.le, show x = 1 - y by linarith, Real.rpow_sub ha, Real.rpow_one]; ring
 
 private theorem balanced_power (hμ : FiniteLevels μ f) (hf : AEStronglyMeasurable f μ) (hq : 0 < q)
     (hp : p < q) (hs : q < s) (hA : 0 < A) (hB : 0 < B)
-    (ha : ∀ r : ℝ, 0 < r → r^p * μ.real {x | r < ‖f x‖} ≤ A)
-    (hb : ∀ r : ℝ, 0 < r → r^s * μ.real {x | r < ‖f x‖} ≤ B) :
+    (ha : ∀ r : ℝ, 0 < r → r ^ p * μ.real {x | r < ‖f x‖} ≤ A)
+    (hb : ∀ r : ℝ, 0 < r → r ^ s * μ.real {x | r < ‖f x‖} ≤ B) :
     MemLp f (ENNReal.ofReal q) μ ∧
       (eLpNorm f (ENNReal.ofReal q) μ).toReal ^ q ≤
-        (q/(q-p)+q/(s-q))*A^((s-q)/(s-p))*B^((q-p)/(s-p)) := by
-  let R := (B/A)^((s-p)⁻¹)
-  obtain ⟨hm,hh⟩ := split_power hμ hf hq hp hs (R := R) (by unfold R; positivity) hA.le hB.le ha hb
-  refine ⟨hm,hh.trans_eq ?_⟩
+        (q / (q - p) + q / (s - q)) * A ^ ((s - q) / (s - p)) * B ^ ((q - p) / (s - p)) := by
+  have hps : s - p ≠ 0 := (sub_pos.mpr (hp.trans hs)).ne'
+  have hsum : (s - q) / (s - p) + (q - p) / (s - p) = 1 := by field_simp; ring
+  let R := (B / A) ^ ((s - p)⁻¹)
+  obtain ⟨hm, hh⟩ := split_power hμ hf hq hp hs (R := R) (by positivity) hA.le hB.le ha hb
+  refine ⟨hm, hh.trans_eq ?_⟩
+  have hlow : A * R ^ (q - p) = A ^ ((s - q) / (s - p)) * B ^ ((q - p) / (s - p)) := by
+    rw [show R ^ (q - p) = (B / A) ^ ((q - p) / (s - p)) by
+      rw [← Real.rpow_mul (by positivity)]; ring_nf]
+    exact balance_pow hA hB hsum
+  have hhigh : B * R ^ (q - s) = A ^ ((s - q) / (s - p)) * B ^ ((q - p) / (s - p)) := by
+    rw [show R ^ (q - s) = (A / B) ^ ((s - q) / (s - p)) by
+      rw [← Real.rpow_mul (by positivity), show (s - p)⁻¹ * (q - s) = -((s - q) / (s - p)) by ring,
+        Real.rpow_neg (by positivity), ← Real.inv_rpow (by positivity), inv_div]]
+    rw [balance_pow hB hA (x := (q - p) / (s - p)) (by linarith), mul_comm]
   calc
-    _ = q/(q-p)*(A*R^(q-p)) + q/(s-q)*(B*R^(q-s)) := by ring
-    _ = _ := by
-      unfold R
-      rw [balance_low (hp.trans hs) hA hB, balance_high (hp.trans hs) hA hB]
-      ring
+    _ = q / (q - p) * (A * R ^ (q - p)) + q / (s - q) * (B * R ^ (q - s)) := by ring
+    _ = _ := by rw [hlow, hhigh]; ring
 
 theorem weak_power (hμ : FiniteLevels μ f) (hf : AEStronglyMeasurable f μ) (hq : 0 < q)
     (hp : p < q) (hs : q < s) (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (ha : ∀ r : ℝ, 0 < r → r^p * μ.real {x | r < ‖f x‖} ≤ A)
-    (hb : ∀ r : ℝ, 0 < r → r^s * μ.real {x | r < ‖f x‖} ≤ B) :
+    (ha : ∀ r : ℝ, 0 < r → r ^ p * μ.real {x | r < ‖f x‖} ≤ A)
+    (hb : ∀ r : ℝ, 0 < r → r ^ s * μ.real {x | r < ‖f x‖} ≤ B) :
     MemLp f (ENNReal.ofReal q) μ ∧
       (eLpNorm f (ENNReal.ofReal q) μ).toReal ^ q ≤
-        (q/(q-p)+q/(s-q))*A^((s-q)/(s-p))*B^((q-p)/(s-p)) := by
-  refine ⟨(split_power hμ hf hq hp hs zero_lt_one hA hB ha hb).1,?_⟩
+        (q / (q - p) + q / (s - q)) * A ^ ((s - q) / (s - p)) * B ^ ((q - p) / (s - p)) := by
+  refine ⟨(split_power hμ hf hq hp hs zero_lt_one hA hB ha hb).1, ?_⟩
   have h₁ := (div_pos (sub_pos.mpr hs) (sub_pos.mpr (hp.trans hs))).le
   have h₂ := (div_pos (sub_pos.mpr hp) (sub_pos.mpr (hp.trans hs))).le
   have ht : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
   have hlim := (((ht.const_add A).rpow_const (Or.inr h₁)).const_mul
-    (q/(q-p)+q/(s-q))).mul ((ht.const_add B).rpow_const (Or.inr h₂))
+    (q / (q - p) + q / (s - q))).mul ((ht.const_add B).rpow_const (Or.inr h₂))
   simp only [add_zero] at hlim
   apply ge_of_tendsto hlim
-  filter_upwards [self_mem_nhdsWithin] with t ht'
-  have ht₀ : 0 < t := ht'
-  exact (balanced_power hμ hf hq hp hs (add_pos_of_nonneg_of_pos hA ht₀)
-    (add_pos_of_nonneg_of_pos hB ht₀)
+  filter_upwards [self_mem_nhdsWithin] with t (ht₀ : 0 < t)
+  exact (balanced_power hμ hf hq hp hs (by linarith) (by linarith)
     (fun r hr => (ha r hr).trans (le_add_of_nonneg_right ht₀.le))
     (fun r hr => (hb r hr).trans (le_add_of_nonneg_right ht₀.le))).2
 
@@ -546,50 +490,24 @@ private theorem hasDerivAt_axis_slice (hu : SmoothSlice u) (j : Axis) (x : Torus
     HasDerivAt (fun s => u (axisSet j x s)) (partialSlice j u (axisSet j x t)) t :=
   hasDerivAt_vec fun i => hasDerivAt_axisSet (hu i) j x t
 
-private theorem vector_grid (hu : SmoothSlice u) :
-    eLpNorm u (3 / 2) dx ≤ ENNReal.ofReal
-      ((∫𝕋 x, ‖u x‖) + 1 / 2 * ∑ j, ∫𝕋 x, ‖partialSlice j u x‖) := by
-  let H (x : Torus) := ‖u x‖ + 1/2 * ∑ j, ‖partialSlice j u x‖
-  have hsum : Continuous (fun x => ∑ j, ‖partialSlice j u x‖) :=
-    continuous_finsetSum _ fun j _ => (smooth_partialSlice hu j).continuous.norm
-  have hc : Continuous H := hu.continuous.norm.add (continuous_const.mul hsum)
-  have hp : ∀ x, 0 ≤ H x := by intro x; unfold H; positivity
-  have he : (∫ x, H x ∂dx) = (∫ x, ‖u x‖ ∂dx) +
-      1/2 * ∑ j, ∫ x, ‖partialSlice j u x‖ ∂dx := by
-    unfold H
-    rw [integral_add (g := fun x => 1/2 * ∑ j, ‖partialSlice j u x‖)
-      hu.integrable.norm ((continuous_const.mul hsum).integrable_of_hasCompactSupport (.of_compactSpace _)),
-      integral_const_mul, integral_finsetSum _ fun j _ => (smooth_partialSlice hu j).integrable.norm]
-  rw [← he]
-  refine grid_bound hu.continuous.aestronglyMeasurable hc hp fun x j => ?_
-  obtain ⟨ℓ,hℓ,heq⟩ := exists_dual_vector'' ℝ (u x)
-  have hnorm (z : Vec) : |ℓ z| ≤ ‖z‖ := by
-    rw [← Real.norm_eq_abs]
-    exact (ℓ.le_opNorm z).trans ((mul_le_mul_of_nonneg_right hℓ (norm_nonneg _)).trans_eq
-      (one_mul _))
-  have hb : ∀ y, |ℓ (u y)| + 1/2 * |ℓ (partialSlice j u y)| ≤ H y := fun y =>
-    add_le_add (hnorm _) (mul_le_mul_of_nonneg_left ((hnorm _).trans
-      (Finset.single_le_sum (f := fun i => ‖partialSlice i u y‖) (fun _ _ => norm_nonneg _)
-        (Finset.mem_univ j))) (by norm_num))
-  have hl := line_bound (j := j) (ℓ.continuous.comp hu.continuous)
-    (ℓ.continuous.comp (smooth_partialSlice hu j).continuous) hc
-    (fun y t => ℓ.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_axis_slice hu j y t)) hb x
-  simpa [heq] using hl
-
 private theorem smooth_one (hu : SmoothSlice u) :
-    eLpNorm u (3 / 2) dx ≤ eLpNorm u 1 dx + (1/2) * ∑ j, eLpNorm (partialSlice j u) 1 dx := by
-  refine (vector_grid hu).trans_eq ?_
-  have h0 j : 0 ≤ ∫ x, ‖partialSlice j u x‖ ∂dx := integral_nonneg fun _ => norm_nonneg _
-  have he j : ENNReal.ofReal (∫ x, ‖partialSlice j u x‖ ∂dx) = eLpNorm (partialSlice j u) 1 dx :=
-    (ofReal_integral_norm_eq_lintegral_eNorm (smooth_partialSlice hu j).integrable).trans
-      (eLpNorm_one_eq_lintegral_eNorm (smooth_partialSlice hu j).integrable.aestronglyMeasurable).symm
-  rw [ENNReal.ofReal_add (integral_nonneg fun _ => norm_nonneg _) (mul_nonneg (by norm_num)
-      (Finset.sum_nonneg fun j _ => h0 j)), ENNReal.ofReal_mul (by norm_num),
-    ENNReal.ofReal_sum_of_nonneg (fun j _ => h0 j),
-    ofReal_integral_norm_eq_lintegral_eNorm hu.integrable,
-    ← eLpNorm_one_eq_lintegral_eNorm hu.integrable.aestronglyMeasurable]
-  simp_rw [he]
-  norm_num [ENNReal.ofReal_div_of_pos]
+    ‖u‖_{L[3 / 2]} ≤ ‖u‖_{L[1]} + 1 / 2 * ∑ j, ‖partialSlice j u‖_{L[1]} := by
+  rw [eLpNorm_one_toReal_eq_integral hu.integrable]
+  simp_rw [eLpNorm_one_toReal_eq_integral (smooth_partialSlice hu _).integrable]
+  refine grid_sum_bound hu.continuous hu.continuous.norm
+    (fun j => (smooth_partialSlice hu j).continuous.norm) (fun _ => norm_nonneg _)
+    (fun _ _ => norm_nonneg _) fun hH x j => ?_
+  obtain ⟨ℓ, hℓ, heq⟩ := exists_dual_vector'' ℝ (u x)
+  have hnorm (z : Vec) : |ℓ z| ≤ ‖z‖ := by
+    rw [← Real.norm_eq_abs]; exact (ℓ.le_opNorm z).trans (by nlinarith [norm_nonneg z])
+  simpa [heq] using line_bound (j := j) (ℓ.continuous.comp hu.continuous)
+    (ℓ.continuous.comp (smooth_partialSlice hu j).continuous) hH
+    (fun y t => ℓ.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_axis_slice hu j y t))
+    (fun y => by
+      gcongr
+      · exact hnorm _
+      · exact (hnorm _).trans (Finset.single_le_sum (f := fun i => ‖partialSlice i u y‖)
+          (fun _ _ => norm_nonneg _) (Finset.mem_univ j))) x
 
 variable {p q a s c : ℝ}
 
@@ -597,30 +515,26 @@ private theorem power_holder {v : Slice} {g : Torus → ℝ}
     (ha : 1 < a) (hc : 0 ≤ c) (hsp : Real.HolderConjugate s p)
     (hsq : s * (a - 1) = q) (hu : SmoothSlice u) (hv : SmoothSlice v)
     (hg : Continuous g) (hb : ∀ x, |g x| ≤ c * ‖u x‖ ^ (a - 1) * ‖v x‖) :
-    ENNReal.ofReal (∫𝕋 x, |g x|) ≤
-      ENNReal.ofReal c * (eLpNorm u (ENNReal.ofReal q) dx ^ (a - 1) *
-        eLpNorm v (ENNReal.ofReal p) dx) := by
-  have ha' : 0 < a-1 := sub_pos.mpr ha
-  let F (x : Torus) := ‖u x‖ ^ (a-1)
-  have hf : Continuous F := hu.continuous.norm.rpow_const fun _ => .inr ha'.le
-  have hi : Integrable g dx := hg.integrable_of_hasCompactSupport (.of_compactSpace _)
-  simp_rw [← Real.norm_eq_abs]
-  rw [ofReal_integral_norm_eq_lintegral_eNorm hi,
-    ← eLpNorm_one_eq_lintegral_eNorm hi.aestronglyMeasurable]
-  refine (eLpNorm_mono (g := c • (F • v)) hi.aestronglyMeasurable ?_).trans ?_
-  · intro x
-    change ‖g x‖ ≤ ‖c • (F x • v x)‖
-    rw [norm_smul, norm_smul, Real.norm_of_nonneg hc,
-      Real.norm_of_nonneg (show 0 ≤ F x by unfold F; positivity), ← mul_assoc, Real.norm_eq_abs]
-    exact hb x
-  rw [eLpNorm_const_smul, ← ofReal_norm, Real.norm_of_nonneg hc]
-  have hp : ENNReal.HolderConjugate (ENNReal.ofReal s) (ENNReal.ofReal p) := by
+    (∫𝕋 x, |g x|) ≤ c * (‖u‖_{L[ENNReal.ofReal q]} ^ (a - 1) * ‖v‖_{L[ENNReal.ofReal p]}) := by
+  have ha' : 0 < a - 1 := sub_pos.mpr ha
+  let _ : ENNReal.HolderConjugate (ENNReal.ofReal s) (ENNReal.ofReal p) := by
     simpa using hsp.ennrealOfReal
-  refine mul_le_mul_right ((eLpNorm_smul_le_mul_eLpNorm (p := ENNReal.ofReal s)
-    (q := ENNReal.ofReal p) hf.aestronglyMeasurable hv.continuous.aestronglyMeasurable).trans_eq ?_) _
-  unfold F
-  rw [eLpNorm_norm_rpow u hu.continuous.aestronglyMeasurable ha',
-    ← ENNReal.ofReal_mul hsp.pos.le, hsq]
+  let F (x : Torus) := ‖u x‖ ^ (a - 1)
+  have hF : MemLp F (ENNReal.ofReal s) dx :=
+    (hu.continuous.norm.rpow_const fun _ => .inr ha'.le).memLp_of_hasCompactSupport (.of_compactSpace _)
+  have hF_norm : ‖F‖_{L[ENNReal.ofReal s]} = ‖u‖_{L[ENNReal.ofReal q]} ^ (a - 1) := by
+    rw [show eLpNorm F (ENNReal.ofReal s) dx = eLpNorm u (ENNReal.ofReal q) dx ^ (a - 1) by
+      rw [eLpNorm_norm_rpow u hu.continuous.aestronglyMeasurable ha',
+        ← ENNReal.ofReal_mul hsp.pos.le, hsq], ENNReal.toReal_rpow]
+  calc
+    (∫𝕋 x, |g x|) ≤ ∫𝕋 x, c * (‖F x‖ * ‖v x‖) :=
+      integral_mono (hg.abs.integrable_of_hasCompactSupport (.of_compactSpace _))
+        ((hF.norm.integrable_mul (hv.memLp (ENNReal.ofReal p)).norm).const_mul c) fun x => by
+          rw [Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _), ← mul_assoc]; exact hb x
+    _ = c * ∫𝕋 x, ‖F x‖ * ‖v x‖ := integral_const_mul c _
+    _ ≤ c * (‖F‖_{L[ENNReal.ofReal s]} * ‖v‖_{L[ENNReal.ofReal p]}) := by
+        gcongr; exact integral_norm_mul_le_eLpNorm_holder hF (hv.memLp (ENNReal.ofReal p))
+    _ = c * (‖u‖_{L[ENNReal.ofReal q]} ^ (a - 1) * ‖v‖_{L[ENNReal.ofReal p]}) := by rw [hF_norm]
 
 private def powerDerivative (a : ℝ) (u : Slice) (j : Axis) (x : Torus) : ℝ :=
   fderiv ℝ (fun w : Vec => ‖w‖ ^ a) (u x) (partialSlice j u x)
@@ -631,77 +545,72 @@ private theorem powerDerivative_continuous (ha : 1 < a) (hu : SmoothSlice u) (j 
     hu.continuous).clm_apply (smooth_partialSlice hu j).continuous
 
 private theorem powerDerivative_bound (ha : 1 < a) (u : Slice) (j : Axis) (x : Torus) :
-    |powerDerivative a u j x| ≤ a * ‖u x‖ ^ (a-1) * ‖partialSlice j u x‖ := by
+    |powerDerivative a u j x| ≤ a * ‖u x‖ ^ (a - 1) * ‖partialSlice j u x‖ := by
   rw [← norm_fderiv_norm_id_rpow (u x) ha, ← Real.norm_eq_abs]
   exact ContinuousLinearMap.le_opNorm _ _
 
 private theorem power_grid (ha : 1 < a) (hqa : 3 / 2 * a = q) (hu : SmoothSlice u) :
-    eLpNorm u (ENNReal.ofReal q) dx ^ a ≤ ENNReal.ofReal (∫𝕋 x, |‖u x‖ ^ a|) +
-      ENNReal.ofReal (1 / 2) * ∑ j, ENNReal.ofReal (∫𝕋 x, |powerDerivative a u j x|) := by
+    ‖u‖_{L[ENNReal.ofReal q]} ^ a ≤
+      (∫𝕋 x, |‖u x‖ ^ a|) + 1 / 2 * ∑ j, ∫𝕋 x, |powerDerivative a u j x| := by
   have ha' := zero_lt_one.trans ha
   have hf : Continuous (fun x => ‖u x‖ ^ a) := hu.continuous.norm.rpow_const fun _ => .inr ha'.le
-  have hd (j : Axis) (x : Torus) (t : ℝ) :
-      HasDerivAt (fun s => ‖u (axisSet j x s)‖ ^ a) (powerDerivative a u j (axisSet j x t)) t :=
+  have h := first_order hf (powerDerivative_continuous ha hu) fun j x t =>
     ((differentiable_norm_rpow ha _).hasFDerivAt).comp_hasDerivAt t (hasDerivAt_axis_slice hu j x t)
-  have hg := first_order hf (powerDerivative_continuous ha hu) hd
-  have h0 j : 0 ≤ ∫ x, |powerDerivative a u j x| ∂dx := integral_nonneg fun _ => abs_nonneg _
-  have h3 : (3/2 : ℝ≥0∞) = ENNReal.ofReal (3/2) := by norm_num [ENNReal.ofReal_div_of_pos]
-  rw [eLpNorm_norm_rpow u hu.continuous.aestronglyMeasurable ha', h3,
-    ← ENNReal.ofReal_mul (by norm_num), hqa, ENNReal.ofReal_add
-      (integral_nonneg fun _ => abs_nonneg _) (mul_nonneg (by norm_num)
-        (Finset.sum_nonneg fun j _ => h0 j)), ENNReal.ofReal_mul (by norm_num),
-    ENNReal.ofReal_sum_of_nonneg (fun j _ => h0 j)] at hg
-  exact hg
+  have h3 : (3 / 2 : ℝ≥0∞) = ENNReal.ofReal (3 / 2) := by norm_num [ENNReal.ofReal_div_of_pos]
+  rwa [eLpNorm_norm_rpow u hu.continuous.aestronglyMeasurable ha', h3,
+    ← ENNReal.ofReal_mul (by norm_num), hqa, ← ENNReal.toReal_rpow] at h
 
 private theorem smooth_power (ha : 1 < a) (hsp : Real.HolderConjugate s p)
-    (hsq : s * (a-1) = q) (hqa : 3/2*a = q) (hu : SmoothSlice u) :
-    eLpNorm u (ENNReal.ofReal q) dx ≤ eLpNorm u (ENNReal.ofReal p) dx +
-      ENNReal.ofReal (a/2) * ∑ j, eLpNorm (partialSlice j u) (ENNReal.ofReal p) dx := by
-  let U := eLpNorm u (ENNReal.ofReal q) dx
-  by_cases hz : U = 0
-  · rw [show eLpNorm u (ENNReal.ofReal q) dx = 0 from hz]
-    exact bot_le
+    (hsq : s * (a - 1) = q) (hqa : 3 / 2 * a = q) (hu : SmoothSlice u) :
+    ‖u‖_{L[ENNReal.ofReal q]} ≤ ‖u‖_{L[ENNReal.ofReal p]} +
+      (a / 2) * ∑ j, ‖partialSlice j u‖_{L[ENNReal.ofReal p]} := by
+  let U := ‖u‖_{L[ENNReal.ofReal q]}
+  rcases (eLpNorm_toReal_nonneg : 0 ≤ U).eq_or_lt with hz | hpos
+  · rw [← hz]; positivity
   have ha' := zero_lt_one.trans ha
-  have h1 : 0 < a-1 := sub_pos.mpr ha
-  have h₀ : U ^ (a-1) ≠ 0 := (ENNReal.rpow_pos_of_nonneg (pos_of_ne_zero hz) h1.le).ne'
-  have htop : U ^ (a-1) ≠ ∞ :=
-    ENNReal.rpow_ne_top_of_nonneg h1.le (hu.memLp _).eLpNorm_ne_top
   have hlow := power_holder (c := 1) ha zero_le_one hsp hsq hu hu
-    (hu.continuous.norm.rpow_const fun _ => .inr ha'.le)
-    (fun x => by
-      rw [abs_of_nonneg (by positivity), one_mul, ← Real.rpow_add_one' (by positivity)
-        (by linarith : a-1+1 ≠ 0), sub_add_cancel])
-  rw [ENNReal.ofReal_one, one_mul] at hlow
+    (hu.continuous.norm.rpow_const fun _ => .inr ha'.le) fun x => by
+      rw [abs_of_nonneg (by positivity), one_mul,
+        ← Real.rpow_add_one' (by positivity) (by linarith : a - 1 + 1 ≠ 0), sub_add_cancel]
   have hg j := power_holder ha ha'.le hsp hsq hu (smooth_partialSlice hu j)
     (powerDerivative_continuous ha hu j) (powerDerivative_bound ha u j)
-  refine (ENNReal.mul_le_mul_iff_right h₀ htop).mp ?_
-  change U ^ (a-1) * U ≤ _
-  have he : U ^ (a-1) * U = U ^ a := by
-    simpa only [sub_add_cancel, ENNReal.rpow_one] using
-      (ENNReal.rpow_add_of_nonneg (x := U) (a-1) 1 h1.le zero_le_one).symm
-  rw [he, mul_add]
-  refine ((power_grid ha hqa hu).trans (add_le_add hlow
-    (mul_le_mul_right (Finset.sum_le_sum (fun j _ => hg j)) _))).trans_eq ?_
-  rw [← Finset.mul_sum, ← Finset.mul_sum, ← mul_assoc (ENNReal.ofReal (1/2)), ← ENNReal.ofReal_mul (by norm_num)]
-  rw [show 1/2*a = a/2 by ring]
-  exact congrArg (_ + ·) (mul_left_comm _ _ _)
+  apply le_of_mul_le_mul_left _ (Real.rpow_pos_of_pos hpos (a - 1))
+  calc
+    U ^ (a - 1) * U = U ^ a := by rw [← Real.rpow_add_one hpos.ne', sub_add_cancel]
+    _ ≤ (∫𝕋 x, |‖u x‖ ^ a|) + 1 / 2 * ∑ j, ∫𝕋 x, |powerDerivative a u j x| :=
+        power_grid ha hqa hu
+    _ ≤ 1 * (U ^ (a - 1) * ‖u‖_{L[ENNReal.ofReal p]}) +
+          1 / 2 * ∑ j, a * (U ^ (a - 1) * ‖partialSlice j u‖_{L[ENNReal.ofReal p]}) := by
+        gcongr with j; exact hg j
+    _ = U ^ (a - 1) * (‖u‖_{L[ENNReal.ofReal p]} +
+          (a / 2) * ∑ j, ‖partialSlice j u‖_{L[ENNReal.ofReal p]}) := by
+        rw [← Finset.mul_sum, ← Finset.mul_sum]; ring
 
 private theorem smooth_embedding (hp : 1 ≤ p) (ht : p < 3) (hu : SmoothSlice u) :
-    eLpNorm u (ENNReal.ofReal (3*p/(3-p))) dx ≤ eLpNorm u (ENNReal.ofReal p) dx +
-      ENNReal.ofReal (p/(3-p)) * ∑ j, eLpNorm (partialSlice j u) (ENNReal.ofReal p) dx := by
-  rcases hp.eq_or_lt with rfl | hp'
-  · simpa only [one_mul, mul_one, show (3:ℝ)-1 = 2 by norm_num,
-      ENNReal.ofReal_div_of_pos (by norm_num : (0:ℝ)<2), ENNReal.ofReal_ofNat,
-      ENNReal.ofReal_one] using smooth_one hu
-  have h₀ := sub_pos.mpr ht
-  have h₁ := sub_pos.mpr hp'
-  have hsp := (Real.holderConjugate_iff_eq_conjExponent hp').mpr
-      (rfl : p/(p-1) = _)
-  have ha : 1 < 2*p/(3-p) := by rw [lt_div_iff₀ h₀]; linarith
-  have hsq : p/(p-1) * (2*p/(3-p)-1) = 3*p/(3-p) := by field_simp; ring
-  have hqa : 3/2 * (2*p/(3-p)) = 3*p/(3-p) := by ring
-  simpa only [show 2*p/(3-p)/2 = p/(3-p) by ring] using
-    smooth_power ha hsp.symm hsq hqa hu
+    eLpNorm u (ENNReal.ofReal (3 * p / (3 - p))) dx ≤ eLpNorm u (ENNReal.ofReal p) dx +
+      ENNReal.ofReal (p / (3 - p)) * ∑ j, eLpNorm (partialSlice j u) (ENNReal.ofReal p) dx := by
+  have hreal : ‖u‖_{L[ENNReal.ofReal (3 * p / (3 - p))]} ≤ ‖u‖_{L[ENNReal.ofReal p]} +
+      (p / (3 - p)) * ∑ j, ‖partialSlice j u‖_{L[ENNReal.ofReal p]} := by
+    rcases hp.eq_or_lt with rfl | hp'
+    · simpa only [one_mul, mul_one, show (3 : ℝ) - 1 = 2 by norm_num,
+        ENNReal.ofReal_div_of_pos (by norm_num : (0 : ℝ) < 2), ENNReal.ofReal_ofNat,
+        ENNReal.ofReal_one] using smooth_one hu
+    have h₀ := sub_pos.mpr ht
+    have h₁ := sub_pos.mpr hp'
+    have hsp := (Real.holderConjugate_iff_eq_conjExponent hp').mpr (rfl : p / (p - 1) = _)
+    have ha : 1 < 2 * p / (3 - p) := by rw [lt_div_iff₀ h₀]; linarith
+    simpa only [show 2 * p / (3 - p) / 2 = p / (3 - p) by ring] using
+      smooth_power ha hsp.symm (by field_simp; ring) (by ring) hu
+  have hc : 0 ≤ p / (3 - p) := div_nonneg (zero_le_one.trans hp) (sub_pos.mpr ht).le
+  rw [← ENNReal.ofReal_toReal (hu.memLp (ENNReal.ofReal (3 * p / (3 - p)))).eLpNorm_ne_top,
+    ← ENNReal.ofReal_toReal (hu.memLp (ENNReal.ofReal p)).eLpNorm_ne_top,
+    show ∑ j, eLpNorm (partialSlice j u) (ENNReal.ofReal p) dx =
+      ENNReal.ofReal (∑ j, ‖partialSlice j u‖_{L[ENNReal.ofReal p]}) by
+        rw [ENNReal.ofReal_sum_of_nonneg fun _ _ => eLpNorm_toReal_nonneg]
+        exact Finset.sum_congr rfl fun j _ =>
+          (ENNReal.ofReal_toReal ((smooth_partialSlice hu j).memLp _).eLpNorm_ne_top).symm,
+    ← ENNReal.ofReal_mul hc, ← ENNReal.ofReal_add eLpNorm_toReal_nonneg (by positivity)]
+  exact ENNReal.ofReal_le_ofReal hreal
 
 end CriticalNS.Sobolev
 
@@ -726,28 +635,20 @@ theorem torus_cubic {v : Slice} : Cubic dx v C ↔ WeakThreeBound v C :=
 theorem cube_nonneg (hf : Cubic μ f C) : 0 ≤ C :=
   le_trans (mul_nonneg (by positivity) measureReal_nonneg) (hf.bound 1 zero_lt_one)
 
-private theorem cubic_bound (hf : Cubic μ f C) (r : ℝ) (hr : 0 < r) :
-    r^(3:ℝ) * μ.real {x | r < ‖f x‖} ≤ C := by
-  simpa only [Real.rpow_ofNat] using hf.bound r hr
-
 theorem finite_volume_power [IsProbabilityMeasure μ] (hm : AEStronglyMeasurable f μ)
     (hf : Cubic μ f C) (hq : 0 < q) (hs : q < 3) :
     MemLp f (ENNReal.ofReal q) μ ∧
-      (eLpNorm f (ENNReal.ofReal q) μ).toReal ^ q ≤ 3/(3-q) * C^(q/3) := by
-  obtain ⟨h1,h2⟩ := weak_power hf.finite hm hq hq hs zero_le_one (cube_nonneg hf)
-    (fun _ _ => by rw [Real.rpow_zero,one_mul]; exact measureReal_le_one)
-    (cubic_bound hf)
-  rw [sub_zero,sub_zero,Real.one_rpow,mul_one,div_self hq.ne'] at h2
-  have h : 1+q/(3-q) = 3/(3-q) := by
-    have := (sub_pos.mpr hs).ne'
-    field_simp
-    ring
-  rw [h] at h2
-  exact ⟨h1,h2⟩
+      (eLpNorm f (ENNReal.ofReal q) μ).toReal ^ q ≤ 3 / (3 - q) * C ^ (q / 3) := by
+  obtain ⟨h1, h2⟩ := weak_power hf.finite hm hq hq hs zero_le_one (cube_nonneg hf)
+    (fun _ _ => by rw [Real.rpow_zero, one_mul]; exact measureReal_le_one)
+    (fun r hr => by simpa only [Real.rpow_ofNat] using hf.bound r hr)
+  rw [sub_zero, sub_zero, Real.one_rpow, mul_one, div_self hq.ne',
+    show 1 + q / (3 - q) = 3 / (3 - q) by have := (sub_pos.mpr hs).ne'; field_simp; ring] at h2
+  exact ⟨h1, h2⟩
 
 theorem weak_memLp {v : Slice} (hf : WeakThree v) (hq : 0 < q) (hs : q < 3) :
     MemLp v (ENNReal.ofReal q) dx := by
-  obtain ⟨hm,_,hc⟩ := hf
+  obtain ⟨hm, _, hc⟩ := hf
   exact (finite_volume_power hm (torus_cubic.mpr hc) hq hs).1
 
 /-! The exponent `(q - 2) / q` on `C` corresponds to `3(1 - λ)` for the weak-`L³` quasinorm. -/
@@ -807,40 +708,34 @@ variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
 
 private theorem weakSize_cube (μ : Measure X) (f : X → F) :
     weakSize μ f ^ 3 =
-      ⨆ r : ℝ, ⨆ _ : 0 < r, ENNReal.ofReal (r^3) * μ {x | r < ‖f x‖} := by
+      ⨆ r : ℝ, ⨆ _ : 0 < r, ENNReal.ofReal (r ^ 3) * μ {x | r < ‖f x‖} := by
   rw [weakSize, ← ENNReal.rpow_natCast, ENNReal.iSup_rpow_of_pos (by norm_num)]
   refine iSup_congr fun r => ?_
   rw [ENNReal.iSup_rpow_of_pos (by norm_num)]
   refine iSup_congr fun hr => ?_
   rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ENNReal.rpow_natCast,
-    ← ENNReal.ofReal_pow hr.le, ← ENNReal.rpow_mul]
-  norm_num
+    ← ENNReal.ofReal_pow hr.le, ← ENNReal.rpow_mul]; norm_num
 
 theorem weakSize_cube_le (hC : 0 ≤ C) :
     weakSize μ f ^ 3 ≤ ENNReal.ofReal C ↔ Cubic μ f C := by
   rw [weakSize_cube]
   simp only [iSup_le_iff]
-  constructor
-  · intro h
-    have hfin (r : ℝ) (hr : 0 < r) : μ {x | r < ‖f x‖} ≠ ∞ :=
+  refine ⟨fun h => ?_, fun h r hr => ?_⟩
+  · have hfin (r : ℝ) (hr : 0 < r) : μ {x | r < ‖f x‖} ≠ ∞ :=
       (ENNReal.lt_top_of_mul_ne_top_right
         ((h r hr).trans_lt ENNReal.ofReal_lt_top).ne (by positivity)).ne
     refine ⟨hfin, fun r hr => ?_⟩
-    rw [← ENNReal.ofReal_le_ofReal_iff hC, ENNReal.ofReal_mul (by positivity),
+    rw [← ofReal_le_ofReal_pos_iff hC, ENNReal.ofReal_mul (by positivity),
       Measure.real_def, ENNReal.ofReal_toReal (hfin r hr)]
     exact h r hr
-  · intro h r hr
-    have hb := ENNReal.ofReal_le_ofReal (h.bound r hr)
+  · have hb := ENNReal.ofReal_le_ofReal (h.bound r hr)
     rwa [ENNReal.ofReal_mul (by positivity), Measure.real_def,
       ENNReal.ofReal_toReal (h.finite r hr)] at hb
 
-theorem weakSize_congr (he : f =ᵐ[μ] g) : weakSize μ f = weakSize μ g := by
-  unfold weakSize
-  refine iSup_congr fun r => iSup_congr fun _ => ?_
-  have hs : {x | r < ‖f x‖} =ᵐ[μ] {x | r < ‖g x‖} := by
-    filter_upwards [he] with x hx
-    simp [hx]
-  rw [measure_congr hs]
+theorem weakSize_congr (he : f =ᵐ[μ] g) : weakSize μ f = weakSize μ g :=
+  iSup_congr fun r => iSup_congr fun _ => by
+    rw [measure_congr (s := {x | r < ‖f x‖}) (t := {x | r < ‖g x‖})
+      (he.mono fun x hx => by simp [hx])]
 
 end
 
@@ -853,12 +748,10 @@ Extension of essential-supremum time bounds to the closed endpoints `[a, b]` for
 section
 
 variable {X F : Type*} [MeasurableSpace X] [NormedAddCommGroup F]
-    {μ : Measure X} {f g : X → F} {q C D r : ℝ}
-variable {u : ℝ → X → F} {J : Set ℝ} {t : ℝ}
 
 @[expose] def StrongOn (μ : Measure X) (J : Set ℝ) (u : ℝ → X → F) (p : ℝ≥0∞) : Prop :=
   (∀ t ∈ J, MemLp (u t) p μ) ∧
-  ∀ t ∈ J, Tendsto (fun s => eLpNorm (u s-u t) p μ) (𝓝[J] t) (𝓝 0)
+  ∀ t ∈ J, Tendsto (fun s => eLpNorm (u s - u t) p μ) (𝓝[J] t) (𝓝 0)
 
 end
 
