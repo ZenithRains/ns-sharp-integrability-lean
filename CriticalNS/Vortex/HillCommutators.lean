@@ -12,6 +12,7 @@ public import CriticalNS.Vortex.TransportCommutator
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -63,140 +64,65 @@ abbrev Mat := Axis → Axis → ℝ
 
 @[simp] theorem direction_diag (i : Axis) : direction (i, i) = axis i := ite_eq_left rfl
 
-private theorem direction_plus {i j : Axis} (h : i < j) :
-    direction (i, j) = (Real.sqrt 2)⁻¹ • (axis i + axis j) := by
-  simp [direction, h.ne, orientation, not_lt.mpr h.le, add_comm]
-
-private theorem direction_minus {i j : Axis} (h : i < j) :
-    direction (j, i) = (Real.sqrt 2)⁻¹ • (axis i - axis j) := by
-  simp [direction, h.ne', orientation, h, sub_eq_add_neg]
-
-private theorem coefficient_apply (d : Dir) (H : Mat) :
-    coefficient d H = orientation d * H d.1 d.2 := rfl
-
 @[simp] theorem coefficient_diag (i : Axis) (H : Mat) :
-    coefficient (i, i) H = H i i := by simp [coefficient_apply, orientation]
-
-private theorem coefficient_plus {i j : Axis} (h : i < j) (H : Mat) :
-    coefficient (i, j) H = H i j := by
-  simp [coefficient_apply, orientation, not_lt.mpr h.le]
-
-private theorem coefficient_minus {i j : Axis} (h : i < j) (H : Mat) :
-    coefficient (j, i) H = -H j i := by
-  simp [coefficient_apply, orientation, h]
+    coefficient (i, i) H = H i i := by simp [coefficient, orientation]
 
 theorem direction_norm (d : Dir) : ‖direction d‖ = 1 := by
-  obtain ⟨i, j⟩ := d
-  rcases lt_trichotomy i j with h | h | h
-  · have hv : ‖axis i + axis j‖ = Real.sqrt 2 := by
-      rw [← Real.sqrt_sq (norm_nonneg _), norm_add_sq_real]
-      simp [h.ne]
-      norm_num
-    rw [direction_plus h, norm_smul, hv, Real.norm_of_nonneg (by positivity),
-      inv_mul_cancel₀ (by positivity)]
-  · subst j
-    simp
-  · have hv : ‖axis j - axis i‖ = Real.sqrt 2 := by
-      rw [← Real.sqrt_sq (norm_nonneg _), norm_sub_sq_real]
-      simp [h.ne]
-      norm_num
-    rw [direction_minus h, norm_smul, hv, Real.norm_of_nonneg (by positivity),
+  by_cases h : d.1 = d.2
+  · simp [direction, h]
+  · have ho : |orientation d| = 1 := by unfold orientation; split <;> norm_num
+    have hv : ‖axis d.2 + orientation d • axis d.1‖ = Real.sqrt 2 := by
+      rw [← Real.sqrt_sq (norm_nonneg _), norm_add_sq_real, inner_smul_right,
+        norm_smul, Real.norm_eq_abs, ho, one_mul]
+      simp [Ne.symm h]; norm_num
+    rw [direction, ite_eq_right h, norm_smul, hv, Real.norm_of_nonneg (by positivity),
       inv_mul_cancel₀ (by positivity)]
 
-private theorem dyad_plus {i j : Axis} (h : i < j) (k l : Axis) :
-    dyad (i, j) k l = (axis i k + axis j k) * (axis i l + axis j l) / 2 := by
-  simp only [dyad, direction_plus h, PiLp.smul_apply, PiLp.add_apply, smul_eq_mul]
-  field_simp
-  rw [Real.sq_sqrt (by norm_num)]
-  ring
-
-private theorem dyad_minus {i j : Axis} (h : i < j) (k l : Axis) :
-    dyad (j, i) k l = (axis i k - axis j k) * (axis i l - axis j l) / 2 := by
-  simp only [dyad, direction_minus h, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul]
-  field_simp
-  rw [Real.sq_sqrt (by norm_num)]
-  ring
-
-private theorem dyad_pair (i j k l : Axis) :
-    dyad (i, j) k l + dyad (j, i) k l =
-      axis i k * axis i l + axis j k * axis j l := by
-  rcases lt_trichotomy i j with h | h | h
-  · rw [dyad_plus h, dyad_minus h]; ring
-  · subst j; simp [dyad]
-  · rw [dyad_plus h, dyad_minus h]; ring
-
-private theorem coefficient_pair {H : Mat} (hs : ∀ i j, H i j = H j i) (i j k l : Axis) :
-    coefficient (i, j) H * dyad (i, j) k l + coefficient (j, i) H * dyad (j, i) k l =
-      H i j * (axis i k * axis j l + axis j k * axis i l) := by
-  rcases lt_trichotomy i j with h | h | h
-  · rw [coefficient_plus h, coefficient_minus h, dyad_plus h, dyad_minus h, hs j i]; ring
-  · subst j; rw [coefficient_diag, dyad, direction_diag]; ring
-  · rw [coefficient_plus h, coefficient_minus h, dyad_plus h, dyad_minus h, hs j i]; ring
+private theorem dyad_off {i j : Axis} (h : i ≠ j) (k l : Axis) :
+    dyad (i, j) k l =
+      (axis j k + orientation (i, j) * axis i k) *
+      (axis j l + orientation (i, j) * axis i l) / 2 := by
+  simp only [dyad, direction, ite_eq_right h, PiLp.smul_apply, PiLp.add_apply, smul_eq_mul]
+  field_simp; rw [Real.sq_sqrt (by norm_num)]; ring
 
 theorem sum_pair (f : Dir → ℝ) :
     2 * ∑ d, f d = ∑ i : Axis, ∑ j : Axis, (f (i, j) + f (j, i)) := by
   rw [two_mul, Fintype.sum_prod_type]
   simp only [Finset.sum_add_distrib]
-  congr 1
-  exact Finset.sum_comm
+  exact congrArg _ Finset.sum_comm
 
 private theorem sum_dyad (k l : Axis) : (∑ d : Dir, dyad d k l) = 3 * axis k l := by
+  have hpair (i j : Axis) : dyad (i, j) k l + dyad (j, i) k l =
+      axis i k * axis i l + axis j k * axis j l := by
+    by_cases hij : i = j
+    · subst j; simp [dyad]
+    · rcases lt_or_gt_of_ne hij with h | h <;>
+        (simp only [dyad_off h.ne, dyad_off h.ne', orientation, h, not_lt.mpr h.le, ↓reduceIte];
+          ring)
   have h := sum_pair (fun d => dyad d k l)
-  simp_rw [dyad_pair] at h
+  simp_rw [hpair] at h
   rw [← mul_right_inj' (by norm_num : (2 : ℝ) ≠ 0), h]
   by_cases he : k = l
-  · subst l
-    norm_num [Finset.sum_add_distrib, Axis]
+  · subst l; norm_num [Finset.sum_add_distrib, Axis]
   · simp [Finset.sum_add_distrib, he, Ne.symm he]
 
 theorem decompose {H : Mat} (hs : ∀ i j, H i j = H j i) (k l : Axis) :
     (∑ d : Dir, coefficient d H * dyad d k l) = H k l := by
+  have hpair (i j : Axis) :
+      coefficient (i, j) H * dyad (i, j) k l + coefficient (j, i) H * dyad (j, i) k l =
+        H i j * (axis i k * axis j l + axis j k * axis i l) := by
+    by_cases hij : i = j
+    · subst j; rw [coefficient_diag, dyad, direction_diag]; ring
+    · rcases lt_or_gt_of_ne hij with h | h <;>
+        (simp only [dyad_off h.ne, dyad_off h.ne', coefficient, LinearMap.coe_mk, AddHom.coe_mk,
+          orientation, h, not_lt.mpr h.le, ↓reduceIte, hs j i]; ring)
   have h := sum_pair (fun d => coefficient d H * dyad d k l)
-  simp_rw [coefficient_pair hs] at h
+  simp_rw [hpair] at h
   rw [← mul_right_inj' (by norm_num : (2 : ℝ) ≠ 0), h]
   simp [mul_add, Finset.sum_add_distrib, Hill.axis_apply, hs l k, two_mul]
 
-private theorem coefficient_abs (d : Dir) (H : Mat) :
-    |coefficient d H| = |H d.1 d.2| := by
-  rw [coefficient_apply, orientation]
-  split <;> simp
-
-/-! Mat carries the max-entry absolute value norm, so each coefficient functional has norm exactly 1. -/
-private theorem dyad_trace (d : Dir) : ∑ i, dyad d i i = 1 := by
-  change ∑ i, direction d i * direction d i = 1
-  rw [← Hill.inner_sum, real_inner_self_eq_norm_sq, direction_norm, one_pow]
-
-private theorem coefficient_sum {H : Mat} (hs : ∀ i j, H i j = H j i) :
-    ∑ d : Dir, coefficient d H = ∑ i, H i i := by
-  calc
-    _ = ∑ d : Dir, coefficient d H * ∑ i, dyad d i i := by simp [dyad_trace]
-    _ = ∑ i, ∑ d : Dir, coefficient d H * dyad d i i := by
-      simp_rw [Finset.mul_sum]
-      exact Finset.sum_comm
-    _ = _ := Finset.sum_congr rfl fun i _ => decompose hs i i
-
 /-- Target value for path averaging; the isotropic contribution of A is exactly 3A. -/
 @[expose] def target (A : ℝ) (H : Mat) (d : Dir) : ℝ := A + coefficient d H
-
-private theorem target_identity {H : Mat} (hs : ∀ i j, H i j = H j i) (A : ℝ) (i j : Axis) :
-    ∑ d : Dir, target A H d * dyad d i j = H i j + 3 * A * axis i j := by
-  simp only [target, add_mul, Finset.sum_add_distrib, ← Finset.mul_sum, sum_dyad, decompose hs]
-  ring
-
-private theorem target_mass {H : Mat} (hs : ∀ i j, H i j = H j i) (A : ℝ) :
-    ∑ d : Dir, target A H d = 9 * A + ∑ i, H i i := by
-  rw [show target A H = fun d => A + coefficient d H from rfl,
-    Finset.sum_add_distrib, coefficient_sum hs]
-  simp
-
-/-- Diagonal components yield a sharper total-mass upper bound, while off-diagonal components cancel completely. -/
-private theorem target_mass_bounds {H : Mat} (hs : ∀ i j, H i j = H j i) {A B : ℝ}
-    (hb : ∀ i, |H i i| ≤ B) :
-    |(∑ d : Dir, target A H d) - 9 * A| ≤ 3 * B := by
-  rw [target_mass hs, add_sub_cancel_left]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  simpa [Axis] using Finset.sum_le_card_nsmul Finset.univ (fun i : Axis => |H i i|) B
-    (fun i _ => hb i)
 
 end CriticalNS.Scheme
 
@@ -245,21 +171,6 @@ theorem occupied_mass (μ : ι → Measure X) :
   simp only [occupied, sum_apply, Measure.map_apply (measurable_place _)
     MeasurableSet.univ, preimage_univ]
 
-variable [NormedAddCommGroup F] {μ : ι → Measure X} {g : ChoiceSpace ι X → F}
-
-private theorem occupied_integrable (hg : StronglyMeasurable g)
-    (hi : ∀ i, Integrable (fun x => g (place i x)) (μ i)) : Integrable g (occupied μ) :=
-  integrable_finsetSum_measure.mpr fun i _ =>
-    (integrable_map_measure hg.aestronglyMeasurable (measurable_place i).aemeasurable).mpr (hi i)
-
-private theorem occupied_integral [NormedSpace ℝ F] (hg : StronglyMeasurable g)
-    (hi : ∀ i, Integrable (fun x => g (place i x)) (μ i)) :
-    (∫ o, g o ∂occupied μ) = ∑ i, ∫ x, g (place i x) ∂μ i := by
-  rw [occupied, integral_finsetSum_measure (integrable_finsetSum_measure.mp
-    (occupied_integrable hg hi))]
-  exact Finset.sum_congr rfl fun i _ => integral_map (measurable_place i).aemeasurable
-    hg.aestronglyMeasurable
-
 end ChoiceSpace
 
 end CriticalNS
@@ -284,38 +195,25 @@ theorem Dominated.mono (hf : Dominated A C f) (hA : ∀ x, 0 ≤ A x)
   fun x => (hf x).trans (mul_le_mul_of_nonneg_right h (hA x))
 
 theorem Dominated.add (hf : Dominated A C f) (hg : Dominated A D g) :
-    Dominated A (C + D) (f + g) := by
-  intro x
-  rw [Pi.add_apply, add_mul]
-  exact (abs_add_le _ _).trans (add_le_add (hf x) (hg x))
+    Dominated A (C + D) (f + g) := fun x => by
+  rw [Pi.add_apply, add_mul]; exact (abs_add_le _ _).trans (add_le_add (hf x) (hg x))
 
 theorem Dominated.sub (hf : Dominated A C f) (hg : Dominated A D g) :
-    Dominated A (C + D) (f - g) := by
-  intro x
-  rw [Pi.sub_apply, add_mul]
-  exact (abs_sub _ _).trans (add_le_add (hf x) (hg x))
+    Dominated A (C + D) (f - g) := fun x => by
+  rw [Pi.sub_apply, add_mul]; exact (abs_sub _ _).trans (add_le_add (hf x) (hg x))
 
 theorem Dominated.smul (hf : Dominated A C f) (r : ℝ) :
-    Dominated A (|r| * C) (r • f) := by
-  intro x
+    Dominated A (|r| * C) (r • f) := fun x => by
   rw [Pi.smul_apply, smul_eq_mul, abs_mul, mul_assoc]
   exact mul_le_mul_of_nonneg_left (hf x) (abs_nonneg _)
-
-private theorem Dominated.eq_zero (hf : Dominated A 0 f) : f = 0 := by
-  funext x
-  exact abs_nonpos_iff.mp (by simpa using hf x)
 
 variable {V : Submodule ℝ (X → ℝ)} {T : V →ₗ[ℝ] V}
 
 private def weightSpace (V : Submodule ℝ (X → ℝ)) (A : X → ℝ) : Submodule ℝ V where
   carrier := {f | ∃ C : ℝ, 0 ≤ C ∧ Dominated A C f.val}
   zero_mem' := ⟨0, le_rfl, fun x => by simp⟩
-  add_mem' := by
-    rintro f g ⟨C, hC, hf⟩ ⟨D, hD, hg⟩
-    exact ⟨C + D, add_nonneg hC hD, hf.add hg⟩
-  smul_mem' := by
-    rintro r f ⟨C, hC, hf⟩
-    exact ⟨|r| * C, mul_nonneg (abs_nonneg _) hC, hf.smul r⟩
+  add_mem' := by rintro f g ⟨C, hC, hf⟩ ⟨D, hD, hg⟩; exact ⟨C + D, add_nonneg hC hD, hf.add hg⟩
+  smul_mem' := by rintro r f ⟨C, hC, hf⟩; exact ⟨|r| * C, by positivity, hf.smul r⟩
 
 /-! Local requirement on band-limited functions f, tested only against functions admitting the given upper bound. -/
 def CloseToId (T : V →ₗ[ℝ] V) (A : X → ℝ) (δ : ℝ) : Prop :=
@@ -326,13 +224,6 @@ theorem CloseToId.mono (hT : CloseToId T A δ) (hA : ∀ x, 0 ≤ A x)
     {η : ℝ} (h : δ ≤ η) : CloseToId T A η :=
   fun f C hC hf => (hT f C hC hf).mono hA (mul_le_mul_of_nonneg_right h hC)
 
-private theorem CloseToId.mapsTo (hT : CloseToId T A δ) (hδ : 0 ≤ δ) :
-    ∀ f ∈ weightSpace V A, T f ∈ weightSpace V A := by
-  rintro f ⟨C, hC, hf⟩
-  have h := (hT f C hC hf).add hf
-  rw [sub_add_cancel] at h
-  exact ⟨δ * C + C, add_nonneg (mul_nonneg hδ hC) hC, h⟩
-
 /-- Iterating |f| ≤ |Tf| + |Tf − f| sends the remainder δⁿC to zero pointwise. -/
 private theorem CloseToId.inverse_bound (hT : CloseToId T A δ) (hA : ∀ x, 0 ≤ A x)
     (hδ : 0 ≤ δ) (hδ' : δ < 1) {f : V} (hf : f ∈ weightSpace V A)
@@ -341,89 +232,18 @@ private theorem CloseToId.inverse_bound (hT : CloseToId T A δ) (hA : ∀ x, 0 �
   obtain ⟨C, hC, hf⟩ := hf
   let L := B / (1 - δ)
   have hL : 0 ≤ L := div_nonneg hB (sub_nonneg.mpr hδ'.le)
-  have heq : L = B + δ * L := by
-    have hm : L * (1 - δ) = B := div_mul_cancel₀ B (sub_pos.mpr hδ').ne'
-    linarith
+  have heq : L = B + δ * L := by linarith [div_mul_cancel₀ B (sub_pos.mpr hδ').ne']
   have hiter (n : ℕ) : Dominated A (L + δ ^ n * C) f.val := by
     induction n with
     | zero => simpa using hf.mono hA (le_add_of_nonneg_left hL)
     | succ n ih =>
       have h := hb.sub (hT f _ (by positivity) ih)
-      rw [sub_sub_cancel] at h
-      have hr : B + δ * (L + δ ^ n * C) = L + δ ^ (n + 1) * C := by
-        rw [pow_succ]
-        linarith
-      rwa [hr] at h
-  intro x
-  have hlim : Tendsto (fun n : ℕ => (L + δ ^ n * C) * A x) atTop (𝓝 (L * A x)) := by
-    simpa using (tendsto_const_nhds (x := L) |>.add
-      ((tendsto_pow_atTop_nhds_zero_of_lt_one hδ hδ').mul_const C)).mul_const (A x)
-  exact ge_of_tendsto' hlim fun n => hiter n x
-
-private theorem CloseToId.eq_zero_of_map_eq_zero (hT : CloseToId T A δ) (hA : ∀ x, 0 ≤ A x)
-    (hδ : 0 ≤ δ) (hδ' : δ < 1) {f : V} (hf : f ∈ weightSpace V A) (hz : T f = 0) :
-    f = 0 := by
-  have h := hT.inverse_bound hA hδ hδ' hf (B := 0) le_rfl (by rw [hz]; intro x; simp)
-  rw [zero_div] at h
-  exact Subtype.ext h.eq_zero
-
-private theorem CloseToId.injectiveOn (hT : CloseToId T A δ) (hA : ∀ x, 0 ≤ A x)
-    (hδ : 0 ≤ δ) (hδ' : δ < 1) :
-    Set.InjOn T (weightSpace V A) := by
-  intro f hf g hg he
-  apply sub_eq_zero.mp
-  exact hT.eq_zero_of_map_eq_zero hA hδ hδ' ((weightSpace V A).sub_mem hf hg)
-    (by rw [map_sub, he, sub_self])
-
-private theorem CloseToId.exists_preimage [FiniteDimensional ℝ V]
-    (hT : CloseToId T A δ) (hA : ∀ x, 0 ≤ A x) (hδ : 0 ≤ δ) (hδ' : δ < 1)
-    (y : V) (hB : 0 ≤ B) (hy : Dominated A B y.val) :
-    ∃ f : V, T f = y ∧ Dominated A (B / (1 - δ)) f.val ∧
-      Dominated A (δ * (B / (1 - δ))) (f.val - y.val) := by
-  let S := weightSpace V A
-  let R : S →ₗ[ℝ] S := T.restrict (hT.mapsTo hδ)
-  have hinj : Function.Injective R := by
-    intro f g he
-    exact Subtype.ext (hT.injectiveOn hA hδ hδ' f.property g.property
-      (congrArg Subtype.val he))
-  have hsur : Function.Surjective R :=
-    (LinearMap.injective_iff_surjective (K := ℝ) (V := ↥S) (f := R)).mp hinj
-  have hyS : y ∈ S := ⟨B, hB, hy⟩
-  obtain ⟨f, hf⟩ := hsur ⟨y, hyS⟩
-  have he : T f.val = y := congrArg Subtype.val hf
-  have hb := hT.inverse_bound hA hδ hδ' f.property hB (he.symm ▸ hy)
-  refine ⟨f.val, he, hb, ?_⟩
-  have h := hT f.val _ (div_nonneg hB (sub_nonneg.mpr hδ'.le)) hb
-  rw [he] at h
-  intro x
-  rw [Pi.sub_apply, abs_sub_comm]
-  exact h x
-
-/-- Target value within αA of A; the lower bound is nonnegative whenever 2δ + α ≤ 1. -/
-private theorem CloseToId.preimage_sandwich [FiniteDimensional ℝ V] {α : ℝ}
-    (hT : CloseToId T A δ) (hA : ∀ x, 0 ≤ A x) (hδ : 0 ≤ δ) (hδ' : δ < 1)
-    (hα : 0 ≤ α) (y : V) (hy : Dominated A α (y.val - A)) :
-    ∃ f : V, T f = y ∧ ∀ x,
-      (1 - α - 2 * δ) / (1 - δ) * A x ≤ f.val x ∧
-        f.val x ≤ (1 + α) / (1 - δ) * A x := by
-  have hbase : Dominated A 1 A := fun x => by rw [abs_of_nonneg (hA x), one_mul]
-  have hb := hbase.add hy
-  rw [add_sub_cancel] at hb
-  obtain ⟨f, hf, hu, he⟩ := hT.exists_preimage hA hδ hδ' y (by positivity) hb
-  refine ⟨f, hf, fun x => ⟨?_, (le_abs_self _).trans (hu x)⟩⟩
-  have hc : (1 - α - 2 * δ) / (1 - δ) = 1 - α - δ * ((1 + α) / (1 - δ)) := by
-    field_simp
-    ring
-  rw [hc]
-  have h₁ := (abs_le.mp (hy x)).1
-  have h₂ := (abs_le.mp (he x)).1
-  rw [Pi.sub_apply] at h₁ h₂
-  linarith
-
-private theorem target_mem {H : X → Mat} (ha : A ∈ V)
-    (hh : ∀ i j, (fun x => H x i j) ∈ V) (d : Dir) :
-    (fun x => target (A x) (H x) d) ∈ V :=
-  V.add_mem ha (V.smul_mem (orientation d) (hh d.1 d.2))
+      rwa [sub_sub_cancel, show B + δ * (L + δ ^ n * C) = L + δ ^ (n + 1) * C by
+        rw [pow_succ]; linarith] at h
+  exact fun x => ge_of_tendsto'
+    (by simpa using (tendsto_const_nhds (x := L) |>.add
+      ((tendsto_pow_atTop_nhds_zero_of_lt_one hδ hδ').mul_const C)).mul_const (A x))
+    fun n => hiter n x
 
 /-- Whenever the weighted distance of each directional path average from the
 identity is at most 1/6, nine positive weights are obtained within the same
@@ -439,23 +259,42 @@ private theorem exists_positive_weights [FiniteDimensional ℝ V] {H : X → Mat
       (∀ x i j, ∑ d, (T d (m d)).val x * dyad d i j =
         H x i j + 3 * A x * Hill.axis i j) := by
   have hA (x : X) : 0 ≤ A x := by linarith [hb x 0 0, abs_nonneg (H x 0 0)]
-  let y (d : Dir) : V := ⟨_, target_mem ha hh d⟩
-  have hy (d : Dir) : Dominated A (1 / 4) ((y d).val - A) := by
-    intro x
-    change |A x + coefficient d (H x) - A x| ≤ _
-    rw [add_sub_cancel_left, coefficient_abs]
-    linarith [hb x d.1 d.2]
-  have hpre (d : Dir) := (hT d).preimage_sandwich hA (by norm_num) (by norm_num)
-    (by norm_num : (0 : ℝ) ≤ 1 / 4) (y d) (hy d)
-  choose m hm hbound using hpre
-  have he (d : Dir) (x : X) : (T d (m d)).val x = target (A x) (H x) d := by
-    rw [hm]
-  refine ⟨m, he, ?_, ?_⟩
-  · intro d x
-    constructor <;> linarith [hbound d x]
-  · intro x i j
-    simp_rw [he]
-    exact target_identity (hs x) _ _ _
+  have hcoef (d : Dir) (x : X) : |coefficient d (H x)| ≤ A x / 4 := by
+    simp only [coefficient, LinearMap.coe_mk, AddHom.coe_mk, orientation]
+    split <;> simpa using hb x d.1 d.2
+  let y (d : Dir) : V :=
+    ⟨fun x => target (A x) (H x) d, V.add_mem ha (V.smul_mem (orientation d) (hh d.1 d.2))⟩
+  have hy (d : Dir) : Dominated A (5 / 4) (y d).val := fun x => by
+    dsimp [y, target]
+    linarith [abs_add_le (A x) (coefficient d (H x)), abs_of_nonneg (hA x), hcoef d x]
+  have hpre (d : Dir) : ∃ f : V, T d f = y d ∧
+      Dominated A (3 / 2) f.val ∧ Dominated A (1 / 4) (f.val - (y d).val) := by
+    let S := weightSpace V A
+    let R : S →ₗ[ℝ] S := (T d).restrict fun f ⟨C, hC, hf⟩ =>
+      ⟨1 / 6 * C + C, by positivity, sub_add_cancel (T d f).val f.val ▸ (hT d f C hC hf).add hf⟩
+    have hinj : Function.Injective R := fun f g he => Subtype.ext <| sub_eq_zero.mp <|
+      Subtype.ext <| funext fun x => abs_nonpos_iff.mp <| by
+        have h0 : T d (f.val - g.val) = 0 := by
+          rw [map_sub, sub_eq_zero]; exact congrArg Subtype.val he
+        simpa using (hT d).inverse_bound hA (by norm_num) (by norm_num)
+          (S.sub_mem f.property g.property) (B := 0) le_rfl (by rw [h0]; intro y; simp) x
+    obtain ⟨⟨f, hfS⟩, hf⟩ :=
+      (LinearMap.injective_iff_surjective (K := ℝ) (V := ↥S) (f := R)).mp hinj
+        ⟨y d, 5 / 4, by norm_num, hy d⟩
+    have he : T d f = y d := congrArg Subtype.val hf
+    have hbd : Dominated A (3 / 2) f.val := by
+      rw [show (3 / 2 : ℝ) = 5 / 4 / (1 - 1 / 6) by norm_num]
+      exact (hT d).inverse_bound hA (by norm_num) (by norm_num) hfS (by norm_num) (he.symm ▸ hy d)
+    exact ⟨f, he, hbd, fun x => by
+      simpa only [he, Pi.sub_apply, abs_sub_comm, show (1 / 6 : ℝ) * (3 / 2) = 1 / 4 by norm_num] using
+        hT d f _ (by norm_num) hbd x⟩
+  choose m hm hbound hdiff using hpre
+  refine ⟨m, fun d x => by rw [hm], fun d x => ?_, fun x i j => ?_⟩
+  · have h2 := abs_le.mp (hdiff d x)
+    simp only [Pi.sub_apply, y, target] at h2
+    constructor <;> linarith [abs_le.mp (hbound d x), abs_le.mp (hcoef d x)]
+  · simp_rw [hm, y, target, add_mul, Finset.sum_add_distrib, ← Finset.mul_sum, sum_dyad,
+      decompose (hs x)]; ring
 
 end CriticalNS.Scheme
 
@@ -476,16 +315,14 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
   μ + (1 - μ univ) • Measure.dirac a
 
 theorem completeLaw_probability (h : μ univ ≤ 1) (a : X) :
-    IsProbabilityMeasure (completeLaw μ a) := by
-  refine ⟨?_⟩
-  simp [completeLaw, add_tsub_cancel_of_le h]
+    IsProbabilityMeasure (completeLaw μ a) :=
+  ⟨by simp [completeLaw, add_tsub_cancel_of_le h]⟩
 
 theorem completeLaw_integral {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
     {f : X → F} (a : X) (hf : StronglyMeasurable f) (hi : Integrable f μ) :
     (∫ x, f x ∂completeLaw μ a) = (∫ x, f x ∂μ) + (1 - μ univ).toReal • f a := by
-  have hc : 1 - μ univ ≠ ∞ := ne_top_of_le_ne_top ENNReal.one_ne_top tsub_le_self
-  have hd : Integrable f (Measure.dirac a) := integrable_dirac' hf eNorm_lt_top
-  rw [completeLaw, integral_add_measure hi (hd.smul_measure hc),
+  rw [completeLaw, integral_add_measure hi ((integrable_dirac' hf eNorm_lt_top).smul_measure
+    (ne_top_of_le_ne_top ENNReal.one_ne_top tsub_le_self)),
     integral_smul_measure, integral_dirac' f a hf]
 
 theorem finite_supported_moments [TopologicalSpace X] [OpensMeasurableSpace X] [CompactSpace X]
@@ -505,10 +342,10 @@ variable {X ι : Type*} [MeasurableSpace X] [MeasurableSpace ι] [Fintype ι]
     {μ : ι → Measure X}
 
 scoped instance opens [TopologicalSpace ι] [DiscreteTopology ι] [BorelSpace ι]
-    [TopologicalSpace X] [OpensMeasurableSpace X] : OpensMeasurableSpace (ChoiceSpace ι X) := by
-  refine opensMeasurableSpace_iff_forall_measurableSet.mpr fun s hs => ?_
-  exact measurableSet_sum_iff.mpr ⟨(hs.preimage continuous_inl).measurableSet,
-    (hs.preimage continuous_inr).measurableSet⟩
+    [TopologicalSpace X] [OpensMeasurableSpace X] : OpensMeasurableSpace (ChoiceSpace ι X) :=
+  opensMeasurableSpace_iff_forall_measurableSet.mpr fun _ hs =>
+    measurableSet_sum_iff.mpr ⟨(hs.preimage continuous_inl).measurableSet,
+      (hs.preimage continuous_inr).measurableSet⟩
 
 @[expose] def law (μ : ι → Measure X) := completeLaw (occupied μ) blank
 
@@ -520,8 +357,13 @@ theorem law_integral {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [Com
     (hi : ∀ i, Integrable (fun x => g (place i x)) (μ i)) :
     (∫ o, g o ∂law μ) = (∑ i, ∫ x, g (place i x) ∂μ i) +
       (1 - ∑ i, μ i univ).toReal • g blank := by
-  rw [law, completeLaw_integral blank hg (occupied_integrable hg hi), occupied_integral hg hi,
-    occupied_mass]
+  have hint : Integrable g (occupied μ) := integrable_finsetSum_measure.mpr fun i _ =>
+    (integrable_map_measure hg.aestronglyMeasurable (measurable_place i).aemeasurable).mpr (hi i)
+  rw [law, completeLaw_integral blank hg hint, occupied_mass, occupied,
+    integral_finsetSum_measure (integrable_finsetSum_measure.mp hint)]
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => integral_map (measurable_place i).aemeasurable
+    hg.aestronglyMeasurable
 
 end ChoiceSpace
 
@@ -554,8 +396,7 @@ theorem coeff_add {f g : Torus → ℝ} (hf : SmoothScalar f) (hg : SmoothScalar
 
 theorem coeff_smul (f : Torus → ℝ) (c : ℝ) (k : Freq) :
     coeff (c • f) k = c • coeff f k := by
-  rw [Complex.real_smul]
-  exact mFourierCoeff_real_const_mul f c k
+  rw [Complex.real_smul]; exact mFourierCoeff_real_const_mul f c k
 
 /-! Space of all real trigonometric polynomials supported on a given finite frequency set S. -/
 @[expose] def band (S : Finset Freq) : Submodule ℝ (Torus → ℝ) where
@@ -574,77 +415,44 @@ theorem coeff_smul (f : Torus → ℝ) (c : ℝ) (k : Freq) :
 
 variable {S : Finset Freq} {f : Torus → ℝ}
 
-private theorem mem_band : f ∈ band S ↔ SmoothScalar f ∧ ∀ k ∉ S, coeff f k = 0 := Iff.rfl
-
-private theorem band_mono {S' : Finset Freq} (hS : S ⊆ S') : band S ≤ band S' :=
-  fun _ hf => ⟨hf.1, fun k hk => hf.2 k (fun h => hk (hS h))⟩
-
 def bandCoeffs (S : Finset Freq) : band S →ₗ[ℝ] (S → ℂ) where
   toFun f k := coeff f.val k.val
   map_add' f g := funext fun k => coeff_add f.property.1 g.property.1 k.val
   map_smul' c f := funext fun k => coeff_smul f.val c k.val
 
-theorem bandCoeffs_injective (S : Finset Freq) : Function.Injective (bandCoeffs S) := by
-  intro f g he
-  refine Subtype.ext (smooth_ext_of_mFourierCoeff f.property.1 g.property.1 ?_)
-  intro k
-  by_cases hk : k ∈ S
-  · exact congrFun he ⟨k, hk⟩
-  · exact (f.property.2 k hk).trans (g.property.2 k hk).symm
+theorem bandCoeffs_injective (S : Finset Freq) : Function.Injective (bandCoeffs S) :=
+  fun f g he => Subtype.ext <| smooth_ext_of_mFourierCoeff f.property.1 g.property.1 fun k =>
+    if hk : k ∈ S then congrFun he ⟨k, hk⟩ else (f.property.2 k hk).trans (g.property.2 k hk).symm
 
 instance (S : Finset Freq) : FiniteDimensional ℝ (band S) :=
   FiniteDimensional.of_injective (bandCoeffs S) (bandCoeffs_injective S)
-
-private theorem finite_coeff (hf : f ∈ band S) : FiniteSymbol (coeff f) := by
-  refine ⟨S.finite_toSet.subset ?_, mFourierCoeff_real_neg f⟩
-  exact fun k hk => by_contra fun h => hk (hf.2 k h)
 
 @[expose] def pathMean (μ : Measure Torus) (f : Torus → ℝ) (x : Torus) :=
   ∫ y, f (x - y) ∂μ
 
 def pathSymbol (μ : Measure Torus) (k : Freq) : ℂ := ∫ y, mFourier (-k) y ∂μ
 
-private theorem pathSymbol_neg (μ : Measure Torus) (k : Freq) :
-    pathSymbol μ (-k) = conj (pathSymbol μ k) := by
-  rw [pathSymbol, pathSymbol, ← integral_conj]
-  simp only [neg_neg, mFourier_neg, starRingEnd_self_apply]
-
-private theorem pathSymbol_zero (μ : Measure Torus) [IsProbabilityMeasure μ] : pathSymbol μ 0 = 1 := by
-  rw [pathSymbol, neg_zero, mFourier_zero]
-  simp
-
-private theorem finite_pathSymbol (μ : Measure Torus) (hf : f ∈ band S) :
-    FiniteSymbol (fun k => coeff f k * pathSymbol μ k) :=
-  ⟨(finite_coeff hf).1.subset (Function.support_mul_subset_left _ _), fun k => by
-    simp only [(finite_coeff hf).2, pathSymbol_neg, map_mul]⟩
-
-private theorem pathMean_eq_kernel (μ : Measure Torus) [IsFiniteMeasure μ] (hf : f ∈ band S) :
-    pathMean μ f = kernel (fun k => coeff f k * pathSymbol μ k) := by
-  have h : kernel (coeff f) = f := realSynthesis_mFourierCoeff hf.1
-  funext x
-  apply Complex.ofReal_inj.mp
-  rw [(finite_pathSymbol μ hf).ofReal_kernel]
-  have he := (finite_coeff hf).integral_eq_synthesis (μ := μ) (integrable_const 1) x
-  unfold pathMean pathSymbol
-  simpa only [h, mul_one, Complex.ofReal_one, one_mul] using he
-
-private theorem pathMean_coeff (μ : Measure Torus) [IsFiniteMeasure μ] (hf : f ∈ band S) (k : Freq) :
-    coeff (pathMean μ f) k = coeff f k * pathSymbol μ k := by
-  rw [pathMean_eq_kernel μ hf]
-  exact (finite_pathSymbol μ hf).coeff_kernel k
+private theorem pathMean_repr (μ : Measure Torus) [IsFiniteMeasure μ] (hf : f ∈ band S) :
+    SmoothScalar (pathMean μ f) ∧ ∀ k, coeff (pathMean μ f) k = coeff f k * pathSymbol μ k := by
+  have hfc : FiniteSymbol (coeff f) :=
+    ⟨S.finite_toSet.subset fun k hk => by_contra fun h => hk (hf.2 k h), mFourierCoeff_real_neg f⟩
+  have hfp : FiniteSymbol (fun k => coeff f k * pathSymbol μ k) :=
+    ⟨hfc.1.subset (Function.support_mul_subset_left _ _), fun k => by
+      simp only [hfc.2, map_mul, pathSymbol, ← integral_conj, neg_neg, mFourier_neg,
+        starRingEnd_self_apply]⟩
+  have hker : pathMean μ f = kernel (fun k => coeff f k * pathSymbol μ k) := funext fun x =>
+    Complex.ofReal_inj.mp <| by
+      have h : kernel (coeff f) = f := realSynthesis_mFourierCoeff hf.1
+      rw [hfp.ofReal_kernel]
+      unfold pathMean pathSymbol
+      simpa only [h, mul_one, Complex.ofReal_one, one_mul] using
+        hfc.integral_eq_synthesis (μ := μ) (integrable_const 1) x
+  exact ⟨hker ▸ hfp.smooth_kernel, fun k => hker ▸ hfp.coeff_kernel k⟩
 
 theorem pathMean_mem_band (μ : Measure Torus) [IsFiniteMeasure μ] (hf : f ∈ band S) :
-    pathMean μ f ∈ band S := by
-  refine ⟨?_, fun k hk => by rw [pathMean_coeff μ hf, hf.2 k hk, zero_mul]⟩
-  rw [pathMean_eq_kernel μ hf]
-  exact (finite_pathSymbol μ hf).smooth_kernel
-
-private theorem pathMean_integral (μ : Measure Torus) [IsProbabilityMeasure μ] (hf : f ∈ band S) :
-    (∫ x, pathMean μ f x ∂dx) = ∫ x, f x ∂dx := by
-  apply Complex.ofReal_inj.mp
-  rw [← mFourierCoeff_zero_frequency, ← mFourierCoeff_zero_frequency]
-  change coeff (pathMean μ f) 0 = coeff f 0
-  rw [pathMean_coeff μ hf, pathSymbol_zero, mul_one]
+    pathMean μ f ∈ band S :=
+  let ⟨hs, hc⟩ := pathMean_repr μ hf
+  ⟨hs, fun k hk => by rw [hc, hf.2 k hk, zero_mul]⟩
 
 theorem shifted_integrable (μ : Measure Torus) [IsFiniteMeasure μ] (hf : Continuous f)
     (x : Torus) : Integrable (fun y => f (x - y)) μ :=
@@ -654,15 +462,10 @@ theorem shifted_integrable (μ : Measure Torus) [IsFiniteMeasure μ] (hf : Conti
 private def pathMap (S : Finset Freq) (μ : Measure Torus) [IsFiniteMeasure μ] :
     band S →ₗ[ℝ] band S where
   toFun f := ⟨pathMean μ f.val, pathMean_mem_band μ f.property⟩
-  map_add' f g := by
-    apply Subtype.ext
-    funext x
-    exact integral_add (shifted_integrable μ f.property.1.continuous x)
+  map_add' f g := Subtype.ext <| funext fun x =>
+    integral_add (shifted_integrable μ f.property.1.continuous x)
       (shifted_integrable μ g.property.1.continuous x)
-  map_smul' c f := by
-    apply Subtype.ext
-    funext x
-    exact integral_const_mul c (fun y => f.val (x - y))
+  map_smul' c f := Subtype.ext <| funext fun x => integral_const_mul c (fun y => f.val (x - y))
 
 end
 
@@ -684,133 +487,89 @@ variable {h Q C r : ℝ} {A f : Torus → ℝ} {p : ℕ} {S : Finset Freq}
 
 theorem mem_freqBall (hh : 0 < h) {k : Freq} :
     k ∈ freqBall h Q ↔ ‖scaledFrequency h k‖ ≤ Q := by
-  rw [freqBall, Finset.mem_filter]
-  exact ⟨And.right, fun hk => ⟨cube_of_radius hh hk, hk⟩⟩
+  rw [freqBall, Finset.mem_filter]; exact ⟨And.right, fun hk => ⟨cube_of_radius hh hk, hk⟩⟩
 
 theorem mem_freq_band (hh : 0 < h) :
     f ∈ band (freqBall h Q) ↔ SmoothScalar f ∧ ∀ k, Q < ‖scaledFrequency h k‖ → coeff f k = 0 := by
-  simp only [mem_band, mem_freqBall hh, not_le]
+  change (SmoothScalar f ∧ ∀ k ∉ freqBall h Q, coeff f k = 0) ↔ _
+  simp only [mem_freqBall hh, not_le]
 
 private def Slow (A : Torus → ℝ) (h : ℝ) (p : ℕ) : Prop :=
-  ∀ x y, A y ≤ (1 + flatDist x y / h)^p * A x
-
-private theorem axis_op_bound {T : Vec →L[ℝ] ℝ} (hC : 0 ≤ C)
-    (hb : ∀ i, |T (Hill.axis i)| ≤ C) : ‖T‖ ≤ 3*C := by
-  refine T.opNorm_le_bound (by positivity) fun x => ?_
-  conv_lhs => rw [← axes_sum x, map_sum]
-  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum
-    (g := fun _ : Axis => ‖x‖ * C) (fun i _ => ?_)).trans_eq ?_)
-  · rw [map_smul, norm_smul]
-    exact mul_le_mul (PiLp.norm_apply_le x i) (by simpa only [Real.norm_eq_abs] using hb i)
-      (norm_nonneg _) (norm_nonneg _)
-  · simp [Axis]
-    ring
-
-private theorem weighted_gradient (hh : 0 < h) (hQ : 1 ≤ Q) (hA : ∀ x, 0 ≤ A x) (hs : Slow A h p)
-    (hf : f ∈ band (freqBall h Q)) (hC : 0 ≤ C) (hb : Dominated A C f) (z : Vec) :
-    ‖fderiv ℝ (f ∘ wrap) z‖ ≤ 3 * ((Q * momentMax p 1) * (C * A (wrap z)) / h) := by
-  obtain ⟨hsm,hsp⟩ := (mem_freq_band hh).mp hf
-  have h0 := momentMax_nonneg p 1
-  have hQ0 := zero_le_one.trans hQ
-  have hx := hA (wrap z)
-  refine axis_op_bound (by positivity) fun i => ?_
-  rw [← partialX_lift (g := f) (v := f ∘ wrap) (fun _ => rfl)
-    ((smooth_wrap hsm).differentiable (by simp)), le_div_iff₀ hh, mul_comm]
-  have hw (y : Torus) : |f y| ≤ (1 + flatDist (wrap z) y / h)^p * (C * A (wrap z)) :=
-    (hb _).trans ((mul_le_mul_of_nonneg_left (hs _ _) hC).trans_eq (mul_left_comm _ _ _))
-  simpa [bernsteinCosts, mul_assoc] using
-    uniform_bernstein hh hQ hC hx hsm hsp (wrap z) hw [i] (by simp)
-
-/-! The true length factor of translation z is ‖z‖/h, and r bounds the variation of the weight along the segment. -/
-private theorem short_shift (hh : 0 < h) (hQ : 1 ≤ Q) (hA : ∀ x, 0 ≤ A x) (hs : Slow A h p)
-    (hf : f ∈ band (freqBall h Q)) (hC : 0 ≤ C) (hb : Dominated A C f)
-    (x y : Torus) (hy : flatDist y 0 ≤ r*h) :
-    |f (x-y) - f x| ≤ (3 * (Q * momentMax p 1) * (1+r)^p *
-      (flatDist y 0 / h)) * C * A x := by
-  let a := rep x
-  let b := a - rep y
-  let M := 3 * (Q * momentMax p 1) * (1+r)^p * C * A x / h
-  have hsm := (smooth_wrap hf.1).differentiable (by simp)
-  have ha : wrap a = x := wrap_rep x
-  have hdist : dist b a = flatDist y 0 := by
-    rw [dist_eq_norm, show b - a = -rep y by unfold b; abel, norm_neg, rep_norm]
-  have hx : a ∈ Metric.closedBall a (r*h) :=
-    Metric.mem_closedBall_self ((flatDist_nonneg _ _).trans hy)
-  have hb' : b ∈ Metric.closedBall a (r*h) := Metric.mem_closedBall.mpr (hdist.trans_le hy)
-  have hgrad (z : Vec) (hz : z ∈ Metric.closedBall a (r*h)) : ‖fderiv ℝ (f ∘ wrap) z‖ ≤ M := by
-    have hdz : flatDist x (wrap z) / h ≤ r := by
-      rw [div_le_iff₀ hh, ← ha]
-      exact (flatDist_wrap_le a z).trans (by rw [dist_comm]; exact Metric.mem_closedBall.mp hz)
-    have hval : A (wrap z) ≤ (1+r)^p * A x :=
-      (hs _ _).trans (mul_le_mul_of_nonneg_right
-        (pow_le_pow_left₀ (add_nonneg zero_le_one (div_nonneg (flatDist_nonneg _ _) hh.le))
-          (add_le_add_right hdz _) _) (hA x))
-    refine (weighted_gradient hh hQ hA hs hf hC hb z).trans ?_
-    have hq := zero_le_one.trans hQ
-    have ht := momentMax_nonneg p 1
-    exact (mul_le_mul_of_nonneg_left
-      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_left hval hC) (mul_nonneg hq ht)) hh.le)
-      (by norm_num : (0:ℝ) ≤ 3)).trans_eq (by unfold M; ring)
-  have he := (convex_closedBall a (r*h)).norm_image_sub_le_of_norm_fderiv_le
-    (fun z _ => hsm z) hgrad hx hb'
-  have hbwrap : wrap b = x-y := by rw [show b = a - rep y from rfl, wrap_sub, ha, wrap_rep]
-  rw [Function.comp_apply, Function.comp_apply, hbwrap, ha, Real.norm_eq_abs,
-    ← dist_eq_norm, hdist] at he
-  exact he.trans_eq (by unfold M; ring)
-
-private def shiftCost (Q : ℝ) (p : ℕ) (r : ℝ) := 3 * (Q * momentMax p 1) * (1+r)^p * r
-
-private theorem path_close (hh : 0 < h) (hQ : 1 ≤ Q) (hA : ∀ x, 0 ≤ A x) (hs : Slow A h p)
-    {μ : Measure Torus} [IsProbabilityMeasure μ] (hr : 0 ≤ r)
-    (hμ : ∀ᵐ y ∂μ, flatDist y 0 ≤ r*h) :
-    CloseToId (pathMap (freqBall h Q) μ) A (shiftCost Q p r) := by
-  intro f C hC hb x
-  change |(∫ y, f.val (x-y) ∂μ) - f.val x| ≤ _
-  have he : (∫ y, f.val (x-y) - f.val x ∂μ) = (∫ y, f.val (x-y) ∂μ) - f.val x := by
-    rw [integral_sub (shifted_integrable μ f.property.1.continuous x) (integrable_const _),
-      integral_const, probReal_univ, one_smul]
-  rw [← he, ← Real.norm_eq_abs]
-  refine (norm_integral_le_of_norm_le_const (C := shiftCost Q p r * C * A x) ?_).trans ?_
-  · filter_upwards [hμ] with y hy
-    rw [Real.norm_eq_abs]
-    have hq := zero_le_one.trans hQ
-    have hm := momentMax_nonneg p 1
-    unfold shiftCost
-    exact (short_shift hh hQ hA hs f.property hC hb x y hy).trans
-      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left ((div_le_iff₀ hh).mpr hy) (by positivity)) hC) (hA x))
-  · rw [probReal_univ, mul_one]
+  ∀ x y, A y ≤ (1 + flatDist x y / h) ^ p * A x
 
 @[expose] def allowedShift (Q : ℝ) (p : ℕ) := (1/6:ℝ) / (1 + 3 * (Q * momentMax p 1) * 2^p)
 
 private theorem allowedShift_pos (hQ : 1 ≤ Q) (p : ℕ) : 0 < allowedShift Q p := by
   have hM := momentMax_nonneg p 1
   have hq := zero_lt_one.trans_le hQ
-  unfold allowedShift
-  positivity
-
-private theorem shiftCost_small (hQ : 1 ≤ Q) (p : ℕ) :
-    shiftCost Q p (allowedShift Q p) < 1/6 := by
-  have hM := momentMax_nonneg p 1
-  have hq := zero_lt_one.trans_le hQ
-  have hr := allowedShift_pos hQ p
-  have hden : 0 ≤ 3 * (Q * momentMax p 1) * 2^p := by positivity
-  have hr1 : allowedShift Q p ≤ 1 :=
-    (div_le_self (by norm_num : (0:ℝ) ≤ 1/6) (le_add_of_nonneg_right hden)).trans (by norm_num)
-  have ht : (1+allowedShift Q p)^p ≤ 2^p :=
-    pow_le_pow_left₀ (by positivity) (by linarith) _
-  have he : (1 + 3 * (Q * momentMax p 1) * 2^p) * allowedShift Q p = 1/6 :=
-    mul_div_cancel₀ _ (by positivity)
-  exact (mul_lt_mul_of_pos_right
-    ((mul_le_mul_of_nonneg_left ht (by positivity : 0 ≤ 3 * (Q * momentMax p 1))).trans_lt
-      (lt_add_of_pos_left _ zero_lt_one)) hr).trans_eq he
+  unfold allowedShift; positivity
 
 private theorem short_path_close (hh : 0 < h) (hQ : 1 ≤ Q) (hA : ∀ x, 0 ≤ A x) (hs : Slow A h p)
     {μ : Measure Torus} [IsProbabilityMeasure μ]
     (hμ : ∀ᵐ y ∂μ, flatDist y 0 ≤ allowedShift Q p * h) :
-    CloseToId (pathMap (freqBall h Q) μ) A (1/6) :=
-  (path_close hh hQ hA hs (allowedShift_pos hQ p).le hμ).mono hA (shiftCost_small hQ p).le
+    CloseToId (pathMap (freqBall h Q) μ) A (1 / 6) := by
+  set r := allowedShift Q p
+  have hM := momentMax_nonneg p 1
+  have hq := zero_lt_one.trans_le hQ
+  have hr : 0 < r := allowedShift_pos hQ p
+  have hcost : 3 * (Q * momentMax p 1) * (1 + r) ^ p * r ≤ 1 / 6 := by
+    have hr1 : r ≤ 1 :=
+      (div_le_self (by norm_num : (0 : ℝ) ≤ 1 / 6) (le_add_of_nonneg_right (by positivity))).trans
+        (by norm_num)
+    calc 3 * (Q * momentMax p 1) * (1 + r) ^ p * r
+        ≤ 3 * (Q * momentMax p 1) * 2 ^ p * r := by gcongr; linarith
+      _ ≤ (1 + 3 * (Q * momentMax p 1) * 2 ^ p) * r := by gcongr; linarith
+      _ = 1 / 6 := mul_div_cancel₀ _ (by positivity)
+  intro f C hC hb x
+  obtain ⟨hsm, hsp⟩ := (mem_freq_band hh).mp f.property
+  have hAx := hA x
+  let a := rep x
+  have ha : wrap a = x := wrap_rep x
+  have hgrad (z : Vec) (hz : z ∈ Metric.closedBall a (r * h)) :
+      ‖fderiv ℝ (f.val ∘ wrap) z‖ ≤ 3 * (Q * momentMax p 1) * (1 + r) ^ p * C * A x / h := by
+    have hdz : flatDist x (wrap z) / h ≤ r := by
+      rw [div_le_iff₀ hh, ← ha]
+      exact (flatDist_wrap_le a z).trans (by rw [dist_comm]; exact Metric.mem_closedBall.mp hz)
+    have hfd := flatDist_nonneg x (wrap z)
+    have hAz : A (wrap z) ≤ (1 + r) ^ p * A x := (hs _ _).trans (by gcongr)
+    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v => ?_
+    calc ‖fderiv ℝ (f.val ∘ wrap) z v‖
+        = ‖∑ i : Axis, fderiv ℝ (f.val ∘ wrap) z (v i • Hill.axis i)‖ := by rw [← map_sum, axes_sum]
+      _ ≤ ∑ i : Axis, ‖fderiv ℝ (f.val ∘ wrap) z (v i • Hill.axis i)‖ := norm_sum_le _ _
+      _ ≤ ∑ _i : Axis, ‖v‖ * ((Q * momentMax p 1) * (C * ((1 + r) ^ p * A x)) / h) :=
+          Finset.sum_le_sum fun i _ => by
+            rw [map_smul, norm_smul, Real.norm_eq_abs]
+            have := hA (wrap z)
+            gcongr
+            · exact PiLp.norm_apply_le v i
+            · rw [← partialX_lift (g := f.val) (v := f.val ∘ wrap) (fun _ => rfl)
+                ((smooth_wrap hsm).differentiable (by simp)), le_div_iff₀ hh, mul_comm]
+              have hw (y : Torus) : |f.val y| ≤ (1 + flatDist (wrap z) y / h) ^ p * (C * A (wrap z)) := by
+                rw [← mul_left_comm]; exact (hb y).trans (by gcongr; exact hs _ _)
+              exact (show h * |partialX i f.val (wrap z)| ≤ Q * momentMax p 1 * (C * A (wrap z)) by
+                simpa [bernsteinCosts, mul_assoc] using
+                  uniform_bernstein hh hQ hC (hA _) hsm hsp (wrap z) hw [i] (by simp)).trans
+                (by gcongr)
+      _ = _ := by simp [Axis]; ring
+  change |(∫ y, f.val (x - y) ∂μ) - f.val x| ≤ _
+  rw [← Real.norm_eq_abs, show (∫ y, f.val (x - y) ∂μ) - f.val x = ∫ y, f.val (x - y) - f.val x ∂μ by
+    rw [integral_sub (shifted_integrable μ hsm.continuous x) (integrable_const _),
+      integral_const, probReal_univ, one_smul]]
+  refine (norm_integral_le_of_norm_le_const (C := 1 / 6 * C * A x) ?_).trans
+    (by rw [probReal_univ, mul_one, mul_assoc])
+  filter_upwards [hμ] with y hy
+  have hba : ‖a - rep y - a‖ = flatDist y 0 := by rw [sub_sub_cancel_left, norm_neg, rep_norm]
+  have hmvt := (convex_closedBall a (r * h)).norm_image_sub_le_of_norm_fderiv_le
+    (fun z _ => (smooth_wrap hsm).differentiable (by simp) z) hgrad
+    (Metric.mem_closedBall_self ((flatDist_nonneg _ _).trans hy))
+    (Metric.mem_closedBall.mpr (by rw [dist_eq_norm, hba]; exact hy))
+  rw [Function.comp_apply, Function.comp_apply, wrap_sub, ha, wrap_rep, hba] at hmvt
+  calc ‖f.val (x - y) - f.val x‖
+      ≤ 3 * (Q * momentMax p 1) * (1 + r) ^ p * C * A x / h * flatDist y 0 := hmvt
+    _ = 3 * (Q * momentMax p 1) * (1 + r) ^ p * (flatDist y 0 / h) * C * A x := by ring
+    _ ≤ 3 * (Q * momentMax p 1) * (1 + r) ^ p * r * C * A x := by
+        gcongr; exact (div_le_iff₀ hh).mpr hy
+    _ ≤ 1 / 6 * C * A x := by gcongr
 
 end
 
@@ -854,76 +613,17 @@ theorem tensorDiv_smul (hF : SmoothTensor F) (c : ℝ) :
 private theorem smooth_symGradient (hu : SmoothSlice u) : SmoothTensor (symGradient u) :=
   fun i j => ContDiff.add ((hu i).partialX j) ((hu j).partialX i)
 
-private theorem symGradient_symmetric (u : Slice) (i j : Axis) :
-    symGradient u i j = symGradient u j i := add_comm _ _
-
-private theorem tensorDiv_symGradient (hu : SmoothSlice u) :
-    tensorDiv (symGradient u) = laplacianSlice u + gradientX (divergenceX u) := by
-  ext x i
-  change tensorDiv (symGradient u) x i = laplacianSlice u x i + partialX i (divergenceX u) x
-  rw [tensorDiv_apply, laplacianSlice_apply]
-  unfold divergenceX laplacianX
-  rw [partialX_sum _ (g := fun j => partialX j (fun y => u y j))
-    (fun j _ => (hu j).partialX j), ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [symGradient, partialX_add ((hu i).partialX j) ((hu j).partialX i), Pi.add_apply,
-    partialX_comm (hu j) j i]
-
-private theorem FiniteSymbol.laplacian_green_density (hm : FiniteSymbol m) (hz : m 0 = 0)
-    (hu : Integrable u μ) :
-    laplacianSlice (vectorDensity (greenSymbol m) μ u) = -vectorDensity m μ u := by
-  rw [hm.realize_density hu hm.green (fun _ hk => by rw [greenSymbol, hk, zero_div]),
-    hm.laplacian_green hz, ← hm.realize_density hu hm (fun _ hk => hk)]
-
-theorem greenSymbol_zero (m : (Axis → ℤ) → ℂ) : greenSymbol m 0 = 0 := by
-  simp [greenSymbol, frequencySquare]
+theorem greenSymbol_zero (m : (Axis → ℤ) → ℂ) : greenSymbol m 0 = 0 := by simp [greenSymbol, frequencySquare]
 
 private theorem FiniteSymbol.laplacian_green_residual (hm : FiniteSymbol m) (hz : m 0 = 0)
     (h : forceNorm G ≠ ∞) : laplacianSlice (hm.green.residual G) = -hm.residual G := by
   obtain ⟨μ, _, _, u, hu, _, he⟩ := forceNorm_density h
+  have hden : laplacianSlice (vectorDensity (greenSymbol m) μ u) = -vectorDensity m μ u := by
+    rw [hm.realize_density hu hm.green (fun _ hk => by rw [greenSymbol, hk, zero_div]),
+      hm.laplacian_green hz, ← hm.realize_density hu hm (fun _ hk => hk)]
   rw [hm.green.residual_of_force (greenSymbol_zero _) hu he, hm.residual_of_force hz hu he,
-    ← leray_laplacianSlice (hm.green.smooth_vectorDensity hu), hm.laplacian_green_density hz hu,
+    ← leray_laplacianSlice (hm.green.smooth_vectorDensity hu), hden,
     ← neg_one_smul ℝ (vectorDensity m μ u), leray_smul (hm.smooth_vectorDensity hu), neg_one_smul]
-
-private theorem FiniteSymbol.divergence_residual (hm : FiniteSymbol m) (hz : m 0 = 0)
-    (h : forceNorm G ≠ ∞) : divergenceX (hm.residual G) = 0 := by
-  rw [← hm.residual_projected hz h, divergenceX_leray (hm.smooth_residual_of_force hz h)]
-
-private theorem FiniteSymbol.partials_residual (hm : FiniteSymbol m) (hz : m 0 = 0)
-    (h : forceNorm G ≠ ∞) (js : List Axis) :
-    partialsSlice js (hm.residual G) = (hm.derivs js).residual G := by
-  obtain ⟨μ, _, _, u, hu, _, he⟩ := forceNorm_density h
-  rw [hm.residual_of_force hz hu he, (hm.derivs js).residual_of_force (derivsSymbol_zero_at hz _) hu he,
-    partialsSlice_leray (hm.smooth_vectorDensity hu), hm.partials_vectorDensity hu]
-
-private theorem symGradient_smul (hu : SmoothSlice u) (a : ℝ) :
-    symGradient (a • u) = a • symGradient u := by
-  funext i j x
-  simp only [symGradient, Pi.smul_apply, PiLp.smul_apply, smul_eq_mul, Pi.add_apply,
-    partialX_const_mul (hu _), mul_add]
-
-private theorem poissonSlice_smul (hu : SmoothSlice u) (a : ℝ) :
-    poissonSlice (a • u) = a • poissonSlice u := by
-  ext x i
-  exact congrFun (solvePoisson_const_mul (hu i) a) x
-
-private theorem poissonSlice_laplacianSlice (hu : SmoothSlice u) :
-    poissonSlice (laplacianSlice u) = u - fun _ => ∫ y, u y ∂dx := by
-  ext x i
-  simp only [poissonSlice_apply, laplacianSlice_apply, solvePoisson_laplacianX (hu i),
-    Pi.sub_apply, PiLp.sub_apply]
-  rw [show (∫ y, u y ∂dx) i = ∫ y, u y i ∂dx from
-    ((EuclideanSpace.proj i : Vec →L[ℝ] ℝ).integral_comp_comm hu.integrable).symm]
-
-private theorem FiniteSymbol.green_residual (hm : FiniteSymbol m) (hz : m 0 = 0)
-    (h : forceNorm G ≠ ∞) : hm.green.residual G = -poissonSlice (hm.residual G) := by
-  have hg := hm.green.smooth_residual_of_force (greenSymbol_zero _) h
-  have hi : (∫ x, hm.green.residual G x ∂dx) = 0 := by
-    rw [← hm.green.residual_projected (greenSymbol_zero _) h, CriticalNS.Fourier.integral_leray hg]
-  have he := poissonSlice_laplacianSlice hg
-  rw [hm.laplacian_green_residual hz h, hi, ← neg_one_smul ℝ (hm.residual G),
-    poissonSlice_smul (hm.smooth_residual_of_force hz h), neg_one_smul] at he
-  exact (sub_zero _).symm.trans he.symm
 
 @[expose] def bandStress (hd : 0 < d) (hD : 0 < D) (G : Residual) : TensorField :=
   (D/D^3) • symGradient ((finite_bandSymbol (div_pos hd hD)).green.residual G)
@@ -932,11 +632,28 @@ theorem bandStress_eq (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞) :
     bandStress hd hD G = (-D) • symGradient (poissonSlice (residualBand hd hD G)) := by
   have hm := finite_bandSymbol (div_pos hd hD)
   have hs := hm.smooth_residual_of_force (bandSymbol_zero _) h
-  rw [bandStress, hm.green_residual (bandSymbol_zero _) h, ← neg_one_smul ℝ,
-    symGradient_smul (smooth_poissonSlice hs), residualBand, FiniteSymbol.physicalResidual,
-    poissonSlice_smul hs, symGradient_smul (smooth_poissonSlice hs), smul_smul, smul_smul]
-  congr 1
-  ring
+  have hg := hm.green.smooth_residual_of_force (greenSymbol_zero _) h
+  have hsym (a : ℝ) : symGradient (a • poissonSlice (hm.residual G)) =
+      a • symGradient (poissonSlice (hm.residual G)) := by
+    funext i j x
+    simp only [symGradient, Pi.smul_apply, PiLp.smul_apply, smul_eq_mul, Pi.add_apply,
+      partialX_const_mul ((smooth_poissonSlice hs) _), mul_add]
+  have hps (a : ℝ) : poissonSlice (a • hm.residual G) = a • poissonSlice (hm.residual G) := by
+    ext x i; exact congrFun (solvePoisson_const_mul (hs i) a) x
+  have hgr : hm.green.residual G = -poissonSlice (hm.residual G) := by
+    have hi : (∫ x, hm.green.residual G x ∂dx) = 0 := by
+      rw [← hm.green.residual_projected (greenSymbol_zero _) h, CriticalNS.Fourier.integral_leray hg]
+    have he : poissonSlice (laplacianSlice (hm.green.residual G)) = hm.green.residual G := by
+      ext x i
+      simp only [poissonSlice_apply, laplacianSlice_apply, solvePoisson_laplacianX (hg i), sub_eq_self]
+      simpa using ((EuclideanSpace.proj i : Vec →L[ℝ] ℝ).integral_comp_comm hg.integrable).trans
+        (by rw [hi, map_zero])
+    rw [hm.laplacian_green_residual (bandSymbol_zero _) h, ← neg_one_smul ℝ, hps (-1),
+      neg_one_smul] at he
+    exact he.symm
+  rw [bandStress, hgr, ← neg_one_smul ℝ, hsym (-1), residualBand, FiniteSymbol.physicalResidual,
+    hps _, hsym _, smul_smul, smul_smul]
+  congr 1; ring
 
 theorem smooth_bandStress (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞) :
     SmoothTensor (bandStress hd hD G) :=
@@ -946,15 +663,26 @@ theorem smooth_bandStress (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞) :
 theorem bandStress_symmetric (hd : 0 < d) (hD : 0 < D) (G : Residual)
     (x : Torus) (i j : Axis) :
     bandStress hd hD G i j x = bandStress hd hD G j i x := by
-  simp only [bandStress, Pi.smul_apply]
-  rw [symGradient_symmetric _ i j]
+  simp only [bandStress, Pi.smul_apply, symGradient, add_comm]
 
 theorem bandStress_div (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞) :
     D⁻¹ • tensorDiv (bandStress hd hD G) = -residualBand hd hD G := by
   have hm := finite_bandSymbol (div_pos hd hD)
   have hs := hm.green.smooth_residual_of_force (greenSymbol_zero _) h
-  rw [bandStress, tensorDiv_smul (smooth_symGradient hs), tensorDiv_symGradient hs,
-    hm.green.divergence_residual (greenSymbol_zero _) h, gradientX_zero, add_zero,
+  have htd : tensorDiv (symGradient (hm.green.residual G)) = laplacianSlice (hm.green.residual G) := by
+    ext x i
+    have h0 : partialX i (divergenceX (hm.green.residual G)) x = 0 := by
+      rw [← hm.green.residual_projected (greenSymbol_zero _) h, divergenceX_leray hs]
+      exact congrArg (· i) (congrFun gradientX_zero x)
+    rw [tensorDiv_apply, laplacianSlice_apply]
+    unfold laplacianX; conv_rhs => rw [← add_zero (∑ j, _), ← h0]
+    unfold divergenceX
+    rw [partialX_sum _ (g := fun j => partialX j (fun y => hm.green.residual G y j))
+        (fun j _ => (hs j).partialX j), ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun j _ => by
+      rw [symGradient, partialX_add ((hs i).partialX j) ((hs j).partialX i), Pi.add_apply,
+        partialX_comm (hs j) j i]
+  rw [bandStress, tensorDiv_smul (smooth_symGradient hs), htd,
     hm.laplacian_green_residual (bandSymbol_zero _) h, smul_smul, div_eq_mul_inv,
     inv_mul_cancel_left₀ hD.ne', smul_neg]
   rfl
@@ -980,26 +708,6 @@ theorem lowCost_nonneg {s : ℝ} (hs : 0 ≤ s) : 0 ≤ lowCost s :=
   div_nonneg (mul_nonneg (by positivity) (lowDecay_nonneg _))
     (mul_nonneg (pow_nonneg hs _) lowerMass_pos.le)
 
-private theorem low_vs_positive {s : ℝ} (hs : 0 < s) (z : Vec) :
-    ‖𝓕⁻ lowProfile z‖ ≤ lowCost s * (s^3 * positiveKernel (s • z)) := by
-  have h0 := lowerMass_pos
-  have hz : 1 + ‖s • z‖ ≤ max 1 s * (1+‖z‖) := by
-    rw [norm_smul, Real.norm_of_nonneg hs.le, mul_add, mul_one]
-    exact add_le_add (le_max_left _ _) (mul_le_mul_of_nonneg_right
-      (le_max_right _ _) (norm_nonneg _))
-  calc
-    _ ≤ (max 1 s)^36 * lowDecay 36 / (1+‖s • z‖)^36 := by
-      rw [le_div_iff₀' (by positivity)]
-      refine (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hz 36)
-        (norm_nonneg _)).trans ?_
-      rw [mul_pow, mul_assoc]
-      exact mul_le_mul_of_nonneg_left (low_decay 36 z) (by positivity)
-    _ = lowCost s * (s^3 * (lowerMass / (1+‖s • z‖)^36)) := by
-      unfold lowCost
-      field_simp
-    _ ≤ _ := mul_le_mul_of_nonneg_left
-      (mul_le_mul_of_nonneg_left (kernel_lower _) (by positivity)) (lowCost_nonneg hs.le)
-
 @[expose] def majorantRadius (Q : ℝ) := max Q (envelopeRadius 4)
 
 theorem majorantRadius_ge (Q : ℝ) : 1 ≤ majorantRadius Q :=
@@ -1007,65 +715,16 @@ theorem majorantRadius_ge (Q : ℝ) : 1 ≤ majorantRadius Q :=
 
 @[expose] def positiveSymbol (h : ℝ) := envelopeSymbol positiveKernel h
 
-private theorem low_dominated_ball (hh : 0 < h) (hQ : 0 < Q) (x : Torus) :
-    |kernel (lowSymbol (h/Q)) x| ≤ lowCost (2*π/Q) * kernel (positiveSymbol h) x := by
-  obtain ⟨hi,hF⟩ := Kernel.inverse_kernel smooth_lowProfile compactSupport_lowProfile
-  refine (finite_lowSymbol (div_pos hh hQ)).compare_scaled (actual_kernel.finite hh)
-    hi kernel_integrable (a := 2*π*(h/Q)) (by positivity) hh ?_ (fun _ => rfl) ?_ x
-  · intro k
-    rw [hF]
-    rfl
-  · intro z
-    rw [show 2*π*(h/Q)/h = 2*π/Q by field_simp]
-    exact low_vs_positive (by positivity) z
-
 @[expose] def positiveAverage (h : ℝ) (H : TensorField) : Torus → ℝ :=
   scalarMultiplier (positiveSymbol h) (fun x => ‖tensorValue H x‖)
 
 @[expose] def majorant (h Q : ℝ) (H : TensorField) (x : Torus) :=
   4 * lowCost (2*π/Q) * positiveAverage h H x
 
-private theorem entry_le (H : TensorField) (i j : Axis) (x : Torus) :
-    |H i j x| ≤ ‖tensorValue H x‖ :=
-  (Hill.coord_le (column H j x) i).trans (PiLp.norm_apply_le (tensorValue H x) j)
-
 private theorem tensor_int (hH : ∀ i j, H i j ∈ band (freqBall h Q)) :
     Integrable (tensorValue H) dx :=
   integrable_tensorValue fun j =>
     (SmoothTensor.column (F := H) (fun i j => (hH i j).1) j).integrable
-
-private theorem positiveAverage_nonneg (hh : 0 < h) (hH : ∀ i j, H i j ∈ band (freqBall h Q))
-    (x : Torus) : 0 ≤ positiveAverage h H x :=
-  nonneg_convolution (actual_kernel.finite hh) (actual_kernel.kernel_nonneg hh)
-    (tensor_int hH).norm (fun _ => norm_nonneg _) x
-
-private theorem positiveAverage_bound (hh : 0 < h) (hQ : 0 < Q)
-    (hH : ∀ i j, H i j ∈ band (freqBall h Q)) (i j : Axis) (x : Torus) :
-    |H i j x| ≤ lowCost (2*π/Q) * positiveAverage h H x := by
-  have hf := (mem_freq_band hh).mp (hH i j)
-  have he := congrFun (reproduced_of_bound hh hQ hf.1 hf.2) x
-  rw [(finite_lowSymbol (div_pos hh hQ)).scalar_eq_integral
-    ((hf.1.memLp 1).integrable le_rfl)] at he
-  have hK := actual_kernel.finite hh
-  have hi : Integrable (fun y => kernel (positiveSymbol h) (x-y) * ‖tensorValue H y‖) dx :=
-    integrable_smul_convolution hK.smooth_kernel.continuous (tensor_int hH).norm x
-  rw [← he, ← Real.norm_eq_abs, positiveAverage, positiveSymbol,
-    hK.scalar_eq_integral (tensor_int hH).norm, ← integral_const_mul]
-  refine norm_integral_le_of_norm_le (hi.const_mul _) (ae_of_all _ fun y => ?_)
-  rw [Real.norm_eq_abs, abs_mul, ← mul_assoc]
-  exact mul_le_mul (low_dominated_ball hh hQ _) (entry_le H _ _ _) (abs_nonneg _)
-    ((abs_nonneg _).trans (low_dominated_ball hh hQ _))
-
-private theorem majorant_slow (hh : 0 < h) (hQ : 0 < Q)
-    (hH : ∀ i j, H i j ∈ band (freqBall h Q)) :
-    Slow (majorant h Q H) h 36 := by
-  intro x y
-  have hs := slow_convolution (actual_kernel.finite hh) (actual_kernel.kernel_slow hh)
-    (tensor_int hH).norm (fun _ => norm_nonneg _) x y
-  rw [one_mul] at hs
-  exact (mul_le_mul_of_nonneg_left hs
-    (mul_nonneg (by norm_num : (0:ℝ) ≤ 4) (lowCost_nonneg (by positivity : 0 ≤ 2*π/Q)))).trans_eq
-    (mul_left_comm _ _ _)
 
 theorem positiveAverage_mem (hh : 0 < h) (Q : ℝ) (H : TensorField) :
     positiveAverage h H ∈ band (freqBall h (majorantRadius Q)) := by
@@ -1078,30 +737,53 @@ theorem majorant_mem (hh : 0 < h) (Q : ℝ) (H : TensorField) :
     majorant h Q H ∈ band (freqBall h (majorantRadius Q)) :=
   (band _).smul_mem (4 * lowCost (2*π/Q)) (positiveAverage_mem hh Q H)
 
-private theorem entry_bound (hh : 0 < h) (hQ : 0 < Q)
-    (hH : ∀ i j, H i j ∈ band (freqBall h Q)) (x : Torus) (i j : Axis) :
-    |H i j x| ≤ majorant h Q H x / 4 :=
-  (positiveAverage_bound hh hQ hH i j x).trans_eq (by rw [majorant]; ring)
-
 theorem majorant_nonneg (hh : 0 < h) (hQ : 0 < Q)
     (hH : ∀ i j, H i j ∈ band (freqBall h Q)) (x : Torus) : 0 ≤ majorant h Q H x :=
-  mul_nonneg (mul_nonneg (by norm_num) (lowCost_nonneg (by positivity))) (positiveAverage_nonneg hh hH x)
+  mul_nonneg (mul_nonneg (by norm_num) (lowCost_nonneg (by positivity))) <|
+    nonneg_convolution (actual_kernel.finite hh) (actual_kernel.kernel_nonneg hh)
+      (tensor_int hH).norm (fun _ => norm_nonneg _) x
 
-private theorem integral_positiveAverage (hh : 0 < h) (H : TensorField) :
-    (∫ x, positiveAverage h H x ∂dx) = (∫ z, positiveKernel z) * tensorMass dx H := by
+private theorem entry_bound (hh : 0 < h) (hQ : 0 < Q)
+    (hH : ∀ i j, H i j ∈ band (freqBall h Q)) (x : Torus) (i j : Axis) :
+    |H i j x| ≤ majorant h Q H x / 4 := by
+  have hdom (y : Torus) :
+      |kernel (lowSymbol (h / Q)) y| ≤ lowCost (2 * π / Q) * kernel (positiveSymbol h) y := by
+    obtain ⟨hi, hF⟩ := Kernel.inverse_kernel smooth_lowProfile compactSupport_lowProfile
+    refine (finite_lowSymbol (div_pos hh hQ)).compare_scaled (actual_kernel.finite hh)
+      hi kernel_integrable (a := 2 * π * (h / Q)) (by positivity) hh
+      (fun k => by rw [hF]; rfl) (fun _ => rfl) (fun z => ?_) y
+    rw [show 2 * π * (h / Q) / h = 2 * π / Q by field_simp]
+    set s := 2 * π / Q
+    have hs : 0 < s := by positivity
+    have hlow := lowerMass_pos; have hlc := lowCost_nonneg hs.le
+    have hz : 1 + ‖s • z‖ ≤ max 1 s * (1 + ‖z‖) := by
+      rw [norm_smul, Real.norm_of_nonneg hs.le, mul_add, mul_one]
+      gcongr; exacts [le_max_left _ _, le_max_right _ _]
+    calc ‖𝓕⁻ lowProfile z‖
+        ≤ (max 1 s) ^ 36 * lowDecay 36 / (1 + ‖s • z‖) ^ 36 := by
+          rw [le_div_iff₀' (by positivity)]
+          calc (1 + ‖s • z‖) ^ 36 * ‖𝓕⁻ lowProfile z‖
+              ≤ (max 1 s * (1 + ‖z‖)) ^ 36 * ‖𝓕⁻ lowProfile z‖ := by gcongr
+            _ = (max 1 s) ^ 36 * ((1 + ‖z‖) ^ 36 * ‖𝓕⁻ lowProfile z‖) := by ring
+            _ ≤ (max 1 s) ^ 36 * lowDecay 36 := by gcongr; exact low_decay 36 z
+      _ = lowCost s * (s ^ 3 * (lowerMass / (1 + ‖s • z‖) ^ 36)) := by unfold lowCost; field_simp
+      _ ≤ lowCost s * (s ^ 3 * positiveKernel (s • z)) := by gcongr; exact kernel_lower _
+  have hf := (mem_freq_band hh).mp (hH i j)
   have hK := actual_kernel.finite hh
-  rw [← actual_kernel.kernel_mass hh]
-  apply Complex.ofReal_injective
-  rw [Complex.ofReal_mul, hK.integral_kernel, ← mFourierCoeff_zero_frequency,
-    tensorMass, ← mFourierCoeff_zero_frequency]
-  exact hK.coeff_scalar _ _
-
-private theorem integral_majorant (hh : 0 < h) (Q : ℝ) (H : TensorField) :
-    (∫ x, majorant h Q H x ∂dx) =
-      (4 * lowCost (2*π/Q) * ∫ z, positiveKernel z) * tensorMass dx H := by
-  unfold majorant
-  rw [integral_const_mul, integral_positiveAverage hh]
-  ac_rfl
+  suffices |H i j x| ≤ lowCost (2 * π / Q) * positiveAverage h H x from
+    this.trans_eq (by rw [majorant]; ring)
+  rw [← congrFun (reproduced_of_bound hh hQ hf.1 hf.2) x,
+    (finite_lowSymbol (div_pos hh hQ)).scalar_eq_integral ((hf.1.memLp 1).integrable le_rfl),
+    ← Real.norm_eq_abs, positiveAverage, positiveSymbol,
+    hK.scalar_eq_integral (tensor_int hH).norm, ← integral_const_mul]
+  refine norm_integral_le_of_norm_le
+    ((integrable_smul_convolution hK.smooth_kernel.continuous (tensor_int hH).norm x).const_mul _)
+    (ae_of_all _ fun y => ?_)
+  rw [Real.norm_eq_abs, abs_mul, ← mul_assoc]
+  gcongr
+  · exact (abs_nonneg _).trans (hdom _)
+  · exact hdom _
+  · exact (Hill.coord_le (column H j y) i).trans (PiLp.norm_apply_le (tensorValue H y) j)
 
 end CriticalNS.Scheme
 
@@ -1127,8 +809,7 @@ variable {u : Slice} {F : TensorField} {μ : Measure Torus} {D d ρ : ℝ} {G : 
 
 theorem physicalTensorPartial_nil (D : ℝ) (F : TensorField) :
     physicalTensorPartial D [] F = F := by
-  simp only [physicalTensorPartial, List.length_nil, pow_zero, inv_one, one_smul]
-  rfl
+  simp only [physicalTensorPartial, List.length_nil, pow_zero, inv_one, one_smul]; rfl
 
 theorem smooth_partialsTensor (hF : SmoothTensor F) (js : List Axis) :
     SmoothTensor (partialsTensor js F) := fun i j => (hF i j).partials js
@@ -1139,21 +820,8 @@ theorem partialsTensor_smul (hF : SmoothTensor F) (a : ℝ) (js : List Axis) :
   | nil => rfl
   | cons k js ih =>
     funext i j
-    change partialX k (partialsTensor js (a • F) i j) = a • partialX k (partialsTensor js F i j)
-    rw [ih]
-    exact partialX_const_mul (smooth_partialsTensor hF js i j) a k
-
-private theorem partialsTensor_symGradient (hu : SmoothSlice u) (js : List Axis) :
-    partialsTensor js (symGradient u) = symGradient (partialsSlice js u) := by
-  induction js with
-  | nil => rfl
-  | cons k js ih =>
-    funext i j
-    change partialX k (partialsTensor js (symGradient u) i j) = _
-    have hs := smooth_partialsSlice hu js
-    rw [ih, symGradient, partialX_add ((hs i).partialX j) ((hs j).partialX i),
-      partialX_comm (hs i) k j, partialX_comm (hs j) k i]
-    rfl
+    change partialX k (partialsTensor js (a • F) i j) = _
+    rw [ih]; exact partialX_const_mul (smooth_partialsTensor hF js i j) a k
 
 theorem tensorMass_smul (μ : Measure Torus) (F : TensorField) (c : ℝ) :
     tensorMass μ (c • F) = |c| * tensorMass μ F := by
@@ -1169,153 +837,91 @@ theorem norm_tensorValue_transpose (F : TensorField) (x : Torus) :
   apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
   rw [tensorValue_norm_sq, tensorValue_norm_sq, Finset.sum_comm]
 
-private theorem norm_symGradient (u : Slice) (x : Torus) :
-    ‖tensorValue (symGradient u) x‖ ≤ 2 * ∑ j, ‖partialSlice j u x‖ := by
-  let F : TensorField := fun i j => partialX j (fun y => u y i)
-  have he : tensorValue (symGradient u) x =
-      tensorValue F x + tensorValue (fun i j => F j i) x := rfl
-  rw [he]
-  refine (norm_add_le _ _).trans ?_
-  rw [norm_tensorValue_transpose F x, ← two_mul]
-  refine mul_le_mul_of_nonneg_left (le_of_sq_le_sq ?_ (by positivity)) (by norm_num)
-  rw [PiLp.norm_sq_eq_of_L2]
-  exact Finset.sum_sq_le_sq_sum_of_nonneg (fun j _ => norm_nonneg (partialSlice j u x))
-
-private theorem tensorMass_symGradient (hu : SmoothSlice u) :
-    tensorMass dx (symGradient u) ≤ 2 * ∑ j, ∫ x, ‖partialSlice j u x‖ ∂dx := by
-  have hi (j : Axis) := (smooth_partialSlice hu j).integrable.norm
-  rw [tensorMass, ← integral_finsetSum _ (fun j _ => hi j), ← integral_const_mul]
-  exact integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
-    ((integrable_finsetSum _ fun j _ => hi j).const_mul _) (ae_of_all _ (norm_symGradient u))
-
-private theorem derivsSymbol_deriv (m : (Axis → ℤ) → ℂ) (j : Axis) (js : List Axis) :
-    derivsSymbol js (derivSymbol j m) = derivSymbol j (derivsSymbol js m) := by
-  induction js with
-  | nil => rfl
-  | cons l js ih =>
-    rw [derivsSymbol, ih, derivsSymbol]
-    funext k
-    exact mul_left_comm _ _ _
-
-private theorem FiniteSymbol.partials_residual_of_stress {m : (Axis → ℤ) → ℂ}
-    (hm : FiniteSymbol m) (h : stressNorm D G ≠ ∞) (js : List Axis) :
+private theorem FiniteSymbol.partials_residual {m : (Axis → ℤ) → ℂ} (hm : FiniteSymbol m)
+    (hz : m 0 = 0) (h : forceNorm G ≠ ∞ ∨ stressNorm D G ≠ ∞) (js : List Axis) :
     partialsSlice js (hm.residual G) = (hm.derivs js).residual G := by
-  obtain ⟨μ, _, _, R, hR, _, he⟩ := stressNorm_density h
-  have hs (j : Axis) := (hm.deriv j).smooth_vectorDensity (integrable_column hR j)
-  rw [hm.residual_of_stress hR he, (hm.derivs js).residual_of_stress hR he,
-    partialsSlice_sum (V := fun j => D⁻¹ • leray (vectorDensity (derivSymbol j m) μ (column R j)))
-      (fun j => (smooth_leray (hs j)).smul _)]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [partialsSlice_smul (smooth_leray (hs j)), partialsSlice_leray (hs j),
-    (hm.deriv j).partials_vectorDensity (integrable_column hR j), derivsSymbol_deriv]
-
-private theorem bandStress_mass_eq (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞ ∨ stressNorm D G ≠ ∞) (js : List Axis) :
-    tensorMass (boxVolume D⁻¹) (physicalTensorPartial D js (bandStress hd hD G)) =
-      D / D^js.length * tensorMass dx
-        (symGradient (partialsSlice js ((finite_bandSymbol (div_pos hd hD)).green.residual G))) := by
-  have hm := (finite_bandSymbol (div_pos hd hD)).green
-  have hs := h.elim (hm.smooth_residual_of_force (greenSymbol_zero _)) hm.smooth_residual_of_stress
-  rw [physicalTensorPartial, bandStress, partialsTensor_smul (smooth_symGradient hs),
-    partialsTensor_symGradient hs, tensorMass_box hD, tensorMass_smul, tensorMass_smul,
-    abs_of_pos (inv_pos.mpr (pow_pos hD _)), abs_of_pos (div_pos hD (pow_pos hD _))]
-  field_simp
-
-private theorem exists_green_band_L1 (js : List Axis) :
-    ∃ C > (0:ℝ), ∀ r : ℝ, 0 < r →
-      (∫ x, lerayMajorant (derivsSymbol js (greenSymbol (bandSymbol r))) x ∂dx) ≤
-        C * r^2 / r^js.length := by
-  obtain ⟨C, hC, hb⟩ := annularSupport_bandProfile.green.leray_L1
-    (smooth_greenProfile smooth_bandProfile annularSupport_bandProfile)
-    (by norm_num : (0:ℝ) < 1/4) 0 js
-  refine ⟨C, hC, fun r hr => ?_⟩
-  simpa [mixedHeatSymbol, timeSymbol_zero, heatSymbol_zero, heatFactor, div_eq_mul_inv,
-    abs_of_nonneg (sq_nonneg r)] using hb (finite_bandSymbol hr).green hr
-      (by norm_num : (0:ℝ) ≤ 1 * 0) (greenSymbol_eq hr (bandSymbol_sample r))
+  rcases h with hf | hs
+  · obtain ⟨μ, _, _, u, hu, _, he⟩ := forceNorm_density hf
+    rw [hm.residual_of_force hz hu he,
+      (hm.derivs js).residual_of_force (derivsSymbol_zero_at hz _) hu he,
+      partialsSlice_leray (hm.smooth_vectorDensity hu), hm.partials_vectorDensity hu]
+  · obtain ⟨μ, _, _, R, hR, _, he⟩ := stressNorm_density hs
+    have hcomm (j : Axis) : derivsSymbol js (derivSymbol j m) = derivSymbol j (derivsSymbol js m) := by
+      induction js with
+      | nil => rfl
+      | cons l js ih =>
+        rw [derivsSymbol, ih, derivsSymbol]; funext k; exact mul_left_comm _ _ _
+    have hsm (j : Axis) := (hm.deriv j).smooth_vectorDensity (integrable_column hR j)
+    rw [hm.residual_of_stress hR he, (hm.derivs js).residual_of_stress hR he,
+      partialsSlice_sum (V := fun j => D⁻¹ • leray (vectorDensity (derivSymbol j m) μ (column R j)))
+        (fun j => (smooth_leray (hsm j)).smul _)]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [partialsSlice_smul (smooth_leray (hsm j)), partialsSlice_leray (hsm j),
+      (hm.deriv j).partials_vectorDensity (integrable_column hR j), hcomm]
 
 private theorem green_band_L1_uniform (n : ℕ) :
-    ∃ C > (0:ℝ), ∀ js : List Axis, js.length = n → ∀ r : ℝ, 0 < r →
+    ∃ C > (0 : ℝ), ∀ js : List Axis, js.length = n → ∀ r : ℝ, 0 < r →
       (∫ x, lerayMajorant (derivsSymbol js (greenSymbol (bandSymbol r))) x ∂dx) ≤
-        C * r^2 / r^n := by
-  have hp {js : List Axis} {a b : ℝ} (hab : a ≤ b) (r : ℝ) (hr : 0 < r) :
-      a * r^2 / r^js.length ≤ b * r^2 / r^js.length :=
-    div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hab (sq_nonneg r)) (by positivity)
+        C * r ^ 2 / r ^ n := by
   obtain ⟨C, hC, hb⟩ := uniform_derivative_constants
     (P := fun _ js a => ∀ r : ℝ, 0 < r →
       (∫ x, lerayMajorant (derivsSymbol js (greenSymbol (bandSymbol r))) x ∂dx) ≤
-        a * r^2 / r^js.length)
-    (fun _ js _ _ hab ha r hr => (ha r hr).trans (hp (js := js) hab r hr))
-    (fun _ => exists_green_band_L1) 0 n
-  refine ⟨C, hC, fun js hj r hr => ?_⟩
-  simpa only [hj] using hb 0 le_rfl js hj r hr
+        a * r ^ 2 / r ^ js.length)
+    (fun _ _ _ _ hab ha r hr => (ha r hr).trans (by gcongr))
+    (fun _ js => by
+      obtain ⟨C, hC, hb⟩ := annularSupport_bandProfile.green.leray_L1
+        (smooth_greenProfile smooth_bandProfile annularSupport_bandProfile)
+        (by norm_num : (0 : ℝ) < 1 / 4) 0 js
+      exact ⟨C, hC, fun r hr => by
+        simpa [mixedHeatSymbol, timeSymbol_zero, heatSymbol_zero, heatFactor, div_eq_mul_inv,
+          abs_of_nonneg (sq_nonneg r)] using hb (finite_bandSymbol hr).green hr
+            (by norm_num : (0 : ℝ) ≤ 1 * 0) (greenSymbol_eq hr (bandSymbol_sample r))⟩) 0 n
+  exact ⟨C, hC, fun js hj r hr => by simpa only [hj] using hb 0 le_rfl js hj r hr⟩
 
-private theorem bandStress_mass_sum (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞ ∨ stressNorm D G ≠ ∞) (js : List Axis) :
-    tensorMass (boxVolume D⁻¹) (physicalTensorPartial D js (bandStress hd hD G)) ≤
-      D / D^js.length * (2 * ∑ j, ∫ x,
-        ‖((finite_bandSymbol (div_pos hd hD)).green.derivs (j :: js)).residual G x‖ ∂dx) := by
-  have hm := (finite_bandSymbol (div_pos hd hD)).green
-  have hs := h.elim (hm.smooth_residual_of_force (greenSymbol_zero _)) hm.smooth_residual_of_stress
-  rw [bandStress_mass_eq hd hD h]
-  refine mul_le_mul_of_nonneg_left ((tensorMass_symGradient (smooth_partialsSlice hs js)).trans_eq ?_)
-    (by positivity)
-  rcases h with hf | ht
-  · simp_rw [← hm.partials_residual (greenSymbol_zero _) hf, partialsSlice_cons]
-  · simp_rw [← hm.partials_residual_of_stress ht, partialsSlice_cons]
-
-private theorem bandStress_mass_bound (hd : 0 < d) (hD : 0 < D) (h : forceNorm G ≠ ∞ ∨ stressNorm D G ≠ ∞)
-    (js : List Axis) {B : ℝ}
+private theorem bandStress_mass_bound (hd : 0 < d) (hD : 0 < D)
+    (h : forceNorm G ≠ ∞ ∨ stressNorm D G ≠ ∞) (js : List Axis) {B : ℝ}
     (hb : ∀ j, (∫ x, ‖((finite_bandSymbol (div_pos hd hD)).green.derivs (j :: js)).residual G x‖ ∂dx) ≤ B) :
     tensorMass (boxVolume D⁻¹) (physicalTensorPartial D js (bandStress hd hD G)) ≤
-      D / D^js.length * (6 * B) := by
-  refine (bandStress_mass_sum hd hD h js).trans (mul_le_mul_of_nonneg_left
-    ((mul_le_mul_of_nonneg_left (Finset.sum_le_sum (s := Finset.univ) fun j _ => hb j)
-      (by norm_num : (0:ℝ) ≤ 2)).trans_eq ?_) (by positivity))
-  simp [Axis]
-  ring
-
-private theorem bandStress_mass_force (n : ℕ) :
-    ∃ C > (0:ℝ), ∀ {D d : ℝ} (hd : 0 < d) (hD : 0 < D) {G : Residual}, forceNorm G ≠ ∞ →
-      ∀ js : List Axis, js.length = n →
-      tensorMass (boxVolume D⁻¹) (physicalTensorPartial D js (bandStress hd hD G)) ≤
-        C * d / d^n * (forceNorm G).toReal := by
-  obtain ⟨C, hC, hb⟩ := green_band_L1_uniform (n+1)
-  refine ⟨6*C, by positivity, ?_⟩
-  intro D d hd hD G h js hj
-  have hr := div_pos hd hD
-  have hm := (finite_bandSymbol hr).green
-  have he (j : Axis) := ((hm.derivs (j :: js)).residual_force_L1
-    (derivsSymbol_zero_at (greenSymbol_zero _) _) h).trans
-      (mul_le_mul_of_nonneg_right (hb (j :: js) (by simp [hj]) _ hr) ENNReal.toReal_nonneg)
-  refine (bandStress_mass_bound hd hD (Or.inl h) js he).trans_eq ?_
-  rw [hj, pow_succ _ n, div_pow _ _ n]
-  field_simp
-
-private theorem bandStress_mass_stress (n : ℕ) :
-    ∃ C > (0:ℝ), ∀ {D d : ℝ} (hd : 0 < d) (hD : 0 < D) {G : Residual},
-      stressNorm D G ≠ ∞ → ∀ js : List Axis, js.length = n →
-      tensorMass (boxVolume D⁻¹) (physicalTensorPartial D js (bandStress hd hD G)) ≤
-        C / d^n * (stressNorm D G).toReal := by
-  obtain ⟨C, hC, hb⟩ := green_band_L1_uniform (n+2)
-  refine ⟨6*C*Real.sqrt 3, by positivity, ?_⟩
-  intro D d hd hD G hs js hj
-  have hr := div_pos hd hD
-  have hm := (finite_bandSymbol hr).green
-  have he (j : Axis) := (hm.derivs (j :: js)).residual_stress_L1 hD hs
-    (show 0 ≤ C * (d/D)^2 / (d/D)^(n+2) by positivity)
-    (fun l => hb (l :: j :: js) (by simp [hj]) _ hr)
-  refine (bandStress_mass_bound hd hD (Or.inr hs) js he).trans_eq ?_
-  rw [hj, pow_add _ n 2, div_pow _ _ n]
-  field_simp
-
-private theorem bandStress_mass_estimates (n : ℕ) :
-    ∃ A > (0:ℝ), ∃ B > (0:ℝ), ∀ {D d : ℝ} (hd : 0 < d) (hD : 0 < D) {G : Residual},
-      forceNorm G ≠ ∞ → stressNorm D G ≠ ∞ → ∀ js : List Axis, js.length = n →
-      tensorMass (boxVolume D⁻¹) (physicalTensorPartial D js (bandStress hd hD G)) ≤
-        min (A * d / d^n * (forceNorm G).toReal) (B / d^n * (stressNorm D G).toReal) := by
-  obtain ⟨A, hA, ha⟩ := bandStress_mass_force n
-  obtain ⟨B, hB, hb⟩ := bandStress_mass_stress n
-  refine ⟨A, hA, B, hB, ?_⟩
-  intro D d hd hD G hf hs js hj
-  exact le_min (ha hd hD hf js hj) (hb hd hD hs js hj)
+      D / D ^ js.length * (6 * B) := by
+  have hm := (finite_bandSymbol (div_pos hd hD)).green
+  have hs := h.elim (hm.smooth_residual_of_force (greenSymbol_zero _)) hm.smooth_residual_of_stress
+  have hpsym (ks : List Axis) :
+      partialsTensor ks (symGradient (hm.residual G)) = symGradient (partialsSlice ks (hm.residual G)) := by
+    induction ks with
+    | nil => rfl
+    | cons k ks ih =>
+      funext i j; have hks := smooth_partialsSlice hs ks
+      change partialX k (partialsTensor ks (symGradient (hm.residual G)) i j) = _
+      rw [ih, symGradient, partialX_add ((hks i).partialX j) ((hks j).partialX i),
+        partialX_comm (hks i) k j, partialX_comm (hks j) k i]; rfl
+  calc tensorMass (boxVolume D⁻¹) (physicalTensorPartial D js (bandStress hd hD G))
+      = D / D ^ js.length * tensorMass dx (symGradient (partialsSlice js (hm.residual G))) := by
+        rw [physicalTensorPartial, bandStress, partialsTensor_smul (smooth_symGradient hs),
+          hpsym js, tensorMass_box hD, tensorMass_smul, tensorMass_smul,
+          abs_of_pos (inv_pos.mpr (pow_pos hD _)), abs_of_pos (div_pos hD (pow_pos hD _))]
+        field_simp
+    _ ≤ D / D ^ js.length * (6 * B) := by
+        gcongr
+        have hu := smooth_partialsSlice hs js
+        have hi (j : Axis) := (smooth_partialSlice hu j).integrable.norm
+        calc tensorMass dx (symGradient (partialsSlice js (hm.residual G)))
+            ≤ ∫ x, 2 * ∑ j, ‖partialSlice j (partialsSlice js (hm.residual G)) x‖ ∂dx := by
+              refine integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
+                ((integrable_finsetSum _ fun j _ => hi j).const_mul _) (ae_of_all _ fun x => ?_)
+              let F : TensorField := fun i j => partialX j (fun y => partialsSlice js (hm.residual G) y i)
+              calc ‖tensorValue F x + tensorValue (fun i j => F j i) x‖
+                  ≤ ‖tensorValue F x‖ + ‖tensorValue (fun i j => F j i) x‖ := norm_add_le _ _
+                _ = 2 * ‖tensorValue F x‖ := by rw [norm_tensorValue_transpose, two_mul]
+                _ ≤ 2 * ∑ j, ‖partialSlice j (partialsSlice js (hm.residual G)) x‖ := by
+                    gcongr
+                    refine le_of_sq_le_sq ?_ (by positivity)
+                    rw [PiLp.norm_sq_eq_of_L2]
+                    exact Finset.sum_sq_le_sq_sum_of_nonneg fun j _ => norm_nonneg _
+          _ = 2 * ∑ j, ∫ x, ‖((hm.derivs (j :: js)).residual G) x‖ ∂dx := by
+              rw [integral_const_mul, integral_finsetSum _ (fun j _ => hi j)]
+              simp_rw [← hm.partials_residual (greenSymbol_zero _) h, partialsSlice_cons]
+          _ ≤ 2 * ∑ _j : Axis, B := by gcongr with j; exact hb j
+          _ = 6 * B := by simp [Axis]; ring
 
 /-! When one residual norm is infinite, the other estimate remains valid. -/
 theorem bandStress_mass_cell (n : ℕ) :
@@ -1324,29 +930,41 @@ theorem bandStress_mass_cell (n : ℕ) :
       ∀ js : List Axis, js.length = n →
       tensorMass (boxVolume D⁻¹) (physicalTensorPartial D js (bandStress hd hD G)) ≤
         C * ρ / d^n * min d 1 := by
-  obtain ⟨A, hA, B, hB, hb⟩ := bandStress_mass_estimates n
-  refine ⟨max A B, hA.trans_le (le_max_left _ _), ?_⟩
+  obtain ⟨C₁, hC₁, hb₁⟩ := green_band_L1_uniform (n + 1)
+  obtain ⟨C₂, hC₂, hb₂⟩ := green_band_L1_uniform (n + 2)
+  refine ⟨max (6 * C₁) (6 * C₂ * Real.sqrt 3), by positivity, ?_⟩
   intro D d ρ hd hD G hρ hf hs js hj
+  have hr := div_pos hd hD
+  have hm := (finite_bandSymbol hr).green
   have hf' := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hf
   have hs' := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hs
   have hfρ := (ENNReal.toReal_mono ENNReal.ofReal_ne_top hf).trans_eq (ENNReal.toReal_ofReal hρ)
   have hsρ := (ENNReal.toReal_mono ENNReal.ofReal_ne_top hs).trans_eq (ENNReal.toReal_ofReal hρ)
-  refine (hb hd hD hf' hs' js hj).trans ?_
-  rw [mul_min_of_nonneg _ _ (by positivity : 0 ≤ max A B * ρ / d^n)]
-  exact min_le_min
-    ((mul_le_mul (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left A B)
-      hd.le) (by positivity)) hfρ ENNReal.toReal_nonneg (by positivity)).trans_eq (by ring))
-    ((mul_le_mul (div_le_div_of_nonneg_right (le_max_right A B)
-      (by positivity)) hsρ ENNReal.toReal_nonneg (by positivity)).trans_eq (by ring))
+  rw [mul_min_of_nonneg _ _ (by positivity)]
+  refine le_min ?_ ?_
+  · calc _ ≤ D / D ^ js.length * (6 * (C₁ * (d / D) ^ 2 / (d / D) ^ (n + 1) * (forceNorm G).toReal)) :=
+          bandStress_mass_bound hd hD (Or.inl hf') js fun j =>
+            ((hm.derivs (j :: js)).residual_force_L1 (derivsSymbol_zero_at (greenSymbol_zero _) _) hf').trans
+              (by gcongr; exact hb₁ (j :: js) (by simp [hj]) _ hr)
+      _ = 6 * C₁ * (forceNorm G).toReal / d ^ n * d := by
+          rw [hj, pow_succ _ n, div_pow _ _ n]; field_simp
+      _ ≤ _ := by gcongr; exact le_max_left _ _
+  · calc _ ≤ D / D ^ js.length * (6 * (D⁻¹ * (C₂ * (d / D) ^ 2 / (d / D) ^ (n + 2)) *
+          (Real.sqrt 3 * (stressNorm D G).toReal))) :=
+          bandStress_mass_bound hd hD (Or.inr hs') js fun j =>
+            (hm.derivs (j :: js)).residual_stress_L1 hD hs' (by positivity) fun l =>
+              hb₂ (l :: j :: js) (by simp [hj]) _ hr
+      _ = 6 * C₂ * Real.sqrt 3 * (stressNorm D G).toReal / d ^ n * 1 := by
+          rw [hj, pow_add _ n 2, div_pow _ _ n]; field_simp
+      _ ≤ _ := by gcongr; exact le_max_right _ _
 
 theorem bandStress_mass :
     ∃ C > (0:ℝ), ∀ {D d ρ : ℝ} (hd : 0 < d) (hD : 0 < D) {G : Residual}, 0 ≤ ρ →
       forceNorm G ≤ ENNReal.ofReal ρ → stressNorm D G ≤ ENNReal.ofReal ρ →
-      tensorMass (boxVolume D⁻¹) (bandStress hd hD G) ≤ C * ρ * min d 1 := by
-  obtain ⟨C, hC, hb⟩ := bandStress_mass_cell 0
-  refine ⟨C, hC, ?_⟩
-  intro D d ρ hd hD G hρ hf hs
-  simpa only [physicalTensorPartial_nil, pow_zero, div_one] using hb hd hD hρ hf hs [] rfl
+      tensorMass (boxVolume D⁻¹) (bandStress hd hD G) ≤ C * ρ * min d 1 :=
+  let ⟨C, hC, hb⟩ := bandStress_mass_cell 0
+  ⟨C, hC, fun {_ _ _} hd hD {_} hρ hf hs => by
+    simpa only [physicalTensorPartial_nil, pow_zero, div_one] using hb hd hD hρ hf hs [] rfl⟩
 
 end CriticalNS.Fourier
 
@@ -1381,12 +999,19 @@ theorem exists_starts (hh : 0 < h) (hQ : 0 < Q)
       (∀ d x, majorant h Q H x / 2 ≤ m d x ∧ m d x ≤ 3 * majorant h Q H x / 2) ∧
       (∀ x i j, ∑ d, pathMean (μ d) (m d) x * dyad d i j =
         H i j x + 3 * majorant h Q H x * Hill.axis i j) := by
-  have hb (i j : Axis) : H i j ∈ band (freqBall h (majorantRadius Q)) := by
-    refine band_mono (fun k hk => (mem_freqBall hh).mpr ?_) (hH i j)
-    exact ((mem_freqBall hh).mp hk).trans (le_max_left _ _)
+  have hb (i j : Axis) : H i j ∈ band (freqBall h (majorantRadius Q)) :=
+    ⟨(hH i j).1, fun k hk => (hH i j).2 k fun h' =>
+      hk ((mem_freqBall hh).mpr (((mem_freqBall hh).mp h').trans (le_max_left _ _)))⟩
+  have hslow : Slow (majorant h Q H) h 36 := fun x y => by
+    have hs' := slow_convolution (actual_kernel.finite hh) (actual_kernel.kernel_slow hh)
+      (tensor_int hH).norm (fun _ => norm_nonneg _) x y
+    rw [one_mul] at hs'
+    simpa only [majorant, positiveAverage, positiveSymbol, mul_left_comm] using
+      mul_le_mul_of_nonneg_left hs' (mul_nonneg (by norm_num : (0 : ℝ) ≤ 4)
+        (lowCost_nonneg (by positivity)))
   have ht (d : Dir) := short_path_close hh (majorantRadius_ge Q) (majorant_nonneg hh hQ hH)
-    (majorant_slow hh hQ hH) (hμ d)
-  obtain ⟨m,hm,hb',he⟩ := exists_positive_weights (H := atPoint H)
+    hslow (hμ d)
+  obtain ⟨m, hm, hb', he⟩ := exists_positive_weights (H := atPoint H)
     (fun d => pathMap _ (μ d)) ht (majorant_mem hh Q H) hb hs (entry_bound hh hQ hH)
   exact ⟨fun d => (m d).val, fun d => (m d).property, hm, hb', he⟩
 
@@ -1398,14 +1023,23 @@ theorem starts_mass (hm : ∀ d, m d ∈ band S) (hs : ∀ x i j, H i j x = H j 
     (∑ d, ∫ x, m d x ∂dx) = ∫ x, 9 * A x + ∑ i, H i i x ∂dx := by
   have hi (d : Dir) : Integrable (pathMean (μ d) (m d)) dx :=
     ((pathMean_mem_band (μ d) (hm d)).1.memLp 1).integrable le_rfl
-  calc
-    _ = ∑ d, ∫ x, pathMean (μ d) (m d) x ∂dx :=
-      Finset.sum_congr rfl fun d _ => (pathMean_integral (μ d) (hm d)).symm
+  have htr (d : Dir) : ∑ i, dyad d i i = 1 := by
+    change ∑ i, direction d i * direction d i = 1
+    rw [← Hill.inner_sum, real_inner_self_eq_norm_sq, direction_norm, one_pow]
+  calc _ = ∑ d, ∫ x, pathMean (μ d) (m d) x ∂dx :=
+        Finset.sum_congr rfl fun d _ => Complex.ofReal_inj.mp <| by
+          rw [← mFourierCoeff_zero_frequency, ← mFourierCoeff_zero_frequency]
+          change coeff (m d) 0 = coeff (pathMean (μ d) (m d)) 0
+          rw [(pathMean_repr (μ d) (hm d)).2]; simp [pathSymbol, mFourier_zero]
     _ = _ := by
-      rw [← integral_finsetSum _ (fun d _ => hi d)]
-      refine integral_congr_ae (ae_of_all _ fun x => ?_)
-      simp_rw [he]
-      exact target_mass (H := atPoint H x) (hs x) _
+        rw [← integral_finsetSum _ (fun d _ => hi d)]
+        refine integral_congr_ae <| ae_of_all _ fun x => ?_
+        have hcoef : ∑ d : Dir, coefficient d (atPoint H x) = ∑ i, H i i x := by
+          calc _ = ∑ d : Dir, coefficient d (atPoint H x) * ∑ i, dyad d i i := by simp [htr]
+            _ = ∑ i, ∑ d : Dir, coefficient d (atPoint H x) * dyad d i i := by
+                simp_rw [Finset.mul_sum]; exact Finset.sum_comm
+            _ = _ := Finset.sum_congr rfl fun i _ => decompose (hs x) i i
+        simp [he, target, Finset.sum_add_distrib, hcoef]
 
 theorem starts_mass_bound (hh : 0 < h) (hQ : 0 < Q)
     (hH : ∀ i j, H i j ∈ band (freqBall h Q)) (hs : ∀ x i j, H i j x = H j i x)
@@ -1417,14 +1051,22 @@ theorem starts_mass_bound (hh : 0 < h) (hQ : 0 < Q)
     integrable_finsetSum _ fun i _ => ((hH i i).1.memLp 1).integrable le_rfl
   simp_rw [abs_of_nonneg (hp _ _)]
   rw [starts_mass hm hs he]
-  calc
-    _ ≤ ∫ x, 39/4 * majorant h Q H x ∂dx := by
-      refine integral_mono ((hi.const_mul 9).add hi') (hi.const_mul _) fun x => ?_
-      have htrace := target_mass_bounds (H := atPoint H x) (A := majorant h Q H x) (hs x)
-        (fun i => entry_bound hh hQ hH x i i)
-      rw [target_mass (H := atPoint H x) (hs x)] at htrace
-      change 9 * majorant h Q H x + (∑ i, atPoint H x i i) ≤ 39/4 * majorant h Q H x
-      linarith [(abs_le.mp htrace).2]
-    _ = _ := by rw [integral_const_mul, integral_majorant hh, densityCost]; ring
+  calc _ ≤ ∫ x, 39 / 4 * majorant h Q H x ∂dx := by
+        refine integral_mono ((hi.const_mul 9).add hi') (hi.const_mul _) fun x => ?_
+        have hsum : ∑ i : Axis, H i i x ≤ 3 * (majorant h Q H x / 4) := by
+          calc ∑ i : Axis, H i i x
+              ≤ ∑ _i : Axis, majorant h Q H x / 4 :=
+                Finset.sum_le_sum fun i _ => (le_abs_self _).trans (entry_bound hh hQ hH x i i)
+            _ = 3 * (majorant h Q H x / 4) := by simp [Axis]
+        linarith
+    _ = _ := by
+        have hK := actual_kernel.finite hh
+        have hpos : (∫ x, positiveAverage h H x ∂dx) = (∫ z, positiveKernel z) * tensorMass dx H := by
+          rw [← actual_kernel.kernel_mass hh]
+          apply Complex.ofReal_injective
+          rw [Complex.ofReal_mul, hK.integral_kernel, ← mFourierCoeff_zero_frequency,
+            tensorMass, ← mFourierCoeff_zero_frequency]
+          exact hK.coeff_scalar _ _
+        simp only [majorant, integral_const_mul, hpos, densityCost]; ring
 
 end CriticalNS.Scheme
