@@ -1,7 +1,7 @@
 module
 
-public import Hexagon.Quantitative
-public import Hexagon.EndpointUniqueness
+public import Hexagon.Results.Quantitative
+public import Hexagon.Uniqueness.EndpointUniqueness
 
 /-!
 # Proved Solution Module for Comparator and Palomar Registry
