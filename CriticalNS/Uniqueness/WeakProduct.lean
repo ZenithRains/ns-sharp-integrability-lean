@@ -5,6 +5,7 @@ public import CriticalNS.Uniqueness.LorentzSobolev
 public import CriticalNS.Uniqueness.WeakRegularity
 import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -18,6 +19,8 @@ Monograph chapter `CriticalNS.Uniqueness.WeakProduct` consolidating 1 topologica
 
 public section
 noncomputable section
+
+open scoped CriticalNS
 
 
 namespace CriticalNS.Distribution
@@ -118,7 +121,7 @@ private theorem partialSlice_liftScalar {w : Torus → ℝ} (hw : SmoothScalar w
 /-- Distributional partial derivative along axis `j` for scalar fields on `𝕋³`. -/
 abbrev ScalarWeakPartial (j : Axis) (w dw : Torus → ℝ) : Prop :=
   ∀ ψ : Torus → ℝ, SmoothScalar ψ →
-    (∫ x, dw x * ψ x ∂dx) = -(∫ x, w x * partialX j ψ x ∂dx)
+    (∫𝕋 x, dw x * ψ x) = -(∫𝕋 x, w x * ∂[j] ψ x)
 
 private theorem scalar_two_to_six_sq {ψ : Torus → ℝ} (hψ : SmoothScalar ψ) :
     (eLpNorm ψ 6 dx).toReal ^ 2 ≤
@@ -623,187 +626,186 @@ private theorem integral_familySq_eq {ι : Type*} [Fintype ι] {G : ι → Slice
     (.of_compactSpace _)
   simpa only [ENNReal.ofReal_ofNat, Real.rpow_ofNat] using (lp_rpow_eq_integral zero_lt_two hm).symm
 
+/-- Dyadic level shell `{x ∈ 𝕋³ : 4^k < ∑_a ‖G_a(x)‖² ≤ 4^{k+1}}`. -/
+private def dyadicShell {ι : Type*} [Fintype ι] (G : ι → Slice) (k : ℤ) : Set Torus :=
+  {x | (4 : ℝ) ^ k < familySq G x ∧ familySq G x ≤ (4 : ℝ) ^ (k + 1)}
+
+private theorem measurableSet_dyadicShell {ι : Type*} [Fintype ι] {G : ι → Slice}
+    (hG : ∀ a, Fourier.SmoothSlice (G a)) (k : ℤ) :
+    MeasurableSet (dyadicShell G k) :=
+  (isOpen_lt continuous_const (smooth_familySq hG).continuous).measurableSet.inter
+    (isClosed_le (smooth_familySq hG).continuous continuous_const).measurableSet
+
+private theorem pairwise_disjoint_dyadicShell {ι : Type*} [Fintype ι] (G : ι → Slice) :
+    Pairwise fun j k => Disjoint (dyadicShell G j) (dyadicShell G k) := by
+  intro j k hjk
+  rw [Set.disjoint_left]
+  intro x hxj hxk
+  rcases lt_or_gt_of_ne hjk with hlt | hgt
+  · have hz : (4 : ℝ) ^ (j + 1) ≤ (4 : ℝ) ^ k :=
+      zpow_le_zpow_right₀ (by norm_num : (1 : ℝ) ≤ 4) (by omega)
+    linarith [hxj.2, hxk.1]
+  · have hz : (4 : ℝ) ^ (k + 1) ≤ (4 : ℝ) ^ j :=
+      zpow_le_zpow_right₀ (by norm_num : (1 : ℝ) ≤ 4) (by omega)
+    linarith [hxk.2, hxj.1]
+
+/-- Single-shell Lorentz–Sobolev bound for `∫_{B_k} ‖f‖² ∑_a ‖G_a‖²`. -/
+private theorem dyadicShell_integral_le {ι : Type*} [Fintype ι] {f : Slice} {C : ℝ}
+    (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C)
+    {G : ι → Slice} (hG : ∀ a, Fourier.SmoothSlice (G a))
+    (hf2 : Integrable (fun x => ‖f x‖ ^ 2) dx)
+    (hprod_int : Integrable (fun x => ‖f x‖ ^ 2 * familySq G x) dx) (k : ℤ) :
+    (∫ x in dyadicShell G k, ‖f x‖ ^ 2 * familySq G x ∂dx) ≤
+      624 * C ^ (2 / 3 : ℝ) *
+        (‖dyadicLevel G k‖_{L[2]} ^ 2 +
+          ∑ l : Axis, ‖∂[l] (dyadicLevel G k)‖_{L[2]} ^ 2) := by
+  have hC : 0 ≤ C := cube_nonneg (torus_cubic.mpr hc)
+  have h1 : (∫ x in dyadicShell G k, ‖f x‖ ^ 2 * familySq G x ∂dx) ≤
+      4 * (4 : ℝ) ^ k * ∫ x in dyadicShell G k, ‖f x‖ ^ 2 ∂dx := by
+    rw [← integral_const_mul]
+    refine setIntegral_mono_on hprod_int.integrableOn
+      (hf2.integrableOn.const_mul _) (measurableSet_dyadicShell hG k) fun x hx => ?_
+    rw [← four_zpow_succ k, mul_comm (‖f x‖ ^ 2)]
+    exact mul_le_mul_of_nonneg_right hx.2 (sq_nonneg _)
+  have h2 : (∫ x in dyadicShell G k, ‖f x‖ ^ 2 ∂dx) ≤
+      ∫ x in {y | (4 : ℝ) ^ k < familySq G y}, ‖f x‖ ^ 2 ∂dx :=
+    setIntegral_mono_set hf2.integrableOn (ae_of_all _ fun _ => sq_nonneg _)
+      (Eventually.of_forall fun _ hx => hx.1)
+  have h3 := (setIntegral_norm_sq_le hf hc {y | (4 : ℝ) ^ k < familySq G y}).2
+  have h4 := dyadic_measure_le_lp_six hG k
+  have h5 := scalar_two_to_six_sq (smooth_dyadicLevel hG k)
+  calc
+    ∫ x in dyadicShell G k, ‖f x‖ ^ 2 * familySq G x ∂dx
+      ≤ 4 * (4 : ℝ) ^ k * ∫ x in dyadicShell G k, ‖f x‖ ^ 2 ∂dx := h1
+    _ ≤ 4 * (4 : ℝ) ^ k * (3 * C ^ (2 / 3 : ℝ) *
+          (dx.real {y | (4 : ℝ) ^ k < familySq G y}) ^ (1 / 3 : ℝ)) := by
+        gcongr
+        exact h2.trans h3
+    _ = 12 * C ^ (2 / 3 : ℝ) *
+          ((4 : ℝ) ^ k * (dx.real {y | (4 : ℝ) ^ k < familySq G y}) ^ (1 / 3 : ℝ)) := by ring
+    _ ≤ 12 * C ^ (2 / 3 : ℝ) * (4 * ‖dyadicLevel G k‖_{L[6]} ^ 2) := by gcongr
+    _ = 48 * C ^ (2 / 3 : ℝ) * ‖dyadicLevel G k‖_{L[6]} ^ 2 := by ring
+    _ ≤ 48 * C ^ (2 / 3 : ℝ) * (13 * (‖dyadicLevel G k‖_{L[2]} ^ 2 +
+          ∑ l : Axis, ‖∂[l] (dyadicLevel G k)‖_{L[2]} ^ 2)) := by gcongr
+    _ = 624 * C ^ (2 / 3 : ℝ) * (‖dyadicLevel G k‖_{L[2]} ^ 2 +
+          ∑ l : Axis, ‖∂[l] (dyadicLevel G k)‖_{L[2]} ^ 2) := by ring
+
+/-- Finite-shell `L²` energy summation bound for the dyadic level truncations. -/
+private theorem sum_dyadicLevel_L2_sq_le {ι : Type*} [Fintype ι] {G : ι → Slice}
+    (hG : ∀ a, Fourier.SmoothSlice (G a)) (N : ℕ) :
+    (∑ k ∈ Finset.Icc (-(N : ℤ)) N, ‖dyadicLevel G k‖_{L[2]} ^ 2) ≤
+      (4 / 3 : ℝ) * ∑ a : ι, ‖G a‖_{L[2]} ^ 2 := by
+  let F := Finset.Icc (-(N : ℤ)) N
+  have heq (k : ℤ) : ‖dyadicLevel G k‖_{L[2]} ^ 2 = ∫𝕋 x, (dyadicLevel G k x) ^ 2 := by
+    have h := lp_rpow_eq_integral zero_lt_two ((smooth_dyadicLevel hG k).memLp (ENNReal.ofReal 2))
+    simpa only [ENNReal.ofReal_ofNat, Real.rpow_ofNat, Real.norm_eq_abs, sq_abs] using h
+  have hint (k : ℤ) : Integrable (fun x => (dyadicLevel G k x) ^ 2) dx := by
+    have hs : SmoothScalar (fun x => dyadicLevel G k x * dyadicLevel G k x) :=
+      (smooth_dyadicLevel hG k).mul (smooth_dyadicLevel hG k)
+    simpa only [sq] using (hs.memLp 1).integrable le_rfl
+  simp_rw [heq]
+  rw [← integral_finsetSum F fun k _ => hint k, ← integral_familySq_eq hG, ← integral_const_mul]
+  exact integral_mono (integrable_finsetSum F fun k _ => hint k)
+    ((((smooth_familySq hG).memLp 1).integrable le_rfl).const_mul _)
+    (sum_sq_dyadicLevel_le G N)
+
+/-- Finite-shell `L²` gradient summation bound exploiting disjoint dyadic transition zones. -/
+private theorem sum_partialX_dyadicLevel_L2_sq_le {ι : Type*} [Fintype ι] {G : ι → Slice}
+    (hG : ∀ a, Fourier.SmoothSlice (G a)) (N : ℕ) :
+    (∑ k ∈ Finset.Icc (-(N : ℤ)) N, ∑ l : Axis, ‖∂[l] (dyadicLevel G k)‖_{L[2]} ^ 2) ≤
+      ((4 / 3 : ℝ) * transitionSlope) ^ 2 *
+        ∑ l : Axis, ∑ a : ι, ‖Fourier.partialSlice l (G a)‖_{L[2]} ^ 2 := by
+  let F := Finset.Icc (-(N : ℤ)) N
+  rw [Finset.sum_comm, Finset.mul_sum]
+  refine Finset.sum_le_sum fun l _ => ?_
+  have heq (k : ℤ) : ‖∂[l] (dyadicLevel G k)‖_{L[2]} ^ 2 =
+      ∫𝕋 x, (∂[l] (dyadicLevel G k) x) ^ 2 := by
+    have h := lp_rpow_eq_integral zero_lt_two
+      (((smooth_dyadicLevel hG k).partialX l).memLp (ENNReal.ofReal 2))
+    simpa only [ENNReal.ofReal_ofNat, Real.rpow_ofNat, Real.norm_eq_abs, sq_abs] using h
+  have hint (k : ℤ) : Integrable (fun x => (∂[l] (dyadicLevel G k) x) ^ 2) dx := by
+    have hs : SmoothScalar (fun x => ∂[l] (dyadicLevel G k) x * ∂[l] (dyadicLevel G k) x) :=
+      ((smooth_dyadicLevel hG k).partialX l).mul ((smooth_dyadicLevel hG k).partialX l)
+    simpa only [sq] using (hs.memLp 1).integrable le_rfl
+  have hdG : ∀ a, Fourier.SmoothSlice (Fourier.partialSlice l (G a)) :=
+    fun a => Fourier.smooth_partialSlice (hG a) l
+  simp_rw [heq]
+  rw [← integral_finsetSum F fun k _ => hint k, ← integral_familySq_eq hdG, ← integral_const_mul]
+  exact integral_mono (integrable_finsetSum F fun k _ => hint k)
+    ((((smooth_familySq hdG).memLp 1).integrable le_rfl).const_mul _)
+    (sum_sq_partialX_dyadicLevel_le hG F l)
+
+/-- Uniform bound over finite unions of dyadic shells `⋃_{k=-N}^N B_k`. -/
+private theorem dyadicUnion_integral_le {ι : Type*} [Fintype ι] {f : Slice} {C : ℝ}
+    (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C)
+    {G : ι → Slice} (hG : ∀ a, Fourier.SmoothSlice (G a))
+    (hf2 : Integrable (fun x => ‖f x‖ ^ 2) dx)
+    (hprod_int : Integrable (fun x => ‖f x‖ ^ 2 * familySq G x) dx) (N : ℕ) :
+    (∫ x in ⋃ k ∈ Finset.Icc (-(N : ℤ)) N, dyadicShell G k,
+        ‖f x‖ ^ 2 * familySq G x ∂dx) ≤
+      productConst ^ 2 * C ^ (2 / 3 : ℝ) *
+        ((∑ a : ι, ‖G a‖_{L[2]} ^ 2) +
+          ∑ l : Axis, ∑ a : ι, ‖Fourier.partialSlice l (G a)‖_{L[2]} ^ 2) := by
+  let F := Finset.Icc (-(N : ℤ)) N
+  have hC : 0 ≤ C := cube_nonneg (torus_cubic.mpr hc)
+  rw [integral_biUnion_finset F (fun k _ => measurableSet_dyadicShell hG k)
+    (fun j _ k _ hjk => pairwise_disjoint_dyadicShell G hjk)
+    (fun k _ => hprod_int.integrableOn)]
+  have hquad : 624 * ((4 / 3 : ℝ) * (∑ a : ι, ‖G a‖_{L[2]} ^ 2) +
+      ((4 / 3 : ℝ) * transitionSlope) ^ 2 *
+        ∑ l : Axis, ∑ a : ι, ‖Fourier.partialSlice l (G a)‖_{L[2]} ^ 2) ≤
+      productConst ^ 2 * ((∑ a : ι, ‖G a‖_{L[2]} ^ 2) +
+        ∑ l : Axis, ∑ a : ι, ‖Fourier.partialSlice l (G a)‖_{L[2]} ^ 2) := by
+    have hts : 1 ≤ transitionSlope ^ 2 := by nlinarith [one_le_transitionSlope]
+    have hS0 : 0 ≤ ∑ a : ι, ‖G a‖_{L[2]} ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
+    have hS1 : 0 ≤ ∑ l : Axis, ∑ a : ι, ‖Fourier.partialSlice l (G a)‖_{L[2]} ^ 2 :=
+      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+    unfold productConst
+    nlinarith
+  calc
+    ∑ k ∈ F, ∫ x in dyadicShell G k, ‖f x‖ ^ 2 * familySq G x ∂dx
+      ≤ ∑ k ∈ F, 624 * C ^ (2 / 3 : ℝ) *
+          (‖dyadicLevel G k‖_{L[2]} ^ 2 + ∑ l : Axis, ‖∂[l] (dyadicLevel G k)‖_{L[2]} ^ 2) :=
+        Finset.sum_le_sum fun k _ => dyadicShell_integral_le hf hc hG hf2 hprod_int k
+    _ = 624 * C ^ (2 / 3 : ℝ) *
+          ((∑ k ∈ F, ‖dyadicLevel G k‖_{L[2]} ^ 2) +
+            ∑ k ∈ F, ∑ l : Axis, ‖∂[l] (dyadicLevel G k)‖_{L[2]} ^ 2) := by
+        rw [← Finset.mul_sum, Finset.sum_add_distrib]
+    _ ≤ 624 * C ^ (2 / 3 : ℝ) *
+          ((4 / 3 : ℝ) * (∑ a : ι, ‖G a‖_{L[2]} ^ 2) +
+            ((4 / 3 : ℝ) * transitionSlope) ^ 2 *
+              ∑ l : Axis, ∑ a : ι, ‖Fourier.partialSlice l (G a)‖_{L[2]} ^ 2) := by
+        gcongr
+        · exact sum_dyadicLevel_L2_sq_le hG N
+        · exact sum_partialX_dyadicLevel_L2_sq_le hG N
+    _ = C ^ (2 / 3 : ℝ) * (624 * ((4 / 3 : ℝ) * (∑ a : ι, ‖G a‖_{L[2]} ^ 2) +
+          ((4 / 3 : ℝ) * transitionSlope) ^ 2 *
+            ∑ l : Axis, ∑ a : ι, ‖Fourier.partialSlice l (G a)‖_{L[2]} ^ 2)) := by ring
+    _ ≤ C ^ (2 / 3 : ℝ) * (productConst ^ 2 * ((∑ a : ι, ‖G a‖_{L[2]} ^ 2) +
+          ∑ l : Axis, ∑ a : ι, ‖Fourier.partialSlice l (G a)‖_{L[2]} ^ 2)) := by gcongr
+    _ = productConst ^ 2 * C ^ (2 / 3 : ℝ) *
+          ((∑ a : ι, ‖G a‖_{L[2]} ^ 2) +
+            ∑ l : Axis, ∑ a : ι, ‖Fourier.partialSlice l (G a)‖_{L[2]} ^ 2) := by ring
+
+/-- Endpoint `L²` product bound for smooth vector families via dyadic shell exhaustion. -/
 private theorem weak_product_smooth_sq {ι : Type*} [Fintype ι] {f : Slice} {C : ℝ}
     (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C)
     {G : ι → Slice} (hG : ∀ a, Fourier.SmoothSlice (G a)) :
-    (∫ x, ‖f x‖ ^ 2 * familySq G x ∂dx) ≤
+    (∫𝕋 x, ‖f x‖ ^ 2 * familySq G x) ≤
       productConst ^ 2 * C ^ (2 / 3 : ℝ) *
-        ((∑ a : ι, (eLpNorm (G a) 2 dx).toReal ^ 2) +
-          ∑ l : Axis, ∑ a : ι, (eLpNorm (Fourier.partialSlice l (G a)) 2 dx).toReal ^ 2) := by
-  have hC : 0 ≤ C := cube_nonneg (torus_cubic.mpr hc)
+        ((∑ a : ι, ‖G a‖_{L[2]} ^ 2) +
+          ∑ l : Axis, ∑ a : ι, ‖Fourier.partialSlice l (G a)‖_{L[2]} ^ 2) := by
   have hf2 : Integrable (fun x => ‖f x‖ ^ 2) dx := by
     simpa only [IntegrableOn, Measure.restrict_univ] using (setIntegral_norm_sq_le hf hc univ).1
-  have hS_smooth : SmoothScalar (familySq G) := smooth_familySq hG
   have hprod_int : Integrable (fun x => ‖f x‖ ^ 2 * familySq G x) dx := by
     simp_rw [mul_comm (‖f _‖ ^ 2)]
-    exact hf2.smul_of_top_right (hS_smooth.memLp ∞)
-  let B (k : ℤ) : Set Torus :=
-    {x | (4 : ℝ) ^ k < familySq G x ∧ familySq G x ≤ (4 : ℝ) ^ (k + 1)}
-  have hB_meas (k : ℤ) : MeasurableSet (B k) :=
-    (isOpen_lt continuous_const hS_smooth.continuous).measurableSet.inter
-      (isClosed_le hS_smooth.continuous continuous_const).measurableSet
-  have hB_disj : Pairwise fun j k => Disjoint (B j) (B k) := by
-    intro j k hjk
-    rw [Set.disjoint_left]
-    intro x hxj hxk
-    rcases lt_or_gt_of_ne hjk with hlt | hgt
-    · have hz : (4 : ℝ) ^ (j + 1) ≤ (4 : ℝ) ^ k :=
-        zpow_le_zpow_right₀ (by norm_num : (1 : ℝ) ≤ 4) (by omega)
-      linarith [hxj.2, hxk.1]
-    · have hz : (4 : ℝ) ^ (k + 1) ≤ (4 : ℝ) ^ j :=
-        zpow_le_zpow_right₀ (by norm_num : (1 : ℝ) ≤ 4) (by omega)
-      linarith [hxk.2, hxj.1]
-  let RHS : ℝ := productConst ^ 2 * C ^ (2 / 3 : ℝ) *
-    ((∑ a : ι, (eLpNorm (G a) 2 dx).toReal ^ 2) +
-      ∑ l : Axis, ∑ a : ι, (eLpNorm (Fourier.partialSlice l (G a)) 2 dx).toReal ^ 2)
-  let U (N : ℕ) : Set Torus := ⋃ k ∈ Finset.Icc (-(N : ℤ)) N, B k
+    exact hf2.smul_of_top_right ((smooth_familySq hG).memLp ∞)
+  let U (N : ℕ) : Set Torus := ⋃ k ∈ Finset.Icc (-(N : ℤ)) N, dyadicShell G k
   have hU_meas (N : ℕ) : MeasurableSet (U N) :=
-    Finset.measurableSet_biUnion _ fun k _ => hB_meas k
-  have hU_bound (N : ℕ) : (∫ x in U N, ‖f x‖ ^ 2 * familySq G x ∂dx) ≤ RHS := by
-    let F := Finset.Icc (-(N : ℤ)) N
-    rw [integral_biUnion_finset F (fun k _ => hB_meas k)
-      (fun j _ k _ hjk => hB_disj hjk) (fun k _ => hprod_int.integrableOn)]
-    have hshell (k : ℤ) : (∫ x in B k, ‖f x‖ ^ 2 * familySq G x ∂dx) ≤
-        624 * C ^ (2 / 3 : ℝ) *
-          ((eLpNorm (dyadicLevel G k) 2 dx).toReal ^ 2 +
-            ∑ l : Axis, (eLpNorm (partialX l (dyadicLevel G k)) 2 dx).toReal ^ 2) := by
-      have h1 : (∫ x in B k, ‖f x‖ ^ 2 * familySq G x ∂dx) ≤
-          4 * (4 : ℝ) ^ k * ∫ x in B k, ‖f x‖ ^ 2 ∂dx := by
-        rw [← integral_const_mul]
-        refine setIntegral_mono_on hprod_int.integrableOn
-          (hf2.integrableOn.const_mul _) (hB_meas k) fun x hx => ?_
-        rw [← four_zpow_succ k, mul_comm (‖f x‖ ^ 2)]
-        exact mul_le_mul_of_nonneg_right hx.2 (sq_nonneg _)
-      have h2 : (∫ x in B k, ‖f x‖ ^ 2 ∂dx) ≤
-          ∫ x in {y | (4 : ℝ) ^ k < familySq G y}, ‖f x‖ ^ 2 ∂dx :=
-        setIntegral_mono_set hf2.integrableOn (ae_of_all _ fun _ => sq_nonneg _)
-          (Eventually.of_forall fun _ hx => hx.1)
-      have h3 := (setIntegral_norm_sq_le hf hc {y | (4 : ℝ) ^ k < familySq G y}).2
-      have h4 := dyadic_measure_le_lp_six hG k
-      have h5 := scalar_two_to_six_sq (smooth_dyadicLevel hG k)
-      have h4pos : 0 ≤ (4 : ℝ) ^ k := zpow_nonneg (by norm_num) k
-      have hCpow : 0 ≤ C ^ (2 / 3 : ℝ) := Real.rpow_nonneg hC _
-      calc
-        (∫ x in B k, ‖f x‖ ^ 2 * familySq G x ∂dx)
-          ≤ 4 * (4 : ℝ) ^ k * (3 * C ^ (2 / 3 : ℝ) *
-              (dx.real {y | (4 : ℝ) ^ k < familySq G y}) ^ (1 / 3 : ℝ)) :=
-            h1.trans (mul_le_mul_of_nonneg_left (h2.trans h3) (by positivity))
-        _ = 12 * C ^ (2 / 3 : ℝ) *
-              ((4 : ℝ) ^ k * (dx.real {y | (4 : ℝ) ^ k < familySq G y}) ^ (1 / 3 : ℝ)) := by ring
-        _ ≤ 12 * C ^ (2 / 3 : ℝ) * (4 * (eLpNorm (dyadicLevel G k) 6 dx).toReal ^ 2) :=
-            mul_le_mul_of_nonneg_left h4 (by positivity)
-        _ = 48 * C ^ (2 / 3 : ℝ) * (eLpNorm (dyadicLevel G k) 6 dx).toReal ^ 2 := by ring
-        _ ≤ 48 * C ^ (2 / 3 : ℝ) * (13 * ((eLpNorm (dyadicLevel G k) 2 dx).toReal ^ 2 +
-              ∑ l : Axis, (eLpNorm (partialX l (dyadicLevel G k)) 2 dx).toReal ^ 2)) :=
-            mul_le_mul_of_nonneg_left h5 (by positivity)
-        _ = 624 * C ^ (2 / 3 : ℝ) * ((eLpNorm (dyadicLevel G k) 2 dx).toReal ^ 2 +
-              ∑ l : Axis, (eLpNorm (partialX l (dyadicLevel G k)) 2 dx).toReal ^ 2) := by ring
-    have hsum1 : (∑ k ∈ F, (eLpNorm (dyadicLevel G k) 2 dx).toReal ^ 2) ≤
-        (4 / 3 : ℝ) * ∑ a : ι, (eLpNorm (G a) 2 dx).toReal ^ 2 := by
-      have heq (k : ℤ) : (eLpNorm (dyadicLevel G k) 2 dx).toReal ^ 2 =
-          ∫ x, (dyadicLevel G k x) ^ 2 ∂dx := by
-        have hm := (smooth_dyadicLevel hG k).memLp (ENNReal.ofReal 2)
-        have h := lp_rpow_eq_integral zero_lt_two hm
-        simpa only [ENNReal.ofReal_ofNat, Real.rpow_ofNat, Real.norm_eq_abs, sq_abs] using h
-      have hint_sq (k : ℤ) : Integrable (fun x => (dyadicLevel G k x) ^ 2) dx := by
-        have hs : SmoothScalar (fun x => dyadicLevel G k x * dyadicLevel G k x) :=
-          (smooth_dyadicLevel hG k).mul (smooth_dyadicLevel hG k)
-        simpa only [sq] using (hs.memLp 1).integrable le_rfl
-      simp_rw [heq]
-      rw [← integral_finsetSum F fun k _ => hint_sq k,
-        ← integral_familySq_eq hG, ← integral_const_mul]
-      exact integral_mono
-        (integrable_finsetSum F fun k _ => hint_sq k)
-        (((hS_smooth.memLp 1).integrable le_rfl).const_mul _)
-        (sum_sq_dyadicLevel_le G N)
-    have hsum2 (l : Axis) :
-        (∑ k ∈ F, (eLpNorm (partialX l (dyadicLevel G k)) 2 dx).toReal ^ 2) ≤
-          ((4 / 3 : ℝ) * transitionSlope) ^ 2 *
-            ∑ a : ι, (eLpNorm (Fourier.partialSlice l (G a)) 2 dx).toReal ^ 2 := by
-      have heq (k : ℤ) : (eLpNorm (partialX l (dyadicLevel G k)) 2 dx).toReal ^ 2 =
-          ∫ x, (partialX l (dyadicLevel G k) x) ^ 2 ∂dx := by
-        have hm := ((smooth_dyadicLevel hG k).partialX l).memLp (ENNReal.ofReal 2)
-        have h := lp_rpow_eq_integral zero_lt_two hm
-        simpa only [ENNReal.ofReal_ofNat, Real.rpow_ofNat, Real.norm_eq_abs, sq_abs] using h
-      have hint_dsq (k : ℤ) : Integrable (fun x => (partialX l (dyadicLevel G k) x) ^ 2) dx := by
-        have hs : SmoothScalar (fun x => partialX l (dyadicLevel G k) x *
-            partialX l (dyadicLevel G k) x) :=
-          ((smooth_dyadicLevel hG k).partialX l).mul ((smooth_dyadicLevel hG k).partialX l)
-        simpa only [sq] using (hs.memLp 1).integrable le_rfl
-      simp_rw [heq]
-      have hdG : ∀ a, Fourier.SmoothSlice (Fourier.partialSlice l (G a)) :=
-        fun a => Fourier.smooth_partialSlice (hG a) l
-      rw [← integral_finsetSum F fun k _ => hint_dsq k,
-        ← integral_familySq_eq hdG, ← integral_const_mul]
-      exact integral_mono
-        (integrable_finsetSum F fun k _ => hint_dsq k)
-        ((((smooth_familySq hdG).memLp 1).integrable le_rfl).const_mul _)
-        (sum_sq_partialX_dyadicLevel_le hG F l)
-    have hsum2_all :
-        (∑ k ∈ F, ∑ l : Axis, (eLpNorm (partialX l (dyadicLevel G k)) 2 dx).toReal ^ 2) ≤
-          ((4 / 3 : ℝ) * transitionSlope) ^ 2 *
-            ∑ l : Axis, ∑ a : ι, (eLpNorm (Fourier.partialSlice l (G a)) 2 dx).toReal ^ 2 := by
-      rw [Finset.sum_comm, Finset.mul_sum]
-      exact Finset.sum_le_sum fun l _ => hsum2 l
-    calc
-      (∑ k ∈ F, ∫ x in B k, ‖f x‖ ^ 2 * familySq G x ∂dx)
-        ≤ ∑ k ∈ F, 624 * C ^ (2 / 3 : ℝ) *
-            ((eLpNorm (dyadicLevel G k) 2 dx).toReal ^ 2 +
-              ∑ l : Axis, (eLpNorm (partialX l (dyadicLevel G k)) 2 dx).toReal ^ 2) :=
-          Finset.sum_le_sum fun k _ => hshell k
-      _ = 624 * C ^ (2 / 3 : ℝ) *
-            ((∑ k ∈ F, (eLpNorm (dyadicLevel G k) 2 dx).toReal ^ 2) +
-              ∑ k ∈ F, ∑ l : Axis, (eLpNorm (partialX l (dyadicLevel G k)) 2 dx).toReal ^ 2) := by
-          rw [← Finset.mul_sum, Finset.sum_add_distrib]
-      _ ≤ 624 * C ^ (2 / 3 : ℝ) *
-            ((4 / 3 : ℝ) * (∑ a : ι, (eLpNorm (G a) 2 dx).toReal ^ 2) +
-              ((4 / 3 : ℝ) * transitionSlope) ^ 2 *
-                ∑ l : Axis, ∑ a : ι,
-                  (eLpNorm (Fourier.partialSlice l (G a)) 2 dx).toReal ^ 2) := by
-          apply mul_le_mul_of_nonneg_left (add_le_add hsum1 hsum2_all)
-          exact mul_nonneg (by norm_num) (Real.rpow_nonneg hC _)
-      _ ≤ RHS := by
-          dsimp only [RHS, productConst]
-          have hts : 1 ≤ transitionSlope ^ 2 := by
-            nlinarith [one_le_transitionSlope]
-          have hCpow : 0 ≤ C ^ (2 / 3 : ℝ) := Real.rpow_nonneg hC _
-          have hS0 : 0 ≤ ∑ a : ι, (eLpNorm (G a) 2 dx).toReal ^ 2 :=
-            Finset.sum_nonneg fun _ _ => sq_nonneg _
-          have hS1 : 0 ≤ ∑ l : Axis, ∑ a : ι,
-              (eLpNorm (Fourier.partialSlice l (G a)) 2 dx).toReal ^ 2 :=
-            Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
-          have hquad : 624 * ((4 / 3 : ℝ) * (∑ a : ι, (eLpNorm (G a) 2 dx).toReal ^ 2) +
-              ((4 / 3 : ℝ) * transitionSlope) ^ 2 *
-                ∑ l : Axis, ∑ a : ι,
-                  (eLpNorm (Fourier.partialSlice l (G a)) 2 dx).toReal ^ 2) ≤
-              (40 * transitionSlope) ^ 2 *
-                ((∑ a : ι, (eLpNorm (G a) 2 dx).toReal ^ 2) +
-                  ∑ l : Axis, ∑ a : ι,
-                    (eLpNorm (Fourier.partialSlice l (G a)) 2 dx).toReal ^ 2) := by
-            nlinarith
-          calc
-            624 * C ^ (2 / 3 : ℝ) *
-                ((4 / 3 : ℝ) * (∑ a : ι, (eLpNorm (G a) 2 dx).toReal ^ 2) +
-                  ((4 / 3 : ℝ) * transitionSlope) ^ 2 *
-                    ∑ l : Axis, ∑ a : ι,
-                      (eLpNorm (Fourier.partialSlice l (G a)) 2 dx).toReal ^ 2)
-              = C ^ (2 / 3 : ℝ) * (624 *
-                  ((4 / 3 : ℝ) * (∑ a : ι, (eLpNorm (G a) 2 dx).toReal ^ 2) +
-                    ((4 / 3 : ℝ) * transitionSlope) ^ 2 *
-                      ∑ l : Axis, ∑ a : ι,
-                        (eLpNorm (Fourier.partialSlice l (G a)) 2 dx).toReal ^ 2)) := by ring
-            _ ≤ C ^ (2 / 3 : ℝ) * ((40 * transitionSlope) ^ 2 *
-                  ((∑ a : ι, (eLpNorm (G a) 2 dx).toReal ^ 2) +
-                    ∑ l : Axis, ∑ a : ι,
-                      (eLpNorm (Fourier.partialSlice l (G a)) 2 dx).toReal ^ 2)) :=
-                mul_le_mul_of_nonneg_left hquad hCpow
-            _ = (40 * transitionSlope) ^ 2 * C ^ (2 / 3 : ℝ) *
-                  ((∑ a : ι, (eLpNorm (G a) 2 dx).toReal ^ 2) +
-                    ∑ l : Axis, ∑ a : ι,
-                      (eLpNorm (Fourier.partialSlice l (G a)) 2 dx).toReal ^ 2) := by ring
+    Finset.measurableSet_biUnion _ fun k _ => measurableSet_dyadicShell hG k
   have hlim_int : Tendsto
-      (fun N : ℕ => ∫ x, (U N).indicator (fun y => ‖f y‖ ^ 2 * familySq G y) x ∂dx)
-      atTop (𝓝 (∫ x, ‖f x‖ ^ 2 * familySq G x ∂dx)) := by
+      (fun N : ℕ => ∫𝕋 x, (U N).indicator (fun y => ‖f y‖ ^ 2 * familySq G y) x)
+      atTop (𝓝 (∫𝕋 x, ‖f x‖ ^ 2 * familySq G x)) := by
     refine tendsto_integral_of_dominated_convergence (fun x => ‖f x‖ ^ 2 * familySq G x)
       (fun N => hprod_int.aestronglyMeasurable.indicator (hU_meas N)) hprod_int
       (fun N => ae_of_all _ fun x => ?_) (ae_of_all _ fun x => ?_)
@@ -817,13 +819,13 @@ private theorem weak_product_smooth_sq {ι : Type*} [Fintype ι] {f : Slice} {C 
         refine tendsto_const_nhds.congr' ?_
         filter_upwards [eventually_ge_atTop k.natAbs] with N hN
         have hkF : k ∈ Finset.Icc (-(N : ℤ)) N := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-        have hxU : x ∈ U N := mem_biUnion hkF hk
+        have hxU : x ∈ U N := mem_biUnion hkF (show x ∈ dyadicShell G k from hk)
         rw [indicator_of_mem hxU]
   refine le_of_tendsto hlim_int (.of_forall fun N => ?_)
   rw [integral_indicator (hU_meas N)]
-  exact hU_bound N
+  exact dyadicUnion_integral_le hf hc hG hf2 hprod_int N
 
-private theorem coeFn_familySq_toLp_ae {ι : Type*} [Fintype ι] [Fact (1 ≤ (1 : ℝ≥0∞))]
+private theorem coeFn_familySq_toLp_ae {ι : Type*} [Fintype ι]
     {H : ι → Slice} (hH : ∀ a : ι, MemLp (H a) 2 dx) :
     ((∑ a : ι, ∑ i : Axis,
       ((memLp_component (hH a) i).mul (r := 1) (memLp_component (hH a) i)).toLp
@@ -848,6 +850,123 @@ private theorem coeFn_familySq_toLp_ae {ι : Type*} [Fintype ι] [Fact (1 ≤ (1
   rw [familySq_coords]
   exact Finset.sum_congr rfl fun a _ => hx a
 
+/-- Low-pass smooth approximation sequence `P_{1/(n+1)} g_a` for a finite `H¹` family. -/
+private def lowPassFamily {ι : Type*} (g : ι → Slice) (n : ℕ) (a : ι) : Slice :=
+  Fourier.vectorMultiplier (Fourier.lowSymbol (1 / ((n : ℝ) + 1))) (g a)
+
+private theorem lowPassFamily_smooth {ι : Type*} (g : ι → Slice) (n : ℕ) (a : ι) :
+    Fourier.SmoothSlice (lowPassFamily g n a) :=
+  (Fourier.finite_lowSymbol (by positivity)).smooth_vector (g a)
+
+private theorem lowPassFamily_strongLimit {ι : Type*} {g : ι → Slice}
+    (hg : ∀ a : ι, MemLp (g a) 2 dx) (a : ι) :
+    StrongLimit dx 2 (fun n => lowPassFamily g n a) (g a) :=
+  Fourier.strongLimit_low_lp (by norm_num) (by norm_num) (hg a) (fun _ => by positivity)
+    tendsto_one_div_add_atTop_nhds_zero_nat
+
+private theorem lowPassFamily_partial_strongLimit {ι : Type*} {g : ι → Slice}
+    (hg : ∀ a : ι, MemLp (g a) 2 dx) {dg : Axis → ι → Slice}
+    (hdg : ∀ l : Axis, ∀ a : ι, MemLp (dg l a) 2 dx)
+    (hw : ∀ l : Axis, ∀ a : ι, WeakPartial l (g a) (dg l a)) (l : Axis) (a : ι) :
+    StrongLimit dx 2 (fun n => Fourier.partialSlice l (lowPassFamily g n a)) (dg l a) := by
+  have he (n : ℕ) : Fourier.partialSlice l (lowPassFamily g n a) = lowPassFamily (dg l) n a :=
+    (Fourier.finite_lowSymbol (by positivity)).vector_weakPartial
+      ((hg a).integrable (by norm_num)) ((hdg l a).integrable (by norm_num)) (hw l a)
+  simp_rw [he]
+  exact lowPassFamily_strongLimit (hdg l) a
+
+/-- Extracts an almost-everywhere convergent subsequence of squared family norms via `L¹` convergence. -/
+private theorem exists_lowPassFamily_tendsto_ae {ι : Type*} [Fintype ι]
+    {g : ι → Slice} (hg : ∀ a : ι, MemLp (g a) 2 dx) :
+    ∃ ns : ℕ → ℕ, StrictMono ns ∧
+      ∀ᵐ x ∂dx, Tendsto (fun k => familySq (lowPassFamily g (ns k)) x) atTop (𝓝 (familySq g x)) := by
+  have hG_lim := lowPassFamily_strongLimit hg
+  let P (n : ℕ) : Lp ℝ 1 dx :=
+    ∑ a : ι, ∑ i : Axis,
+      ((memLp_component ((hG_lim a).1 n) i).mul (r := 1)
+        (memLp_component ((hG_lim a).1 n) i)).toLp
+        (fun x => lowPassFamily g n a x i * lowPassFamily g n a x i)
+  let P_lim : Lp ℝ 1 dx :=
+    ∑ a : ι, ∑ i : Axis,
+      ((memLp_component (hG_lim a).2.1 i).mul (r := 1)
+        (memLp_component (hG_lim a).2.1 i)).toLp (fun x => g a x i * g a x i)
+  have hP_tendsto : Tendsto P atTop (𝓝 P_lim) :=
+    tendsto_finsetSum _ fun a _ => tendsto_finsetSum _ fun i _ => (hG_lim a).product i i
+  have hL1 : Tendsto (fun n => eLpNorm (familySq (lowPassFamily g n) - familySq g) 1 dx)
+      atTop (𝓝 0) := by
+    refine (tendsto_iff_edist_tendsto_0.mp hP_tendsto).congr' (.of_forall fun n => ?_)
+    rw [Lp.edist_def]
+    exact eLpNorm_congr_ae
+      ((coeFn_familySq_toLp_ae fun a => (hG_lim a).1 n).sub
+        (coeFn_familySq_toLp_ae fun a => (hG_lim a).2.1))
+  exact (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hL1).exists_seq_tendsto_ae
+
+/-- Convergence of the squared `H¹` family norm along the low-pass mollification sequence. -/
+private theorem lowPassFamily_H1_sq_tendsto {ι : Type*} [Fintype ι]
+    {g : ι → Slice} (hg : ∀ a : ι, MemLp (g a) 2 dx)
+    {dg : Axis → ι → Slice} (hdg : ∀ l : Axis, ∀ a : ι, MemLp (dg l a) 2 dx)
+    (hw : ∀ l : Axis, ∀ a : ι, WeakPartial l (g a) (dg l a)) :
+    Tendsto (fun n => (∑ a : ι, ‖lowPassFamily g n a‖_{L[2]} ^ 2) +
+        ∑ l : Axis, ∑ a : ι, ‖Fourier.partialSlice l (lowPassFamily g n a)‖_{L[2]} ^ 2)
+      atTop (𝓝 ((∑ a : ι, ‖g a‖_{L[2]} ^ 2) +
+        ∑ l : Axis, ∑ a : ι, ‖dg l a‖_{L[2]} ^ 2)) := by
+  let _ : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
+  have hg_norm (a : ι) :
+      Tendsto (fun n => ‖lowPassFamily g n a‖_{L[2]} ^ 2) atTop (𝓝 (‖g a‖_{L[2]} ^ 2)) := by
+    have h := (lowPassFamily_strongLimit hg a).tendsto.norm
+    simp only [Lp.norm_toLp] at h
+    exact h.pow 2
+  have hdg_norm (l : Axis) (a : ι) :
+      Tendsto (fun n => ‖Fourier.partialSlice l (lowPassFamily g n a)‖_{L[2]} ^ 2)
+        atTop (𝓝 (‖dg l a‖_{L[2]} ^ 2)) := by
+    have h := (lowPassFamily_partial_strongLimit hg hdg hw l a).tendsto.norm
+    simp only [Lp.norm_toLp] at h
+    exact h.pow 2
+  exact (tendsto_finsetSum _ fun a _ => hg_norm a).add
+    (tendsto_finsetSum _ fun l _ => tendsto_finsetSum _ fun a _ => hdg_norm l a)
+
+/-- Fatou lower-semicontinuity passage of the smooth `L^{3,∞} · H¹ → L²` estimate to general `H¹`. -/
+private theorem weak_product_family_lintegral_le {ι : Type*} [Fintype ι] {f : Slice} {C : ℝ}
+    (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C)
+    {g : ι → Slice} (hg : ∀ a : ι, MemLp (g a) 2 dx)
+    {dg : Axis → ι → Slice} (hdg : ∀ l : Axis, ∀ a : ι, MemLp (dg l a) 2 dx)
+    (hw : ∀ l : Axis, ∀ a : ι, WeakPartial l (g a) (dg l a)) :
+    (∫⁻ x, ENNReal.ofReal (‖f x‖ ^ 2 * familySq g x) ∂dx) ≤
+      ENNReal.ofReal (productConst ^ 2 * C ^ (2 / 3 : ℝ) *
+        ((∑ a : ι, ‖g a‖_{L[2]} ^ 2) +
+          ∑ l : Axis, ∑ a : ι, ‖dg l a‖_{L[2]} ^ 2)) := by
+  obtain ⟨ns, hns, hae_subseq⟩ := exists_lowPassFamily_tendsto_ae hg
+  let F_k (k : ℕ) (x : Torus) : ℝ≥0∞ :=
+    ENNReal.ofReal (‖f x‖ ^ 2 * familySq (lowPassFamily g (ns k)) x)
+  let RHS_fn (n : ℕ) : ℝ := productConst ^ 2 * C ^ (2 / 3 : ℝ) *
+    ((∑ a : ι, ‖lowPassFamily g n a‖_{L[2]} ^ 2) +
+      ∑ l : Axis, ∑ a : ι, ‖Fourier.partialSlice l (lowPassFamily g n a)‖_{L[2]} ^ 2)
+  have hFk_meas (k : ℕ) : AEMeasurable (F_k k) dx :=
+    ((hf.norm.pow 2).mul
+      (smooth_familySq (lowPassFamily_smooth g (ns k))).continuous.aestronglyMeasurable)
+      |>.aemeasurable.ennreal_ofReal
+  have hae_eq : (fun x => ENNReal.ofReal (‖f x‖ ^ 2 * familySq g x)) =ᵐ[dx]
+      fun x => liminf (fun k => F_k k x) atTop := by
+    filter_upwards [hae_subseq] with x hx
+    exact (ENNReal.tendsto_ofReal (hx.const_mul (‖f x‖ ^ 2))).liminf_eq.symm
+  have hstep (k : ℕ) : (∫⁻ x, F_k k x ∂dx) ≤ ENNReal.ofReal (RHS_fn (ns k)) := by
+    have hf2 : Integrable (fun x => ‖f x‖ ^ 2) dx := by
+      simpa only [IntegrableOn, Measure.restrict_univ] using (setIntegral_norm_sq_le hf hc univ).1
+    have hint : Integrable (fun x => ‖f x‖ ^ 2 * familySq (lowPassFamily g (ns k)) x) dx := by
+      simp_rw [mul_comm (‖f _‖ ^ 2)]
+      exact hf2.smul_of_top_right ((smooth_familySq (lowPassFamily_smooth g (ns k))).memLp ∞)
+    rw [← ofReal_integral_eq_lintegral_ofReal hint
+      (ae_of_all _ fun x => mul_nonneg (sq_nonneg _) (familySq_nonneg _ x))]
+    exact ENNReal.ofReal_le_ofReal
+      (weak_product_smooth_sq hf hc (lowPassFamily_smooth g (ns k)))
+  have hlim_rhs : Tendsto (fun k => ENNReal.ofReal (RHS_fn (ns k))) atTop
+      (𝓝 (ENNReal.ofReal (productConst ^ 2 * C ^ (2 / 3 : ℝ) *
+        ((∑ a : ι, ‖g a‖_{L[2]} ^ 2) + ∑ l : Axis, ∑ a : ι, ‖dg l a‖_{L[2]} ^ 2)))) :=
+    ENNReal.tendsto_ofReal
+      (((lowPassFamily_H1_sq_tendsto hg hdg hw).const_mul _).comp hns.tendsto_atTop)
+  exact ((lintegral_congr_ae hae_eq).trans_le (lintegral_liminf_le' hFk_meas)).trans
+    ((liminf_le_liminf (.of_forall hstep)).trans_eq hlim_rhs.liminf_eq)
+
 /-- Endpoint `L²` product bound between a weak-`L³` field and a finite family of `H¹` slices. -/
 private theorem weak_product_family {ι : Type*} [Fintype ι] {f : Slice} {C : ℝ}
     (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C)
@@ -855,114 +974,27 @@ private theorem weak_product_family {ι : Type*} [Fintype ι] {f : Slice} {C : �
     {dg : Axis → ι → Slice} (hdg : ∀ l : Axis, ∀ a : ι, MemLp (dg l a) 2 dx)
     (hw : ∀ l : Axis, ∀ a : ι, WeakPartial l (g a) (dg l a)) :
     MemLp (fun x => ‖f x‖ * Real.sqrt (∑ a : ι, ‖g a x‖ ^ 2)) 2 dx ∧
-      (eLpNorm (fun x => ‖f x‖ * Real.sqrt (∑ a : ι, ‖g a x‖ ^ 2)) 2 dx).toReal ≤
+      ‖fun x => ‖f x‖ * Real.sqrt (∑ a : ι, ‖g a x‖ ^ 2)‖_{L[2]} ≤
         productConst * C ^ (1 / 3 : ℝ) *
-          Real.sqrt ((∑ a : ι, (eLpNorm (g a) 2 dx).toReal ^ 2) +
-            ∑ l : Axis, ∑ a : ι, (eLpNorm (dg l a) 2 dx).toReal ^ 2) := by
-  let _ : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
-  let _ : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩
+          Real.sqrt ((∑ a : ι, ‖g a‖_{L[2]} ^ 2) +
+            ∑ l : Axis, ∑ a : ι, ‖dg l a‖_{L[2]} ^ 2) := by
   have hC : 0 ≤ C := cube_nonneg (torus_cubic.mpr hc)
-  let r (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
-  have hr (n : ℕ) : 0 < r n := by unfold r; positivity
-  let G (n : ℕ) (a : ι) : Slice := Fourier.vectorMultiplier (Fourier.lowSymbol (r n)) (g a)
-  have hG_smooth (n : ℕ) (a : ι) : Fourier.SmoothSlice (G n a) :=
-    (Fourier.finite_lowSymbol (hr n)).smooth_vector (g a)
-  have hG_lim (a : ι) : StrongLimit dx 2 (fun n => G n a) (g a) :=
-    Fourier.strongLimit_low_lp (by norm_num) (by norm_num) (hg a) hr
-      tendsto_one_div_add_atTop_nhds_zero_nat
-  have hdG_lim (l : Axis) (a : ι) :
-      StrongLimit dx 2 (fun n => Fourier.partialSlice l (G n a)) (dg l a) := by
-    have he (n : ℕ) : Fourier.partialSlice l (G n a) =
-        Fourier.vectorMultiplier (Fourier.lowSymbol (r n)) (dg l a) :=
-      (Fourier.finite_lowSymbol (hr n)).vector_weakPartial
-        ((hg a).integrable (by norm_num)) ((hdg l a).integrable (by norm_num)) (hw l a)
-    simp_rw [he]
-    exact Fourier.strongLimit_low_lp (by norm_num) (by norm_num) (hdg l a) hr
-      tendsto_one_div_add_atTop_nhds_zero_nat
-  let P (n : ℕ) : Lp ℝ 1 dx :=
-    ∑ a : ι, ∑ i : Axis,
-      ((memLp_component ((hG_lim a).1 n) i).mul (r := 1)
-        (memLp_component ((hG_lim a).1 n) i)).toLp (fun x => G n a x i * G n a x i)
-  let P_lim : Lp ℝ 1 dx :=
-    ∑ a : ι, ∑ i : Axis,
-      ((memLp_component (hG_lim a).2.1 i).mul (r := 1)
-        (memLp_component (hG_lim a).2.1 i)).toLp (fun x => g a x i * g a x i)
-  have hP_tendsto : Tendsto P atTop (𝓝 P_lim) :=
-    tendsto_finsetSum _ fun a _ => tendsto_finsetSum _ fun i _ => (hG_lim a).product i i
-  have hP_ae (n : ℕ) : (P n : Torus → ℝ) =ᵐ[dx] familySq (G n) :=
-    coeFn_familySq_toLp_ae (fun a => (hG_lim a).1 n)
-  have hPlim_ae : (P_lim : Torus → ℝ) =ᵐ[dx] familySq g :=
-    coeFn_familySq_toLp_ae (fun a => (hG_lim a).2.1)
-  have hL1 : Tendsto (fun n => eLpNorm (familySq (G n) - familySq g) 1 dx) atTop (𝓝 0) := by
-    have hed := tendsto_iff_edist_tendsto_0.mp hP_tendsto
-    refine hed.congr' (.of_forall fun n => ?_)
-    rw [Lp.edist_def]
-    exact eLpNorm_congr_ae ((hP_ae n).sub hPlim_ae)
-  obtain ⟨ns, hns, hae_subseq⟩ :=
-    (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hL1).exists_seq_tendsto_ae
-  let RHS_fn (n : ℕ) : ℝ :=
-    productConst ^ 2 * C ^ (2 / 3 : ℝ) *
-      ((∑ a : ι, (eLpNorm (G n a) 2 dx).toReal ^ 2) +
-        ∑ l : Axis, ∑ a : ι, (eLpNorm (Fourier.partialSlice l (G n a)) 2 dx).toReal ^ 2)
-  let H1_sq : ℝ :=
-    (∑ a : ι, (eLpNorm (g a) 2 dx).toReal ^ 2) +
-      ∑ l : Axis, ∑ a : ι, (eLpNorm (dg l a) 2 dx).toReal ^ 2
-  have hH1_nonneg : 0 ≤ H1_sq := add_nonneg
-    (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+  let H1_sq : ℝ := (∑ a : ι, ‖g a‖_{L[2]} ^ 2) + ∑ l : Axis, ∑ a : ι, ‖dg l a‖_{L[2]} ^ 2
+  have hH1_nonneg : 0 ≤ H1_sq := add_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _)
     (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _)
   let RHS_lim : ℝ := productConst ^ 2 * C ^ (2 / 3 : ℝ) * H1_sq
-  have hRHS_tendsto : Tendsto RHS_fn atTop (𝓝 RHS_lim) := by
-    have hg_norm (a : ι) :
-        Tendsto (fun n => (eLpNorm (G n a) 2 dx).toReal ^ 2) atTop
-          (𝓝 ((eLpNorm (g a) 2 dx).toReal ^ 2)) := by
-      have h := (hG_lim a).tendsto.norm
-      simp only [Lp.norm_toLp] at h
-      exact h.pow 2
-    have hdg_norm (l : Axis) (a : ι) :
-        Tendsto (fun n => (eLpNorm (Fourier.partialSlice l (G n a)) 2 dx).toReal ^ 2) atTop
-          (𝓝 ((eLpNorm (dg l a) 2 dx).toReal ^ 2)) := by
-      have h := (hdG_lim l a).tendsto.norm
-      simp only [Lp.norm_toLp] at h
-      exact h.pow 2
-    exact ((tendsto_finsetSum _ fun a _ => hg_norm a).add
-      (tendsto_finsetSum _ fun l _ => tendsto_finsetSum _ fun a _ => hdg_norm l a)).const_mul _
   let ϕ (x : Torus) : ℝ := ‖f x‖ * Real.sqrt (familySq g x)
-  have hS_meas : AEStronglyMeasurable (familySq g) dx := by
-    unfold familySq
-    exact Finset.aestronglyMeasurable_fun_sum Finset.univ fun a _ =>
+  have hS_meas : AEStronglyMeasurable (familySq g) dx :=
+    Finset.aestronglyMeasurable_fun_sum Finset.univ fun a _ =>
       (hg a).aestronglyMeasurable.norm.pow 2
   have hϕ_meas : AEStronglyMeasurable ϕ dx :=
     hf.norm.mul (Real.continuous_sqrt.comp_aestronglyMeasurable hS_meas)
-  have hlint_le : (∫⁻ x, ENNReal.ofReal (‖f x‖ ^ 2 * familySq g x) ∂dx) ≤
-      ENNReal.ofReal RHS_lim := by
-    let F_k (k : ℕ) (x : Torus) : ℝ≥0∞ :=
-      ENNReal.ofReal (‖f x‖ ^ 2 * familySq (G (ns k)) x)
-    have hFk_meas (k : ℕ) : AEMeasurable (F_k k) dx :=
-      ((hf.norm.pow 2).mul (smooth_familySq (hG_smooth (ns k))).continuous.aestronglyMeasurable)
-        |>.aemeasurable.ennreal_ofReal
-    have hae_eq : (fun x => ENNReal.ofReal (‖f x‖ ^ 2 * familySq g x)) =ᵐ[dx]
-        fun x => liminf (fun k => F_k k x) atTop := by
-      filter_upwards [hae_subseq] with x hx
-      exact (ENNReal.tendsto_ofReal (hx.const_mul (‖f x‖ ^ 2))).liminf_eq.symm
-    have hfatou := (lintegral_congr_ae hae_eq).trans_le (lintegral_liminf_le' hFk_meas)
-    have hstep (k : ℕ) : (∫⁻ x, F_k k x ∂dx) ≤ ENNReal.ofReal (RHS_fn (ns k)) := by
-      have hf2 : Integrable (fun x => ‖f x‖ ^ 2) dx := by
-        simpa only [IntegrableOn, Measure.restrict_univ] using (setIntegral_norm_sq_le hf hc univ).1
-      have hint : Integrable (fun x => ‖f x‖ ^ 2 * familySq (G (ns k)) x) dx := by
-        simp_rw [mul_comm (‖f _‖ ^ 2)]
-        exact hf2.smul_of_top_right ((smooth_familySq (hG_smooth (ns k))).memLp ∞)
-      rw [← ofReal_integral_eq_lintegral_ofReal hint
-        (ae_of_all _ fun x => mul_nonneg (sq_nonneg _) (familySq_nonneg _ x))]
-      exact ENNReal.ofReal_le_ofReal (weak_product_smooth_sq hf hc (hG_smooth (ns k)))
-    have hlim_rhs : Tendsto (fun k => ENNReal.ofReal (RHS_fn (ns k))) atTop
-        (𝓝 (ENNReal.ofReal RHS_lim)) :=
-      ENNReal.tendsto_ofReal (hRHS_tendsto.comp hns.tendsto_atTop)
-    exact hfatou.trans ((liminf_le_liminf (.of_forall hstep)).trans_eq hlim_rhs.liminf_eq)
   have heLp : eLpNorm ϕ (ENNReal.ofReal 2) dx ^ (2 : ℝ) ≤ ENNReal.ofReal RHS_lim := by
     rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) ENNReal.ofReal_ne_top hϕ_meas,
       ENNReal.toReal_ofReal zero_le_two, one_div,
       ENNReal.rpow_inv_rpow (by norm_num : (2 : ℝ) ≠ 0)]
-    refine (lintegral_congr fun x => ?_).trans_le hlint_le
+    refine (lintegral_congr fun x => ?_).trans_le
+      (weak_product_family_lintegral_le hf hc hg hdg hw)
     have hϕ0 : 0 ≤ ϕ x := mul_nonneg (norm_nonneg _) (Real.sqrt_nonneg _)
     rw [Real.eNorm_eq_ofReal hϕ0, ENNReal.ofReal_rpow_of_nonneg hϕ0 zero_le_two,
       Real.rpow_ofNat]
@@ -984,6 +1016,51 @@ private theorem weak_product_family {ι : Type*} [Fintype ι] {f : Slice} {C : �
   rw [← ht_sq] at hsq_le
   exact (pow_le_pow_iff_left₀ ENNReal.toReal_nonneg ht_nonneg (by norm_num : 2 ≠ 0)).mp hsq_le
 
+/-- Pointwise domination of each directional convective flux pairing term. -/
+private theorem abs_flux_inner_le (u : Slice) (g : Axis → Slice) (j : Axis) (x : Torus) :
+    |⟪Regularity.flux u j x, g j x⟫| ≤
+      ‖u x‖ * (‖u x‖ * Real.sqrt (∑ k : Axis, ‖g k x‖ ^ 2)) := by
+  change |⟪u x j • u x, g j x⟫| ≤ _
+  have h1 : |⟪u x j • u x, g j x⟫| ≤ |u x j| * ‖u x‖ * ‖g j x‖ := by
+    simpa only [norm_smul, Real.norm_eq_abs] using abs_real_inner_le_norm (u x j • u x) (g j x)
+  have h2 : |u x j| ≤ ‖u x‖ := by
+    simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le (u x) j
+  have h3 : ‖g j x‖ ≤ Real.sqrt (∑ k : Axis, ‖g k x‖ ^ 2) := by
+    rw [← Real.sqrt_sq (norm_nonneg (g j x))]
+    exact Real.sqrt_le_sqrt (Finset.single_le_sum (f := fun k => ‖g k x‖ ^ 2)
+      (fun _ _ => sq_nonneg _) (Finset.mem_univ j))
+  calc
+    |⟪u x j • u x, g j x⟫| ≤ |u x j| * ‖u x‖ * ‖g j x‖ := h1
+    _ ≤ ‖u x‖ * ‖u x‖ * Real.sqrt (∑ k : Axis, ‖g k x‖ ^ 2) := by gcongr
+    _ = ‖u x‖ * (‖u x‖ * Real.sqrt (∑ k : Axis, ‖g k x‖ ^ 2)) := by ring
+
+/-- Pointwise Cauchy–Schwarz bound for the summed trilinear convective pairing integrand. -/
+private theorem abs_sum_flux_inner_le (u : Slice) (g : Axis → Slice) (x : Torus) :
+    |∑ j : Axis, ⟪Regularity.flux u j x, g j x⟫| ≤
+      ‖u x‖ * (‖u x‖ * Real.sqrt (∑ j : Axis, ‖g j x‖ ^ 2)) := by
+  have h1 : |∑ j : Axis, ⟪Regularity.flux u j x, g j x⟫| ≤
+      ‖u x‖ * ∑ j : Axis, |u x j| * ‖g j x‖ := by
+    rw [Finset.mul_sum]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+    change |⟪u x j • u x, g j x⟫| ≤ ‖u x‖ * (|u x j| * ‖g j x‖)
+    rw [real_inner_smul_left, abs_mul]
+    have := abs_real_inner_le_norm (u x) (g j x)
+    nlinarith [abs_nonneg (u x j)]
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset Axis)
+    (fun j => |u x j|) (fun j => ‖g j x‖)
+  have hsum_u : (∑ j : Axis, |u x j| ^ 2) = ‖u x‖ ^ 2 := by
+    simp_rw [sq_abs]
+    rw [norm_sq_vec]
+    exact Finset.sum_congr rfl fun j _ => sq (u x j)
+  rw [hsum_u] at hcs
+  have hsqrt := Real.sqrt_le_sqrt hcs
+  rw [Real.sqrt_sq (Finset.sum_nonneg fun j _ => mul_nonneg (abs_nonneg _) (norm_nonneg _)),
+    Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (norm_nonneg _)] at hsqrt
+  calc
+    |∑ j : Axis, ⟪Regularity.flux u j x, g j x⟫|
+      ≤ ‖u x‖ * ∑ j : Axis, |u x j| * ‖g j x‖ := h1
+    _ ≤ ‖u x‖ * (‖u x‖ * Real.sqrt (∑ j : Axis, ‖g j x‖ ^ 2)) := by gcongr
+
 /-- Spatial trilinear pairing bound between the convective flux `u_j u` and an `H¹` column family `g_j`. -/
 theorem flux_pairing_le {u : Slice} {C : ℝ}
     (hu : MemLp u 2 dx) (hc : WeakThreeBound u C)
@@ -991,83 +1068,39 @@ theorem flux_pairing_le {u : Slice} {C : ℝ}
     {dg : Axis → Axis → Slice} (hdg : ∀ l j : Axis, MemLp (dg l j) 2 dx)
     (hw : ∀ l j : Axis, WeakPartial l (g j) (dg l j)) :
     (∀ j : Axis, Integrable (fun x => ⟪Regularity.flux u j x, g j x⟫) dx) ∧
-      |∑ j : Axis, ∫ x, ⟪Regularity.flux u j x, g j x⟫ ∂dx| ≤
-        productConst * C ^ (1 / 3 : ℝ) * (eLpNorm u 2 dx).toReal *
-          Real.sqrt ((∑ j : Axis, (eLpNorm (g j) 2 dx).toReal ^ 2) +
-            ∑ l : Axis, ∑ j : Axis, (eLpNorm (dg l j) 2 dx).toReal ^ 2) := by
+      |∑ j : Axis, ∫𝕋 x, ⟪Regularity.flux u j x, g j x⟫| ≤
+        productConst * C ^ (1 / 3 : ℝ) * ‖u‖_{L[2]} *
+          Real.sqrt ((∑ j : Axis, ‖g j‖_{L[2]} ^ 2) +
+            ∑ l : Axis, ∑ j : Axis, ‖dg l j‖_{L[2]} ^ 2) := by
   obtain ⟨hV_mem, hV_le⟩ := weak_product_family hu.aestronglyMeasurable hc hg hdg hw
   let U (x : Torus) : ℝ := ‖u x‖
   let V (x : Torus) : ℝ := ‖u x‖ * Real.sqrt (∑ j : Axis, ‖g j x‖ ^ 2)
-  have hU_mem : MemLp U 2 dx := hu.norm
-  have hUV_int : Integrable (fun x => U x * V x) dx := hU_mem.integrable_mul hV_mem
-  have hint_each : ∀ j : Axis, Integrable (fun x => ⟪Regularity.flux u j x, g j x⟫) dx := by
-    intro j
-    have hmeas : AEStronglyMeasurable (fun x => ⟪Regularity.flux u j x, g j x⟫) dx :=
-      ((memLp_component hu j).aestronglyMeasurable.smul hu.aestronglyMeasurable).inner
-        (hg j).aestronglyMeasurable
-    refine hUV_int.mono' hmeas (ae_of_all _ fun x => ?_)
-    rw [Real.norm_eq_abs]
-    change |⟪u x j • u x, g j x⟫| ≤ U x * V x
-    have h1 : |⟪u x j • u x, g j x⟫| ≤ ‖u x j • u x‖ * ‖g j x‖ := abs_real_inner_le_norm _ _
-    rw [norm_smul, Real.norm_eq_abs] at h1
-    have h2 : |u x j| ≤ ‖u x‖ := by
-      simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le (u x) j
-    have h3 : ‖g j x‖ ≤ Real.sqrt (∑ k : Axis, ‖g k x‖ ^ 2) := by
-      rw [← Real.sqrt_sq (norm_nonneg (g j x))]
-      exact Real.sqrt_le_sqrt (Finset.single_le_sum (f := fun k => ‖g k x‖ ^ 2)
-        (fun _ _ => sq_nonneg _) (Finset.mem_univ j))
-    calc
-      |⟪u x j • u x, g j x⟫| ≤ |u x j| * ‖u x‖ * ‖g j x‖ := h1
-      _ ≤ ‖u x‖ * ‖u x‖ * Real.sqrt (∑ k : Axis, ‖g k x‖ ^ 2) :=
-        mul_le_mul (mul_le_mul_of_nonneg_right h2 (norm_nonneg _)) h3
-          (norm_nonneg _) (by positivity)
-      _ = U x * V x := by dsimp only [U, V]; ring
+  have hUV_int : Integrable (fun x => U x * V x) dx := hu.norm.integrable_mul hV_mem
+  have hint_each (j : Axis) : Integrable (fun x => ⟪Regularity.flux u j x, g j x⟫) dx :=
+    hUV_int.mono'
+      (((memLp_component hu j).aestronglyMeasurable.smul hu.aestronglyMeasurable).inner
+        (hg j).aestronglyMeasurable)
+      (ae_of_all _ fun x => by simpa only [Real.norm_eq_abs] using abs_flux_inner_le u g j x)
   refine ⟨hint_each, ?_⟩
   rw [← integral_finsetSum Finset.univ fun j _ => hint_each j]
-  have hpt (x : Torus) : |∑ j : Axis, ⟪Regularity.flux u j x, g j x⟫| ≤ U x * V x := by
-    have h1 : |∑ j : Axis, ⟪Regularity.flux u j x, g j x⟫| ≤
-        ‖u x‖ * ∑ j : Axis, |u x j| * ‖g j x‖ := by
-      rw [Finset.mul_sum]
-      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
-      change |⟪u x j • u x, g j x⟫| ≤ ‖u x‖ * (|u x j| * ‖g j x‖)
-      rw [real_inner_smul_left, abs_mul]
-      have := abs_real_inner_le_norm (u x) (g j x)
-      nlinarith [abs_nonneg (u x j)]
-    have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset Axis)
-      (fun j => |u x j|) (fun j => ‖g j x‖)
-    have hsum_u : (∑ j : Axis, |u x j| ^ 2) = ‖u x‖ ^ 2 := by
-      simp_rw [sq_abs]
-      rw [norm_sq_vec]
-      exact Finset.sum_congr rfl fun j _ => sq (u x j)
-    rw [hsum_u] at hcs
-    have hsqrt := Real.sqrt_le_sqrt hcs
-    rw [Real.sqrt_sq (Finset.sum_nonneg fun j _ => mul_nonneg (abs_nonneg _) (norm_nonneg _)),
-      Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (norm_nonneg _)] at hsqrt
-    calc
-      |∑ j : Axis, ⟪Regularity.flux u j x, g j x⟫|
-        ≤ ‖u x‖ * (‖u x‖ * Real.sqrt (∑ j : Axis, ‖g j x‖ ^ 2)) :=
-          h1.trans (mul_le_mul_of_nonneg_left hsqrt (norm_nonneg _))
-      _ = U x * V x := rfl
-  have hint_le : |∫ x, ∑ j : Axis, ⟪Regularity.flux u j x, g j x⟫ ∂dx| ≤
-      ∫ x, U x * V x ∂dx :=
-    (abs_integral_le_integral_abs).trans (integral_mono
-      (integrable_finsetSum Finset.univ fun j _ => hint_each j).abs hUV_int hpt)
-  have hholder : (∫ x, U x * V x ∂dx) ≤ (eLpNorm u 2 dx).toReal * (eLpNorm V 2 dx).toReal := by
+  have hint_le : |∫𝕋 x, ∑ j : Axis, ⟪Regularity.flux u j x, g j x⟫| ≤ ∫𝕋 x, U x * V x :=
+    abs_integral_le_integral_abs.trans (integral_mono
+      (integrable_finsetSum Finset.univ fun j _ => hint_each j).abs hUV_int
+      (abs_sum_flux_inner_le u g))
+  have hholder : (∫𝕋 x, U x * V x) ≤ ‖u‖_{L[2]} * ‖V‖_{L[2]} := by
     refine (integral_congr_ae (ae_of_all _ fun x => ?_)).trans_le
       (integral_norm_mul_le_eLpNorm_two hu hV_mem)
     dsimp only [U, V]
     rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (Real.sqrt_nonneg _))]
   calc
-    |∫ x, ∑ j : Axis, ⟪Regularity.flux u j x, g j x⟫ ∂dx|
-      ≤ (eLpNorm u 2 dx).toReal * (eLpNorm V 2 dx).toReal := hint_le.trans hholder
-    _ ≤ (eLpNorm u 2 dx).toReal *
-          (productConst * C ^ (1 / 3 : ℝ) *
-            Real.sqrt ((∑ j : Axis, (eLpNorm (g j) 2 dx).toReal ^ 2) +
-              ∑ l : Axis, ∑ j : Axis, (eLpNorm (dg l j) 2 dx).toReal ^ 2)) :=
-        mul_le_mul_of_nonneg_left hV_le ENNReal.toReal_nonneg
-    _ = productConst * C ^ (1 / 3 : ℝ) * (eLpNorm u 2 dx).toReal *
-          Real.sqrt ((∑ j : Axis, (eLpNorm (g j) 2 dx).toReal ^ 2) +
-            ∑ l : Axis, ∑ j : Axis, (eLpNorm (dg l j) 2 dx).toReal ^ 2) := by ring
+    |∫𝕋 x, ∑ j : Axis, ⟪Regularity.flux u j x, g j x⟫|
+      ≤ ‖u‖_{L[2]} * ‖V‖_{L[2]} := hint_le.trans hholder
+    _ ≤ ‖u‖_{L[2]} * (productConst * C ^ (1 / 3 : ℝ) *
+          Real.sqrt ((∑ j : Axis, ‖g j‖_{L[2]} ^ 2) +
+            ∑ l : Axis, ∑ j : Axis, ‖dg l j‖_{L[2]} ^ 2)) := by gcongr
+    _ = productConst * C ^ (1 / 3 : ℝ) * ‖u‖_{L[2]} *
+          Real.sqrt ((∑ j : Axis, ‖g j‖_{L[2]} ^ 2) +
+            ∑ l : Axis, ∑ j : Axis, ‖dg l j‖_{L[2]} ^ 2) := by ring
 
 
 end CriticalNS.Distribution

@@ -349,13 +349,13 @@ On the 3-torus, `Δ⁻¹` has an absolutely summable symbol; applying this conti
 -/
 
 open MeasureTheory UnitAddTorus
-open scoped Real Topology ContDiff ComplexConjugate
+open scoped CriticalNS Real Topology ContDiff ComplexConjugate
 
 variable {f : Torus → ℝ} {m : (Axis → ℤ) → ℂ}
 
 theorem scalar_eq_integral_of_summable (hm : Summable m) (hc : ∀ k, m (-k) = conj (m k))
     (hf : Integrable f dx) (x : Torus) :
-    scalarMultiplier m f x = ∫ y, kernel m (x-y) * f y ∂dx := by
+    scalarMultiplier m f x = ∫𝕋 y, kernel m (x-y) * f y := by
   let F := fun (k : Axis → ℤ) y => (m k * mFourier k x) * ((f y : ℂ) * mFourier (-k) y)
   have hi (k) : Integrable (F k) dx := (integrable_mul_mFourier hf (-k)).const_mul _
   have hs : Summable (fun k => ∫ y, ‖F k y‖ ∂dx) := by
@@ -409,7 +409,7 @@ theorem biharmonicKernel_bound (x : Torus) :
     (summable_inv_pow_four.tsum_le_of_sum_le sum_inv_pow_four_le) (sq_nonneg _)
 
 theorem biharmonic_laplacian (hf : SmoothScalar f) :
-    scalarMultiplier (fun k => poissonSymbol k^2) (laplacianX f) = solvePoisson f := by
+    scalarMultiplier (fun k => poissonSymbol k^2) (Δₓ f) = solvePoisson f := by
   unfold scalarMultiplier solvePoisson
   apply congrArg realSynthesis
   funext k
@@ -422,14 +422,14 @@ theorem biharmonic_laplacian (hf : SmoothScalar f) :
   rw [poissonSymbol,← mul_assoc,sq,inv_mul_cancel_right₀ h]
 
 theorem solvePoisson_kernel (hf : SmoothScalar f) (x : Torus) :
-    solvePoisson f x = ∫ y, biharmonicKernel y * laplacianX f (x-y) ∂dx := by
+    solvePoisson f x = ∫𝕋 y, biharmonicKernel y * Δₓ f (x-y) := by
   rw [← biharmonic_laplacian hf,scalar_eq_integral_of_summable summable_poisson_sq
     (fun k => by rw [poissonSymbol_conj,map_pow]) (((smooth_laplacianX hf).memLp 1).integrable le_rfl)]
-  rw [← integral_reflect (fun y => biharmonicKernel y * laplacianX f (x-y)) x]
+  rw [← integral_reflect (fun y => biharmonicKernel y * Δₓ f (x-y)) x]
   simp only [biharmonicKernel,sub_sub_cancel]
 
 theorem solvePoisson_abs {A : ℝ} (hf : SmoothScalar f)
-    (h : ∀ y, |laplacianX f y| ≤ A) (x : Torus) :
+    (h : ∀ y, |Δₓ f y| ≤ A) (x : Torus) :
     |solvePoisson f x| ≤ ((π ^ 2)⁻¹)^2 * 25 * A := by
   rw [solvePoisson_kernel hf,← Real.norm_eq_abs]
   refine (norm_integral_le_of_norm_le_const (C := ((π ^ 2)⁻¹)^2 * 25 * A) ?_).trans_eq ?_
@@ -439,8 +439,8 @@ theorem solvePoisson_abs {A : ℝ} (hf : SmoothScalar f)
   · simp only [volume_one,mul_one]
 
 theorem solvePoisson_hessian_abs {A : ℝ} (hf : SmoothScalar f) (i j : Axis)
-    (h : ∀ y, |laplacianX (partialX j (partialX i f)) y| ≤ A) (x : Torus) :
-    |partialX j (partialX i (solvePoisson f)) x| ≤ ((π ^ 2)⁻¹)^2 * 25 * A := by
+    (h : ∀ y, |Δₓ (∂[j] (∂[i] f)) y| ≤ A) (x : Torus) :
+    |∂[j] (∂[i] (solvePoisson f)) x| ≤ ((π ^ 2)⁻¹)^2 * 25 * A := by
   rw [← solvePoisson_partialX hf,← solvePoisson_partialX (hf.partialX i)]
   exact solvePoisson_abs ((hf.partialX i).partialX j) h x
 
@@ -457,7 +457,7 @@ high-frequency tail smallness, without using the equation or time support.
 -/
 
 open MeasureTheory Filter CriticalNS.Fourier
-open scoped Real Topology
+open scoped CriticalNS Real Topology
 
 variable {s p M : ℝ} {u : Velocity} {E : ℝ → ℝ}
 
@@ -496,7 +496,7 @@ theorem eventual_Hs (h₂ : ContinuousLp 2 u) (hs : 0 ≤ s) (hp : 1 < p) (hp' :
       (n:ℝ)^(-decay p s)) atTop (𝓝 0) := by
     simpa [Function.comp_def] using h₀.const_mul (tailCost (decay p s) (shellCost p s M))
   have hm (r : ℝ) : MemLp (u r - u t) 2 dx := by simpa using (h₂.memLp r).sub (h₂.memLp t)
-  have ht : Tendsto (fun r => (eLpNorm (u r - u t) 2 dx).toReal^2) (𝓝 t) (𝓝 0) := by
+  have ht : Tendsto (fun r => ‖u r - u t‖_{L[2]}^2) (𝓝 t) (𝓝 0) := by
     simpa using (diff_norm_limit h₂ t).pow 2
   refine tendsto_order.mpr ⟨fun a h => Eventually.of_forall fun r =>
     h.trans_le (tsum_nonneg (mode_nonneg s _)),?_⟩
@@ -504,7 +504,7 @@ theorem eventual_Hs (h₂ : ContinuousLp 2 u) (hs : 0 ≤ s) (hp : 1 < p) (hp' :
   obtain ⟨n,hn,hn'⟩ := ((eventually_ge_atTop (1:ℕ)).and
     (h₁.eventually (gt_mem_nhds (half_pos hε)))).exists
   let A := (1+(2*π)^2 * (3*(n:ℝ)^2))^s
-  have hl : Tendsto (fun r => A * (eLpNorm (u r-u t) 2 dx).toReal^2) (𝓝 t) (𝓝 0) := by
+  have hl : Tendsto (fun r => A * ‖u r - u t‖_{L[2]}^2) (𝓝 t) (𝓝 0) := by
     simpa using ht.const_mul A
   filter_upwards [hg,hl.eventually (gt_mem_nhds (half_pos hε))] with r hr hlow
   have hh := (mode_bound hs ha hn ((hm r).integrable (by norm_num)) hp hp' hr).2
@@ -708,12 +708,12 @@ solenoidality without slice differentiability.
 section
 
 open MeasureTheory Set CriticalNS.Fourier
-open scoped Real ENNReal
+open scoped CriticalNS Real ENNReal
 
 variable {u : Velocity} {v : Slice} {K : Set Torus} {ψ : Torus → ℝ} {E : ℝ → ℝ} {t : ℝ}
 
 theorem tsupport_partialX_subset (ψ : Torus → ℝ) (j : Axis) :
-    tsupport (partialX j ψ) ⊆ tsupport ψ := by
+    tsupport (∂[j] ψ) ⊆ tsupport ψ := by
   refine closure_minimal ?_ (isClosed_tsupport ψ)
   intro x hx
   exact by_contra fun h => hx (partialX_of_notMem_tsupport h j)
@@ -724,9 +724,9 @@ theorem integrable_component_test (hv : MemLp v 1 dx) (hψ : SmoothScalar ψ) (i
 
 theorem integral_partialX_sub_test (hv : MemLp v 1 dx) {f g : Torus → ℝ}
     (hf : SmoothScalar f) (hg : SmoothScalar g) (i j : Axis) :
-    (∫ x, v x i * partialX j (f-g) x ∂dx) =
-      (∫ x, v x i * partialX j f x ∂dx) - ∫ x, v x i * partialX j g x ∂dx := by
-  have he : partialX j (f-g) = partialX j f - partialX j g := partialX_sub hf hg j
+    (∫𝕋 x, v x i * ∂[j] (f-g) x) =
+      (∫𝕋 x, v x i * ∂[j] f x) - ∫𝕋 x, v x i * ∂[j] g x := by
+  have he : ∂[j] (f-g) = ∂[j] f - ∂[j] g := partialX_sub hf hg j
   simp only [he,Pi.sub_apply,mul_sub]
   exact integral_sub (integrable_component_test hv (hf.partialX j) i)
     (integrable_component_test hv (hg.partialX j) i)
@@ -734,7 +734,7 @@ theorem integral_partialX_sub_test (hv : MemLp v 1 dx) {f g : Torus → ℝ}
 theorem curlOff_of_support (hv : MemLp v 1 dx) (hk : curlSupport v ⊆ K) : CurlOff K v := by
   intro ψ hψ hs i j
   let P := fun f : Torus → ℝ =>
-    (∫ x, v x j * partialX i f x ∂dx) = (∫ x, v x i * partialX j f x ∂dx)
+    (∫𝕋 x, v x j * ∂[i] f x) = (∫𝕋 x, v x i * ∂[j] f x)
   change P ψ
   apply smooth_test_of_local hψ
   · simp [P,partialX]
@@ -751,12 +751,12 @@ theorem curlOff_iff_support (hv : MemLp v 1 dx) (hk : IsClosed K) :
   ⟨fun h => h.subset hk,curlOff_of_support hv⟩
 
 theorem CurlOff.harmonic (h : CurlOff K v) (hv : MemLp v 1 dx)
-    (hd : ∀ f, SmoothScalar f → (∫ x, ∑ j, v x j * partialX j f x ∂dx) = 0)
+    (hd : ∀ f, SmoothScalar f → (∫𝕋 x, ∑ j, v x j * ∂[j] f x) = 0)
     (hψ : SmoothScalar ψ) (hs : tsupport ψ ⊆ Kᶜ) (i : Axis) :
-    (∫ x, v x i * laplacianX ψ x ∂dx) = 0 := by
+    (∫𝕋 x, v x i * Δₓ ψ x) = 0 := by
   have hh (j : Axis) :
-      (∫ x, v x i * partialX j (partialX j ψ) x ∂dx) =
-        ∫ x, v x j * partialX j (partialX i ψ) x ∂dx := by
+      (∫𝕋 x, v x i * ∂[j] (∂[j] ψ) x) =
+        ∫𝕋 x, v x j * ∂[j] (∂[i] ψ) x := by
     rw [h _ (hψ.partialX j) ((tsupport_partialX_subset ψ j).trans hs) j i,
       partialX_comm hψ i j]
   have hz := hd _ (hψ.partialX i)
@@ -767,7 +767,7 @@ theorem CurlOff.harmonic (h : CurlOff K v) (hv : MemLp v 1 dx)
 
 theorem Profile.harmonic_off (h : Profile E u) (hk : curlSupport (u t) ⊆ K)
     (hψ : SmoothScalar ψ) (hs : tsupport ψ ⊆ Kᶜ) (i : Axis) :
-    (∫ x, u t x i * laplacianX ψ x ∂dx) = 0 := by
+    (∫𝕋 x, u t x i * Δₓ ψ x) = 0 := by
   have hv : MemLp (u t) 1 dx := (h.memLp_two t).mono_exponent (by norm_num)
   exact (curlOff_of_support hv hk).harmonic hv (fun _ => h.solenoidal_slice t) hψ hs i
 
@@ -779,7 +779,7 @@ theorem harmonic_localized
     ∃ u : Velocity, Profile E u ∧ ∀ t,
       let K := closure {x | flatDist x x₀ < c * √(E t)}
       curlSupport (u t) ⊆ K ∧ ∀ ψ, SmoothScalar ψ → tsupport ψ ⊆ Kᶜ →
-        ∀ i, (∫ x, u t x i * laplacianX ψ x ∂dx) = 0 := by
+        ∀ i, (∫𝕋 x, u t x i * Δₓ ψ x) = 0 := by
   obtain ⟨u,hu,hcurl⟩ := h E hE x₀ hc
   exact ⟨u,hu,fun t => ⟨hcurl t,fun _ => hu.harmonic_off (hcurl t)⟩⟩
 
@@ -794,13 +794,13 @@ Spatial convolution and mixed derivatives of periodic spacetime test functions; 
 section
 
 open MeasureTheory Set Filter Chart CriticalNS.Fourier ContinuousLinearMap
-open scoped Topology ENNReal ContDiff
+open scoped CriticalNS Topology ENNReal ContDiff
 
 variable {I : Set ℝ} {φ : Velocity} {ψ : ℝ → Torus → ℝ}
 
 /-! Spatial convolution of a spacetime test function against a continuous torus kernel `K`. -/
 theorem Test.spaceConvolution {K : Torus → ℝ} (h : Test I ψ) (hK : Continuous K) :
-    Test I (fun t x => ∫ y, K y * ψ t (x-y) ∂dx) := by
+    Test I (fun t x => ∫𝕋 y, K y * ψ t (x-y)) := by
   obtain ⟨hf,A,hA,hI,hz⟩ := h
   refine ⟨?_,A,hA,hI,fun t ht x => by simp [hz t ht]⟩
   let L := PiLp.continuousLinearEquiv 2 ℝ (fun _ : Axis => ℝ)
@@ -872,8 +872,8 @@ theorem smooth_line_comm {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   exact (h.contDiffAt.isSymmSndFDerivAt (by simp)).eq v w
 
 theorem Test.mixed (h : Test I ψ) (t : ℝ) (x : Torus) (i : Axis) :
-    deriv (fun s => CriticalNS.partialX i (ψ s) x) t =
-      CriticalNS.partialX i (fun y => deriv (fun s => ψ s y) t) x := by
+    deriv (fun s => ∂[i] (ψ s) x) t =
+      ∂[i] (fun y => deriv (fun s => ψ s y) t) x := by
   obtain ⟨y,rfl⟩ := project_surjective x
   have he := smooth_line_comm h.smooth (t,y) (1,0) (0,Pi.single i 1)
   have hd (f : ℝ → ℝ) : deriv (fun s => f (t + s)) 0 = deriv f t := by
@@ -924,12 +924,12 @@ Recovery of the normalized distributional pressure in spacetime. Since `solvePoi
 section
 
 open MeasureTheory Set CriticalNS.Fourier
-open scoped ContDiff
+open scoped CriticalNS ContDiff
 
 variable {I : Set ℝ} {u φ v : Velocity} {ψ : ℝ → Torus → ℝ}
 
 @[expose] def doubleDivPair (u : Velocity) (ψ : ℝ → Torus → ℝ) (z : ℝ × Torus) : ℝ :=
-  ∑ i, ∑ j, u z.1 z.2 i * u z.1 z.2 j * partialX j (partialX i (ψ z.1)) z.2
+  ∑ i, ∑ j, u z.1 z.2 i * u z.1 z.2 j * ∂[j] (∂[i] (ψ z.1)) z.2
 
 @[expose] def pressurePair (u : Velocity) (ψ : ℝ → Torus → ℝ) (z : ℝ × Torus) : ℝ :=
   -doubleDivPair u (fun t => solvePoisson (ψ t)) z
@@ -947,7 +947,7 @@ theorem LocalL2.integrable_pressurePair (hu : LocalL2 I u) (h : Test I ψ) :
   (hu.integrable_doubleDivPair h.poisson).neg
 
 theorem laplacianX_sub {f g : Torus → ℝ} (hf : SmoothScalar f) (hg : SmoothScalar g) :
-    laplacianX (fun x => f x - g x) = fun x => laplacianX f x - laplacianX g x := by
+    Δₓ (fun x => f x - g x) = fun x => Δₓ f x - Δₓ g x := by
   funext x
   simp only [laplacianX,partialX_sub hf hg,← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun j _ => congrFun (partialX_sub (hf.partialX j) (hg.partialX j) j) x
@@ -965,7 +965,7 @@ theorem momentumPair_sub (u : Velocity) (h : Test I φ) (hv : Test I v) (z : ℝ
 
 theorem momentumPair_gradient (u : Velocity) (h : Test I ψ) (z : ℝ × Torus) :
     momentumPair u (fun t => gradientX (ψ t)) z =
-      divPair u (fun t x => deriv (fun s => ψ s x) t + laplacianX (ψ t) x) z +
+      divPair u (fun t x => deriv (fun s => ψ s x) t + Δₓ (ψ t) x) z +
       doubleDivPair u ψ z := by
   unfold momentumPair divPair doubleDivPair
   rw [← Finset.sum_add_distrib]
@@ -1011,7 +1011,7 @@ theorem pressure_const (I : Set ℝ) (u : Velocity) (c : ℝ → ℝ) :
 
 /-- Distributional Poisson equation `-Δπ = div div (u ⊗ u)`. -/
 theorem pressure_laplacianX (u : Velocity) (h : Test I ψ) :
-    pressure I u (fun t => laplacianX (ψ t)) =
+    pressure I u (fun t => Δₓ (ψ t)) =
       -(∫ z, doubleDivPair u ψ z ∂timeSpace I) := by
   simp only [pressure,pressurePair,doubleDivPair,solvePoisson_laplacianX (h.smoothScalar _),
     partialX_sub_const,integral_neg]
@@ -1037,10 +1037,10 @@ theorem pressure_unique
     (p : (ℝ → Torus → ℝ) → ℝ)
     (hsub : ∀ f g, Test I f → Test I g → p (fun t x => f t x - g t x) = p f - p g)
     (hz : ∀ c : ℝ → ℝ, Test I (fun t _ => c t) → p (fun t _ => c t) = 0)
-    (he : ∀ f, Test I f → p (fun t => laplacianX (f t)) =
+    (he : ∀ f, Test I f → p (fun t => Δₓ (f t)) =
       -(∫ z, doubleDivPair u f z ∂timeSpace I)) (h : Test I ψ) :
     p ψ = pressure I u ψ := by
-  have hm : Test I (fun t _ => ∫ y, ψ t y ∂dx) := by
+  have hm : Test I (fun t _ => ∫𝕋 y, ψ t y) := by
     have ht := h.sub h.poisson.laplacianX
     simpa only [laplacianX_solvePoisson (h.smoothScalar _),sub_sub_cancel] using ht
   have hp := he _ h.poisson
@@ -1059,7 +1059,7 @@ Linearity and continuity of the distributional pressure on fixed compact time se
 section
 
 open MeasureTheory Set CriticalNS.Fourier
-open scoped Real
+open scoped CriticalNS Real
 
 variable {I K : Set ℝ} {u : Velocity} {ψ η : ℝ → Torus → ℝ} {A : ℝ}
 
@@ -1094,7 +1094,7 @@ theorem pressure_const_mul (u : Velocity) (hf : Test I ψ) (c : ℝ) :
 
 /-- Pointwise pressure pairing estimate; the factor `3` comes from comparing `ℓ¹` and `ℓ²` norms in `ℝ³`. -/
 theorem pressurePair_abs (u : Velocity) {t : ℝ} (h : SmoothScalar (ψ t)) (hA : 0 ≤ A)
-    (hb : ∀ i j y, |laplacianX (partialX j (partialX i (ψ t))) y| ≤ A) (x : Torus) :
+    (hb : ∀ i j y, |Δₓ (∂[j] (∂[i] (ψ t))) y| ≤ A) (x : Torus) :
     |pressurePair u ψ (t,x)| ≤ (3 * ((π ^ 2)⁻¹)^2 * 25 * A) * ‖u t x‖ ^ 2 := by
   let v := u t x
   let C := ((π ^ 2)⁻¹)^2 * 25 * A
@@ -1134,7 +1134,7 @@ theorem pressure_restrict (u : Velocity) (hk : MeasurableSet K) (hi : K ⊆ I)
 /-- On a fixed compact time set `K ⊆ I`, the pressure pairing is bounded by the local kinetic energy and the fourth-order spatial derivative bound `A`. -/
 theorem LocalL2.pressure_abs (hu : LocalL2 I u) (h : Test I ψ) (hk : IsCompact K)
     (hi : K ⊆ I) (hz : ∀ t ∉ K, ∀ x, ψ t x = 0) (hA : 0 ≤ A)
-    (hb : ∀ t ∈ K, ∀ i j y, |laplacianX (partialX j (partialX i (ψ t))) y| ≤ A) :
+    (hb : ∀ t ∈ K, ∀ i j y, |Δₓ (∂[j] (∂[i] (ψ t))) y| ≤ A) :
     |pressure I u ψ| ≤
       (3 * ((π ^ 2)⁻¹)^2 * 25 * A) * ∫ z, ‖u z.1 z.2‖ ^ 2 ∂timeSpace K := by
   have hL := hu.memLp_compact K hk hi

@@ -328,74 +328,102 @@ private theorem SupportedOptions.nominal_le {k : ℕ}
     (Energy.target_le (η_pos hb _) (gapAt_mem ha hg _).2.1 _) 2).trans_eq ?_
   exact Real.sq_sqrt (by norm_num)
 
+private abbrev GridEquationAt (hd : 0 < d) (Q F H C : ℝ) (N n : ℕ) : Prop :=
+  ∀ {κ ι : Type} {I : Finset κ} {level : κ → Fin n}
+    {A r : κ → ℝ} {K : κ → Hill.Kernel} {ξ : κ → Vec} {Y : κ → Torus}
+    {u y U : Slice} {V : Velocity} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
+    {w : ι → ℝ} {M t ℓ : ℝ} {e G : ℝ → ℝ} {k : Hill.Kernel} {X : GridIndex J → ℝ → Vec},
+    let l := pace.L d γ₁ N n; let a := pace.δ d γ₁ N n; let b := pace.B N n; let D := 1 / l
+    let v := ∑ j ∈ I, A j • profile l (r j) (K j) (ξ j) (Y j)
+    let μ := impulseSum (fun j : ↥J => rawCell D b Q M w e G j) z t
+    let W := gridWaveInput l Q w b M e G z k X; let W' := gridWaveRate l Q w b M e G z k X V
+    PriorSmallAt pace d Q N n I level r A K ξ → u = V t + v →
+    (∀ i, η b γ₂ ≤ w i) → 0 < M → (∀ s, G s ≤ 10) → k.rOut ≤ 1 / b ^ 4 →
+    ∀ hℓ : η b γ₂ ≤ ℓ, ℓ ≤ 2 * η b γ₂ → GridSeparated l b z X t →
+    (∀ p ∈ copies (openOrbits b z t), ∀ j ∈ I, l * separation b ≤ flatDist (gridCopyPos l X t p) (Y j)) →
+    (∀ i ∈ openOrbits b z t, dist (gridCenter D Q w b M e G z i t) (X i t) ≤ ℓ + separation b) →
+    (∀ j : ↥J, LipschitzWith (C / τ b ^ 2).toNNReal (cellAmp Q w (τ b) M e G j (kind (z j).1))) →
+    (∑ i ∈ openOrbits b z t, nominal orbitCount CV (gridRadius Q w b z i)
+      (gridAmplitude Q w b M e G z i t)) ≤ 10 →
+    SmoothSlice (V t) → divergenceX (V t) = 0 →
+    (∀ x, ‖V t x‖ ≤ F * b ^ driftVelExp) → (∀ x, ‖spatialGradient D (V t) x‖ ≤ H * b ^ driftGradExp) →
+    (∀ x, ‖y x‖ ≤ 1) → (∀ x, ‖spatialGradient D y x‖ ≤ 1) →
+    CorrectedStep D (√b)⁻¹
+      (div_pos ((η_pos (pace.B_pos N n) γ₂).trans_le hℓ) (one_div_pos.mpr (pace.L_pos hd γ₁ N n)))
+      u y U μ ((switchForceBase C + 1) * m N n ^ shellExp) ((switchStressBase C + 1) * m N n ^ 4 * η b γ₂) →
+    ∃ R, StepEquation D (√b)⁻¹ (u + y + projectVelocity W t) (U + projectVelocity W' t) R ∧
+      residualBudget (pace.B N (n + 1)) (a * η b γ₁) (b • R) ≤ ENNReal.ofReal (pace.ρ N (n + 1))
+
+private theorem grid_equation_step {N n : ℕ} {κ ι : Type} {I : Finset κ} {level : κ → Fin n}
+    {A r : κ → ℝ} {K : κ → Hill.Kernel} {ξ : κ → Vec} {Y : κ → Torus}
+    {u y U : Slice} {V : Velocity} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
+    {w : ι → ℝ} {M t ℓ : ℝ} {e G : ℝ → ℝ} {k : Hill.Kernel} {X : GridIndex J → ℝ → Vec}
+    (ctx : Pace.StepContext pace d γ₁ γ₂ N n) (Q : ℝ) (hC : 0 ≤ C)
+    (hs : 100 * (d * gridRadiusUpper Q) ≤ ctx.b ^ (2 - γ₂ / 3))
+    (hgap : 4 * gridRadiusUpper Q ≤ ctx.b ^ (1 - separationExp - γ₂ / 3))
+    (ho : PriorSmallAt pace d Q N n I level r A K ξ)
+    (he : u = V t + ∑ j ∈ I, A j • profile ctx.l (r j) (K j) (ξ j) (Y j))
+    (hw : ∀ i, η ctx.b γ₂ ≤ w i) (hM : 0 < M) (hG : ∀ s, G s ≤ 10)
+    (hk : k.rOut ≤ 1 / ctx.b ^ 4) (hℓ : η ctx.b γ₂ ≤ ℓ)
+    (hmove : ∀ i ∈ openOrbits ctx.b z t,
+      dist (gridCenter ctx.D Q w ctx.b M e G z i t) (X i t) ≤ ℓ + separation ctx.b)
+    (hL : ∀ j : ↥J, LipschitzWith (C / τ ctx.b ^ 2).toNNReal
+      (cellAmp Q w (τ ctx.b) M e G j (kind (z j).1)))
+    (hn : (∑ i ∈ openOrbits ctx.b z t, nominal orbitCount CV (gridRadius Q w ctx.b z i)
+      (gridAmplitude Q w ctx.b M e G z i t)) ≤ 10)
+    (hu : SmoothSlice (V t))
+    (hm : StressPrice ctx.l⁻¹
+      (gridMixStress ctx.l Q w ctx.b M e G z k X t (V t)
+        (∑ j ∈ I, A j • profile ctx.l (r j) (K j) (ξ j) (Y j)) y) (η ctx.b γ₂) 1)
+    (hstep : CorrectedStep ctx.D (√ctx.b)⁻¹
+      (div_pos (ctx.q₂_pos.trans_le hℓ) (one_div_pos.mpr ctx.l_pos))
+      u y U (impulseSum (fun j : ↥J => rawCell ctx.D ctx.b Q M w e G j) z t)
+      ((switchForceBase C + 1) * m N n ^ shellExp) ((switchStressBase C + 1) * m N n ^ 4 * η ctx.b γ₂))
+    (hres : ∀ R : Residual,
+      DualPrice ctx.l⁻¹ R (gridForcePrice Q ctx.l ctx.b ctx.a 10 C
+          ((switchForceBase C + 1) * m N n ^ shellExp) 1)
+        (gridStressPrice Q ctx.l ctx.b ctx.a 10 C ℓ
+          ((switchStressBase C + 1) * m N n ^ 4 * η ctx.b γ₂) (η ctx.b γ₂)) →
+      residualBudget (pace.B N (n + 1)) (pace.δ d γ₁ N (n + 1)) (ctx.b • R) ≤
+        ENNReal.ofReal (pace.ρ N (n + 1))) :
+    ∃ R, StepEquation ctx.D (√ctx.b)⁻¹
+        (u + y + projectVelocity (gridWaveInput ctx.l Q w ctx.b M e G z k X) t)
+        (U + projectVelocity (gridWaveRate ctx.l Q w ctx.b M e G z k X V) t) R ∧
+      residualBudget (pace.B N (n + 1)) (ctx.a * η ctx.b γ₁) (ctx.b • R) ≤
+        ENNReal.ofReal (pace.ρ N (n + 1)) := by
+  have hw' (i) := ctx.q₂_pos.trans_le (hw i)
+  have hr := grid_radius_uniform (pace := pace) (z := z) ctx.hd hw hs
+  have hs' := (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+    (pace.δ_le_start ctx.hd γ₁_pos.le N n) (gridRadiusUpper_pos Q).le) (by norm_num : (0 : ℝ) ≤ 100)).trans hs
+  have hp (i) (hi : i ∈ selectedOrbits z) : ctx.l * gridRadius Q w ctx.b z i * k.rOut < 1 / 2 :=
+    (mul_le_of_le_one_right (mul_pos ctx.l_pos (gridRadius_pos ctx.b_pos hw' Q hi)).le
+      (kernel_radius_le_one ctx.b_ge_one hk)).trans_lt ((hr i hi).trans_lt (by norm_num))
+  have hproj : projectVelocity (gridWaveInput ctx.l Q w ctx.b M e G z k X) t =
+      gridWave ctx.l Q w ctx.b M e G z k X t := gridWaveInput_project ctx.b_pos ctx.l_pos hw' hp
+  rw [he, hproj]
+  rw [he] at hstep
+  simp only [Pace.StepContext.D, one_div] at hstep hmove ⊢
+  obtain ⟨_, hy, hU, H₀, hEq, hprice⟩ := hstep
+  obtain ⟨R, hR, hpR⟩ := gridWave_step (a := ctx.a) ctx.b_ge_one ctx.l_pos (le_refl ctx.l) hw hk
+    hs' hgap hℓ (div_pos (ctx.q₂_pos.trans_le hℓ) (inv_pos.mpr ctx.l_pos)) hM hG hC hL hmove hn
+    hu (ho.smooth ctx.hd Y) hy hU hEq hprice hm
+  exact ⟨R, hR, (pace.δ_succ d γ₁ N n ▸ hres R hpR)⟩
+
 private theorem eventual_grid_equation (hd : 0 < d) (Q : ℝ) (hC : 0 ≤ C) (hF : 0 ≤ F) (hH : 0 ≤ H) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ {κ ι : Type} {I : Finset κ} {level : κ → Fin n}
-      {A r : κ → ℝ} {K : κ → Hill.Kernel} {ξ : κ → Vec} {Y : κ → Torus}
-      {u y U : Slice} {V : Velocity} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
-      {w : ι → ℝ} {M t ℓ : ℝ} {e G : ℝ → ℝ} {k : Hill.Kernel} {X : GridIndex J → ℝ → Vec},
-      let l := pace.L d γ₁ N n
-      let a := pace.δ d γ₁ N n
-      let b := pace.B N n
-      let D := 1/l
-      let v := ∑ j ∈ I, A j • profile l (r j) (K j) (ξ j) (Y j)
-      let μ := impulseSum (fun j : ↥J => rawCell D b Q M w e G j) z t
-      let W := gridWaveInput l Q w b M e G z k X
-      let W' := gridWaveRate l Q w b M e G z k X V
-      PriorSmallAt pace d Q N n I level r A K ξ → u = V t + v →
-      (∀ i, η b γ₂ ≤ w i) → 0 < M → (∀ s, G s ≤ 10) → k.rOut ≤ 1/b^4 →
-      ∀ hℓ : η b γ₂ ≤ ℓ, ℓ ≤ 2*η b γ₂ →
-      GridSeparated l b z X t →
-      (∀ p ∈ copies (openOrbits b z t), ∀ j ∈ I,
-        l * separation b ≤ flatDist (gridCopyPos l X t p) (Y j)) →
-      (∀ i ∈ openOrbits b z t,
-        dist (gridCenter D Q w b M e G z i t) (X i t) ≤ ℓ + separation b) →
-      (∀ j : ↥J, LipschitzWith (C / τ b ^ 2).toNNReal
-        (cellAmp Q w (τ b) M e G j (kind (z j).1))) →
-      (∑ i ∈ openOrbits b z t, nominal orbitCount CV (gridRadius Q w b z i)
-        (gridAmplitude Q w b M e G z i t)) ≤ 10 →
-      SmoothSlice (V t) → divergenceX (V t) = 0 →
-      (∀ x, ‖V t x‖ ≤ F * b^driftVelExp) →
-      (∀ x, ‖spatialGradient D (V t) x‖ ≤ H * b^driftGradExp) →
-      (∀ x, ‖y x‖ ≤ 1) → (∀ x, ‖spatialGradient D y x‖ ≤ 1) →
-      CorrectedStep D (√b)⁻¹
-        (div_pos ((η_pos (pace.B_pos N n) γ₂).trans_le hℓ) (one_div_pos.mpr (pace.L_pos hd γ₁ N n)))
-        u y U μ ((switchForceBase C+1)*m N n ^ shellExp) ((switchStressBase C+1)*m N n ^ 4*η b γ₂) →
-      ∃ R, StepEquation D (√b)⁻¹ (u+y+projectVelocity W t) (U+projectVelocity W' t) R ∧
-        residualBudget (pace.B N (n+1)) (a*η b γ₁) (b • R) ≤ ENNReal.ofReal (pace.ρ N (n+1)) := by
+    ∀ᶠ N in atTop, ∀ n : ℕ, GridEquationAt pace hd Q F H C N n := by
   filter_upwards [eventual_grid_geometry (pace := pace) d Q, eventual_gridMixStress (pace := pace) hd Q hF hH,
     pace.eventual_grid_price_restore hd Q hC] with N hgeo hmix hres
   intro n κ ι I level A r K ξ Y u y U V J z w M t ℓ e G k X l a b D v μ W W'
     ho he hw hM hG hk hℓ hℓ' hsep hxy hmove hL hn hu hu₀ h₀ h₁ hy₀ hy₁ hstep
-  have hb := pace.B_pos N n
-  have hb' := pace.B_ge_one N n
-  have hl := pace.L_pos hd γ₁ N n
-  have hw' (i) := (η_pos hb γ₂).trans_le (hw i)
-  have hk' := kernel_radius_le_one hb' hk
-  obtain ⟨hs,hgap⟩ := hgeo n
+  obtain ⟨hs, hgap⟩ := hgeo n
   have hr := grid_radius_uniform (pace := pace) (z := z) hd hw hs
-  have hs' := (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
-    (pace.δ_le_start hd γ₁_pos.le N n) (gridRadiusUpper_pos Q).le) (by norm_num : (0:ℝ) ≤ 100)).trans hs
-  have hp (i) (hi : i ∈ selectedOrbits z) :
-      l * gridRadius Q w b z i * k.rOut < 1/2 :=
-    (mul_le_of_le_one_right (mul_pos hl (gridRadius_pos hb hw' Q hi)).le hk').trans_lt
-      ((hr i hi).trans_lt (by norm_num))
-  have hproj : projectVelocity W t = gridWave l Q w b M e G z k X t :=
-    gridWaveInput_project hb hl hw' hp
-  rw [he,hproj]
-  rw [he] at hstep
-  dsimp only [D,μ] at hstep hmove h₁ hy₁ ⊢
-  simp only [one_div] at hstep hmove h₁ hy₁ ⊢
-  obtain ⟨_,hy,hU,H₀,hEq,hprice⟩ := hstep
-  have hm := hmix n (e := e) ho hw' hM hG hk'
+  have hm := hmix n (e := e) ho (fun i => (η_pos (pace.B_pos N n) γ₂).trans_le (hw i)) hM hG
+    (kernel_radius_le_one (pace.B_ge_one N n) hk)
     (fun i hi => hr i (mem_openOrbits.mp (activeOrbits_subset hi)).1)
-    hsep hxy hu hu₀ h₀ h₁ hy hy₀ hy₁
-  obtain ⟨R,hR,hp⟩ := gridWave_step (a := a) hb' hl (le_refl l) hw hk hs' hgap hℓ
-    (div_pos ((η_pos hb γ₂).trans_le hℓ) (inv_pos.mpr hl)) hM hG hC hL hmove hn
-    hu (ho.smooth hd Y) hy hU hEq hprice hm
-  refine ⟨R,hR,?_⟩
-  have hh := hres n 10 ℓ _ _ 1 (η b γ₂) R le_rfl hℓ' le_rfl le_rfl le_rfl le_rfl hp
-  rw [pace.δ_succ] at hh
-  exact hh
+    hsep hxy hu hu₀ (by simpa only [D, one_div] using h₀) (by simpa only [D, one_div] using h₁)
+    hstep.2.1 hy₀ (by simpa only [D, one_div] using hy₁)
+  exact grid_equation_step pace ⟨hd⟩ Q hC hs hgap ho he hw hM hG hk hℓ hmove hL hn hu hm hstep
+    (fun R hp => hres n 10 ℓ _ _ 1 (η b γ₂) R le_rfl hℓ' le_rfl le_rfl le_rfl le_rfl hp)
 
 end
 
@@ -421,15 +449,10 @@ variable {d Q F H R C b l a c t T r₀ θ : ℝ} {n k : ℕ}
 omit [CriticalNS.Scale.Exponents] in
 private theorem gridEnergyConstant_nonneg (Q : ℝ) (hd : 0 ≤ d)
     (hF : 0 ≤ F) (hH : 0 ≤ H) (hR : 0 ≤ R) : 0 ≤ gridEnergyConstant Q d F H R := by
-  have hc := crossValueCost_pos
   have hp : 0 ≤ periodicEnergyCost greenCost := by
-    have h := greenCost_nonneg 0
     unfold periodicEnergyCost
     positivity
   have hs := smoothingEnergyCost_nonneg
-  have hm := gridMass_pos
-  have hr := gridRadiusUpper_pos Q
-  have he := gridEnergy_pos Q
   unfold gridEnergyConstant familyConstant
   positivity
 
@@ -487,79 +510,130 @@ private theorem SupportedOptions.gap_at
   rw [gridWaveInput_project hb₀ hl hw₀ hp]
   exact h
 
+private abbrev GridGapAt (d Q F P C θ T : ℝ) (E : ℝ → ℝ) (j N n k : ℕ) : Prop :=
+  ∀ {κ : Type} {I : Finset κ} {level : κ → Fin n}
+    {A r : κ → ℝ} {K : κ → Hill.Kernel} {ξ : κ → Vec} {Y : κ → Torus}
+    {c t r₀ : ℝ} {W H Z H₀ : Velocity} {V : Slice} {G : ℝ → Residual}
+    {w : Fin (k + 1) → ℝ} {k₀ : Hill.Kernel},
+    let l := pace.L d γ₁ N n; let a := pace.δ d γ₁ N n; let b := pace.B N n; let D := 1 / l
+    let J := timeCells (T / spacing b a); let q := η b γ₁
+    let v := ∑ i ∈ I, A i • profile l (r i) (K i) (ξ i) (Y i)
+    let u := rescaledVelocity b l (projectVelocity W) t; let y := projectVelocity Z t
+    ∀ {z : ↥J → OptionSpace (Fin (k + 1))} {X : GridIndex J → ℝ → Vec},
+    let M := gridWaveInput l Q w b q (energyAt E b a) (gapAt E (projectVelocity W) b a) z k₀ X
+    LocatedInput n E c a W H → PhysicalBounds E b a r₀ (projectVelocity W) (projectVelocity H) G →
+    SupportedOptions (energyAt E b a) z → LayerTrace n E c b a D 17 (2 * q) Z H₀ →
+    PriorSmallAt pace d Q N n I level r A K ξ → u = V + v →
+    (∀ i, η b γ₂ ≤ w i) → k₀.rOut ≤ 1 / b ^ 4 → GridSeparated l b z X t →
+    (∀ p ∈ copies (openOrbits b z t), ∀ i ∈ I, l * separation b ≤ flatDist (gridCopyPos l X t p) (Y i)) →
+    (∀ x, ‖V x‖ ≤ F * b ^ driftVelExp) → (∀ x, ‖y x‖ ≤ 1) →
+    physicalL1 D (physicalLaplace D y) ≤ P * m N n ^ j * √b →
+    2 * |energyPair l u y| + physicalEnergy l⁻¹ y ≤ C * b ^ (-θ) →
+    let u' := u + y + projectVelocity M t
+    √b * physicalL1 D (physicalLaplace D u') ≤ pace.B N (n + 1) ∧
+    gap (E (timeUnit b l * t)) (a * q) (∫ x, ‖(U b l • u') x‖ ^ 2 ∂dx)
+
+private theorem grid_laplace_step {N n k j : ℕ} {P r₀ c t : ℝ}
+    {W H : Velocity} {y : Slice} {G : ℝ → Residual} {w : Fin (k + 1) → ℝ} {k₀ : Hill.Kernel}
+    {z : ↥(timeCells (T / spacing (pace.B N n) (pace.δ d γ₁ N n))) → OptionSpace (Fin (k + 1))}
+    {X : GridIndex (timeCells (T / spacing (pace.B N n) (pace.δ d γ₁ N n))) → ℝ → Vec}
+    (hd : 0 < d) (Q : ℝ) (h : LocatedInput n E c (pace.δ d γ₁ N n) W H)
+    (g : PhysicalBounds E (pace.B N n) (pace.δ d γ₁ N n) r₀ (projectVelocity W) (projectVelocity H) G)
+    (hw : ∀ i, η (pace.B N n) γ₂ ≤ w i) (hk : k₀.rOut ≤ 1 / pace.B N n ^ 4)
+    (hs : 100 * (d * gridRadiusUpper Q) ≤ pace.B N n ^ (2 - γ₂ / 3))
+    (hsy : SmoothSlice y)
+    (h₁ : physicalL1 (1 / pace.L d γ₁ N n) (physicalLaplace (1 / pace.L d γ₁ N n) y) ≤
+      P * m N n ^ j * √(pace.B N n))
+    (hLap : (1 + P * m N n ^ j + 48 * gridLaplaceCost Q) * pace.B N n ≤ pace.B N (n + 1)) :
+    let l := pace.L d γ₁ N n; let a := pace.δ d γ₁ N n; let b := pace.B N n; let q := η b γ₁
+    let M := gridWaveInput l Q w b q (energyAt E b a) (gapAt E (projectVelocity W) b a) z k₀ X
+    √b * physicalL1 (1 / l) (physicalLaplace (1 / l)
+      (rescaledVelocity b l (projectVelocity W) t + y + projectVelocity M t)) ≤ pace.B N (n + 1) := by
+  let ctx : Pace.StepContext pace d γ₁ γ₂ N n := ⟨hd⟩
+  have hw' (i) := ctx.q₂_pos.trans_le (hw i)
+  have hk' := kernel_radius_le_one ctx.b_ge_one hk
+  have hr := grid_radius_uniform (pace := pace) (z := z) hd hw hs
+  have hp (i) (hi : i ∈ selectedOrbits z) : ctx.l * gridRadius Q w ctx.b z i * k₀.rOut < 1 / 2 :=
+    (mul_le_of_le_one_right (mul_pos ctx.l_pos (gridRadius_pos ctx.b_pos hw' Q hi)).le hk').trans_lt
+      ((hr i hi).trans_lt (by norm_num))
+  have hproj : projectVelocity (gridWaveInput (pace.L d γ₁ N n) Q w (pace.B N n)
+      (η (pace.B N n) γ₁) (energyAt E (pace.B N n) (pace.δ d γ₁ N n))
+      (gapAt E (projectVelocity W) (pace.B N n) (pace.δ d γ₁ N n)) z k₀ X) t =
+      gridWave (pace.L d γ₁ N n) Q w (pace.B N n) (η (pace.B N n) γ₁)
+        (energyAt E (pace.B N n) (pace.δ d γ₁ N n))
+        (gapAt E (projectVelocity W) (pace.B N n) (pace.δ d γ₁ N n)) z k₀ X t :=
+    gridWaveInput_project ctx.b_pos ctx.l_pos hw' hp
+  dsimp only
+  rw [hproj]
+  exact (h.grid_laplace (t := t) (e := energyAt E ctx.b ctx.a) (Z := X) g ctx.b_pos ctx.l_pos hw'
+    hk' hr ctx.q₁_pos (fun s => (gapAt_mem ctx.a_pos g.energy_gap s).2.1) hsy h₁).trans hLap
+
+private theorem grid_energy_gap_step {N n k : ℕ} {κ : Type} {I : Finset κ} {level : κ → Fin n}
+    {A r : κ → ℝ} {K : κ → Hill.Kernel} {ξ : κ → Vec} {Y : κ → Torus}
+    {c t r₀ : ℝ} {W H Z H₀ : Velocity} {V : Slice} {G : ℝ → Residual}
+    {w : Fin (k + 1) → ℝ} {k₀ : Hill.Kernel}
+    {z : ↥(timeCells (T / spacing (pace.B N n) (pace.δ d γ₁ N n))) → OptionSpace (Fin (k + 1))}
+    {X : GridIndex (timeCells (T / spacing (pace.B N n) (pace.δ d γ₁ N n))) → ℝ → Vec}
+    (hd : 0 < d) (Q : ℝ) (hT : ∀ t, E t ≠ 0 → |t| ≤ T - 1) (hF : 0 ≤ F)
+    (hs : 100 * (d * gridRadiusUpper Q) ≤ pace.B N n ^ (2 - γ₂ / 3))
+    (hgap : 4 * gridRadiusUpper Q ≤ pace.B N n ^ (1 - separationExp - γ₂ / 3))
+    (hη : η (pace.B N n) γ₁ ≤ 1 / 16)
+    (he : ∀ s r, |energyAt E (pace.B N n) (pace.δ d γ₁ N n) s -
+        energyAt E (pace.B N n) (pace.δ d γ₁ N n) r| ≤ √(η (pace.B N n) γ₁) * |s - r|)
+    (hbudget : C * pace.B N n ^ (-θ) + 2 * (gridEnergyConstant Q d F (priorCoreCost Q) 1 *
+      pace.B N n ^ (-driftEnergyDecay)) ≤ η (pace.B N n) γ₁ / 10)
+    (h : LocatedInput n E c (pace.δ d γ₁ N n) W H)
+    (g : PhysicalBounds E (pace.B N n) (pace.δ d γ₁ N n) r₀ (projectVelocity W) (projectVelocity H) G)
+    (hz : SupportedOptions (energyAt E (pace.B N n) (pace.δ d γ₁ N n)) z)
+    (hZ : LayerTrace n E c (pace.B N n) (pace.δ d γ₁ N n) (1 / pace.L d γ₁ N n) 17
+      (2 * η (pace.B N n) γ₁) Z H₀)
+    (ho : PriorSmallAt pace d Q N n I level r A K ξ)
+    (hsplit : rescaledVelocity (pace.B N n) (pace.L d γ₁ N n) (projectVelocity W) t =
+      V + ∑ i ∈ I, A i • profile (pace.L d γ₁ N n) (r i) (K i) (ξ i) (Y i))
+    (hw : ∀ i, η (pace.B N n) γ₂ ≤ w i) (hk : k₀.rOut ≤ 1 / pace.B N n ^ 4)
+    (hsep : GridSeparated (pace.L d γ₁ N n) (pace.B N n) z X t)
+    (hxy : ∀ p ∈ copies (openOrbits (pace.B N n) z t), ∀ i ∈ I,
+      pace.L d γ₁ N n * separation (pace.B N n) ≤ flatDist (gridCopyPos (pace.L d γ₁ N n) X t p) (Y i))
+    (hV : ∀ x, ‖V x‖ ≤ F * pace.B N n ^ driftVelExp) (hy : ∀ x, ‖projectVelocity Z t x‖ ≤ 1)
+    (h₂ : 2 * |energyPair (pace.L d γ₁ N n)
+      (rescaledVelocity (pace.B N n) (pace.L d γ₁ N n) (projectVelocity W) t) (projectVelocity Z t)| +
+      physicalEnergy (pace.L d γ₁ N n)⁻¹ (projectVelocity Z t) ≤ C * pace.B N n ^ (-θ)) :
+    let l := pace.L d γ₁ N n; let a := pace.δ d γ₁ N n; let b := pace.B N n; let q := η b γ₁
+    let M := gridWaveInput l Q w b q (energyAt E b a) (gapAt E (projectVelocity W) b a) z k₀ X
+    gap (E (timeUnit b l * t)) (a * q)
+      (∫ x, ‖(U b l • (rescaledVelocity b l (projectVelocity W) t + projectVelocity Z t +
+        projectVelocity M t)) x‖ ^ 2 ∂dx) := by
+  let ctx : Pace.StepContext pace d γ₁ γ₂ N n := ⟨hd⟩
+  have hl' : ctx.l ≤ d / ctx.b :=
+    div_le_div_of_nonneg_right (pace.δ_le_start hd γ₁_pos.le N n) ctx.b_pos.le
+  have he' (s r : ℝ) := (he s r).trans (mul_le_mul_of_nonneg_right (small_sqrt hη) (abs_nonneg _))
+  have hdu : divergenceX (rescaledVelocity ctx.b ctx.l (projectVelocity W) t) = 0 := by
+    rw [rescale_project h.trace.smooth]
+    exact divergenceX_leray ((h.trace.rescale ctx.b_pos ctx.l_pos).smooth t)
+  have hy₀ : energyTime E ctx.b ctx.a t ≤ 2 * ctx.q₁ → projectVelocity Z t = 0 := fun ht => by
+    unfold projectVelocity; rw [(hZ.localAt t).1 ht, leray_null]
+  refine hz.gap_at ctx.b_ge_one ctx.l_pos ctx.b_mul_l hl' hk hw hs hgap hT hη he' g.energy_gap rfl
+    ((h.trace.leray.rescale ctx.b_pos ctx.l_pos).smooth t)
+    (equivariant_scale (equivariant_leray (h.trace.smooth _) (h.equiv _)) _) hdu
+    (smooth_leray (hZ.trace.smooth t)) (equivariant_leray (hZ.trace.smooth _) (hZ.localAt t).2.1)
+    (divergenceX_leray (hZ.trace.smooth _)) hy₀ h₂ hsep hF (priorCoreCost_pos Q).le zero_le_one
+    ?_ hbudget
+  rw [hsplit]
+  exact ho.open_core hd hxy hV hy
+
 private theorem eventual_grid_gap {P : ℝ} {A : ℝ≥0}
-    (hd : 0 < d) (Q : ℝ) (hE : LipschitzWith A E) (hT : ∀ t, E t ≠ 0 → |t| ≤ T-1)
+    (hd : 0 < d) (Q : ℝ) (hE : LipschitzWith A E) (hT : ∀ t, E t ≠ 0 → |t| ≤ T - 1)
     (hF : 0 ≤ F) (hP : 0 ≤ P) (j : ℕ) (hj : (j : ℝ) ≤ 13) (hC : 0 ≤ C) (hθ : γ₁ < θ) :
-    ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ {κ : Type} {I : Finset κ} {level : κ → Fin n}
-      {A r : κ → ℝ} {K : κ → Hill.Kernel} {ξ : κ → Vec} {Y : κ → Torus}
-      {c t r₀ : ℝ} {W H Z H₀ : Velocity} {V : Slice} {G : ℝ → Residual}
-      {w : Fin (k+1) → ℝ} {k₀ : Hill.Kernel},
-      let l := pace.L d γ₁ N n
-      let a := pace.δ d γ₁ N n
-      let b := pace.B N n
-      let D := 1/l
-      let J := timeCells (T/spacing b a)
-      let q := η b γ₁
-      let v := ∑ i ∈ I, A i • profile l (r i) (K i) (ξ i) (Y i)
-      let u := rescaledVelocity b l (projectVelocity W) t
-      let y := projectVelocity Z t
-      ∀ {z : ↥J → OptionSpace (Fin (k+1))} {X : GridIndex J → ℝ → Vec},
-      let M := gridWaveInput l Q w b q (energyAt E b a) (gapAt E (projectVelocity W) b a) z k₀ X
-      LocatedInput n E c a W H →
-      PhysicalBounds E b a r₀ (projectVelocity W) (projectVelocity H) G →
-      SupportedOptions (energyAt E b a) z →
-      LayerTrace n E c b a D 17 (2*q) Z H₀ →
-      PriorSmallAt pace d Q N n I level r A K ξ → u = V + v →
-      (∀ i, η b γ₂ ≤ w i) → k₀.rOut ≤ 1/b^4 →
-      GridSeparated l b z X t →
-      (∀ p ∈ copies (openOrbits b z t), ∀ i ∈ I,
-        l * separation b ≤ flatDist (gridCopyPos l X t p) (Y i)) →
-      (∀ x, ‖V x‖ ≤ F * b^driftVelExp) → (∀ x, ‖y x‖ ≤ 1) →
-      physicalL1 D (physicalLaplace D y) ≤ P*m N n^j*√b →
-      2*|energyPair l u y| + physicalEnergy l⁻¹ y ≤ C * b^(-θ) →
-      let u' := u + y + projectVelocity M t
-      √b * physicalL1 D (physicalLaplace D u') ≤ pace.B N (n+1) ∧
-      gap (E (timeUnit b l * t)) (a*q) (∫ x, ‖(U b l • u') x‖^2 ∂dx) := by
+    ∀ᶠ N in atTop, ∀ n k : ℕ, GridGapAt pace d Q F P C θ T E j N n k := by
   filter_upwards [eventual_grid_geometry (pace := pace) d Q, eventual_gap_budget (pace := pace) Q hd.le hF hC hθ,
     pace.eventual_laplace_factor Q hP j hj, pace.eventually_η_small γ₁_pos,
     pace.eventually_scaled_lip hE hd γ₁_pos.le (by linarith [γ₁_lt_one_seventh])] with N hgeo hbudget hLap hη he
   intro n k κ I level A r K ξ Y c t r₀ W H Z H₀ V G w k₀ l a b D J q v u y z X M
     h g hz hZ ho hsplit hw hk hsep hxy hV hy h₁ h₂
-  let ctx : Pace.StepContext pace d γ₁ γ₂ N n := ⟨hd⟩
-  have hl' : l ≤ d/b := div_le_div_of_nonneg_right (pace.δ_le_start hd γ₁_pos.le N n) ctx.b_pos.le
-  have hw' (i) := ctx.q₂_pos.trans_le (hw i)
-  have hk' := kernel_radius_le_one ctx.b_ge_one hk
-  obtain ⟨hs,hgap⟩ := hgeo n
-  have hr := grid_radius_uniform (pace := pace) (z := z) hd hw hs
-  have hsy : SmoothSlice y := smooth_leray (hZ.trace.smooth t)
-  constructor
-  · have hp (i) (hi : i ∈ selectedOrbits z) : l * gridRadius Q w b z i * k₀.rOut < 1/2 :=
-      (mul_le_of_le_one_right (mul_pos ctx.l_pos (gridRadius_pos ctx.b_pos hw' Q hi)).le hk').trans_lt
-        ((hr i hi).trans_lt (by norm_num))
-    have hproj : projectVelocity M t =
-        gridWave l Q w b q (energyAt E b a) (gapAt E (projectVelocity W) b a) z k₀ X t :=
-      gridWaveInput_project ctx.b_pos ctx.l_pos hw' hp
-    rw [hproj]
-    exact (h.grid_laplace (t := t) (e := energyAt E b a) (Z := X) g ctx.b_pos ctx.l_pos hw' hk' hr
-      ctx.q₁_pos (fun s => (gapAt_mem ctx.a_pos g.energy_gap s).2.1) hsy h₁).trans (hLap n)
-  · have he' (s t : ℝ) :=
-      (he n s t).trans (mul_le_mul_of_nonneg_right (small_sqrt (hη n)) (abs_nonneg _))
-    have hsu : SmoothSlice u := (h.trace.leray.rescale ctx.b_pos ctx.l_pos).smooth t
-    have heu : Equivariant u := equivariant_scale
-      (equivariant_leray (h.trace.smooth _) (h.equiv _)) _
-    have hdu : divergenceX u = 0 := by
-      unfold u
-      rw [rescale_project h.trace.smooth]
-      exact divergenceX_leray ((h.trace.rescale ctx.b_pos ctx.l_pos).smooth t)
-    have hey : Equivariant y := equivariant_leray (hZ.trace.smooth _) (hZ.localAt t).2.1
-    have hdy : divergenceX y = 0 := divergenceX_leray (hZ.trace.smooth _)
-    have hy₀ : energyTime E b a t ≤ 2*q → y = 0 := fun ht => by
-      unfold y projectVelocity
-      rw [(hZ.localAt t).1 ht,leray_null]
-    refine hz.gap_at ctx.b_ge_one ctx.l_pos ctx.b_mul_l hl' hk hw hs hgap hT (hη n) he' g.energy_gap rfl
-      hsu heu hdu hsy hey hdy hy₀ h₂ hsep hF (priorCoreCost_pos Q).le zero_le_one ?_ (hbudget n)
-    rw [hsplit]
-    exact ho.open_core hd hxy hV hy
+  obtain ⟨hs, hgap⟩ := hgeo n
+  exact ⟨grid_laplace_step pace hd Q h g hw hk hs (smooth_leray (hZ.trace.smooth t)) h₁ (hLap n),
+    grid_energy_gap_step pace hd Q hT hF hs hgap (hη n) (he n) (hbudget n)
+      h g hz hZ ho hsplit hw hk hsep hxy hV hy h₂⟩
 
 end
 
@@ -599,72 +673,65 @@ theorem eventual_grid_drift (hF : 0 ≤ F) :
   rw [Real.rpow_zero]
   ring
 
-private theorem eventual_grid_advance {A : ℝ≥0} {c : ℝ}
-    (hd : 0 < d) (Q : ℝ) (hE : LipschitzWith A E) (hT : ∀ t, E t ≠ 0 → |t| ≤ T-1)
-    (hc : 0 ≤ c) (hC : 0 ≤ C) (hF : 0 ≤ F) (hH : 0 ≤ H)
-    (hP : 0 ≤ P) (j : ℕ) (hj : (j : ℝ) ≤ 13) (hC₀ : 0 ≤ C₀) (hθ : γ₁ < θ) :
-    ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ α β ℓ : ℝ, ∀ {W Y Z H₀ V : Velocity}
-      {G : ℝ → Residual} {w : Fin (k+1) → ℝ} {K : Hill.Kernel},
-      let l := pace.L d γ₁ N n
-      let a := pace.δ d γ₁ N n
-      let b := pace.B N n
-      let D := 1/l
-      let J := timeCells (T/spacing b a)
-      let q := η b γ₁
-      let e := energyAt E b a
-      let g := gapAt E (projectVelocity W) b a
-      let u := rescaledVelocity b l (projectVelocity W)
-      let u' := rescaledSlope b l (projectVelocity Y)
-      let y := projectVelocity Z
-      let U := amplitudePrice C
-      ∀ {z : ↥J → OptionSpace (Fin (k+1))} {X : GridIndex J → ℝ → Vec},
-      let μ := impulseSum (fun i : ↥J => rawCell D b Q q w e g i) z
-      let M := gridWaveInput l Q w b q e g z K X
-      let M' := gridWaveRate l Q w b q e g z K X V
-      LocatedInput n E c a W Y →
-      PhysicalBounds E b a (pace.ρ N n) (projectVelocity W) (projectVelocity Y) G →
-      (∀ t x, ‖projectVelocity W t x‖ ≤ C * pace.peakLevel d γ₁ N n) →
-      SupportedOptions e z → (∀ i, η b γ₂ ≤ w i) → K.rOut ≤ 1/b^4 →
-      ∀ hℓ : η b γ₂ ≤ ℓ, ℓ ≤ 2*η b γ₂ →
-      Icc (-gridEnd b (T/spacing b a)) (gridEnd b (T/spacing b a)) ⊆ Icc α β →
-      LayerTrace n E c b a D 17 (2*q) Z H₀ → LayerTrace n E c b a D 10 (6*q) M M' →
-      (∀ t ∈ Icc α β, SmoothSlice (V t) ∧ divergenceX (V t) = 0) →
-      (∀ t ∈ Icc α β, ∀ x, ‖V t x‖ ≤ F * b^driftVelExp) →
-      (∀ t ∈ Icc α β, ∀ x, ‖spatialGradient D (V t) x‖ ≤ H * b^driftGradExp) →
-      (∀ t ∈ Icc α β, GridSeparated l b z X t) →
-      (∀ t ∈ Icc α β, PriorSeparatedAt pace d Q N n z X t (u t) (V t)) →
-      (∀ t ∈ Icc α β, ∀ i ∈ openOrbits b z t,
-        dist (gridCenter D Q w b q e g z i t) (X i t) ≤ ℓ + 4*τ b/3*(F * b^driftVelExp)) →
-      (∀ t ∈ Icc α β, ∀ x, ‖y t x‖ + ‖spatialGradient D (y t) x‖ ≤ 1) →
-      (∀ t ∈ Icc α β, physicalL1 D (physicalLaplace D (y t)) ≤ P*m N n^j*√b) →
-      (∀ t ∈ Icc α β, 2*|energyPair l (u t) (y t)| + physicalEnergy l⁻¹ (y t) ≤ C₀*b^(-θ)) →
-      (∀ᵐ t ∂volume.restrict (Icc α β),
-        CorrectedStep D (√b)⁻¹
-          (div_pos ((η_pos (pace.B_pos N n) γ₂).trans_le hℓ) (one_div_pos.mpr (pace.L_pos hd γ₁ N n)))
-          (u t) (y t) (u' t + projectVelocity H₀ t) (μ t)
-          ((switchForceBase U+1)*m N n^shellExp) ((switchStressBase U+1)*m N n^4*η b γ₂)) →
-      let I := rescaledVelocity b l W + Z + M
-      let J' := rescaledSlope b l Y + H₀ + M'
-      let W' := restoreVelocity b l I
-      let Y' := restoreSlope b l J'
-      let G' := restoreResidual b l (traceResidual D (√b)⁻¹ I J')
-      LocatedInput (n+1) E c (pace.δ d γ₁ N (n+1)) W' Y' ∧
-        PhysicalBounds E (pace.B N (n+1)) (pace.δ d γ₁ N (n+1)) (pace.ρ N (n+1))
-          (projectVelocity W') (projectVelocity Y') G' ∧
-        projectVelocity W' = projectVelocity W + restoreVelocity b l (y + projectVelocity M) := by
-  filter_upwards [eventual_grid_equation (pace := pace) hd Q (amplitudePrice_nonneg hC) hF hH,
-    eventual_grid_gap (pace := pace) hd Q hE hT hF hP j hj hC₀ hθ, eventual_grid_drift (pace := pace) hF,
-    pace.eventually_η_small γ₁_pos, pace.eventually_scaled_lip hE hd γ₁_pos.le (by linarith [γ₁_lt_one_seventh])]
-    with N heq hgap hdrift hη he
-  intro n k α β ℓ W Y Z H₀ V G w K l a b D J q e g u u' y U z X μ M M'
+private abbrev GridAdvanceAt (hd : 0 < d) (Q c C F H P C₀ T θ : ℝ) (E : ℝ → ℝ) (j N n k : ℕ)
+    (α β ℓ : ℝ) : Prop :=
+  ∀ {W Y Z H₀ V : Velocity} {G : ℝ → Residual} {w : Fin (k + 1) → ℝ} {K : Hill.Kernel},
+    let l := pace.L d γ₁ N n; let a := pace.δ d γ₁ N n; let b := pace.B N n; let D := 1 / l
+    let J := timeCells (T / spacing b a); let q := η b γ₁
+    let e := energyAt E b a; let g := gapAt E (projectVelocity W) b a
+    let u := rescaledVelocity b l (projectVelocity W); let u' := rescaledSlope b l (projectVelocity Y)
+    let y := projectVelocity Z; let U := amplitudePrice C
+    ∀ {z : ↥J → OptionSpace (Fin (k + 1))} {X : GridIndex J → ℝ → Vec},
+    let μ := impulseSum (fun i : ↥J => rawCell D b Q q w e g i) z
+    let M := gridWaveInput l Q w b q e g z K X; let M' := gridWaveRate l Q w b q e g z K X V
+    LocatedInput n E c a W Y →
+    PhysicalBounds E b a (pace.ρ N n) (projectVelocity W) (projectVelocity Y) G →
+    (∀ t x, ‖projectVelocity W t x‖ ≤ C * pace.peakLevel d γ₁ N n) →
+    SupportedOptions e z → (∀ i, η b γ₂ ≤ w i) → K.rOut ≤ 1 / b ^ 4 →
+    ∀ hℓ : η b γ₂ ≤ ℓ, ℓ ≤ 2 * η b γ₂ →
+    Icc (-gridEnd b (T / spacing b a)) (gridEnd b (T / spacing b a)) ⊆ Icc α β →
+    LayerTrace n E c b a D 17 (2 * q) Z H₀ → LayerTrace n E c b a D 10 (6 * q) M M' →
+    (∀ t ∈ Icc α β, SmoothSlice (V t) ∧ divergenceX (V t) = 0) →
+    (∀ t ∈ Icc α β, ∀ x, ‖V t x‖ ≤ F * b ^ driftVelExp) →
+    (∀ t ∈ Icc α β, ∀ x, ‖spatialGradient D (V t) x‖ ≤ H * b ^ driftGradExp) →
+    (∀ t ∈ Icc α β, GridSeparated l b z X t) →
+    (∀ t ∈ Icc α β, PriorSeparatedAt pace d Q N n z X t (u t) (V t)) →
+    (∀ t ∈ Icc α β, ∀ i ∈ openOrbits b z t,
+      dist (gridCenter D Q w b q e g z i t) (X i t) ≤ ℓ + 4 * τ b / 3 * (F * b ^ driftVelExp)) →
+    (∀ t ∈ Icc α β, ∀ x, ‖y t x‖ + ‖spatialGradient D (y t) x‖ ≤ 1) →
+    (∀ t ∈ Icc α β, physicalL1 D (physicalLaplace D (y t)) ≤ P * m N n ^ j * √b) →
+    (∀ t ∈ Icc α β, 2 * |energyPair l (u t) (y t)| + physicalEnergy l⁻¹ (y t) ≤ C₀ * b ^ (-θ)) →
+    (∀ᵐ t ∂volume.restrict (Icc α β),
+      CorrectedStep D (√b)⁻¹
+        (div_pos ((η_pos (pace.B_pos N n) γ₂).trans_le hℓ) (one_div_pos.mpr (pace.L_pos hd γ₁ N n)))
+        (u t) (y t) (u' t + projectVelocity H₀ t) (μ t)
+        ((switchForceBase U + 1) * m N n ^ shellExp) ((switchStressBase U + 1) * m N n ^ 4 * η b γ₂)) →
+    let I := rescaledVelocity b l W + Z + M; let J' := rescaledSlope b l Y + H₀ + M'
+    let W' := restoreVelocity b l I; let Y' := restoreSlope b l J'
+    let G' := restoreResidual b l (traceResidual D (√b)⁻¹ I J')
+    LocatedInput (n + 1) E c (pace.δ d γ₁ N (n + 1)) W' Y' ∧
+      PhysicalBounds E (pace.B N (n + 1)) (pace.δ d γ₁ N (n + 1)) (pace.ρ N (n + 1))
+        (projectVelocity W') (projectVelocity Y') G' ∧
+      projectVelocity W' = projectVelocity W + restoreVelocity b l (y + projectVelocity M)
+
+private theorem grid_advance_at {A : ℝ≥0} {c : ℝ} {j N n k : ℕ} {α β ℓ : ℝ}
+    (hd : 0 < d) (Q : ℝ) (hE : LipschitzWith A E) (hT : ∀ t, E t ≠ 0 → |t| ≤ T - 1)
+    (hc : 0 ≤ c) (hC : 0 ≤ C)
+    (heq : GridEquationAt pace hd Q F H (amplitudePrice C) N n)
+    (hgap : GridGapAt pace d Q F P C₀ θ T E j N n k)
+    (hdrift : 4 * τ (pace.B N n) / 3 * (F * pace.B N n ^ driftVelExp) ≤ separation (pace.B N n))
+    (hη : η (pace.B N n) γ₁ ≤ 1 / 16)
+    (he : ∀ s t, |energyAt E (pace.B N n) (pace.δ d γ₁ N n) s -
+        energyAt E (pace.B N n) (pace.δ d γ₁ N n) t| ≤ √(η (pace.B N n) γ₁) * |s - t|) :
+    GridAdvanceAt pace hd Q c C F H P C₀ T θ E j N n k α β ℓ := by
+  intro W Y Z H₀ V G w K l a b D J q e g u u' y U z X μ M M'
     h hphys hpeak hz hw hk hℓ hℓ' hwin hZ hM hV h₀ h₁ hsep ho hmove hy hyLap hyEnergy hstep
   let ctx : Pace.StepContext pace d γ₁ γ₂ N n := ⟨hd⟩
   have hw₀ (i) := ctx.q₂_pos.trans_le (hw i)
   have hg (s) : g s ≤ 10 := (gapAt_mem ctx.a_pos hphys.energy_gap s).2.1
-  have he₀ (s t : ℝ) :=
-    (he n s t).trans (mul_le_mul_of_nonneg_right (small_sqrt (hη n)) (abs_nonneg _))
-  have hg₀ := h.gap_rate hphys ctx.b_pos ctx.l_pos ctx.b_mul_l hC (hη n) ctx.ρ_pos.le ctx.ρ_le_one
-    hE.continuous (he n) hpeak
+  have he₀ (s t : ℝ) := (he s t).trans (mul_le_mul_of_nonneg_right (small_sqrt hη) (abs_nonneg _))
+  have hg₀ := h.gap_rate hphys ctx.b_pos ctx.l_pos ctx.b_mul_l hC hη ctx.ρ_pos.le ctx.ρ_le_one
+    hE.continuous he hpeak
   have hy₀ (t) (ht : t ∈ Icc α β) (x) : ‖y t x‖ ≤ 1 :=
     (le_add_of_nonneg_right (norm_nonneg _)).trans (hy t ht x)
   have hy₁ (t) (ht : t ∈ Icc α β) (x) : ‖spatialGradient D (y t) x‖ ≤ 1 :=
@@ -673,19 +740,30 @@ private theorem eventual_grid_advance {A : ℝ≥0} {c : ℝ}
   refine h.next_bounds ctx.b_pos ctx.l_pos ctx.b_mul_l hc ctx.q₁_pos
     (mul_le_of_le_one_right zero_le_two (η_le_one ctx.b_ge_one γ₁_pos.le))
     (by positivity) hT hwin hZ hM ?_ ?_
-  · filter_upwards [hstep,ae_restrict_mem measurableSet_Icc] with t hcorrect ht
-    obtain ⟨κ,I,level,r,A,K',ξ,Y',hsmall,hsplit,hxy⟩ := ho t ht
-    have hdist (i) (hi : i ∈ openOrbits b z t) :=
-      (hmove t ht i hi).trans (add_le_add_right (hdrift n) ℓ)
-    exact heq n (V := V) (e := e) hsmall hsplit hw ctx.q₁_pos hg hk hℓ hℓ'
-      (hsep t ht) hxy hdist
-      (fun i => cellAmp_uniform hw₀ ctx.b_pos ctx.a_pos (hη n) hphys.energy_gap (he n) hg₀ Q i (kind (z i).1))
-      (hz.nominal_le ctx.b_pos ctx.a_pos hw₀ Q hT (hη n) he₀ hphys.energy_gap t)
+  · filter_upwards [hstep, ae_restrict_mem measurableSet_Icc] with t hcorrect ht
+    obtain ⟨κ, I, level, r, A, K', ξ, Y', hsmall, hsplit, hxy⟩ := ho t ht
+    exact heq (V := V) (e := e) hsmall hsplit hw ctx.q₁_pos hg hk hℓ hℓ'
+      (hsep t ht) hxy (fun i hi => (hmove t ht i hi).trans (add_le_add_right hdrift ℓ))
+      (fun i => cellAmp_uniform hw₀ ctx.b_pos ctx.a_pos hη hphys.energy_gap he hg₀ Q i (kind (z i).1))
+      (hz.nominal_le ctx.b_pos ctx.a_pos hw₀ Q hT hη he₀ hphys.energy_gap t)
       (hV t ht).1 (hV t ht).2 (h₀ t ht) (h₁ t ht) (hy₀ t ht) (hy₁ t ht) hcorrect
   · intro t ht
-    obtain ⟨κ,I,level,r,A,K',ξ,Y',hsmall,hsplit,hxy⟩ := ho t ht
-    exact hgap n k h hphys hz hZ hsmall hsplit hw hk (hsep t ht) hxy (h₀ t ht) (hy₀ t ht)
+    obtain ⟨κ, I, level, r, A, K', ξ, Y', hsmall, hsplit, hxy⟩ := ho t ht
+    exact hgap h hphys hz hZ hsmall hsplit hw hk (hsep t ht) hxy (h₀ t ht) (hy₀ t ht)
       (hyLap t ht) (hyEnergy t ht)
+
+private theorem eventual_grid_advance {A : ℝ≥0} {c : ℝ}
+    (hd : 0 < d) (Q : ℝ) (hE : LipschitzWith A E) (hT : ∀ t, E t ≠ 0 → |t| ≤ T - 1)
+    (hc : 0 ≤ c) (hC : 0 ≤ C) (hF : 0 ≤ F) (hH : 0 ≤ H)
+    (hP : 0 ≤ P) (j : ℕ) (hj : (j : ℝ) ≤ 13) (hC₀ : 0 ≤ C₀) (hθ : γ₁ < θ) :
+    ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ α β ℓ : ℝ,
+      GridAdvanceAt pace hd Q c C F H P C₀ T θ E j N n k α β ℓ := by
+  filter_upwards [eventual_grid_equation (pace := pace) hd Q (amplitudePrice_nonneg hC) hF hH,
+    eventual_grid_gap (pace := pace) hd Q hE hT hF hP j hj hC₀ hθ, eventual_grid_drift (pace := pace) hF,
+    pace.eventually_η_small γ₁_pos, pace.eventually_scaled_lip hE hd γ₁_pos.le (by linarith [γ₁_lt_one_seventh])]
+    with N heq hgap hdrift hη he
+  intro n k α β ℓ
+  exact grid_advance_at pace hd Q hE hT hc hC (heq n) (hgap n k) (hdrift n) (hη n) (he n)
 
 end
 
@@ -780,73 +858,77 @@ private theorem grid_drift_speed (hb : 1 ≤ b) (h : 4 * τ b/3 * F ≤ separati
     (Real.rpow_pos_of_pos hb₀ _),one_mul] at hh
   exact hh
 
+private abbrev GridLayerAt (E : ℝ → ℝ) (c T d Q C F : ℝ) (N n k : ℕ) : Prop :=
+  ∀ {ℓ : ℝ} {W Y V : Velocity} {G : ℝ → Residual}
+    {old : Fin n → SavedWave} {w : Fin (k + 1) → ℝ} {K₀ : Hill.Kernel},
+    let l := pace.L d γ₁ N n; let a := pace.δ d γ₁ N n; let b := pace.B N n; let D := 1 / l
+    let J := timeCells (T / spacing b a); let q := η b γ₁
+    let e := energyAt E b a; let g := gapAt E (projectVelocity W) b a
+    ∀ {z : ↥J → OptionSpace (Fin (k + 1))} {X : GridIndex J → ℝ → Vec},
+    let M := gridWaveInput l Q w b q e g z K₀ X; let M' := gridWaveRate l Q w b q e g z K₀ X V
+    let wave : SavedWave := ⟨J, k, w, z, q, e, g, K₀, X⟩
+    LocatedInput n E c a W Y →
+    PhysicalBounds E b a (pace.ρ N n) (projectVelocity W) (projectVelocity Y) G →
+    (∀ t x, ‖projectVelocity W t x‖ ≤ C * pace.peakLevel d γ₁ N n) →
+    SupportedOptions e z → (∀ i, η b γ₂ ≤ w i) → K₀.rOut ≤ 1 →
+    (∀ g y, K₀.normed volume (rotate g y) = K₀.normed volume y) →
+    (∀ i, D * flatDist (anchor (z i).1) 0 ≤ layer n (shellRadius E c b a (midpoint b i)) 7) →
+    (∀ t, Equivariant (V t)) → (∀ t x, ‖V t x‖ ≤ F * b ^ driftVelExp) →
+    ℓ ≤ 2 * η b γ₂ → Prior.Motion pace old d γ₁ N Q w q e g z V ℓ X →
+    LayerTrace n E c b a D 10 (6 * q) M M' ∧ wave.Valid Q b l ∧
+    ∀ t, ∀ i ∈ openOrbits b z t,
+      dist (gridCenter D Q w b q e g z i t) (X i t) ≤ ℓ + 4 * τ b / 3 * (F * b ^ driftVelExp)
+
+private theorem grid_layer_at {N n k : ℕ} (hE : LipEnergy E) (hK : LipschitzWith K E) (hc : 0 < c)
+    (hT : ∀ t, E t ≠ 0 → |t| ≤ T - 1) (hd : 0 < d) (Q : ℝ) (hC : 0 ≤ C) (hF : 0 ≤ F)
+    (hgeo : 100 * (d * gridRadiusUpper Q) ≤ pace.B N n ^ (2 - γ₂ / 3))
+    (hdrift : 4 * τ (pace.B N n) / 3 * (F * pace.B N n ^ driftVelExp) ≤ separation (pace.B N n))
+    (ht : windowRate K (pace.B N n) (pace.δ d γ₁ N n) γ₁ < zeta n / 20 ∧
+      ∀ t, 2 * η (pace.B N n) γ₁ ≤ energyTime E (pace.B N n) (pace.δ d γ₁ N n) t →
+        travelBudget Q ≤ 117 / 40 * (zeta n * shellRadius E c (pace.B N n) (pace.δ d γ₁ N n) t))
+    (hη : η (pace.B N n) γ₁ ≤ 1 / 16)
+    (he : ∀ s t, |energyAt E (pace.B N n) (pace.δ d γ₁ N n) s -
+        energyAt E (pace.B N n) (pace.δ d γ₁ N n) t| ≤ √(η (pace.B N n) γ₁) * |s - t|) :
+    GridLayerAt pace E c T d Q C F N n k := by
+  intro ℓ W Y V G old w K₀ l a b D J q e g z X M M' wave
+    h hphys hpeak hz hw hk hrot hbase heV hV hℓ hmotion
+  let ctx : Pace.StepContext pace d γ₁ γ₂ N n := ⟨hd⟩
+  have hw₀ (i) := ctx.q₂_pos.trans_le (hw i)
+  have hg (s) : g s ≤ 10 := (gapAt_mem ctx.a_pos hphys.energy_gap s).2.1
+  have he₀ (s t : ℝ) := (he s t).trans (mul_le_mul_of_nonneg_right (small_sqrt hη) (abs_nonneg _))
+  have hg₀ := h.gap_rate hphys ctx.b_pos ctx.l_pos ctx.b_mul_l hC hη ctx.ρ_pos.le ctx.ρ_le_one
+    hK.continuous he hpeak
+  have hamp := gridAmplitude_uniform ctx.b_pos ctx.a_pos hw₀ hη hphys.energy_gap he hg₀ Q z
+  have hA (i : GridIndex J) : ContinuousOn (gridAmplitude Q w b q e g z i) (gridWindow b i) :=
+    (hamp i).continuous.continuousOn
+  have hdist := fun t i hi => hmotion.displacement (t := t) hA hV (i := i) hi
+  obtain ⟨y, hy, hx, _⟩ := hmotion
+  have hvalid : wave.Valid Q b l := SavedWave.valid_of_motion (w := wave) ctx.b_pos hw₀ ctx.q₁_pos
+    hg hk hrot (grid_radius_uniform (pace := pace) hd hw hgeo)
+    (fun i _ => (hamp i).continuous) (fun i hi => (hx i hi).2)
+    (fun t x => (hV t x).trans (grid_drift_speed ctx.b_ge_one hdrift))
+  refine ⟨⟨gridWaveInput_trace ctx.b_pos ctx.l_pos hw₀ (fun i hi => hvalid.support ctx.b_pos ctx.l_pos hi)
+      heV (fun i hi => (hx i hi).2) (fun i hi => ⟨_, hvalid.speed i hi⟩) (fun i _ => ⟨_, hamp i⟩),
+    fun t => ?_⟩, hvalid, hdist⟩
+  have hlow := fun hh => hz.low_amplitude ctx.b_pos ctx.a_pos hw₀ hT hη he₀ hphys.energy_gap (t := t) hh Q
+  have hX (i) (hi : i ∈ selectedOrbits z) :
+      X i (gridStart b i) = gridCenter D Q w b q e g z i (gridStart b i) + y i ∧
+      CenterMotion D⁻¹ (gridWindow b i) V (gridAmplitude Q w b q e g z i) (gridDir z i) (X i) := by
+    simpa only [D, one_div, inv_inv] using hx i hi
+  have hh := grid_input_local hE.nonneg hK hc ctx.b_ge_one ctx.a_pos (one_div_pos.mpr ctx.l_pos)
+    ht.1 hw hg hA hlow hbase (ht.2 t) hk hrot hℓ hy (by positivity) hdrift hX (fun _ _ s _ => hV s _)
+  simpa only [M, D, one_div, inv_inv, ctx, Pace.StepContext.b, Pace.StepContext.a,
+    Pace.StepContext.l, q] using hh
+
 private theorem eventual_grid_layer (hE : LipEnergy E) (hK : LipschitzWith K E) (hc : 0 < c)
-    (hT : ∀ t, E t ≠ 0 → |t| ≤ T-1) (hd : 0 < d) (Q : ℝ)
-    (hC : 0 ≤ C) (hF : 0 ≤ F) :
-    ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ {ℓ : ℝ} {W Y V : Velocity} {G : ℝ → Residual}
-      {old : Fin n → SavedWave} {w : Fin (k+1) → ℝ} {K₀ : Hill.Kernel},
-      let l := pace.L d γ₁ N n
-      let a := pace.δ d γ₁ N n
-      let b := pace.B N n
-      let D := 1/l
-      let J := timeCells (T/spacing b a)
-      let q := η b γ₁
-      let e := energyAt E b a
-      let g := gapAt E (projectVelocity W) b a
-      ∀ {z : ↥J → OptionSpace (Fin (k+1))} {X : GridIndex J → ℝ → Vec},
-      let M := gridWaveInput l Q w b q e g z K₀ X
-      let M' := gridWaveRate l Q w b q e g z K₀ X V
-      let wave : SavedWave := ⟨J,k,w,z,q,e,g,K₀,X⟩
-      LocatedInput n E c a W Y →
-      PhysicalBounds E b a (pace.ρ N n) (projectVelocity W) (projectVelocity Y) G →
-      (∀ t x, ‖projectVelocity W t x‖ ≤ C * pace.peakLevel d γ₁ N n) →
-      SupportedOptions e z → (∀ i, η b γ₂ ≤ w i) → K₀.rOut ≤ 1 →
-      (∀ g y, K₀.normed volume (rotate g y) = K₀.normed volume y) →
-      (∀ i, D * flatDist (anchor (z i).1) 0 ≤ layer n (shellRadius E c b a (midpoint b i)) 7) →
-      (∀ t, Equivariant (V t)) → (∀ t x, ‖V t x‖ ≤ F * b^driftVelExp) →
-      ℓ ≤ 2*η b γ₂ → Prior.Motion pace old d γ₁ N Q w q e g z V ℓ X →
-      LayerTrace n E c b a D 10 (6*q) M M' ∧ wave.Valid Q b l ∧
-      ∀ t, ∀ i ∈ openOrbits b z t,
-        dist (gridCenter D Q w b q e g z i t) (X i t) ≤ ℓ + 4*τ b/3*(F * b^driftVelExp) := by
+    (hT : ∀ t, E t ≠ 0 → |t| ≤ T - 1) (hd : 0 < d) (Q : ℝ) (hC : 0 ≤ C) (hF : 0 ≤ F) :
+    ∀ᶠ N in atTop, ∀ n k : ℕ, GridLayerAt pace E c T d Q C F N n k := by
   filter_upwards [eventual_grid_geometry (pace := pace) d Q, eventual_grid_drift (pace := pace) hF,
     travelBudget_eventual (pace := pace) hE.nonneg K hc hd Q, pace.eventually_η_small γ₁_pos,
     pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_seventh])]
     with N hgeo hdrift ht hη he
-  intro n k ℓ W Y V G old w K₀ l a b D J q e g z X M M' wave
-    h hphys hpeak hz hw hk hrot hbase heV hV hℓ hmotion
-  have hb := pace.B_pos N n
-  have hb' := pace.B_ge_one N n
-  have ha := pace.δ_pos hd γ₁ N n
-  have hl := pace.L_pos hd γ₁ N n
-  have hw₀ (i) := (η_pos hb γ₂).trans_le (hw i)
-  have hg (s) : g s ≤ 10 := (gapAt_mem ha hphys.energy_gap s).2.1
-  have he₀ (s t : ℝ) :=
-    (he n s t).trans (mul_le_mul_of_nonneg_right (small_sqrt (hη n)) (abs_nonneg _))
-  have hg₀ := h.gap_rate hphys hb hl (pace.B_mul_L d γ₁ N n) hC (hη n) (pace.ρ_pos N n).le
-    (pace.ρ_le_one N n) hK.continuous (he n) hpeak
-  have hamp := gridAmplitude_uniform hb ha hw₀ (hη n) hphys.energy_gap (he n) hg₀ Q z
-  have hA (i : GridIndex J) : ContinuousOn (gridAmplitude Q w b q e g z i) (gridWindow b i) :=
-    (hamp i).continuous.continuousOn
-  have hdist := fun t i hi => hmotion.displacement (t := t) hA hV (i := i) hi
-  obtain ⟨y,hy,hx,_⟩ := hmotion
-  have hvalid : wave.Valid Q b l := SavedWave.valid_of_motion (w := wave) hb hw₀ (η_pos hb γ₁)
-    hg hk hrot (grid_radius_uniform (pace := pace) hd hw (hgeo n).1)
-    (fun i _ => (hamp i).continuous) (fun i hi => (hx i hi).2)
-    (fun t x => (hV t x).trans (grid_drift_speed hb' (hdrift n)))
-  refine ⟨⟨?_,?_⟩,hvalid,hdist⟩
-  · exact gridWaveInput_trace hb hl hw₀ (fun i hi => hvalid.support hb hl hi) heV
-      (fun i hi => (hx i hi).2) (fun i hi => ⟨_,hvalid.speed i hi⟩) (fun i _ => ⟨_,hamp i⟩)
-  intro t
-  have hlow := fun hh => hz.low_amplitude hb ha hw₀ hT (hη n) he₀ hphys.energy_gap
-    (t := t) hh Q
-  have hX (i) (hi : i ∈ selectedOrbits z) :
-      X i (gridStart b i) = gridCenter D Q w b q e g z i (gridStart b i) + y i ∧
-      CenterMotion D⁻¹ (gridWindow b i) V (gridAmplitude Q w b q e g z i) (gridDir z i) (X i) := by
-    simpa only [D,one_div,inv_inv] using hx i hi
-  have hm : 0 ≤ F * b^driftVelExp := mul_nonneg hF (Real.rpow_pos_of_pos hb _).le
-  have hh := grid_input_local hE.nonneg hK hc hb' ha (one_div_pos.mpr hl) (ht n).1 hw hg hA
-    hlow hbase ((ht n).2 t) hk hrot hℓ hy hm (hdrift n) hX (fun _ _ s _ => hV s _)
-  simpa only [M,D,one_div,inv_inv] using hh
+  intro n k
+  exact grid_layer_at pace hE hK hc hT hd Q hC hF (hgeo n).1 (hdrift n) (ht n) (hη n) (he n)
 
 end
 
@@ -1016,80 +1098,99 @@ private theorem LayerTrace.goodCorrection {n : ℕ} {b a D i q : ℝ} {W Y : Vel
   · exact fun t x => (le_add_of_nonneg_right (norm_nonneg _)).trans (ht t x x)
   · exact fun t x => (le_add_of_nonneg_left (norm_nonneg _)).trans (ht t x x)
 
+/-- Eight-part single-step output bundle produced by combining the localized time correction
+`(y, y')` and the new octahedral vortex wave `(M₀, M₁)` at generation `(N, n)`. -/
+abbrev GridCorrectedOutput (E : ℝ → ℝ) (c : ℝ) (N n : ℕ)
+    (W Y y y' M₀ M₁ : Velocity) (wave : SavedWave) : Prop :=
+  let d := 1 + supEnergy E; let b := pace.B N n; let a := pace.δ d γ₁ N n
+  let l := pace.L d γ₁ N n; let D := 1 / l; let q := η b γ₁
+  let I' := rescaledVelocity b l W + y + M₀; let J' := rescaledSlope b l Y + y' + M₁
+  let W' := restoreVelocity b l I'; let Y' := restoreSlope b l J'
+  let G' := restoreResidual b l (traceResidual D (√b)⁻¹ I' J')
+  LocatedInput (n + 1) E c (pace.δ d γ₁ N (n + 1)) W' Y' ∧
+    PhysicalBounds E (pace.B N (n + 1)) (pace.δ d γ₁ N (n + 1)) (pace.ρ N (n + 1))
+      (projectVelocity W') (projectVelocity Y') G' ∧
+    projectVelocity W' =
+      projectVelocity W + restoreVelocity b l (projectVelocity y + projectVelocity M₀) ∧
+    wave.Valid 2 b l ∧ projectVelocity M₀ = wave.wave 2 b l ∧
+    LayerTrace n E c b a D 10 (6 * q) M₀ M₁ ∧
+    LayerTrace n E c b a D 17 (2 * q) y y' ∧
+    Prior.GoodCorrection D (projectVelocity y)
+
+/-- Per-base-index `N` inductive grid-advancement statement combining the localized time
+correction and octahedral vortex grid wave across all generations `n`. -/
+abbrev GridCorrectedAt (E : ℝ → ℝ) (c T C F H p κ ρ₀ : ℝ)
+    (hE : LipEnergy E) (hc : 0 < c) (hsmall : c * √(1 + supEnergy E) < 1 / 40)
+    (hκ : κ < 1 / 4) (N : ℕ) : Prop :=
+  ∀ n k j : ℕ, ∀ d₀ α β : ℝ,
+    let d := 1 + supEnergy E; let b := pace.B N n; let a := pace.δ d γ₁ N n
+    let l := pace.L d γ₁ N n; let D := 1 / l
+    let hD := one_div_pos.mpr (pace.L_pos (start_pos hE) γ₁ N n)
+    let ℓ := wavelength D k; let I := timeCells (T / spacing b a)
+    let U := amplitudePrice C; let q := η b γ₁; let P := pace.cellPrice d N n
+    let P₀ := gridTopInput pace T d U p hκ N n k; let Q₀ := gridMassInput pace d U hκ N n
+    let R₀ := pace.ρ N n + P + rawBudget U
+    let J := errorConstant R₀ 0 0
+      (longConstant b (gridSelection pace T d γ₁ N n ℓ) (2 * orbitBudget U) p hκ none ρ₀)
+    let M := moving_cut_step (pace := pace) hE hc hsmall N n α β; let w := gridBand d₀ j
+    η b γ₂ ≤ ℓ → ℓ < 2 * η b γ₂ → 0 < d₀ → η b γ₂ ≤ wavelength d₀ j → α ≤ β →
+    Icc (-gridEnd b (T / spacing b a)) (gridEnd b (T / spacing b a)) ⊆ Icc α β →
+    ∀ {W Y V : Velocity} {A F' : ℝ → Residual} {z : ↥I → OptionSpace (Fin (j + 1))}
+      {X : GridIndex I → ℝ → Vec} {K₀ : Hill.Kernel} {old : Fin n → SavedWave},
+      let v := rescaledVelocity b l (projectVelocity W); let F₀ := rescaledResidual b l A
+      let e := energyAt E b a; let g := gapAt E (projectVelocity W) b a
+      let μ := impulseSum (fun i : ↥I => rawCell D b 2 q w e g i) z
+      let M₀ := gridWaveInput l 2 w b q e g z K₀ X; let M₁ := gridWaveRate l 2 w b q e g z K₀ X V
+      let wave : SavedWave := ⟨I, j, w, z, q, e, g, K₀, X⟩
+      LocatedInput n E c a W Y →
+      PhysicalBounds E b a (pace.ρ N n) (projectVelocity W) (projectVelocity Y) A →
+      (∀ t x, ‖projectVelocity W t x‖ ≤ C * pace.peakLevel d γ₁ N n) →
+      SupportedOptions e z →
+      (∀ i, D * flatDist (anchor (z i).1) 0 ≤ layer n (shellRadius E c b a (midpoint b i)) 7) →
+      (∀ᵐ t, EquivariantResidual (F' t)) →
+      (∀ᵐ t, forceNorm (F₀ t - F' t) ≤ ENNReal.ofReal P) →
+      (∀ᵐ t, stressNorm D (F₀ t - F' t) ≤ ENNReal.ofReal (P * ℓ)) →
+      K₀.rOut ≤ 1 / b ^ 4 → (∀ g y, K₀.normed volume (rotate g y) = K₀.normed volume y) →
+      (∀ t, SmoothSlice (V t) ∧ divergenceX (V t) = 0) → (∀ t, Equivariant (V t)) →
+      (∀ t x, ‖V t x‖ ≤ F * b ^ driftVelExp) →
+      (∀ t x, ‖spatialGradient D (V t) x‖ ≤ H * b ^ driftGradExp) →
+      Prior.Valid pace old 2 d γ₁ N →
+      (∀ t, v t = V t + Prior.smallField pace old 2 d γ₁ N t) →
+      Prior.Motion pace old d γ₁ N 2 w q e g z V ℓ X →
+      ∀ {R S B₀ : Bands D ℓ → Velocity}
+        (Z : TimeCorrection hD k b ρ₀ P₀ Q₀ J α β v F' μ R S B₀),
+        (∀ i, BoundedPartialsOn (S i) α β) →
+        (∀ t ∈ Icc α β, ∀ i, Equivariant (physicalCurl D (R i t))) →
+        (∀ t, EquivariantResidual (Z.residual t)) →
+        let u := totalVelocity D R; let u' := totalVelocity D S
+        let y := M.localInput u; let y' := extendZero α β (M.slope u u')
+        GridCorrectedOutput pace E c N n W Y y y' M₀ M₁ wave
+
+omit [CriticalNS.Scale.Exponents] in
+private theorem SavedWave.Valid.project_gridWaveInput {w : SavedWave} {Q b l : ℝ}
+    (hv : w.Valid Q b l) (hb : 0 < b) (hl : 0 < l) (hw : ∀ i, 0 < w.d i) :
+    projectVelocity (gridWaveInput l Q w.d b w.m₀ w.e w.G w.z w.K w.path) = w.wave Q b l :=
+  funext fun _ => gridWaveInput_project hb hl hw fun _ hi => hv.support hb hl hi
+
+omit [CriticalNS.Scale.Exponents] in
+private theorem correctedStep_extendZero {D ν r A S σ α β : ℝ} {R R' : ℝ → ℝ}
+    {χ ψ : ℝ → Torus → ℝ} {M : MovingCut α β σ R R' χ ψ}
+    {v v' u u' : Velocity} {μ : ℝ → Residual} (hh : 0 < r)
+    (hstep : ∀ᵐ t ∂volume.restrict (Icc α β),
+      CorrectedStep D ν hh (v t) (M.projected u t) (v' t + M.projectedSlope u u' t) (μ t) A S) :
+    ∀ᵐ t ∂volume.restrict (Icc α β),
+      CorrectedStep D ν hh (v t) (projectVelocity (M.localInput u) t)
+        (v' t + projectVelocity (extendZero α β (M.slope u u')) t) (μ t) A S := by
+  filter_upwards [hstep, ae_restrict_mem measurableSet_Icc] with t ht htm
+  rw [project_extendZero_on M u u' htm]
+  exact ht
+
 theorem eventual_grid_corrected (hE : LipEnergy E) (hK : LipschitzWith K E) (hc : 0 < c)
-    (hsmall : c * √(1+supEnergy E) < 1/40)
-    (hT : 0 ≤ T) (hbound : ∀ t, E t ≠ 0 → |t| ≤ T-1)
+    (hsmall : c * √(1 + supEnergy E) < 1 / 40)
+    (hT : 0 ≤ T) (hbound : ∀ t, E t ≠ 0 → |t| ≤ T - 1)
     (hC : 0 ≤ C) (hF : 0 ≤ F) (hH : 0 ≤ H)
-    (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) (hρ : 0 < ρ₀) :
-    ∀ᶠ N in atTop, ∀ n k j : ℕ, ∀ d₀ α β : ℝ,
-      let d := 1+supEnergy E
-      let b := pace.B N n
-      let a := pace.δ d γ₁ N n
-      let l := pace.L d γ₁ N n
-      let D := 1/l
-      let hD := one_div_pos.mpr (pace.L_pos (start_pos hE) γ₁ N n)
-      let ℓ := wavelength D k
-      let I := timeCells (T/spacing b a)
-      let U := amplitudePrice C
-      let q := η b γ₁
-      let P := pace.cellPrice d N n
-      let P₀ := gridTopInput pace T d U p hκ N n k
-      let Q₀ := gridMassInput pace d U hκ N n
-      let R₀ := pace.ρ N n + P + rawBudget U
-      let J := errorConstant R₀ 0 0
-        (longConstant b (gridSelection pace T d γ₁ N n ℓ) (2*orbitBudget U) p hκ none ρ₀)
-      let M := moving_cut_step (pace := pace) hE hc hsmall N n α β
-      let w := gridBand d₀ j
-      η b γ₂ ≤ ℓ → ℓ < 2*η b γ₂ → 0 < d₀ → η b γ₂ ≤ wavelength d₀ j → α ≤ β →
-      Icc (-gridEnd b (T/spacing b a)) (gridEnd b (T/spacing b a)) ⊆ Icc α β →
-      ∀ {W Y V : Velocity} {A F' : ℝ → Residual} {z : ↥I → OptionSpace (Fin (j+1))}
-        {X : GridIndex I → ℝ → Vec} {K₀ : Hill.Kernel} {old : Fin n → SavedWave},
-        let v := rescaledVelocity b l (projectVelocity W)
-        let F₀ := rescaledResidual b l A
-        let e := energyAt E b a
-        let g := gapAt E (projectVelocity W) b a
-        let μ := impulseSum (fun i : ↥I => rawCell D b 2 q w e g i) z
-        let M₀ := gridWaveInput l 2 w b q e g z K₀ X
-        let M₁ := gridWaveRate l 2 w b q e g z K₀ X V
-        let wave : SavedWave := ⟨I,j,w,z,q,e,g,K₀,X⟩
-        LocatedInput n E c a W Y →
-        PhysicalBounds E b a (pace.ρ N n) (projectVelocity W) (projectVelocity Y) A →
-        (∀ t x, ‖projectVelocity W t x‖ ≤ C * pace.peakLevel d γ₁ N n) →
-        SupportedOptions e z →
-        (∀ i, D * flatDist (anchor (z i).1) 0 ≤ layer n (shellRadius E c b a (midpoint b i)) 7) →
-        (∀ᵐ t, EquivariantResidual (F' t)) →
-        (∀ᵐ t, forceNorm (F₀ t - F' t) ≤ ENNReal.ofReal P) →
-        (∀ᵐ t, stressNorm D (F₀ t - F' t) ≤ ENNReal.ofReal (P*ℓ)) →
-        K₀.rOut ≤ 1/b^4 → (∀ g y, K₀.normed volume (rotate g y) = K₀.normed volume y) →
-        (∀ t, SmoothSlice (V t) ∧ divergenceX (V t) = 0) → (∀ t, Equivariant (V t)) →
-        (∀ t x, ‖V t x‖ ≤ F * b^driftVelExp) →
-        (∀ t x, ‖spatialGradient D (V t) x‖ ≤ H * b^driftGradExp) →
-        Prior.Valid pace old 2 d γ₁ N →
-        (∀ t, v t = V t + Prior.smallField pace old 2 d γ₁ N t) →
-        Prior.Motion pace old d γ₁ N 2 w q e g z V ℓ X →
-        ∀ {R S B₀ : Bands D ℓ → Velocity}
-          (Z : TimeCorrection hD k b ρ₀ P₀ Q₀ J α β v F' μ R S B₀),
-          (∀ i, BoundedPartialsOn (S i) α β) →
-          (∀ t ∈ Icc α β, ∀ i, Equivariant (physicalCurl D (R i t))) →
-          (∀ t, EquivariantResidual (Z.residual t)) →
-          let u := totalVelocity D R
-          let u' := totalVelocity D S
-          let y := M.localInput u
-          let y' := extendZero α β (M.slope u u')
-          let I' := rescaledVelocity b l W + y + M₀
-          let J' := rescaledSlope b l Y + y' + M₁
-          let W' := restoreVelocity b l I'
-          let Y' := restoreSlope b l J'
-          let G' := restoreResidual b l (traceResidual D (√b)⁻¹ I' J')
-          LocatedInput (n+1) E c (pace.δ d γ₁ N (n+1)) W' Y' ∧
-            PhysicalBounds E (pace.B N (n+1)) (pace.δ d γ₁ N (n+1)) (pace.ρ N (n+1))
-              (projectVelocity W') (projectVelocity Y') G' ∧
-            projectVelocity W' =
-              projectVelocity W + restoreVelocity b l (projectVelocity y + projectVelocity M₀) ∧
-            wave.Valid 2 b l ∧ projectVelocity M₀ = wave.wave 2 b l ∧
-            LayerTrace n E c b a D 10 (6*q) M₀ M₁ ∧
-            LayerTrace n E c b a D 17 (2*q) y y' ∧
-            Prior.GoodCorrection D (projectVelocity y) := by
+    (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1 / 4) (hρ : 0 < ρ₀) :
+    ∀ᶠ N in atTop, GridCorrectedAt pace E c T C F H p κ ρ₀ hE hc hsmall hκ N := by
   have hd := start_pos hE
   have hU := amplitudePrice_nonneg hC
   filter_upwards [eventual_grid_advance (pace := pace) hd 2 hK hbound hc.le hC hF hH
@@ -1105,27 +1206,21 @@ theorem eventual_grid_corrected (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
     W Y V A F' z X K₀ old v F₀ e g μ M₀ M₁ wave h hphys hpeak hz hbase heF hf hs hk hrot
     hV heV h₀ h₁ hold hsplit hmotion R S B₀ Z hS heR heZ u u' y y'
   have hw' := gridBand_lower hd₀ (γ := γ₂) (b := b) hw
-  obtain ⟨hM,hvalid,hmove⟩ := hlayer n j h hphys hpeak hz hw'
+  obtain ⟨hM, hvalid, hmove⟩ := hlayer n j h hphys hpeak hz hw'
     (kernel_radius_le_one (pace.B_ge_one N n) hk) hrot hbase heV h₀ hℓ'.le hmotion
-  have hproj : projectVelocity M₀ = wave.wave 2 b l := by
-    funext t
-    exact gridWaveInput_project (pace.B_pos N n) (pace.L_pos hd γ₁ N n) (gridBand_pos hd₀ j)
-      (fun i hi => hvalid.support (pace.B_pos N n) (pace.L_pos hd γ₁ N n) hi)
+  have hproj : projectVelocity M₀ = wave.wave 2 b l :=
+    hvalid.project_gridWaveInput (pace.B_pos N n) (pace.L_pos hd γ₁ N n) (gridBand_pos hd₀ j)
   have henergy := hcost n k α β hℓ hℓ'.le hwin h hphys Z
   have hZ := correction_trace (pace := pace) hE hc hsmall hbound hwin hab Z hS heR
   have ht := htop n k α β hℓ hℓ'.le hwin Z
   have hΔ := hlap n k α β hℓ hℓ'.le hwin Z
-  have hstep := hcorrect n k j d₀ α β hℓ hℓ' hd₀ hab h hphys hpeak hz hbase
-    heF hf hs Z hS heR heZ
-  obtain ⟨h',g',hp'⟩ := hnext n j α β ℓ h hphys hpeak hz hw' hk hℓ hℓ'.le
+  have hstep := hcorrect n k j d₀ α β hℓ hℓ' hd₀ hab h hphys hpeak hz hbase heF hf hs Z hS heR heZ
+  obtain ⟨h', g', hp'⟩ := hnext n j α β ℓ h hphys hpeak hz hw' hk hℓ hℓ'.le
     hwin hZ hM (fun t _ => hV t) (fun t _ => h₀ t) (fun t _ => h₁ t)
     (fun t _ => hmotion.separated t) (fun t _ => hmotion.prior_separated hold hd (hsplit t))
-    (fun t _ => hmove t) (fun t _ x => (ht t x x).2.2)
-    (fun t _ => (hΔ t).2) (fun t _ => henergy t) (by
-      filter_upwards [hstep,ae_restrict_mem measurableSet_Icc] with t ht htm
-      rw [project_extendZero_on M u u' htm]
-      exact ht)
-  exact ⟨h',g',hp',hvalid,hproj,hM,hZ,hZ.goodCorrection (fun t x x' => (ht t x x').2.2)⟩
+    (fun t _ => hmove t) (fun t _ x => (ht t x x).2.2) (fun t _ => (hΔ t).2) (fun t _ => henergy t)
+    (correctedStep_extendZero _ hstep)
+  exact ⟨h', g', hp', hvalid, hproj, hM, hZ, hZ.goodCorrection (fun t x x' => (ht t x x').2.2)⟩
 
 end
 

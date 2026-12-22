@@ -728,8 +728,11 @@ private theorem bandStress_margin (hb : 1 ≤ b) (hρ : 0 ≤ ρ) (hp : 0 ≤ P)
     rw [heq]
     exact le_add_of_nonneg_right (by positivity)
   unfold bandStressPrice fineMassPrice
-  refine (add_le_add (mul_le_mul_of_nonneg_left he (by positivity)) le_rfl).trans ?_
-  exact le_trans (le_of_eq (by ring)) (mul_le_mul_of_nonneg_right h (by positivity))
+  calc
+    _ ≤ (√2 * J + 2 * curlPrice ρ P Q) * b ^ (-Scale.stressDecay) +
+          2 * (fineValue * P * b ^ (-Scale.stressDecay)) := by gcongr
+    _ = (√2 * J + 2 * curlPrice ρ P Q + 2 * fineValue * P) * b ^ (-Scale.stressDecay) := by ring
+    _ ≤ publicBandConstant ρ P Q J * b ^ (-Scale.stressDecay) := by gcongr
 
 @[expose] def defectForce (D ℓ b ρ P Q J : ℝ) (n : ℕ) :=
   layerForceCost n 13 17 * (Fintype.card (Bands D ℓ) * bandForcePrice b ρ P Q J) +
@@ -877,9 +880,6 @@ private theorem gated_band_polynomial (hN : 2 ≤ N)
 
 private theorem projectedProduct_nonneg (hA : 0 ≤ A) (hX : 0 ≤ X) (hY : 0 ≤ Y) :
     0 ≤ projectedProduct A X Y := by
-  have ht := loczPeakBase_nonneg
-  have hm := loczMassBase_nonneg
-  have hrs := Scale.refLayerScale_pos
   unfold projectedProduct
   positivity
 
@@ -890,10 +890,6 @@ private theorem projected_product_polynomial (hN : 2 ≤ N) (hℓ : 0 < ℓ) (h�
     loczPeakCost D ℓ P (layerCutCost n 13 17) * loczMassCost D ℓ P Q (layerCutCost n 13 17) ≤
       projectedProduct A X Y * m N n ^ (i+j+20) := by
   have h₀ := layerCutCost_nonneg n (by norm_num : (13:ℝ) < 17)
-  have ht := loczPeakBase_nonneg
-  have hm := loczMassBase_nonneg
-  have hrs := Scale.refLayerScale_pos
-  have hx := m_nonneg N n
   have hh := (loczPeakCost_scale hN hℓ hℓD hdepth hp).trans
     (mul_le_mul_of_nonneg_left hP (by positivity))
   have hi := (loczMassCost_scale hN hℓ hℓD hdepth P hq).trans
@@ -1360,13 +1356,59 @@ theorem PhysicalBounds.rescaled_energy {V Y : Velocity}
 variable {K : ℝ≥0} {ρ P Q J : ℝ} {F G : ℝ → Residual}
   {U X Y : Bands (1/l) (wavelength (1/l) k) → Velocity}
 
+private theorem LocatedInput.rescaled_slice_props (h : LocatedInput n E c a W H)
+    (hb : 0 < b) (hl : 0 < l) (t : ℝ) :
+    let v := rescaledVelocity b l (projectVelocity W) t
+    (∫ x, v x ∂dx) = 0 ∧ divergenceX v = 0 ∧ Equivariant v := by
+  have hw := h.trace.rescale hb hl
+  dsimp only
+  rw [rescale_project h.trace.smooth]
+  exact ⟨integral_leray (hw.smooth _), divergenceX_leray (hw.smooth _),
+    equivariant_leray (hw.smooth _) (equivariant_scale (h.equiv _) _)⟩
+
+private theorem LocatedInput.localres_price (h : LocatedInput n E c a W H)
+    (g : PhysicalBounds E b a r (projectVelocity W) (projectVelocity H) A)
+    (hE : LipEnergy E) (hc : 0 < c) (hsmall : c * √(1 + supEnergy E) < 1 / 40)
+    (hb : 1 ≤ b) (hl : 0 < l) (heq : b * l = a) (ha : 0 < a)
+    (hq : 0 < q) (h₀ : 5 * q ≤ 2) (hδ : a * q ≤ 1 + supEnergy E)
+    (hℓ : η b γ₂ ≤ wavelength (1 / l) k) (hR : 1 ≤ extendedRadius E c b a q t)
+    (hr : extendedRadius E c b a q t ≤ (1 / l) / 40)
+    (hℓR : wavelength (1 / l) k ≤ extendedRadius E c b a q t)
+    (hx : 2 ≤ energyTime E b a t → 2 * √b ≤ shellRadius E c b a t)
+    (hρ : 0 < ρ) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hJ : 0 ≤ J)
+    (z : TimeCorrection (one_div_pos.mpr hl) k b ρ P Q J α β
+      (rescaledVelocity b l (projectVelocity W)) F G U X Y)
+    (hm : t ∈ Icc α β) (he : ∀ i, Equivariant (physicalCurl (1 / l) (U i t)))
+    (heT : EquivariantResidual (z.residual t))
+    (hv₀ : SmoothSlice (rescaledVelocity b l (projectVelocity W) t))
+    (hz : SmoothSlice (totalVelocity (1 / l) U t))
+    (hu : SmoothSlice ((moving_cut n hE hc hsmall (zero_lt_one.trans_le hb) ha hq hδ α β).projected
+      (totalVelocity (1 / l) U) t))
+    {s : ℝ} (hy : LinearBounds (1 / l) s
+      (linearForceFactor n c K P Q * linearForceSeries b (extendedRadius E c b a q t) k)
+      (linearStressFactor n c K P Q * linearStressSeries b (extendedRadius E c b a q t))
+      ((moving_cut n hE hc hsmall (zero_lt_one.trans_le hb) ha hq hδ α β).linear (1 / l) (√b)⁻¹
+        (totalVelocity (1 / l) U) t)) :
+    DualPrice (1 / l) (localRemainder n (zero_lt_one.trans_le hR) hr (gateTime E b a q t)
+      hv₀ hz hu hy.smooth (z.residual t))
+      (remainderForce n k E c b a (1 / l) q K ρ P Q J t)
+      (remainderStress n k E c b a (1 / l) q K ρ P Q J t) := by
+  have hb₀ := zero_lt_one.trans_le hb
+  have hD' : 1 / l = b / a := by rw [← heq]; field_simp
+  obtain ⟨hμ, hdiv, hev⟩ := h.rescaled_slice_props hb₀ hl t
+  exact z.local_remainder_price hm n hE hc hb ha hq h₀ hℓ hR hr hℓR hx
+    K.coe_nonneg hρ hP hQ hJ hv₀ hμ hdiv
+    (rescaledVelocity_laplace hb₀ hl (h.trace.leray.smooth _) (g.laplace _))
+    (h.rescaled_curl hb₀ hl heq t) (g.rescaled_energy hE.nonneg hb₀ hl heq t)
+    (h.rescaled_quiet hb₀ hl heq t) hev he heT hu
+    (moving_projected_at n hE hc hsmall hb₀ ha hq hδ α β hz (zero_lt_one.trans_le hR)
+      (one_div_pos.mpr hl) hD') hy
+
 theorem LocatedInput.localres (h : LocatedInput n E c a W H)
     (g : PhysicalBounds E b a r (projectVelocity W) (projectVelocity H) A)
-    (hE : LipEnergy E) (hK : LipschitzWith K E) (hc : 0 < c)
-    (hsmall : c * √(1+supEnergy E) < 1/40)
-    (hb : 1 ≤ b) (hl : 0 < l) (heq : b*l = a) (ha : 0 < a)
-    (hq : 0 < q) (h₀ : 5*q ≤ 2) (hδ : a*q ≤ 1+supEnergy E)
-    (hℓ : η b γ₂ ≤ wavelength (1/l) k)
+    (hE : LipEnergy E) (hK : LipschitzWith K E) (hc : 0 < c) (hsmall : c * √(1+supEnergy E) < 1/40)
+    (hb : 1 ≤ b) (hl : 0 < l) (heq : b*l = a) (ha : 0 < a) (hq : 0 < q) (h₀ : 5*q ≤ 2)
+    (hδ : a*q ≤ 1+supEnergy E) (hℓ : η b γ₂ ≤ wavelength (1/l) k)
     (hR : ∀ t, 1 ≤ extendedRadius E c b a q t)
     (hℓR : ∀ t, wavelength (1/l) k ≤ extendedRadius E c b a q t)
     (hx : ∀ t, 2 ≤ energyTime E b a t → 2*√b ≤ shellRadius E c b a t)
@@ -1376,28 +1418,20 @@ theorem LocatedInput.localres (h : LocatedInput n E c a W H)
     (hX : ∀ i, BoundedPartialsOn (X i) α β) (hab : α ≤ β)
     (he : ∀ t ∈ Icc α β, ∀ i, Equivariant (physicalCurl (1/l) (U i t)))
     (heT : ∀ t, EquivariantResidual (z.residual t)) :
-    let D := 1/l
-    let ν := (√b)⁻¹
-    let v := rescaledVelocity b l (projectVelocity W)
-    let v' := rescaledSlope b l (projectVelocity H)
-    let A₀ := rescaledResidual b l A
-    let R := extendedRadius E c b a q
+    let D := 1/l; let ν := (√b)⁻¹
+    let v := rescaledVelocity b l (projectVelocity W); let v' := rescaledSlope b l (projectVelocity H)
+    let A₀ := rescaledResidual b l A; let R := extendedRadius E c b a q
     let m := moving_cut n hE hc hsmall (zero_lt_one.trans_le hb) ha hq hδ α β
-    let Z := totalVelocity D U
-    let T := totalVelocity D X
-    let u := m.projected Z
-    let u' := m.projectedSlope Z T
-    let hD := one_div_pos.mpr hl
-    let hlp := div_pos (wavelength_pos hD k) hD
+    let Z := totalVelocity D U; let T := totalVelocity D X
+    let u := m.projected Z; let u' := m.projectedSlope Z T
+    let hD := one_div_pos.mpr hl; let hlp := div_pos (wavelength_pos hD k) hD
     ∀ᵐ t ∂volume.restrict (Icc α β),
       ∃ (hR₀ : 0 < R t) (hr : R t ≤ D/40) (hv : SmoothSlice (v t))
         (hz : SmoothSlice (Z t)) (hu : SmoothSlice (u t)) (_ : SmoothSlice (u' t))
         (hy : LinearBounds D (layer n (R t) 17 / D)
           (linearForceFactor n c K P Q * linearForceSeries b (R t) k)
-          (linearStressFactor n c K P Q * linearStressSeries b (R t))
-          (m.linear D ν Z t)),
-        let χ := gateTime E b a q t
-        let C := gatedLayer n hR₀ hr χ
+          (linearStressFactor n c K P Q * linearStressSeries b (R t)) (m.linear D ν Z t)),
+        let χ := gateTime E b a q t; let C := gatedLayer n hR₀ hr χ
         let S := localResidual n hR₀ hr hlp χ hv hz hu hy.smooth (F t) (G t) (z.residual t)
         let M := localRemainder n hR₀ hr χ hv hz hu hy.smooth (z.residual t)
         StepEquation D ν (v t + u t) (v' t + u' t) (A₀ t + S) ∧
@@ -1410,35 +1444,17 @@ theorem LocatedInput.localres (h : LocatedInput n E c a W H)
   have hb₀ := zero_lt_one.trans_le hb
   have hD' : D = b/a := by rw [← heq]; unfold D; field_simp
   have hv : GlobalTrace v v' := h.trace.leray.rescale hb₀ hl
-  have hw := h.trace.rescale hb₀ hl
-  have hq₀ := h.rescaled_quiet hb₀ hl heq
   have ht := z.localres hX hab he n hE hK hc hsmall hb₀ ha hq hδ hP hQ hD'
-    (fun t _ => hv.smooth t) (.of_forall fun t => gate_or_quiet hq h₀ (hq₀ t))
-  filter_upwards [ht,ae_restrict_mem measurableSet_Icc,
-    ae_restrict_of_ae (h.project_eqn hb₀ hl g),ae_restrict_of_ae hv.slope] with t hi hm hA hv'
-  obtain ⟨hR₀,hr,hv₀,hz,hu,hu',hy,_,heq',hd⟩ := hi
-  refine ⟨hR₀,hr,hv₀,hz,hu,hu',hy,?_⟩
+    (fun t _ => hv.smooth t) (.of_forall fun t => gate_or_quiet hq h₀ (h.rescaled_quiet hb₀ hl heq t))
+  filter_upwards [ht, ae_restrict_mem measurableSet_Icc,
+    ae_restrict_of_ae (h.project_eqn hb₀ hl g), ae_restrict_of_ae hv.slope] with t hi hm hA hv'
+  obtain ⟨hR₀, hr, hv₀, hz, hu, hu', hy, _, heq', hd⟩ := hi
+  refine ⟨hR₀, hr, hv₀, hz, hu, hu', hy, ?_⟩
   intro χ C S M
-  refine ⟨heq' (A₀ t) (v' t) hv' hA,localResidual_source n hR₀ hr hlp χ hv₀ hz hu hy.smooth _ _ _ _,
-    ?_,hd⟩
-  have hμ : (∫ x, v t x ∂dx) = 0 := by
-    unfold v
-    rw [rescale_project h.trace.smooth]
-    exact integral_leray (hw.smooth _)
-  have hdiv : divergenceX (v t) = 0 := by
-    unfold v
-    rw [rescale_project h.trace.smooth]
-    exact divergenceX_leray (hw.smooth _)
-  have hev : Equivariant (v t) := by
-    unfold v
-    rw [rescale_project h.trace.smooth]
-    exact equivariant_leray (hw.smooth _) (equivariant_scale (h.equiv _) _)
-  exact z.local_remainder_price hm n hE hc hb ha hq h₀ hℓ (hR t) hr (hℓR t) (hx t)
-    K.coe_nonneg hρ hP hQ hJ hv₀ hμ hdiv
-    (rescaledVelocity_laplace hb₀ hl (h.trace.leray.smooth _) (g.laplace _))
-    (h.rescaled_curl hb₀ hl heq t) (g.rescaled_energy hE.nonneg hb₀ hl heq t)
-    (hq₀ t) hev (he t hm) (heT t) hu
-    (moving_projected_at n hE hc hsmall hb₀ ha hq hδ α β hz hR₀ hD hD') hy
+  exact ⟨heq' (A₀ t) (v' t) hv' hA,
+    localResidual_source n hR₀ hr hlp χ hv₀ hz hu hy.smooth _ _ _ _,
+    h.localres_price g hE hc hsmall hb hl heq ha hq h₀ hδ hℓ (hR t) hr (hℓR t) (hx t)
+      hρ hP hQ hJ z hm (he t hm) (heT t) hv₀ hz hu hy, hd⟩
 
 end Scheme
 

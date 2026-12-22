@@ -15,6 +15,7 @@ import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.MeasureTheory.Group.LIntegral
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -28,6 +29,8 @@ Monograph chapter `CriticalNS.Uniqueness.LorentzSobolev` consolidating 10 topolo
 
 public section
 noncomputable section
+
+open scoped CriticalNS
 
 
 namespace CriticalNS.Fourier
@@ -75,8 +78,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {u : Torus → E
 
 private theorem eLpNorm_convolution_le (hp : 1 ≤ p) (ht : p ≠ ∞)
     (hK : Continuous K) (hu : Integrable u dx) :
-    eLpNorm (fun x => ∫ y, K (x-y) • u y ∂dx) p dx ≤
-      ENNReal.ofReal (∫ z, |K z| ∂dx) * eLpNorm u p dx := by
+    eLpNorm (fun x => ∫𝕋 y, K (x - y) • u y) p dx ≤
+      ENNReal.ofReal (∫𝕋 z, |K z|) * eLpNorm u p dx := by
   let _ : Measure.IsAddHaarMeasure dx := by unfold dx; infer_instance
   let _ : Measure.IsNegInvariant dx := Measure.IsAddHaarMeasure.isNegInvariant_of_regular dx
   have h0 := ENNReal.toReal_pos (zero_lt_one.trans_le hp).ne' ht
@@ -117,7 +120,7 @@ private theorem eLpNorm_convolution_le (hp : 1 ≤ p) (ht : p ≠ ∞)
 private theorem FiniteSymbol.eLpNorm_vector_le {m : (Axis → ℤ) → ℂ} {v : Slice}
     (hm : FiniteSymbol m) (hp : 1 ≤ p) (ht : p ≠ ∞) (hv : Integrable v dx) :
     eLpNorm (vectorMultiplier m v) p dx ≤
-      ENNReal.ofReal (∫ z, |kernel m z| ∂dx) * eLpNorm v p dx := by
+      ENNReal.ofReal (∫𝕋 z, |kernel m z|) * eLpNorm v p dx := by
   rw [funext (hm.vector_eq_integral hv)]
   exact eLpNorm_convolution_le hp ht hm.smooth_kernel.continuous hv
 
@@ -168,12 +171,14 @@ private theorem layer_le {r : ℝ} (hμ : FiniteLevels μ f) (hr : 0 < r) (hq : 
     (h : r^p * μ.real {x | r < ‖f x‖} ≤ A) :
     layer μ f q r ≤ ENNReal.ofReal (q*A*r^(q-p-1)) := by
   unfold layer
-  rw [← ofReal_measureReal (hμ r hr),← ENNReal.ofReal_mul measureReal_nonneg]
+  rw [← ofReal_measureReal (hμ r hr), ← ENNReal.ofReal_mul measureReal_nonneg]
   apply ENNReal.ofReal_le_ofReal
-  refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left h hq.le) (Real.rpow_nonneg hr.le (q-p-1)))
-  rw [show q-1 = p+(q-p-1) by ring,Real.rpow_add hr]
-  ring
+  calc
+    μ.real {x | r < ‖f x‖} * (q * r ^ (q - 1))
+      = q * (r ^ p * μ.real {x | r < ‖f x‖}) * r ^ (q - p - 1) := by
+        rw [show q - 1 = p + (q - p - 1) by ring, Real.rpow_add hr]
+        ring
+    _ ≤ q * A * r ^ (q - p - 1) := by gcongr
 
 private theorem low_layers (hμ : FiniteLevels μ f) (hq : 0 < q) (hp : p < q) (hR : 0 < R) (hA : 0 ≤ A)
     (h : ∀ r : ℝ, 0 < r → r^p * μ.real {x | r < ‖f x‖} ≤ A) :
@@ -295,7 +300,7 @@ private theorem line_bound (hf : Continuous f) (hg : Continuous g) (hH : Continu
 private theorem grid_bound {E : Type*} [NormedAddCommGroup E] {u : Torus → E}
     (hu : AEStronglyMeasurable u dx) (hH : Continuous H) (hpos : ∀ x, 0 ≤ H x)
     (hb : ∀ x j, ‖u x‖ ≤ ∫ y : UnitAddCircle, H (Function.update x j y)) :
-    eLpNorm u (3 / 2) dx ≤ ENNReal.ofReal (∫ x, H x ∂dx) := by
+    eLpNorm u (3 / 2) dx ≤ ENNReal.ofReal (∫𝕋 x, H x) := by
   have hp : Real.HolderConjugate (Fintype.card Axis : ℝ) (3/2) := by
     norm_num [Axis, Real.holderConjugate_iff]
   have hg := lintegral_prod_lintegral_pow_le
@@ -333,7 +338,7 @@ private theorem grid_bound {E : Type*} [NormedAddCommGroup E] {u : Torus → E}
 private theorem first_order {G : Axis → Torus → ℝ} (hf : Continuous f) (hg : ∀ j, Continuous (G j))
     (hd : ∀ j x t, HasDerivAt (fun s => f (axisSet j x s)) (G j (axisSet j x t)) t) :
     eLpNorm f (3 / 2) dx ≤ ENNReal.ofReal
-      ((∫ x, |f x| ∂dx) + 1/2 * ∑ j, ∫ x, |G j x| ∂dx) := by
+      ((∫𝕋 x, |f x|) + 1 / 2 * ∑ j, ∫𝕋 x, |G j x|) := by
   let H (x : Torus) := |f x| + 1/2 * ∑ j, |G j x|
   have hsum : Continuous (fun x => ∑ j, |G j x|) :=
     continuous_finsetSum _ fun j _ => (hg j).abs
@@ -384,12 +389,23 @@ private theorem eLpNorm_low_sub_le {r δ L : ℝ} (hp : 1 ≤ p) (ht : p ≠ ∞
     rw [hm.vector_sub_integrable hu hv]
     abel
   rw [he, add_mul, one_mul]
-  refine (eLpNorm_add_le hp).trans (add_le_add ((eLpNorm_sub_le hp).trans
-    (add_le_add ((hm.eLpNorm_vector_le hp ht (hu.sub hv)).trans
-      (mul_le_mul_left (ENNReal.ofReal_le_ofReal (integral_abs_low hr)) _)) le_rfl)) ?_)
-  have h := eLpNorm_le_of_ae_bound (p := p) (((hm.smooth_vector v).integrable.sub hv).aestronglyMeasurable)
+  have htail := eLpNorm_le_of_ae_bound (p := p)
+    (((hm.smooth_vector v).integrable.sub hv).aestronglyMeasurable)
     (ae_of_all _ (norm_low_sub_le_modulus hr hv hδ hL hl))
-  simpa only [measure_univ, ENNReal.one_rpow, one_mul] using h
+  simp only [measure_univ, ENNReal.one_rpow, one_mul] at htail
+  have hconv : eLpNorm (T (u - v)) p dx ≤
+      ENNReal.ofReal (∫ y, ‖𝓕⁻ lowProfile y‖) * eLpNorm (u - v) p dx :=
+    (hm.eLpNorm_vector_le hp ht (hu.sub hv)).trans
+      (mul_le_mul_left (ENNReal.ofReal_le_ofReal (integral_abs_low hr)) _)
+  calc
+    eLpNorm ((T (u - v) - (u - v)) + (T v - v)) p dx
+      ≤ eLpNorm (T (u - v) - (u - v)) p dx + eLpNorm (T v - v) p dx := eLpNorm_add_le hp
+    _ ≤ (eLpNorm (T (u - v)) p dx + eLpNorm (u - v) p dx) + eLpNorm (T v - v) p dx := by
+        gcongr
+        exact eLpNorm_sub_le hp
+    _ ≤ (ENNReal.ofReal (∫ y, ‖𝓕⁻ lowProfile y‖) * eLpNorm (u - v) p dx + eLpNorm (u - v) p dx) +
+          ENNReal.ofReal ((∫ y, ‖𝓕⁻ lowProfile y‖) * δ +
+            (2 * π * r * ∫ y, ‖y‖ * ‖𝓕⁻ lowProfile y‖) * L) := by gcongr
 
 theorem strongLimit_low_lp (hp : 1 ≤ p) (ht : p ≠ ∞) (hu : MemLp u p dx)
     {r : ℕ → ℝ} (hr : ∀ n, 0 < r n) (hlim : Tendsto r atTop (𝓝 0)) :
@@ -554,7 +570,7 @@ private theorem hasDerivAt_axis_slice (hu : SmoothSlice u) (j : Axis) (x : Torus
 
 private theorem vector_grid (hu : SmoothSlice u) :
     eLpNorm u (3 / 2) dx ≤ ENNReal.ofReal
-      ((∫ x, ‖u x‖ ∂dx) + 1/2 * ∑ j, ∫ x, ‖partialSlice j u x‖ ∂dx) := by
+      ((∫𝕋 x, ‖u x‖) + 1 / 2 * ∑ j, ∫𝕋 x, ‖partialSlice j u x‖) := by
   let H (x : Torus) := ‖u x‖ + 1/2 * ∑ j, ‖partialSlice j u x‖
   have hsum : Continuous (fun x => ∑ j, ‖partialSlice j u x‖) :=
     continuous_finsetSum _ fun j _ => (smooth_partialSlice hu j).continuous.norm
@@ -601,10 +617,10 @@ variable {p q a s c : ℝ}
 
 private theorem power_holder {v : Slice} {g : Torus → ℝ}
     (ha : 1 < a) (hc : 0 ≤ c) (hsp : Real.HolderConjugate s p)
-    (hsq : s * (a-1) = q) (hu : SmoothSlice u) (hv : SmoothSlice v)
-    (hg : Continuous g) (hb : ∀ x, |g x| ≤ c * ‖u x‖ ^ (a-1) * ‖v x‖) :
-    ENNReal.ofReal (∫ x, |g x| ∂dx) ≤
-      ENNReal.ofReal c * (eLpNorm u (ENNReal.ofReal q) dx ^ (a-1) *
+    (hsq : s * (a - 1) = q) (hu : SmoothSlice u) (hv : SmoothSlice v)
+    (hg : Continuous g) (hb : ∀ x, |g x| ≤ c * ‖u x‖ ^ (a - 1) * ‖v x‖) :
+    ENNReal.ofReal (∫𝕋 x, |g x|) ≤
+      ENNReal.ofReal c * (eLpNorm u (ENNReal.ofReal q) dx ^ (a - 1) *
         eLpNorm v (ENNReal.ofReal p) dx) := by
   have ha' : 0 < a-1 := sub_pos.mpr ha
   let F (x : Torus) := ‖u x‖ ^ (a-1)
@@ -641,9 +657,9 @@ private theorem powerDerivative_bound (ha : 1 < a) (u : Slice) (j : Axis) (x : T
   rw [← norm_fderiv_norm_id_rpow (u x) ha, ← Real.norm_eq_abs]
   exact ContinuousLinearMap.le_opNorm _ _
 
-private theorem power_grid (ha : 1 < a) (hqa : 3/2*a=q) (hu : SmoothSlice u) :
-    eLpNorm u (ENNReal.ofReal q) dx ^ a ≤ ENNReal.ofReal (∫ x, |‖u x‖ ^ a| ∂dx) +
-      ENNReal.ofReal (1/2) * ∑ j, ENNReal.ofReal (∫ x, |powerDerivative a u j x| ∂dx) := by
+private theorem power_grid (ha : 1 < a) (hqa : 3 / 2 * a = q) (hu : SmoothSlice u) :
+    eLpNorm u (ENNReal.ofReal q) dx ^ a ≤ ENNReal.ofReal (∫𝕋 x, |‖u x‖ ^ a|) +
+      ENNReal.ofReal (1 / 2) * ∑ j, ENNReal.ofReal (∫𝕋 x, |powerDerivative a u j x|) := by
   have ha' := zero_lt_one.trans ha
   have hf : Continuous (fun x => ‖u x‖ ^ a) := hu.continuous.norm.rpow_const fun _ => .inr ha'.le
   have hd (j : Axis) (x : Torus) (t : ℝ) :

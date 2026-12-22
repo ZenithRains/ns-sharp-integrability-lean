@@ -14,6 +14,7 @@ import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.Deriv.Support
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -27,6 +28,8 @@ Monograph chapter `CriticalNS.Uniqueness.WeakRegularity` consolidating 10 topolo
 
 public section
 noncomputable section
+
+open scoped CriticalNS
 
 
 namespace CriticalNS.Regularity
@@ -128,8 +131,8 @@ private theorem scalar_sum (n : ℕ) (f : Torus → ℝ) (x : Torus) :
   exact Finset.sum_congr rfl fun k hk => by simp [cubeSymbol,hk]
 
 private theorem scalar_inner (n : ℕ) (hf : Integrable f dx) :
-    (∫ x, scalarMultiplier (cubeSymbol n) f x * f x ∂dx) =
-      ∑ k ∈ frequencyCube n, ‖mFourierCoeff (fun z => (f z : ℂ)) k‖^2 := by
+    (∫𝕋 x, scalarMultiplier (cubeSymbol n) f x * f x) =
+      ∑ k ∈ frequencyCube n, ‖mFourierCoeff (fun z => (f z : ℂ)) k‖ ^ 2 := by
   let a := mFourierCoeff (fun z => (f z : ℂ))
   have h (x : Torus) :
       ((scalarMultiplier (cubeSymbol n) f x * f x : ℝ) : ℂ) =
@@ -161,7 +164,7 @@ theorem squareMass_nonneg (n : ℕ) (u : Slice) : 0 ≤ squareMass n u :=
   Finset.sum_nonneg fun _ _ => modeEnergy_nonneg _ _
 
 theorem mass_inner (n : ℕ) (hu : Integrable u dx) :
-    (∫ x, ⟪u x, project n u x⟫ ∂dx) = squareMass n u := by
+    (∫𝕋 x, ⟪u x, project n u x⟫) = squareMass n u := by
   have hi (i : Axis) : Integrable (fun x => u x i) dx :=
     (EuclideanSpace.proj i : Vec →L[ℝ] ℝ).integrable_comp hu
   have hh (i : Axis) : Integrable (fun x => project n u x i * u x i) dx :=
@@ -172,7 +175,7 @@ theorem mass_inner (n : ℕ) (hu : Integrable u dx) :
   exact Finset.sum_congr rfl fun i _ => scalar_inner n (hi i)
 
 theorem mass_project (n : ℕ) (u : Slice) :
-    (∫ x, ‖project n u x‖^2 ∂dx) = squareMass n u := by
+    (∫𝕋 x, ‖project n u x‖ ^ 2) = squareMass n u := by
   have hs := hasSum_modeEnergy ((smooth_project n u).memLp 2)
   rw [← hs.tsum_eq, tsum_eq_sum (s:= frequencyCube n)]
   · exact Finset.sum_congr rfl fun k hk => by rw [modeEnergy, coeff_project,ite_eq_left hk]; rfl
@@ -185,7 +188,7 @@ private theorem mass_point (n : ℕ) (u : Slice) (x : Torus) :
   exact Finset.sum_le_sum fun i _ => scalar_point n (fun y => u y i) x
 
 theorem project_L2 (n : ℕ) (u : Slice) :
-    (eLpNorm (project n u) 2 dx).toReal = √(squareMass n u) := by
+    ‖project n u‖_{L[2]} = √(squareMass n u) := by
   have h := lp_rpow_eq_integral (by norm_num : (0:ℝ) < 2)
     ((smooth_project n u).memLp (ENNReal.ofReal 2))
   simp only [ENNReal.ofReal_ofNat,Real.rpow_ofNat,mass_project] at h
@@ -214,8 +217,8 @@ variable {u v : Slice} {p q : ℝ}
 
 theorem integral_inner_le (hpq : Real.HolderConjugate p q)
     (hu : MemLp u (ENNReal.ofReal p) dx) (hv : MemLp v (ENNReal.ofReal q) dx) :
-    |∫ x, ⟪u x, v x⟫ ∂dx| ≤
-      (eLpNorm u (ENNReal.ofReal p) dx).toReal * (eLpNorm v (ENNReal.ofReal q) dx).toReal := by
+    |∫𝕋 x, ⟪u x, v x⟫| ≤
+      ‖u‖_{L[ENNReal.ofReal p]} * ‖v‖_{L[ENNReal.ofReal q]} := by
   let _ : ENNReal.HolderConjugate (ENNReal.ofReal p) (ENNReal.ofReal q) :=
     ENNReal.holderConjugate_iff.mpr hpq.inv_add_inv_ennreal
   have hh := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := dx) hpq
@@ -243,8 +246,8 @@ private theorem factor_eq (n : ℕ) (hpq : Real.HolderConjugate p q) :
     ← Real.rpow_natCast_mul (by positivity),Nat.cast_ofNat,h]
 
 private theorem project_Lq (n : ℕ) (hpq : Real.HolderConjugate p q) (hp : p ≤ 2) (u : Slice) :
-    (eLpNorm (project n u) (ENNReal.ofReal q) dx).toReal ≤
-      (2*(n:ℝ)+1)^loss p * √(squareMass n u) := by
+    ‖project n u‖_{L[ENNReal.ofReal q]} ≤
+      (2 * (n : ℝ) + 1) ^ loss p * √(squareMass n u) := by
   have hq : 2 ≤ q := by
     rw [hpq.conjugate_eq,le_div_iff₀ hpq.sub_one_pos]
     linarith
@@ -261,7 +264,7 @@ private theorem project_Lq (n : ℕ) (hpq : Real.HolderConjugate p q) (hp : p �
 private theorem project_Lp_L2 (n : ℕ) (hp : 1 < p) (hp' : p ≤ 2)
     (hu : MemLp u (ENNReal.ofReal p) dx) :
     √(squareMass n u) ≤
-      (2*(n:ℝ)+1)^loss p * (eLpNorm u (ENNReal.ofReal p) dx).toReal := by
+      (2 * (n : ℝ) + 1) ^ loss p * ‖u‖_{L[ENNReal.ofReal p]} := by
   have hq : Real.HolderConjugate p (p/(p-1)) := (Real.holderConjugate_iff_eq_conjExponent hp).mpr rfl
   have hm := squareMass_nonneg n u
   rcases hm.eq_or_lt with h | h
@@ -291,7 +294,7 @@ variable {u v : Slice} {p q s M : ℝ} {n : ℕ} {k : Axis → ℤ}
 
 @[expose] def gradientControl (p M : ℝ) (u : Slice) : Prop :=
   ∀ j : Axis, ∃ v : Slice, WeakPartial j u v ∧ MemLp v (ENNReal.ofReal p) dx ∧
-    (eLpNorm v (ENNReal.ofReal p) dx).toReal ≤ M
+    ‖v‖_{L[ENNReal.ofReal p]} ≤ M
 
 private theorem derivative_mass (n : ℕ) (hu : Integrable u dx) (hv : Integrable v dx)
     {j : Axis} (h : WeakPartial j u v) :
@@ -391,8 +394,8 @@ variable {u : Velocity} {f g v w : Slice} {p M C : ℝ} {j : Axis}
 
 private theorem sub_lp (hf : MemLp f (ENNReal.ofReal p) dx)
     (hg : MemLp g (ENNReal.ofReal p) dx) (hp : 1 ≤ p) :
-    (eLpNorm (f-g) (ENNReal.ofReal p) dx).toReal ≤
-      (eLpNorm f (ENNReal.ofReal p) dx).toReal + (eLpNorm g (ENNReal.ofReal p) dx).toReal := by
+    ‖f - g‖_{L[ENNReal.ofReal p]} ≤
+      ‖f‖_{L[ENNReal.ofReal p]} + ‖g‖_{L[ENNReal.ofReal p]} := by
   rw [← ENNReal.toReal_add hf.eLpNorm_ne_top hg.eLpNorm_ne_top]
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hf.eLpNorm_ne_top,hg.eLpNorm_ne_top⟩)
     (eLpNorm_sub_le (by simpa using ENNReal.ofReal_le_ofReal hp))
@@ -425,13 +428,13 @@ theorem gradientControl.sub (h : gradientControl p M f) (h' : gradientControl p 
     hm.sub hn,(sub_lp hm hn hp).trans (add_le_add hM hC)⟩
 
 theorem diff_norm_limit (h : ContinuousLp p u) (t : ℝ) :
-    Tendsto (fun s => (eLpNorm (u s - u t) (ENNReal.ofReal p) dx).toReal)
+    Tendsto (fun s => ‖u s - u t‖_{L[ENNReal.ofReal p]})
       (𝓝 t) (𝓝 0) := by
   simpa only [Function.comp_def,ENNReal.toReal_zero] using
     (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (h.tendsto t)
 
 private theorem continuous_norm (h : ContinuousLp p u) (hp : 1 ≤ p) :
-    Continuous (fun t => (eLpNorm (u t) (ENNReal.ofReal p) dx).toReal) := by
+    Continuous (fun t => ‖u t‖_{L[ENNReal.ofReal p]}) := by
   let _ : Fact (1 ≤ ENNReal.ofReal p) := ⟨by simpa using ENNReal.ofReal_le_ofReal hp⟩
   let F (t : ℝ) := (h.memLp t).toLp (u t)
   have hc : Continuous F := by
@@ -442,7 +445,7 @@ private theorem continuous_norm (h : ContinuousLp p u) (hp : 1 ≤ p) :
 
 private theorem compact_norm (h : ContinuousLp p u) (hp : 1 ≤ p)
     {S : Set ℝ} (hS : IsCompact S) :
-    ∃ M : ℝ, 0 < M ∧ ∀ t ∈ S, (eLpNorm (u t) (ENNReal.ofReal p) dx).toReal ≤ M := by
+    ∃ M : ℝ, 0 < M ∧ ∀ t ∈ S, ‖u t‖_{L[ENNReal.ofReal p]} ≤ M := by
   obtain ⟨M,hM⟩ := hS.exists_bound_of_continuousOn (continuous_norm h hp).continuousOn
   exact ⟨max M 1,zero_lt_one.trans_le (le_max_right _ _),fun t ht =>
     (le_abs_self _).trans ((hM t ht).trans (le_max_left _ _))⟩
@@ -555,16 +558,20 @@ private theorem shell_bound (hs : 0 ≤ s) (hs' : s ≤ 1) (hn : 1 ≤ n)
   have hy := zero_lt_one.trans_le hx
   have hM : 0 ≤ M := ENNReal.toReal_nonneg.trans (h 0).choose_spec.2.2
   have hn₀ := highFactor_pos s
-  refine (shell_exact hs hs' hn hu hp hp' h).trans ?_
-  have ht := Real.rpow_le_rpow (by positivity)
-    (show 4*(n:ℝ)+1 ≤ 5*(n:ℝ) by linarith) (loss_nonneg (zero_lt_one.trans hp) hp')
-  rw [Real.mul_rpow (by norm_num) hy.le] at ht
-  refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_right ht hM) 2)
-    (by norm_num : (0:ℝ) ≤ 3)) (by positivity)).trans_eq ?_
-  rw [shellCost, show -decay p s = 2*(s-1) + (loss p+loss p) by unfold decay;ring,
-    Real.rpow_add hy,Real.rpow_add hy]
-  ring
+  have ht : (4 * (n : ℝ) + 1) ^ loss p ≤ (5 : ℝ) ^ loss p * (n : ℝ) ^ loss p := by
+    rw [← Real.mul_rpow (by norm_num) hy.le]
+    exact Real.rpow_le_rpow (by positivity)
+      (by linarith) (loss_nonneg (zero_lt_one.trans hp) hp')
+  calc
+    ∑ k ∈ frequencyCube (2 * n) \ frequencyCube n, mode s u k
+      ≤ highFactor s * (n : ℝ) ^ (2 * (s - 1)) * (3 * ((4 * (n : ℝ) + 1) ^ loss p * M) ^ 2) :=
+        shell_exact hs hs' hn hu hp hp' h
+    _ ≤ highFactor s * (n : ℝ) ^ (2 * (s - 1)) *
+          (3 * (((5 : ℝ) ^ loss p * (n : ℝ) ^ loss p) * M) ^ 2) := by gcongr
+    _ = shellCost p s M * (n : ℝ) ^ (-decay p s) := by
+        rw [shellCost, show -decay p s = 2 * (s - 1) + (loss p + loss p) by unfold decay; ring,
+          Real.rpow_add hy, Real.rpow_add hy]
+        ring
 
 theorem mode_bound (hs : 0 ≤ s) (ha : 0 < decay p s) (hn : 1 ≤ n)
     (hu : Integrable u dx) (hp : 1 < p) (hp' : p ≤ 2) (h : gradientControl p M u) :
@@ -578,7 +585,7 @@ theorem mode_bound (hs : 0 ≤ s) (ha : 0 < decay p s) (hn : 1 ≤ n)
     (fun _ hn' => shell_bound hs hs' hn' hu hp hp' h) hn
 
 theorem hasSum_L2 (hu : MemLp u 2 dx) :
-    HasSum (modeEnergy u) ((eLpNorm u 2 dx).toReal^2) := by
+    HasSum (modeEnergy u) (‖u‖_{L[2]} ^ 2) := by
   have h₂ : MemLp u (ENNReal.ofReal 2) dx := by simpa using hu
   have hh := lp_rpow_eq_integral (by norm_num : (0:ℝ)<2) h₂
   simp only [ENNReal.ofReal_ofNat,Real.rpow_ofNat] at hh
@@ -587,7 +594,7 @@ theorem hasSum_L2 (hu : MemLp u 2 dx) :
 
 theorem mode_low_sum (hs : 0 ≤ s) (hu : MemLp u 2 dx) (n : ℕ) :
     (∑ k ∈ frequencyCube n, mode s u k) ≤
-      (1+(2*π)^2 * (3*(n:ℝ)^2))^s * (eLpNorm u 2 dx).toReal^2 := by
+      (1 + (2 * π) ^ 2 * (3 * (n : ℝ) ^ 2)) ^ s * ‖u‖_{L[2]} ^ 2 := by
   refine (Finset.sum_le_sum fun k hk => mode_low hs hk u).trans ?_
   rw [← Finset.mul_sum]
   have ht := hasSum_L2 hu
@@ -609,7 +616,7 @@ open scoped ENNReal Topology Real RealInnerProductSpace ContDiff
 
 variable {u : Velocity} {f g w : Slice} {ψ : ℝ → ℝ} {a : Torus → ℝ}
 
-@[expose] def pair (f w : Slice) : ℝ := ∫ x, ⟪f x,w x⟫ ∂dx
+@[expose] def pair (f w : Slice) : ℝ := ∫𝕋 x, ⟪f x, w x⟫
 
 theorem inner_coords (f w : Vec) : ⟪f,w⟫ = ∑ i : Axis, f i * w i := by
   simp only [PiLp.inner_apply,Real.inner_apply]
@@ -620,7 +627,7 @@ theorem integrable_pair (hf : Integrable f dx) (hw : SmoothSlice w) :
   exact integrable_finsetSum _ fun i _ => integrable_test hf i (hw i)
 
 theorem pair_sum (hf : Integrable f dx) (hw : SmoothSlice w) :
-    pair f w = ∑ i, ∫ x, f x i * w x i ∂dx := by
+    pair f w = ∑ i, ∫𝕋 x, f x i * w x i := by
   unfold pair
   simp_rw [inner_coords]
   exact integral_finsetSum _ fun i _ => integrable_test hf i (hw i)
@@ -710,7 +717,7 @@ private theorem continuous_embedding (hp : 1 ≤ p) (ht : p < 3) (hu : Continuou
   exact ⟨fun t => h.1 t (mem_univ _), fun t => by simpa only [nhdsWithin_univ] using h.2 t (mem_univ _)⟩
 
 private theorem cubic_level {v : Slice} (hv : MemLp v 3 dx) :
-    WeakThreeBound v ((eLpNorm v 3 dx).toReal ^ 3) := by
+    WeakThreeBound v (‖v‖_{L[3]} ^ 3) := by
   intro r hr
   simpa only [superlevel, ENNReal.ofReal_ofNat, Real.rpow_ofNat] using
     Tail.strict_level (p := 3) (f := v) (μ := dx) (by norm_num) hr (by simpa using hv)
@@ -775,9 +782,9 @@ theorem flux_mem (hp : 0 < p) (hf : MemLp f (ENNReal.ofReal (2*p)) dx) (j : Axis
   let _ := (double_holder hp).ennrealOfReal
   exact (memLp_component hf j).smul hf
 
-theorem flux_norm (hp : 0 < p) (hf : MemLp f (ENNReal.ofReal (2*p)) dx) (j : Axis) :
-    (eLpNorm (flux f j) (ENNReal.ofReal p) dx).toReal ≤
-      (eLpNorm f (ENNReal.ofReal (2*p)) dx).toReal ^ 2 := by
+theorem flux_norm (hp : 0 < p) (hf : MemLp f (ENNReal.ofReal (2 * p)) dx) (j : Axis) :
+    ‖flux f j‖_{L[ENNReal.ofReal p]} ≤
+      ‖f‖_{L[ENNReal.ofReal (2 * p)]} ^ 2 := by
   let _ := (double_holder hp).ennrealOfReal
   rw [sq,← ENNReal.toReal_mul]
   refine ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hf.eLpNorm_ne_top) ?_

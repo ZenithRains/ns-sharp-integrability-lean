@@ -8,6 +8,7 @@ import Mathlib.MeasureTheory.Function.LpSpace.Complete
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Choose
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -20,6 +21,8 @@ Monograph chapter `CriticalNS.Uniqueness.NegativeEvolution` consolidating 2 topo
 
 public section
 noncomputable section
+
+open scoped CriticalNS
 
 
 namespace CriticalNS
@@ -259,16 +262,100 @@ open scoped Classical in
     ↑(Classical.choose (cauchySeq_tendsto_of_complete (truncMultiplier_cauchySeq hM hC hv)))
   else 0
 
+/-- Summability of `‖M k‖² · modeEnergy v k` for a bounded Fourier multiplier symbol `M`. -/
+private theorem summable_weighted_modeEnergy {M : (Axis → ℤ) → ℂ} {C : ℝ}
+    (hC : ∀ k, ‖M k‖ ≤ C) {v : Slice} (hv : MemLp v 2 dx) :
+    Summable (fun k => ‖M k‖ ^ 2 * Fourier.modeEnergy v k) :=
+  Summable.of_nonneg_of_le
+    (fun k => mul_nonneg (sq_nonneg _) (Fourier.modeEnergy_nonneg v k))
+    (fun k => mul_le_mul_of_nonneg_right
+      (pow_le_pow_left₀ (norm_nonneg _) (hC k) 2) (Fourier.modeEnergy_nonneg v k))
+    ((Regularity.hasSum_L2 hv).summable.mul_left (C ^ 2))
+
+/-- Parseval identity for the cube-truncated multiplier `vectorMultiplier (truncSymbol M n) v`. -/
+private theorem truncMultiplier_norm_sq {M : (Axis → ℤ) → ℂ}
+    (hM : ∀ k, M (-k) = conj (M k)) (v : Slice) (n : ℕ) :
+    ‖Fourier.vectorMultiplier (truncSymbol M n) v‖_{L[2]} ^ 2 =
+      ∑ k ∈ Fourier.frequencyCube n, ‖M k‖ ^ 2 * Fourier.modeEnergy v k := by
+  have hs := Regularity.hasSum_L2 (((truncSymbol_finite hM n).smooth_vector v).memLp 2)
+  rw [← hs.tsum_eq, tsum_eq_sum (s := Fourier.frequencyCube n)]
+  · refine Finset.sum_congr rfl fun k hk => ?_
+    rw [(truncSymbol_finite hM n).modeEnergy_vector, truncSymbol, ite_eq_left hk]
+  · intro k hk
+    rw [(truncSymbol_finite hM n).modeEnergy_vector, truncSymbol, ite_eq_right hk,
+      norm_zero, sq, zero_mul, zero_mul]
+
+/-- Exact frequency-shell energy identity for the difference of two nested cube truncations. -/
+private theorem truncMultiplier_diff_norm_sq_of_le {M : (Axis → ℤ) → ℂ}
+    (hM : ∀ k, M (-k) = conj (M k)) (v : Slice) {n m : ℕ} (hnm : n ≤ m) :
+    ‖Fourier.vectorMultiplier (truncSymbol M n) v -
+        Fourier.vectorMultiplier (truncSymbol M m) v‖_{L[2]} ^ 2 =
+      (∑ k ∈ Fourier.frequencyCube m, ‖M k‖ ^ 2 * Fourier.modeEnergy v k) -
+        ∑ k ∈ Fourier.frequencyCube n, ‖M k‖ ^ 2 * Fourier.modeEnergy v k := by
+  rw [truncMultiplier_diff_norm_sq hM v n m,
+    tsum_eq_sum (s := Fourier.frequencyCube m \ Fourier.frequencyCube n)]
+  · rw [← Finset.sum_sdiff (Fourier.frequencyCube_mono hnm)]
+    have hsub : ∀ k ∈ Fourier.frequencyCube m \ Fourier.frequencyCube n,
+        ‖truncSymbol M n k - truncSymbol M m k‖ ^ 2 * Fourier.modeEnergy v k =
+          ‖M k‖ ^ 2 * Fourier.modeEnergy v k := by
+      intro k hk
+      obtain ⟨hkm, hkn⟩ := Finset.mem_sdiff.mp hk
+      simp [truncSymbol, hkm, hkn]
+    rw [Finset.sum_congr rfl hsub, add_sub_cancel_right]
+  · intro k hk
+    by_cases hkm : k ∈ Fourier.frequencyCube m
+    · have hkn : k ∈ Fourier.frequencyCube n := by
+        by_contra hnot
+        exact hk (Finset.mem_sdiff.mpr ⟨hkm, hnot⟩)
+      simp [truncSymbol, hkm, hkn]
+    · have hkn : k ∉ Fourier.frequencyCube n := fun h => hkm (Fourier.frequencyCube_mono hnm h)
+      simp [truncSymbol, hkm, hkn]
+
+/-- Tail `L²` approximation error between the `n`-th cube truncation and its `L²` limit. -/
+private theorem truncMultiplierLimit_tail_sq {M : (Axis → ℤ) → ℂ}
+    (hM : ∀ k, M (-k) = conj (M k)) {C : ℝ} (hC : ∀ k, ‖M k‖ ≤ C)
+    {v : Slice} (hv : MemLp v 2 dx)
+    {L : Lp Vec 2 dx}
+    (hL : Tendsto (fun m => (((truncSymbol_finite hM m).smooth_vector v).memLp 2).toLp
+      (Fourier.vectorMultiplier (truncSymbol M m) v)) atTop (𝓝 L))
+    (hmem : MemLp (truncMultiplierLimit M hM hC v) 2 dx)
+    (htoLp : hmem.toLp (truncMultiplierLimit M hM hC v) = L) (n : ℕ) :
+    ‖Fourier.vectorMultiplier (truncSymbol M n) v - truncMultiplierLimit M hM hC v‖_{L[2]} ^ 2 =
+      ∑' k, if k ∈ Fourier.frequencyCube n then 0 else ‖M k‖ ^ 2 * Fourier.modeEnergy v k := by
+  let a : (Axis → ℤ) → ℝ := fun k => ‖M k‖ ^ 2 * Fourier.modeEnergy v k
+  have ha_nn (k : Axis → ℤ) : 0 ≤ a k := mul_nonneg (sq_nonneg _) (Fourier.modeEnergy_nonneg v k)
+  have ha : Summable a := summable_weighted_modeEnergy hC hv
+  rw [tsum_tail_eq ha ha_nn n]
+  let fn := (((truncSymbol_finite hM n).smooth_vector v).memLp 2).toLp
+    (Fourier.vectorMultiplier (truncSymbol M n) v)
+  have hd1 : Tendsto (fun m => dist fn
+      ((((truncSymbol_finite hM m).smooth_vector v).memLp 2).toLp
+        (Fourier.vectorMultiplier (truncSymbol M m) v)) ^ 2) atTop (𝓝 (dist fn L ^ 2)) :=
+    (tendsto_const_nhds.dist hL).pow 2
+  have hd2 : ∀ᶠ m in atTop,
+      dist fn ((((truncSymbol_finite hM m).smooth_vector v).memLp 2).toLp
+        (Fourier.vectorMultiplier (truncSymbol M m) v)) ^ 2 =
+        (∑ k ∈ Fourier.frequencyCube m, a k) - ∑ k ∈ Fourier.frequencyCube n, a k := by
+    filter_upwards [eventually_ge_atTop n] with m hm
+    rw [dist_eq_norm, ← MemLp.toLp_sub, Lp.norm_toLp]
+    exact truncMultiplier_diff_norm_sq_of_le hM v hm
+  have hd3 : dist fn L =
+      ‖Fourier.vectorMultiplier (truncSymbol M n) v - truncMultiplierLimit M hM hC v‖_{L[2]} := by
+    rw [← htoLp, dist_eq_norm, ← MemLp.toLp_sub, Lp.norm_toLp]
+  rw [← hd3]
+  exact tendsto_nhds_unique (hd1.congr' hd2)
+    ((tendsto_sum_frequencyCube ha).sub tendsto_const_nhds)
+
 private theorem truncMultiplierLimit_spec {M : (Axis → ℤ) → ℂ}
     (hM : ∀ k, M (-k) = conj (M k)) {C : ℝ} (hC : ∀ k, ‖M k‖ ≤ C)
     {v : Slice} (hv : MemLp v 2 dx) :
     MemLp (truncMultiplierLimit M hM hC v) 2 dx ∧
     StrongLimit dx 2 (fun n => Fourier.vectorMultiplier (truncSymbol M n) v)
       (truncMultiplierLimit M hM hC v) ∧
-    (eLpNorm (truncMultiplierLimit M hM hC v) 2 dx).toReal ^ 2 =
+    ‖truncMultiplierLimit M hM hC v‖_{L[2]} ^ 2 =
       ∑' k, ‖M k‖ ^ 2 * Fourier.modeEnergy v k ∧
-    ∀ n, (eLpNorm (Fourier.vectorMultiplier (truncSymbol M n) v -
-        truncMultiplierLimit M hM hC v) 2 dx).toReal ^ 2 =
+    ∀ n, ‖Fourier.vectorMultiplier (truncSymbol M n) v -
+        truncMultiplierLimit M hM hC v‖_{L[2]} ^ 2 =
       ∑' k, if k ∈ Fourier.frequencyCube n then 0 else ‖M k‖ ^ 2 * Fourier.modeEnergy v k := by
   let L := Classical.choose (cauchySeq_tendsto_of_complete (truncMultiplier_cauchySeq hM hC hv))
   have hL : Tendsto (fun n => (((truncSymbol_finite hM n).smooth_vector v).memLp 2).toLp
@@ -291,73 +378,16 @@ private theorem truncMultiplierLimit_spec {M : (Axis → ℤ) → ℂ}
     have hed := tendsto_iff_edist_tendsto_0.mp hL
     rw [← htoLp] at hed
     simpa only [Lp.edist_toLp_toLp] using hed
-  let a : (Axis → ℤ) → ℝ := fun k => ‖M k‖ ^ 2 * Fourier.modeEnergy v k
-  have ha_nn (k : Axis → ℤ) : 0 ≤ a k :=
-    mul_nonneg (sq_nonneg _) (Fourier.modeEnergy_nonneg v k)
-  have ha : Summable a := Summable.of_nonneg_of_le ha_nn
-    (fun k => mul_le_mul_of_nonneg_right
-      (pow_le_pow_left₀ (norm_nonneg _) (hC k) 2) (Fourier.modeEnergy_nonneg v k))
-    ((Regularity.hasSum_L2 hv).summable.mul_left (C ^ 2))
-  have hnorm : (eLpNorm (truncMultiplierLimit M hM hC v) 2 dx).toReal ^ 2 = ∑' k, a k := by
-    have h1 : Tendsto (fun n =>
-        ‖(((truncSymbol_finite hM n).smooth_vector v).memLp 2).toLp
-          (Fourier.vectorMultiplier (truncSymbol M n) v)‖ ^ 2) atTop (𝓝 (‖L‖ ^ 2)) :=
-      (hL.norm).pow 2
-    have h2 : ∀ n, ‖(((truncSymbol_finite hM n).smooth_vector v).memLp 2).toLp
-        (Fourier.vectorMultiplier (truncSymbol M n) v)‖ ^ 2 =
-        ∑ k ∈ Fourier.frequencyCube n, a k := by
-      intro n
-      rw [Lp.norm_toLp]
-      have hs := Regularity.hasSum_L2 (((truncSymbol_finite hM n).smooth_vector v).memLp 2)
-      rw [← hs.tsum_eq, tsum_eq_sum (s := Fourier.frequencyCube n)]
-      · refine Finset.sum_congr rfl fun k hk => ?_
-        rw [(truncSymbol_finite hM n).modeEnergy_vector, truncSymbol, ite_eq_left hk]
-      · intro k hk
-        rw [(truncSymbol_finite hM n).modeEnergy_vector, truncSymbol, ite_eq_right hk,
-          norm_zero, sq, zero_mul, zero_mul]
-    simp_rw [h2] at h1
-    have h3 : ‖L‖ = (eLpNorm (truncMultiplierLimit M hM hC v) 2 dx).toReal := by
-      rw [← htoLp, Lp.norm_toLp]
+  have hnorm : ‖truncMultiplierLimit M hM hC v‖_{L[2]} ^ 2 =
+      ∑' k, ‖M k‖ ^ 2 * Fourier.modeEnergy v k := by
+    have h1 : Tendsto (fun n => ‖Fourier.vectorMultiplier (truncSymbol M n) v‖_{L[2]} ^ 2)
+        atTop (𝓝 (‖L‖ ^ 2)) := by
+      simpa only [Lp.norm_toLp] using hL.norm.pow 2
+    simp_rw [truncMultiplier_norm_sq hM v] at h1
+    have h3 : ‖L‖ = ‖truncMultiplierLimit M hM hC v‖_{L[2]} := by rw [← htoLp, Lp.norm_toLp]
     rw [← h3]
-    exact tendsto_nhds_unique h1 (tendsto_sum_frequencyCube ha)
-  refine ⟨hmem, hstrong, hnorm, fun n => ?_⟩
-  rw [tsum_tail_eq ha ha_nn n]
-  let fn := (((truncSymbol_finite hM n).smooth_vector v).memLp 2).toLp
-    (Fourier.vectorMultiplier (truncSymbol M n) v)
-  have hd1 : Tendsto (fun m => dist fn
-      ((((truncSymbol_finite hM m).smooth_vector v).memLp 2).toLp
-        (Fourier.vectorMultiplier (truncSymbol M m) v)) ^ 2) atTop (𝓝 (dist fn L ^ 2)) :=
-    ((tendsto_const_nhds.dist hL).pow 2)
-  have hd2 : ∀ᶠ m in atTop,
-      dist fn ((((truncSymbol_finite hM m).smooth_vector v).memLp 2).toLp
-        (Fourier.vectorMultiplier (truncSymbol M m) v)) ^ 2 =
-        (∑ k ∈ Fourier.frequencyCube m, a k) - ∑ k ∈ Fourier.frequencyCube n, a k := by
-    filter_upwards [eventually_ge_atTop n] with m hm
-    rw [dist_eq_norm, ← MemLp.toLp_sub, Lp.norm_toLp, truncMultiplier_diff_norm_sq hM v n m]
-    rw [tsum_eq_sum (s := Fourier.frequencyCube m \ Fourier.frequencyCube n)]
-    · rw [← Finset.sum_sdiff (Fourier.frequencyCube_mono hm)]
-      have hsub : ∀ k ∈ Fourier.frequencyCube m \ Fourier.frequencyCube n,
-          ‖truncSymbol M n k - truncSymbol M m k‖ ^ 2 * Fourier.modeEnergy v k = a k := by
-        intro k hk
-        obtain ⟨hkm, hkn⟩ := Finset.mem_sdiff.mp hk
-        simp [truncSymbol, hkm, hkn, a]
-      rw [Finset.sum_congr rfl hsub, add_sub_cancel_right]
-    · intro k hk
-      by_cases hkm : k ∈ Fourier.frequencyCube m
-      · have hkn : k ∈ Fourier.frequencyCube n := by
-          by_contra hnot
-          exact hk (Finset.mem_sdiff.mpr ⟨hkm, hnot⟩)
-        simp [truncSymbol, hkm, hkn]
-      · have hkn : k ∉ Fourier.frequencyCube n :=
-          fun h => hkm (Fourier.frequencyCube_mono hm h)
-        simp [truncSymbol, hkm, hkn]
-  have hd3 : dist fn L =
-      (eLpNorm (Fourier.vectorMultiplier (truncSymbol M n) v -
-        truncMultiplierLimit M hM hC v) 2 dx).toReal := by
-    rw [← htoLp, dist_eq_norm, ← MemLp.toLp_sub, Lp.norm_toLp]
-  rw [← hd3]
-  exact tendsto_nhds_unique (hd1.congr' hd2)
-    ((tendsto_sum_frequencyCube ha).sub tendsto_const_nhds)
+    exact tendsto_nhds_unique h1 (tendsto_sum_frequencyCube (summable_weighted_modeEnergy hC hv))
+  exact ⟨hmem, hstrong, hnorm, truncMultiplierLimit_tail_sq hM hC hv hL hmem htoLp⟩
 
 @[expose] def gradInvLapSymbol (j : Axis) (k : Axis → ℤ) : ℂ :=
   2 * (π : ℂ) * Complex.I * k j * ((Fourier.frequencySquare k : ℂ))⁻¹
@@ -507,34 +537,20 @@ theorem weakPartial_invLapGrad (l j : Axis) {v : Slice} (hv : MemLp v 2 dx) :
       weakPartial_of_smoothSlice (Fourier.smooth_partialSlice (smooth_invLapCube n v) j) l
 
 theorem invLapGrad_H1_le {v : Slice} (hv : MemLp v 2 dx) :
-    (∑ j : Axis, (eLpNorm (invLapGrad j v) 2 dx).toReal ^ 2) +
-      (∑ l : Axis, ∑ j : Axis, (eLpNorm (invLapHess l j v) 2 dx).toReal ^ 2) ≤
-      (1 + ((2 * π) ^ 2)⁻¹) * (eLpNorm v 2 dx).toReal ^ 2 := by
+    (∑ j : Axis, ‖invLapGrad j v‖_{L[2]} ^ 2) +
+      (∑ l : Axis, ∑ j : Axis, ‖invLapHess l j v‖_{L[2]} ^ 2) ≤
+      (1 + ((2 * π) ^ 2)⁻¹) * ‖v‖_{L[2]} ^ 2 := by
   have hsum := Regularity.hasSum_L2 hv
-  have hgrad (j : Axis) : (eLpNorm (invLapGrad j v) 2 dx).toReal ^ 2 =
+  have hgrad (j : Axis) : ‖invLapGrad j v‖_{L[2]} ^ 2 =
       ∑' k, ‖gradInvLapSymbol j k‖ ^ 2 * Fourier.modeEnergy v k :=
     (truncMultiplierLimit_spec (gradInvLapSymbol_conj j)
       (norm_gradInvLapSymbol_le_one j) hv).2.2.1
-  have hhess (l j : Axis) : (eLpNorm (invLapHess l j v) 2 dx).toReal ^ 2 =
+  have hhess (l j : Axis) : ‖invLapHess l j v‖_{L[2]} ^ 2 =
       ∑' k, ‖hessInvLapSymbol l j k‖ ^ 2 * Fourier.modeEnergy v k :=
     (truncMultiplierLimit_spec (hessInvLapSymbol_conj l j)
       (norm_hessInvLapSymbol_le_one l j) hv).2.2.1
-  have hs_grad (j : Axis) :
-      Summable (fun k => ‖gradInvLapSymbol j k‖ ^ 2 * Fourier.modeEnergy v k) :=
-    Summable.of_nonneg_of_le
-      (fun k => mul_nonneg (sq_nonneg _) (Fourier.modeEnergy_nonneg v k))
-      (fun k => mul_le_mul_of_nonneg_right
-        (pow_le_pow_left₀ (norm_nonneg _) (norm_gradInvLapSymbol_le_one j k) 2)
-        (Fourier.modeEnergy_nonneg v k))
-      (hsum.summable.mul_left (1 ^ 2))
-  have hs_hess (l j : Axis) :
-      Summable (fun k => ‖hessInvLapSymbol l j k‖ ^ 2 * Fourier.modeEnergy v k) :=
-    Summable.of_nonneg_of_le
-      (fun k => mul_nonneg (sq_nonneg _) (Fourier.modeEnergy_nonneg v k))
-      (fun k => mul_le_mul_of_nonneg_right
-        (pow_le_pow_left₀ (norm_nonneg _) (norm_hessInvLapSymbol_le_one l j k) 2)
-        (Fourier.modeEnergy_nonneg v k))
-      (hsum.summable.mul_left (1 ^ 2))
+  have hs_grad (j : Axis) := summable_weighted_modeEnergy (norm_gradInvLapSymbol_le_one j) hv
+  have hs_hess (l j : Axis) := summable_weighted_modeEnergy (norm_hessInvLapSymbol_le_one l j) hv
   simp_rw [hgrad, hhess]
   rw [← Summable.tsum_finsetSum (fun j _ => hs_grad j)]
   have hhess_inner (l : Axis) :
@@ -544,14 +560,14 @@ theorem invLapGrad_H1_le {v : Slice} (hv : MemLp v 2 dx) :
   simp_rw [hhess_inner]
   rw [← Summable.tsum_finsetSum (fun l _ => summable_sum fun j _ => hs_hess l j)]
   have h1 : (∑' k, ∑ j : Axis, ‖gradInvLapSymbol j k‖ ^ 2 * Fourier.modeEnergy v k) ≤
-      ((2 * π) ^ 2)⁻¹ * (eLpNorm v 2 dx).toReal ^ 2 := by
+      ((2 * π) ^ 2)⁻¹ * ‖v‖_{L[2]} ^ 2 := by
     rw [← hsum.tsum_eq, ← tsum_mul_left]
     refine (summable_sum fun j _ => hs_grad j).tsum_le_tsum (fun k => ?_)
       (hsum.summable.mul_left _)
     rw [← Finset.sum_mul, sum_norm_gradInvLapSymbol_sq]
     exact mul_le_mul_of_nonneg_right (frequencySquare_inv_le k) (Fourier.modeEnergy_nonneg v k)
   have h2 : (∑' k, ∑ l : Axis, ∑ j : Axis, ‖hessInvLapSymbol l j k‖ ^ 2 * Fourier.modeEnergy v k) ≤
-      1 * (eLpNorm v 2 dx).toReal ^ 2 := by
+      1 * ‖v‖_{L[2]} ^ 2 := by
     rw [← hsum.tsum_eq, ← tsum_mul_left]
     refine (summable_sum fun l _ => summable_sum fun j _ => hs_hess l j).tsum_le_tsum
       (fun k => ?_) (hsum.summable.mul_left _)
@@ -563,8 +579,8 @@ theorem invLapGrad_H1_le {v : Slice} (hv : MemLp v 2 dx) :
 /-! ### 3. Frequency-Cube Tail Identity, `L⁶` Approximation of `∇𝒢`, and Uniform Convergence -/
 
 theorem project_sub_self_sq (n : ℕ) {v : Slice} (hv : MemLp v 2 dx) :
-    (eLpNorm (Regularity.project n v - v) 2 dx).toReal ^ 2 =
-      (eLpNorm v 2 dx).toReal ^ 2 - Regularity.squareMass n v := by
+    ‖Regularity.project n v - v‖_{L[2]} ^ 2 =
+      ‖v‖_{L[2]} ^ 2 - Regularity.squareMass n v := by
   have hp : MemLp (Regularity.project n v) 2 dx :=
     (Regularity.smooth_project n v).memLp 2
   have hdiff : MemLp (Regularity.project n v - v) (ENNReal.ofReal 2) dx := by
@@ -636,8 +652,8 @@ private theorem tail_multiplier_le_project_sub {M : (Axis → ℤ) → ℂ}
   exact le_of_pow_le_pow_left₀ (by decide) ENNReal.toReal_nonneg hsq
 
 theorem invLapGrad_L6_sub_le (n : ℕ) (j : Axis) {v : Slice} (hv : MemLp v 2 dx) :
-    (eLpNorm (Fourier.partialSlice j (invLapCube n v) - invLapGrad j v) 6 dx).toReal ≤
-      7 * (eLpNorm (Regularity.project n v - v) 2 dx).toReal := by
+    ‖Fourier.partialSlice j (invLapCube n v) - invLapGrad j v‖_{L[6]} ≤
+      7 * ‖Regularity.project n v - v‖_{L[2]} := by
   let g_n := Fourier.partialSlice j (invLapCube n v)
   let h_n : Axis → Slice := fun l => Fourier.partialSlice l g_n
   have hg_smooth : Fourier.SmoothSlice g_n :=
@@ -681,8 +697,8 @@ theorem invLapGrad_L6_sub_le (n : ℕ) (j : Axis) {v : Slice} (hv : MemLp v 2 dx
   linarith
 
 theorem project_sub_le (n : ℕ) {v w : Slice} (hv : MemLp v 2 dx) (hw : MemLp w 2 dx) :
-    (eLpNorm (Regularity.project n v - Regularity.project n w) 2 dx).toReal ≤
-      (eLpNorm (v - w) 2 dx).toReal := by
+    ‖Regularity.project n v - Regularity.project n w‖_{L[2]} ≤
+      ‖v - w‖_{L[2]} := by
   have heq : Regularity.project n v - Regularity.project n w = Regularity.project n (v - w) :=
     ((Regularity.cube_finite n).vector_sub_integrable
       (hv.integrable (by norm_num)) (hw.integrable (by norm_num))).symm
@@ -708,7 +724,7 @@ private theorem tendsto_project_L2 {v : Slice} (hv : MemLp v 2 dx) :
 theorem tendstoUniformlyOn_project_L2 {K : Set ℝ} {u : Velocity}
     (hK : IsCompact K) (hu : Distribution.StrongOn dx K u 2) :
     TendstoUniformlyOn
-      (fun n t => (eLpNorm (Regularity.project n (u t) - u t) 2 dx).toReal) 0 atTop K := by
+      (fun n t => ‖Regularity.project n (u t) - u t‖_{L[2]}) 0 atTop K := by
   rw [Metric.tendstoUniformlyOn_iff]
   intro ε hε
   have hε₄ : 0 < ε / 4 := by positivity
@@ -871,14 +887,14 @@ private theorem continuousOn_eLpNorm_of_strongOn {J : Set ℝ} {u : Velocity} {p
 
 theorem continuousOn_eLpNorm_Icc {T : ℝ} {u : Velocity}
     (hw : ContinuousWeakThreeOn (Icc 0 T) u) {q : ℝ} (hq : 1 ≤ q) (hs : q < 3) :
-    ContinuousOn (fun t => (eLpNorm (u t) (ENNReal.ofReal q) dx).toReal) (Icc 0 T) :=
+    ContinuousOn (fun t => ‖u t‖_{L[ENNReal.ofReal q]}) (Icc 0 T) :=
   continuousOn_eLpNorm_of_strongOn
     (by simpa using ENNReal.ofReal_le_ofReal hq)
     (strongOn_of_continuousWeakThreeOn hw (zero_lt_one.trans_le hq) hs)
 
 private theorem exists_bound_Lq_Icc {T : ℝ} {u : Velocity}
     (hw : ContinuousWeakThreeOn (Icc 0 T) u) {q : ℝ} (hq : 1 ≤ q) (hs : q < 3) :
-    ∃ M : ℝ, 0 ≤ M ∧ ∀ t ∈ Icc 0 T, (eLpNorm (u t) (ENNReal.ofReal q) dx).toReal ≤ M := by
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ t ∈ Icc 0 T, ‖u t‖_{L[ENNReal.ofReal q]} ≤ M := by
   obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (continuousOn_eLpNorm_Icc hw hq hs)
   exact ⟨max M 0, le_max_right _ _, fun t ht =>
@@ -886,14 +902,14 @@ private theorem exists_bound_Lq_Icc {T : ℝ} {u : Velocity}
 
 theorem exists_bound_L2_Icc {T : ℝ} {u : Velocity}
     (hw : ContinuousWeakThreeOn (Icc 0 T) u) :
-    ∃ M₂ : ℝ, 0 ≤ M₂ ∧ ∀ t ∈ Icc 0 T, (eLpNorm (u t) 2 dx).toReal ≤ M₂ := by
+    ∃ M₂ : ℝ, 0 ≤ M₂ ∧ ∀ t ∈ Icc 0 T, ‖u t‖_{L[2]} ≤ M₂ := by
   simpa only [ENNReal.ofReal_ofNat] using
     exists_bound_Lq_Icc hw (q := 2) (by norm_num) (by norm_num)
 
 theorem exists_bound_L12_5_Icc {T : ℝ} {u : Velocity}
     (hw : ContinuousWeakThreeOn (Icc 0 T) u) :
     ∃ M₁₂ : ℝ, 0 ≤ M₁₂ ∧
-      ∀ t ∈ Icc 0 T, (eLpNorm (u t) (ENNReal.ofReal (12 / 5)) dx).toReal ≤ M₁₂ :=
+      ∀ t ∈ Icc 0 T, ‖u t‖_{L[ENNReal.ofReal (12 / 5)]} ≤ M₁₂ :=
   exists_bound_Lq_Icc hw (by norm_num) (by norm_num)
 
 /-! ### 2. Pairing Continuity and Slicewise Incompressibility on `[0, T]` -/
@@ -954,6 +970,64 @@ private theorem continuousOn_pair {J : Set ℝ} {u : Velocity}
     continuousOn_scalar_pair h1 (hw i) i).congr fun t ht =>
     Regularity.pair_sum ((h1.1 t ht).integrable le_rfl) hw
 
+/-- Pointwise bilinear difference estimate for the quadratic convective flux `f_j f - g_j g`. -/
+private theorem norm_flux_sub_le (f g : Slice) (j : Axis) (x : Torus) :
+    ‖(Regularity.flux f j - Regularity.flux g j) x‖ ≤
+      ‖(f - g) x‖ * ‖f x‖ + ‖(f - g) x‖ * ‖g x‖ := by
+  have hid : (Regularity.flux f j - Regularity.flux g j) x =
+      (f x j - g x j) • f x + g x j • (f x - g x) := by
+    ext i
+    change f x j * f x i - g x j * g x i = (f x j - g x j) * f x i + g x j * (f x i - g x i)
+    ring
+  rw [hid]
+  refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+  · rw [norm_smul]
+    exact mul_le_mul_of_nonneg_right (PiLp.norm_apply_le ((f - g) x) j) (norm_nonneg _)
+  · rw [norm_smul, mul_comm]
+    exact mul_le_mul_of_nonneg_left (PiLp.norm_apply_le (g x) j) (norm_nonneg _)
+
+/-- Stability of the smooth convective flux pairing under `L²` perturbations. -/
+private theorem abs_pair_flux_sub_le {f g w : Slice} {C : ℝ} (hC₀ : 0 ≤ C)
+    (hf : MemLp f 2 dx) (hg : MemLp g 2 dx) (hw : Fourier.SmoothSlice w)
+    (hwC : ∀ x, ‖w x‖ ≤ C) (j : Axis) :
+    |Regularity.pair (Regularity.flux f j) w - Regularity.pair (Regularity.flux g j) w| ≤
+      C * ‖f - g‖_{L[2]} * (‖f‖_{L[2]} + ‖g‖_{L[2]}) := by
+  have hf2 : MemLp f (ENNReal.ofReal (2 * 1)) dx := by
+    simpa only [mul_one, ENNReal.ofReal_ofNat] using hf
+  have hg2 : MemLp g (ENNReal.ofReal (2 * 1)) dx := by
+    simpa only [mul_one, ENNReal.ofReal_ofNat] using hg
+  have hff : Integrable (Regularity.flux f j) dx := by
+    simpa only [ENNReal.ofReal_one] using
+      (Regularity.flux_mem zero_lt_one hf2 j).integrable (by norm_num)
+  have hfg : Integrable (Regularity.flux g j) dx := by
+    simpa only [ENNReal.ofReal_one] using
+      (Regularity.flux_mem zero_lt_one hg2 j).integrable (by norm_num)
+  have hsub2 : MemLp (f - g) 2 dx := hf.sub hg
+  have hint1 : Integrable (fun x => ‖(f - g) x‖ * ‖f x‖) dx := hsub2.norm.integrable_mul hf.norm
+  have hint2 : Integrable (fun x => ‖(f - g) x‖ * ‖g x‖) dx := hsub2.norm.integrable_mul hg.norm
+  rw [← Regularity.pair_sub hff hfg hw, Regularity.pair, ← Real.norm_eq_abs]
+  have hpt : ∀ x, ‖⟪(Regularity.flux f j - Regularity.flux g j) x, w x⟫‖ ≤
+      C * (‖(f - g) x‖ * ‖f x‖ + ‖(f - g) x‖ * ‖g x‖) := fun x =>
+    calc
+      ‖⟪(Regularity.flux f j - Regularity.flux g j) x, w x⟫‖
+        ≤ ‖(Regularity.flux f j - Regularity.flux g j) x‖ * ‖w x‖ := norm_inner_le_norm _ _
+      _ ≤ (‖(f - g) x‖ * ‖f x‖ + ‖(f - g) x‖ * ‖g x‖) * C := by
+          gcongr
+          · exact norm_flux_sub_le f g j x
+          · exact hwC x
+      _ = C * (‖(f - g) x‖ * ‖f x‖ + ‖(f - g) x‖ * ‖g x‖) := mul_comm _ _
+  calc
+    ‖∫𝕋 x, ⟪(Regularity.flux f j - Regularity.flux g j) x, w x⟫‖
+      ≤ ∫𝕋 x, C * (‖(f - g) x‖ * ‖f x‖ + ‖(f - g) x‖ * ‖g x‖) :=
+        norm_integral_le_of_norm_le ((hint1.add hint2).const_mul C) (ae_of_all _ hpt)
+    _ = C * ((∫𝕋 x, ‖(f - g) x‖ * ‖f x‖) + ∫𝕋 x, ‖(f - g) x‖ * ‖g x‖) := by
+        rw [integral_const_mul, integral_add hint1 hint2]
+    _ ≤ C * (‖f - g‖_{L[2]} * ‖f‖_{L[2]} + ‖f - g‖_{L[2]} * ‖g‖_{L[2]}) := by
+        gcongr
+        · exact integral_norm_mul_le_eLpNorm_two hsub2 hf
+        · exact integral_norm_mul_le_eLpNorm_two hsub2 hg
+    _ = C * ‖f - g‖_{L[2]} * (‖f‖_{L[2]} + ‖g‖_{L[2]}) := by ring
+
 private theorem continuousOn_flux_pair {J : Set ℝ} {u : Velocity}
     (h2 : Distribution.StrongOn dx J u 2) {w : Slice} (hw : Fourier.SmoothSlice w) (j : Axis) :
     ContinuousOn (fun t => Regularity.pair (Regularity.flux (u t) j) w) J := by
@@ -963,72 +1037,16 @@ private theorem continuousOn_flux_pair {J : Set ℝ} {u : Velocity}
   intro t ht
   rw [ContinuousWithinAt, Metric.tendsto_nhds]
   intro ε hε
-  have hdiff_lim : Tendsto (fun s => (eLpNorm (u s - u t) 2 dx).toReal) (𝓝[J] t) (𝓝 0) := by
+  have hdiff_lim : Tendsto (fun s => ‖u s - u t‖_{L[2]}) (𝓝[J] t) (𝓝 0) := by
     simpa only [Function.comp_def, ENNReal.toReal_zero] using
       (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (h2.2 t ht)
-  have hprod_lim : Tendsto (fun s => C * (eLpNorm (u s - u t) 2 dx).toReal *
-      ((eLpNorm (u s) 2 dx).toReal + (eLpNorm (u t) 2 dx).toReal)) (𝓝[J] t) (𝓝 0) := by
+  have hprod_lim : Tendsto (fun s => C * ‖u s - u t‖_{L[2]} *
+      (‖u s‖_{L[2]} + ‖u t‖_{L[2]})) (𝓝[J] t) (𝓝 0) := by
     simpa only [mul_zero, zero_mul] using
       (hdiff_lim.const_mul C).mul (Tendsto.add (hnorm_cont t ht) tendsto_const_nhds)
   filter_upwards [self_mem_nhdsWithin, hprod_lim.eventually (gt_mem_nhds hε)] with s hsJ hst
-  have hus : MemLp (u s) (ENNReal.ofReal (2 * 1)) dx := by
-    simpa only [mul_one, ENNReal.ofReal_ofNat] using h2.1 s hsJ
-  have hut : MemLp (u t) (ENNReal.ofReal (2 * 1)) dx := by
-    simpa only [mul_one, ENNReal.ofReal_ofNat] using h2.1 t ht
-  have hfs : Integrable (Regularity.flux (u s) j) dx := by
-    simpa only [ENNReal.ofReal_one] using
-      (Regularity.flux_mem zero_lt_one hus j).integrable (by norm_num)
-  have hft : Integrable (Regularity.flux (u t) j) dx := by
-    simpa only [ENNReal.ofReal_one] using
-      (Regularity.flux_mem zero_lt_one hut j).integrable (by norm_num)
-  rw [Real.dist_eq, ← Regularity.pair_sub hfs hft hw]
-  unfold Regularity.pair
-  rw [← Real.norm_eq_abs]
-  have hsub2 : MemLp (u s - u t) 2 dx := (h2.1 s hsJ).sub (h2.1 t ht)
-  have hcs1 : (∫ x, ‖(u s - u t) x‖ * ‖u s x‖ ∂dx) ≤
-      (eLpNorm (u s - u t) 2 dx).toReal * (eLpNorm (u s) 2 dx).toReal :=
-    integral_norm_mul_le_eLpNorm_two hsub2 (h2.1 s hsJ)
-  have hcs2 : (∫ x, ‖(u s - u t) x‖ * ‖u t x‖ ∂dx) ≤
-      (eLpNorm (u s - u t) 2 dx).toReal * (eLpNorm (u t) 2 dx).toReal :=
-    integral_norm_mul_le_eLpNorm_two hsub2 (h2.1 t ht)
-  have hint1 : Integrable (fun x => ‖(u s - u t) x‖ * ‖u s x‖) dx :=
-    hsub2.norm.integrable_mul (h2.1 s hsJ).norm
-  have hint2 : Integrable (fun x => ‖(u s - u t) x‖ * ‖u t x‖) dx :=
-    hsub2.norm.integrable_mul (h2.1 t ht).norm
-  have hpt : ∀ x, ‖⟪(Regularity.flux (u s) j - Regularity.flux (u t) j) x, w x⟫‖ ≤
-      C * (‖(u s - u t) x‖ * ‖u s x‖ + ‖(u s - u t) x‖ * ‖u t x‖) := by
-    intro x
-    refine (norm_inner_le_norm _ _).trans ?_
-    rw [mul_comm]
-    refine mul_le_mul (hC x (mem_univ x)) ?_ (norm_nonneg _) hC₀
-    have hid : (Regularity.flux (u s) j - Regularity.flux (u t) j) x =
-        (u s x j - u t x j) • u s x + u t x j • (u s x - u t x) := by
-      ext i
-      change u s x j * u s x i - u t x j * u t x i =
-        (u s x j - u t x j) * u s x i + u t x j * (u s x i - u t x i)
-      ring
-    rw [hid]
-    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-    · rw [norm_smul]
-      exact mul_le_mul_of_nonneg_right (PiLp.norm_apply_le ((u s - u t) x) j) (norm_nonneg _)
-    · rw [norm_smul, mul_comm]
-      exact mul_le_mul_of_nonneg_left (PiLp.norm_apply_le (u t x) j) (norm_nonneg _)
-  have hint12 : Integrable
-      (fun x => ‖(u s - u t) x‖ * ‖u s x‖ + ‖(u s - u t) x‖ * ‖u t x‖) dx :=
-    hint1.add hint2
-  have hbound : ‖∫ x, ⟪(Regularity.flux (u s) j - Regularity.flux (u t) j) x, w x⟫ ∂dx‖ ≤
-      C * (eLpNorm (u s - u t) 2 dx).toReal *
-        ((eLpNorm (u s) 2 dx).toReal + (eLpNorm (u t) 2 dx).toReal) := by
-    refine (norm_integral_le_of_norm_le (hint12.const_mul C)
-      (ae_of_all _ hpt)).trans ?_
-    rw [integral_const_mul, integral_add hint1 hint2]
-    calc
-      C * ((∫ x, ‖(u s - u t) x‖ * ‖u s x‖ ∂dx) + ∫ x, ‖(u s - u t) x‖ * ‖u t x‖ ∂dx) ≤
-          C * ((eLpNorm (u s - u t) 2 dx).toReal * (eLpNorm (u s) 2 dx).toReal +
-            (eLpNorm (u s - u t) 2 dx).toReal * (eLpNorm (u t) 2 dx).toReal) :=
-        mul_le_mul_of_nonneg_left (add_le_add hcs1 hcs2) hC₀
-      _ = _ := by ring
-  exact hbound.trans_lt hst
+  rw [Real.dist_eq]
+  exact (abs_pair_flux_sub_le hC₀ (h2.1 s hsJ) (h2.1 t ht) hw (fun x => hC x (mem_univ x)) j).trans_lt hst
 
 private theorem continuousOn_directionalPair_sum {J : Set ℝ} {u : Velocity}
     (h2 : Distribution.StrongOn dx J u 2) {w : Slice} (hw : Fourier.SmoothSlice w) :
@@ -1165,6 +1183,152 @@ private theorem test_vector_on {I K : Set ℝ} {ψ : ℝ → ℝ} {w : Slice}
   ⟨(hψ.comp contDiff_fst).smul (hw.contDiff.comp contDiff_snd),
     K, hK, hKI, fun t ht x => by simp [hψ0 t ht]⟩
 
+/-- Uniform sup-norm preservation for temporal bump mollification. -/
+private theorem norm_bumpSeq_conv_le (n : ℕ) {F : ℝ → ℝ} {M : ℝ}
+    (hM : ∀ r, ‖F r‖ ≤ M) (x : ℝ) :
+    ‖((Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] F) x‖ ≤ M := by
+  have hψ_avg := Regularity.bump_average (Regularity.bumpSeq n) x
+  have hψ_int : Integrable (fun y => (Regularity.bumpSeq n).normed volume (x - y)) volume :=
+    hψ_avg.1.continuous.integrable_of_hasCompactSupport hψ_avg.2.1
+  rw [Regularity.bump_value]
+  refine (norm_integral_le_of_norm_le (hψ_int.mul_const M) (ae_of_all _ fun y => ?_)).trans ?_
+  · rw [norm_mul, Real.norm_of_nonneg (hψ_avg.2.2.1 y)]
+    exact mul_le_mul_of_nonneg_left (hM y) (hψ_avg.2.2.1 y)
+  · rw [integral_mul_const, hψ_avg.2.2.2, one_mul]
+
+/-- Weak momentum pairing against a compactly supported time test `ψ` in `(0, T)`. -/
+private theorem compact_time_momentum_zero {T : ℝ} (hT : 0 < T) {u : Velocity}
+    (hu : SolvesOn (Ioo 0 T) u) (h2 : Distribution.StrongOn dx (Icc 0 T) u 2)
+    {w : Slice} (hw : Fourier.SmoothSlice w) (hd : Fourier.divergenceX w = 0)
+    {ψ : ℝ → ℝ} {K : Set ℝ} (hψ : ContDiff ℝ ∞ ψ) (hK : IsCompact K) (hK_sub : K ⊆ Ioo 0 T)
+    (hψ0 : ∀ y ∉ K, ψ y = 0) (hdψ0 : ∀ y ∉ K, deriv ψ y = 0) :
+    (∫ y, deriv ψ y * Regularity.pair (u (projIcc 0 T hT.le y)) w) +
+      (∫ y, ψ y * ∑ j : Axis, Regularity.directionalPair (u (projIcc 0 T hT.le y)) w j) = 0 := by
+  have h1 : Distribution.StrongOn dx (Icc 0 T) u 1 := strongOn_mono_exponent h2 (by norm_num)
+  let A_ext : ℝ → ℝ := fun r => Regularity.pair (u (projIcc 0 T hT.le r)) w
+  let B_ext : ℝ → ℝ := fun r => ∑ j : Axis, Regularity.directionalPair (u (projIcc 0 T hT.le r)) w j
+  have hA_ext : Continuous A_ext :=
+    (continuousOn_pair h1 hw).comp_continuous (continuous_subtype_val.comp continuous_projIcc)
+      fun r => (projIcc 0 T hT.le r).2
+  have hB_ext : Continuous B_ext :=
+    (continuousOn_directionalPair_sum h2 hw).comp_continuous
+      (continuous_subtype_val.comp continuous_projIcc) fun r => (projIcc 0 T hT.le r).2
+  obtain ⟨hi, hz⟩ := hu.momentum _ (test_vector_on hψ hK hK_sub hψ0 hw)
+    (Regularity.test_solenoidal ψ hw hd)
+  unfold timeSpace at hi hz
+  rw [integral_prod _ hi] at hz
+  have h_inner : ∀ y ∈ Ioo 0 T,
+      (∫𝕋 z, momentumPair u (fun s q => ψ s • w q) (y, z)) = deriv ψ y * A_ext y + ψ y * B_ext y := by
+    intro y hy
+    have hy_icc : y ∈ Icc 0 T := Ioo_subset_Icc_self hy
+    have huy2 : MemLp (u y) (ENNReal.ofReal (2 * 1)) dx := by
+      simpa only [mul_one, ENNReal.ofReal_ofNat] using h2.1 y hy_icc
+    have hflux (j : Axis) : Integrable (Regularity.flux (u y) j) dx := by
+      simpa only [ENNReal.ofReal_one] using
+        (Regularity.flux_mem zero_lt_one huy2 j).integrable (by norm_num)
+    rw [momentum_integral_smooth hψ hw y ((h1.1 y hy_icc).integrable le_rfl) hflux]
+    simp only [A_ext, B_ext, projIcc_of_mem hT.le hy_icc]
+  rw [MeasureTheory.setIntegral_congr_fun measurableSet_Ioo h_inner] at hz
+  have hψ_cs : HasCompactSupport ψ :=
+    HasCompactSupport.of_support_subset_isCompact hK fun y hy => by by_contra h; exact hy (hψ0 y h)
+  have hdψ_cs : HasCompactSupport (deriv ψ) :=
+    HasCompactSupport.of_support_subset_isCompact hK fun y hy => by by_contra h; exact hy (hdψ0 y h)
+  have hdψA_int : Integrable (fun y => deriv ψ y * A_ext y) volume :=
+    ((hψ.continuous_deriv (by simp)).mul hA_ext).integrable_of_hasCompactSupport hdψ_cs.mul_right
+  have hψB_int : Integrable (fun y => ψ y * B_ext y) volume :=
+    (hψ.continuous.mul hB_ext).integrable_of_hasCompactSupport hψ_cs.mul_right
+  rwa [integral_add hdψA_int.integrableOn hψB_int.integrableOn,
+    MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero
+      (fun y hy => by rw [hdψ0 y (fun hk => hy (hK_sub hk)), zero_mul]),
+    MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero
+      (fun y hy => by rw [hψ0 y (fun hk => hy (hK_sub hk)), zero_mul])] at hz
+
+/-- Interior time derivative of the mollified solenoidal pairing via weak momentum testing. -/
+private theorem hasDerivAt_mollified_solenoidal_pair {T : ℝ} (hT : 0 < T) {u : Velocity}
+    (hu : SolvesOn (Ioo 0 T) u) (h2 : Distribution.StrongOn dx (Icc 0 T) u 2)
+    {w : Slice} (hw : Fourier.SmoothSlice w) (hd : Fourier.divergenceX w = 0)
+    (n : ℕ) {x : ℝ} (hx_lo : (Regularity.bumpSeq n).rOut < x)
+    (hx_hi : x + (Regularity.bumpSeq n).rOut < T) :
+    HasDerivAt
+      ((Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+        (fun r => Regularity.pair (u (projIcc 0 T hT.le r)) w))
+      (((Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+        (fun r => ∑ j : Axis, Regularity.directionalPair (u (projIcc 0 T hT.le r)) w j)) x)
+      x := by
+  have h1 : Distribution.StrongOn dx (Icc 0 T) u 1 := strongOn_mono_exponent h2 (by norm_num)
+  let A_ext : ℝ → ℝ := fun r => Regularity.pair (u (projIcc 0 T hT.le r)) w
+  let B_ext : ℝ → ℝ := fun r => ∑ j : Axis, Regularity.directionalPair (u (projIcc 0 T hT.le r)) w j
+  have hA_ext : Continuous A_ext :=
+    (continuousOn_pair h1 hw).comp_continuous (continuous_subtype_val.comp continuous_projIcc)
+      fun r => (projIcc 0 T hT.le r).2
+  let ψ : ℝ → ℝ := fun y => (Regularity.bumpSeq n).normed volume (x - y)
+  let K : Set ℝ := Icc (x - (Regularity.bumpSeq n).rOut) (x + (Regularity.bumpSeq n).rOut)
+  have hψ_avg : Regularity.average ψ := Regularity.bump_average (Regularity.bumpSeq n) x
+  have hK_sub : K ⊆ Ioo 0 T := fun y hy => ⟨by linarith [hy.1], by linarith [hy.2]⟩
+  have hψ0 : ∀ y ∉ K, ψ y = 0 := fun y hy =>
+    bumpSeq_normed_zero_of_abs_ge n <| not_lt.mp fun hlt =>
+      hy ⟨by linarith [(abs_lt.mp hlt).2], by linarith [(abs_lt.mp hlt).1]⟩
+  have hdψ0 : ∀ y ∉ K, deriv ψ y = 0 := fun y hy => by
+    have hev : ψ =ᶠ[𝓝 y] fun _ => (0 : ℝ) :=
+      (isClosed_Icc.isOpen_compl.eventually_mem hy).mono fun z hz => hψ0 z hz
+    rw [hev.deriv_eq, deriv_const]
+  have hmom := compact_time_momentum_zero hT hu h2 hw hd hψ_avg.1 isCompact_Icc hK_sub hψ0 hdψ0
+  have hderiv_eq : -(∫ y, deriv ψ y * A_ext y) =
+      ((Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] B_ext) x := by
+    rw [Regularity.bump_value]; linarith
+  simpa only [A_ext, ψ, hderiv_eq] using Regularity.bump_derivative (Regularity.bumpSeq n) hA_ext x
+
+/-- Integral evolution identity along a smooth solenoidal test on strictly interior subintervals. -/
+private theorem solenoidal_pair_evolution_Ioo {T : ℝ} (hT : 0 < T) {u : Velocity}
+    (hu : SolvesOn (Ioo 0 T) u) (h2 : Distribution.StrongOn dx (Icc 0 T) u 2)
+    {w : Slice} (hw : Fourier.SmoothSlice w) (hd : Fourier.divergenceX w = 0)
+    {a b : ℝ} (ha : 0 < a) (hab : a < b) (hbT : b < T) :
+    Regularity.pair (u b) w - Regularity.pair (u a) w =
+      ∫ r in a..b, ∑ j : Axis, Regularity.directionalPair (u r) w j := by
+  have h1 : Distribution.StrongOn dx (Icc 0 T) u 1 := strongOn_mono_exponent h2 (by norm_num)
+  let A_ext : ℝ → ℝ := fun r => Regularity.pair (u (projIcc 0 T hT.le r)) w
+  let B_ext : ℝ → ℝ := fun r => ∑ j : Axis, Regularity.directionalPair (u (projIcc 0 T hT.le r)) w j
+  have hA_ext : Continuous A_ext :=
+    (continuousOn_pair h1 hw).comp_continuous (continuous_subtype_val.comp continuous_projIcc)
+      fun r => (projIcc 0 T hT.le r).2
+  have hB_ext : Continuous B_ext :=
+    (continuousOn_directionalPair_sum h2 hw).comp_continuous
+      (continuous_subtype_val.comp continuous_projIcc) fun r => (projIcc 0 T hT.le r).2
+  obtain ⟨MB, hMB⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (continuousOn_directionalPair_sum h2 hw)
+  have hMB_all (r : ℝ) : ‖B_ext r‖ ≤ MB := hMB _ (projIcc 0 T hT.le r).2
+  let A_n (n : ℕ) := (Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A_ext
+  let B_n (n : ℕ) := (Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] B_ext
+  have hBn_cont (n : ℕ) : Continuous (B_n n) :=
+    ((Regularity.bumpSeq n).hasCompactSupport_normed.contDiff_convolution_left _
+      ((Regularity.bumpSeq n).contDiff_normed : ContDiff ℝ ∞ _) hB_ext.locallyIntegrable).continuous
+  have hrOut : Tendsto (fun n => (Regularity.bumpSeq n).rOut) atTop (𝓝 0) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat
+  have hev_ftc : ∀ᶠ n in atTop, (∫ x in a..b, B_n n x) = A_n n b - A_n n a := by
+    filter_upwards [hrOut.eventually (gt_mem_nhds (lt_min ha (sub_pos.mpr hbT)))] with n hn
+    refine intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x hx => ?_)
+      ((hBn_cont n).intervalIntegrable a b)
+    rw [uIcc_of_le hab.le] at hx
+    exact hasDerivAt_mollified_solenoidal_pair hT hu h2 hw hd n
+      (by linarith [hx.1, lt_of_lt_of_le hn (min_le_left _ _)])
+      (by linarith [hx.2, lt_of_lt_of_le hn (min_le_right _ _)])
+  have hlim_int : Tendsto (fun n => ∫ x in a..b, B_n n x) atTop (𝓝 (∫ x in a..b, B_ext x)) :=
+    intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ => MB)
+      (Eventually.of_forall fun n => (hBn_cont n).aestronglyMeasurable)
+      (Eventually.of_forall fun n => ae_of_all _ fun x _ => norm_bumpSeq_conv_le n hMB_all x)
+      intervalIntegrable_const (ae_of_all _ fun x _ => Regularity.tendsto_bump hB_ext x)
+  have hlim_sub : Tendsto (fun n => A_n n b - A_n n a) atTop (𝓝 (A_ext b - A_ext a)) :=
+    (Regularity.tendsto_bump hA_ext b).sub (Regularity.tendsto_bump hA_ext a)
+  have heq : (∫ x in a..b, B_ext x) = A_ext b - A_ext a :=
+    tendsto_nhds_unique hlim_int (hlim_sub.congr' (hev_ftc.mono fun _ h => h.symm))
+  have hB_int : (∫ r in a..b, B_ext r) = ∫ r in a..b, ∑ j : Axis, Regularity.directionalPair (u r) w j := by
+    refine intervalIntegral.integral_congr fun r hr => ?_
+    rw [uIcc_of_le hab.le] at hr
+    simp [B_ext, projIcc_of_mem hT.le ⟨ha.le.trans hr.1, hr.2.trans hbT.le⟩]
+  simp only [A_ext, projIcc_of_mem hT.le ⟨ha.le, (hab.trans hbT).le⟩,
+    projIcc_of_mem hT.le ⟨(ha.trans hab).le, hbT.le⟩, hB_int] at heq
+  exact heq.symm
+
 private theorem solenoidal_pair_evolution_of_strongOn {T : ℝ} (hT : 0 < T) {u : Velocity}
     (hu : SolvesOn (Ioo 0 T) u) (h2 : Distribution.StrongOn dx (Icc 0 T) u 2)
     {w : Slice} (hw : Fourier.SmoothSlice w) (hd : Fourier.divergenceX w = 0)
@@ -1174,140 +1338,31 @@ private theorem solenoidal_pair_evolution_of_strongOn {T : ℝ} (hT : 0 < T) {u 
   have h1 : Distribution.StrongOn dx (Icc 0 T) u 1 := strongOn_mono_exponent h2 (by norm_num)
   let A : ℝ → ℝ := fun r => Regularity.pair (u r) w
   let B : ℝ → ℝ := fun r => ∑ j : Axis, Regularity.directionalPair (u r) w j
-  have hA_cont : ContinuousOn A (Icc 0 T) := continuousOn_pair h1 hw
-  have hB_cont : ContinuousOn B (Icc 0 T) := continuousOn_directionalPair_sum h2 hw
-  let A_ext : ℝ → ℝ := fun r => A (projIcc 0 T hT.le r)
   let B_ext : ℝ → ℝ := fun r => B (projIcc 0 T hT.le r)
-  have hA_ext : Continuous A_ext :=
-    hA_cont.comp_continuous (continuous_subtype_val.comp continuous_projIcc)
-      fun r => (projIcc 0 T hT.le r).2
   have hB_ext : Continuous B_ext :=
-    hB_cont.comp_continuous (continuous_subtype_val.comp continuous_projIcc)
-      fun r => (projIcc 0 T hT.le r).2
-  obtain ⟨MB, hMB⟩ := isCompact_Icc.exists_bound_of_continuousOn hB_cont
-  have hMB_all (r : ℝ) : ‖B_ext r‖ ≤ MB := hMB _ (projIcc 0 T hT.le r).2
-  have h_open : ∀ {a b : ℝ}, 0 < a → a < b → b < T →
-      A b - A a = ∫ r in a..b, B r := by
-    intro a b ha hab hbT
-    let A_n (n : ℕ) : ℝ → ℝ :=
-      (Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A_ext
-    let B_n (n : ℕ) : ℝ → ℝ :=
-      (Regularity.bumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] B_ext
-    have hBn_cont (n : ℕ) : Continuous (B_n n) :=
-      ((Regularity.bumpSeq n).hasCompactSupport_normed.contDiff_convolution_left _
-        ((Regularity.bumpSeq n).contDiff_normed : ContDiff ℝ ∞ _) hB_ext.locallyIntegrable).continuous
-    have hrOut : Tendsto (fun n => (Regularity.bumpSeq n).rOut) atTop (𝓝 0) :=
-      tendsto_one_div_add_atTop_nhds_zero_nat
-    have hev_ftc : ∀ᶠ n in atTop, (∫ x in a..b, B_n n x) = A_n n b - A_n n a := by
-      filter_upwards [hrOut.eventually (gt_mem_nhds (lt_min ha (sub_pos.mpr hbT)))] with n hn
-      have hderiv : ∀ x ∈ uIcc a b, HasDerivAt (A_n n) (B_n n x) x := by
-        intro x hx
-        rw [uIcc_of_le hab.le] at hx
-        let rn := (Regularity.bumpSeq n).rOut
-        let ψ : ℝ → ℝ := fun y => (Regularity.bumpSeq n).normed volume (x - y)
-        let K : Set ℝ := Icc (x - rn) (x + rn)
-        have hψ_avg : Regularity.average ψ := Regularity.bump_average (Regularity.bumpSeq n) x
-        have hK_sub : K ⊆ Ioo 0 T := fun y hy =>
-          ⟨by linarith [hy.1, hx.1, lt_of_lt_of_le hn (min_le_left _ _)],
-           by linarith [hy.2, hx.2, lt_of_lt_of_le hn (min_le_right _ _)]⟩
-        have hψ0 : ∀ y ∉ K, ψ y = 0 := fun y hy =>
-          bumpSeq_normed_zero_of_abs_ge n <| not_lt.mp fun hlt =>
-            hy ⟨by linarith [(abs_lt.mp hlt).2], by linarith [(abs_lt.mp hlt).1]⟩
-        have hdψ0 : ∀ y ∉ K, deriv ψ y = 0 := fun y hy => by
-          have hev : ψ =ᶠ[𝓝 y] fun _ => (0 : ℝ) :=
-            (isClosed_Icc.isOpen_compl.eventually_mem hy).mono fun z hz => hψ0 z hz
-          rw [hev.deriv_eq, deriv_const]
-        obtain ⟨hi, hz⟩ := hu.momentum _
-          (test_vector_on hψ_avg.1 isCompact_Icc hK_sub hψ0 hw)
-          (Regularity.test_solenoidal ψ hw hd)
-        unfold timeSpace at hi hz
-        rw [integral_prod _ hi] at hz
-        have h_inner : ∀ y ∈ Ioo 0 T,
-            (∫ z, momentumPair u (fun s q => ψ s • w q) (y, z) ∂dx) =
-              deriv ψ y * A_ext y + ψ y * B_ext y := by
-          intro y hy
-          have hy_icc : y ∈ Icc 0 T := Ioo_subset_Icc_self hy
-          have huy2 : MemLp (u y) (ENNReal.ofReal (2 * 1)) dx := by
-            simpa only [mul_one, ENNReal.ofReal_ofNat] using h2.1 y hy_icc
-          have hflux (j : Axis) : Integrable (Regularity.flux (u y) j) dx := by
-            simpa only [ENNReal.ofReal_one] using
-              (Regularity.flux_mem zero_lt_one huy2 j).integrable (by norm_num)
-          rw [momentum_integral_smooth hψ_avg.1 hw y ((h1.1 y hy_icc).integrable le_rfl) hflux]
-          simp only [A_ext, B_ext, A, B, projIcc_of_mem hT.le hy_icc]
-        rw [MeasureTheory.setIntegral_congr_fun measurableSet_Ioo h_inner] at hz
-        have hdψ_cs : HasCompactSupport (deriv ψ) :=
-          HasCompactSupport.of_support_subset_isCompact isCompact_Icc
-            fun y hy => by by_contra hnot; exact hy (hdψ0 y hnot)
-        have hdψA_int : Integrable (fun y => deriv ψ y * A_ext y) volume :=
-          ((hψ_avg.1.continuous_deriv (by simp)).mul hA_ext).integrable_of_hasCompactSupport
-            hdψ_cs.mul_right
-        have hψB_int : Integrable (fun y => ψ y * B_ext y) volume :=
-          (hψ_avg.1.continuous.mul hB_ext).integrable_of_hasCompactSupport hψ_avg.2.1.mul_right
-        rw [integral_add hdψA_int.integrableOn hψB_int.integrableOn,
-          MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero
-            (fun y hy => by rw [hdψ0 y (fun hk => hy (hK_sub hk)), zero_mul]),
-          MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero
-            (fun y hy => by rw [hψ0 y (fun hk => hy (hK_sub hk)), zero_mul])] at hz
-        have hderiv_eq : -(∫ y, deriv ψ y * A_ext y) = B_n n x := by
-          rw [show B_n n x = ∫ y, ψ y * B_ext y from Regularity.bump_value _ _ _]
-          linarith
-        simpa only [A_n, ψ, hderiv_eq] using Regularity.bump_derivative (Regularity.bumpSeq n) hA_ext x
-      exact intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv ((hBn_cont n).intervalIntegrable a b)
-    have hBn_bound (n : ℕ) (x : ℝ) : ‖B_n n x‖ ≤ MB := by
-      have hψ_avg := Regularity.bump_average (Regularity.bumpSeq n) x
-      have hψ_int : Integrable (fun y => (Regularity.bumpSeq n).normed volume (x - y)) volume :=
-        hψ_avg.1.continuous.integrable_of_hasCompactSupport hψ_avg.2.1
-      rw [show B_n n x = ∫ y, (Regularity.bumpSeq n).normed volume (x - y) * B_ext y from
-        Regularity.bump_value _ _ _]
-      refine (norm_integral_le_of_norm_le (hψ_int.mul_const MB) (ae_of_all _ fun y => ?_)).trans ?_
-      · rw [norm_mul, Real.norm_of_nonneg (hψ_avg.2.2.1 y)]
-        exact mul_le_mul_of_nonneg_left (hMB_all y) (hψ_avg.2.2.1 y)
-      · rw [integral_mul_const, hψ_avg.2.2.2, one_mul]
-    have hlim_int : Tendsto (fun n => ∫ x in a..b, B_n n x) atTop (𝓝 (∫ x in a..b, B_ext x)) :=
-      intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ => MB)
-        (Eventually.of_forall fun n => (hBn_cont n).aestronglyMeasurable)
-        (Eventually.of_forall fun n => ae_of_all _ fun x _ => hBn_bound n x)
-        intervalIntegrable_const
-        (ae_of_all _ fun x _ => Regularity.tendsto_bump hB_ext x)
-    have hlim_sub : Tendsto (fun n => A_n n b - A_n n a) atTop (𝓝 (A_ext b - A_ext a)) :=
-      (Regularity.tendsto_bump hA_ext b).sub (Regularity.tendsto_bump hA_ext a)
-    have heq : (∫ x in a..b, B_ext x) = A_ext b - A_ext a :=
-      tendsto_nhds_unique hlim_int (hlim_sub.congr' (hev_ftc.mono fun _ h => h.symm))
-    have ha_icc : a ∈ Icc 0 T := ⟨ha.le, (hab.trans hbT).le⟩
-    have hb_icc : b ∈ Icc 0 T := ⟨(ha.trans hab).le, hbT.le⟩
-    have hB_int : (∫ r in a..b, B_ext r) = ∫ r in a..b, B r := by
-      refine intervalIntegral.integral_congr fun r hr => ?_
-      rw [uIcc_of_le hab.le] at hr
-      simp [B_ext, projIcc_of_mem hT.le ⟨ha.le.trans hr.1, hr.2.trans hbT.le⟩]
-    simp only [A_ext, projIcc_of_mem hT.le ha_icc, projIcc_of_mem hT.le hb_icc, hB_int] at heq
-    exact heq.symm
+    (continuousOn_directionalPair_sum h2 hw).comp_continuous
+      (continuous_subtype_val.comp continuous_projIcc) fun r => (projIcc 0 T hT.le r).2
   let t₀ : ℝ := T / 2
   have ht₀ : t₀ ∈ Ioo 0 T := ⟨half_pos hT, half_lt_self hT⟩
   let G : ℝ → ℝ := fun τ => ∫ r in t₀..τ, B_ext r
-  have hG_deriv (τ : ℝ) : HasDerivAt G (B_ext τ) τ :=
-    intervalIntegral.integral_hasDerivAt_right
-      (hB_ext.intervalIntegrable t₀ τ)
-      (hB_ext.stronglyMeasurableAtFilter volume (𝓝 τ))
-      hB_ext.continuousAt
-  have hG_cont : Continuous G := Differentiable.continuous fun τ => (hG_deriv τ).differentiableAt
+  have hG_cont : Continuous G := Differentiable.continuous fun τ =>
+    (intervalIntegral.integral_hasDerivAt_right (hB_ext.intervalIntegrable t₀ τ)
+      (hB_ext.stronglyMeasurableAtFilter volume (𝓝 τ)) hB_ext.continuousAt).differentiableAt
   have hAG_Ioo : EqOn (fun τ => A τ - A t₀) G (Ioo 0 T) := by
     intro τ hτ
     have hG_eq : G τ = ∫ r in t₀..τ, B r := by
       refine intervalIntegral.integral_congr fun r hr => ?_
-      have hr_icc : r ∈ Icc 0 T :=
-        uIcc_subset_Icc (Ioo_subset_Icc_self ht₀) (Ioo_subset_Icc_self hτ) hr
-      simp [B_ext, projIcc_of_mem hT.le hr_icc]
+      simp [B_ext, projIcc_of_mem hT.le
+        (uIcc_subset_Icc (Ioo_subset_Icc_self ht₀) (Ioo_subset_Icc_self hτ) hr)]
     rw [hG_eq]
     rcases lt_trichotomy t₀ τ with hlt | rfl | hgt
-    · exact h_open ht₀.1 hlt hτ.2
+    · exact solenoidal_pair_evolution_Ioo hT hu h2 hw hd ht₀.1 hlt hτ.2
     · simp
-    · have hrev := h_open hτ.1 hgt ht₀.2
-      rw [intervalIntegral.integral_symm]
-      linarith
+    · have hrev := solenoidal_pair_evolution_Ioo hT hu h2 hw hd hτ.1 hgt ht₀.2
+      rw [intervalIntegral.integral_symm]; linarith
   have hAG_Icc : EqOn (fun τ => A τ - A t₀) G (Icc 0 T) :=
-    eqOn_Icc_of_eqOn_Ioo hT (hA_cont.sub continuousOn_const) hG_cont.continuousOn hAG_Ioo
-  have hAt := hAG_Icc ht
-  have hAs := hAG_Icc hs
+    eqOn_Icc_of_eqOn_Ioo hT ((continuousOn_pair h1 hw).sub continuousOn_const)
+      hG_cont.continuousOn hAG_Ioo
   have hG_diff : G t - G s = ∫ r in s..t, B_ext r := by
     dsimp only [G]
     have hadj := intervalIntegral.integral_add_adjacent_intervals
@@ -1316,8 +1371,9 @@ private theorem solenoidal_pair_evolution_of_strongOn {T : ℝ} (hT : 0 < T) {u 
     linarith
   have hB_st : (∫ r in s..t, B_ext r) = ∫ r in s..t, B r := by
     refine intervalIntegral.integral_congr fun r hr => ?_
-    have hr_icc : r ∈ Icc 0 T := uIcc_subset_Icc hs ht hr
-    simp [B_ext, projIcc_of_mem hT.le hr_icc]
+    simp [B_ext, projIcc_of_mem hT.le (uIcc_subset_Icc hs ht hr)]
+  have hAt := hAG_Icc ht
+  have hAs := hAG_Icc hs
   dsimp only at hAt hAs
   linarith
 
@@ -1668,283 +1724,304 @@ private theorem laplacian_invLapCube_eq_neg_project (n : ℕ) {v : Slice}
   · rw [hsum_sq]
     simp [invLapSymbol, Regularity.cubeSymbol, ite_eq_right hk]
 
+/-- Leray-projected real/imaginary Fourier basis modes. -/
+private def lerayModeRe (k : Axis → ℤ) (i : Axis) : Slice :=
+  Fourier.leray (modeTestRe k i)
+
+private def lerayModeIm (k : Axis → ℤ) (i : Axis) : Slice :=
+  Fourier.leray (modeTestIm k i)
+
+/-- Solenoidal pairing against Leray-projected basis modes recovers each Fourier coefficient. -/
+private theorem pair_lerayMode_eq {T : ℝ} (hT : 0 < T) {u : Velocity}
+    (hu : SolvesOn (Ioo 0 T) u) (hw : ContinuousWeakThreeOn (Icc 0 T) u)
+    (h0 : AtRest (u 0)) {τ : ℝ} (hτ : τ ∈ Icc 0 T) (k : Axis → ℤ) (i : Axis) :
+    Regularity.pair (u τ) (lerayModeRe k i) = (Fourier.sliceCoeff (u τ) k i).re ∧
+      Regularity.pair (u τ) (lerayModeIm k i) = (Fourier.sliceCoeff (u τ) k i).im := by
+  have hτ_int : Integrable (u τ) dx := ((strongOn_one_Icc hw).1 τ hτ).integrable le_rfl
+  constructor
+  · rw [lerayModeRe, pair_leray_eq_pair hτ_int (integral_zero_Icc_of_atRest hT hu hw h0 hτ)
+      (fun ψ hψ => solenoidal_slice_Icc hT hu hw hτ hψ) (smooth_modeTestRe k i),
+      pair_modeTestRe hτ_int]
+  · rw [lerayModeIm, pair_leray_eq_pair hτ_int (integral_zero_Icc_of_atRest hT hu hw h0 hτ)
+      (fun ψ hψ => solenoidal_slice_Icc hT hu hw hτ hψ) (smooth_modeTestIm k i),
+      pair_modeTestIm hτ_int]
+
+/-- Finite-mode differentiation of `τ ↦ modeEnergy (u τ) k` on `[0, T]`. -/
+private theorem hasDerivWithinAt_modeEnergy {T : ℝ} (hT : 0 < T) {u : Velocity}
+    (hu : SolvesOn (Ioo 0 T) u) (hw : ContinuousWeakThreeOn (Icc 0 T) u)
+    (h0 : AtRest (u 0)) (k : Axis → ℤ) {r : ℝ} (hr : r ∈ Icc 0 T) :
+    HasDerivWithinAt (fun τ => Fourier.modeEnergy (u τ) k)
+      (∑ i : Axis,
+        (2 * (Fourier.sliceCoeff (u r) k i).re *
+            ∑ j : Axis, Regularity.directionalPair (u r) (lerayModeRe k i) j +
+          2 * (Fourier.sliceCoeff (u r) k i).im *
+            ∑ j : Axis, Regularity.directionalPair (u r) (lerayModeIm k i) j))
+      (Icc 0 T) r := by
+  have hd_re (i : Axis) :
+      HasDerivWithinAt (fun τ => Regularity.pair (u τ) (lerayModeRe k i) ^ 2)
+        (2 * (Fourier.sliceCoeff (u r) k i).re *
+          ∑ j : Axis, Regularity.directionalPair (u r) (lerayModeRe k i) j)
+        (Icc 0 T) r := by
+    have hd := (hasDerivWithinAt_solenoidal_pair (w := lerayModeRe k i) hT hu hw
+      (Fourier.smooth_leray (smooth_modeTestRe k i))
+      (Fourier.divergenceX_leray (smooth_modeTestRe k i)) hr).pow 2
+    rw [(pair_lerayMode_eq hT hu hw h0 hr k i).1] at hd
+    convert hd using 1; push_cast; ring
+  have hd_im (i : Axis) :
+      HasDerivWithinAt (fun τ => Regularity.pair (u τ) (lerayModeIm k i) ^ 2)
+        (2 * (Fourier.sliceCoeff (u r) k i).im *
+          ∑ j : Axis, Regularity.directionalPair (u r) (lerayModeIm k i) j)
+        (Icc 0 T) r := by
+    have hd := (hasDerivWithinAt_solenoidal_pair (w := lerayModeIm k i) hT hu hw
+      (Fourier.smooth_leray (smooth_modeTestIm k i))
+      (Fourier.divergenceX_leray (smooth_modeTestIm k i)) hr).pow 2
+    rw [(pair_lerayMode_eq hT hu hw h0 hr k i).2] at hd
+    convert hd using 1; push_cast; ring
+  have hsum := HasDerivWithinAt.fun_sum (u := Finset.univ) fun i _ => (hd_re i).add (hd_im i)
+  have hcongr : ∀ τ ∈ Icc 0 T, Fourier.modeEnergy (u τ) k =
+      ∑ i : Axis, (Regularity.pair (u τ) (lerayModeRe k i) ^ 2 +
+        Regularity.pair (u τ) (lerayModeIm k i) ^ 2) := fun τ hτ =>
+    Finset.sum_congr rfl fun i _ => by
+      have hp := pair_lerayMode_eq hT hu hw h0 hτ k i
+      rw [hp.1, hp.2, Complex.sq_norm, Complex.normSq_apply]; ring
+  exact hsum.congr hcongr (hcongr r hr)
+
+/-- Expansion of the solenoidal cube-truncated inverse Laplacian in Leray-projected modes. -/
+private theorem invLapCube_leray_expansion {T : ℝ} (hT : 0 < T) {u : Velocity}
+    (hu : SolvesOn (Ioo 0 T) u) (hw : ContinuousWeakThreeOn (Icc 0 T) u)
+    (n : ℕ) {r : ℝ} (hr : r ∈ Icc 0 T) :
+    invLapCube n (u r) =
+      ∑ k ∈ Fourier.frequencyCube n, (Fourier.frequencySquare k)⁻¹ •
+        ∑ i : Axis, ((Fourier.sliceCoeff (u r) k i).re • lerayModeRe k i +
+          (Fourier.sliceCoeff (u r) k i).im • lerayModeIm k i) := by
+  have hur_int : Integrable (u r) dx := ((strongOn_one_Icc hw).1 r hr).integrable le_rfl
+  have hGn_div : Fourier.divergenceX (invLapCube n (u r)) = 0 := by
+    refine Regularity.solenoidal_multiplier (invLap_finite n) hur_int fun b hb => ?_
+    unfold Regularity.pair
+    simp_rw [Regularity.inner_coords]
+    exact solenoidal_slice_Icc hT hu hw hr hb
+  have hGn_leray : Fourier.leray (invLapCube n (u r)) = invLapCube n (u r) :=
+    Fourier.leray_eq_self ((invLap_finite n).integral_vector_zero (invLapSymbol_zero n) (u r)) hGn_div
+  conv_lhs => rw [← hGn_leray, invLapCube_basis_expansion n (u r)]
+  have hinner_s (k : Axis → ℤ) (i : Axis) :
+      Fourier.SmoothSlice ((Fourier.sliceCoeff (u r) k i).re • modeTestRe k i +
+        (Fourier.sliceCoeff (u r) k i).im • modeTestIm k i) :=
+    ((smooth_modeTestRe k i).smul _).add ((smooth_modeTestIm k i).smul _)
+  have hsum_s (k : Axis → ℤ) :
+      Fourier.SmoothSlice (∑ i : Axis, ((Fourier.sliceCoeff (u r) k i).re • modeTestRe k i +
+        (Fourier.sliceCoeff (u r) k i).im • modeTestIm k i)) :=
+    Fourier.smoothSlice_sum Finset.univ fun i _ => hinner_s k i
+  rw [Fourier.leray_sum (Fourier.frequencyCube n) (fun k _ => (hsum_s k).smul _)]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Fourier.leray_smul (hsum_s k), Fourier.leray_sum Finset.univ (fun i _ => hinner_s k i)]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Fourier.leray_add ((smooth_modeTestRe k i).smul _) ((smooth_modeTestIm k i).smul _),
+    Fourier.leray_smul (smooth_modeTestRe k i), Fourier.leray_smul (smooth_modeTestIm k i)]
+  rfl
+
+/-- Bilinear recombination of modewise directional pairings into `∑_j directionalPair (u r) (invLapCube n (u r)) j`. -/
+private theorem directionalPair_invLapCube_eq {T : ℝ} (hT : 0 < T) {u : Velocity}
+    (hu : SolvesOn (Ioo 0 T) u) (hw : ContinuousWeakThreeOn (Icc 0 T) u)
+    (n : ℕ) {r : ℝ} (hr : r ∈ Icc 0 T) :
+    (1 / 2 : ℝ) * (∑ k ∈ Fourier.frequencyCube n, (Fourier.frequencySquare k)⁻¹ *
+      ∑ i : Axis, (2 * (Fourier.sliceCoeff (u r) k i).re *
+          (∑ j : Axis, Regularity.directionalPair (u r) (lerayModeRe k i) j) +
+        2 * (Fourier.sliceCoeff (u r) k i).im *
+          (∑ j : Axis, Regularity.directionalPair (u r) (lerayModeIm k i) j))) =
+      ∑ j : Axis, Regularity.directionalPair (u r) (invLapCube n (u r)) j := by
+  have hur_int : Integrable (u r) dx := ((strongOn_one_Icc hw).1 r hr).integrable le_rfl
+  have hur2 : MemLp (u r) (ENNReal.ofReal (2 * 1)) dx := by
+    simpa only [mul_one, ENNReal.ofReal_ofNat] using (strongOn_two_Icc hw).1 r hr
+  have hflux_int (j : Axis) : Integrable (Regularity.flux (u r) j) dx := by
+    simpa only [ENNReal.ofReal_one] using
+      (Regularity.flux_mem zero_lt_one hur2 j).integrable (by norm_num)
+  have hwre_s (k : Axis → ℤ) (i : Axis) : Fourier.SmoothSlice (lerayModeRe k i) :=
+    Fourier.smooth_leray (smooth_modeTestRe k i)
+  have hwim_s (k : Axis → ℤ) (i : Axis) : Fourier.SmoothSlice (lerayModeIm k i) :=
+    Fourier.smooth_leray (smooth_modeTestIm k i)
+  have hinner_w (k : Axis → ℤ) (i : Axis) :
+      Fourier.SmoothSlice ((Fourier.sliceCoeff (u r) k i).re • lerayModeRe k i +
+        (Fourier.sliceCoeff (u r) k i).im • lerayModeIm k i) :=
+    ((hwre_s k i).smul _).add ((hwim_s k i).smul _)
+  have hsum_w (k : Axis → ℤ) :
+      Fourier.SmoothSlice (∑ i : Axis, ((Fourier.sliceCoeff (u r) k i).re • lerayModeRe k i +
+        (Fourier.sliceCoeff (u r) k i).im • lerayModeIm k i)) :=
+    Fourier.smoothSlice_sum Finset.univ fun i _ => hinner_w k i
+  have hj_eq (j : Axis) : Regularity.directionalPair (u r) (invLapCube n (u r)) j =
+      ∑ k ∈ Fourier.frequencyCube n, (Fourier.frequencySquare k)⁻¹ *
+        ∑ i : Axis, ((Fourier.sliceCoeff (u r) k i).re *
+            Regularity.directionalPair (u r) (lerayModeRe k i) j +
+          (Fourier.sliceCoeff (u r) k i).im *
+            Regularity.directionalPair (u r) (lerayModeIm k i) j) := by
+    rw [invLapCube_leray_expansion hT hu hw n hr,
+      directionalPair_finsetSum_right (Fourier.frequencyCube n) hur_int (hflux_int j)
+        (fun k _ => (hsum_w k).smul _)]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [directionalPair_smul_right (hsum_w k),
+      directionalPair_finsetSum_right Finset.univ hur_int (hflux_int j) (fun i _ => hinner_w k i)]
+    congr 1
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [directionalPair_add_right hur_int (hflux_int j) ((hwre_s k i).smul _) ((hwim_s k i).smul _),
+      directionalPair_smul_right (hwre_s k i), directionalPair_smul_right (hwim_s k i)]
+  simp_rw [hj_eq]
+  rw [Finset.sum_comm (s := Finset.univ) (t := Fourier.frequencyCube n), Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [← Finset.mul_sum, ← mul_assoc, mul_comm (1 / 2 : ℝ), mul_assoc, Finset.mul_sum,
+    Finset.sum_comm (s := Finset.univ) (t := Finset.univ)]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+  ring
+
+/-- Viscous dissipation pairing against `Δ((-Δ)⁻¹ P_{≤ n} v)` recovers `-‖P_{≤ n} v‖_{L²}²`. -/
+private theorem viscous_pair_invLapCube (n : ℕ) {v : Slice}
+    (hv_int : Integrable v dx) (hv0 : Fourier.sliceCoeff v 0 = 0) :
+    (∑ j : Axis, Regularity.pair v
+      (Fourier.partialSlice j (Fourier.partialSlice j (invLapCube n v)))) =
+      -‖Regularity.project n v‖_{L[2]} ^ 2 := by
+  rw [← pair_finsetSum_right Finset.univ hv_int
+      (fun j _ => Fourier.smooth_partialSlice (Fourier.smooth_partialSlice (smooth_invLapCube n v) j) j),
+    laplacian_invLapCube_eq_neg_project n hv0,
+    ← neg_one_smul ℝ (Regularity.project n v),
+    pair_smul_right v (Regularity.project n v) (-1), neg_one_mul]
+  unfold Regularity.pair
+  rw [Regularity.mass_inner n hv_int, Regularity.project_L2,
+    Real.sq_sqrt (Regularity.squareMass_nonneg n v)]
+
 private theorem hasDerivWithinAt_negativeCubeEnergy {T : ℝ} (hT : 0 < T) {u : Velocity}
     (hu : SolvesOn (Ioo 0 T) u) (hw : ContinuousWeakThreeOn (Icc 0 T) u)
     (h0 : AtRest (u 0)) (n : ℕ) {r : ℝ} (hr : r ∈ Icc 0 T) :
     HasDerivWithinAt
       (fun τ => (1 / 2 : ℝ) * negativeCubeSq n (u τ))
-      (-(eLpNorm (Regularity.project n (u r)) 2 dx).toReal ^ 2 +
-        ∑ j : Axis, ∫ x, ⟪Regularity.flux (u r) j x,
-          Fourier.partialSlice j (invLapCube n (u r)) x⟫ ∂dx)
+      (-‖Regularity.project n (u r)‖_{L[2]} ^ 2 +
+        ∑ j : Axis, ∫𝕋 x, ⟪Regularity.flux (u r) j x,
+          Fourier.partialSlice j (invLapCube n (u r)) x⟫)
       (Icc 0 T) r := by
+  have hd_sum := (HasDerivWithinAt.fun_sum (u := Fourier.frequencyCube n) fun k _ =>
+    (hasDerivWithinAt_modeEnergy hT hu hw h0 k hr).const_mul
+      ((Fourier.frequencySquare k)⁻¹)).const_mul (1 / 2 : ℝ)
+  unfold negativeCubeSq
+  convert hd_sum using 1
+  symm
+  rw [directionalPair_invLapCube_eq hT hu hw n hr]
+  unfold Regularity.directionalPair
+  rw [Finset.sum_add_distrib,
+    viscous_pair_invLapCube n (((strongOn_one_Icc hw).1 r hr).integrable le_rfl)
+      (sliceCoeff_zero_Icc_of_atRest hT hu hw h0 hr)]
+  rfl
+
+/-- Time continuity of each individual Fourier mode energy on `[0, T]`. -/
+private theorem continuousOn_modeEnergy {T : ℝ} {u : Velocity}
+    (h1 : Distribution.StrongOn dx (Icc 0 T) u 1) (k : Axis → ℤ) :
+    ContinuousOn (fun r => Fourier.modeEnergy (u r) k) (Icc 0 T) := by
+  refine (continuousOn_finsetSum Finset.univ fun i _ =>
+    ((continuousOn_pair h1 (smooth_modeTestRe k i)).pow 2).add
+      ((continuousOn_pair h1 (smooth_modeTestIm k i)).pow 2)).congr fun r hr => ?_
+  have hr_int := (h1.1 r hr).integrable le_rfl
+  unfold Fourier.modeEnergy
+  refine Finset.sum_congr rfl fun i _ => ?_
+  dsimp only [Pi.add_apply, Pi.pow_apply]
+  rw [pair_modeTestRe hr_int, pair_modeTestIm hr_int, Complex.sq_norm, Complex.normSq_apply]
+  ring
+
+/-- Finite-mode bilinear expansion of the truncated convective pairing `⟨flux(v, j), ∂_j 𝒢_n v⟩`. -/
+private theorem pair_flux_partialSlice_invLapCube_expansion (n : ℕ) (j : Axis) {v : Slice}
+    (hv_int : Integrable v dx) (hflux_int : Integrable (Regularity.flux v j) dx) :
+    Regularity.pair (Regularity.flux v j) (Fourier.partialSlice j (invLapCube n v)) =
+      ∑ k ∈ Fourier.frequencyCube n, (Fourier.frequencySquare k)⁻¹ *
+        ∑ i : Axis,
+          (Regularity.pair v (modeTestRe k i) *
+              Regularity.pair (Regularity.flux v j) (Fourier.partialSlice j (modeTestRe k i)) +
+            Regularity.pair v (modeTestIm k i) *
+              Regularity.pair (Regularity.flux v j) (Fourier.partialSlice j (modeTestIm k i))) := by
+  have hinner_s (k : Axis → ℤ) (i : Axis) :
+      Fourier.SmoothSlice ((Fourier.sliceCoeff v k i).re • modeTestRe k i +
+        (Fourier.sliceCoeff v k i).im • modeTestIm k i) :=
+    ((smooth_modeTestRe k i).smul _).add ((smooth_modeTestIm k i).smul _)
+  have hsum_s (k : Axis → ℤ) :
+      Fourier.SmoothSlice (∑ i : Axis, ((Fourier.sliceCoeff v k i).re • modeTestRe k i +
+        (Fourier.sliceCoeff v k i).im • modeTestIm k i)) :=
+    Fourier.smoothSlice_sum Finset.univ fun i _ => hinner_s k i
+  rw [invLapCube_basis_expansion n v,
+    partialSlice_finsetSum (Fourier.frequencyCube n) (fun k _ => (hsum_s k).smul _) j,
+    pair_finsetSum_right (Fourier.frequencyCube n) hflux_int
+      (fun k _ => Fourier.smooth_partialSlice ((hsum_s k).smul _) j)]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Fourier.partialSlice_smul (hsum_s k) _ j, pair_smul_right (Regularity.flux v j) _ _,
+    partialSlice_finsetSum Finset.univ (fun i _ => hinner_s k i) j,
+    pair_finsetSum_right Finset.univ hflux_int
+      (fun i _ => Fourier.smooth_partialSlice (hinner_s k i) j)]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [partialSlice_add ((smooth_modeTestRe k i).smul _) ((smooth_modeTestIm k i).smul _) j,
+    pair_add_right hflux_int
+      (Fourier.smooth_partialSlice ((smooth_modeTestRe k i).smul _) j)
+      (Fourier.smooth_partialSlice ((smooth_modeTestIm k i).smul _) j),
+    Fourier.partialSlice_smul (smooth_modeTestRe k i) _ j,
+    Fourier.partialSlice_smul (smooth_modeTestIm k i) _ j,
+    pair_smul_right (Regularity.flux v j) (Fourier.partialSlice j (modeTestRe k i)),
+    pair_smul_right (Regularity.flux v j) (Fourier.partialSlice j (modeTestIm k i)),
+    pair_modeTestRe hv_int, pair_modeTestIm hv_int]
+
+/-- Time continuity of the finite-cube convective pairing sum on `[0, T]`. -/
+private theorem continuousOn_flux_invLapCube_term {T : ℝ} {u : Velocity}
+    (hw : ContinuousWeakThreeOn (Icc 0 T) u) (n : ℕ) :
+    ContinuousOn (fun r => ∑ j : Axis, ∫𝕋 x,
+      ⟪Regularity.flux (u r) j x, Fourier.partialSlice j (invLapCube n (u r)) x⟫) (Icc 0 T) := by
   have h1 := strongOn_one_Icc hw
   have h2 := strongOn_two_Icc hw
-  let wre (k : Axis → ℤ) (i : Axis) : Slice := Fourier.leray (modeTestRe k i)
-  let wim (k : Axis → ℤ) (i : Axis) : Slice := Fourier.leray (modeTestIm k i)
-  have hwre_s (k : Axis → ℤ) (i : Axis) : Fourier.SmoothSlice (wre k i) :=
-    Fourier.smooth_leray (smooth_modeTestRe k i)
-  have hwim_s (k : Axis → ℤ) (i : Axis) : Fourier.SmoothSlice (wim k i) :=
-    Fourier.smooth_leray (smooth_modeTestIm k i)
-  have hpair_re : ∀ τ ∈ Icc 0 T, ∀ k i,
-      Regularity.pair (u τ) (wre k i) = (Fourier.sliceCoeff (u τ) k i).re := by
-    intro τ hτ k i
-    have hτ_int : Integrable (u τ) dx := (h1.1 τ hτ).integrable le_rfl
-    rw [pair_leray_eq_pair hτ_int (integral_zero_Icc_of_atRest hT hu hw h0 hτ)
-      (fun ψ hψ => solenoidal_slice_Icc hT hu hw hτ hψ) (smooth_modeTestRe k i),
-      pair_modeTestRe hτ_int]
-  have hpair_im : ∀ τ ∈ Icc 0 T, ∀ k i,
-      Regularity.pair (u τ) (wim k i) = (Fourier.sliceCoeff (u τ) k i).im := by
-    intro τ hτ k i
-    have hτ_int : Integrable (u τ) dx := (h1.1 τ hτ).integrable le_rfl
-    rw [pair_leray_eq_pair hτ_int (integral_zero_Icc_of_atRest hT hu hw h0 hτ)
-      (fun ψ hψ => solenoidal_slice_Icc hT hu hw hτ hψ) (smooth_modeTestIm k i),
-      pair_modeTestIm hτ_int]
-  have hmode_eq : ∀ τ ∈ Icc 0 T, ∀ k,
-      Fourier.modeEnergy (u τ) k =
-        ∑ i : Axis, (Regularity.pair (u τ) (wre k i) ^ 2 +
-          Regularity.pair (u τ) (wim k i) ^ 2) := by
-    intro τ hτ k
-    unfold Fourier.modeEnergy
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hpair_re τ hτ k i, hpair_im τ hτ k i, Complex.sq_norm, Complex.normSq_apply]
-    ring
-  have hd_re (k : Axis → ℤ) (i : Axis) :
-      HasDerivWithinAt (fun τ => Regularity.pair (u τ) (wre k i) ^ 2)
-        (2 * (Fourier.sliceCoeff (u r) k i).re *
-          ∑ j : Axis, Regularity.directionalPair (u r) (wre k i) j)
-        (Icc 0 T) r := by
-    have hd1 := hasDerivWithinAt_solenoidal_pair hT hu hw (hwre_s k i)
-      (Fourier.divergenceX_leray (smooth_modeTestRe k i)) hr
-    have hd2 := hd1.pow 2
-    rw [hpair_re r hr k i] at hd2
-    convert hd2 using 1
-    push_cast
-    ring
-  have hd_im (k : Axis → ℤ) (i : Axis) :
-      HasDerivWithinAt (fun τ => Regularity.pair (u τ) (wim k i) ^ 2)
-        (2 * (Fourier.sliceCoeff (u r) k i).im *
-          ∑ j : Axis, Regularity.directionalPair (u r) (wim k i) j)
-        (Icc 0 T) r := by
-    have hd1 := hasDerivWithinAt_solenoidal_pair hT hu hw (hwim_s k i)
-      (Fourier.divergenceX_leray (smooth_modeTestIm k i)) hr
-    have hd2 := hd1.pow 2
-    rw [hpair_im r hr k i] at hd2
-    convert hd2 using 1
-    push_cast
-    ring
-  have hd_sum := (HasDerivWithinAt.fun_sum (u := Fourier.frequencyCube n) fun k _ =>
-    (HasDerivWithinAt.fun_sum (u := Finset.univ) fun i _ =>
-      (hd_re k i).add (hd_im k i)).const_mul ((Fourier.frequencySquare k)⁻¹)).const_mul (1 / 2 : ℝ)
-  have hfn_congr : ∀ τ ∈ Icc 0 T,
-      ((1 / 2 : ℝ) * negativeCubeSq n (u τ)) =
-      ((1 / 2 : ℝ) * ∑ k ∈ Fourier.frequencyCube n,
-        (Fourier.frequencySquare k)⁻¹ *
-          ∑ i : Axis, (Regularity.pair (u τ) (wre k i) ^ 2 +
-            Regularity.pair (u τ) (wim k i) ^ 2)) := by
-    intro τ hτ
-    unfold negativeCubeSq
-    congr 1
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [hmode_eq τ hτ k]
-  have hd_congr := hd_sum.congr hfn_congr (hfn_congr r hr)
-  convert hd_congr using 1
-  symm
-  have hur_int : Integrable (u r) dx := (h1.1 r hr).integrable le_rfl
-  have hur2 : MemLp (u r) (ENNReal.ofReal (2 * 1)) dx := by
+  refine continuousOn_finsetSum Finset.univ fun j _ => ?_
+  refine (continuousOn_finsetSum (Fourier.frequencyCube n) fun k _ =>
+    (continuousOn_const (c := (Fourier.frequencySquare k)⁻¹)).mul
+    (continuousOn_finsetSum Finset.univ fun i _ =>
+      ((continuousOn_pair h1 (smooth_modeTestRe k i)).mul
+        (continuousOn_flux_pair h2 (Fourier.smooth_partialSlice (smooth_modeTestRe k i) j) j)).add
+      ((continuousOn_pair h1 (smooth_modeTestIm k i)).mul
+        (continuousOn_flux_pair h2 (Fourier.smooth_partialSlice (smooth_modeTestIm k i) j) j)))).congr
+    fun r hr => ?_
+  have hr2 : MemLp (u r) (ENNReal.ofReal (2 * 1)) dx := by
     simpa only [mul_one, ENNReal.ofReal_ofNat] using h2.1 r hr
-  have hflux_int (j : Axis) : Integrable (Regularity.flux (u r) j) dx := by
+  have hflux_int : Integrable (Regularity.flux (u r) j) dx := by
     simpa only [ENNReal.ofReal_one] using
-      (Regularity.flux_mem zero_lt_one hur2 j).integrable (by norm_num)
-  let Gn : Slice := invLapCube n (u r)
-  have hGn_smooth : Fourier.SmoothSlice Gn := smooth_invLapCube n (u r)
-  have hGn_mean : (∫ x, Gn x ∂dx) = 0 :=
-    (invLap_finite n).integral_vector_zero (invLapSymbol_zero n) (u r)
-  have hGn_div : Fourier.divergenceX Gn = 0 := by
-    refine Regularity.solenoidal_multiplier (invLap_finite n) hur_int fun b hb => ?_
-    unfold Regularity.pair
-    simp_rw [Regularity.inner_coords]
-    exact solenoidal_slice_Icc hT hu hw hr hb
-  have hGn_leray : Fourier.leray Gn = Gn := Fourier.leray_eq_self hGn_mean hGn_div
-  have hW_eq : Gn =
-      ∑ k ∈ Fourier.frequencyCube n, (Fourier.frequencySquare k)⁻¹ •
-        ∑ i : Axis, ((Fourier.sliceCoeff (u r) k i).re • wre k i +
-          (Fourier.sliceCoeff (u r) k i).im • wim k i) := by
-    conv_lhs =>
-      rw [← hGn_leray]
-      dsimp only [Gn]
-      rw [invLapCube_basis_expansion n (u r)]
-    have hinner_smooth (k : Axis → ℤ) (i : Axis) :
-        Fourier.SmoothSlice ((Fourier.sliceCoeff (u r) k i).re • modeTestRe k i +
-          (Fourier.sliceCoeff (u r) k i).im • modeTestIm k i) :=
-      ((smooth_modeTestRe k i).smul _).add ((smooth_modeTestIm k i).smul _)
-    have hsum_smooth (k : Axis → ℤ) :
-        Fourier.SmoothSlice (∑ i : Axis, ((Fourier.sliceCoeff (u r) k i).re • modeTestRe k i +
-          (Fourier.sliceCoeff (u r) k i).im • modeTestIm k i)) :=
-      Fourier.smoothSlice_sum Finset.univ fun i _ => hinner_smooth k i
-    rw [Fourier.leray_sum (Fourier.frequencyCube n)
-      (fun k _ => (hsum_smooth k).smul _)]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Fourier.leray_smul (hsum_smooth k),
-      Fourier.leray_sum Finset.univ (fun i _ => hinner_smooth k i)]
-    congr 1
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Fourier.leray_add ((smooth_modeTestRe k i).smul _) ((smooth_modeTestIm k i).smul _),
-      Fourier.leray_smul (smooth_modeTestRe k i),
-      Fourier.leray_smul (smooth_modeTestIm k i)]
-  have hlin : (1 / 2 : ℝ) * (∑ k ∈ Fourier.frequencyCube n,
-      (Fourier.frequencySquare k)⁻¹ *
-        ∑ i : Axis, (2 * (Fourier.sliceCoeff (u r) k i).re *
-            (∑ j : Axis, Regularity.directionalPair (u r) (wre k i) j) +
-          2 * (Fourier.sliceCoeff (u r) k i).im *
-            (∑ j : Axis, Regularity.directionalPair (u r) (wim k i) j))) =
-      ∑ j : Axis, Regularity.directionalPair (u r) Gn j := by
-    have hinner_w (k : Axis → ℤ) (i : Axis) :
-        Fourier.SmoothSlice ((Fourier.sliceCoeff (u r) k i).re • wre k i +
-          (Fourier.sliceCoeff (u r) k i).im • wim k i) :=
-      ((hwre_s k i).smul _).add ((hwim_s k i).smul _)
-    have hsum_w (k : Axis → ℤ) :
-        Fourier.SmoothSlice (∑ i : Axis, ((Fourier.sliceCoeff (u r) k i).re • wre k i +
-          (Fourier.sliceCoeff (u r) k i).im • wim k i)) :=
-      Fourier.smoothSlice_sum Finset.univ fun i _ => hinner_w k i
-    have hj_eq (j : Axis) : Regularity.directionalPair (u r) Gn j =
-        ∑ k ∈ Fourier.frequencyCube n, (Fourier.frequencySquare k)⁻¹ *
-          ∑ i : Axis, ((Fourier.sliceCoeff (u r) k i).re *
-              Regularity.directionalPair (u r) (wre k i) j +
-            (Fourier.sliceCoeff (u r) k i).im *
-              Regularity.directionalPair (u r) (wim k i) j) := by
-      rw [hW_eq, directionalPair_finsetSum_right (Fourier.frequencyCube n) hur_int (hflux_int j)
-        (fun k _ => (hsum_w k).smul _)]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      rw [directionalPair_smul_right (hsum_w k),
-        directionalPair_finsetSum_right Finset.univ hur_int (hflux_int j)
-          (fun i _ => hinner_w k i)]
-      congr 1
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [directionalPair_add_right hur_int (hflux_int j) ((hwre_s k i).smul _)
-          ((hwim_s k i).smul _),
-        directionalPair_smul_right (hwre_s k i),
-        directionalPair_smul_right (hwim_s k i)]
-    simp_rw [hj_eq]
-    rw [Finset.sum_comm (s := Finset.univ) (t := Fourier.frequencyCube n), Finset.mul_sum]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [← Finset.mul_sum, ← mul_assoc, mul_comm (1 / 2 : ℝ), mul_assoc, Finset.mul_sum,
-      Finset.sum_comm (s := Finset.univ) (t := Finset.univ)]
-    congr 1
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
-    ring
-  rw [hlin]
-  unfold Regularity.directionalPair
-  rw [Finset.sum_add_distrib]
-  congr 1
-  rw [← pair_finsetSum_right Finset.univ hur_int
-    (fun j _ => Fourier.smooth_partialSlice (Fourier.smooth_partialSlice hGn_smooth j) j)]
-  dsimp only [Gn]
-  rw [laplacian_invLapCube_eq_neg_project n (sliceCoeff_zero_Icc_of_atRest hT hu hw h0 hr),
-    ← neg_one_smul ℝ (Regularity.project n (u r)),
-    pair_smul_right (u r) (Regularity.project n (u r)) (-1),
-    neg_one_mul]
-  unfold Regularity.pair
-  rw [Regularity.mass_inner n hur_int, Regularity.project_L2,
-    Real.sq_sqrt (Regularity.squareMass_nonneg n (u r))]
+      (Regularity.flux_mem zero_lt_one hr2 j).integrable (by norm_num)
+  exact pair_flux_partialSlice_invLapCube_expansion n j ((h1.1 r hr).integrable le_rfl) hflux_int
 
 theorem truncated_negative_energy_identity {T : ℝ} (hT : 0 < T) {u : Velocity}
     (hu : SolvesOn (Ioo 0 T) u) (hw : ContinuousWeakThreeOn (Icc 0 T) u)
     (h0 : AtRest (u 0)) (n : ℕ) {s t : ℝ} (hs0 : 0 ≤ s) (hst : s ≤ t) (htT : t ≤ T) :
     (1 / 2 : ℝ) * negativeCubeSq n (u t) +
-      (∫ r in s..t, (eLpNorm (Regularity.project n (u r)) 2 dx).toReal ^ 2) =
+      (∫ r in s..t, ‖Regularity.project n (u r)‖_{L[2]} ^ 2) =
     (1 / 2 : ℝ) * negativeCubeSq n (u s) +
-      ∫ r in s..t, ∑ j : Axis, ∫ x,
+      ∫ r in s..t, ∑ j : Axis, ∫𝕋 x,
         ⟪Regularity.flux (u r) j x,
-          Fourier.partialSlice j (invLapCube n (u r)) x⟫ ∂dx := by
+          Fourier.partialSlice j (invLapCube n (u r)) x⟫ := by
   rcases hst.eq_or_lt with rfl | hlt
   · simp
   have h1 := strongOn_one_Icc hw
-  have h2 := strongOn_two_Icc hw
   let E : ℝ → ℝ := fun r => (1 / 2 : ℝ) * negativeCubeSq n (u r)
-  let D₁ : ℝ → ℝ := fun r => (eLpNorm (Regularity.project n (u r)) 2 dx).toReal ^ 2
-  let D₂ : ℝ → ℝ := fun r => ∑ j : Axis, ∫ x,
-    ⟪Regularity.flux (u r) j x,
-      Fourier.partialSlice j (invLapCube n (u r)) x⟫ ∂dx
-  have hmode_cont (k : Axis → ℤ) : ContinuousOn (fun r => Fourier.modeEnergy (u r) k) (Icc 0 T) := by
-    refine (continuousOn_finsetSum Finset.univ fun i _ =>
-      ((continuousOn_pair h1 (smooth_modeTestRe k i)).pow 2).add
-        ((continuousOn_pair h1 (smooth_modeTestIm k i)).pow 2)).congr fun r hr => ?_
-    have hr_int := (h1.1 r hr).integrable le_rfl
-    unfold Fourier.modeEnergy
-    refine Finset.sum_congr rfl fun i _ => ?_
-    dsimp only [Pi.add_apply, Pi.pow_apply]
-    rw [pair_modeTestRe hr_int, pair_modeTestIm hr_int, Complex.sq_norm, Complex.normSq_apply]
-    ring
+  let D₁ : ℝ → ℝ := fun r => ‖Regularity.project n (u r)‖_{L[2]} ^ 2
+  let D₂ : ℝ → ℝ := fun r => ∑ j : Axis, ∫𝕋 x,
+    ⟪Regularity.flux (u r) j x, Fourier.partialSlice j (invLapCube n (u r)) x⟫
   have hE_cont : ContinuousOn E (Icc 0 T) :=
     continuousOn_const.mul (continuousOn_finsetSum _ fun k _ =>
-      continuousOn_const.mul (hmode_cont k))
-  have hD₁_cont : ContinuousOn D₁ (Icc 0 T) := by
-    refine (continuousOn_finsetSum (Fourier.frequencyCube n) fun k _ => hmode_cont k).congr
-      fun r _ => ?_
-    dsimp only [D₁]
-    rw [Regularity.project_L2, Real.sq_sqrt (Regularity.squareMass_nonneg n (u r))]
-    rfl
-  have hD₂_cont : ContinuousOn D₂ (Icc 0 T) := by
-    refine continuousOn_finsetSum Finset.univ fun j _ => ?_
-    refine (continuousOn_finsetSum (Fourier.frequencyCube n) fun k _ =>
-      (continuousOn_const (c := (Fourier.frequencySquare k)⁻¹)).mul
-      (continuousOn_finsetSum Finset.univ fun i _ =>
-        ((continuousOn_pair h1 (smooth_modeTestRe k i)).mul
-          (continuousOn_flux_pair h2
-            (Fourier.smooth_partialSlice (smooth_modeTestRe k i) j) j)).add
-        ((continuousOn_pair h1 (smooth_modeTestIm k i)).mul
-          (continuousOn_flux_pair h2
-            (Fourier.smooth_partialSlice (smooth_modeTestIm k i) j) j)))).congr fun r hr => ?_
-    have hr_int := (h1.1 r hr).integrable le_rfl
-    have hr2 : MemLp (u r) (ENNReal.ofReal (2 * 1)) dx := by
-      simpa only [mul_one, ENNReal.ofReal_ofNat] using h2.1 r hr
-    have hflux_int : Integrable (Regularity.flux (u r) j) dx := by
-      simpa only [ENNReal.ofReal_one] using
-        (Regularity.flux_mem zero_lt_one hr2 j).integrable (by norm_num)
-    change Regularity.pair (Regularity.flux (u r) j)
-      (Fourier.partialSlice j (invLapCube n (u r))) = _
-    have hinner_s (k : Axis → ℤ) (i : Axis) :
-        Fourier.SmoothSlice ((Fourier.sliceCoeff (u r) k i).re • modeTestRe k i +
-          (Fourier.sliceCoeff (u r) k i).im • modeTestIm k i) :=
-      ((smooth_modeTestRe k i).smul _).add ((smooth_modeTestIm k i).smul _)
-    have hsum_s (k : Axis → ℤ) :
-        Fourier.SmoothSlice (∑ i : Axis, ((Fourier.sliceCoeff (u r) k i).re • modeTestRe k i +
-          (Fourier.sliceCoeff (u r) k i).im • modeTestIm k i)) :=
-      Fourier.smoothSlice_sum Finset.univ fun i _ => hinner_s k i
-    rw [invLapCube_basis_expansion n (u r),
-      partialSlice_finsetSum (Fourier.frequencyCube n) (fun k _ => (hsum_s k).smul _) j,
-      pair_finsetSum_right (Fourier.frequencyCube n) hflux_int
-        (fun k _ => Fourier.smooth_partialSlice ((hsum_s k).smul _) j)]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    dsimp only [Pi.mul_apply, Pi.add_apply]
-    rw [Fourier.partialSlice_smul (hsum_s k) _ j,
-      pair_smul_right (Regularity.flux (u r) j) _ _,
-      partialSlice_finsetSum Finset.univ (fun i _ => hinner_s k i) j,
-      pair_finsetSum_right Finset.univ hflux_int
-        (fun i _ => Fourier.smooth_partialSlice (hinner_s k i) j)]
-    congr 1
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [partialSlice_add ((smooth_modeTestRe k i).smul _) ((smooth_modeTestIm k i).smul _) j,
-      pair_add_right hflux_int
-        (Fourier.smooth_partialSlice ((smooth_modeTestRe k i).smul _) j)
-        (Fourier.smooth_partialSlice ((smooth_modeTestIm k i).smul _) j),
-      Fourier.partialSlice_smul (smooth_modeTestRe k i) _ j,
-      Fourier.partialSlice_smul (smooth_modeTestIm k i) _ j,
-      pair_smul_right (Regularity.flux (u r) j) (Fourier.partialSlice j (modeTestRe k i)),
-      pair_smul_right (Regularity.flux (u r) j) (Fourier.partialSlice j (modeTestIm k i)),
-      pair_modeTestRe hr_int, pair_modeTestIm hr_int]
+      continuousOn_const.mul (continuousOn_modeEnergy h1 k))
+  have hD₁_cont : ContinuousOn D₁ (Icc 0 T) :=
+    (continuousOn_finsetSum (Fourier.frequencyCube n) fun k _ => continuousOn_modeEnergy h1 k).congr
+      fun r _ => by
+        dsimp only [D₁]
+        rw [Regularity.project_L2, Real.sq_sqrt (Regularity.squareMass_nonneg n (u r))]; rfl
   have hsub : uIcc s t ⊆ Icc 0 T :=
     uIcc_subset_Icc ⟨hs0, hlt.le.trans htT⟩ ⟨hs0.trans hlt.le, htT⟩
   have hD₁_int : IntervalIntegrable D₁ volume s t := (hD₁_cont.mono hsub).intervalIntegrable
-  have hD₂_int : IntervalIntegrable D₂ volume s t := (hD₂_cont.mono hsub).intervalIntegrable
+  have hD₂_int : IntervalIntegrable D₂ volume s t :=
+    ((continuousOn_flux_invLapCube_term hw n).mono hsub).intervalIntegrable
   have hftc : (∫ r in s..t, (-D₁ r + D₂ r)) = E t - E s := by
     refine intervalIntegral.integral_eq_sub_of_hasDeriv_right
       (hE_cont.mono hsub) (fun r hr => ?_) (hD₁_int.neg.add hD₂_int)
     rw [min_eq_left hlt.le, max_eq_right hlt.le] at hr
     have hr_icc : r ∈ Icc 0 T := ⟨hs0.trans hr.1.le, hr.2.le.trans htT⟩
-    have hnhds : Icc 0 T ∈ 𝓝 r :=
-      Icc_mem_nhds (lt_of_le_of_lt hs0 hr.1) (lt_of_lt_of_le hr.2 htT)
+    have hnhds : Icc 0 T ∈ 𝓝 r := Icc_mem_nhds (lt_of_le_of_lt hs0 hr.1) (lt_of_lt_of_le hr.2 htT)
     exact ((hasDerivWithinAt_negativeCubeEnergy hT hu hw h0 n hr_icc).hasDerivAt hnhds).hasDerivWithinAt
   change (∫ r in s..t, (-D₁) r + D₂ r) = E t - E s at hftc
   rw [intervalIntegral.integral_add hD₁_int.neg hD₂_int] at hftc

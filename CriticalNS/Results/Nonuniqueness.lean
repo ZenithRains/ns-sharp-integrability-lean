@@ -171,6 +171,67 @@ theorem Scheme.Iterates.superlevel_rate [Scale.Exponents] {w : ℕ → Velocity}
   have ha := Slow.tailCoefficient_pos γ₁_pos hK₀
   exact ⟨fun _ hH => (hh ha hH).1, fun _ hc => (hh hc (lt_add_one _)).2⟩
 
+@[instance_reducible]
+private def Scale.Exponents.ofRegimeIII (g₁ g₂ q : ℝ)
+    (hg₁ : 0 < g₁) (hg₁₂ : g₁ < g₂) (hg₂ : g₂ < 1 / 7)
+    (hq₀ : 0 < q) (hq₁ : q ≤ 1) : Scale.Exponents where
+  α := 2 / 3 + g₂ / 3
+  γ₁ := g₁
+  γ₂ := g₂
+  σ := 2 / 9
+  ρ_s := 53 / 126
+  shellDecay := q
+  half_lt_α := by linarith
+  α_le_commutator := le_rfl
+  γ₁_pos := hg₁
+  γ₁_lt_γ₂ := hg₁₂
+  three_γ₂_lt_two_σ := by linarith
+  cone_lt := by linarith
+  σ_lt_half := by norm_num
+  γ₂_add_three_σ_lt := by linarith
+  γ₁_add_two_ρ_s_lt := by linarith
+  quarter_lt_ρ_s := by norm_num
+  shellDecay_pos := hq₀
+  shellDecay_le_one := hq₁
+
+/-- Open Regime III symbolic exponent, radial-shell, and logarithmic-pace witness realizing any
+critical superlevel rate `a > 3 √91` (`γ₁ ↗ 1/7`, `K ↘ 13`, `shellDecay → 0⁺`). -/
+theorem Scale.Exponents.of_superlevel_rate {a : ℝ} (ha : 3 * √91 < a) :
+    ∃ (e : Scale.Exponents) (r K : ℝ),
+      8 + 4 * @Scale.shellExp e < r ∧ r + @Scale.shellExp e < K ∧
+      Slow.tailCoefficient (@Scale.γ₁ e) K = a := by
+  have h91 : (0 : ℝ) < 3 * √91 := by positivity
+  have ha_pos : 0 < a := lt_trans h91 ha
+  have hsq91 : (3 * √91) ^ 2 = 819 := by
+    rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 91)]; norm_num
+  have ha_sq : 91 < a ^ 2 / 9 := by
+    have h₁ : (3 * √91) ^ 2 < a ^ 2 := sq_lt_sq' (by linarith) ha
+    linarith
+  have h_lo : 13 / (a ^ 2 / 9) < 1 / 7 := by
+    rw [div_lt_div_iff₀ (by linarith) (by norm_num)]; linarith
+  let g₁ : ℝ := (13 / (a ^ 2 / 9) + 1 / 7) / 2
+  have hg₁_pos : 0 < g₁ := by
+    have : 0 < 13 / (a ^ 2 / 9) := div_pos (by norm_num) (by linarith)
+    unfold g₁; linarith
+  have hg₁_gt : 13 / (a ^ 2 / 9) < g₁ := by unfold g₁; linarith
+  let g₂ : ℝ := (g₁ + 1 / 7) / 2
+  let K : ℝ := g₁ * (a ^ 2 / 9)
+  have hK13 : 13 < K := by
+    have := (div_lt_iff₀ (by linarith : (0 : ℝ) < a ^ 2 / 9)).mp hg₁_gt
+    unfold K; linarith
+  let q : ℝ := min 1 ((K - 13) / 10)
+  let e : Scale.Exponents := Scale.Exponents.ofRegimeIII g₁ g₂ q hg₁_pos
+    (by unfold g₂ g₁; linarith) (by unfold g₂ g₁; linarith)
+    (lt_min zero_lt_one (by linarith)) (min_le_left _ _)
+  let r : ℝ := ((8 + 4 * @Scale.shellExp e) + (K - @Scale.shellExp e)) / 2
+  have hq_K : 13 + 5 * q < K := by have := min_le_right 1 ((K - 13) / 10); unfold q; linarith
+  have hse : @Scale.shellExp e = 1 + q := rfl
+  refine ⟨e, r, K, by unfold r; rw [hse]; linarith, by unfold r; rw [hse]; linarith, ?_⟩
+  change 3 * K / √(g₁ * K) = a
+  have hprod : g₁ * K = (g₁ * (a / 3)) ^ 2 := by unfold K; ring
+  rw [hprod, Real.sqrt_sq (by positivity : 0 ≤ g₁ * (a / 3))]
+  unfold K; field_simp [hg₁_pos.ne', ha_pos.ne']; ring
+
 /-! **Parametric Critical Superlevel Realization Theorem**:
 every critical logarithmic superlevel rate `a > 3 √91` (`= inf 3 √(K / γ₁)` over the 6-parameter
 Regime III exponent and radial-shell cone `(α, γ₁, γ₂, σ, ρ_s, shellDecay)` with `γ₁ < 1/7` and
@@ -182,68 +243,8 @@ theorem exists_localized_superlevel_rate (hE : LipEnergy E) (x₀ : Torus)
     ∃ u : Velocity, Profile E u ∧
       (∀ t, curlSupport (u t) ⊆ closure {x | flatDist x x₀ < c * √(E t)}) ∧
       SuperlevelRate E u a := by
-  have h91_pos : (0 : ℝ) < √91 := Real.sqrt_pos.mpr (by norm_num)
-  have ha_pos : 0 < a := lt_trans (by positivity) ha
-  have hsq91 : (3 * √91) ^ 2 = 819 := by
-    rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 91)]
-    norm_num
-  have ha_sq : 91 < a ^ 2 / 9 := by
-    have h₁ : (3 * √91) ^ 2 < a ^ 2 := sq_lt_sq' (by linarith) ha
-    linarith [hsq91]
-  have h_lo : 13 / (a ^ 2 / 9) < 1 / 7 := by
-    rw [div_lt_div_iff₀ (by linarith) (by norm_num)]
-    linarith
-  let g₁ : ℝ := (13 / (a ^ 2 / 9) + 1 / 7) / 2
-  have hg₁_pos : 0 < g₁ := by
-    have : 0 < 13 / (a ^ 2 / 9) := div_pos (by norm_num) (by linarith)
-    unfold g₁; linarith
-  have hg₁_gt : 13 / (a ^ 2 / 9) < g₁ := by unfold g₁; linarith
-  have hg₁_lt : g₁ < 1 / 7 := by unfold g₁; linarith
-  let g₂ : ℝ := (g₁ + 1 / 7) / 2
-  have hg₂_gt : g₁ < g₂ := by unfold g₂; linarith
-  have hg₂_lt : g₂ < 1 / 7 := by unfold g₂; linarith
-  let K : ℝ := g₁ * (a ^ 2 / 9)
-  have hK13 : 13 < K := by
-    unfold K
-    have := (div_lt_iff₀ (by linarith : (0 : ℝ) < a ^ 2 / 9)).mp hg₁_gt
-    linarith
-  let q : ℝ := min 1 ((K - 13) / 10)
-  have hq_pos : 0 < q := lt_min zero_lt_one (by linarith)
-  have hq_le : q ≤ 1 := min_le_left _ _
-  have hq_K : 13 + 5 * q < K := by
-    have hq' : q ≤ (K - 13) / 10 := min_le_right _ _
-    linarith
-  let _ : Scale.Exponents := {
-    α := 2 / 3 + g₂ / 3
-    γ₁ := g₁
-    γ₂ := g₂
-    σ := 2 / 9
-    ρ_s := 53 / 126
-    shellDecay := q
-    half_lt_α := by linarith
-    α_le_commutator := le_rfl
-    γ₁_pos := hg₁_pos
-    γ₁_lt_γ₂ := hg₂_gt
-    three_γ₂_lt_two_σ := by linarith
-    cone_lt := by linarith
-    σ_lt_half := by norm_num
-    γ₂_add_three_σ_lt := by linarith
-    γ₁_add_two_ρ_s_lt := by linarith
-    quarter_lt_ρ_s := by norm_num
-    shellDecay_pos := hq_pos
-    shellDecay_le_one := hq_le
-  }
-  have hse : Scale.shellExp = 1 + q := rfl
-  let r : ℝ := ((8 + 4 * Scale.shellExp) + (K - Scale.shellExp)) / 2
-  have hr : 8 + 4 * Scale.shellExp < r := by unfold r; rw [hse]; linarith
-  have hK : r + Scale.shellExp < K := by unfold r; rw [hse]; linarith
-  have hcoeff : Slow.tailCoefficient γ₁ K = a := by
-    change 3 * K / √(g₁ * K) = a
-    have hprod : g₁ * K = (g₁ * (a / 3)) ^ 2 := by unfold K; ring
-    rw [hprod, Real.sqrt_sq (by positivity : 0 ≤ g₁ * (a / 3))]
-    unfold K
-    field_simp [hg₁_pos.ne', ha_pos.ne']
-    ring
+  obtain ⟨e, r, K, hr, hK, hcoeff⟩ := Scale.Exponents.of_superlevel_rate ha
+  let _ : Scale.Exponents := e
   obtain ⟨b, hb, hbc, hs⟩ := small_coefficient (1 + supEnergy E) c hc
   obtain ⟨N, hN, w, hw⟩ :=
     ((tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop K)).and
@@ -320,9 +321,7 @@ theorem uncountable_non_equimeasurable_solutions (hE : LipEnergy E) (x₀ : Toru
         SuperlevelRate E (u a) a.1) ∧
       ∀ a₁ a₂, a₁ ≠ a₂ → ∀ t, 0 < E t → superlevel (u a₁ t) ≠ superlevel (u a₂ t)) ∧
     ∀ t, 0 < E t → Cardinal.continuum ≤ Cardinal.mk (localizedDistributions E x₀ c t) := by
-  have h91 : (0 : ℝ) < 3 * √91 := by
-    have : (0 : ℝ) < √91 := Real.sqrt_pos.mpr (by norm_num)
-    positivity
+  have h91 : (0 : ℝ) < 3 * √91 := by positivity
   choose u hu_prof hu_loc hu_rate using
     fun (a : {a : ℝ // 3 * √91 < a}) => exists_localized_superlevel_rate hE x₀ hc a.2
   have hne : ∀ a₁ a₂ : {a : ℝ // 3 * √91 < a}, a₁ ≠ a₂ → ∀ t, 0 < E t →
@@ -335,12 +334,8 @@ theorem uncountable_non_equimeasurable_solutions (hE : LipEnergy E) (x₀ : Toru
   refine ⟨⟨u, fun a => ⟨hu_prof a, hu_loc a, hu_rate a⟩, hne⟩, fun t ht => ?_⟩
   let lo : ℝ := 4 * √91
   let hi : ℝ := 5 * √91
-  have hlo_gt : 3 * √91 < lo := by
-    have : (0 : ℝ) < √91 := Real.sqrt_pos.mpr (by norm_num)
-    unfold lo; linarith
-  have hlo_lt_hi : lo < hi := by
-    have : (0 : ℝ) < √91 := Real.sqrt_pos.mpr (by norm_num)
-    unfold lo hi; linarith
+  have hlo_gt : 3 * √91 < lo := by unfold lo; linarith
+  have hlo_lt_hi : lo < hi := by unfold lo hi; linarith
   let emb : ↥(Icc lo hi) → ↥(localizedDistributions E x₀ c t) := fun x =>
     ⟨superlevel (u ⟨x.1, lt_of_lt_of_le hlo_gt x.2.1⟩ t),
       u ⟨x.1, lt_of_lt_of_le hlo_gt x.2.1⟩,
@@ -372,10 +367,7 @@ theorem exists_quantitative_superlevel_bounds (E : ℝ → ℝ) (he : ∀ t, 0 �
       ∀ t, 0 < E t → ∃ r : ℕ → ℝ, Tendsto r atTop atTop ∧ ∀ j : ℕ, 0 < r j ∧
         Real.exp (c * logWeight (r j)) ≤ (r j) ^ 3 * superlevel (u t) (r j) := by
   obtain ⟨u, hu, _, hr⟩ := localized_with_superlevel_rate (.of_smooth he hs hc) 0 zero_lt_one
-  have h91 : (0 : ℝ) < 4 * √91 := by
-    have : (0 : ℝ) < √91 := Real.sqrt_pos.mpr (by norm_num)
-    positivity
-  exact ⟨u, hu, hr.bounds h91⟩
+  exact ⟨u, hu, hr.bounds (by positivity)⟩
 
 end
 
@@ -388,7 +380,7 @@ Translation orbits of nontrivial solutions, comparing `L²(𝕋³)` equivalence 
 section
 
 open MeasureTheory Set Filter CriticalNS.Fourier UnitAddTorus
-open scoped Topology ENNReal ContDiff
+open scoped CriticalNS Topology ENNReal ContDiff
 
 variable {f g : Slice} {E : ℝ → ℝ} {u : Velocity} {t : ℝ} {k : Axis → ℤ}
 
@@ -400,14 +392,14 @@ theorem Fourier.sliceCoeff_ae (h : f =ᵐ[dx] g) (k : Axis → ℤ) :
   filter_upwards [h] with x hx
   rw [hx]
 
-theorem Fourier.nonzero_mode (hf : MemLp f 2 dx) (hm : (∫ x, f x ∂dx) = 0)
-    (he : 0 < ∫ x, ‖f x‖^2 ∂dx) :
+theorem Fourier.nonzero_mode (hf : MemLp f 2 dx) (hm : (∫𝕋 x, f x) = 0)
+    (he : 0 < ∫𝕋 x, ‖f x‖ ^ 2) :
     ∃ k : Axis → ℤ, k ≠ 0 ∧ ∃ i : Axis, sliceCoeff f k i ≠ 0 := by
   by_contra! h
   have hz (i : Axis) : sliceCoeff f 0 i = 0 := by
     let P : Vec →L[ℝ] ℝ := EuclideanSpace.proj i
-    have hi : (∫ x, f x i ∂dx) = 0 := by
-      change (∫ x, P (f x) ∂dx) = 0
+    have hi : (∫𝕋 x, f x i) = 0 := by
+      change (∫𝕋 x, P (f x)) = 0
       rw [P.integral_comp_comm (hf.integrable (by norm_num)),hm,map_zero]
     rw [sliceCoeff,mFourierCoeff_zero_frequency,hi,Complex.ofReal_zero]
   have hs : modeEnergy f = 0 := by
@@ -442,8 +434,8 @@ theorem sliceCoeff_translatedL2 (hf : MemLp f 2 dx) (a : Torus) (k : Axis → �
   rw [sliceCoeff_ae (translatedL2_ae hf a)]
   exact mFourierCoeff_translate (fun x => (f x i : ℂ)) a k
 
-theorem continuum_le_translation_orbit (hf : MemLp f 2 dx) (hm : (∫ x, f x ∂dx) = 0)
-    (he : 0 < ∫ x, ‖f x‖^2 ∂dx) :
+theorem continuum_le_translation_orbit (hf : MemLp f 2 dx) (hm : (∫𝕋 x, f x) = 0)
+    (he : 0 < ∫𝕋 x, ‖f x‖ ^ 2) :
     Cardinal.continuum ≤ Cardinal.mk (range (translatedL2 f hf)) := by
   obtain ⟨k,hk,i,hi⟩ := nonzero_mode hf hm he
   obtain ⟨a,ha⟩ := exists_phase_ne_one hk
@@ -555,7 +547,7 @@ end
 section
 
 open MeasureTheory Set
-open scoped Real NNReal
+open scoped CriticalNS Real NNReal
 
 variable {E : ℝ → ℝ} {u : Velocity} {T c : ℝ} {K : ℝ≥0}
 
@@ -592,7 +584,7 @@ theorem exists_harmonic_localized (hE : LipEnergy E) (x₀ : Torus) {c : ℝ} (h
     ∃ u : Velocity, Profile E u ∧ ∀ t,
       let K := closure {x | flatDist x x₀ < c * √(E t)}
       curlSupport (u t) ⊆ K ∧ ∀ ψ, SmoothScalar ψ → tsupport ψ ⊆ Kᶜ →
-        ∀ i, (∫ x, u t x i * laplacianX ψ x ∂dx) = 0 :=
+        ∀ i, (∫𝕋 x, u t x i * Δₓ ψ x) = 0 :=
   harmonic_localized exists_localized_prescribed_energy hE x₀ hc
 
 theorem Profile.with_pressure_and_sobolev (h : Profile E u) :

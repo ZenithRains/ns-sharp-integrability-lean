@@ -49,7 +49,6 @@ private theorem inv_zeta_scale (hN : 2 ≤ N) (n : ℕ) : (zeta n)⁻¹ ≤ zeta
 
 private theorem advVelocityBase_nonneg : 0 ≤ advVelocityBase := by
   have hi := innerVelocityFactor_nonneg jetLeading_nonneg
-  have hz := zetaFactor_pos
   unfold advVelocityBase
   positivity
 
@@ -73,7 +72,6 @@ private theorem advGradient_scale (hN : 2 ≤ N) (n : ℕ) :
 private theorem advOutsideBase_nonneg (C : ℝ) : 0 ≤ advOutsideBase C := by
   have ha := profileL2_nonneg weight
   have hb := gradL2_nonneg weight
-  have hz := zetaFactor_pos
   unfold advOutsideBase
   positivity
 
@@ -136,21 +134,15 @@ private theorem localVelocityCost_depth (hR : 0 < R) (hRD : R ≤ D) (hℓ : 0 <
 @[expose] def activeCutBase := cost 1 * refLayerScale
 
 theorem activeForceBase_nonneg : 0 ≤ activeForceBase := by
-  have h := cost_nonneg 1
-  have hr := refLayerScale_pos
   unfold activeForceBase layerForceConstant
   positivity
 
 theorem activeStressBase_nonneg : 0 ≤ activeStressBase := by
-  have h := cost_nonneg 1
-  have h' := cost_nonneg 2
-  have hr := refLayerScale_pos
   unfold activeStressBase layerStressConstant
   positivity
 
 theorem activeForce_scale_sharp (hN : 2 ≤ N) (n : ℕ) :
     layerForceCost n 13 17 ≤ activeForceBase * m N n ^ shellExp := by
-  have h := cost_nonneg 1
   have hc : 0 ≤ layerForceConstant := by unfold layerForceConstant; positivity
   refine (layerForceCost_le n (by norm_num : (0:ℝ) ≤ 13) (by norm_num : (13:ℝ) < 17)
     (by norm_num)).trans ?_
@@ -159,7 +151,6 @@ theorem activeForce_scale_sharp (hN : 2 ≤ N) (n : ℕ) :
 
 theorem activeForce_scale (hN : 2 ≤ N) (n : ℕ) :
     layerForceCost n 13 17 ≤ activeForceBase * m N n ^ 2 := by
-  have h := cost_nonneg 1
   have hc : 0 ≤ layerForceConstant := by unfold layerForceConstant; positivity
   refine (layerForceCost_le n (by norm_num : (0:ℝ) ≤ 13) (by norm_num : (13:ℝ) < 17)
     (by norm_num)).trans ?_
@@ -168,8 +159,6 @@ theorem activeForce_scale (hN : 2 ≤ N) (n : ℕ) :
 
 theorem activeStress_scale (hN : 2 ≤ N) (n : ℕ) :
     layerStressCost n 13 17 ≤ activeStressBase * m N n ^ 4 := by
-  have h := cost_nonneg 1
-  have h' := cost_nonneg 2
   have hc : 0 ≤ layerStressConstant := by unfold layerStressConstant; positivity
   refine (layerStressCost_le n (by norm_num : (0:ℝ) ≤ 13) (by norm_num : (13:ℝ) < 17)
     (by norm_num)).trans ?_
@@ -207,6 +196,86 @@ variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
 @[expose] def gridRadiusFactor (Q : ℝ) := (amplitudeFactor / travel Q)^(1/3 : ℝ)
 @[expose] def gridRadiusLower (Q : ℝ) := min 1 (gridRadiusFactor Q)
 @[expose] def gridRadiusUpper (Q : ℝ) := max 1 (gridRadiusFactor Q)
+
+/-- Admissible spatial scale, mollifier radius, band floor, and inter-orbit core separation
+for a generation-`b` octahedral vortex grid of box length `l`. -/
+structure GridScale [Scale.Exponents] (Q D b l γ : ℝ) (K : Hill.Kernel)
+    {ι : Type*} (d : ι → ℝ) : Prop where
+  one_le_b : 1 ≤ b
+  l_pos : 0 < l
+  l_le : l ≤ D / b
+  rOut_le : K.rOut ≤ 1 / b ^ 4
+  γ_nonneg : 0 ≤ γ
+  band_floor : ∀ k, b ^ (-γ) ≤ d k
+  radius_small : 100 * (D * gridRadiusUpper Q) ≤ b ^ (2 - γ / 3)
+  core_gap : 4 * gridRadiusUpper Q ≤ b ^ (1 - Scale.separationExp - γ / 3)
+
+/-- Solenoidal smooth drift velocity bounded at the broad-vortex scale `b^driftVelExp`
+and `b^driftGradExp`. -/
+structure DriftBounds [Scale.Exponents] (D b F H : ℝ) (u : Slice) : Prop where
+  smooth : SmoothSlice u
+  div_zero : divergenceX u = 0
+  val_le : ∀ x, ‖u x‖ ≤ F * b ^ Scale.driftVelExp
+  grad_le : ∀ x, ‖spatialGradient D u x‖ ≤ H * b ^ Scale.driftGradExp
+
+namespace GridScale
+
+theorem b_pos [Scale.Exponents] {Q D b l γ : ℝ} {K : Hill.Kernel} {ι : Type*} {d : ι → ℝ}
+    (h : GridScale Q D b l γ K d) : 0 < b :=
+  zero_lt_one.trans_le h.one_le_b
+
+theorem D_pos [Scale.Exponents] {Q D b l γ : ℝ} {K : Hill.Kernel} {ι : Type*} {d : ι → ℝ}
+    (h : GridScale Q D b l γ K d) : 0 < D :=
+  (mul_pos h.l_pos h.b_pos).trans_le ((le_div_iff₀ h.b_pos).mp h.l_le)
+
+theorem d_pos [Scale.Exponents] {Q D b l γ : ℝ} {K : Hill.Kernel} {ι : Type*} {d : ι → ℝ}
+    (h : GridScale Q D b l γ K d) (k : ι) : 0 < d k :=
+  (Real.rpow_pos_of_pos h.b_pos _).trans_le (h.band_floor k)
+
+theorem kernel_rOut_le_one [Scale.Exponents] {Q D b l γ : ℝ} {K : Hill.Kernel} {ι : Type*}
+    {d : ι → ℝ} (h : GridScale Q D b l γ K d) : K.rOut ≤ 1 :=
+  kernel_radius_le_one h.one_le_b h.rOut_le
+
+end GridScale
+
+namespace DriftBounds
+
+theorem mono [Scale.Exponents] {D b F F' H H' : ℝ} {u : Slice}
+    (h : DriftBounds D b F H u) (hb : 0 ≤ b) (hF : F ≤ F') (hH : H ≤ H') :
+    DriftBounds D b F' H' u where
+  smooth := h.smooth
+  div_zero := h.div_zero
+  val_le x := (h.val_le x).trans (mul_le_mul_of_nonneg_right hF (Real.rpow_nonneg hb _))
+  grad_le x := (h.grad_le x).trans (mul_le_mul_of_nonneg_right hH (Real.rpow_nonneg hb _))
+
+theorem add [Scale.Exponents] {D b F₁ F₂ H₁ H₂ : ℝ} {u₁ u₂ : Slice}
+    (h₁ : DriftBounds D b F₁ H₁ u₁) (h₂ : DriftBounds D b F₂ H₂ u₂) :
+    DriftBounds D b (F₁ + F₂) (H₁ + H₂) (u₁ + u₂) where
+  smooth := h₁.smooth.add h₂.smooth
+  div_zero := by
+    have hsum : u₁ + u₂ = ∑ k : Fin 2, ![u₁, u₂] k := by
+      simp [Fin.sum_univ_two]
+    rw [hsum, divergenceX_finset (fun k _ => by fin_cases k <;> [exact h₁.smooth; exact h₂.smooth]),
+      Fin.sum_univ_two]
+    simp [h₁.div_zero, h₂.div_zero]
+  val_le x := by
+    calc ‖(u₁ + u₂) x‖ ≤ ‖u₁ x‖ + ‖u₂ x‖ := norm_add_le _ _
+      _ ≤ F₁ * b ^ Scale.driftVelExp + F₂ * b ^ Scale.driftVelExp :=
+        add_le_add (h₁.val_le x) (h₂.val_le x)
+      _ = (F₁ + F₂) * b ^ Scale.driftVelExp := by ring
+  grad_le x := by
+    have hg : spatialGradient D (u₁ + u₂) x =
+        spatialGradient D u₁ x + spatialGradient D u₂ x := by
+      ext j
+      simp only [spatialGradient_apply, partialSlice_add h₁.smooth h₂.smooth,
+        Pi.add_apply, PiLp.add_apply, smul_add]
+    calc ‖spatialGradient D (u₁ + u₂) x‖
+        ≤ ‖spatialGradient D u₁ x‖ + ‖spatialGradient D u₂ x‖ := by rw [hg]; exact norm_add_le _ _
+      _ ≤ H₁ * b ^ Scale.driftGradExp + H₂ * b ^ Scale.driftGradExp :=
+        add_le_add (h₁.grad_le x) (h₂.grad_le x)
+      _ = (H₁ + H₂) * b ^ Scale.driftGradExp := by ring
+
+end DriftBounds
 @[expose] def gridHeight (Q : ℝ) := max (travel Q) orbitHeight
 @[expose] def gridMass := max amplitudeFactor orbitHeight
 @[expose] def gridEnergy (Q : ℝ) := max (amplitudeFactor * travel Q) (orbitHeight ^ 2)
@@ -289,6 +358,11 @@ theorem gridRadius_upper (hb : 1 ≤ b) (hg : 0 ≤ γ) (hd : ∀ k, b^(-γ) ≤
     rw [mul_inv_cancel₀ hb'.ne']
     exact one_le_mul_of_one_le_of_one_le (le_max_left _ _)
       (Real.one_le_rpow hb (by positivity))
+
+theorem GridScale.radius_upper [Scale.Exponents] {l : ℝ} {K : Hill.Kernel}
+    (hs : GridScale Q D b l γ K d) (hi : i ∈ selectedOrbits z) :
+    gridRadius Q d b z i ≤ gridRadiusUpper Q * b ^ (-1 + γ / 3) :=
+  gridRadius_upper hs.one_le_b hs.γ_nonneg hs.band_floor hi
 
 theorem gridAmplitude_height (hb : 0 < b) (hd : ∀ k, 0 < d k)
     (hm : 0 < m) (hG : ∀ s, G s ≤ 10) :
@@ -851,10 +925,25 @@ theorem gridRadius_core (hb : 1 ≤ b) (hK : K.rOut ≤ 1) (hg : 0 ≤ γ)
   exact core_gap_of_radius hb' (gridRadius_pos hb' hd' Q hi) hK
     (gridRadius_upper hb hg hd hi) hgap
 
-private theorem gridWave_energy (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
-    (hK : K.rOut ≤ 1/b^4) (hg : 0 ≤ γ) (hd : ∀ k, b^(-γ) ≤ d k)
-    (hs : 100*(D*gridRadiusUpper Q) ≤ b^(2-γ/3))
-    (hgap : 4*gridRadiusUpper Q ≤ b^(1-separationExp-γ/3))
+theorem GridScale.radius_small_le (hs : GridScale Q D b l γ K d) (hi : i ∈ selectedOrbits z) :
+    l * gridRadius Q d b z i ≤ 1 / 100 :=
+  gridRadius_small hs.one_le_b hs.l_pos hs.l_le hs.γ_nonneg hs.band_floor hs.radius_small hi
+
+theorem GridScale.radius_core_le (hs : GridScale Q D b l γ K d) (hi : i ∈ selectedOrbits z) :
+    gridRadius Q d b z i * (1 + K.rOut) ≤ separation b / 2 :=
+  gridRadius_core hs.one_le_b hs.kernel_rOut_le_one hs.γ_nonneg hs.band_floor hs.core_gap hi
+
+theorem GridScale.profile_support_lt (hs : GridScale Q D b l γ K d) (hi : i ∈ selectedOrbits z) :
+    l * gridRadius Q d b z i * K.rOut < 1 / 2 :=
+  (mul_le_of_le_one_right (mul_pos hs.l_pos (gridRadius_pos hs.b_pos hs.d_pos Q hi)).le
+    hs.kernel_rOut_le_one).trans_lt ((hs.radius_small_le hi).trans_lt (by norm_num))
+
+theorem GridScale.gridWave_smooth (hs : GridScale Q D b l γ K d) :
+    SmoothSlice (gridWave l Q d b m e G z K X t) :=
+  Scheme.gridWave_smooth hs.b_pos hs.l_pos hs.d_pos fun _ hi =>
+    hs.profile_support_lt (mem_openOrbits.mp hi).1
+
+private theorem GridScale.gridWave_energy (hs : GridScale Q D b l γ K d)
     (hm : 0 < m) (hG : ∀ s, G s ≤ 10) (hsep : GridSeparated l b z X t)
     (hu : SmoothSlice u) (he : Equivariant u) (hud : divergenceX u = 0)
     (hF : ∀ i ∈ openOrbits b z t, ∀ x,
@@ -865,19 +954,17 @@ private theorem gridWave_energy (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
         (gridRadius Q d b z i) (gridAmplitude Q d b m e G z i t)| ≤
       familyEnergyCost ((openOrbits b z t).card*24) b gridMass F
         (selfEnergyCost b γ (gridRadiusUpper Q) D (gridEnergy Q)) := by
-  have hb' := zero_lt_one.trans_le hb
-  have hd' : ∀ k, 0 < d k := fun k => (Real.rpow_pos_of_pos hb' _).trans_le (hd k)
   dsimp only
-  rw [gridWave_open hb']
+  rw [gridWave_open hs.b_pos]
   exact orbit_family_energy (A := fun i => gridAmplitude Q d b m e G z i t)
-    (X := fun i => scaledWrap l (X i t)) hl hb hl' hK
-    (fun _ hi => gridRadius_pos hb' hd' Q (mem_openOrbits.mp hi).1)
-    (fun _ hi => gridRadius_upper hb hg hd (mem_openOrbits.mp hi).1)
-    (fun _ hi => gridRadius_small hb hl hl' hg hd hs (mem_openOrbits.mp hi).1)
-    (fun _ hi => gridRadius_core hb (kernel_radius_le_one hb hK) hg hd hgap (mem_openOrbits.mp hi).1)
+    (X := fun i => scaledWrap l (X i t)) hs.l_pos hs.one_le_b hs.l_le hs.rOut_le
+    (fun _ hi => gridRadius_pos hs.b_pos hs.d_pos Q (mem_openOrbits.mp hi).1)
+    (fun _ hi => hs.radius_upper (mem_openOrbits.mp hi).1)
+    (fun _ hi => hs.radius_small_le (mem_openOrbits.mp hi).1)
+    (fun _ hi => hs.radius_core_le (mem_openOrbits.mp hi).1)
     (fun i _ => gridDir_norm z i)
-    (fun _ hi => gridAmplitude_mass hb' hd' hm hG (mem_openOrbits.mp hi).1)
-    (fun _ hi => gridAmplitude_energy hb' hd' hm hG (mem_openOrbits.mp hi).1)
+    (fun _ hi => gridAmplitude_mass hs.b_pos hs.d_pos hm hG (mem_openOrbits.mp hi).1)
+    (fun _ hi => gridAmplitude_energy hs.b_pos hs.d_pos hm hG (mem_openOrbits.mp hi).1)
     hsep hu he hud hF
 
 @[expose] def gridEnergyConstant (Q D F H R : ℝ) :=
@@ -888,9 +975,7 @@ private theorem gridEnergyConstant_bound (hD : 0 ≤ D) (hF : 0 ≤ F) (hH : 0 �
     {n : ℕ} (hn : n ≤ 96) (Q : ℝ) :
     familyConstant n gridMass F H R (gridRadiusUpper Q) D (gridEnergy Q) ≤
       gridEnergyConstant Q D F H R := by
-  have hc := crossValueCost_pos
   have hp : 0 ≤ periodicEnergyCost greenCost := by
-    have h := greenCost_nonneg 0
     unfold periodicEnergyCost
     positivity
   have hs := smoothingEnergyCost_nonneg
@@ -899,6 +984,29 @@ private theorem gridEnergyConstant_bound (hD : 0 ≤ D) (hF : 0 ≤ F) (hH : 0 �
   have he := gridEnergy_pos Q
   unfold gridEnergyConstant familyConstant
   gcongr
+
+theorem GridScale.gridWave_energy_rate (hs : GridScale Q D b l γ K d)
+    (hm : 0 < m) (hG : ∀ s, G s ≤ 10) (hsep : GridSeparated l b z X t)
+    (hu : SmoothSlice u) (he : Equivariant u) (hud : divergenceX u = 0)
+    (hF : 0 ≤ F) (hH : 0 ≤ H) (hR : 0 ≤ R)
+    (hf : ∀ i ∈ openOrbits b z t, ∀ x, flatDist x (scaledWrap l (X i t)) ≤
+      l*separation b/2 → ‖u x‖ ≤ F * b^driftVelExp + H * b^smallCoreExp + R)
+    (hγ : driftEnergyDecay ≤ 6-γ) :
+    let w := gridWave l Q d b m e G z K X t
+    |energyPair l u w| +
+      |(∫ x, ‖w x‖^2 ∂boxVolume l) - ∑ i ∈ openOrbits b z t, nominal orbitCount CV
+        (gridRadius Q d b z i) (gridAmplitude Q d b m e G z i t)| ≤
+      gridEnergyConstant Q D F H R * b^(-driftEnergyDecay) := by
+  have hn := copies_count (openOrbits_card hs.b_pos z t)
+  rw [copies_card] at hn
+  have h' := familyEnergyCost_le (F := F) hs.one_le_b gridMass_pos.le hH hR (gridEnergy_pos Q).le
+    (mul_pos hs.D_pos (gridRadiusUpper_pos Q)).le hγ ((openOrbits b z t).card*24)
+  refine (hs.gridWave_energy hm hG hsep hu he hud ?_).trans
+    (h'.trans (mul_le_mul_of_nonneg_right (gridEnergyConstant_bound hs.D_pos.le hF hH hR hn Q)
+      (Real.rpow_pos_of_pos hs.b_pos _).le))
+  intro i hi x hx
+  apply hf i hi x
+  linarith [mul_le_mul_of_nonneg_left (hs.radius_core_le (mem_openOrbits.mp hi).1) hs.l_pos.le]
 
 theorem gridWave_energy_rate (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
     (hK : K.rOut ≤ 1/b^4) (hg : 0 ≤ γ) (hd : ∀ k, b^(-γ) ≤ d k)
@@ -914,20 +1022,9 @@ theorem gridWave_energy_rate (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
     |energyPair l u w| +
       |(∫ x, ‖w x‖^2 ∂boxVolume l) - ∑ i ∈ openOrbits b z t, nominal orbitCount CV
         (gridRadius Q d b z i) (gridAmplitude Q d b m e G z i t)| ≤
-      gridEnergyConstant Q D F H R * b^(-driftEnergyDecay) := by
-  have hb' := zero_lt_one.trans_le hb
-  have hD : 0 < D := (mul_pos hl hb').trans_le ((le_div_iff₀ hb').mp hl')
-  have hn := copies_count (openOrbits_card hb' z t)
-  rw [copies_card] at hn
-  have h' := familyEnergyCost_le (F := F) hb gridMass_pos.le hH hR (gridEnergy_pos Q).le
-    (mul_pos hD (gridRadiusUpper_pos Q)).le hγ ((openOrbits b z t).card*24)
-  refine (gridWave_energy hb hl hl' hK hg hd hs hgap hm hG hsep hu he hud ?_).trans
-    (h'.trans (mul_le_mul_of_nonneg_right (gridEnergyConstant_bound hD.le hF hH hR hn Q)
-      (Real.rpow_pos_of_pos hb' _).le))
-  intro i hi x hx
-  apply hf i hi x
-  have hg' := gridRadius_core hb (kernel_radius_le_one hb hK) hg hd hgap (mem_openOrbits.mp hi).1
-  linarith [mul_le_mul_of_nonneg_left hg' hl.le]
+      gridEnergyConstant Q D F H R * b^(-driftEnergyDecay) :=
+  GridScale.gridWave_energy_rate ⟨hb, hl, hl', hK, hg, hd, hs, hgap⟩
+    hm hG hsep hu he hud hF hH hR hf hγ
 
 end
 
@@ -961,34 +1058,26 @@ variable {D R ℓ A C P Q : ℝ} {N n : ℕ}
   advGlobalBase * A * (loczPeakBase * A * refLayerScale^3 + 1)
 
 theorem advOuterScale_nonneg (hA : 0 ≤ A) (C : ℝ) : 0 ≤ advOuterScale A C := by
-  have h₁ := loczMassBase_nonneg
   have h₂ := advOuterBase_nonneg
   have h₃ := advOutsideBase_nonneg C
-  have hr := refLayerScale_pos
   unfold advOuterScale
   positivity
 
 theorem advLargeScale_nonneg (hA : 0 ≤ A) : 0 ≤ advLargeScale A := by
-  have h₁ := loczPeakBase_nonneg
   have h₂ := advLargeBase_nonneg
   have h₃ := advGlobalBase_nonneg
-  have hr := refLayerScale_pos
   unfold advLargeScale
   positivity
 
 theorem energyShortScale_nonneg (hA : 0 ≤ A) (C : ℝ) : 0 ≤ energyShortScale A C := by
-  have h₁ := loczMassBase_nonneg
   have h₂ := innerOldCost_nonneg C
   have h₃ := advOutsideBase_nonneg C
   have h₄ := advVelocityBase_nonneg
-  have hr := refLayerScale_pos
   unfold energyShortScale
   positivity
 
 theorem energyLongScale_nonneg (hA : 0 ≤ A) : 0 ≤ energyLongScale A := by
-  have h₁ := loczPeakBase_nonneg
   have h₂ := advGlobalBase_nonneg
-  have hr := refLayerScale_pos
   unfold energyLongScale
   positivity
 

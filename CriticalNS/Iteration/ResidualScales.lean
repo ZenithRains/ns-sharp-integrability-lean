@@ -163,25 +163,21 @@ variable {N n : ℕ} {A P M U ℓ D : ℝ}
 private theorem filterBase_scale {C c K x : ℝ} (hx : 1 ≤ x) (hcx : c ≤ C*x)
     (hK : 0 ≤ K) (hA : 0 ≤ A) (hP : 0 ≤ P) (hM : 0 ≤ M) :
     filterBase c K A P M ≤ filterBase C K A P M * x := by
-  have hp := lowMass_pos
   have hx' := zero_le_one.trans hx
   unfold filterBase
   calc
-    _ ≤ C*x * (K*A + lowMass*P) + (x+C*x) * (K*M) :=
-      add_le_add (mul_le_mul_of_nonneg_right hcx (by positivity))
-        (mul_le_mul_of_nonneg_right (add_le_add hx hcx) (by positivity))
+    _ ≤ C*x * (K*A + lowMass*P) + (x+C*x) * (K*M) := by gcongr
     _ = _ := by ring
 
 private theorem filterBase_mono {C K : ℝ} (hc : 0 ≤ C) (hK : 0 ≤ K)
     (hA : A ≤ 1) (hP : P ≤ 1) (M : ℝ) :
-    filterBase C K A P M ≤ filterBase C K 1 1 M :=
-  add_le_add_left (mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_left hA hK)
-    (mul_le_mul_of_nonneg_left hP lowMass_pos.le)) hc) _
+    filterBase C K A P M ≤ filterBase C K 1 1 M := by
+  unfold filterBase
+  gcongr
 
 private theorem filterBase_nonneg {C K : ℝ} (hc : 0 ≤ C) (hK : 0 ≤ K)
     (hA : 0 ≤ A) (hP : 0 ≤ P) (hM : 0 ≤ M) :
     0 ≤ filterBase C K A P M := by
-  have hp := lowMass_pos
   unfold filterBase
   positivity
 
@@ -600,8 +596,6 @@ private theorem gridDefectBase_nonneg (hd : 0 < d) (Q : ℝ) :
     0 ≤ gridDefectBase d Q := by
   have hp := defectPeriodicCost_pos
   have hs := defectSmoothingCost_pos
-  have hr := gridRadiusUpper_pos Q
-  have hc := CV_pos
   have hL := gridProfileLogBase_pos d Q γ₁_pos.le
   unfold gridDefectBase defectPrice
   positivity
@@ -658,7 +652,6 @@ private theorem eventual_grid_defect (hd : 0 < d) (Q : ℝ) :
   switchStressBase U + 1 + (1 + 2*((5/2+lowMoment)*switchBudget U) + 48*gridGradientCost Q + 1)
 
 private theorem gridStepForce_nonneg (Q : ℝ) (hU : 0 ≤ U) : 0 ≤ gridStepForce Q U := by
-  have hm := lowMass_pos
   have hv := gridLaplaceCost_pos Q
   have hw := switchBudget_nonneg hU
   have hs := switchForceBase_nonneg hU
@@ -666,7 +659,6 @@ private theorem gridStepForce_nonneg (Q : ℝ) (hU : 0 ≤ U) : 0 ≤ gridStepFo
   positivity
 
 private theorem gridStepStress_nonneg (Q : ℝ) (hU : 0 ≤ U) : 0 ≤ gridStepStress Q U := by
-  have hm := lowMoment_pos
   have hv := gridGradientCost_pos Q
   have hw := switchBudget_nonneg hU
   have hs := switchStressBase_nonneg hU
@@ -768,84 +760,122 @@ open scoped Real NNReal ENNReal
 
 variable {E : ℝ → ℝ} {K : ℝ≥0} {c T C p κ ρ₀ : ℝ}
 
-theorem eventual_corrected_step (hE : LipEnergy E) (hK : LipschitzWith K E) (hc : 0 < c)
-    (hsmall : c * √(1+supEnergy E) < 1/40)
-    (hT : 0 ≤ T) (hbound : ∀ t, E t ≠ 0 → |t| ≤ T-1)
-    (hC : 0 ≤ C) (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) (hρ : 0 < ρ₀) :
-    ∀ᶠ N in atTop, ∀ n k j : ℕ, ∀ d₀ α β : ℝ,
-      let d := 1+supEnergy E
-      let b := pace.B N n
-      let a := pace.δ d γ₁ N n
-      let l := pace.L d γ₁ N n
-      let D := 1/l
-      let hD := one_div_pos.mpr (pace.L_pos (start_pos hE) γ₁ N n)
-      let ℓ := wavelength D k
-      let hh := div_pos (wavelength_pos hD k) hD
-      let I := timeCells (T/spacing b a)
-      let S := selectionP I.card b D ℓ
-      let U := amplitudePrice C
-      let r := pace.ρ N n
-      let P := pace.cellPrice d N n
-      let A₀ := 2*orbitBudget U
-      let R₀ := r+P+rawBudget U
-      let P₀ := potentialTop S A₀ p hκ none R₀
-      let Q₀ := potentialOne b γ₂ A₀ hκ R₀
+private theorem corrected_step_nonneg {N n : ℕ} {d S : ℝ} (hC : 0 ≤ C)
+    (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1 / 4) (hρ : 0 < ρ₀) :
+    let b := pace.B N n; let U := amplitudePrice C
+    let A₀ := 2 * orbitBudget U; let R₀ := pace.ρ N n + pace.cellPrice d N n + rawBudget U
+    0 ≤ potentialTop S A₀ p hκ none R₀ ∧ 0 ≤ potentialOne b γ₂ A₀ hκ R₀ ∧
+      0 ≤ errorConstant R₀ 0 0 (longConstant b S A₀ p hκ none ρ₀) := by
+  have hU := amplitudePrice_nonneg hC
+  have hm := add_nonneg (add_nonneg (pace.ρ_pos N n).le (pace.cellPrice_nonneg d N n))
+    (rawBudget_nonneg hU)
+  have hA := mul_nonneg zero_le_two (orbitBudget_nonneg hU)
+  exact ⟨potentialTop_nonneg S hA hp hκ none hm,
+    potentialOne_nonneg (pace.B_pos N n) γ₂ hA hκ₀ hκ hm,
+    errorConstant_nonneg hm (le_refl 0)
+      (longConstant_nonneg (pace.B_ge_one N n) hA hp hκ₀ hκ hρ S none) 0⟩
+
+/-- Single-generation corrected-step specification at base index `N` and generation `n`:
+given a located prior input, supported cell options, and a bandwise damped time correction,
+produces the pre-pulse `CorrectedStep` with the sharp `m^{shellExp}` force and `m^4 η_2` stress
+budgets almost everywhere on `[α, β]`. -/
+abbrev CorrectedStepAt (E : ℝ → ℝ) (c T C p κ ρ₀ : ℝ) (hE : LipEnergy E) (hc : 0 < c)
+    (hsmall : c * √(1 + supEnergy E) < 1 / 40) (hκ : κ < 1 / 4)
+    (N n k j : ℕ) (d₀ α β : ℝ) : Prop :=
+  let d := 1 + supEnergy E; let b := pace.B N n; let a := pace.δ d γ₁ N n
+  let l := pace.L d γ₁ N n; let D := 1 / l
+  let hD := one_div_pos.mpr (pace.L_pos (start_pos hE) γ₁ N n)
+  let ℓ := wavelength D k; let hh := div_pos (wavelength_pos hD k) hD
+  let I := timeCells (T / spacing b a); let S := selectionP I.card b D ℓ
+  let U := amplitudePrice C; let r := pace.ρ N n; let P := pace.cellPrice d N n
+  let A₀ := 2 * orbitBudget U; let R₀ := r + P + rawBudget U
+  let P₀ := potentialTop S A₀ p hκ none R₀; let Q₀ := potentialOne b γ₂ A₀ hκ R₀
+  let J := errorConstant R₀ 0 0 (longConstant b S A₀ p hκ none ρ₀)
+  let M := moving_cut_step (pace := pace) hE hc hsmall N n α β
+  η b γ₂ ≤ ℓ → ℓ < 2 * η b γ₂ → 0 < d₀ → α ≤ β →
+  ∀ {W H : Velocity} {A F : ℝ → Residual} {z : ↥I → OptionSpace (Fin (j + 1))},
+    let v := rescaledVelocity b l (projectVelocity W)
+    let v' := rescaledSlope b l (projectVelocity H); let F₀ := rescaledResidual b l A
+    let e := energyAt E b a; let gap₀ := gapAt E (projectVelocity W) b a
+    let μ := impulseSum (fun i : ↥I => rawCell D b 2 (η b γ₁) (gridBand d₀ j) e gap₀ i) z
+    LocatedInput n E c a W H →
+    PhysicalBounds E b a r (projectVelocity W) (projectVelocity H) A →
+    (∀ t x, ‖projectVelocity W t x‖ ≤ C * pace.peakLevel d γ₁ N n) →
+    SupportedOptions e z →
+    (∀ i, D * flatDist (anchor (z i).1) 0 ≤ layer n (shellRadius E c b a (midpoint b i)) 7) →
+    (∀ᵐ t, EquivariantResidual (F t)) →
+    (∀ᵐ t, forceNorm (F₀ t - F t) ≤ ENNReal.ofReal P) →
+    (∀ᵐ t, stressNorm D (F₀ t - F t) ≤ ENNReal.ofReal (P * ℓ)) →
+    ∀ {V X Y : Bands D ℓ → Velocity}
+      (Z : TimeCorrection hD k b ρ₀ P₀ Q₀ J α β v F μ V X Y),
+      (∀ i, BoundedPartialsOn (X i) α β) →
+      (∀ t ∈ Icc α β, ∀ i, Equivariant (physicalCurl D (V i t))) →
+      (∀ t, EquivariantResidual (Z.residual t)) →
+      let u := totalVelocity D V; let u' := totalVelocity D X
+      ∀ᵐ t ∂volume.restrict (Icc α β),
+        CorrectedStep D (√b)⁻¹ hh (v t) (M.projected u t) (v' t + M.projectedSlope u u' t)
+          (μ t) ((switchForceBase U + 1) * m N n ^ shellExp)
+          ((switchStressBase U + 1) * m N n ^ 4 * η b γ₂)
+
+private theorem corrected_step_at {N n k j : ℕ} {d₀ α β : ℝ}
+    (hE : LipEnergy E) (hK : LipschitzWith K E) (hc : 0 < c)
+    (hsmall : c * √(1 + supEnergy E) < 1 / 40) (hbound : ∀ t, E t ≠ 0 → |t| ≤ T - 1)
+    (hC : 0 ≤ C) (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1 / 4) (hρ : 0 < ρ₀)
+    (hpr : ∀ t : ℝ,
+      let d := 1 + supEnergy E; let b := pace.B N n; let a := pace.δ d γ₁ N n
+      let D := 1 / pace.L d γ₁ N n; let ℓ := wavelength D k
+      let S := gridSelection pace T d γ₁ N n ℓ; let U := amplitudePrice C
+      let r := pace.ρ N n; let P := pace.cellPrice d N n
+      let A₀ := 2 * orbitBudget U; let R₀ := r + P + rawBudget U
+      let P₀ := potentialTop S A₀ p hκ none R₀; let Q₀ := potentialOne b γ₂ A₀ hκ R₀
       let J := errorConstant R₀ 0 0 (longConstant b S A₀ p hκ none ρ₀)
-      let M := moving_cut_step (pace := pace) hE hc hsmall N n α β
-      η b γ₂ ≤ ℓ → ℓ < 2*η b γ₂ → 0 < d₀ → α ≤ β →
-      ∀ {W H : Velocity} {A F : ℝ → Residual} {z : ↥I → OptionSpace (Fin (j+1))},
-        let v := rescaledVelocity b l (projectVelocity W)
-        let v' := rescaledSlope b l (projectVelocity H)
-        let F₀ := rescaledResidual b l A
-        let e := energyAt E b a
-        let gap₀ := gapAt E (projectVelocity W) b a
-        let μ := impulseSum (fun i : ↥I => rawCell D b 2 (η b γ₁) (gridBand d₀ j) e gap₀ i) z
-        LocatedInput n E c a W H →
-        PhysicalBounds E b a r (projectVelocity W) (projectVelocity H) A →
-        (∀ t x, ‖projectVelocity W t x‖ ≤ C * pace.peakLevel d γ₁ N n) →
-        SupportedOptions e z →
-        (∀ i, D * flatDist (anchor (z i).1) 0 ≤ layer n (shellRadius E c b a (midpoint b i)) 7) →
-        (∀ᵐ t, EquivariantResidual (F t)) →
-        (∀ᵐ t, forceNorm (F₀ t - F t) ≤ ENNReal.ofReal P) →
-        (∀ᵐ t, stressNorm D (F₀ t - F t) ≤ ENNReal.ofReal (P*ℓ)) →
-        ∀ {V X Y : Bands D ℓ → Velocity}
-          (Z : TimeCorrection hD k b ρ₀ P₀ Q₀ J α β v F μ V X Y),
-          (∀ i, BoundedPartialsOn (X i) α β) →
-          (∀ t ∈ Icc α β, ∀ i, Equivariant (physicalCurl D (V i t))) →
-          (∀ t, EquivariantResidual (Z.residual t)) →
-          let u := totalVelocity D V
-          let u' := totalVelocity D X
-          ∀ᵐ t ∂volume.restrict (Icc α β),
-            CorrectedStep D (√b)⁻¹ hh (v t) (M.projected u t) (v' t + M.projectedSlope u u' t)
-              (μ t) ((switchForceBase U+1)*m N n ^ shellExp) ((switchStressBase U+1)*m N n ^ 4*η b γ₂) := by
+      η b γ₂ ≤ ℓ → ℓ < 2 * η b γ₂ →
+      filteredForce n r P (switchBudget U) + remainderForce n k E c b a D (η b γ₁) K ρ₀ P₀ Q₀ J t ≤
+        (switchForceBase U + 1) * m N n ^ shellExp ∧
+      filteredStress n r P (switchBudget U) * ℓ +
+        remainderStress n k E c b a D (η b γ₁) K ρ₀ P₀ Q₀ J t ≤
+        (switchStressBase U + 1) * m N n ^ 4 * η b γ₂)
+    (hgeo : let d := 1 + supEnergy E; let b := pace.B N n; let a := pace.δ d γ₁ N n
+      let q := η b γ₁; let R := extendedRadius E c b a q
+      5 * q ≤ 2 ∧ a * q ≤ d ∧ (∀ t, 1 ≤ R t) ∧
+        (∀ ℓ, ℓ ≤ 2 * η b γ₂ → ∀ t, ℓ ≤ R t) ∧
+        (∀ t, 2 ≤ energyTime E b a t → 2 * √b ≤ shellRadius E c b a t))
+    (hη : η (pace.B N n) γ₁ ≤ 1 / 16)
+    (he : ∀ s t, |energyAt E (pace.B N n) (pace.δ (1 + supEnergy E) γ₁ N n) s -
+        energyAt E (pace.B N n) (pace.δ (1 + supEnergy E) γ₁ N n) t| ≤
+      √(η (pace.B N n) γ₁) * |s - t|)
+    (hw : windowRate K (pace.B N n) (pace.δ (1 + supEnergy E) γ₁ N n) γ₁ < zeta n / 20 ∧
+      ∀ t, 2 * η (pace.B N n) γ₁ ≤ energyTime E (pace.B N n) (pace.δ (1 + supEnergy E) γ₁ N n) t →
+        travelBudget 2 ≤
+          117 / 40 * (zeta n * shellRadius E c (pace.B N n) (pace.δ (1 + supEnergy E) γ₁ N n) t)) :
+    CorrectedStepAt pace E c T C p κ ρ₀ hE hc hsmall hκ N n k j d₀ α β := by
+  intro hℓ hℓ' hd₀ hab W H A F z v v' F₀ e gap₀ μ h g htop hz hbase heF hf hs V X Y Z hX heV heT u u'
+  let ctx : Pace.StepContext pace (1 + supEnergy E) γ₁ γ₂ N n := ⟨start_pos hE⟩
+  obtain ⟨hP₀, hQ₀, hJ⟩ := corrected_step_nonneg pace (N := N) (n := n) (d := 1 + supEnergy E)
+    (S := selectionP (timeCells (T / spacing ctx.b ctx.a)).card ctx.b ctx.D (wavelength ctx.D k))
+    hC hp hκ₀ hκ hρ
+  obtain ⟨hq, hδ, hR, hℓR, hx⟩ := hgeo
+  have hfilter := h.filtered_price g hz hE.nonneg hK hbound hc ctx.b_pos ctx.a_pos ctx.l_pos
+    ctx.b_mul_l (wavelength_pos (one_div_pos.mpr ctx.l_pos) k) hη ctx.ρ_pos.le ctx.ρ_le_one
+    (pace.cellPrice_nonneg _ N n) hC hw.1 (gridBand_pos hd₀ j) he htop hbase hw.2 heF hf hs
+  have hres := h.corrected_price g hE hK hc hsmall ctx.b_ge_one ctx.l_pos ctx.b_mul_l ctx.a_pos
+    ctx.q₁_pos hq hδ hℓ hR (hℓR _ hℓ'.le) hx hρ hP₀ hQ₀ hJ Z hX hab heV heT hfilter
+  filter_upwards [hres] with t ht
+  exact ht.mono (hpr t hℓ hℓ').1 (hpr t hℓ hℓ').2
+
+theorem eventual_corrected_step (hE : LipEnergy E) (hK : LipschitzWith K E) (hc : 0 < c)
+    (hsmall : c * √(1 + supEnergy E) < 1 / 40) (hT : 0 ≤ T) (hbound : ∀ t, E t ≠ 0 → |t| ≤ T - 1)
+    (hC : 0 ≤ C) (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1 / 4) (hρ : 0 < ρ₀) :
+    ∀ᶠ N in atTop, ∀ n k j : ℕ, ∀ d₀ α β : ℝ,
+      CorrectedStepAt pace E c T C p κ ρ₀ hE hc hsmall hκ N n k j d₀ α β := by
   have hd := start_pos hE
   filter_upwards [eventual_step_prices (pace := pace) hE hc K.coe_nonneg hT hC hp hκ₀ hκ hρ,
-    eventual_remainder_geometry (pace := pace) hE hc,pace.eventually_η_small γ₁_pos,
+    eventual_remainder_geometry (pace := pace) hE hc, pace.eventually_η_small γ₁_pos,
     pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_seventh]),
     travelBudget_eventual (pace := pace) hE.nonneg K hc hd 2] with N hpr hgeo hη he hw
-  intro n k j d₀ α β d b a l D hD ℓ hh I S U r P A₀ R₀ P₀ Q₀ J M hℓ hℓ' hd₀ hab
-    W H A F z v v' F₀ e gap₀ μ h g htop hz hbase heF hf hs V X Y Z hX heV heT u u'
-  have hb := pace.B_pos N n
-  have ha := pace.δ_pos hd γ₁ N n
-  have hl := pace.L_pos hd γ₁ N n
-  have heq := pace.B_mul_L d γ₁ N n
-  have hU := amplitudePrice_nonneg hC
-  have hr := (pace.ρ_pos N n).le
-  have hP := pace.cellPrice_nonneg d N n
-  have hm := add_nonneg (add_nonneg hr hP) (rawBudget_nonneg hU)
-  have hA := mul_nonneg zero_le_two (orbitBudget_nonneg hU)
-  have hP₀ := potentialTop_nonneg S hA hp hκ none hm
-  have hQ₀ := potentialOne_nonneg hb γ₂ hA hκ₀ hκ hm
-  have hJ := errorConstant_nonneg hm (le_refl 0)
-    (longConstant_nonneg (pace.B_ge_one N n) hA hp hκ₀ hκ hρ S none) 0
-  obtain ⟨hq,hδ,hR,hℓR,hx⟩ := hgeo n
-  have hfilter := h.filtered_price g hz hE.nonneg hK hbound hc hb ha hl heq (wavelength_pos hD k)
-    (hη n) hr (pace.ρ_le_one N n) hP hC (hw n).1 (gridBand_pos hd₀ j) (he n) htop hbase (hw n).2 heF hf hs
-  have hres := h.corrected_price g hE hK hc hsmall (pace.B_ge_one N n) hl heq ha (η_pos hb γ₁)
-    hq hδ hℓ hR (hℓR _ hℓ'.le) hx hρ hP₀ hQ₀ hJ Z hX hab heV heT hfilter
-  filter_upwards [hres] with t ht
-  obtain ⟨h₀,h₁⟩ := hpr n k t hℓ hℓ'
-  exact ht.mono h₀ h₁
+  intro n k j d₀ α β
+  exact corrected_step_at pace hE hK hc hsmall hbound hC hp hκ₀ hκ hρ
+    (fun t => hpr n k t) (hgeo n) (hη n) (he n) (hw n)
 
 end
 
@@ -1199,10 +1229,6 @@ private theorem priorPairCoefficient_le {A A' K K' : ℝ}
     (hP : 0 ≤ P) (hC : 0 ≤ C) (hJ : 0 ≤ J) (hj : J ≤ J₀)
     (hA : 0 ≤ A) (ha : A ≤ A') (hK : 0 ≤ K) (hk : K ≤ K') :
     priorPairCoefficient A K P C J ≤ priorPairCoefficient A' K' P C J₀ := by
-  have hm := entryMassCost_pos
-  have hn := entrySlopeCost_pos
-  have hf := farValueCost_pos
-  have hg := farFirstCost_pos
   have hp := hK.trans hk
   have ha' := hA.trans ha
   unfold priorPairCoefficient
@@ -1230,11 +1256,6 @@ omit [CriticalNS.Scale.Exponents] in
 private theorem mixCoefficient_le (C : ℝ) (hP : 0 ≤ P) (hR : 0 ≤ R)
     (hj : J ≤ J₀) (ht : T ≤ T₀) :
     mixCoefficient 48 P C J T R ≤ mixCoefficient 48 P C J₀ T₀ R := by
-  have hm := entryMassCost_pos
-  have hn := entrySlopeCost_pos
-  have hf := farValueCost_pos
-  have hg := farFirstCost_pos
-  have hw := velocityCost_pos
   unfold mixCoefficient waveMassCost newPairCoefficient
   gcongr
 
@@ -1244,11 +1265,6 @@ private theorem mixCoefficient_le (C : ℝ) (hP : 0 ≤ P) (hR : 0 ≤ R)
 omit [CriticalNS.Scale.Exponents] in
 private theorem fixedMix_nonneg (hP : 0 ≤ P) (hC : 0 ≤ C) (hJ : 0 ≤ J)
     (hZ : 0 ≤ Z) (hR : 0 ≤ R) : 0 ≤ fixedMix P C J Z R := by
-  have hm := entryMassCost_pos
-  have hn := entrySlopeCost_pos
-  have hf := farValueCost_pos
-  have hg := farFirstCost_pos
-  have hw := velocityCost_pos
   have ho := priorPairCoefficient_nonneg hP hC hJ hZ hJ
   unfold fixedMix mixCoefficient waveMassCost newPairCoefficient
   positivity
