@@ -1042,7 +1042,6 @@ private theorem scaledEntry_le_jetMass (r : ℝ) (hl : l.length ≤ k)
 theorem jetMass_le_top (hL : 0 < L) (hd : 0 ≤ d) (hf : SmoothSlice f)
     (hC : 0 ≤ C) (hb : sliceNorm L d k ∞ f ≤ ENNReal.ofReal C) (x : Torus) :
     jetMass (d/L) k (fun l => partialsSlice l f) x ≤ C := by
-  let _ : dx.IsOpenPosMeasure := by unfold dx; infer_instance
   let J := jetMass (d/L) k (fun l => partialsSlice l f)
   have hc : Continuous J :=
     continuous_finsetSum _ fun l _ => ((smooth_partialsSlice hf l).smul _).continuous.norm

@@ -80,8 +80,6 @@ private theorem eLpNorm_convolution_le (hp : 1 ≤ p) (ht : p ≠ ∞)
     (hK : Continuous K) (hu : Integrable u dx) :
     eLpNorm (fun x => ∫𝕋 y, K (x - y) • u y) p dx ≤
       ENNReal.ofReal (∫𝕋 z, |K z|) * eLpNorm u p dx := by
-  let _ : Measure.IsAddHaarMeasure dx := by unfold dx; infer_instance
-  let _ : Measure.IsNegInvariant dx := Measure.IsAddHaarMeasure.isNegInvariant_of_regular dx
   have h0 := ENNReal.toReal_pos (zero_lt_one.trans_le hp).ne' ht
   have h1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono ht hp
   have hi : Integrable K dx := hK.integrable_of_hasCompactSupport (.of_compactSpace _)
@@ -410,7 +408,6 @@ private theorem eLpNorm_low_sub_le {r δ L : ℝ} (hp : 1 ≤ p) (ht : p ≠ ∞
 theorem strongLimit_low_lp (hp : 1 ≤ p) (ht : p ≠ ∞) (hu : MemLp u p dx)
     {r : ℕ → ℝ} (hr : ∀ n, 0 < r n) (hlim : Tendsto r atTop (𝓝 0)) :
     StrongLimit dx p (fun n => vectorMultiplier (lowSymbol (r n)) u) u := by
-  let _ : dx.Regular := by unfold dx; infer_instance
   let M := ∫ y, ‖𝓕⁻ lowProfile y‖
   let J := ∫ y, ‖y‖ * ‖𝓕⁻ lowProfile y‖
   have hM : 0 ≤ M := integral_nonneg fun _ => norm_nonneg _

@@ -224,6 +224,10 @@ instance dx_isProbabilityMeasure : IsProbabilityMeasure dx := by
   unfold dx
   infer_instance
 
+instance dx_isAddHaarMeasure : Measure.IsAddHaarMeasure dx := by
+  unfold dx
+  infer_instance
+
 /-- Equivalence between `WeakThree` and the canonical `ENNReal` Lorentz space `MemWeakLp f 3 dx`. -/
 theorem weakThree_iff_memWeakLp {f : Slice} :
     WeakThree f ↔ MemWeakLp f 3 dx := by

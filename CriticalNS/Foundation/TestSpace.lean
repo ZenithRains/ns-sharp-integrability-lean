@@ -46,6 +46,9 @@ open scoped Topology ContDiff ENNReal NNReal
 localization collars around any center fit inside the fundamental domain `[-1/2, 1/2)³`. -/
 theorem volume_one : dx.real univ = 1 := by simp [measureReal_def]
 
+instance dx_isNegInvariant : Measure.IsNegInvariant dx :=
+  Measure.IsAddHaarMeasure.isNegInvariant_of_regular dx
+
 theorem energy_nonneg (u : Velocity) (t : ℝ) : 0 ≤ energy u t :=
   integral_nonneg fun _ => sq_nonneg _
 

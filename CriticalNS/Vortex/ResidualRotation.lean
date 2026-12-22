@@ -818,7 +818,6 @@ private theorem norm_torus_shift_le (hs : ContDiff ℝ 1 (f ∘ wrap)) (hg : Con
 theorem integral_torus_shift_le (hs : ContDiff ℝ 1 (f ∘ wrap)) (hg : Continuous g)
     (hb : ∀ x, ‖fderiv ℝ (f ∘ wrap) x‖ ≤ g (wrap x)) (a : Torus) :
     (∫ x, ‖f (x-a) - f x‖ ∂dx) ≤ flatDist a 0 * ∫ x, g x ∂dx := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   let G : C(Torus, ℝ) := ⟨g, hg⟩
   have hc : Continuous (fun z : Torus × ℝ => g (z.1 - wrap (z.2 • rep a))) :=
     hg.comp (continuous_fst.sub (wrap_continuous.comp (continuous_snd.smul continuous_const)))

@@ -611,7 +611,6 @@ private theorem path_dual_physical {D : ℝ} (hD : 0 < D) (ℓ : ℝ) (e : Dir)
     {m f : Torus → ℝ} (hm : Continuous m) (hf : Continuous f) :
     (∫ z, pathMean (pathLaw D ℓ e) m z * f z ∂boxVolume D⁻¹) =
       ∫ x, m x * (c₂⁻¹ * ∫ s, primarySq s * f (x + shift D ℓ e s)) ∂boxVolume D⁻¹ := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   have hx (x : Torus) : (∫ y, f (x+y) ∂pathLaw D ℓ e) =
       c₂⁻¹ * ∫ s, primarySq s * f (x + shift D ℓ e s) :=
     integral_densityLaw (shift_continuous D ℓ e).measurable primarySq_measurable primarySq_nonneg

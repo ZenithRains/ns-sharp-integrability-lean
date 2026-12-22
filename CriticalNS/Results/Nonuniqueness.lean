@@ -506,7 +506,6 @@ theorem continuous_translation_family (hp : p ≠ ∞) (hv : ∀ z, MemLp (v z) 
     (hc : Continuous fun z => (hv z).toLp (v z)) (ha : Continuous a) :
     Continuous fun z => ((hv z).comp_measurePreserving (dx_translate (a z))).toLp
       (fun x => v z (x+a z)) := by
-  let _ : dx.Regular := by unfold dx; infer_instance
   let g : T → C(Torus, Torus) := fun z => ⟨fun x => x+a z, continuous_id.add continuous_const⟩
   have hg : Continuous g := ContinuousMap.continuous_of_continuous_uncurry g
     (continuous_snd.add (ha.comp continuous_fst))

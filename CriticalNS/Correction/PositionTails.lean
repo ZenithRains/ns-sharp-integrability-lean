@@ -1032,7 +1032,6 @@ private theorem positiveAverage_tail (hD : 0 < D) (hd : 0 < d) (hr : 0 < ρ)
   have ht := positive_tail hh (div_pos hr hd) hA (by
     rw [show d/D * (ρ/d) = ρ/D by field_simp]
     exact fun _ hz => hz)
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   have he := split_tail (A := A) (B := t) (T := {p : Torus × Torus | p.1+p.2 ∈ s})
     ((hm.smooth_kernel.memLp 1).integrable le_rfl) hi
     (fun x => actual_kernel.kernel_nonneg hh x) (fun _ => norm_nonneg _) (by

@@ -193,7 +193,6 @@ theorem hasDerivAt_shift {f : Torus → ℝ} (hf : SmoothScalar f)
 
 theorem integral_partialX_zero {f : Torus → ℝ} (hf : SmoothScalar f) (j : Axis) :
     (∫ x, partialX j f x ∂dx) = 0 := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   have hp : Continuous (fun t : ℝ => project (Pi.single j t)) := by
     simpa only [Function.comp_def, single_direction] using
       project_continuous.comp (show Continuous (fun t : ℝ => t • (Pi.single j 1 : Axis → ℝ))

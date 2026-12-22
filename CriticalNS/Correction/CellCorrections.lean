@@ -81,7 +81,6 @@ private theorem laplacian_center_mass (ha : 0 < a) (hk : a*(1+K.rOut) ≤ 1/4) (
 
 theorem integral_box_center (hl : 0 < l) (f : Torus → ℝ) (y : Torus) :
     (∫ x, f (x-y) ∂boxVolume l) = ∫ x, f x ∂boxVolume l := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   rw [integral_boxVolume hl, integral_boxVolume hl, integral_sub_right_eq_self]
 
 private theorem profile_laplacian (l r : ℝ) (K : Hill.Kernel) (ξ : Vec) (y x : Torus) :

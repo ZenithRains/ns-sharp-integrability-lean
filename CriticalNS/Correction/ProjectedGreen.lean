@@ -45,7 +45,6 @@ variable {a : ℝ} {K : Kernel} {ξ : Vec}
 /-! Absolute energy difference of a single impulse with center translation and real amplitude, after restoring physical velocity units. -/
 theorem translated_energy_eq {u : Slice} (c : Torus) (A : ℝ) :
     (∫ x, ‖A • u (x-c)‖^2 ∂dx) = A^2 * ∫ x, ‖u x‖^2 ∂dx := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   simp_rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, sub_eq_add_neg]
   rw [integral_const_mul, integral_add_right_eq_self (fun x => ‖u x‖^2)]
 

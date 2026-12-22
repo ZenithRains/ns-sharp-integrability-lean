@@ -970,7 +970,6 @@ private theorem integral_profile_smul (ht : 0 < t) (ht' : t < 1/2)
       intro y hy
       have hm := scaled_zero ht hs hy
       simp only [scaled,hm,zero_smul])
-  let _ : Measure.IsAddLeftInvariant dx := by unfold dx; infer_instance
   rw [← integral_add_left_eq_self (fun z => profile K t x z • f z) x]
   refine Eq.trans ?_ (hc.trans he)
   refine integral_congr_ae (ae_of_all _ fun z => ?_)
@@ -984,7 +983,6 @@ private theorem integral_profile_sq (ht : 0 < t) (ht' : t < 1/2)
     intro y hy
     have hm := scaled_zero ht hs hy
     simp [scaled,hm])
-  let _ : Measure.IsAddLeftInvariant dx := by unfold dx; infer_instance
   rw [← integral_add_left_eq_self (fun z => ‖profile K t x z‖^2) x,← smul_eq_mul,← he,← hc]
   simp only [profile_eq ht ht' hs,add_sub_cancel_left,scaled]
 

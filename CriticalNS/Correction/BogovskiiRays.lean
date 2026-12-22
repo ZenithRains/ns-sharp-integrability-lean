@@ -1016,7 +1016,6 @@ private theorem eq_of_inner_slice (hu : SmoothSlice u) (hv : SmoothSlice v)
   have hz : u - v =ᵐ[dx] (0 : Slice) := by
     filter_upwards [ha] with x hx
     exact norm_eq_zero.mp (sq_eq_zero_iff.mp hx)
-  let _ : dx.IsOpenPosMeasure := by unfold dx; infer_instance
   exact Measure.eq_of_ae_eq hz hd.continuous continuous_const
 
 theorem unitCurlAdj_zero (hr : 0 < r) : unitCurlAdj hr 0 = 0 := by

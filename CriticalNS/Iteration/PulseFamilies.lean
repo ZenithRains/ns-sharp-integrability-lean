@@ -506,7 +506,6 @@ private theorem stress_entries (hl : 0 < l) (ha : 0 ≤ a) (hM : SmoothTensor M)
 private theorem centered_mass (hl : 0 < l) (f : Torus → ℝ) (y : Torus) (A : ℝ) :
     mass (boxVolume l) (fun x => A * f (x-y)) =
       (l^3)⁻¹ * (|A| * (∫ x, |f x| ∂dx)) := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   rw [mass, integral_boxVolume hl]
   simp_rw [abs_mul, integral_const_mul, integral_sub_right_eq_self (fun x => |f x|)]
 

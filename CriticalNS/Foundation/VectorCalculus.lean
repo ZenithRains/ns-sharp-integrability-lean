@@ -54,7 +54,6 @@ theorem laplacianX_translate (f : Torus → ℝ) (a : Torus) :
 
 private theorem solvePoisson_translate (hf : SmoothScalar f) (a : Torus) :
     solvePoisson (fun x => f (x + a)) = fun x => solvePoisson f (x + a) := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   symm
   refine solvePoisson_unique (smooth_translate hf a) (smooth_translate (smooth_solvePoisson hf) a)
     ?_ ?_
@@ -74,7 +73,6 @@ theorem divergenceX_translate (u : Slice) (a : Torus) :
 
 theorem leray_translate (hu : SmoothSlice u) (a : Torus) :
     leray (fun x => u (x + a)) = fun x => leray u (x + a) := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   funext x
   rw [leray, integral_add_right_eq_self, divergenceX_translate,
     solvePoisson_translate (smooth_divergenceX hu), gradientX_translate, leray]
@@ -291,7 +289,6 @@ private theorem integral_translate_mul_partialX (u : Slice) (f : Torus → ℝ)
     (a : Torus) (i j : Axis) :
     (∫ y, u (y + a) j * partialX i f y ∂dx) =
       ∫ x, u x j * partialX i (fun z => f (z + -a)) x ∂dx := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   rw [partialX_translate, ← integral_add_right_eq_self
     (fun x => u x j * partialX i f (x + -a)) a]
   simp only [add_neg_cancel_right]
@@ -492,7 +489,6 @@ open scoped Topology ENNReal ContDiff
 variable {E : ℝ → ℝ} {u v : Velocity} {f g : Slice} {p c : ℝ} {I : Set ℝ}
 
 theorem dx_translate (a : Torus) : MeasurePreserving (fun x => x + a) dx dx := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   exact measurePreserving_add_right dx a
 
 private theorem timeSpace_translate (I : Set ℝ) (a : Torus) :
@@ -558,17 +554,14 @@ theorem SolvesOn.translate (h : SolvesOn I u) (a : Torus) :
 
 theorem MeanZero.translate (h : MeanZero u) (a : Torus) :
     MeanZero (fun t x => u t (x+a)) := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   exact fun t => (integral_add_right_eq_self (u t) a).trans (h t)
 
 private theorem energy_translate (u : Velocity) (a : Torus) (t : ℝ) :
     energy (fun s x => u s (x+a)) t = energy u t := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   exact integral_add_right_eq_self (fun x => ‖u t x‖ ^ 2) a
 
 private theorem atRest_translate_iff (u : Slice) (a : Torus) :
     AtRest (fun x => u (x+a)) ↔ AtRest u := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   unfold AtRest Filter.EventuallyEq
   rw [ae_iff,ae_iff]
   change dx ((fun x => x+a) ⁻¹' {x | ¬u x = 0}) = 0 ↔ dx {x | ¬u x = 0} = 0
@@ -589,7 +582,6 @@ theorem ContinuousLp.translate (h : ContinuousLp p u) (a : Torus) :
 
 theorem WeakPartial.translate {i : Axis} (h : WeakPartial i f g) (a : Torus) :
     WeakPartial i (fun x => f (x+a)) (fun x => g (x+a)) := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   intro j ψ hψ
   rw [integral_translate_mul_partialX,← h j _ (smooth_translate hψ (-a)),
     ← integral_add_right_eq_self (fun x => g x j * ψ (x + -a)) a]
@@ -603,7 +595,6 @@ theorem ContinuousW1p.translate (h : ContinuousW1p p u) (a : Torus) :
 
 theorem superlevel_translate (f : Slice) (a : Torus) (r : ℝ) :
     superlevel (fun x => f (x+a)) r = superlevel f r := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   exact congrArg ENNReal.toReal (measure_preimage_add_right dx a {x | r < ‖f x‖})
 
 private theorem weakThreeBound_translate_iff (f : Slice) (a : Torus) (C : ℝ) :

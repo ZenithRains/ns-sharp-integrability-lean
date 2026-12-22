@@ -435,8 +435,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 theorem integral_reflect (f : Torus → E) (x : Torus) :
     (∫ y, f (x-y) ∂dx) = ∫ y, f y ∂dx := by
-  let _ : Measure.IsAddHaarMeasure dx := by unfold dx; infer_instance
-  let _ : Measure.IsNegInvariant dx := Measure.IsAddHaarMeasure.isNegInvariant_of_regular dx
   exact integral_sub_left_eq_self f dx x
 
 theorem integrable_smul_convolution (hK : Continuous K) (hf : Integrable f μ) (x : Torus) :
@@ -454,7 +452,6 @@ theorem integrable_smul_prod [SFinite μ] (hK : Continuous K) (hf : Integrable f
 theorem integral_norm_smul_prod [SFinite μ] (hK : Continuous K) (hf : Integrable f μ) :
     (∫ x, ∫ y, ‖K (x-y) • f y‖ ∂μ ∂dx) =
       (∫ z, |K z| ∂dx) * ∫ y, ‖f y‖ ∂μ := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   rw [integral_integral_swap (integrable_smul_prod hK hf).norm]
   simp_rw [norm_smul, Real.norm_eq_abs, integral_mul_const,
     integral_sub_right_eq_self (fun z => |K z|)]
@@ -895,7 +892,6 @@ theorem tendsto_integral_norm_low_sub (hu : Integrable u dx)
     {r : ℕ → ℝ} (hr : ∀ n, 0 < r n) (hlim : Tendsto r atTop (𝓝 0)) :
     Tendsto (fun n ↦ ∫ x, ‖vectorMultiplier (lowSymbol (r n)) u x - u x‖ ∂dx)
       atTop (𝓝 0) := by
-  let _ : dx.Regular := by unfold dx; infer_instance
   let M := ∫ y, ‖𝓕⁻ lowProfile y‖
   let J := ∫ y, ‖y‖ * ‖𝓕⁻ lowProfile y‖
   have hM : 0 ≤ M := integral_nonneg fun _ ↦ norm_nonneg _

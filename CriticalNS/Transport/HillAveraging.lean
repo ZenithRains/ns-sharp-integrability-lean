@@ -276,7 +276,6 @@ open scoped Real FourierTransform RealInnerProductSpace Topology ContDiff Comple
 private theorem le_of_continuous_tests {u v : Torus → ℝ} (hu : Continuous u) (hv : Continuous v)
     (h : ∀ w : Torus → ℝ, Continuous w → (∀ x, 0 ≤ w x) →
       (∫ x, u x * w x ∂dx) ≤ ∫ x, v x * w x ∂dx) (x : Torus) : u x ≤ v x := by
-  let _ : Measure.IsAddHaarMeasure dx := by unfold dx; infer_instance
   let w (y) := max (u y - v y) 0
   have hw : Continuous w := (hu.sub hv).max continuous_const
   have hw0 : ∀ y, 0 ≤ w y := fun _ => le_max_right _ _
@@ -355,7 +354,6 @@ theorem FiniteSymbol.slow_transfer (hm : FiniteSymbol m) (hW : Integrable W) (ha
     (hs : ∀ k, 𝓕 (fun y => (W y : ℂ)) (a • frequency k) = m k)
     {p : ℕ} (hslow : ∀ u v, W (u-v) ≤ (1+‖v‖)^p * W u)
     (x y : Torus) : kernel m (x-y) ≤ (1+flatDist y 0/a)^p * kernel m x := by
-  let _ : Measure.IsAddHaarMeasure dx := by unfold dx; infer_instance
   let v := a⁻¹ • rep y
   have hrep : wrap (a • v) = y := by
     unfold v
@@ -1149,7 +1147,6 @@ variable {a r l A F : ℝ} {f : Torus → ℝ} {c : Torus}
 private theorem torus_radial_le {g : ℝ → ℝ} (hc : ContinuousOn g (Ici 0))
     (hg : ∀ t, 0 ≤ t → 0 ≤ g t) (c : Torus) :
     (∫ x, g (flatDist x c) ∂dx) ≤ ∫ x in Metric.closedBall (0 : Vec) 1, g ‖x‖ := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   have ht (x : Torus) : flatDist x c = flatDist (x+ -c) 0 := by
     rw [← sub_eq_add_neg, ← flatDist_sub x c c, sub_self]
   simp_rw [ht]

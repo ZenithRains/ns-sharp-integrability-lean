@@ -1167,7 +1167,6 @@ private theorem integral_two_axis (hf : Continuous f) (j : Axis) (x : Torus) :
 
 private theorem integral_axis_average (hf : Continuous f) (j : Axis) :
     (∫ x, (∫ y : UnitAddCircle, f (x + Pi.single j y)) ∂dx) = ∫ x, f x ∂dx := by
-  let _ : Measure.IsAddHaarMeasure dx := by unfold dx; infer_instance
   have hc : Continuous (fun p : Torus × UnitAddCircle => f (p.1 + Pi.single j p.2)) :=
     hf.comp (continuous_fst.add ((continuous_single j).comp continuous_snd))
   have h := hc.integrable_of_hasCompactSupport (μ := dx.prod volume) (.of_compactSpace _)

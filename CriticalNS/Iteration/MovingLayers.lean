@@ -389,7 +389,6 @@ private theorem gridPhysicalEnergy_zero (hl : 0 < l) (hu : SmoothSlice u)
   have hz : u =ᵐ[dx] (0 : Slice) := by
     filter_upwards [ha] with x hx
     exact norm_eq_zero.mp (sq_eq_zero_iff.mp hx)
-  let _ : dx.IsOpenPosMeasure := by unfold dx; infer_instance
   exact Measure.eq_of_ae_eq hz hu.continuous continuous_const
 
 private theorem gridPhysicalEnergy_old (hb : 0 < b) (hl : 0 < l)

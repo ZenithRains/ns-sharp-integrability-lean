@@ -607,7 +607,6 @@ private theorem impulse_mass_error {X V : Type*} [MeasurableSpace X] {μ : Measu
 private theorem inputProfile_integral (hl : 0 < l) (hr : 0 < r) (K : Hill.Kernel)
     (ξ : Vec) (p : Torus) (A : ℝ) :
     (∫ x, (A • inputProfile l r K ξ p) x ∂boxVolume l) = (2*π*r^3*A) • ξ := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   simp only [Pi.smul_apply, inputProfile]
   rw [integral_smul,boxVolume,integral_smul_measure,ENNReal.toReal_ofReal (by positivity),
     integral_sub_right_eq_self,integral_periodInput (mul_pos hl hr)]

@@ -295,7 +295,6 @@ theorem FiniteSymbol.vectorPotential_vector (hm : FiniteSymbol m) (hu : SmoothSl
 
 theorem mFourierCoeff_translate (F : Torus → ℂ) (a : Torus) (k : Axis → ℤ) :
     mFourierCoeff (fun x => F (x + a)) k = mFourier k a * mFourierCoeff F k := by
-  let _ : Measure.IsAddRightInvariant dx := by unfold dx; infer_instance
   rw [mFourierCoeff_eq_integral_dx, mFourierCoeff_eq_integral_dx,
     ← integral_sub_right_eq_self (fun x => F (x + a) * mFourier (-k) x) a,
     ← integral_const_mul]
