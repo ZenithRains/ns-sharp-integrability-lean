@@ -13,6 +13,7 @@ l 是本步长度单位，物理盒边长 D = 1/l。环面仍用单位周期的�
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 open CriticalNS.Damped CriticalNS.Fourier Chart MeasureTheory Set

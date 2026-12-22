@@ -9,6 +9,7 @@ import Mathlib.Tactic.Ring
 /-! 比较标准和慢参数的振幅与区域尺度。由此原有网格剖面的对数损失可直接复用。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Slow
 
 open Scale Filter Damped CriticalNS.Fourier CriticalNS.Scheme Pulse Hill
@@ -89,14 +90,14 @@ theorem eventual_grid_defect (hK : 0 < K) (hd : 0 < d) (Q : ℝ) :
       let b := B K N n
       let c := defectPrice (M/CV) (δ d γ₁ K N n) (gridRadiusUpper Q)
         (gridProfileLog (L d γ₁ K N n) b Q)
-      c / gridRadiusLower Q * b^(-(499/100:ℝ)) ≤ 1 ∧
-      c * b^(-(599/100:ℝ)) ≤ η b γ₂ := by
+      c / gridRadiusLower Q * b ^ (-selfForceDecay) ≤ 1 ∧
+      c * b ^ (-selfStressDecay) ≤ η b γ₂ := by
   have hc := gridDefectBase_nonneg hd Q
   have hr := gridRadiusLower_pos Q
-  filter_upwards [eventually_ge_atTop (1:ℕ),tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop K),
-    eventually_polynomial_decay hK (by norm_num : (0:ℝ) < 499/100)
+  filter_upwards [eventually_ge_atTop (1 : ℕ), tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop K),
+    eventually_polynomial_decay hK selfForceDecay_pos
       (div_nonneg hc hr.le) zero_lt_one 4,
-    eventually_polynomial_decay hK (by norm_num [γ₂] : γ₂ < 599/100) hc zero_lt_one 4]
+    eventually_polynomial_decay hK γ₂_lt_selfStressDecay hc zero_lt_one 4]
     with N hN hKN h₀ h₁
   intro n M hM b c
   have hb := B_pos hN K n
@@ -127,7 +128,8 @@ theorem eventual_grid_residual_scale (hK : 0 < K) (hd : 0 < d) (Q : ℝ) (hU : 0
   exact ⟨gridForcePrice_scale hx hU hA₀ hA₁ hf,
     gridStressPrice_scale hx hU (B_ge_one (by omega) hK.le n) hℓ hS₀ hS₁ hs⟩
 
-theorem eventual_grid_price_restore (hK : 22 < K) (hd : 0 < d) (Q : ℝ) (hU : 0 ≤ U) :
+theorem eventual_grid_price_restore {r : ℝ} (hr : 0 ≤ r) (hK : r + 2 < K)
+    (hd : 0 < d) (Q : ℝ) (hU : 0 ≤ U) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ M ℓ A₀ S₀ A₁ S₁ : ℝ, ∀ F : Residual,
       let b := B K N n
       let l := L d γ₁ K N n
@@ -137,10 +139,10 @@ theorem eventual_grid_price_restore (hK : 22 < K) (hd : 0 < d) (Q : ℝ) (hU : 0
       A₀ ≤ (switchForceBase U+1)*x^2 → S₀ ≤ (switchStressBase U+1)*x^4*η b γ₂ →
       A₁ ≤ 1 → S₁ ≤ η b γ₂ →
       DualPrice l⁻¹ F (gridForcePrice Q l b a M U A₀ A₁) (gridStressPrice Q l b a M U ℓ S₀ S₁) →
-      residualBudget (B K N (n+1)) (δ d γ₁ K N (n+1)) (b • F) ≤ ENNReal.ofReal (ρ N (n+1)) := by
+      residualBudget (B K N (n+1)) (δ d γ₁ K N (n+1)) (b • F) ≤ ENNReal.ofReal (ρ r N (n+1)) := by
   filter_upwards [eventual_grid_residual_scale (by linarith : 0 < K) hd Q hU,
-    eventual_price_restore hd γ₁_lt_γ₂ (gridStepForce_nonneg Q hU)
-      (gridStepStress_nonneg Q hU) 2 4 (by norm_num; linarith : (↑(2:ℕ):ℝ)+20 < K)]
+    eventual_price_restore (K := K) hr hd γ₁_lt_γ₂ (gridStepForce_nonneg Q hU)
+      (gridStepStress_nonneg Q hU) 2 4 (by push_cast; linarith)]
     with N hs h
   intro n M ℓ A₀ S₀ A₁ S₁ F b l a x hM hℓ hA₀ hS₀ hA₁ hS₁ hF
   obtain ⟨hf,hσ⟩ := hs n M ℓ A₀ S₀ A₁ S₁ hM hℓ hA₀ hS₀ hA₁ hS₁

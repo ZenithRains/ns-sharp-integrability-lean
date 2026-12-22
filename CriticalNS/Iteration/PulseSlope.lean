@@ -9,6 +9,7 @@ l 是物理周期的倒数。
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Pulse
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale
 

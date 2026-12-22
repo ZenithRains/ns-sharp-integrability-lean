@@ -10,6 +10,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open Set MeasureTheory Chart CriticalNS.Fourier
@@ -41,16 +42,12 @@ theorem commutatorScale_long (hd : 1 ≤ d) (B β : ℝ) :
   norm_num
 
 theorem commutatorScale_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) :
-    commutatorScale B d (3/2) ≤ B ^ (-(33/100 : ℝ)) ∧
-    d⁻¹ * commutatorScale B d (3/2) ≤ B ^ (-(8/25 : ℝ)) := by
+    commutatorScale B d (3 / 2) ≤ B ^ (-Scale.commutatorDecay) ∧
+    d⁻¹ * commutatorScale B d (3 / 2) ≤ B ^ (-Scale.commutatorForceDecay) := by
   have hd' := (Real.rpow_pos_of_pos hB _).trans_le hd
-  have h := commutatorScale_le hB hd' (3/2)
+  have h := commutatorScale_le hB hd' (3 / 2)
   obtain ⟨hu, hu'⟩ := balanced_public hB hd
   exact ⟨h.trans hu, (mul_le_mul_of_nonneg_left h (inv_nonneg.mpr hd'.le)).trans hu'⟩
-
-/-- 相对稿件统一 B^(-1/10) 的指数余量，只涉及本交换项。 -/
-theorem commutatorScale_margin :
-    (33/100 : ℝ) - 1/10 = 23/100 ∧ (8/25 : ℝ) - 1/10 = 11/50 := by norm_num
 
 theorem commutatorScale_interpolation (hB : 0 < B) (hd : 0 < d)
     (hP : 0 ≤ P) (hQ : 0 ≤ Q) (β : ℝ) :
@@ -117,9 +114,9 @@ theorem TransportOn.commutator_heat_impulses (hv : TransportOn v a b)
 选择损失、权重变差、离散采样项以及低频核常数。 -/
 theorem commutator_public_bound {Z : ℝ≥0∞} {C c ν : ℝ}
     (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) (hc : 0 < c) (hC : 0 ≤ C)
-    (hZ : Z ≤ ENNReal.ofReal (C * commutatorScale B d (3/2) * heatWindow d ν c a t)) :
-    Z ≤ ENNReal.ofReal (C * B ^ (-(33/100 : ℝ)) * c⁻¹) ∧
-    ENNReal.ofReal d⁻¹ * Z ≤ ENNReal.ofReal (C * B ^ (-(8/25 : ℝ)) * c⁻¹) := by
+    (hZ : Z ≤ ENNReal.ofReal (C * commutatorScale B d (3 / 2) * heatWindow d ν c a t)) :
+    Z ≤ ENNReal.ofReal (C * B ^ (-Scale.commutatorDecay) * c⁻¹) ∧
+    ENNReal.ofReal d⁻¹ * Z ≤ ENNReal.ofReal (C * B ^ (-Scale.commutatorForceDecay) * c⁻¹) := by
   have hd' := (Real.rpow_pos_of_pos hB _).trans_le hd
   have hs := sigma_pos hd'
   have hm : 0 ≤ commutatorScale B d (3/2) := by unfold commutatorScale; positivity

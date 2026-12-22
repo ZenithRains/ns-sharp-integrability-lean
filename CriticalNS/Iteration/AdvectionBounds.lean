@@ -11,6 +11,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open Set MeasureTheory Chart Radial Damped Rotations CriticalNS.Scheme
 open scoped Real ENNReal

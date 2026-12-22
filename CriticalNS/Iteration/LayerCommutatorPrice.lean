@@ -9,6 +9,7 @@ import Mathlib.Tactic.Ring
 时间项的零阶与一阶分别需要一次和二次逆宽。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 
 open Scale Bogovskii Radial

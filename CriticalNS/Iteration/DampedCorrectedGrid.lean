@@ -16,6 +16,7 @@ import Mathlib.Tactic.Positivity
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 variable (pace : Pace)
@@ -78,7 +79,7 @@ theorem eventual_corrected_step (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
   have hd := start_pos hE
   filter_upwards [eventual_step_prices (pace := pace) hE hc K.coe_nonneg hT hC hp hκ₀ hκ hρ,
     eventual_remainder_geometry (pace := pace) hE hc,pace.eventually_η_small γ₁_pos,
-    pace.eventually_scaled_lip hK hd γ₁_pos.le (by norm_num [γ₁]),
+    pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_thirtieth]),
     travelBudget_eventual (pace := pace) hE.nonneg K hc hd 2] with N hpr hgeo hη he hw
   intro n k j d₀ α β d b a l D hD ℓ hh I S U r P A₀ R₀ P₀ Q₀ J M hℓ hℓ' hd₀ hab
     W H A F z v v' F₀ e gap₀ μ h g htop hz hbase heF hf hs V X Y Z hX heV heT u u'

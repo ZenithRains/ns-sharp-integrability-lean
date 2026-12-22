@@ -12,6 +12,7 @@ public import CriticalNS.Iteration.DampedLerayTime
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS
 
 open Damped CriticalNS.Fourier MeasureTheory Set Filter

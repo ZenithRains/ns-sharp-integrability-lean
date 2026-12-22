@@ -17,6 +17,7 @@ Laplacian 主项付出六次截断和三次短波计数。
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 variable (pace : Pace)

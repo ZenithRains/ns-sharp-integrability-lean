@@ -18,6 +18,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 variable (pace : Pace)
@@ -115,17 +116,19 @@ theorem projected_top_polynomial {D R Q : ℝ} {Z : Bands D ℓ → Slice} {u : 
     (hc : P ≤ X * m N n ^ 54) (he : u = ∑ i, Z i)
     (h : ∀ i : Bands D ℓ, LocalizedBand D R b (wavelength D i) P Q (Z i)) (x y : Torus) :
     let C := X * (8/7)
-    ‖u x‖ ≤ C * m N n ^ 54 * b^(-(147/100:ℝ)) ∧
-    ‖spatialGradient D u y‖ ≤ C * m N n ^ 54 * b^(-(73/50:ℝ)) := by
-  obtain ⟨hf,hg⟩ := projected_top hD ((η_pos hb _).trans_le hℓ) hb hr hp he h x y
+    ‖u x‖ ≤ C * m N n ^ 54 * b ^ (-peakTopDecay) ∧
+    ‖spatialGradient D u y‖ ≤ C * m N n ^ 54 * b ^ (-peakGradDecay) := by
+  obtain ⟨hf, hg⟩ := projected_top hD ((η_pos hb _).trans_le hℓ) hb hr hp he h x y
   constructor
   · refine (hf.trans (projected_peak_power hb hℓ hp hc 3)).trans_eq ?_
-    rw [show -(3/2:ℝ)+γ₂*(↑(3:ℕ)) = -(147/100) by norm_num [γ₂],
-      show inverseBandFactor 3 = 8/7 by norm_num [inverseBandFactor]]
+    rw [show -(3 / 2 : ℝ) + γ₂ * (↑(3 : ℕ)) = -peakTopDecay by
+        unfold peakTopDecay; push_cast; ring,
+      show inverseBandFactor 3 = 8 / 7 by norm_num [inverseBandFactor]]
     ring
   refine (hg.trans (projected_peak_power hb hℓ hp hc 4)).trans_eq ?_
-  rw [show -(3/2:ℝ)+γ₂*(↑(4:ℕ)) = -(73/50) by norm_num [γ₂],
-    show inverseBandFactor 3 = 8/7 by norm_num [inverseBandFactor]]
+  rw [show -(3 / 2 : ℝ) + γ₂ * (↑(4 : ℕ)) = -peakGradDecay by
+      unfold peakGradDecay; push_cast; ring,
+    show inverseBandFactor 3 = 8 / 7 by norm_num [inverseBandFactor]]
   ring
 
 end CriticalNS.Scale

@@ -16,6 +16,7 @@ L² 与逐点上界只用 Q，不含来自旧速度的常数与多项式。
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 open CriticalNS.Fourier Damped Chart Pulse Scale MeasureTheory

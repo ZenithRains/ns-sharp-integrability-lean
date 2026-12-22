@@ -12,6 +12,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill
@@ -87,14 +88,14 @@ theorem eventual_grid_defect (hd : 0 < d) (Q : ℝ) :
       let b := B N n
       let c := defectPrice (M/CV) (δ d γ₁ N n) (gridRadiusUpper Q)
         (gridProfileLog (L d γ₁ N n) b Q)
-      c / gridRadiusLower Q * b^(-(499/100:ℝ)) ≤ 1 ∧
-      c * b^(-(599/100:ℝ)) ≤ η b γ₂ := by
+      c / gridRadiusLower Q * b ^ (-selfForceDecay) ≤ 1 ∧
+      c * b ^ (-selfStressDecay) ≤ η b γ₂ := by
   have hc := gridDefectBase_nonneg hd Q
   have hr := gridRadiusLower_pos Q
   filter_upwards [eventually_ge_atTop 2,
-    eventually_polynomial_decay Pace.cubic (by norm_num : (0:ℝ) < 499/100)
+    eventually_polynomial_decay Pace.cubic selfForceDecay_pos
       (div_nonneg hc hr.le) zero_lt_one 4,
-    eventually_polynomial_decay Pace.cubic (by norm_num [γ₂] : γ₂ < 599/100) hc zero_lt_one 4]
+    eventually_polynomial_decay Pace.cubic γ₂_lt_selfStressDecay hc zero_lt_one 4]
     with N hN h₀ h₁
   intro n M hM b c
   have hb := B_pos N n
@@ -103,9 +104,9 @@ theorem eventual_grid_defect (hd : 0 < d) (Q : ℝ) :
   · refine (mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right h hr.le)
       (Real.rpow_pos_of_pos hb _).le).trans ?_
     rw [mul_div_right_comm]
-    simpa [Pace.B,Pace.cubic,Pace.slow] using (h₀ n).le
+    simpa [Pace.B, Pace.slow] using (h₀ n).le
   · exact (mul_le_mul_of_nonneg_right h (Real.rpow_pos_of_pos hb _).le).trans
-      ((h₁ n).le.trans_eq (one_mul _))
+      (by simpa [Pace.B, Pace.slow, η] using (h₁ n).le)
 
 def gridStepForce (Q U : ℝ) :=
   switchForceBase U + 1 + (1 + (1+lowMass)*switchBudget U + 48*gridLaplaceCost Q + 1)
@@ -132,7 +133,7 @@ theorem gridStepStress_nonneg (Q : ℝ) (hU : 0 ≤ U) : 0 ≤ gridStepStress Q 
 theorem gridForcePrice_scale {x : ℝ} (hx : 1 ≤ x) (hU : 0 ≤ U)
     (h₀ : A₀ ≤ (switchForceBase U+1)*x^2) (h₁ : A₁ ≤ 1)
     (hd : defectPrice (M/CV) a (gridRadiusUpper Q) (gridProfileLog l b Q) /
-      gridRadiusLower Q * b^(-(499/100:ℝ)) ≤ 1) :
+      gridRadiusLower Q * b ^ (-selfForceDecay) ≤ 1) :
     gridForcePrice Q l b a M U A₀ A₁ ≤ gridStepForce Q U * x^2 := by
   have hm := lowMass_pos
   have hv := gridLaplaceCost_pos Q
@@ -147,7 +148,7 @@ theorem gridStressPrice_scale {x : ℝ} (hx : 1 ≤ x) (hU : 0 ≤ U) (hb : 1 �
     (hℓ : ℓ ≤ 2*η b γ₂)
     (h₀ : S₀ ≤ (switchStressBase U+1)*x^4*η b γ₂) (h₁ : S₁ ≤ η b γ₂)
     (hd : defectPrice (M/CV) a (gridRadiusUpper Q) (gridProfileLog l b Q) *
-      b^(-(599/100:ℝ)) ≤ η b γ₂) :
+      b ^ (-selfStressDecay) ≤ η b γ₂) :
     gridStressPrice Q l b a M U ℓ S₀ S₁ ≤ gridStepStress Q U * x^4 * η b γ₂ := by
   have hm := lowMoment_pos
   have hv := gridGradientCost_pos Q
@@ -158,7 +159,7 @@ theorem gridStressPrice_scale {x : ℝ} (hx : 1 ≤ x) (hU : 0 ≤ U) (hb : 1 �
     (one_le_pow₀ hx (n := 4))) he.le
   have hi : b⁻¹ ≤ η b γ₂ := by
     rw [← Real.rpow_neg_one b]
-    exact Real.rpow_le_rpow_of_exponent_le hb (by norm_num [γ₂])
+    exact Real.rpow_le_rpow_of_exponent_le hb (by linarith [γ₂_lt_one_twentieth])
   have hi' := mul_le_mul_of_nonneg_left hi hv.le
   have hℓ' := mul_le_mul_of_nonneg_left hℓ (by positivity : 0 ≤ (5/2+lowMoment)*switchBudget U)
   unfold gridStressPrice gridStepStress

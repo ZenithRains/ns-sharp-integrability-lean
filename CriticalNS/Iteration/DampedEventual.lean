@@ -15,6 +15,7 @@ import Mathlib.Tactic.Linarith
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 variable (pace : Pace)
@@ -35,8 +36,8 @@ theorem eventual_time_error (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
       let K := errorConstant U M₀ N₀ (longConstant b D A p hc T₀ ρ₀)
       b ^ (-γ₂) ≤ ℓ → 0 ≤ A → 0 ≤ U → A+U ≤ W * m N n ^ k →
       0 ≤ M₀ → M₀ ≤ H*A → N₀ ≤ J * m N n ^ r * A * Real.log D ^ 11 →
-      totalErrorPrice (1/pace.L d g N n) ℓ b ρ₀ P₀ Q₀ K ≤ ε * b^(-(7/100 : ℝ)) := by
-  filter_upwards [eventual_publicError (pace := pace) hT hd hg (by norm_num : (0:ℝ) < 1/100)
+      totalErrorPrice (1 / pace.L d g N n) ℓ b ρ₀ P₀ Q₀ K ≤ ε * b ^ (-publicErrorDecay) := by
+  filter_upwards [eventual_publicError (pace := pace) hT hd hg publicErrorDecay_pos
     hε hρ.le hW hp hc₀ hc hH hJ k r] with N h
   intro n ℓ A U M₀ N₀ T₀ b D P₀ Q₀ K hℓ hA hU hWU hm hM hN
   have he := h n ℓ A U M₀ N₀ T₀ hℓ hA hU hWU hM hN
@@ -45,19 +46,20 @@ theorem eventual_time_error (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
   have hh := totalErrorPrice_margin (pace.B_ge_one N n) hℓ hρ.le
     (potentialTop_nonneg D hA hp hc T₀ hU)
     (potentialOne_nonneg (pace.B_pos N n) γ₂ hA hc₀ hc hU) hK he
-  rwa [show (1/100 : ℝ)-2/25 = -(7/100) by norm_num] at hh
+  rwa [show publicErrorDecay - forceDecay = -publicErrorDecay by
+    unfold publicErrorDecay; ring] at hh
 
 theorem eventual_time_uncut (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
     (hε : 0 < ε) (hρ : 0 < ρ₀) (hW : 0 ≤ W)
-    (hp : 0 < p) (hc₀ : 0 < c) (hc : c < 1/4) (k : ℕ) :
+    (hp : 0 < p) (hc₀ : 0 < c) (hc : c < 1 / 4) (k : ℕ) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ A U : ℝ,
       let b := pace.B N n
       let D := gridSelection pace T d g N n ℓ
       let P₀ := potentialTop D A p hc none U
       let Q₀ := potentialOne b γ₂ A hc U
       let K := errorConstant U 0 0 (longConstant b D A p hc none ρ₀)
-      b ^ (-γ₂) ≤ ℓ → 0 ≤ A → 0 ≤ U → A+U ≤ W * m N n ^ k →
-      totalErrorPrice (1/pace.L d g N n) ℓ b ρ₀ P₀ Q₀ K ≤ ε * b^(-(7/100 : ℝ)) := by
+      b ^ (-γ₂) ≤ ℓ → 0 ≤ A → 0 ≤ U → A + U ≤ W * m N n ^ k →
+      totalErrorPrice (1 / pace.L d g N n) ℓ b ρ₀ P₀ Q₀ K ≤ ε * b ^ (-publicErrorDecay) := by
   filter_upwards [eventual_time_error (pace := pace) hT hd hg hε hρ hW hp hc₀ hc le_rfl le_rfl k 0] with N h
   intro n ℓ A U b D P₀ Q₀ K hℓ hA hU hWU
   exact h n ℓ A U 0 0 none hℓ hA hU hWU le_rfl (by simp) (by simp)

@@ -14,6 +14,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations MeasureTheory Set Filter

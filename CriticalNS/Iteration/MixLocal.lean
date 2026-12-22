@@ -8,6 +8,7 @@ import Mathlib.Tactic.Positivity
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open Set MeasureTheory Chart Radial Damped
 open scoped Real

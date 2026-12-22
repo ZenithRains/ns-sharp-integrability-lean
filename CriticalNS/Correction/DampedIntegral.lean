@@ -14,6 +14,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier CriticalNS.Scheme MeasureTheory Set Filter

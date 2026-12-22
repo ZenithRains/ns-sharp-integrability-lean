@@ -17,6 +17,7 @@ import Mathlib.Tactic.Positivity
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS
 
 variable (pace : Pace)
@@ -41,7 +42,7 @@ theorem eventual_remainder_geometry (hE : LipEnergy E) (hc : 0 < c) :
   let d := 1+supEnergy E
   have hd : 0 < d := start_pos hE
   have h₀ : 0 < c / √d := by positivity
-  have h₁ := tendsto_rpow_atTop (by norm_num : (0:ℝ) < 1999/2000)
+  have h₁ := tendsto_rpow_atTop radiusExp_pos
   filter_upwards [pace.eventually_η_small γ₁_pos,eventual_active_radius (pace := pace) hE hc,
     pace.eventually_B (h₁.eventually (eventually_ge_atTop (2/(c/√d))))] with N hq hr hw
   intro n _ b a q R
@@ -73,7 +74,7 @@ theorem eventual_commutator_grid (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤ K)
       linearForceFactor n c K P₀ Q₀ * linearForceSeries b R k + V < ε * b^(-θ) ∧
       linearStressFactor n c K P₀ Q₀ * linearStressSeries b R + V < ε * b^(-η₀) := by
   have hL := eventual_linear_grid (pace := pace) hE hc hK hT hu hm hp hκ₀ hκ i j
-    (hθ.trans (by norm_num)) (hη.trans (by norm_num)) (half_pos hε)
+    (hθ.trans half_lt_radiusExp) (hη.trans half_lt_linearStressDecay) (half_pos hε)
   have hV := eventual_advection_grid (pace := pace) hE hc hT hu hm hp hκ₀ hκ i j
     (max_lt hθ hη) (half_pos hε)
   filter_upwards [hL,hV] with N hl hv
@@ -100,7 +101,7 @@ namespace Scheme
 theorem eventual_remainder_uncut (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤ K)
     (hT : 0 ≤ T) (hu : 0 ≤ U₀) (hm : 0 ≤ M₀)
     (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) (hρ : 0 < ρ) (i j : ℕ)
-    (hθ : θ < 2/25) (hη : η₀ < 9/100) (hε : 0 < ε) :
+    (hθ : θ < forceDecay) (hη : η₀ < stressDecay) (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ U M t : ℝ,
       let d := 1+supEnergy E
       let b := pace.B N n
@@ -117,7 +118,8 @@ theorem eventual_remainder_uncut (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤ K)
       remainderForce n k E c b a D (η b γ₁) K ρ P₀ Q₀ J t < ε * b^(-θ) ∧
       remainderStress n k E c b a D (η b γ₁) K ρ P₀ Q₀ J t < ε * b^(-η₀) := by
   filter_upwards [eventual_commutator_grid (pace := pace) hE hc hK hT hu hm hp hκ₀ hκ i j
-      (hθ.trans (by norm_num)) (hη.trans (by norm_num)) (half_pos hε),
+      (hθ.trans (lt_trans forceDecay_lt_stressDecay stressDecay_lt_half))
+      (hη.trans stressDecay_lt_half) (half_pos hε),
     eventual_defect_uncut (pace := pace) hT (start_pos hE) γ₁_pos.le hθ hη (half_pos hε) hρ hu hm
       hp hκ₀ hκ i j] with N h₀ h₁
   intro n k U M t d b a D ℓ S A Z P₀ Q₀ J hℓ hU hM h₂ h₃

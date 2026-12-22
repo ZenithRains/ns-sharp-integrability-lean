@@ -16,6 +16,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 variable (pace : Pace)
@@ -78,7 +79,7 @@ theorem eventual_original_pair (hT : 0 ≤ T) (hd : 0 < d) (hU : 0 ≤ U)
       let Q₀ := gridMassInput pace d U hκ N n
       η b γ₂ ≤ ℓ →
       2 * totalPairPrice D ℓ b ρ₀ P₀ Q₀ ≤
-        originalPairScale T d U p hκ ρ₀ * m N n^48 * b^(-(9/100:ℝ)) := by
+        originalPairScale T d U p hκ ρ₀ * m N n ^ 48 * b ^ (-stressDecay) := by
   filter_upwards [eventual_projected_prices (pace := pace) hT hd hU hp hκ₀ hκ,
     eventually_log_selection (pace := pace) hT hd γ₁_pos.le,pace.eventually_cellPrice_small d zero_lt_one,
     eventually_ge_atTop (2:ℕ)] with N hpr hlog hc hN

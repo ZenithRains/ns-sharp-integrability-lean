@@ -12,6 +12,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 variable (pace : Pace)
@@ -54,76 +55,79 @@ theorem energy_two_prices (hv : SmoothSlice v) (hy : SmoothSlice y)
 
 theorem pairPrice_public (hb : 1 ≤ b) (hρ : 0 ≤ ρ) (hP : 0 ≤ P)
     (hQ : 0 ≤ Q) (hK : 0 ≤ K) :
-    2 * bandPairPrice b ρ P Q ≤ publicBandConstant ρ P Q K * b^(-(9/100:ℝ)) := by
+    2 * bandPairPrice b ρ P Q ≤ publicBandConstant ρ P Q K * b ^ (-stressDecay) := by
   have hc := curlPrice_nonneg hρ hP hQ
   have hv := fineValue_nonneg
   have hs := fineSlope_nonneg
-  have hn : (0:ℝ) ≤ √2 := Real.sqrt_nonneg _
-  have h2 : √2 ≤ 4 := by nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+  have hn : (0 : ℝ) ≤ √2 := Real.sqrt_nonneg _
+  have h2 : √2 ≤ 4 := by nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   have he : 2 * (√2 * curlPrice ρ P Q + fineValue * P) ≤ publicBandConstant ρ P Q K := by
     unfold publicBandConstant
-    linarith [mul_nonneg (by positivity : 0 ≤ 1+√2) hK, mul_nonneg hs hP, mul_nonneg hv hP,
+    linarith [mul_nonneg (by positivity : 0 ≤ 1 + √2) hK, mul_nonneg hs hP, mul_nonneg hv hP,
       mul_le_mul_of_nonneg_right h2 hc]
   refine le_trans ?_ (mul_le_mul_of_nonneg_right he (Real.rpow_pos_of_pos (zero_lt_one.trans_le hb) _).le)
-  rw [bandPairPrice,fineMassPrice,mul_assoc 2 (_+_),add_mul]
+  rw [bandPairPrice, fineMassPrice, mul_assoc 2 (_ + _), add_mul]
   exact mul_le_mul_of_nonneg_left (add_le_add
-    (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hb (by norm_num))
+    (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hb
+      (neg_le_neg stressDecay_lt_commutatorDecay.le))
       (mul_nonneg hn hc)) le_rfl) zero_le_two
 
-theorem correctionEnergyPrice_public (hb : 1 ≤ b) (hℓ : b^(-γ₂) ≤ ℓ) (hρ : 0 ≤ ρ)
+theorem correctionEnergyPrice_public (hb : 1 ≤ b) (hℓ : b ^ (-γ₂) ≤ ℓ) (hρ : 0 ≤ ρ)
     (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hK : 0 ≤ K) (L : ℝ) :
-    correctionEnergyPrice L ℓ b ρ P Q ≤ publicErrorConstant L ℓ ρ P Q K * b^(-(9/100:ℝ)) := by
+    correctionEnergyPrice L ℓ b ρ P Q ≤ publicErrorConstant L ℓ ρ P Q K * b ^ (-stressDecay) := by
   have hb' := zero_lt_one.trans_le hb
   have h₀ := sqrtBandFactor_pos 0
   have h₁ := sqrtBandFactor_pos 1
-  have hs : P*Q*(sqrtBandFactor 0)^2 ≤
-      P*Q*(sqrtBandFactor 0 * sqrtBandFactor 1 + 2*(sqrtBandFactor 0)^2) := by
+  have hs : P * Q * (sqrtBandFactor 0) ^ 2 ≤
+      P * Q * (sqrtBandFactor 0 * sqrtBandFactor 1 + 2 * (sqrtBandFactor 0) ^ 2) := by
     apply mul_le_mul_of_nonneg_left _ (mul_nonneg hP hQ)
-    linarith [sq_nonneg (sqrtBandFactor 0),mul_pos h₀ h₁]
-  rw [correctionEnergyPrice,totalPairPrice,mul_left_comm,publicErrorConstant,add_mul,add_comm]
+    linarith [sq_nonneg (sqrtBandFactor 0), mul_pos h₀ h₁]
+  rw [correctionEnergyPrice, totalPairPrice, mul_left_comm, publicErrorConstant, add_mul, add_comm]
   exact add_le_add
     ((squareMass_margin hb' hℓ hP hQ).trans
-      (mul_le_mul hs (Real.rpow_le_rpow_of_exponent_le hb (by norm_num)) (by positivity)
+      (mul_le_mul hs (Real.rpow_le_rpow_of_exponent_le hb
+        (neg_le_neg stressDecay_lt_squareMassDecay.le)) (by positivity)
         (by positivity)))
     ((mul_le_mul_of_nonneg_left (pairPrice_public hb hρ hP hQ hK)
       (Nat.cast_nonneg (Fintype.card (Bands L ℓ)))).trans_eq (mul_assoc _ _ _).symm)
 
-theorem correctionEnergyPrice_margin {p : ℝ} (hb : 1 ≤ b) (hℓ : b^(-γ₂) ≤ ℓ) (hρ : 0 ≤ ρ)
+theorem correctionEnergyPrice_margin {p : ℝ} (hb : 1 ≤ b) (hℓ : b ^ (-γ₂) ≤ ℓ) (hρ : 0 ≤ ρ)
     (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hK : 0 ≤ K)
-    (hc : publicErrorConstant L ℓ ρ P Q K ≤ C * b^p) :
-    correctionEnergyPrice L ℓ b ρ P Q ≤ C * b^(p-9/100) := by
+    (hc : publicErrorConstant L ℓ ρ P Q K ≤ C * b ^ p) :
+    correctionEnergyPrice L ℓ b ρ P Q ≤ C * b ^ (p - stressDecay) := by
   have hb' := zero_lt_one.trans_le hb
   refine (correctionEnergyPrice_public hb hℓ hρ hP hQ hK L).trans
     ((mul_le_mul_of_nonneg_right hc (by positivity)).trans_eq ?_)
-  rw [mul_assoc,← Real.rpow_add hb',sub_eq_add_neg]
+  rw [mul_assoc, ← Real.rpow_add hb', sub_eq_add_neg]
 
-theorem correctionEnergyPrice_applied (hb : 1 ≤ b) (hℓ : b^(-γ₂) ≤ ℓ) (hρ : 0 ≤ ρ)
+theorem correctionEnergyPrice_applied (hb : 1 ≤ b) (hℓ : b ^ (-γ₂) ≤ ℓ) (hρ : 0 ≤ ρ)
     (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hK : 0 ≤ K)
-    (hc : publicErrorConstant l⁻¹ ℓ ρ P Q K ≤ C * b^(1/100:ℝ))
+    (hc : publicErrorConstant l⁻¹ ℓ ρ P Q K ≤ C * b ^ γ₂)
     (hy : TotalBounds l⁻¹ ℓ b ρ P Q K v y S) :
-    2*|energyPair l v y| + physicalEnergy l⁻¹ y ≤ C * b^(-(2/25:ℝ)) := by
+    2 * |energyPair l v y| + physicalEnergy l⁻¹ y ≤ C * b ^ (-forceDecay) := by
   have h := correctionEnergyPrice_margin hb hℓ hρ hP hQ hK hc
-  rw [show (1/100:ℝ)-9/100 = -(2/25) by norm_num] at h
+  rw [show γ₂ - stressDecay = -forceDecay by unfold stressDecay forceDecay; ring] at h
   exact (correctionEnergyPrice_bound hy).trans h
 
 theorem eventual_grid_energy_budget {p q : ℝ} (hC : 0 ≤ C) (hF : 0 ≤ F)
     (hp : g < p) (hq : g < q) (k k' : ℝ) :
     ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * pace.B N n ^ (-p) +
       2 * (F * m N n ^ k' * pace.B N n ^ (-q)) ≤ η (pace.B N n) g / 10 := by
-  filter_upwards [pace.polynomial_rpow_lt (sub_pos.mpr hp) hC k (by norm_num : (0:ℝ) < 1/20),
-    pace.polynomial_rpow_lt (sub_pos.mpr hq) hF k' (by norm_num : (0:ℝ) < 1/40)] with N hN hN'
+  filter_upwards [pace.polynomial_rpow_lt (sub_pos.mpr hp) hC k (by norm_num : (0 : ℝ) < 1 / 20),
+    pace.polynomial_rpow_lt (sub_pos.mpr hq) hF k' (by norm_num : (0 : ℝ) < 1 / 40)] with N hN hN'
   intro n
   have h := mul_lt_mul_of_pos_right (hN n) (η_pos (pace.B_pos N n) g)
   have h' := mul_lt_mul_of_pos_right (hN' n) (η_pos (pace.B_pos N n) g)
-  rw [mul_assoc,η,← Real.rpow_add (pace.B_pos N n),show -(p-g)+ -g = -p by ring] at h
-  rw [mul_assoc,η,← Real.rpow_add (pace.B_pos N n),show -(q-g)+ -g = -q by ring] at h'
+  rw [mul_assoc, η, ← Real.rpow_add (pace.B_pos N n), show -(p - g) + -g = -p by ring] at h
+  rw [mul_assoc, η, ← Real.rpow_add (pace.B_pos N n), show -(q - g) + -g = -q by ring] at h'
   unfold η
   linarith
 
 theorem eventual_grid_energy_public (hC : 0 ≤ C) (hF : 0 ≤ F) (k k' : ℝ) :
-    ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * pace.B N n ^ (-(2/25:ℝ)) +
-      2 * (F * m N n ^ k' * pace.B N n ^ (-(11/20:ℝ))) ≤ η (pace.B N n) γ₁ / 10 :=
-  eventual_grid_energy_budget (pace := pace) hC hF (by norm_num [γ₁]) (by norm_num [γ₁]) k k'
+    ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * pace.B N n ^ (-forceDecay) +
+      2 * (F * m N n ^ k' * pace.B N n ^ (-(11 / 20 : ℝ))) ≤ η (pace.B N n) γ₁ / 10 :=
+  eventual_grid_energy_budget (pace := pace) hC hF γ₁_lt_forceDecay
+    (by linarith [γ₁_lt_one_thirtieth]) k k'
 
 theorem restored_energy_slice (hb : 0 < b) (hl : 0 < l) (u : Slice) :
     (∫ x, ‖(Scale.U b l • u) x‖^2 ∂dx) / (b*l) = physicalEnergy l⁻¹ u := by

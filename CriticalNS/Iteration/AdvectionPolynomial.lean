@@ -10,6 +10,7 @@ import Mathlib.Tactic.Ring
 三个系数分别保留 m^8、m^15、m^14，合并后按 B^(-1/2) 衰减。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 open CriticalNS.Fourier

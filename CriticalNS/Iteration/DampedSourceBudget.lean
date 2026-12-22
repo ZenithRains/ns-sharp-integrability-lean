@@ -15,6 +15,7 @@ import Mathlib.Tactic.Positivity
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 variable (pace : Pace)
@@ -26,7 +27,7 @@ variable {E : ℝ → ℝ} {c K T C p κ ρ₀ θ η₀ ε : ℝ}
 
 theorem eventual_source_prices (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤ K)
     (hT : 0 ≤ T) (hC : 0 ≤ C) (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4)
-    (hρ : 0 < ρ₀) (hθ : θ < 2/25) (hη : η₀ < 9/100) (hε : 0 < ε) :
+    (hρ : 0 < ρ₀) (hθ : θ < forceDecay) (hη : η₀ < stressDecay) (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ t : ℝ,
       let d := 1+supEnergy E
       let b := pace.B N n
@@ -84,7 +85,7 @@ theorem eventual_step_prices (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤ K)
           remainderStress n k E c b a D (η b γ₁) K ρ₀ P₀ Q₀ J t ≤
         (switchStressBase U + 1) * m N n ^ 4 * η b γ₂ := by
   filter_upwards [eventual_source_prices (pace := pace) hE hc hK hT hC hp hκ₀ hκ hρ
-    (by norm_num : (0:ℝ) < 2/25) (by norm_num [γ₂] : γ₂ < 9/100) zero_lt_one,
+    forceDecay_pos γ₂_lt_stressDecay zero_lt_one,
     eventually_ge_atTop (2:ℕ)] with N h hN
   intro n k t _ b a D ℓ I U r P A Z P₀ Q₀ J hℓ hℓ'
   have hx := adv_m_ge_one hN n

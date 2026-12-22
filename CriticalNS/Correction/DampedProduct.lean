@@ -15,6 +15,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier Chart MeasureTheory
@@ -216,10 +217,10 @@ theorem JointBound.damping (h : JointBound o q L ℓ B A p hc v a b s w Y)
 
 theorem damping_public_bound {M : ℝ≥0∞}
     (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) (hC : 0 ≤ C)
-    (h : M ≤ ENNReal.ofReal (C * commutatorScale B d (3/2))) :
-    M ≤ ENNReal.ofReal (C * B ^ (-(33/100 : ℝ))) ∧
-    ENNReal.ofReal d⁻¹ * M ≤ ENNReal.ofReal (C * B ^ (-(8/25 : ℝ))) := by
-  obtain ⟨h₁,h₂⟩ := commutatorScale_public hB hd
+    (h : M ≤ ENNReal.ofReal (C * commutatorScale B d (3 / 2))) :
+    M ≤ ENNReal.ofReal (C * B ^ (-Scale.commutatorDecay)) ∧
+    ENNReal.ofReal d⁻¹ * M ≤ ENNReal.ofReal (C * B ^ (-Scale.commutatorForceDecay)) := by
+  obtain ⟨h₁, h₂⟩ := commutatorScale_public hB hd
   refine ⟨h.trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left h₁ hC)),
     (mul_le_mul_right h _).trans ?_⟩
   have hd' := (Real.rpow_pos_of_pos hB _).trans_le hd
@@ -239,8 +240,8 @@ theorem JointBound.damping_public (h : JointBound o q L ℓ B A p hc v a b s w Y
     let H := prefixSolution L (coarseRadius B d) v a b I s (timeWeights T s) Y t t
     let C := selectedDampingConstant B Scale.γ₂ d (selectionP I.card B L ℓ) A p hc T z
     let E := dampingTerm L (coarseRadius B d) v t H
-    sliceNorm L d 1 1 E ≤ ENNReal.ofReal (C * B ^ (-(33/100 : ℝ))) ∧
-    ENNReal.ofReal d⁻¹ * sliceNorm L d 1 1 E ≤ ENNReal.ofReal (C * B ^ (-(8/25 : ℝ))) := by
+    sliceNorm L d 1 1 E ≤ ENNReal.ofReal (C * B ^ (-Scale.commutatorDecay)) ∧
+    ENNReal.ofReal d⁻¹ * sliceNorm L d 1 1 E ≤ ENNReal.ofReal (C * B ^ (-Scale.commutatorForceDecay)) := by
   have hB' := zero_lt_one.trans_le hB
   have hℓ' := (Real.rpow_pos_of_pos hB' _).trans_le hℓ
   exact damping_public_bound hB' (hℓ.trans ((mem_retained hℓ').mp w.property))

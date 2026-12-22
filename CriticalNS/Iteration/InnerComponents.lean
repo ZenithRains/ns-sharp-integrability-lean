@@ -9,6 +9,7 @@ import Mathlib.Tactic.Ring
 /-! 第 8 层上，速度差只需三次逆宽，物理梯度另损失一次。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
 open scoped ContDiff Real

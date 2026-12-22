@@ -12,6 +12,7 @@ import Mathlib.Tactic.Positivity
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
@@ -111,7 +112,7 @@ theorem correction_of_cutoff
   refine TimeCorrection.of_prices hv hL hB hℓ hρ hP hQ hK hz hΔ hF hG
     (fun w => (hY w).2) (fun t ht => ⟨?_,fun w => (hY w).2.error t ht,?_⟩)
   · intro w
-    have he := ((hY w).1.uniform hv hB hL hℓ (by norm_num [Scale.γ₂]) hA hp hc₀ ho
+    have he := ((hY w).1.uniform hv hB hL hℓ Scale.γ₂_nonneg hA hp hc₀ ho
       hs hm hsp (hT w) ht hU hZ).1
     rw [(variation_transfer (h₀ w) B _ A p hc U ρ).1] at he
     exact he

@@ -10,6 +10,7 @@ import Mathlib.Tactic.Ring
 特别地，外区应力的层宽损失只作用于 Q，长波的只作用于 P。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 
 open Scale

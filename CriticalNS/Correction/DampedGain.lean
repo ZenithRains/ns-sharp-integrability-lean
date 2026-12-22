@@ -14,6 +14,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier MeasureTheory
@@ -142,11 +143,14 @@ theorem balanced_constraint (β γ η : ℝ) (j : ℕ) :
   constructor <;> intro h <;> linarith
 
 theorem balanced_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) :
-    balancedCost B d (3/2) (sigma d) ≤ B ^ (-(33/100 : ℝ)) ∧
-    d⁻¹ * balancedCost B d (3/2) (sigma d) ≤ B ^ (-(8/25 : ℝ)) := by
-  have h₀ := balanced_uniform hB hd (3/2) 0
-  have h₁ := balanced_uniform hB hd (3/2) 1
-  norm_num [Scale.γ₂] at h₀ h₁
+    balancedCost B d (3 / 2) (sigma d) ≤ B ^ (-Scale.commutatorDecay) ∧
+    d⁻¹ * balancedCost B d (3 / 2) (sigma d) ≤ B ^ (-Scale.commutatorForceDecay) := by
+  have h₀ := balanced_uniform hB hd (3 / 2) 0
+  have h₁ := balanced_uniform hB hd (3 / 2) 1
+  rw [pow_zero, one_mul, show (2 - 2 * (3 / 2 : ℝ)) / 3 + ((↑(0 : ℕ) : ℝ) + 1 / 3) * Scale.γ₂ =
+      -Scale.commutatorDecay by unfold Scale.commutatorDecay; push_cast; ring] at h₀
+  rw [pow_one, show (2 - 2 * (3 / 2 : ℝ)) / 3 + ((↑(1 : ℕ) : ℝ) + 1 / 3) * Scale.γ₂ =
+      -Scale.commutatorForceDecay by unfold Scale.commutatorForceDecay; push_cast; ring] at h₁
   exact ⟨h₀, h₁⟩
 
 /-- 公开参数下的一项配对，所有系数与幂次均显式给出。 -/
@@ -156,8 +160,8 @@ theorem pairing_public (hL : 0 < L) (h₀ : 0 < r₀)
     (hY : Integrable Y dx) (hU : ∀ᵐ x ∂dx, ‖Y x‖ ≤ P * Scale.τ B * (d ^ 2)⁻¹)
     (hA : L ^ 3 * (∫ x, ‖Y x‖ ∂dx) ≤ Q * Real.sqrt B * d ^ 3 * sigma d) :
     let T := L ^ 3 * (∫ x, ‖majorant L r₀ v t x • Y x‖ ∂dx)
-    T ≤ balancedConstant z P Q * B ^ (-(33/100 : ℝ)) ∧
-    d⁻¹ * T ≤ balancedConstant z P Q * B ^ (-(8/25 : ℝ)) := by
+    T ≤ balancedConstant z P Q * B ^ (-Scale.commutatorDecay) ∧
+    d⁻¹ * T ≤ balancedConstant z P Q * B ^ (-Scale.commutatorForceDecay) := by
   rw [Scale.τ_rpow hB] at hU
   have hd' := (Real.rpow_pos_of_pos hB _).trans_le hd
   have h := pairing_balanced (β := 3/2) hL h₀ hB hd' hz hP hQ (sigma_pos hd').le hv hΔ hY hU hA

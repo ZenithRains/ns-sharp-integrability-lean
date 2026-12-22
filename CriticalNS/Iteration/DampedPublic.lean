@@ -14,6 +14,7 @@ import Mathlib.Tactic.FieldSimp
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
@@ -23,47 +24,50 @@ variable {L ℓ B ρ P Q K a b : ℝ}
 
 theorem squareMass_margin (hB : 0 < B) (hℓ : B ^ (-Scale.γ₂) ≤ ℓ)
     (hP : 0 ≤ P) (hQ : 0 ≤ Q) :
-    squareMass B ℓ P Q ≤ P * Q * (sqrtBandFactor 0)^2 * B^(-(99/100 : ℝ)) := by
+    squareMass B ℓ P Q ≤ P * Q * (sqrtBandFactor 0) ^ 2 * B ^ (-Scale.squareMassDecay) := by
   apply mul_le_mul_of_nonneg_left _ (by positivity)
-  rw [one_div,mul_inv,← Real.rpow_neg_one B]
+  rw [one_div, mul_inv, ← Real.rpow_neg_one B]
   exact (mul_le_mul_of_nonneg_left (inv_le_of_cutoff hB hℓ) (by positivity)).trans_eq (by
-    rw [← Real.rpow_add hB]
-    norm_num [Scale.γ₂])
+    rw [← Real.rpow_add hB,
+      show -(1 : ℝ) + Scale.γ₂ = -Scale.squareMassDecay by unfold Scale.squareMassDecay; ring])
 
 theorem squareForce_margin (hB : 0 < B) (hℓ : B ^ (-Scale.γ₂) ≤ ℓ)
     (hP : 0 ≤ P) (hQ : 0 ≤ Q) :
-    squareForce B ℓ P Q ≤ P * Q * sqrtBandFactor 0 * sqrtBandFactor 1 * B^(-(49/50 : ℝ)) := by
+    squareForce B ℓ P Q ≤ P * Q * sqrtBandFactor 0 * sqrtBandFactor 1 * B ^ (-Scale.squareForceDecay) := by
   have h₀ := sqrtBandFactor_pos 0
   have h₁ := sqrtBandFactor_pos 1
   have hℓ' := (Real.rpow_pos_of_pos hB _).trans_le hℓ
   apply mul_le_mul_of_nonneg_left _ (by positivity)
-  rw [one_div,mul_inv,← inv_pow,← Real.rpow_neg_one B]
+  rw [one_div, mul_inv, ← inv_pow, ← Real.rpow_neg_one B]
   exact (mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (inv_pos.mpr hℓ').le (inv_le_of_cutoff hB hℓ) 2) (by positivity)).trans_eq
-      (by rw [← Real.rpow_mul_natCast hB.le,← Real.rpow_add hB]; norm_num [Scale.γ₂])
+      (by
+        rw [← Real.rpow_mul_natCast hB.le, ← Real.rpow_add hB,
+          show -(1 : ℝ) + Scale.γ₂ * ↑(2 : ℕ) = -Scale.squareForceDecay by
+            unfold Scale.squareForceDecay; push_cast; ring])
 
 def publicBandConstant (ρ P Q K : ℝ) :=
   (1 + √2) * K + (4 + √2) * curlPrice ρ P Q + (4 * fineValue + fineSlope) * P
 
 def publicErrorConstant (L ℓ ρ P Q K : ℝ) :=
-  P * Q * (sqrtBandFactor 0 * sqrtBandFactor 1 + 2 * (sqrtBandFactor 0)^2) +
+  P * Q * (sqrtBandFactor 0 * sqrtBandFactor 1 + 2 * (sqrtBandFactor 0) ^ 2) +
     Fintype.card (Bands L ℓ) * publicBandConstant ρ P Q K
 
 theorem bandPrice_public (hB : 1 ≤ B) (hρ : 0 ≤ ρ)
     (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hK : 0 ≤ K) :
     bandForcePrice B ρ P Q K + bandStressPrice B ρ P Q K + bandPairPrice B ρ P Q ≤
-      publicBandConstant ρ P Q K * B^(-(2/25 : ℝ)) := by
+      publicBandConstant ρ P Q K * B ^ (-Scale.forceDecay) := by
   have hc := curlPrice_nonneg hρ hP hQ
   have hv := fineValue_nonneg
   have hs := fineSlope_nonneg
-  have h₁ : B^(-(8/25 : ℝ)) ≤ B^(-(2/25 : ℝ)) :=
-    Real.rpow_le_rpow_of_exponent_le hB (by norm_num)
-  have h₂ : B^(-(33/100 : ℝ)) ≤ B^(-(2/25 : ℝ)) :=
-    Real.rpow_le_rpow_of_exponent_le hB (by norm_num)
-  have h₃ : B^(-(53/100 : ℝ)) ≤ B^(-(2/25 : ℝ)) :=
-    Real.rpow_le_rpow_of_exponent_le hB (by norm_num)
-  have h₄ : B^(-(9/100 : ℝ)) ≤ B^(-(2/25 : ℝ)) :=
-    Real.rpow_le_rpow_of_exponent_le hB (by norm_num)
+  have h₁ : B ^ (-Scale.commutatorForceDecay) ≤ B ^ (-Scale.forceDecay) :=
+    Real.rpow_le_rpow_of_exponent_le hB (neg_le_neg Scale.forceDecay_lt_commutatorForceDecay.le)
+  have h₂ : B ^ (-Scale.commutatorDecay) ≤ B ^ (-Scale.forceDecay) :=
+    Real.rpow_le_rpow_of_exponent_le hB (neg_le_neg Scale.forceDecay_lt_commutatorDecay.le)
+  have h₃ : B ^ (-Scale.fineSlopeDecay) ≤ B ^ (-Scale.forceDecay) :=
+    Real.rpow_le_rpow_of_exponent_le hB (neg_le_neg Scale.forceDecay_lt_fineSlopeDecay.le)
+  have h₄ : B ^ (-Scale.stressDecay) ≤ B ^ (-Scale.forceDecay) :=
+    Real.rpow_le_rpow_of_exponent_le hB (neg_le_neg Scale.forceDecay_lt_stressDecay.le)
   have hf := mul_le_mul_of_nonneg_left h₄ (by positivity : 0 ≤ fineValue * P)
   have hd := mul_le_mul_of_nonneg_left h₃ hs
   unfold bandForcePrice bandStressPrice bandPairPrice fineDivPrice fineMassPrice
@@ -78,16 +82,16 @@ theorem bandPrice_public (hB : 1 ≤ B) (hρ : 0 ≤ ρ)
 
 theorem totalErrorPrice_public (hB : 1 ≤ B) (hℓ : B ^ (-Scale.γ₂) ≤ ℓ)
     (hρ : 0 ≤ ρ) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hK : 0 ≤ K) (L : ℝ) :
-    totalErrorPrice L ℓ B ρ P Q K ≤ publicErrorConstant L ℓ ρ P Q K * B^(-(2/25 : ℝ)) := by
+    totalErrorPrice L ℓ B ρ P Q K ≤ publicErrorConstant L ℓ ρ P Q K * B ^ (-Scale.forceDecay) := by
   have hb := zero_lt_one.trans_le hB
   have h₀ := sqrtBandFactor_pos 0
   have h₁ := sqrtBandFactor_pos 1
   have hf := (squareForce_margin hb hℓ hP hQ).trans
     (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hB
-      (by norm_num : -(49/50 : ℝ) ≤ -(2/25))) (by positivity))
+      (neg_le_neg Scale.forceDecay_lt_squareForceDecay.le)) (by positivity))
   have hm := (squareMass_margin hb hℓ hP hQ).trans
     (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hB
-      (by norm_num : -(99/100 : ℝ) ≤ -(2/25))) (by positivity))
+      (neg_le_neg Scale.forceDecay_lt_squareMassDecay.le)) (by positivity))
   have hp := mul_le_mul_of_nonneg_left (bandPrice_public hB hρ hP hQ hK)
     (Nat.cast_nonneg (Fintype.card (Bands L ℓ)))
   refine le_trans (le_of_eq ?_) ((add_le_add (add_le_add hf (add_le_add hm hm)) hp).trans_eq ?_)
@@ -98,12 +102,12 @@ theorem totalErrorPrice_public (hB : 1 ≤ B) (hℓ : B ^ (-Scale.γ₂) ≤ ℓ
 
 theorem totalErrorPrice_margin {C e : ℝ} (hB : 1 ≤ B) (hℓ : B ^ (-Scale.γ₂) ≤ ℓ)
     (hρ : 0 ≤ ρ) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hK : 0 ≤ K)
-    (hc : publicErrorConstant L ℓ ρ P Q K ≤ C * B^e) :
-    totalErrorPrice L ℓ B ρ P Q K ≤ C * B^(e-2/25) := by
+    (hc : publicErrorConstant L ℓ ρ P Q K ≤ C * B ^ e) :
+    totalErrorPrice L ℓ B ρ P Q K ≤ C * B ^ (e - Scale.forceDecay) := by
   have hb := zero_lt_one.trans_le hB
   refine (totalErrorPrice_public hB hℓ hρ hP hQ hK L).trans
     ((mul_le_mul_of_nonneg_right hc (by positivity)).trans_eq ?_)
-  rw [mul_assoc,← Real.rpow_add hb,sub_eq_add_neg]
+  rw [mul_assoc, ← Real.rpow_add hb, sub_eq_add_neg]
 
 theorem TimeCorrection.zerr_public
     {v : Velocity} {F G : ℝ → Residual} {n : ℕ} {hL : 0 < L}
@@ -111,14 +115,15 @@ theorem TimeCorrection.zerr_public
     (h : TimeCorrection hL n B ρ P Q K a b v F G V H E)
     (hB : 1 ≤ B) (hℓ : B ^ (-Scale.γ₂) ≤ wavelength L n)
     (hρ : 0 ≤ ρ) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hK : 0 ≤ K)
-    {C : ℝ} (hc : publicErrorConstant L (wavelength L n) ρ P Q K ≤ C * B^(1/100 : ℝ))
+    {C : ℝ} (hc : publicErrorConstant L (wavelength L n) ρ P Q K ≤ C * B ^ Scale.publicErrorDecay)
     {t : ℝ} (ht : t ∈ Icc a b) :
     let z := totalVelocity L V
     forceNorm (h.residual t) + stressNorm L (h.residual t) +
-      ENNReal.ofReal |∫ x, ⟪v t x,z t x⟫ ∂boxVolume L⁻¹| + ENNReal.ofReal (physicalEnergy L (z t)) ≤
-      ENNReal.ofReal (C * B^(-(7/100 : ℝ))) := by
+      ENNReal.ofReal |∫ x, ⟪v t x, z t x⟫ ∂boxVolume L⁻¹| + ENNReal.ofReal (physicalEnergy L (z t)) ≤
+      ENNReal.ofReal (C * B ^ (-Scale.publicErrorDecay)) := by
   refine (h.zerr ht).trans (ENNReal.ofReal_le_ofReal ?_)
   have h₀ := totalErrorPrice_margin hB hℓ hρ hP hQ hK hc
-  rwa [show (1/100 : ℝ)-2/25 = -(7/100) by norm_num] at h₀
+  rwa [show Scale.publicErrorDecay - Scale.forceDecay = -Scale.publicErrorDecay by
+    unfold Scale.publicErrorDecay; ring] at h₀
 
 end CriticalNS.Damped

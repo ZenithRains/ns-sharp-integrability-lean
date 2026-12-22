@@ -15,6 +15,7 @@ r、b、梯度均为单位坐标。积分始终采用 D 盒的物理体积。
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 
 open Damped Chart Bogovskii MeasureTheory Set Metric

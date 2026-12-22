@@ -13,6 +13,7 @@ public import CriticalNS.Vortex.BogovskiiLeibniz
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS
 
 open Damped CriticalNS.Fourier Bogovskii Chart MeasureTheory Set Filter Metric

@@ -12,6 +12,7 @@ A 是振幅倍率，s 是时间自变量的倍率。 -/
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 open Set Filter

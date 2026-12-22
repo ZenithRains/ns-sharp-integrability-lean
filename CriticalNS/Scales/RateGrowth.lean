@@ -39,19 +39,19 @@ open scoped Real Topology
 
 variable (pace : Pace) {N n : ℕ} {d g : ℝ}
 
-theorem slow_large (h : pace.slow N) : (28:ℝ) ≤ N := by exact_mod_cast h.2
+theorem slow_large (h : pace.slow N) : pace.K ≤ (N : ℝ) := h.2
 
 theorem L_slow (hs : pace.slow N) (d g : ℝ) :
-    pace.L d g N = Slow.L d g 28 N := by funext n; simp [L,δ,B,hs,Slow.L]
+    pace.L d g N = Slow.L d g pace.K N := by funext n; simp [L, δ, B, hs, Slow.L]
 
 theorem L_cubic (hs : ¬ pace.slow N) (d g : ℝ) :
-    pace.L d g N = Scale.L d g N := by funext n; simp [L,δ,B,hs,Scale.L]
+    pace.L d g N = Scale.L d g N := by funext n; simp [L, δ, B, hs, Scale.L]
 
 theorem log_B_le (N n : ℕ) : Real.log (pace.B N n) ≤ m N n ^ 3 := by
   by_cases hs : pace.slow N
-  · simpa [B,hs] using Slow.log_B_le (pace.slow_start hs)
-      (by norm_num : (0:ℝ) ≤ 28) (pace.slow_large hs) n
-  · simp [B,hs,Scale.B]
+  · simpa [B, hs] using Slow.log_B_le (pace.slow_start hs)
+      pace.K_pos.le (pace.slow_large hs) n
+  · simp [B, hs, Scale.B]
 
 theorem B_le (N n : ℕ) : pace.B N n ≤ Scale.B N n :=
   (Real.log_le_iff_le_exp (pace.B_pos _ _)).mp (pace.log_B_le N n)
@@ -63,55 +63,56 @@ theorem L_ge (hd : 0 < d) (hg : 0 ≤ g) (N n : ℕ) :
     apply (Real.log_le_log_iff (one_div_pos.mpr (pace.L_pos hd _ _ _))
       (one_div_pos.mpr (Scale.L_pos hd _ _ _))).mp
     rw [pace.L_slow hs]
-    exact Slow.log_domain_le (pace.slow_start hs) hd hg (by norm_num) (pace.slow_large hs) n
+    exact Slow.log_domain_le (pace.slow_start hs) hd hg pace.K_pos.le (pace.slow_large hs) n
   · rw [pace.L_cubic hs]
 
 theorem δ_ge (hd : 0 < d) (hg : 0 ≤ g) (N n : ℕ) :
     Scale.δ d g N n ≤ pace.δ d g N n := by
   induction n with
-  | zero => rw [pace.δ_zero,Scale.δ_zero]
+  | zero => rw [pace.δ_zero, Scale.δ_zero]
   | succ n ih =>
-    rw [pace.δ_succ,Scale.δ_succ]
+    rw [pace.δ_succ, Scale.δ_succ]
     exact mul_le_mul ih (Real.rpow_le_rpow_of_nonpos (pace.B_pos _ _) (pace.B_le N n)
       (neg_nonpos.mpr hg)) (Real.rpow_nonneg (Scale.B_pos _ _).le _) (pace.δ_pos hd _ _ _).le
 
-theorem B_double (N n : ℕ) : 2 * pace.B N n ≤ pace.B N (n+1) := by
+theorem B_double (N n : ℕ) : 2 * pace.B N n ≤ pace.B N (n + 1) := by
   by_cases hs : pace.slow N
-  · simp only [B,ite_eq_left hs]
+  · simp only [B, ite_eq_left hs]
     have h₁ := pace.slow_start hs
-    have h₂ : (2:ℝ) ≤ m N n :=
-      (by norm_num : (2:ℝ) ≤ 28).trans ((pace.slow_large hs).trans
-        (le_add_of_nonneg_right (Nat.cast_nonneg n)))
+    have hK₂ : (2 : ℝ) ≤ pace.K := by linarith [pace.K_gt_18]
+    have hK₁ : (1 : ℝ) ≤ pace.K := by linarith [pace.K_gt_18]
+    have h₂ : (2 : ℝ) ≤ m N n :=
+      hK₂.trans ((pace.slow_large hs).trans (le_add_of_nonneg_right (Nat.cast_nonneg n)))
     rw [← le_div_iff₀ (Slow.B_pos h₁ _ _)]
-    exact (h₂.trans (Real.self_le_rpow_of_one_le (Tail.m_ge_one h₁ n)
-      (by norm_num : (1:ℝ) ≤ 28))).trans (Slow.B_ratio h₁ (by norm_num) n)
-  · simpa [B,hs] using Scale.B_double N n
+    exact (h₂.trans (Real.self_le_rpow_of_one_le (Tail.m_ge_one h₁ n) hK₁)).trans
+      (Slow.B_ratio h₁ pace.K_pos.le n)
+  · simpa [B, hs] using Scale.B_double N n
 
 theorem B_monotone (N : ℕ) : Monotone (pace.B N) :=
   monotone_nat_of_le_succ fun n =>
-    (le_mul_of_one_le_left (pace.B_pos _ _).le (by norm_num : (1:ℝ) ≤ 2)).trans
+    (le_mul_of_one_le_left (pace.B_pos _ _).le (by norm_num : (1 : ℝ) ≤ 2)).trans
       (pace.B_double N n)
 
 theorem m_le_B (N n : ℕ) : m N n ≤ pace.B N n := by
   by_cases hs : pace.slow N
   · have hm := Tail.m_ge_one (pace.slow_start hs) n
-    simp only [B,ite_eq_left hs,Slow.B]
-    exact Real.self_le_rpow_of_one_le hm (by linarith)
-  · simpa [B,hs] using Scale.m_le_B N n
+    simp only [B, ite_eq_left hs, Slow.B]
+    exact Real.self_le_rpow_of_one_le hm (by nlinarith [pace.K_gt_18, hm])
+  · simpa [B, hs] using Scale.m_le_B N n
 
 theorem eventually_B {Q : ℝ → Prop} (h : ∀ᶠ b in atTop, Q b) :
     ∀ᶠ N in atTop, ∀ n : ℕ, Q (pace.B N n) := by
-  obtain ⟨M,hM⟩ := eventually_atTop.mp h
+  obtain ⟨M, hM⟩ := eventually_atTop.mp h
   filter_upwards [eventually_m (eventually_ge_atTop M)] with N hN
   exact fun n => hM _ ((hN n).trans (pace.m_le_B N n))
 
 theorem polynomial_rpow_lt {θ ε C : ℝ} (hθ : 0 < θ) (hc : 0 ≤ C) (k : ℝ) (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * pace.B N n ^ (-θ) < ε := by
-  filter_upwards [Slow.polynomial_rpow_lt (by norm_num : (0:ℝ) < 28) hθ hc k hε,
+  filter_upwards [Slow.polynomial_rpow_lt pace.K_pos hθ hc k hε,
     Pulse.polynomial_rpow_lt hθ hc k hε] with N hs hc'
   intro n
   by_cases h : pace.slow N
-  · simpa [B,h] using hs n 28 le_rfl
-  · simpa [B,h] using hc' n
+  · simpa [B, h] using hs n pace.K le_rfl
+  · simpa [B, h] using hc' n
 
 end CriticalNS.Pace

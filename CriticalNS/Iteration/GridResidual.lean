@@ -15,6 +15,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
@@ -86,11 +87,11 @@ theorem gridWave_after_correction
 def gridForcePrice (Q l b a M U A₀ A₁ : ℝ) :=
   A₀ + A₁ + (1+lowMass)*switchBudget U + 48*gridLaplaceCost Q +
     defectPrice (M/CV) a (gridRadiusUpper Q) (gridProfileLog l b Q) /
-      gridRadiusLower Q * b^(-(499/100:ℝ))
+      gridRadiusLower Q * b ^ (-selfForceDecay)
 
 def gridStressPrice (Q l b a M U ℓ S₀ S₁ : ℝ) :=
   S₀ + S₁ + (5/2+lowMoment)*switchBudget U*ℓ + 48*gridGradientCost Q*b⁻¹ +
-    defectPrice (M/CV) a (gridRadiusUpper Q) (gridProfileLog l b Q) * b^(-(599/100:ℝ))
+    defectPrice (M / CV) a (gridRadiusUpper Q) (gridProfileLog l b Q) * b ^ (-selfStressDecay)
 
 theorem gridWave_step {N c : ℝ}
     (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ a/b)
@@ -119,7 +120,7 @@ theorem gridWave_step {N c : ℝ}
   have hk := kernel_radius_le_one hb hK
   have hsmall (i : GridIndex J) (hi : i ∈ selectedOrbits z) :
       l*gridRadius Q d b z i ≤ 1/100 :=
-    gridRadius_small hb hl hl' (by norm_num [γ₂]) hd hs hi
+    gridRadius_small hb hl hl' γ₂_nonneg hd hs hi
   have h₀ (i) (hi : i ∈ openOrbits b z t) : l*gridRadius Q d b z i*K.rOut < 1/2 ∧
       l*gridRadius Q d b z i*(1+K.rOut) < 1/2 := by
     have hi' := (mem_openOrbits.mp hi).1
@@ -130,9 +131,10 @@ theorem gridWave_step {N c : ℝ}
   have hS := gridCopySource_smooth (X := X) (m := m) (e := e) (G := G) hb' hl hd' h₁
   have hν := gridWave_viscosity hb' hl hd' hk (fun i hi =>
     hsmall i (mem_openOrbits.mp (activeOrbits_subset hi)).1) hm hG hw
-  have hT := gridSelfStress_price (X := X) hb hl hl' hK (by norm_num [γ₂] : 0 ≤ γ₂) hd hs hn
-    (by norm_num : (599/100:ℝ) ≤ 8) (by norm_num [γ₂])
-  rw [show (1:ℝ)-599/100 = -(499/100) by norm_num] at hT
+  have hT := gridSelfStress_price (X := X) hb hl hl' hK γ₂_nonneg hd hs hn
+    selfStressDecay_le_eight (by unfold selfStressDecay; linarith)
+  rw [show (1 : ℝ) - selfStressDecay = -selfForceDecay by
+    unfold selfStressDecay selfForceDecay; ring] at hT
   obtain ⟨hforce,hstress⟩ := gridModulation_placement hb hl hd hk hgap h₂ hℓ hh hS hc hL hmove
   have hs₀ := switchBudget_nonneg hc
   have hs₁ := lowMass_pos

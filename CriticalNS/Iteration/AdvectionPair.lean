@@ -8,6 +8,7 @@ import Mathlib.Tactic.Ring
 /-! 两个残差范数共享的频带系数。仅合并相同尺度的项，保留近区与远区的不同衰减。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open Set MeasureTheory Chart Radial Damped Scale HarmonicMean
 open scoped Real

@@ -13,6 +13,7 @@ L∞ 系数的十一次对数损失经 2/3 插值变成 22/3 次。
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter

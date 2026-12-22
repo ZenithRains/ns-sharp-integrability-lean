@@ -14,6 +14,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier Chart MeasureTheory Filter
@@ -142,22 +143,25 @@ theorem VelocityBounds.fine_prod (h : VelocityBounds L d B P Q f)
   field_simp
 
 theorem fine_value_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) (hP : 0 ≤ P) :
-    fineValue * P * B^(-(1/10 : ℝ)) * d⁻¹ ≤ fineValue * P * B^(-(9/100 : ℝ)) := by
+    fineValue * P * B ^ (-(1 / 10 : ℝ)) * d⁻¹ ≤ fineValue * P * B ^ (-Scale.stressDecay) := by
   have h := fineValue_nonneg
   refine (mul_le_mul_of_nonneg_left (inv_le_of_cutoff hB hd) (by positivity)).trans_eq ?_
-  rw [mul_assoc,← Real.rpow_add hB]
-  rw [show -(1/10 : ℝ) + Scale.γ₂ = -(9/100) by norm_num [Scale.γ₂]]
+  rw [mul_assoc, ← Real.rpow_add hB]
+  rw [show -(1 / 10 : ℝ) + Scale.γ₂ = -Scale.stressDecay by unfold Scale.stressDecay; ring]
 
 theorem fine_div_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) (hP : 0 ≤ P) :
-    P * fineRate B * (d^2)⁻¹ ≤
-      P * (fineValue * B^(-(2/25 : ℝ)) + fineSlope * B^(-(53/100 : ℝ))) := by
+    P * fineRate B * (d ^ 2)⁻¹ ≤
+      P * (fineValue * B ^ (-Scale.forceDecay) + fineSlope * B ^ (-Scale.fineSlopeDecay)) := by
   have hd' := (Real.rpow_pos_of_pos hB _).trans_le hd
   have hh := fineRate_nonneg hB
   rw [← inv_pow]
   refine (mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (inv_pos.mpr hd').le (inv_le_of_cutoff hB hd) 2) (by positivity)).trans_eq ?_
-  rw [fineRate,mul_assoc P,add_mul,← Real.rpow_mul_natCast hB.le,mul_assoc fineValue,
-    mul_assoc fineSlope,← Real.rpow_add hB,← Real.rpow_add hB]
-  norm_num [Scale.γ₂]
+  rw [fineRate, mul_assoc P, add_mul, ← Real.rpow_mul_natCast hB.le, mul_assoc fineValue,
+    mul_assoc fineSlope, ← Real.rpow_add hB, ← Real.rpow_add hB,
+    show -(1 / 10 : ℝ) + Scale.γ₂ * ↑(2 : ℕ) = -Scale.forceDecay by
+      unfold Scale.forceDecay; push_cast; ring,
+    show -(11 / 20 : ℝ) + Scale.γ₂ * ↑(2 : ℕ) = -Scale.fineSlopeDecay by
+      unfold Scale.fineSlopeDecay; push_cast; ring]
 
 end CriticalNS.Damped

@@ -12,6 +12,7 @@ import Mathlib.Tactic.Positivity
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open MeasureTheory Damped Radial ChoiceSpace CriticalNS.Scheme Filter
 open scoped Real ENNReal Topology
@@ -99,7 +100,7 @@ theorem eventual_cell_misfit (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 < γ) :
           CellLaw n (k-j) D γ (wavelength D j) R G C (C * wavelength D k) := by
   have hq := Scale.γ₁_pos.trans Scale.γ₁_lt_γ₂
   filter_upwards [eventual_cell_misfit_uniform hd hg hγ hq
-    (by norm_num [Scale.γ₂] : Scale.γ₂ < 11*(19/20:ℝ)),
+    (by linarith [Scale.γ₂_lt_one_twentieth] : Scale.γ₂ < 11 * (19 / 20 : ℝ)),
     Scale.eventual_depth hd hg hq.le, Scale.eventually_η_small hq,
     Scale.eventually_B (eventually_ge_atTop d)] with N he hdepth hη hB
   intro n

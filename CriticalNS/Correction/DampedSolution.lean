@@ -16,6 +16,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier CriticalNS.Scheme Set MeasureTheory
@@ -60,10 +61,10 @@ theorem shortRatio_margin (hB : 1 ≤ B) (hγ : 0 ≤ γ) (hd : B^(-γ) ≤ d) :
   ring_nf
   simp
 
-theorem shortRatio_public (hB : 1 ≤ B) (hd : B^(-Scale.γ₂) ≤ d) :
-    shortRatio B d ≤ B^(-(99/50 : ℝ)) := by
-  have h := shortRatio_margin hB (by norm_num [Scale.γ₂] : 0 ≤ Scale.γ₂) hd
-  rwa [show 2*Scale.γ₂-2 = -(99/50 : ℝ) by norm_num [Scale.γ₂]] at h
+theorem shortRatio_public (hB : 1 ≤ B) (hd : B ^ (-Scale.γ₂) ≤ d) :
+    shortRatio B d ≤ B ^ (-Scale.shortRatioDecay) := by
+  have h := shortRatio_margin hB Scale.γ₂_nonneg hd
+  rwa [show 2 * Scale.γ₂ - 2 = -Scale.shortRatioDecay by unfold Scale.shortRatioDecay; ring] at h
 
 def shortConstant (U : ℝ) := bandPotentialConstant 3 * (U * (2/3))
 

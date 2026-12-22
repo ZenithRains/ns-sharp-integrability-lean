@@ -11,6 +11,7 @@ import Mathlib.Tactic.FieldSimp
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Pace
 
 open Scale Filter
@@ -22,7 +23,7 @@ open scoped ENNReal
 variable (pace : Pace) {N n : ℕ} {d g : ℝ} {q γ p : ℝ}
 
 def price (d g q : ℝ) (N n : ℕ) :=
-  if pace.slow N then Slow.cellPrice d g q 28 N n else
+  if pace.slow N then Slow.cellPrice pace.r d g q pace.K N n else
     cellScale (depthCost d g q) * m N n ^ 20 * Scale.ρ N n
 
 def cellPrice (d : ℝ) (N n : ℕ) := pace.price d γ₁ γ₂ N n
@@ -32,9 +33,10 @@ theorem cellPrice_nonneg (d : ℝ) (N n : ℕ) : 0 ≤ pace.cellPrice d N n := b
   unfold cellPrice price
   split
   · have hN := pace.slow_start ‹_›
-    have h := cellScale_pos (Slow.depthScale_pos d γ₁_pos.le hq (by norm_num : (0:ℝ) ≤ 28)).le
+    have h := cellScale_pos (Slow.depthScale_pos d γ₁_pos.le hq pace.K_pos.le).le
     have hl := Slow.logFactor_ge hN n
     have ht := zero_lt_one.trans_le hl
+    have hm := Slow.m_pos hN n
     unfold Slow.cellPrice Slow.patchGain Slow.patchWeight
     positivity
   · have h := cellScale_pos (depthCost_pos d γ₁_pos.le hq).le
@@ -43,7 +45,7 @@ theorem cellPrice_nonneg (d : ℝ) (N n : ℕ) : 0 ≤ pace.cellPrice d N n := b
 
 theorem eventually_cellPrice_small (d : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n, pace.cellPrice d N n < ε := by
-  filter_upwards [Slow.eventual_cellPrice_small d γ₁ γ₂ 28 hε,
+  filter_upwards [Slow.eventual_cellPrice_small pace.r_gt d γ₁ γ₂ pace.K hε,
     polynomial_ρ_small (cellScale (depthCost d γ₁ γ₂)) 20 hε] with N hs hc
   intro n
   unfold cellPrice price
@@ -52,25 +54,25 @@ theorem eventually_cellPrice_small (d : ℝ) {ε : ℝ} (hε : 0 < ε) :
   · exact hc n
 
 theorem eventual_cell_misfit_uniform (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 < γ)
-    (hq : 0 < q) (hp : q < 11*p) :
+    (hq : 0 < q) (hp : q < 11 * p) :
     ∀ᶠ N in atTop, ∀ n k : ℕ,
       let D := 1 / pace.L d g N n
       let r := pace.ρ N n
       let C := pace.price d g q N n
       Scale.η (pace.B N n) q ≤ wavelength D k → wavelength D k ≤ 1 →
       ∀ d₀ : ℝ, 1 ≤ d₀ → d₀ < 2 → ∀ l ≤ k, wavelength d₀ l = wavelength D k →
-      ∀ R : ℝ, pace.B N n ^ p ≤ R → R ≤ D/40 →
+      ∀ R : ℝ, pace.B N n ^ p ≤ R → R ≤ D / 40 →
       ∀ G : Residual, EquivariantResidual G → forceNorm G ≤ ENNReal.ofReal r →
         stressNorm D G ≤ ENNReal.ofReal r →
       ∀ s ≤ layer n R 2 / D,
         (∀ φ ψ : SpatialTest, (∀ x, flatDist x 0 ≤ s → φ.val x = ψ.val x) → G φ = G ψ) →
         CellLaw n l D γ d₀ R G C (C * wavelength D k) := by
-  filter_upwards [Slow.eventual_cell_misfit_uniform (by norm_num : (0:ℝ) < 28) hd hg hγ hq hp,
+  filter_upwards [Slow.eventual_cell_misfit_uniform pace.r_gt pace.K_pos hd hg hγ hq hp,
     Fourier.eventual_cell_misfit_uniform hd hg hγ hq hp] with N h₁ h₂
   intro n k
   by_cases hs : pace.slow N
-  · simpa only [pace.L_slow hs,B,ρ,price,ite_eq_left hs] using h₁ n k
-  · simpa only [pace.L_cubic hs,B,ρ,price,ite_eq_right hs] using h₂ n k
+  · simpa only [pace.L_slow hs, B, ρ, price, ite_eq_left hs] using h₁ n k
+  · simpa only [pace.L_cubic hs, B, ρ, price, ite_eq_right hs] using h₂ n k
 
 theorem eventual_cell_misfit (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 < γ) :
     ∀ᶠ N in atTop, ∀ n : ℕ,
@@ -91,7 +93,7 @@ theorem eventual_cell_misfit (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 < γ) :
           CellLaw n (k-j) D γ (wavelength D j) R G C (C * wavelength D k) := by
   have hq := Scale.γ₁_pos.trans Scale.γ₁_lt_γ₂
   filter_upwards [pace.eventual_cell_misfit_uniform hd hg hγ hq
-    (by norm_num [Scale.γ₂] : Scale.γ₂ < 11*(19/20:ℝ)),
+    (by linarith [Scale.γ₂_lt_one_twentieth] : Scale.γ₂ < 11 * (19 / 20 : ℝ)),
     pace.eventual_depth hd hg hq.le, pace.eventually_η_small hq,
     pace.eventually_B (eventually_ge_atTop d)] with N he hdepth hη hB
   intro n

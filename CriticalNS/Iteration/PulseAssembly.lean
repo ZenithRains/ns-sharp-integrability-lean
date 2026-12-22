@@ -10,6 +10,7 @@ import Mathlib.Tactic.Abel
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Pulse
 open MeasureTheory Chart CriticalNS.Fourier Hill Damped CriticalNS.Scheme
 

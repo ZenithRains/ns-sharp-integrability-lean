@@ -15,6 +15,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 open Damped CriticalNS.Fourier Radial
@@ -24,8 +25,8 @@ variable {N n i j r : ℕ} {D ℓ b ρ P Q J A X Y C : ℝ}
 
 theorem square_polynomial {x : ℝ} (hb : 0 < b) (hℓ : b^(-γ₂) ≤ ℓ)
     (hp : 0 ≤ P) (hq : 0 ≤ Q) (hc : P*Q ≤ C * x^j) :
-    squareForce b ℓ P Q ≤ C * sqrtBandFactor 0 * sqrtBandFactor 1 * x^j * b^(-(49/50:ℝ)) ∧
-    squareMass b ℓ P Q ≤ C * (sqrtBandFactor 0)^2 * x^j * b^(-(99/100:ℝ)) := by
+    squareForce b ℓ P Q ≤ C * sqrtBandFactor 0 * sqrtBandFactor 1 * x ^ j * b ^ (-squareForceDecay) ∧
+    squareMass b ℓ P Q ≤ C * (sqrtBandFactor 0) ^ 2 * x ^ j * b ^ (-squareMassDecay) := by
   have hf := sqrtBandFactor_pos 0
   have hs := sqrtBandFactor_pos 1
   constructor
@@ -55,9 +56,9 @@ theorem gated_square_polynomial (hN : 2 ≤ N)
     (hb : 0 < b) (hℓ : b^(-γ₂) ≤ ℓ) (hp : 0 ≤ P) (hq : 0 ≤ Q)
     (hc : P*Q ≤ C * m N n ^ j) :
     layerForceCost n 13 17 * squareForce b ℓ P Q ≤
-      activeForceBase * (C * sqrtBandFactor 0 * sqrtBandFactor 1) * m N n ^ (j+2) * b^(-(49/50:ℝ)) ∧
+      activeForceBase * (C * sqrtBandFactor 0 * sqrtBandFactor 1) * m N n ^ (j + 2) * b ^ (-squareForceDecay) ∧
     layerStressCost n 13 17 * squareMass b ℓ P Q ≤
-      activeStressBase * (C * (sqrtBandFactor 0)^2) * m N n ^ (j+4) * b^(-(99/100:ℝ)) := by
+      activeStressBase * (C * (sqrtBandFactor 0) ^ 2) * m N n ^ (j + 4) * b ^ (-squareMassDecay) := by
   obtain ⟨hf,hs⟩ := squarePrices_nonneg hb ((Real.rpow_pos_of_pos hb _).trans_le hℓ) hp hq
   obtain ⟨hF,hS⟩ := square_polynomial hb hℓ hp hq hc
   exact gated_polynomial hN hf hs hF hS
@@ -67,9 +68,9 @@ theorem gated_band_polynomial (hN : 2 ≤ N)
     (hc : Fintype.card (Bands D ℓ) * publicBandConstant ρ P Q J ≤ C * m N n ^ j) :
     let I := (Fintype.card (Bands D ℓ) : ℝ)
     layerForceCost n 13 17 * (I * bandForcePrice b ρ P Q J) ≤
-      activeForceBase * C * m N n ^ (j+2) * b^(-(2/25:ℝ)) ∧
+      activeForceBase * C * m N n ^ (j + 2) * b ^ (-forceDecay) ∧
     layerStressCost n 13 17 * (I * bandStressPrice b ρ P Q J) ≤
-      activeStressBase * C * m N n ^ (j+4) * b^(-(9/100:ℝ)) := by
+      activeStressBase * C * m N n ^ (j + 4) * b ^ (-stressDecay) := by
   intro I
   have hb' := zero_lt_one.trans_le hb
   obtain ⟨hf,hs,_⟩ := bandPrices_nonneg hb' hρ hp hq hj
@@ -87,11 +88,11 @@ theorem gated_total_polynomial (hN : 2 ≤ N)
     (ha : P*Q ≤ A * m N n ^ i)
     (hc : Fintype.card (Bands D ℓ) * publicBandConstant ρ P Q J ≤ C * m N n ^ j) :
     layerForceCost n 13 17 * totalForcePrice D ℓ b ρ P Q J ≤
-      activeForceBase * (A * sqrtBandFactor 0 * sqrtBandFactor 1) * m N n ^ (i+2) * b^(-(49/50:ℝ)) +
-      activeForceBase * C * m N n ^ (j+2) * b^(-(2/25:ℝ)) ∧
+      activeForceBase * (A * sqrtBandFactor 0 * sqrtBandFactor 1) * m N n ^ (i + 2) * b ^ (-squareForceDecay) +
+      activeForceBase * C * m N n ^ (j + 2) * b ^ (-forceDecay) ∧
     layerStressCost n 13 17 * totalMassPrice D ℓ b ρ P Q J ≤
-      activeStressBase * (A * (sqrtBandFactor 0)^2) * m N n ^ (i+4) * b^(-(99/100:ℝ)) +
-      activeStressBase * C * m N n ^ (j+4) * b^(-(9/100:ℝ)) := by
+      activeStressBase * (A * (sqrtBandFactor 0) ^ 2) * m N n ^ (i + 4) * b ^ (-squareMassDecay) +
+      activeStressBase * C * m N n ^ (j + 4) * b ^ (-stressDecay) := by
   obtain ⟨hf,hs⟩ := gated_square_polynomial hN (zero_lt_one.trans_le hb) hℓ hp hq ha
   obtain ⟨hF,hS⟩ := gated_band_polynomial hN hb hρ hp hq hj hc
   simp only [totalForcePrice,totalMassPrice,mul_add]
@@ -133,8 +134,8 @@ theorem projected_square_polynomial (hN : 2 ≤ N) (hb : 0 < b)
     let p := loczPeakCost D ℓ P (layerCutCost n 13 17)
     let q := loczMassCost D ℓ P Q (layerCutCost n 13 17)
     let Z := projectedProduct A X Y
-    squareForce b ℓ p q ≤ Z * sqrtBandFactor 0 * sqrtBandFactor 1 * m N n ^ (i+j+20) * b^(-(49/50:ℝ)) ∧
-    squareMass b ℓ p q ≤ Z * (sqrtBandFactor 0)^2 * m N n ^ (i+j+20) * b^(-(99/100:ℝ)) := by
+    squareForce b ℓ p q ≤ Z * sqrtBandFactor 0 * sqrtBandFactor 1 * m N n ^ (i + j + 20) * b ^ (-squareForceDecay) ∧
+    squareMass b ℓ p q ≤ Z * (sqrtBandFactor 0) ^ 2 * m N n ^ (i + j + 20) * b ^ (-squareMassDecay) := by
   have h₀ := layerCutCost_nonneg n (by norm_num : (13:ℝ) < 17)
   have hl := (Real.rpow_pos_of_pos hb _).trans_le hℓ
   exact square_polynomial hb hℓ (loczPeakCost_nonneg hl hℓD hp h₀)
@@ -148,11 +149,11 @@ theorem defect_polynomial (hN : 2 ≤ N) (hb : 1 ≤ b)
     (hc : Fintype.card (Bands D ℓ) * publicBandConstant ρ P Q J ≤ C * m N n ^ (r+j+48)) :
     let Z := projectedProduct A X (max Y (π*4/3*X))
     defectForce D ℓ b ρ P Q J n ≤
-      activeForceBase * C * m N n ^ (r+j+50) * b^(-(2/25:ℝ)) +
-      Z * sqrtBandFactor 0 * sqrtBandFactor 1 * m N n ^ (2*j+108) * b^(-(49/50:ℝ)) ∧
+      activeForceBase * C * m N n ^ (r + j + 50) * b ^ (-forceDecay) +
+      Z * sqrtBandFactor 0 * sqrtBandFactor 1 * m N n ^ (2 * j + 108) * b ^ (-squareForceDecay) ∧
     defectStress D ℓ b ρ P Q J n ≤
-      activeStressBase * C * m N n ^ (r+j+52) * b^(-(9/100:ℝ)) +
-      Z * (sqrtBandFactor 0)^2 * m N n ^ (2*j+108) * b^(-(99/100:ℝ)) := by
+      activeStressBase * C * m N n ^ (r + j + 52) * b ^ (-stressDecay) +
+      Z * (sqrtBandFactor 0) ^ 2 * m N n ^ (2 * j + 108) * b ^ (-squareMassDecay) := by
   have hm := adv_m_ge_one hN n
   have hx := zero_le_one.trans hm
   obtain ⟨h₀,h₁⟩ := gated_band_polynomial hN hb hρ hp hq hj hc

@@ -9,6 +9,7 @@ import Mathlib.Tactic.Ring
 长波的全局估计只损失 m^14。这里的幂次均相对于输入系数。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 
 open Scale

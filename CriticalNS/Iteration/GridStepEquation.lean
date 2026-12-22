@@ -12,6 +12,7 @@ import Mathlib.Tactic.Linarith
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 variable (pace : Pace)
@@ -28,9 +29,9 @@ theorem eventual_grid_geometry (d Q : ℝ) :
   have h : ∀ᶠ b : ℝ in atTop,
       100*(d * gridRadiusUpper Q) ≤ b^(2-γ₂/3) ∧
       4*gridRadiusUpper Q ≤ b^(9/10-γ₂/3) :=
-    ((tendsto_rpow_atTop (by norm_num [γ₂] : 0 < 2-γ₂/3)).eventually
+    ((tendsto_rpow_atTop (by linarith [γ₂_lt_one_twentieth] : 0 < 2 - γ₂ / 3)).eventually
       (eventually_ge_atTop _)).and
-      ((tendsto_rpow_atTop (by norm_num [γ₂] : 0 < 9/10-γ₂/3)).eventually
+      ((tendsto_rpow_atTop (by linarith [γ₂_lt_one_twentieth] : 0 < 9 / 10 - γ₂ / 3)).eventually
         (eventually_ge_atTop _))
   exact pace.eventually_B h
 
@@ -41,7 +42,7 @@ theorem grid_radius_uniform {N n : ℕ} {ι : Type} {J : Finset ℤ} {z : ↥J �
     pace.L d γ₁ N n * gridRadius Q w (pace.B N n) z i ≤ 1/100 :=
   gridRadius_small (pace.B_ge_one N n) (pace.L_pos hd γ₁ N n)
     (div_le_div_of_nonneg_right (pace.δ_le_start hd γ₁_pos.le N n) (pace.B_pos N n).le)
-    (by norm_num [γ₂] : 0 ≤ γ₂) hw hs hi
+    γ₂_nonneg hw hs hi
 
 theorem SupportedOptions.nominal_le {k : ℕ}
     {z : ↥(timeCells (T/spacing b a)) → OptionSpace (Fin (k+1))}

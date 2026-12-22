@@ -8,6 +8,7 @@ public import CriticalNS.Iteration.AdvectionPolynomial
 相对原来的 1/10，当前估计在扣除多项式损失前多出 2/5。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 variable (pace : Pace)

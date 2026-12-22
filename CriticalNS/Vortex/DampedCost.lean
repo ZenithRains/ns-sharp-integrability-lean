@@ -104,13 +104,6 @@ theorem bCost_uniform {γ : ℝ} (hB : 0 < B) (hd : B ^ (-γ) ≤ d) :
     exact add_le_add (mul_le_mul_of_nonneg_left (mul_self_le_mul_self (by positivity) hinv)
       (by positivity)) (mul_le_of_le_one_right (by positivity) (sigma_le_one d))
 
-theorem bCost_public (hB : 0 < B) (hd : B ^ (-Scale.γ₂) ≤ d) :
-    bCost B d ≤ B ^ (-(11/25 : ℝ)) + B ^ (-(1/10 : ℝ)) ∧
-    d⁻¹ * bCost B d ≤ B ^ (-(43/100 : ℝ)) + B ^ (-(1/10 : ℝ)) := by
-  have h := bCost_uniform hB hd
-  norm_num [Scale.γ₂] at h
-  exact h
-
 /-- 对多损失 j 次空间导数的估计，远段可用长波增益抵消第一次损失。 -/
 theorem free_scale_uniform {γ : ℝ} (hB : 0 < B) (hd : B ^ (-γ) ≤ d)
     (α β : ℝ) (j : ℕ) :

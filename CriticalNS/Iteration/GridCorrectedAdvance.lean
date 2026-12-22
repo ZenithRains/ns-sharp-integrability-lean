@@ -12,6 +12,7 @@ import Mathlib.Tactic.Positivity
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 variable (pace : Pace)
@@ -109,13 +110,13 @@ theorem eventual_grid_corrected (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
   have hd := start_pos hE
   have hU := amplitudePrice_nonneg hC
   filter_upwards [eventual_grid_advance (pace := pace) hd 2 hK hbound hc.le hC hF hH
-      (correction_laplace_nonneg hU hκ) 9 (by norm_num) zero_le_one (by norm_num [γ₁] : γ₁ < 2/25),
+      (correction_laplace_nonneg hU hκ) 9 (by norm_num) zero_le_one γ₁_lt_forceDecay,
     eventual_grid_layer (pace := pace) hE hK hc hbound hd 2 hC hF,
     eventual_corrected_step (pace := pace) hE hK hc hsmall hT hbound hC hp hκ₀ hκ hρ,
     eventual_projected_top (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ,
     eventual_projected_derivatives (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ zero_lt_one,
     eventual_correction_energy (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ hρ
-      (by norm_num : (2/25:ℝ) < 9/100) zero_lt_one]
+      forceDecay_lt_stressDecay zero_lt_one]
     with N hnext hlayer hcorrect htop hlap hcost
   intro n k j d₀ α β d b a l D hD ℓ I U q P P₀ Q₀ R₀ J M w hℓ hℓ' hd₀ hw hab hwin
     W Y V A F' z X K₀ old v F₀ e g μ M₀ M₁ wave h hphys hpeak hz hbase heF hf hs hk hrot

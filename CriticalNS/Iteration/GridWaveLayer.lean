@@ -11,6 +11,7 @@ import Mathlib.Tactic.Linarith
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 variable (pace : Pace)
@@ -60,7 +61,7 @@ theorem eventual_grid_layer (hE : LipEnergy E) (hK : LipschitzWith K E) (hc : 0 
         dist (gridCenter D Q w b q e g z i t) (X i t) ≤ ℓ + 4*τ b/3*(F * b^((19/20:ℝ))) := by
   filter_upwards [eventual_grid_geometry (pace := pace) d Q, eventual_grid_drift (pace := pace) hF,
     travelBudget_eventual (pace := pace) hE.nonneg K hc hd Q, pace.eventually_η_small γ₁_pos,
-    pace.eventually_scaled_lip hK hd γ₁_pos.le (by norm_num [γ₁])]
+    pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_thirtieth])]
     with N hgeo hdrift ht hη he
   intro n k ℓ W Y V G old w K₀ l a b D J q e g z X M M' wave
     h hphys hpeak hz hw hk hrot hbase heV hV hℓ hmotion

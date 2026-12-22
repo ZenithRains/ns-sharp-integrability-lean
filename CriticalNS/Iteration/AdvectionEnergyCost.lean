@@ -5,6 +5,7 @@ public import CriticalNS.Iteration.AdvectionMix
 /-! 能量误差的两条独立价格，都不含残差范数的对偶代价。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 
 def energyShortCost (n : ℕ) (C Q Q' : ℝ) :=

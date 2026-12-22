@@ -13,6 +13,7 @@ import Mathlib.Tactic.FieldSimp
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier Chart MeasureTheory

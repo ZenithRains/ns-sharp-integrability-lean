@@ -14,6 +14,7 @@ D 是联合选取时的总尺度 selectionP。三阶势及二阶速度的 L∞ �
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
@@ -65,7 +66,7 @@ theorem prefixOne_log (hB : 1 ≤ B) (hA : 0 ≤ A) (hW : 0 ≤ W) (hc : c < 1/4
       prefixOneConstant 1 Scale.γ₂ 1 W hc 3 * A := by
   have hc' := impulseConstant_pos hc 3
   have he := Real.rpow_le_one_of_one_le_of_nonpos hB
-    (by norm_num [Scale.γ₂] : 2 * Scale.γ₂ - 2 ≤ 0)
+    (by linarith [Scale.γ₂_lt_one_twentieth] : 2 * Scale.γ₂ - 2 ≤ 0)
   unfold prefixOneConstant
   refine (mul_le_mul_of_nonneg_left (add_le_add he le_rfl) (by positivity)).trans_eq ?_
   rw [Real.one_rpow]
@@ -101,7 +102,7 @@ theorem potentialTop_log (hD : 4 ≤ D) (hA : 0 ≤ A) (hU : 0 ≤ U) (hp : 0 < 
 theorem potentialOne_log (hB : 1 ≤ B) (hA : 0 ≤ A) (hU : 0 ≤ U) (hc : c < 1/4) :
     potentialOne B Scale.γ₂ A hc U ≤ oneFactor hc * (A+U) := by
   have he := Real.rpow_le_one_of_one_le_of_nonpos hB
-    (by norm_num [Scale.γ₂] : 2 * Scale.γ₂ - 2 ≤ 0)
+    (by linarith [Scale.γ₂_lt_one_twentieth] : 2 * Scale.γ₂ - 2 ≤ 0)
   rw [potentialOne,mul_add]
   refine add_le_add ((prefixOne_log hB hA zero_le_one hc).trans
     (mul_le_mul_of_nonneg_right (le_max_left _ _) hA)) ?_

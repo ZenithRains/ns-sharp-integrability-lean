@@ -11,6 +11,7 @@ public import CriticalNS.Iteration.DampedLinearCut
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS
 
 open Damped CriticalNS.Fourier Chart Bogovskii Pulse Rotations MeasureTheory Set Filter

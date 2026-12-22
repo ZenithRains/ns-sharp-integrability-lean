@@ -13,6 +13,7 @@ import Mathlib.Tactic.Positivity
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier Chart MeasureTheory
@@ -73,8 +74,8 @@ structure BandPrices (L ℓ B P Q K : ℝ) (V E : Bands L ℓ → Velocity) (t :
   smooth : ∀ w, SmoothSlice (E w t)
   error : ∀ w : Bands L ℓ,
     let d := wavelength L w
-    sliceNorm L d 1 1 (E w t) ≤ ENNReal.ofReal (K * B^(-(33/100 : ℝ))) ∧
-    ENNReal.ofReal d⁻¹ * sliceNorm L d 1 1 (E w t) ≤ ENNReal.ofReal (K * B^(-(8/25 : ℝ)))
+    sliceNorm L d 1 1 (E w t) ≤ ENNReal.ofReal (K * B ^ (-Scale.commutatorDecay)) ∧
+    ENNReal.ofReal d⁻¹ * sliceNorm L d 1 1 (E w t) ≤ ENNReal.ofReal (K * B ^ (-Scale.commutatorForceDecay))
 
 theorem BandPrices.velocity (h : BandPrices L ℓ B P Q K V E t) (hL : 0 < L)
     (w : Bands L ℓ) :

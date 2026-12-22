@@ -11,6 +11,7 @@ import Mathlib.Tactic.Positivity
 /-! 从局部输入偏导到每带的投影界。完整保留峰值、总质量与闭球质量三个来源。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 
 open MeasureTheory Damped Bogovskii Chart Scale Radial

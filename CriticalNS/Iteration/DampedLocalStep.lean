@@ -11,6 +11,7 @@ public import CriticalNS.Iteration.DampedLocalResidual
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS
 
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations CriticalNS.Scheme Scale MeasureTheory Set Filter

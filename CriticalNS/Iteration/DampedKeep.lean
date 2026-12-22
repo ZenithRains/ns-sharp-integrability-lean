@@ -15,6 +15,7 @@ import Mathlib.Tactic.FieldSimp
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS
 
 variable (pace : Pace)
@@ -57,15 +58,16 @@ theorem eventual_projected_top (hE : LipEnergy E) (hc : 0 < c)
         TimeCorrection hD k b ρ P₀ Q₀ J α β v F G V X Y →
         let u := M.projected (totalVelocity D V)
         ∀ t x y,
-          ‖u t x‖ ≤ A * m N n^54 * b^(-(147/100:ℝ)) ∧
-          ‖spatialGradient D (u t) y‖ ≤ A * m N n^54 * b^(-(73/50:ℝ)) ∧
+          ‖u t x‖ ≤ A * m N n ^ 54 * b ^ (-peakTopDecay) ∧
+          ‖spatialGradient D (u t) y‖ ≤ A * m N n ^ 54 * b ^ (-peakGradDecay) ∧
           ‖u t x‖ + ‖spatialGradient D (u t) y‖ ≤ 1 := by
   have hd := start_pos hE
-  have hA := keepScale_nonneg T (1+supEnergy E) hU p hκ
-  have hε : (0:ℝ) < 1/2 := by norm_num
-  filter_upwards [eventual_projected_prices (pace := pace) hT hd hU hp hκ₀ hκ,eventual_remainder_geometry (pace := pace) hE hc,
-    eventually_polynomial_decay (pace := pace) (by norm_num : (0:ℝ) < 147/100) hA hε 54,
-    eventually_polynomial_decay (pace := pace) (by norm_num : (0:ℝ) < 73/50) hA hε 54] with N hpr hgeo h₁ h₂
+  have hA := keepScale_nonneg T (1 + supEnergy E) hU p hκ
+  have hε : (0 : ℝ) < 1 / 2 := by norm_num
+  filter_upwards [eventual_projected_prices (pace := pace) hT hd hU hp hκ₀ hκ,
+    eventual_remainder_geometry (pace := pace) hE hc,
+    eventually_polynomial_decay (pace := pace) peakTopDecay_pos hA hε 54,
+    eventually_polynomial_decay (pace := pace) peakGradDecay_pos hA hε 54] with N hpr hgeo h₁ h₂
   intro n k α β d b a D hD ℓ P₀ Q₀ R M A hℓ hℓ' hwin ρ J v F G V X Y h u t x y
   obtain ⟨hP,hQ,_,_,_,hc₀,_⟩ := hpr n k hℓ
   have hb := pace.B_pos N n

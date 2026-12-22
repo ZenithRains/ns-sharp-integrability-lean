@@ -12,6 +12,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
@@ -136,13 +137,14 @@ theorem gridSelfStress_public (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
     (hn : (∑ i ∈ openOrbits b z t, nominal orbitCount CV (gridRadius Q d b z i)
       (gridAmplitude Q d b m e G z i t)) ≤ M)
     (hT : SmoothTensor (gridSelfStress l Q d b m e G z K X t)) :
-    let C := defectPrice (M/CV) D (gridRadiusUpper Q) (gridProfileLog l b Q)
-    DualPrice l⁻¹ (stressResidual l⁻¹ hT) (C / gridRadiusLower Q * b^(-(499/100:ℝ)))
-      (C * b^(-(599/100:ℝ))) := by
+    let C := defectPrice (M / CV) D (gridRadiusUpper Q) (gridProfileLog l b Q)
+    DualPrice l⁻¹ (stressResidual l⁻¹ hT) (C / gridRadiusLower Q * b ^ (-selfForceDecay))
+      (C * b ^ (-selfStressDecay)) := by
   intro C
-  have h := gridSelfStress_price (X := X) hb hl hl' hK (by norm_num [γ₂] : 0 ≤ γ₂) hd hs hn
-    (by norm_num : (599/100:ℝ) ≤ 8) (by norm_num [γ₂])
-  rw [show (1:ℝ)-599/100 = -(499/100) by norm_num] at h
+  have h := gridSelfStress_price (X := X) hb hl hl' hK γ₂_nonneg hd hs hn
+    selfStressDecay_le_eight (by unfold selfStressDecay; linarith)
+  rw [show (1 : ℝ) - selfStressDecay = -selfForceDecay by
+    unfold selfStressDecay selfForceDecay; ring] at h
   exact DualPrice.of_stress (inv_pos.mpr hl) h
 
 theorem gridNominal_le_ten (hm : 0 < m) (hG : G s ≤ 10)

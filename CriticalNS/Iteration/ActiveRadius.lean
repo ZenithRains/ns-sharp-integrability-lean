@@ -9,6 +9,7 @@ import Mathlib.Tactic.Ring
 /-! 把活动条件换成统一的半径比较。波长和半径的直接比较只用于有上截断的最低波长。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 variable (pace : Pace)

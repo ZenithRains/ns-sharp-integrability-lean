@@ -13,6 +13,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier Chart MeasureTheory
@@ -71,47 +72,48 @@ theorem curlStress_price (h : PotentialBounds L d B P Q f)
     (hu : SmoothSlice u) (hdiv : divergenceX u = 0)
     (hΔ : L * (∫ x, ‖laplacianSlice u x‖ ∂dx) ≤ √B) :
     StressPrice L (curlStress L (coarseVelocity L r u) f)
-      (2 * curlPrice z P Q * B^(-(33/100 : ℝ))) (2 * curlPrice z P Q * B^(-(8/25 : ℝ))) := by
+      (2 * curlPrice z P Q * B ^ (-Scale.commutatorDecay))
+      (2 * curlPrice z P Q * B ^ (-Scale.commutatorForceDecay)) := by
   have h₀ := (Real.rpow_pos_of_pos hB _).trans_le hd
   have hc := curlPrice_nonneg hz.le hP hQ
   have he := h.curl_stress (v := fun _ => u) (t := 0) hL hr hB h₀ hz hP hQ hu hdiv hΔ
-  obtain ⟨ha,hb⟩ := balanced_public hB hd
-  refine ⟨smooth_curlStress (smooth_coarse hL r u) h.smooth _,?_,?_⟩
+  obtain ⟨ha, hb⟩ := balanced_public hB hd
+  refine ⟨smooth_curlStress (smooth_coarse hL r u) h.smooth _, ?_, ?_⟩
   · exact ((le_add_of_nonneg_right (mul_nonneg h₀.le (physicalL1_nonneg hL _))).trans he).trans
       (mul_le_mul_of_nonneg_left ha (by positivity))
   have hg := (le_add_of_nonneg_left (tensorMass_nonneg _ _)).trans he
   have hv := mul_le_mul_of_nonneg_left hg (inv_pos.mpr h₀).le
-  rw [inv_mul_cancel_left₀ h₀.ne',mul_left_comm] at hv
+  rw [inv_mul_cancel_left₀ h₀.ne', mul_left_comm] at hv
   exact hv.trans (mul_le_mul_of_nonneg_left hb (by positivity))
 
-def fineMassPrice (B P : ℝ) := fineValue * P * B^(-(9/100 : ℝ))
+def fineMassPrice (B P : ℝ) := fineValue * P * B ^ (-Scale.stressDecay)
 
 def fineDivPrice (B P : ℝ) :=
-  P * (fineValue * B^(-(2/25 : ℝ)) + fineSlope * B^(-(53/100 : ℝ)))
+  P * (fineValue * B ^ (-Scale.forceDecay) + fineSlope * B ^ (-Scale.fineSlopeDecay))
 
 theorem VelocityBounds.fine_price (h : VelocityBounds L d B P Q f)
     (hL : 0 < L) (hB : 1 ≤ B) (hd : B ^ (-Scale.γ₂) ≤ d) (hP : 0 ≤ P)
     (hu : SmoothSlice u) (hm : (∫ x, u x ∂dx) = 0) (hdiv : divergenceX u = 0)
     (hΔ : L * (∫ x, ‖laplacianSlice u x‖ ∂dx) ≤ √B) :
     let g := fineVelocity L (coarseRadius B d) u
-    |∫ x, ⟪g x,f x⟫ ∂boxVolume L⁻¹| ≤ fineMassPrice B P ∧
+    |∫ x, ⟪g x, f x⟫ ∂boxVolume L⁻¹| ≤ fineMassPrice B P ∧
     StressPrice L (advectiveStress g f) (2 * fineMassPrice B P) (fineDivPrice B P) := by
   have hb := zero_lt_one.trans_le hB
   have h₀ := (Real.rpow_pos_of_pos hb _).trans_le hd
-  obtain ⟨ha,hc,hf⟩ := h.fine_prod hL h₀ hB hP hu hm hdiv hΔ
+  obtain ⟨ha, hc, hf⟩ := h.fine_prod hL h₀ hB hP hu hm hdiv hΔ
   have he := fine_value_public hb hd hP
-  exact ⟨ha.trans he,smooth_advectiveStress (smooth_fine hL _ hu) h.smooth,
-    hc.trans (mul_le_mul_of_nonneg_left he zero_le_two),hf.trans (fine_div_public hb hd hP)⟩
+  exact ⟨ha.trans he, smooth_advectiveStress (smooth_fine hL _ hu) h.smooth,
+    hc.trans (mul_le_mul_of_nonneg_left he zero_le_two), hf.trans (fine_div_public hb hd hP)⟩
 
 
 def bandStressPrice (B z P Q K : ℝ) :=
-  (√2 * K + 2 * curlPrice z P Q) * B^(-(33/100 : ℝ)) + 2 * fineMassPrice B P
+  (√2 * K + 2 * curlPrice z P Q) * B ^ (-Scale.commutatorDecay) + 2 * fineMassPrice B P
 
 def bandForcePrice (B z P Q K : ℝ) :=
-  (K + 2 * curlPrice z P Q) * B^(-(8/25 : ℝ)) + fineDivPrice B P
+  (K + 2 * curlPrice z P Q) * B ^ (-Scale.commutatorForceDecay) + fineDivPrice B P
 
 def bandPairPrice (B z P Q : ℝ) :=
-  √2 * curlPrice z P Q * B^(-(33/100 : ℝ)) + fineMassPrice B P
+  √2 * curlPrice z P Q * B ^ (-Scale.commutatorDecay) + fineMassPrice B P
 
 theorem PotentialBounds.stress (h : PotentialBounds L d B P Q f)
     (hL : 0 < L) (hB : 1 ≤ B) (hd : B ^ (-Scale.γ₂) ≤ d)
@@ -119,8 +121,8 @@ theorem PotentialBounds.stress (h : PotentialBounds L d B P Q f)
     (hu : SmoothSlice u) (hm : (∫ x, u x ∂dx) = 0) (hdiv : divergenceX u = 0)
     (hΔ : L * (∫ x, ‖laplacianSlice u x‖ ∂dx) ≤ √B)
     (he : SmoothSlice e)
-    (he₀ : sliceNorm L d 1 1 e ≤ ENNReal.ofReal (K * B^(-(33/100 : ℝ))))
-    (he₁ : ENNReal.ofReal d⁻¹ * sliceNorm L d 1 1 e ≤ ENNReal.ofReal (K * B^(-(8/25 : ℝ)))) :
+    (he₀ : sliceNorm L d 1 1 e ≤ ENNReal.ofReal (K * B ^ (-Scale.commutatorDecay)))
+    (he₁ : ENNReal.ofReal d⁻¹ * sliceNorm L d 1 1 e ≤ ENNReal.ofReal (K * B ^ (-Scale.commutatorForceDecay))) :
     StressPrice L (correctionStress L (coarseRadius B d) u f e)
       (bandStressPrice B z P Q K) (bandForcePrice B z P Q K) := by
   have hb := zero_lt_one.trans_le hB

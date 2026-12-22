@@ -13,6 +13,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 variable (pace : Pace)
@@ -86,7 +87,7 @@ theorem eventual_local_grid (hE : LipEnergy E) (hd : 0 < d) (hc : 0 < c)
           (amplitudePrice C) p hκ' ρ₀ α β v F := by
   obtain ⟨K,hK⟩ := hE.lipschitz
   filter_upwards [eventual_actual_cells (pace := pace) hE hd hc hsmall,pace.eventually_η_small γ₁_pos,
-    pace.eventually_scaled_lip hK hd γ₁_pos.le (by norm_num [γ₁])] with N hall hs he
+    pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_thirtieth])] with N hall hs he
   intro n l D hD b a R
   obtain ⟨k,j,hjk,hk,hℓ,hℓ',h₀,h₂,hj,hlaw⟩ := hall n
   refine ⟨k,j,hjk,hk,hℓ,hℓ',h₀,h₂,hj,?_⟩

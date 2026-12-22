@@ -10,6 +10,7 @@ import Mathlib.Tactic.Positivity
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open MeasureTheory Damped Filter Set
 open scoped Real FourierTransform Topology

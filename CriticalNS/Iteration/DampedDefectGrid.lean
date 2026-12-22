@@ -17,6 +17,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 variable (pace : Pace)
@@ -27,7 +28,7 @@ open scoped Real
 variable {A X Y C θ η₀ ε : ℝ}
 
 theorem eventually_defect_bound (hA : 0 ≤ A) (hX : 0 ≤ X) (hY : 0 ≤ Y) (hC : 0 ≤ C)
-    (hθ : θ < 2/25) (hη : η₀ < 9/100) (hε : 0 < ε) (j r : ℕ) :
+    (hθ : θ < forceDecay) (hη : η₀ < stressDecay) (hε : 0 < ε) (j r : ℕ) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ D ℓ ρ P₀ Q₀ J : ℝ,
       let b := pace.B N n
       η b γ₂ ≤ ℓ → ℓ ≤ D → lerayDepth D ℓ ≤ A * m N n ^ 4 →
@@ -42,8 +43,8 @@ theorem eventually_defect_bound (hA : 0 ≤ A) (hX : 0 ≤ X) (hY : 0 ≤ Y) (hC
   have hs := mul_nonneg activeStressBase_nonneg hC
   have hw := mul_nonneg (mul_nonneg hZ (sqrtBandFactor_pos 0).le) (sqrtBandFactor_pos 1).le
   have hm := mul_nonneg hZ (sq_nonneg (sqrtBandFactor 0))
-  have hθ' : θ < 49/50 := hθ.trans (by norm_num)
-  have hη' : η₀ < 99/100 := hη.trans (by norm_num)
+  have hθ' : θ < squareForceDecay := hθ.trans forceDecay_lt_squareForceDecay
+  have hη' : η₀ < squareMassDecay := hη.trans stressDecay_lt_squareMassDecay
   filter_upwards [eventually_ge_atTop (2:ℕ),
     eventually_polynomial_decay (pace := pace) hθ hf (half_pos hε) (r+j+50),
     eventually_polynomial_decay (pace := pace) hη hs (half_pos hε) (r+j+52),
@@ -59,7 +60,7 @@ theorem eventually_defect_bound (hA : 0 ≤ A) (hX : 0 ≤ X) (hY : 0 ≤ Y) (hC
 variable {T d g W p c ρ H K : ℝ}
 
 theorem eventual_defect (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
-    (hθ : θ < 2/25) (hη : η₀ < 9/100) (hε : 0 < ε)
+    (hθ : θ < forceDecay) (hη : η₀ < stressDecay) (hε : 0 < ε)
     (hρ : 0 < ρ) (hW : 0 ≤ W) (hp : 0 < p) (hc₀ : 0 < c) (hc : c < 1/4)
     (hH : 0 ≤ H) (hK : 0 ≤ K) (j r : ℕ) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ A U M V : ℝ, ∀ T₀ : Option ℝ,
@@ -108,7 +109,7 @@ open scoped Real
 variable {T d g U₀ M₀ p c ρ C θ η₀ ε : ℝ}
 
 theorem eventual_defect_uncut (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
-    (hθ : θ < 2/25) (hη : η₀ < 9/100) (hε : 0 < ε)
+    (hθ : θ < forceDecay) (hη : η₀ < stressDecay) (hε : 0 < ε)
     (hρ : 0 < ρ) (hu : 0 ≤ U₀) (hm : 0 ≤ M₀)
     (hp : 0 < p) (hc₀ : 0 < c) (hc : c < 1/4) (i j : ℕ) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ U M : ℝ,

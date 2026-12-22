@@ -11,6 +11,7 @@ import Mathlib.Tactic.Linarith
 条件仅用于固定步常数。求和指数可在构造完成后另行指定。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Slow
 
 open Scale Filter MeasureTheory Set Damped CriticalNS.Fourier CriticalNS.Scheme

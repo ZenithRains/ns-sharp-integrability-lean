@@ -16,6 +16,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 variable (pace : Pace)
@@ -63,7 +64,7 @@ theorem eventual_grid_increment (hE : LipEnergy E) (hc : 0 < c)
   filter_upwards [eventual_projected_top (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ,
     eventual_projected_derivatives (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ zero_lt_one,
     eventual_projected_energy (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ,
-    eventually_polynomial_decay (pace := pace) (by norm_num : (0:ℝ) < 99/100) hC zero_lt_one 108,
+    eventually_polynomial_decay (pace := pace) squareMassDecay_pos hC zero_lt_one 108,
     eventually_ge_atTop (2:ℕ)] with N htop hder henergy hsmallE hN
   intro n k α β d b a l D hD ℓ P₀ Q₀ R M hℓ hℓ' hwin ρ J v F G V X Y Z y Q w W W' y'
     hw hproj hW hy

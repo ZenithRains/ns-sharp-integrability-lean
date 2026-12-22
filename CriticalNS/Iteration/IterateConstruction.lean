@@ -18,6 +18,7 @@ and scale-sharp increment norm bounds.
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 variable (pace : Pace)

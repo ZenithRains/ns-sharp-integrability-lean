@@ -10,6 +10,7 @@ import Mathlib.Tactic.Ring
 质量换算保留物理体积 D³。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 
 open MeasureTheory Damped Bogovskii Chart

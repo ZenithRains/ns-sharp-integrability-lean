@@ -9,6 +9,7 @@ import Mathlib.Tactic.Ring
 再给可与两个残差范数共用的价格。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open Set MeasureTheory Chart Radial Damped Scale
 open scoped Real RealInnerProductSpace

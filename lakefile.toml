@@ -4,6 +4,7 @@ defaultTargets = ["CriticalNS"]
 
 [[lean_lib]]
 name = "CriticalNS"
+leanOptions = { weak.linter.concreteInstances = false }
 
 [[lean_lib]]
 name = "PDE"

@@ -13,6 +13,7 @@ H 是局域化修正后真实的动量残差。两种对偶范数作用于 H 加
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 open Damped CriticalNS.Fourier Chart Radial Pulse Rotations Scale MeasureTheory Set Filter

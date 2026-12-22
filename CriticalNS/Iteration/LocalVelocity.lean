@@ -15,6 +15,7 @@ import Mathlib.Tactic.Linarith
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open MeasureTheory Chart Damped
 open scoped Real

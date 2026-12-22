@@ -46,7 +46,7 @@ theorem Test.gradient_bound (h : Test I φ) (D : ℝ) :
   obtain ⟨C,hC⟩ := hg.compact.exists_bound_of_continuous hg.continuous
   exact ⟨C,(norm_nonneg _).trans (hC (0,0)),fun t x => hC (t,x)⟩
 
-variable {b a C r : ℝ}
+variable [Scale.Exponents] {b a C r : ℝ}
 
 theorem Scheme.stressNorm_of_budget {F : Residual} (ha : 0 < a)
     (h : Scheme.residualBudget b a F ≤ ENNReal.ofReal r) :

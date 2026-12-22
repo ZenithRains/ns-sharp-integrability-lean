@@ -16,6 +16,7 @@ none 表示不截断，some T 只改变终值时刻 t 所用的权重。
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier Set MeasureTheory
@@ -195,9 +196,9 @@ theorem JointBound.commutator_public (h : JointBound o q L ℓ B A p hc v a b s 
     let E := commutatorError (√B)⁻¹ L (coarseRadius B d) v a b I s (timeWeights T s) Y t
     let C := selectedCommutatorConstant B Scale.γ₂ (selectionP I.card B L ℓ) A p hc T z
     sliceNorm L d 1 1 E ≤ ENNReal.ofReal
-      (C * B ^ (-(33/100 : ℝ)) * ((2*p+c)/3)⁻¹) ∧
+      (C * B ^ (-Scale.commutatorDecay) * ((2 * p + c) / 3)⁻¹) ∧
     ENNReal.ofReal d⁻¹ * sliceNorm L d 1 1 E ≤ ENNReal.ofReal
-      (C * B ^ (-(8/25 : ℝ)) * ((2*p+c)/3)⁻¹) := by
+      (C * B ^ (-Scale.commutatorForceDecay) * ((2 * p + c) / 3)⁻¹) := by
   have hB' := zero_lt_one.trans_le hB
   have hℓ' := (Real.rpow_pos_of_pos hB' _).trans_le hℓ
   exact commutator_public_bound hB' (hℓ.trans ((mem_retained hℓ').mp w.property))

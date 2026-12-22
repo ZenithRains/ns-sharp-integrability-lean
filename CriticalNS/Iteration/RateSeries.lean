@@ -11,6 +11,7 @@ import Mathlib.Tactic.FieldSimp
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Pace
 
 open Scale Filter
@@ -25,18 +26,18 @@ theorem velocity_summable (hd : 0 < d) (hg : 0 < g) (N : ℕ) {q : ℝ}
     Summable (fun n => pace.B N n ^ (2 - 3 / q) * pace.L d g N n ^ (3 / q - 1)) := by
   by_cases hs : pace.slow N
   · simpa only [pace.L_slow hs, B, ite_eq_left hs, Real.rpow_zero, one_mul] using
-      Slow.gain_summable (pace.slow_start hs) hd hg (by norm_num : (0:ℝ) < 28)
-        0 (2 - 3/q) (θ_velocity h2 h3)
-  · simpa only [pace.L_cubic hs,B,ite_eq_right hs] using Scale.velocity_summable hd hg N h2 h3
+      Slow.gain_summable (pace.slow_start hs) hd hg pace.K_pos
+        0 (2 - 3 / q) (θ_velocity h2 h3)
+  · simpa only [pace.L_cubic hs, B, ite_eq_right hs] using Scale.velocity_summable hd hg N h2 h3
 
 theorem gradient_summable (hd : 0 < d) (hg : 0 < g) (N : ℕ) {k p : ℝ}
     (hk : 0 ≤ k) (h1 : 1 ≤ p) (h3 : p < 3 / 2) :
     Summable (fun n => m N n ^ k * (pace.B N n * pace.L d g N n ^ (3 / p - 2))) := by
   by_cases hs : pace.slow N
   · simpa only [pace.L_slow hs, B, ite_eq_left hs, Real.rpow_one] using
-      Slow.gain_summable (pace.slow_start hs) hd hg (by norm_num : (0:ℝ) < 28)
+      Slow.gain_summable (pace.slow_start hs) hd hg pace.K_pos
         k 1 (θ_gradient h1 h3)
-  · simpa only [pace.L_cubic hs,B,ite_eq_right hs] using Scale.gradient_summable hd hg N hk h1 h3
+  · simpa only [pace.L_cubic hs, B, ite_eq_right hs] using Scale.gradient_summable hd hg N hk h1 h3
 
 theorem summable_velocity (hd : 0 < d) (hg : 0 < g) (hc : 0 < C)
     (hw : ∀ n, Continuous (Function.uncurry (w n)))

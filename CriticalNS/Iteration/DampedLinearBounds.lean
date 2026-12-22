@@ -14,6 +14,7 @@ s 是真实支撑的单位半径，A 是压力投影前质量的上界，T 是�
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 
 open Damped Chart Pulse Rotations CriticalNS.Scheme MeasureTheory Set Filter

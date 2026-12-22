@@ -13,6 +13,7 @@ Lipschitz 模量。本文件的常数只用于证明正则性，定量估计由�
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier MeasureTheory Set Filter

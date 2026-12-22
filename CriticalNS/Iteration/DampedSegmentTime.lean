@@ -14,6 +14,7 @@ import Mathlib.Tactic.Positivity
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Bogovskii
 
 open CriticalNS.Damped MeasureTheory Set Metric Filter

@@ -10,6 +10,7 @@ public import CriticalNS.Iteration.PulseCross
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Pulse
 open MeasureTheory Chart CriticalNS.Fourier Hill Scale Damped
 

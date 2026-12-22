@@ -16,6 +16,7 @@ import Mathlib.Tactic.Linarith
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 variable (pace : Pace)
@@ -83,7 +84,7 @@ theorem eventual_orbit_uncut (hT : 0 ≤ T) (hd : 0 < d) (hg : 0 ≤ g)
       let Q₀ := potentialOne b γ₂ A hc R
       let K := errorConstant R 0 0 (longConstant b D A p hc none ρ₀)
       b ^ (-γ₂) ≤ ℓ → 0 ≤ U → 0 ≤ M → U ≤ U₀ * m N n ^ i → M ≤ M₀ * m N n ^ j →
-      totalErrorPrice (1/pace.L d g N n) ℓ b ρ₀ P₀ Q₀ K ≤ ε * b^(-(7/100 : ℝ)) := by
+      totalErrorPrice (1 / pace.L d g N n) ℓ b ρ₀ P₀ Q₀ K ≤ ε * b ^ (-publicErrorDecay) := by
   filter_upwards [eventual_time_uncut (pace := pace) hT hd hg hε hρ (timeInputCost_nonneg hu hm) hp hc₀ hc
     (max i j),eventually_m (eventually_ge_atTop (1:ℝ))] with N h hx
   intro n ℓ U M b D A R P₀ Q₀ K hℓ hU hM h₁ h₂

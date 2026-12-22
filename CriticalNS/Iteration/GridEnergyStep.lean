@@ -10,6 +10,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 open MeasureTheory Set Filter Chart Rotations CriticalNS.Fourier Damped Pulse Scale Hill
@@ -93,7 +94,7 @@ theorem SupportedOptions.gap_step
   have hd' : ∀ i, 0 < d i := fun i => (Real.rpow_pos_of_pos hb' _).trans_le (hd i)
   have hn := hz.nominal hb' ha hd' Q hT hη he (hg (spacing b (b*l)*s))
   have hp := η_pos hb' γ₁
-  have hg₂ : 0 ≤ γ₂ := by norm_num [γ₂]
+  have hg₂ : 0 ≤ γ₂ := γ₂_nonneg
   have ho := gridPhysicalEnergy_old hb' hl hu
   have hw : SmoothSlice w := by
     refine gridWave_smooth hb' hl hd' ?_
@@ -105,7 +106,7 @@ theorem SupportedOptions.gap_step
   have hf' := gridWave_energy_rate (e := energyAt E b (b*l)) (G := gapAt E v b (b*l))
     hb hl hl' hK hg₂ hd hs hgap hp (fun x => (gapAt_mem ha hg x).2.1) hsep
     (hsu.add hsy) (gridEquivariant_add heu hey) (gridSolenoidal_add hsu hsy hdu hdy)
-    hF hH hR hf (by norm_num [γ₂])
+    hF hH hR hf (by linarith [γ₂_pos, γ₂_lt_one_twentieth])
   dsimp only at hf'
   rw [hn] at hf'
   refine energy_gap_physical hb' hl hp hη (hg (spacing b (b*l)*s)) ho ?_ hsu hsy hw hC hf' hbudget

@@ -16,6 +16,7 @@ import Mathlib.Tactic.Positivity
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS
 
 open Damped CriticalNS.Fourier CriticalNS.Scheme Chart Pulse Radial Scale MeasureTheory Set

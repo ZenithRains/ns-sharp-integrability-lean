@@ -11,6 +11,7 @@ R 是单位环面上的半径，σ 是全窗口统一的支撑上界。ψ 为 χ
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 
 open CriticalNS.Damped Bogovskii Chart MeasureTheory Set Filter Metric

@@ -12,6 +12,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 open MeasureTheory Set Filter CriticalNS.Fourier Chart Rotations Damped
@@ -94,13 +95,6 @@ theorem lossRate_scale (hb : 0 < b) (hc : 0 < c) (hd : 0 ≤ d) (hd' : d ≤ 2)
   simp only [mul_assoc]
 
 
-theorem lossRate_margins :
-    11*(1-γ₁/2) - γ₂ = (21969/2000:ℝ) ∧
-    12*(1-γ₁/2) - γ₂ = (1498/125:ℝ) ∧
-    11*(19/20:ℝ) - γ₂ = (261/25:ℝ) ∧
-    12*(19/20:ℝ) - γ₂ = (1139/100:ℝ) := by
-  norm_num [γ₁,γ₂]
-
 theorem eventual_lossRate (hc : 0 < c) (h₁ : q < 11*p) (h₂ : q < 12*p) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ d R : ℝ, 0 ≤ d → d ≤ 2 → c * B N n ^ p ≤ R →
       lossRate d (zeta n * R) ≤ B N n ^ (-q) := by
@@ -125,8 +119,9 @@ theorem eventual_lossRate (hc : 0 < c) (h₁ : q < 11*p) (h₂ : q < 12*p) :
 theorem eventual_lossRate_cell :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ d R : ℝ, 0 ≤ d → d ≤ 2 → B N n ^ (19/20:ℝ) ≤ R →
       lossRate d (zeta n * R) ≤ η (B N n) γ₂ := by
-  simpa only [one_mul,η] using eventual_lossRate zero_lt_one
-    (by norm_num [γ₂] : γ₂ < 11*(19/20:ℝ)) (by norm_num [γ₂])
+  simpa only [one_mul, η] using eventual_lossRate zero_lt_one
+    (by linarith [γ₂_lt_one_twentieth] : γ₂ < 11 * (19 / 20 : ℝ))
+    (by linarith [γ₂_lt_one_twentieth])
 
 
 end CriticalNS.Scheme

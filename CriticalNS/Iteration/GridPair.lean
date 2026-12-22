@@ -9,6 +9,7 @@ import Mathlib.Tactic.Linarith
 最后才用球体积因子合并，以便局域能量和对流共用。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 variable (pace : Pace)

@@ -14,6 +14,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 variable (pace : Pace)
@@ -35,16 +36,18 @@ theorem projected_energy_polynomial {W : Bands D ℓ → Slice} {u : Slice}
     (hD : 0 < D) (hb : 1 ≤ b) (hℓ : η b γ₂ ≤ ℓ) (hr : 1 ≤ R) (hp : 0 ≤ P) (hq : 0 ≤ Q)
     (hc : P * Q ≤ X * m N n ^ 108) (he : u = ∑ i, W i)
     (h : ∀ i : Bands D ℓ, LocalizedBand D R b (wavelength D i) P Q (W i)) :
-    physicalEnergy D u ≤ X * (sqrtBandFactor 0)^2 * m N n^108 * b^(-(99/100:ℝ)) ∧
+    physicalEnergy D u ≤ X * (sqrtBandFactor 0) ^ 2 * m N n ^ 108 * b ^ (-squareMassDecay) ∧
     physicalEnergy D (spatialGradient D u) ≤
-      X * (sqrtBandFactor 1)^2 * m N n^108 * b^(-(97/100:ℝ)) := by
+      X * (sqrtBandFactor 1) ^ 2 * m N n ^ 108 * b ^ (-gradEnergyDecay) := by
   subst u
   have hb' := zero_lt_one.trans_le hb
   have h₀ := (η_pos hb' _).trans_le hℓ
   have h₁ := inverse_energy_power hb' hℓ 1
-  rw [pow_one,show -(1:ℝ)+γ₂*↑(1:ℕ) = -(99/100) by norm_num [γ₂]] at h₁
+  rw [pow_one, show -(1 : ℝ) + γ₂ * ↑(1 : ℕ) = -squareMassDecay by
+    unfold squareMassDecay; push_cast; ring] at h₁
   have h₃ := inverse_energy_power hb' hℓ 3
-  rw [show -(1:ℝ)+γ₂*↑(3:ℕ) = -(97/100) by norm_num [γ₂]] at h₃
+  rw [show -(1 : ℝ) + γ₂ * ↑(3 : ℕ) = -gradEnergyDecay by
+    unfold gradEnergyDecay; push_cast; ring] at h₃
   have hx := (mul_nonneg hp hq).trans hc
   obtain ⟨hf,hg⟩ := local_energy_sum hD h₀ hb hr hp hq h
   constructor
@@ -91,9 +94,9 @@ theorem eventual_projected_energy (hE : LipEnergy E) (hc : 0 < c)
       ∀ {ρ J : ℝ} {v : Velocity} {F G : ℝ → Residual} {V X Y : Bands D ℓ → Velocity},
         TimeCorrection hD k b ρ P₀ Q₀ J α β v F G V X Y →
         let u := M.projected (totalVelocity D V)
-        ∀ t, physicalEnergy D (u t) ≤ A * (sqrtBandFactor 0)^2 * m N n^108 * b^(-(99/100:ℝ)) ∧
+        ∀ t, physicalEnergy D (u t) ≤ A * (sqrtBandFactor 0) ^ 2 * m N n ^ 108 * b ^ (-squareMassDecay) ∧
           physicalEnergy D (spatialGradient D (u t)) ≤
-            A * (sqrtBandFactor 1)^2 * m N n^108 * b^(-(97/100:ℝ)) := by
+            A * (sqrtBandFactor 1) ^ 2 * m N n ^ 108 * b ^ (-gradEnergyDecay) := by
   have hd := start_pos hE
   filter_upwards [eventual_projected_prices (pace := pace) hT hd hU hp hκ₀ hκ,
     eventual_remainder_geometry (pace := pace) hE hc] with N hpr hgeo

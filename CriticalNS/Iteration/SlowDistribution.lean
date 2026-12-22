@@ -10,6 +10,7 @@ import Mathlib.Tactic.Linarith
 c、H 可取为 3K/√(gK) 两侧的任意正数。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Slow
 
 open Scale Filter CriticalNS.Scheme

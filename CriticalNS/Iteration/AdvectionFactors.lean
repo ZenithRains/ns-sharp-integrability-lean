@@ -11,6 +11,7 @@ import Mathlib.Tactic.Ring
 /-! 对流项中的几何与场常数。保留每个 m 次数和由频带深度带来的对数。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open Radial HarmonicMean Scale
 open scoped Real

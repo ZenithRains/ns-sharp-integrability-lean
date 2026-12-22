@@ -10,6 +10,7 @@ import Mathlib.Tactic.Positivity
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 variable (pace : Pace)
@@ -41,7 +42,7 @@ theorem eventual_grid_drift (hF : 0 ≤ F) :
 theorem eventual_grid_advance {A : ℝ≥0} {c : ℝ}
     (hd : 0 < d) (Q : ℝ) (hE : LipschitzWith A E) (hT : ∀ t, E t ≠ 0 → |t| ≤ T-1)
     (hc : 0 ≤ c) (hC : 0 ≤ C) (hF : 0 ≤ F) (hH : 0 ≤ H)
-    (hP : 0 ≤ P) (j : ℕ) (hj : (j:ℝ) < 28) (hC₀ : 0 ≤ C₀) (hθ : γ₁ < θ) :
+    (hP : 0 ≤ P) (j : ℕ) (hj : (j : ℝ) ≤ 18) (hC₀ : 0 ≤ C₀) (hθ : γ₁ < θ) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ α β ℓ : ℝ, ∀ {W Y Z H₀ V : Velocity}
       {G : ℝ → Residual} {w : Fin (k+1) → ℝ} {K : Hill.Kernel},
       let l := pace.L d γ₁ N n
@@ -93,7 +94,7 @@ theorem eventual_grid_advance {A : ℝ≥0} {c : ℝ}
         projectVelocity W' = projectVelocity W + restoreVelocity b l (y + projectVelocity M) := by
   filter_upwards [eventual_grid_equation (pace := pace) hd Q (amplitudePrice_nonneg hC) hF hH,
     eventual_grid_gap (pace := pace) hd Q hE hT hF hP j hj hC₀ hθ, eventual_grid_drift (pace := pace) hF,
-    pace.eventually_η_small γ₁_pos, pace.eventually_scaled_lip hE hd γ₁_pos.le (by norm_num [γ₁])]
+    pace.eventually_η_small γ₁_pos, pace.eventually_scaled_lip hE hd γ₁_pos.le (by linarith [γ₁_lt_one_thirtieth])]
     with N heq hgap hdrift hη he
   intro n k α β ℓ W Y Z H₀ V G w K l a b D J q e g u u' y U z X μ M M'
     h hphys hpeak hz hw hk hℓ hℓ' hwin hZ hM hV h₀ h₁ hsep ho hmove hy hyLap hyEnergy hstep

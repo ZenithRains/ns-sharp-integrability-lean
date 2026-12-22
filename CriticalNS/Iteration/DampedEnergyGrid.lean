@@ -15,6 +15,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS
 
 variable (pace : Pace)
@@ -61,7 +62,7 @@ theorem eventual_projected_pair (hE : LipEnergy E) (hc : 0 < c)
         PhysicalBounds E b a r (projectVelocity W) (projectVelocity H) A →
         TimeCorrection hD k b ρ₀ P₀ Q₀ J α β v F G V X Y →
         ∀ t, 2 * |energyPair l (v t) (u t)| ≤
-          C * m N n^48 * b^(-(9/100:ℝ)) + 2*S * m N n^((235:ℝ)/4) * b^(-(1/2:ℝ)) := by
+          C * m N n ^ 48 * b ^ (-stressDecay) + 2 * S * m N n ^ ((235 : ℝ) / 4) * b ^ (-(1 / 2 : ℝ)) := by
   have hd := start_pos hE
   filter_upwards [eventual_projected_prices (pace := pace) hT hd hU hp hκ₀ hκ,
     eventual_remainder_geometry (pace := pace) hE hc,eventual_original_pair (pace := pace) hT hd hU hp hκ₀ hκ hρ,
@@ -90,7 +91,7 @@ theorem eventual_correction_energy (hE : LipEnergy E) (hc : 0 < c)
     (hsmall : c * √(1+supEnergy E) < 1/40)
     (hT : 0 ≤ T) (hbound : ∀ t, E t ≠ 0 → |t| ≤ T-1)
     (hU : 0 ≤ U) (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) (hρ : 0 < ρ₀)
-    (hθ : θ < 9/100) (hε : 0 < ε) :
+    (hθ : θ < stressDecay) (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ α β : ℝ,
       let d := 1+supEnergy E
       let b := pace.B N n
@@ -116,8 +117,8 @@ theorem eventual_correction_energy (hE : LipEnergy E) (hc : 0 < c)
   have hS := mul_nonneg zero_le_two (localPairScale_nonneg hE hc T hU p hκ)
   have hA := mul_nonneg (projectedEnergyScale_nonneg T d hU p hκ) (sq_nonneg (sqrtBandFactor 0))
   have hε' := half_pos hε
-  have hθ' : θ < 1/2 := hθ.trans (by norm_num)
-  have hθ'' : θ < 99/100 := hθ.trans (by norm_num)
+  have hθ' : θ < 1 / 2 := hθ.trans stressDecay_lt_half
+  have hθ'' : θ < squareMassDecay := hθ.trans stressDecay_lt_squareMassDecay
   filter_upwards [eventual_projected_pair (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ hρ,
     eventual_projected_energy (pace := pace) hE hc hsmall hT hbound hU hp hκ₀ hκ,
     eventually_polynomial_decay (pace := pace) hθ hC (half_pos hε') 48,

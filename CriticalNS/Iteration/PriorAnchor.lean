@@ -11,6 +11,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 variable (pace : Pace)
@@ -90,7 +91,7 @@ theorem eventual_ideal_grid (hd : 0 < d) (hg : 0 ≤ g) (Q : ℝ) :
   have hb : 0 < b := pace.B_pos N n
   have hr : ℓ ≤ 2 := by
     have h : η b γ₂ ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (pace.B_ge_one N n)
-      (by norm_num [γ₂])
+      (neg_nonpos.mpr γ₂_nonneg)
     linarith
   have hs : l * ℓ < 1/2 := by
     have h : l * (4*gridHeight Q/3+2) < 1/5 := hL n

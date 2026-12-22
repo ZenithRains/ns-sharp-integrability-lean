@@ -9,6 +9,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open Set MeasureTheory Chart Damped
 open scoped Real RealInnerProductSpace ENNReal

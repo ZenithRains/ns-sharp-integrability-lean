@@ -22,7 +22,7 @@ open scoped Real ENNReal Topology ContDiff
 
 namespace Scheme
 open Scale
-variable {E : ℝ → ℝ} {c : ℝ} {N : ℕ} {w : ℕ → Velocity}
+variable [Scale.Exponents] {E : ℝ → ℝ} {c : ℝ} {N : ℕ} {w : ℕ → Velocity}
 
 theorem Iterates.localized {pace : Pace} (h : Iterates pace E c N w)
     (hE : LipEnergy E) (hc : 0 < c) :
@@ -74,8 +74,9 @@ is contained in `closure {x ∈ 𝕋³ | dist(x, x₀) < c √E(t)}`. -/
 theorem exists_localized_prescribed_energy (E : ℝ → ℝ) (hE : LipEnergy E)
     (x₀ : Torus) {c : ℝ} (hc : 0 < c) :
     ∃ u : Velocity, Profile E u ∧
-      ∀ t, curlSupport (u t) ⊆ closure {x | flatDist x x₀ < c * √(E t)} :=
-  localized_of_centered Scheme.centered E hE x₀ hc
+      ∀ t, curlSupport (u t) ⊆ closure {x | flatDist x x₀ < c * √(E t)} := by
+  let _ : Scale.Exponents := Scale.Exponents.canonical
+  exact localized_of_centered Scheme.centered E hE x₀ hc
 
 /-- **Sharp Subcritical Spatial Integrability for Navier–Stokes Nonuniqueness**:
 for every nonnegative smooth compactly supported kinetic-energy profile `E : ℝ → ℝ`, there exists

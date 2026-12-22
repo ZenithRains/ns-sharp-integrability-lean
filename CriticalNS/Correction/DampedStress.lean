@@ -14,6 +14,7 @@ B 的散度中二阶项由混合偏导交换消失，转置部分则用漂移的
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier MeasureTheory

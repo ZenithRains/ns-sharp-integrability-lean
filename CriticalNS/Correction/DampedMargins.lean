@@ -16,6 +16,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier CriticalNS.Scheme MeasureTheory Set
@@ -43,8 +44,8 @@ theorem capRate_loss (hH : 0 ≤ H) (hJ : 0 ≤ J)
     ((mul_le_of_le_one_right hr (sigma_le_one d)).trans hrX) hJ) (by positivity)
 
 def errorEnvelope (B U H J D X : ℝ) :=
-  max (H * (B^10)⁻¹) (J * X * (B^2)⁻¹) +
-  D * (X * B^(-(33/100 : ℝ))) + shortTransportRate B U * (X * B^Scale.γ₂)
+  max (H * (B ^ 10)⁻¹) (J * X * (B ^ 2)⁻¹) +
+  D * (X * B ^ (-Scale.commutatorDecay)) + shortTransportRate B U * (X * B ^ Scale.γ₂)
 
 theorem errorEnvelope_nonneg (hB : 0 < B) (hU : 0 ≤ U) (hH : 0 ≤ H)
     (hD : 0 ≤ D) (hX : 0 ≤ X) (J : ℝ) :
@@ -105,34 +106,37 @@ def errorConstant (U H J D : ℝ) := max H J + D + shortConstant U * (16*(3/π)^
 
 theorem errorEnvelope_bound (hB : 1 ≤ B) (hU : 0 ≤ U) (hH : 0 ≤ H)
     (hJ : 0 ≤ J) {e : ℝ} (he : 0 ≤ e) (D : ℝ) :
-    errorEnvelope B U H J D (B^e) ≤ errorConstant U H J D * B^(e-33/100) := by
+    errorEnvelope B U H J D (B ^ e) ≤ errorConstant U H J D * B ^ (e - Scale.commutatorDecay) := by
   have hB' := zero_lt_one.trans_le hB
   have hm := shortConstant_nonneg hU
-  rw [errorEnvelope,errorConstant,add_mul,add_mul,Real.rpow_sub hB',
-    div_eq_mul_inv (B^e), ← Real.rpow_neg hB'.le]
+  rw [errorEnvelope, errorConstant, add_mul, add_mul, Real.rpow_sub hB',
+    div_eq_mul_inv (B ^ e), ← Real.rpow_neg hB'.le]
   refine add_le_add (add_le_add (max_le ?_ ?_) le_rfl) ?_
   · apply mul_le_mul (le_max_left _ _) _ (by positivity) (le_max_of_le_left hH)
-    rw [← Real.rpow_ofNat,← Real.rpow_neg hB'.le,← Real.rpow_add hB']
-    exact Real.rpow_le_rpow_of_exponent_le hB (by norm_num;linarith)
+    rw [← Real.rpow_ofNat, ← Real.rpow_neg hB'.le, ← Real.rpow_add hB']
+    exact Real.rpow_le_rpow_of_exponent_le hB
+      (by unfold Scale.commutatorDecay; push_cast; linarith [Scale.γ₂_pos])
   · rw [mul_assoc J]
     apply mul_le_mul (le_max_right _ _) _ (by positivity) (le_max_of_le_right hJ)
     apply mul_le_mul_of_nonneg_left _ (by positivity)
-    rw [← Real.rpow_ofNat,← Real.rpow_neg hB'.le]
-    exact Real.rpow_le_rpow_of_exponent_le hB (by norm_num)
+    rw [← Real.rpow_ofNat, ← Real.rpow_neg hB'.le]
+    exact Real.rpow_le_rpow_of_exponent_le hB
+      (by unfold Scale.commutatorDecay; push_cast; linarith [Scale.γ₂_pos])
   refine (mul_le_mul_of_nonneg_right (shortTransportRate_public hB hU) (by positivity)).trans ?_
-  rw [mul_assoc (shortConstant U * _),← Real.rpow_add hB',← Real.rpow_add hB',
+  rw [mul_assoc (shortConstant U * _), ← Real.rpow_add hB', ← Real.rpow_add hB',
     ← Real.rpow_add hB']
   exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hB
-    (by unfold Scale.γ₂; linarith)) (by positivity)
+    (by unfold Scale.commutatorDecay; linarith [Scale.γ₂_lt_one_twentieth])) (by positivity)
 
 theorem errorEnvelope_public (hB : 1 ≤ B) (hU : 0 ≤ U) (hH : 0 ≤ H)
     (hJ : 0 ≤ J) (D : ℝ) :
-    errorEnvelope B U H J D 1 ≤ errorConstant U H J D * B^(-(33/100 : ℝ)) ∧
-    errorEnvelope B U H J D (B^Scale.γ₂) ≤ errorConstant U H J D * B^(-(8/25 : ℝ)) := by
+    errorEnvelope B U H J D 1 ≤ errorConstant U H J D * B ^ (-Scale.commutatorDecay) ∧
+    errorEnvelope B U H J D (B ^ Scale.γ₂) ≤ errorConstant U H J D * B ^ (-Scale.commutatorForceDecay) := by
   constructor
   · simpa using errorEnvelope_bound hB hU hH hJ (le_refl 0) D
-  · have h := errorEnvelope_bound hB hU hH hJ (by norm_num [Scale.γ₂] : 0 ≤ Scale.γ₂) D
-    rwa [show Scale.γ₂-33/100 = -(8/25 : ℝ) by norm_num [Scale.γ₂]] at h
+  · have h := errorEnvelope_bound hB hU hH hJ Scale.γ₂_nonneg D
+    rwa [show Scale.γ₂ - Scale.commutatorDecay = -Scale.commutatorForceDecay by
+      unfold Scale.commutatorDecay Scale.commutatorForceDecay; ring] at h
 
 theorem dampingProductCost_scale (hd : 0 < d) (B : ℝ) :
     dampingProductCost d (coarseRadius B d) =
@@ -186,8 +190,8 @@ theorem JointBound.error_public (hy : JointBound o q L ℓ B A p hc v a b s w Y)
       v a b s (timeWeights T s) Y h t
     let P := selectionP I.card B L ℓ
     let K := errorConstant U H J (longConstant B P A p hc T z)
-    sliceNorm L d 1 1 E ≤ ENNReal.ofReal (K * B^(-(33/100 : ℝ))) ∧
-    ENNReal.ofReal d⁻¹ * sliceNorm L d 1 1 E ≤ ENNReal.ofReal (K * B^(-(8/25 : ℝ))) := by
+    sliceNorm L d 1 1 E ≤ ENNReal.ofReal (K * B ^ (-Scale.commutatorDecay)) ∧
+    ENNReal.ofReal d⁻¹ * sliceNorm L d 1 1 E ≤ ENNReal.ofReal (K * B ^ (-Scale.commutatorForceDecay)) := by
   let d := wavelength L w
   let P := selectionP (Finset.Ico o q).card B L ℓ
   have hd : 0 < d := wavelength_pos hL w

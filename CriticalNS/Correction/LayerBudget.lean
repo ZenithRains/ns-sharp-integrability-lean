@@ -17,6 +17,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open Filter Radial CriticalNS.Scheme
 open scoped Real Topology

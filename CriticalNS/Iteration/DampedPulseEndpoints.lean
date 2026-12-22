@@ -16,6 +16,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme.SavedWave
 
 open CriticalNS.Fourier Damped Chart Pulse Hill Rotations Scale MeasureTheory

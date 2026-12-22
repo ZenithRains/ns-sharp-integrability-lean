@@ -12,6 +12,7 @@ R 已按单位环面归一，因而半径项的系数为 R'/R。时间截因子�
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 
 open CriticalNS.Damped Bogovskii Chart MeasureTheory Set Filter Metric

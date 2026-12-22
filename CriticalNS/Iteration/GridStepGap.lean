@@ -10,6 +10,7 @@ import Mathlib.Tactic.Linarith
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 variable (pace : Pace)
@@ -41,7 +42,8 @@ theorem eventual_gap_budget (Q : ℝ) (hd : 0 ≤ d) (hF : 0 ≤ F)
       C * pace.B N n^(-θ) + 2*(gridEnergyConstant Q d F (priorCoreCost Q) 1 *
         pace.B N n^(-(11/20:ℝ))) ≤ η (pace.B N n) γ₁ / 10 := by
   have hc := gridEnergyConstant_nonneg Q hd hF (priorCoreCost_pos Q).le zero_le_one
-  simpa using eventual_grid_energy_budget (pace := pace) hC hc hθ (by norm_num [γ₁] : γ₁ < 11/20) 0 0
+  simpa using eventual_grid_energy_budget (pace := pace) hC hc hθ
+    (by linarith [γ₁_lt_one_thirtieth] : γ₁ < 11 / 20) 0 0
 
 theorem SupportedOptions.gap_at
     {z : ↥(timeCells (T/spacing b a)) → OptionSpace (Fin (k+1))}
@@ -74,7 +76,7 @@ theorem SupportedOptions.gap_at
   have hp (i) (hi : i ∈ selectedOrbits z) : l * gridRadius Q w b z i * K.rOut < 1/2 :=
     (mul_le_of_le_one_right (mul_pos hl (gridRadius_pos hb₀ hw₀ Q hi)).le
       (kernel_radius_le_one hb hK)).trans_lt
-      ((gridRadius_small hb hl hl' (by norm_num [γ₂] : 0 ≤ γ₂) hw hs hi).trans_lt (by norm_num))
+      ((gridRadius_small hb hl hl' γ₂_nonneg hw hs hi).trans_lt (by norm_num))
   rw [energyTime_eq E hb₀ (mul_pos hb₀ hl)] at hy₀
   have ht := mul_div_cancel₀ t (τ_pos hb₀).ne'
   have ht' : spacing b (b*l) * (t / τ b) = timeUnit b l*t := by
@@ -90,7 +92,7 @@ theorem SupportedOptions.gap_at
 
 theorem eventual_grid_gap {P : ℝ} {A : ℝ≥0}
     (hd : 0 < d) (Q : ℝ) (hE : LipschitzWith A E) (hT : ∀ t, E t ≠ 0 → |t| ≤ T-1)
-    (hF : 0 ≤ F) (hP : 0 ≤ P) (j : ℕ) (hj : (j:ℝ) < 28) (hC : 0 ≤ C) (hθ : γ₁ < θ) :
+    (hF : 0 ≤ F) (hP : 0 ≤ P) (j : ℕ) (hj : (j : ℝ) ≤ 18) (hC : 0 ≤ C) (hθ : γ₁ < θ) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ {κ : Type} {I : Finset κ} {level : κ → Fin n}
       {A r : κ → ℝ} {K : κ → Hill.Kernel} {ξ : κ → Vec} {Y : κ → Torus}
       {c t r₀ : ℝ} {W H Z H₀ : Velocity} {V : Slice} {G : ℝ → Residual}
@@ -123,7 +125,7 @@ theorem eventual_grid_gap {P : ℝ} {A : ℝ≥0}
       gap (E (timeUnit b l * t)) (a*q) (∫ x, ‖(U b l • u') x‖^2 ∂dx) := by
   filter_upwards [eventual_grid_geometry (pace := pace) d Q, eventual_gap_budget (pace := pace) Q hd.le hF hC hθ,
     pace.eventual_laplace_factor Q hP j hj, pace.eventually_η_small γ₁_pos,
-    pace.eventually_scaled_lip hE hd γ₁_pos.le (by norm_num [γ₁])] with N hgeo hbudget hLap hη he
+    pace.eventually_scaled_lip hE hd γ₁_pos.le (by linarith [γ₁_lt_one_thirtieth])] with N hgeo hbudget hLap hη he
   intro n k κ I level A r K ξ Y c t r₀ W H Z H₀ V G w k₀ l a b D J q v u y z X M
     h g hz hZ ho hsplit hw hk hsep hxy hV hy h₁ h₂
   have hb := pace.B_pos N n

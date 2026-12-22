@@ -13,6 +13,7 @@ F 已经是待抵消的源，G 是投影后各格理想脉冲的和。V、H、E 
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter

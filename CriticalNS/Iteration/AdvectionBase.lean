@@ -15,6 +15,7 @@ import Mathlib.Tactic.Ring
 全局质量和梯度只消耗拉普拉斯质量所给的 B^(1/2)。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open Set MeasureTheory Chart Radial Damped Scale CriticalNS.Scheme HarmonicMean
 open scoped Real

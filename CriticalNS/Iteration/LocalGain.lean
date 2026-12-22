@@ -11,6 +11,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 open Set Filter
@@ -44,12 +45,5 @@ theorem linearForce_gain (hb : 0 < b) (hd : 0 < d) (hc : 0 < c) (hr : c*b^p ≤ 
   have h := mul_pos hc (Real.rpow_pos_of_pos hb p)
   refine (linearForce_le hb (h.trans_le hr) hd).trans ?_
   exact div_le_div₀ (by positivity) (add_le_add_left (linearStress_gain hb hd hc hr) 1) h hr
-
-theorem linear_margins :
-    let p := 1 - γ₁/2
-    1/2 + p/4 = (5999/8000:ℝ) ∧
-    1/2 + p/4 - 1/10 = (5199/8000:ℝ) ∧
-    p - 1/10 = (1799/2000:ℝ) := by norm_num [γ₁]
-
 
 end CriticalNS.Scale

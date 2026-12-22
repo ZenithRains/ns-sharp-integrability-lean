@@ -18,6 +18,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 variable (pace : Pace)
@@ -43,12 +44,11 @@ theorem extended_power (hc : 0 < c) (hb : 0 < b) (ha : 0 < a) (had : a ≤ d)
       rw [Real.sq_sqrt ha.le]
 
 theorem extended_power_step (hE : LipEnergy E) (hc : 0 < c) (N n : ℕ) (t : ℝ) :
-    let d := 1+supEnergy E
+    let d := 1 + supEnergy E
     let b := pace.B N n
     let a := pace.δ d γ₁ N n
-    c / √d * b^(1999/2000:ℝ) ≤ extendedRadius E c b a (η b γ₁) t := by
+    c / √d * b ^ radiusExp ≤ extendedRadius E c b a (η b γ₁) t := by
   intro d b a
-  rw [← shellRadius_margin.1]
   exact extended_power hc (pace.B_pos N n) (pace.δ_pos (start_pos hE) γ₁ N n)
     (pace.δ_le_start (start_pos hE) γ₁_pos.le N n) E t γ₁
 
@@ -99,12 +99,6 @@ theorem linearForceSeries_count (hb : 1 ≤ b) (hc : 0 < C) (hp : 0 ≤ p) (hr :
   refine (add_le_add (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hb
     (by linarith : -(1/2+p/4+p) ≤ -p)) (by positivity)) (min_le_left _ _)).trans_eq ?_
   ring
-
-theorem linear_series_margins :
-    let p : ℝ := 1999/2000
-    let s : ℝ := 1/2+p/4
-    s = 5999/8000 ∧ (s+p)/2 = 2799/3200 ∧ s - 1/10 = 5199/8000 ∧
-      p - 1/10 = 1799/2000 := by norm_num
 
 variable {K V W A : ℝ} {j : ℕ}
 
@@ -158,32 +152,32 @@ def linearForceBudget (c K A C d : ℝ) :=
   linearBudget c K A * ((22/7 * C^(-(1/4:ℝ)) + depthCost d γ₁ γ₂) / C)
 
 theorem linear_polynomial (hN : 2 ≤ N) (hm : 1 ≤ m N n)
-    (hd : 0 < d) (hc : 0 < C) (hR : C * pace.B N n^(1999/2000:ℝ) ≤ R)
-    (hℓ : η (pace.B N n) γ₂ ≤ (1/pace.L d γ₁ N n)/2^k)
+    (hd : 0 < d) (hc : 0 < C) (hR : C * pace.B N n ^ radiusExp ≤ R)
+    (hℓ : η (pace.B N n) γ₂ ≤ (1 / pace.L d γ₁ N n) / 2 ^ k)
     (c : ℝ) (hK : 0 ≤ K) (hW : 0 ≤ W) (hA₀ : 0 ≤ A)
-    (hA : max W (π*4/3*V) ≤ A * m N n ^ j) :
+    (hA : max W (π * 4 / 3 * V) ≤ A * m N n ^ j) :
     linearForceFactor n c K V W * linearForceSeries (pace.B N n) R k ≤
-      linearForceBudget c K A C d * m N n ^ (j+10) * pace.B N n^(-(1999/2000:ℝ)) ∧
+      linearForceBudget c K A C d * m N n ^ (j + 10) * pace.B N n ^ (-radiusExp) ∧
     linearStressFactor n c K V W * linearStressSeries (pace.B N n) R ≤
-      linearStressBudget c K A C * m N n ^ (j+6) * pace.B N n^(-(5999/8000:ℝ)) := by
+      linearStressBudget c K A C * m N n ^ (j + 6) * pace.B N n ^ (-linearStressDecay) := by
   have hb := pace.B_pos N n
   have hR₀ : 0 < R := lt_of_lt_of_le (by positivity) hR
   have hm₀ := m_nonneg N n
   have hL := linearBudget_nonneg c hK hA₀
-  obtain ⟨hF,hS⟩ := linearFactor_polynomial hN hm c hK hW hA
+  obtain ⟨hF, hS⟩ := linearFactor_polynomial hN hm c hK hW hA
   constructor
-  · have h₁ := linearForceSeries_count (pace.B_ge_one N n) hc (by norm_num) hR k
+  · have h₁ := linearForceSeries_count (pace.B_ge_one N n) hc radiusExp_pos.le hR k
     have h₂ := pace.depth_le hd γ₁_pos.le (γ₁_pos.trans γ₁_lt_γ₂).le hm hℓ
-    have h₃ : 22/7*C^(-(1/4:ℝ)) ≤ 22/7*C^(-(1/4:ℝ)) * m N n ^ 4 :=
+    have h₃ : 22 / 7 * C ^ (-(1 / 4 : ℝ)) ≤ 22 / 7 * C ^ (-(1 / 4 : ℝ)) * m N n ^ 4 :=
       le_mul_of_one_le_right (by positivity) (one_le_pow₀ hm)
     have h₄ := h₁.trans (mul_le_mul_of_nonneg_right
       (div_le_div_of_nonneg_right (add_le_add h₃ h₂) hc.le) (by positivity))
     refine (mul_le_mul hF h₄ (linearForceSeries_nonneg hb hR₀ k) (by positivity)).trans_eq ?_
-    rw [linearForceBudget,pow_add,pow_add]
+    rw [linearForceBudget, pow_add, pow_add]
     ring
   have h₁ := linearStressSeries_power hb hc hR
   refine (mul_le_mul hS h₁ (linearStressSeries_nonneg hb hR₀) (by positivity)).trans_eq ?_
-  rw [linearStressBudget,show (1/2+(1999/2000:ℝ)/4)=5999/8000 by norm_num]
+  rw [linearStressBudget, linearStressDecay]
   ring
 
 theorem eventually_polynomial_decay {θ ε C p : ℝ} (hθ : θ < p)
@@ -199,7 +193,7 @@ theorem eventually_polynomial_decay {θ ε C p : ℝ} (hθ : θ < p)
 
 theorem eventual_linear {θ η₀ ε : ℝ} (hE : LipEnergy E) (hc : 0 < c)
     (hK : 0 ≤ K) (hA : 0 ≤ A) (j : ℕ)
-    (hθ : θ < 1999/2000) (hη : η₀ < 5999/8000) (hε : 0 < ε) :
+    (hθ : θ < radiusExp) (hη : η₀ < linearStressDecay) (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ V W t : ℝ,
       let d := 1+supEnergy E
       let b := pace.B N n
@@ -228,8 +222,8 @@ open CriticalNS.Scheme
 
 theorem eventual_linear_grid {T U₀ M₀ κ θ η₀ ε : ℝ} (hE : LipEnergy E) (hc : 0 < c)
     (hK : 0 ≤ K) (hT : 0 ≤ T) (hu : 0 ≤ U₀) (hm : 0 ≤ M₀)
-    (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1/4) (i j : ℕ)
-    (hθ : θ < 1999/2000) (hη : η₀ < 5999/8000) (hε : 0 < ε) :
+    (hp : 0 < p) (hκ₀ : 0 < κ) (hκ : κ < 1 / 4) (i j : ℕ)
+    (hθ : θ < radiusExp) (hη : η₀ < linearStressDecay) (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ U M t : ℝ, ∀ H : Option ℝ,
       let d := 1+supEnergy E
       let b := pace.B N n

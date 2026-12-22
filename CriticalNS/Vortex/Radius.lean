@@ -100,10 +100,6 @@ theorem shellRadius_floor (he : ∀ t, 0 ≤ E t) (hc : 0 < c) (hb : 0 < b) (ha 
   refine le_trans ?_ (shellRadius_lower he hc hb ha ht)
   gcongr
 
-theorem shellRadius_margin :
-    1 - γ₁/2 = (1999/2000:ℝ) ∧ 1 - γ₁/2 - 19/20 = (99/2000:ℝ) := by
-  norm_num [γ₁]
-
 theorem shellRadius_pos (he : ∀ t, 0 ≤ E t) (hc : 0 < c) (hb : 0 < b) (ha : 0 < a)
     (ht : 2 * η b g ≤ energyTime E b a t) : 0 < shellRadius E c b a t :=
   lt_of_lt_of_le (by positivity) (shellRadius_lower he hc hb ha ht)

@@ -8,6 +8,7 @@ import Mathlib.Tactic.Ring
 /-! 对每个真实频带给出两种对流交换界。在 1 ≤ d ≤ R 的重叠区可自由选用。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open Set MeasureTheory Chart Radial Damped Scale Rotations
 open scoped Real ENNReal

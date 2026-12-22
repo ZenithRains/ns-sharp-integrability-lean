@@ -11,6 +11,7 @@ import Mathlib.Tactic.Ring
 /-! 对数与逆层宽分开计算。第 13 至 17 层的逆相对宽度正好是 20(n+1)(n+2)。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 
 variable (pace : Pace)

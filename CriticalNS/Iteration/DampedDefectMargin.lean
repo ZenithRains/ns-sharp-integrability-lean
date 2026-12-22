@@ -16,6 +16,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier Chart Radial Rotations Set MeasureTheory
@@ -39,19 +40,19 @@ theorem bandPrices_nonneg (hb : 0 < b) (hρ : 0 ≤ ρ) (hp : 0 ≤ P) (hq : 0 �
   exact ⟨by positivity,by positivity,by positivity⟩
 
 theorem bandForce_margin (hb : 1 ≤ b) (hρ : 0 ≤ ρ) (hp : 0 ≤ P) (hq : 0 ≤ Q) (hj : 0 ≤ J) :
-    bandForcePrice b ρ P Q J ≤ publicBandConstant ρ P Q J * b^(-(2/25 : ℝ)) := by
-  obtain ⟨_,hs,ha⟩ := bandPrices_nonneg (zero_lt_one.trans_le hb) hρ hp hq hj
+    bandForcePrice b ρ P Q J ≤ publicBandConstant ρ P Q J * b ^ (-Scale.forceDecay) := by
+  obtain ⟨_, hs, ha⟩ := bandPrices_nonneg (zero_lt_one.trans_le hb) hρ hp hq hj
   exact (le_add_of_nonneg_right hs).trans ((le_add_of_nonneg_right ha).trans
     (bandPrice_public hb hρ hp hq hj))
 
 theorem bandStress_margin (hb : 1 ≤ b) (hρ : 0 ≤ ρ) (hp : 0 ≤ P) (hq : 0 ≤ Q) (hj : 0 ≤ J) :
-    bandStressPrice b ρ P Q J ≤ publicBandConstant ρ P Q J * b^(-(9/100 : ℝ)) := by
+    bandStressPrice b ρ P Q J ≤ publicBandConstant ρ P Q J * b ^ (-Scale.stressDecay) := by
   have h₀ := zero_lt_one.trans_le hb
   have hc := curlPrice_nonneg hρ hp hq
   have hv := fineValue_nonneg
   have hs := fineSlope_nonneg
-  have he : b^(-(33/100 : ℝ)) ≤ b^(-(9/100 : ℝ)) :=
-    Real.rpow_le_rpow_of_exponent_le hb (by norm_num)
+  have he : b ^ (-Scale.commutatorDecay) ≤ b ^ (-Scale.stressDecay) :=
+    Real.rpow_le_rpow_of_exponent_le hb (neg_le_neg Scale.stressDecay_lt_commutatorDecay.le)
   have h : √2 * J + 2 * curlPrice ρ P Q + 2 * fineValue * P ≤ publicBandConstant ρ P Q J := by
     have heq : publicBandConstant ρ P Q J = (√2 * J + 2 * curlPrice ρ P Q + 2 * fineValue * P) +
         (J + (2+√2) * curlPrice ρ P Q + (2 * fineValue + fineSlope)*P) := by

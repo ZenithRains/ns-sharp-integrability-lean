@@ -15,6 +15,7 @@ import Mathlib.Tactic.Abel
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 
 open Damped Chart Radial Pulse Rotations CriticalNS.Scheme MeasureTheory Set

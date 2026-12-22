@@ -11,6 +11,7 @@ public import CriticalNS.Iteration.DampedMoving
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS
 
 open Damped CriticalNS.Fourier MeasureTheory Set Filter

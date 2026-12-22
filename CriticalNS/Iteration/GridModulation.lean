@@ -14,6 +14,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scheme
 
 open MeasureTheory Set Chart Rotations CriticalNS.Fourier Damped Pulse Scale Directions ChoiceSpace
@@ -189,7 +190,7 @@ theorem gridModulation_placement {ℓ : ℝ} (hb : 1 ≤ b) (hl : 0 < l)
       switchRadius l Q d b m e G z K X t i ≤ ℓ + 3/2*separation b := by
     intro i hi
     refine (switchRadius_le hl Q d b m e G z K X t i).trans ?_
-    have hc := gridRadius_core hb hK (by norm_num [γ₂] : 0 ≤ γ₂) hd hgap
+    have hc := gridRadius_core hb hK γ₂_nonneg hd hgap
       (mem_openOrbits.mp hi).1
     linarith [hm i hi]
   have h := gridModulation_bounds hb' hl hd' hk hh hS hU hL (by positivity) hR
@@ -203,7 +204,7 @@ theorem gridModulation_price {ℓ : ℝ} (hb : 1 ≤ b) (hℓ : b^(-γ₂) ≤ �
     ((1+lowMoment)*ℓ + 3/2*separation b)*switchBudget U ≤
       (5/2+lowMoment)*switchBudget U * ℓ := by
   have hs : separation b ≤ ℓ :=
-    (Real.rpow_le_rpow_of_exponent_le hb (by norm_num [γ₂] : -(1/10:ℝ) ≤ -γ₂)).trans hℓ
+    (Real.rpow_le_rpow_of_exponent_le hb (by linarith [γ₂_lt_one_twentieth] : -(1 / 10 : ℝ) ≤ -γ₂)).trans hℓ
   rw [mul_right_comm (5/2+_)]
   exact mul_le_mul_of_nonneg_right (by linarith) (switchBudget_nonneg hU)
 

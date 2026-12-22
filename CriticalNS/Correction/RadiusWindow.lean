@@ -13,6 +13,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Scale
 
 variable (pace : Pace)
@@ -78,9 +79,6 @@ theorem radius_window {w : ℝ} (hw : 0 < w) (he : ∀ t, 0 ≤ E t) (hK : Lipsc
     (by positivity : 0 ≤ 4/w * windowRate K b a g))
   field_simp
 
-
-theorem window_margin : 4 - γ₁ = (3999/1000:ℝ) ∧
-    (4 - γ₁) - 39/10 = (99/1000:ℝ) := by norm_num [γ₁]
 
 theorem zeta_small (n : ℕ) : zeta n ≤ 1/160 := by
   rw [zeta,div_le_div_iff₀ (by positivity) (by norm_num)]
@@ -156,7 +154,7 @@ theorem eventually_radius_min (he : ∀ t, 0 ≤ E t) (hc : 0 < c) (hd : 0 < d) 
       2 * η (pace.B N n) γ₁ ≤ energyTime E (pace.B N n) (pace.δ d γ₁ N n) t →
       pace.B N n ^ (19/20:ℝ) ≤ shellRadius E c (pace.B N n) (pace.δ d γ₁ N n) t := by
   filter_upwards [eventually_radius_gain (pace := pace) he hc hd γ₁_pos.le
-    (by norm_num [γ₁] : (19/20:ℝ) < 1 - γ₁/2) zero_le_one] with N hN
+    nineteen_twentieths_lt_radiusExp zero_le_one] with N hN
   intro n t ht
   have h := hN n t ht
   rw [one_mul] at h

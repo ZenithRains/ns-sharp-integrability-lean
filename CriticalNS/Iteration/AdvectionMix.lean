@@ -9,6 +9,7 @@ import Mathlib.Tactic.Ring
 /-! 实际频带的内球、外区和全局乘积。先保留 R、d 与 h 的各自导数损失。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open Set MeasureTheory Chart Radial Damped Scale HarmonicMean
 open scoped Real

@@ -10,6 +10,7 @@ import Mathlib.Tactic.Ring
 /-! 第 11 层取值时的两项精细常数及统一的四次逆宽界。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
 open scoped ContDiff Real

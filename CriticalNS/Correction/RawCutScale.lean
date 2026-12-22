@@ -6,6 +6,7 @@ import Mathlib.Tactic.Positivity
 /-! 投影价格可以延后统一到最低波长，导数尺度仍用每一带自己的 h。 -/
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Fourier
 
 open scoped Real

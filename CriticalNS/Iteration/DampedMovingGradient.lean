@@ -14,6 +14,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Radial
 
 open Damped CriticalNS.Fourier Chart Bogovskii MeasureTheory Set Metric Filter

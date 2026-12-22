@@ -15,6 +15,7 @@ r 为单位环面半径。取 r = R/D 后，球体积恰为 (4π/3) R³。
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS
 
 open Damped CriticalNS.Fourier Chart MeasureTheory Set Filter Scale

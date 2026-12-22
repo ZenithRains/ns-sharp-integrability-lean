@@ -17,6 +17,7 @@ import Mathlib.Tactic.Abel
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier CriticalNS.Scheme Set MeasureTheory Filter

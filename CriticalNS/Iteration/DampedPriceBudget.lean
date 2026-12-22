@@ -14,6 +14,7 @@ H、J 为两个截断系数的界，不截时均为零。J 可以含一个额外
 
 @[expose] public section
 noncomputable section
+variable [CriticalNS.Scale.Exponents]
 namespace CriticalNS.Damped
 
 open CriticalNS.Fourier CriticalNS.Scheme Chart MeasureTheory Set Filter
