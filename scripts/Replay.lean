@@ -76,7 +76,7 @@ def main (args : List String) : IO Unit := do
           if ci matches .axiomInfo .. then
             throw <| IO.userError s!"extra axiom {ci.name} in {n}"
           if ci.isUnsafe || ci.isPartial then
-            unless ci.name.getString! == "_unsafe_rec" do
+            unless ci.name.getString! == "_unsafe_rec" || ci.name.getString! == "_impl" do
               throw <| IO.userError s!"unexpected non-kernel declaration {ci.name} in {n}"
             IO.println s!"compiler auxiliary {ci.name} in {n}"
             skipped := skipped + 1

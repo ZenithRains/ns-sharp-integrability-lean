@@ -25,6 +25,7 @@ CriticalNS.Scheme.eventual_stage_step
 CriticalNS.Slow.tails
 CriticalNS.exists_localized_prescribed_energy
 CriticalNS.exists_prescribed_energy
-CriticalNS.localized_with_superlevel_rate
+CriticalNS.exists_localized_superlevel_rate
+CriticalNS.uncountable_non_equimeasurable_solutions
 CriticalNS.exists_quantitative_superlevel_bounds
 CriticalNS.periodic_zero_trace_pair

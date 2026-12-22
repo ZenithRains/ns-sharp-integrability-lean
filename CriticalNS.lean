@@ -42,6 +42,7 @@ public import CriticalNS.Iteration.PulseFamilies
 public import CriticalNS.Iteration.ResidualScales
 public import CriticalNS.Iteration.StageLimit
 public import CriticalNS.Iteration.WaveEquations
+public import CriticalNS.Overview
 public import CriticalNS.Results
 public import CriticalNS.Results.Nonuniqueness
 public import CriticalNS.Results.WeakSolutions

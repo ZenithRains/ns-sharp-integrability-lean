@@ -4,12 +4,12 @@ public import CriticalNS
 public import Architect
 
 /-!
-# Interactive Blueprint Milestone Graph for Paper v2
+# Interactive Blueprint Milestone Graph for `CriticalNS`
 
-Maps the 30 core mathematical definitions, propositions, lemmas, and theorems of Paper v2
-onto their kernel-verified Lean 4 declarations across the 8 acyclic library layers.
-`LeanArchitect` traverses the full 13,961-constant Lean kernel environment to infer the exact
-irreflexive transitive dependency DAG and sorry-free `\leanok` verification status.
+Maps the 31 core mathematical definitions, propositions, lemmas, and theorems of the formalization
+onto their kernel-verified Lean 4 declarations across the 8 acyclic monograph layers (69 chapters).
+`LeanArchitect` traverses the full Lean kernel environment to infer the exact irreflexive transitive
+dependency DAG and sorry-free `\leanok` verification status.
 -/
 
 public section
@@ -129,9 +129,11 @@ attribute [blueprint "cor:critical-w1p-uniqueness"
 attribute [blueprint "def:unified-pace"
   (title := "Unified Cubic and Logarithmic Pace Scale Hierarchy")
   (latexEnv := "definition")
-  (statement := /-- The unified scale parameter $\mathrm{Pace}$ switches between standard cubic growth
-  (\texttt{Pace.cubic}, $\log B_n \sim m_n^3$) for Theorems 1.1--1.2 and slow logarithmic growth
-  (\texttt{Pace.logarithmic}, $B_n = m_n^{28 m_n}$ for $N \ge 28$) for Proposition 4.2, sharing a single
+  (statement := /-- Over any admissible step-exponent triple $(\alpha, \gamma_1, \gamma_2)$ in the symbolic cone
+  $1/2 < \alpha \le 2/3$, $0 < \gamma_1 < \gamma_2$, $3\gamma_2 < 1/5$, $\gamma_1 + 2\gamma_2 < 2\alpha - 1$,
+  the unified scale parameter $\mathrm{Pace}$ switches between standard cubic growth
+  (\texttt{Pace.cubic}, $\log B_n = m_n^3$) and parametric logarithmic growth
+  (\texttt{Pace.logarithmic}, $B_n = m_n^{K m_n}$ for $16 < r$, $r + 2 < K \le N$), sharing a single
   stage-iteration relation $L_n = \delta_n / B_n$ throughout all stages. -/)]
   CriticalNS.Pace
 
@@ -279,28 +281,28 @@ attribute [blueprint "thm:inductive-stage-step"
 attribute [blueprint "thm:slow-tail-asymptotics"
   (title := "Two-Sided Critical Logarithmic Superlevel Asymptotics")
   (latexEnv := "proposition")
-  (statement := /-- Under slow logarithmic scales $B_n = m_n^{K m_n}$ ($K = 28$), let $a_* = 3K/\sqrt{\gamma_1 K} > 0$. Any limit field
+  (statement := /-- Under slow logarithmic scales $B_n = m_n^{K m_n}$ ($K > 0$), let $a_* = 3K/\sqrt{\gamma_1 K} = 3\sqrt{K/\gamma_1} > 0$. Any limit field
   $u = \sum_{n=0}^\infty w_n$ satisfying $\mathrm{IncrementBounds}$ and $\mathrm{HasPeaks}$ obeys:
   (i) for every $H > a_*$, eventually for all large $R$ and uniformly in $t \in \mathbb{R}$,
   $R^3 |\{|u(t)| > R\}| \le \exp\bigl(H\sqrt{\log R \log\log R}\bigr)$; and
   (ii) for every $c < a_*$ and every $t$ with $E(t) > 0$, there exists $r_j \to \infty$ such that
   $r_j^3 |\{|u(t)| > r_j\}| \ge \exp\bigl(c\sqrt{\log r_j \log\log r_j}\bigr)$. -/)
-  (proof := /-- Combines Chebyshev moment summation over prefix/tail stages (\texttt{SlowUpper}) with single-generation core ball concentration at $r_n \asymp B_n^2 / L_n$ (\texttt{SlowLower}). -/)]
+  (proof := /-- Combines Chebyshev moment summation over prefix/tail stages with single-generation core ball concentration at $r_n \asymp B_n^2 / L_n$. -/)]
   CriticalNS.Slow.tails
 
 -- ============================================================================
--- Chapter 8 (L8 Results): Main Theorems (1.1, 1.2, Prop. 4.2) & Corollaries
+-- Chapter 8 (L8 Results): Main Theorems (1.1, 1.2+, Prop. 4.2) & Continuum
 -- ============================================================================
 
 attribute [blueprint "thm:theorem-1-2"
-  (title := "Theorem 1.2: Vorticity-Localized Prescribed-Energy Weak Solutions")
+  (title := "Theorem 1.2+: Unconditional Vorticity-Localized Prescribed-Energy Weak Solutions")
   (latexEnv := "theorem")
   (statement := /-- For every nonnegative compactly supported Lipschitz profile $E : \mathbb{R} \to \mathbb{R}$, center $x_0 \in \mathbb{T}^3$,
-  and $0 < c$ satisfying $c\sqrt{1 + \sup E} < 1/40$, there exists a weak Navier--Stokes solution $u$ on $\mathbb{R} \times \mathbb{T}^3$
+  and arbitrary localization scale $c > 0$, there exists a weak Navier--Stokes solution $u$ on $\mathbb{R} \times \mathbb{T}^3$
   satisfying $\mathrm{Profile}(E, u)$ (in particular $u \in C_t L^q \cap C_t W^{1,p}$ for all $q < 3$, $p < 3/2$, and $u(t) \notin L^{3,\infty}$ whenever $E(t) > 0$)
   such that $\operatorname{supp}\operatorname{curl} u(t) \subseteq \overline{\{x \in \mathbb{T}^3 : \mathrm{dist}(x, x_0) < c\sqrt{E(t)}\}}$ for all $t \in \mathbb{R}$. -/)
   (proof := /-- Runs the inductive construction with $\mathrm{Pace.cubic}$ centered at the origin (\texttt{Scheme.construct}), closes the series via
-  \texttt{Iterates.localized} and \texttt{WeakTimeEquation.stage\_residual}, and translates spatially to $x_0$. -/)]
+  \texttt{Iterates.localized} and \texttt{Scheme.stage\_residual}, lifts small-$c$ localization to arbitrary $c > 0$, and translates spatially to $x_0$. -/)]
   CriticalNS.exists_localized_prescribed_energy
 
 attribute [blueprint "thm:theorem-1-1"
@@ -310,20 +312,29 @@ attribute [blueprint "thm:theorem-1-1"
   on $\mathbb{R} \times \mathbb{T}^3$ with kinetic energy $\|u(t)\|_{L^2}^2 = E(t)$ for all $t \in \mathbb{R}$, belonging to
   $C(\mathbb{R}; L^q(\mathbb{T}^3)) \cap C(\mathbb{R}; W^{1,p}(\mathbb{T}^3))$ for all $1 \le q < 3$ and $1 \le p < 3/2$, while failing to belong to
   weak $L^{3,\infty}(\mathbb{T}^3)$ at every time $t$ with $E(t) > 0$. -/)
-  (proof := /-- Deduces Lipschitz continuity of $E$ from smoothness and compact support, chooses a valid localization factor $b \le 1$ via
-  \texttt{small\_coefficient}, and applies Theorem 1.2. -/)]
+  (proof := /-- Deduces Lipschitz continuity of $E$ from smoothness and compact support and applies Theorem 1.2+ with $x_0 = 0$ and $c = 1$. -/)]
   CriticalNS.exists_prescribed_energy
 
 attribute [blueprint "thm:localized-distribution"
-  (title := "Joint Vorticity Localization and Sharp Superlevel Tail Rate")
+  (title := "Parametric Critical Superlevel Realization for All $a > 9\\sqrt{30}$")
   (latexEnv := "theorem")
-  (statement := /-- For every nonnegative compactly supported Lipschitz profile $E$, center $x_0 \in \mathbb{T}^3$, and arbitrary $c > 0$,
-  there exists a single weak Navier--Stokes solution $u$ satisfying $\mathrm{Profile}(E, u)$,
-  $\operatorname{supp}\operatorname{curl} u(t) \subseteq \overline{B(x_0, c\sqrt{E(t)})}$ for all $t \in \mathbb{R}$, and the sharp two-sided
-  superlevel rate $\mathrm{DistributionRate}(E, u, a_*)$ with $a_* = \mathrm{Slow.tailCoefficient}(\gamma_1, 28) > 0$. -/)
-  (proof := /-- Runs the unified inductive construction with $\mathrm{Pace.logarithmic}$ and $N \ge 28$, combining \texttt{Iterates.localized}
-  and \texttt{Iterates.distribution} on the same limit field. -/)]
-  CriticalNS.localized_with_superlevel_rate
+  (statement := /-- For every nonnegative compactly supported Lipschitz profile $E$, center $x_0 \in \mathbb{T}^3$, arbitrary $c > 0$,
+  and every critical superlevel growth rate $a > 9\sqrt{30}$ ($= \inf 3\sqrt{K/\gamma_1}$ over the open symbolic exponent cone),
+  there exists a weak Navier--Stokes solution $u$ satisfying $\mathrm{Profile}(E, u)$,
+  $\operatorname{supp}\operatorname{curl} u(t) \subseteq \overline{B(x_0, c\sqrt{E(t)})}$ for all $t \in \mathbb{R}$, and the exact two-sided
+  superlevel rate $\mathrm{SuperlevelRate}(E, u, a)$ on $W(R) = \sqrt{\log R \log\log R}$. -/)
+  (proof := /-- Selects $(\alpha, \gamma_1, \gamma_2, r, K)$ inside the symbolic exponent cone matching $3\sqrt{K/\gamma_1} = a$ and runs \texttt{Pace.logarithmic}. -/)]
+  CriticalNS.exists_localized_superlevel_rate
+
+attribute [blueprint "thm:non-equimeasurable-continuum"
+  (title := "Continuum of Mutually Non-Equimeasurable Vorticity-Localized Solutions")
+  (latexEnv := "theorem")
+  (statement := /-- For every nonnegative compactly supported Lipschitz profile $E$, center $x_0 \in \mathbb{T}^3$, and $c > 0$,
+  there exists a continuum-indexed family $\{u_a\}_{a > 9\sqrt{30}}$ of vorticity-localized weak solutions sharing kinetic energy $E$
+  whose spatial velocity distribution functions $r \mapsto |\{|u_a(t)| > r\}|$ at every positive-energy time $E(t) > 0$ are pairwise distinct
+  (achieving cardinality at least $\mathfrak{c} = |\mathbb{R}|$ modulo all volume-preserving rearrangements of $\mathbb{T}^3$). -/)
+  (proof := /-- Separates distinct rates $a_1 < a_2$ at large thresholds via \texttt{SuperlevelRate.ne\_superlevel} and embeds $[10\sqrt{30}, 11\sqrt{30}]$ injectively. -/)]
+  CriticalNS.uncountable_non_equimeasurable_solutions
 
 attribute [blueprint "thm:proposition-4-2"
   (title := "Proposition 4.2: Quantitative Near-Weak-$L^3$ Superlevel Bounds")

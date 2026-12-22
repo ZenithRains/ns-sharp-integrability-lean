@@ -1,124 +1,92 @@
-# Sharp Spatial Integrability for Navier-Stokes Nonuniqueness (Lean 4 Formalization)
+# Critical Spatial Integrability for 3D Navier–Stokes Nonuniqueness (`CriticalNS`)
 
-[![Lean 4 Kernel Verification](https://github.com/ZenithRains/ns-sharp-integrability-lean/actions/workflows/verify.yml/badge.svg)](https://github.com/ZenithRains/ns-sharp-integrability-lean/actions/workflows/verify.yml)
+This repository contains the monograph-grade **Lean 4 (`v4.36.0`)** formalization of sharp spatial integrability and vorticity-localized nonuniqueness for the three-dimensional incompressible Navier–Stokes equations on $\mathbb{T}^3 = (\mathbb{R}/\mathbb{Z})^3$, accompanying:
 
-This repository contains the complete Lean 4 formalization of the paper:
+> **Sharp Spatial Integrability for Navier–Stokes Nonuniqueness**  
+> Ruiyi Zhang and Xiaoxin Zheng
 
-> **Sharp Spatial Integrability for Navier-Stokes Nonuniqueness**  
-> Ruiyi Zhang and Xiaoxin Zheng  
-> [Hexagon 2612.03896v1](https://hexagonmath.org/2612.03896v1)
-
-Every numbered theorem, proposition, and lemma in the paper (**16/16 results**) is formalized and proved unconditionally on **Lean `v4.36.0`** and **Mathlib `v4.36.0`**, with zero `sorry` in the proof development, zero custom axioms, repository-wide fresh-environment replay through **Lean's kernel** across all **849 local modules** (`Hexagon.*`) and **13 vendored upstream ODE modules** (`PDE.*`), and `Comparator` verification of the proof export for the four advertised theorems in [`Challenge.lean`](Challenge.lean) under Lean's kernel, `con-ron`, and `NanoDa`.
+Every theorem, proposition, and lemma is machine-checked unconditionally on **Lean `v4.36.0`** and **Mathlib `v4.36.0`**, with **zero `sorry`**, **zero custom axioms** outside Lean's foundational triple `{propext, Classical.choice, Quot.sound}`, strict 10-rank acyclic layer isolation, and fresh-environment replay through **Lean's kernel** (`scripts/Replay.lean` via `scripts/check.py --require-english`).
 
 ---
 
-## Main Results
+## 10-Minute Referee & Reader Guide
 
-The definitions of the three Section 1 target propositions (`Theorem11`, `Theorem12`, `Proposition13`) live in a standalone 160-line file, [`Hexagon/Statement.lean`](Hexagon/Statement.lean), which imports **only Mathlib** (no internal proof modules).
+The library (`CriticalNS`, **80 `.lean` modules**: `Statement`, `Overview`, 8 layer barrels, 69 monograph chapters, and root aggregator, every file $\le 2,050$ lines) is organized so a mathematician or referee can audit the statements and traverse the complete proof chain in ten minutes:
 
-| Paper Result | Statement Type | Proof Term | Source File | Description |
-|---|---|---|---|---|
-| **Theorem 1.1** | `Hexagon.Theorem11` | `Hexagon.theorem11` | [`Hexagon/Existence.lean`](Hexagon/Existence.lean) | Unforced distributional Navier-Stokes flows on $\mathbb{T}^3$ with arbitrary smooth compactly supported nonnegative kinetic energy $E$, simultaneously in $C_t L^q_x$ ($1 \le q < 3$) and $C_t W^{1,p}_x$ ($1 \le p < 3/2$), outside weak $L^3$ whenever $E(t) > 0$. |
-| **Theorem 1.2** | `Hexagon.Theorem12` | `Hexagon.theorem12` | [`Hexagon/Existence.lean`](Hexagon/Existence.lean) | Prescribed nonnegative compactly supported Lipschitz energy $E$ with distributional vorticity support confined at every time $t$ to $\overline{B(x_0, c\sqrt{E(t)})}$ (arbitrary-$c > 0$ corollary: `Hexagon.theorem12_chinese`). |
-| **Proposition 1.3** | `Hexagon.Proposition13` | `Hexagon.proposition13` | [`Hexagon/EndpointUniqueness.lean`](Hexagon/EndpointUniqueness.lean) | Uniqueness from rest on $[0, T]$ for any distributional solution on $(0, T)$ strongly continuous into weak $L^3$ on $[0, T]$ (without zero-mean, pressure, or energy-inequality assumptions); critical $C_t L^3_x$ and $C_t W^{1,3/2}_x$ corollaries included. |
-| **Proposition 2.1** | — | `Hexagon.proposition21` | [`Hexagon/DampedSingleIteration.lean`](Hexagon/DampedSingleIteration.lean) | General torus single convex-integration iteration step for arbitrary prior velocity histories satisfying the inductive residual and energy-gap bounds. |
-| **Proposition 4.2** | — | `Hexagon.proposition42` | [`Hexagon/Quantitative.lean`](Hexagon/Quantitative.lean) | For nonnegative $E \in C^\infty_c(\mathbb{R})$, existence of one velocity field $u$ satisfying `Profile E u` and constants $0 < c < H$ (chosen prior to time) giving an upper bound $\sup_t R^3 |\{|u(t)| > R\}| \le \exp(H\sqrt{\log R \log \log R})$ uniform in time for all sufficiently large thresholds $R$, and at each positive-energy time $t$ ($E(t) > 0$) a lower bound $\exp(c\sqrt{\log r_j \log \log r_j}) \le r_j^3 |\{|u(t)| > r_j\}|$ along a sequence of thresholds $r_j \to \infty$ that may depend on $t$ (joint vorticity-support localization and these tail bounds for Lipschitz $E$: `Hexagon.localized_with_distribution`). |
+1. **Read the standalone Mathlib-only PDE specification — [`CriticalNS/Statement.lean`](CriticalNS/Statement.lean) (~295 lines)**  
+   Imports **only five standard Mathlib modules** (zero internal proof files). Defines the flat three-torus `Torus = Fin 3 → UnitAddCircle` with normalized Haar measure `dx`, weak Navier–Stokes solutions (`SolvesOn`), subcritical Lebesgue/Sobolev spaces (`ContinuousLp`, `ContinuousW1p`), the scale-critical Lorentz endpoint (`WeakThree`, `eWeakLpNorm`, `MemWeakLp`, `ContinuousWeakThreeOn`), prescribed-energy solution profiles (`Profile`), distributional spatial vorticity support (`curlSupport`), and two-sided critical logarithmic superlevel asymptotics (`SuperlevelRate`).
 
-### Supporting Numbered Propositions and Lemmas
+2. **Walk the end-to-end two-act proof spine — [`CriticalNS/Overview.lean`](CriticalNS/Overview.lean) (~215 lines)**  
+   Traces the entire proof top-to-bottom across ten milestone theorems in two self-contained acts:
+   * **Act I — Critical Endpoint Uniqueness in $C([0, T]; L^{3,\infty}(\mathbb{T}^3))$**: Torus Sobolev embedding $W^{1,p}(\mathbb{T}^3) \hookrightarrow L^{3p/(3-p)}(\mathbb{T}^3)$ $\to$ endpoint Lorentz–Sobolev trilinear convective flux estimate $L^{3,\infty} \cdot H^1 \to L^2$ $\to$ exact $\dot{H}^{-1}(\mathbb{T}^3)$ negative-Sobolev energy equality $\to$ right-continuity absorption and forward uniqueness from rest (without zero-mean or energy-inequality assumptions).
+   * **Act II — Unified Vorticity-Localized Convex Integration & Non-Equimeasurable Continuum**: Symbolic step-exponent cone `[Scale.Exponents]` $\to$ `Pace`-parameterized inductive stage advance (traveling Hill spherical vortices on 24-element octahedral $SO(3)$ orbits, 4D dyadic grouped rounding with untruncated damped advection-diffusion temporal corrections, and nonsingular 3D Bogovskii segment localization) $\to$ subcritical series closure $\to$ unconditional $\forall c > 0$ vorticity localization under `Pace.cubic` and parametric $\forall a > 9\sqrt{30}$ critical superlevel rates + continuum-many mutually non-equimeasurable solutions under `Pace.logarithmic r K`.
 
-| Paper Result | Representative Lean Declarations | Source Modules |
-|---|---|---|
-| **Lemma 2.2** (`lem:kernel`) | `heat_vector_measure`, `heat_stress_measure`, `residualBand_estimates` | [`Hexagon/HeatTensor.lean`](Hexagon/HeatTensor.lean), [`Hexagon/ResidualBands.lean`](Hexagon/ResidualBands.lean), [`Hexagon/ResidualCutoff.lean`](Hexagon/ResidualCutoff.lean) |
-| **Lemma 2.3** (`lem:hill`) | `Hill.traveling_vortex` | [`Hexagon/HillMass.lean`](Hexagon/HillMass.lean) |
-| **Lemma 2.4** (`lem:periodic`) | `periodic_lemma` | [`Hexagon/PeriodicLemma.lean`](Hexagon/PeriodicLemma.lean) |
-| **Lemma 2.5** (`lem:positive`) | `lemma_2_5` | [`Hexagon/PositiveLemma.lean`](Hexagon/PositiveLemma.lean) |
-| **Lemma 3.1** (`lem:damped`) | `damped_transport` | [`Hexagon/DampedSobolev.lean`](Hexagon/DampedSobolev.lean), [`Hexagon/DampedPhysical.lean`](Hexagon/DampedPhysical.lean) |
-| **Lemma 3.2** (`lem:round`) | `Rounding.grouped_rounding_nonempty`, `Rounding.grouped_rounding` | [`Hexagon/Rounding.lean`](Hexagon/Rounding.lean) |
-| **Lemma 3.3** (`lem:choose`) | `lemma_3_3`, `lemma_3_3_tests` | [`Hexagon/DampedJoint.lean`](Hexagon/DampedJoint.lean), [`Hexagon/FiniteJoint.lean`](Hexagon/FiniteJoint.lean) |
-| **Proposition 3.4** (`prop:time`) | `Damped.proposition_3_4_global` | [`Hexagon/GlobalCorrection.lean`](Hexagon/GlobalCorrection.lean) |
-| **Lemma 4.1** (`lem:placement`) | `lemma41` | [`Hexagon/PlainDriftPrice.lean`](Hexagon/PlainDriftPrice.lean) |
-| **Lemma 5.1** (`lem:segment`) | `mass_higher`, `norm_higher`, `mass_curlAdj_both_log` | [`Hexagon/SegmentHigher.lean`](Hexagon/SegmentHigher.lean), [`Hexagon/SegmentAdjLog.lean`](Hexagon/SegmentAdjLog.lean) |
-| **Lemma 5.2** (`lem:compact`) | `exists_layerStress`, `eventual_actual_layerStress` | [`Hexagon/LayerStress.lean`](Hexagon/LayerStress.lean), [`Hexagon/ActualLayerStress.lean`](Hexagon/ActualLayerStress.lean) |
+3. **Explore the interactive dependency DAG — [`Blueprint.lean`](Blueprint.lean) & `blueprint/`**  
+   `LeanArchitect` extracts the exact kernel-verified declaration DAG across 30 core mathematical milestones into a clickable web dependency graph (`blueprint/web/dep_graph_document.html`) and print monograph (`blueprint/print/print.pdf`).
 
 ---
 
-## Quick Referee Audit
+## Main Formalized Results
 
-1. **Read the standalone Mathlib-only problem statements**: Inspect [`Challenge.lean`](Challenge.lean) (or [`Hexagon/Statement.lean`](Hexagon/Statement.lean)) together with the definition and quantifier checklist in [`REVIEW.md`](REVIEW.md). Both `Challenge.lean` and `Hexagon/Statement.lean` import **only four standard Mathlib modules**, so verifying statement fidelity requires no familiarity with the 800+ internal proof files.
-2. **Verify with `lake comparator` (Palomar Registry layout)**: [`comparator.json`](comparator.json) compares the four selected theorems (`Hexagon.theorem11`, `Hexagon.theorem12`, `Hexagon.proposition13`, and `Hexagon.proposition42`) between [`Challenge.lean`](Challenge.lean) and [`Solution.lean`](Solution.lean) and checks their exported proof graph under Lean's kernel and the independent external kernels `con-ron` and `NanoDa`, permitting only `{propext, Quot.sound, Classical.choice}`; project metadata is recorded in [`formalization.yaml`](formalization.yaml). Repository-wide replay across all 862 modules (including standalone results not imported by `Solution.lean`, such as `Hexagon.proposition21`) is performed separately through Lean's kernel by `scripts/check.py`.
-3. **Inspect types and transitive axioms interactively**:
-   ```lean
-   import Hexagon.Quantitative
-   import Hexagon.DampedSingleIteration
-   import Hexagon.EndpointUniqueness
-
-   #check (Hexagon.theorem11 : Hexagon.Theorem11)
-   #check (Hexagon.theorem12 : Hexagon.Theorem12)
-   #check (Hexagon.proposition13 : Hexagon.Proposition13)
-   #check Hexagon.proposition21
-   #check Hexagon.proposition42
-
-   #print axioms Hexagon.theorem11
-   #print axioms Hexagon.theorem12
-   #print axioms Hexagon.proposition13
-   #print axioms Hexagon.proposition21
-   #print axioms Hexagon.proposition42
-   ```
-   Every declaration depends exclusively on Lean's three standard foundational axioms: `propext`, `Classical.choice`, and `Quot.sound`.
+| Result | Lean Declaration | Monograph Chapter | Mathematical Statement |
+|---|---|---|---|
+| **Endpoint Uniqueness (Prop. 1.3)** | `CriticalNS.uniqueness_of_continuous_weakL3` | [`CriticalNS/Uniqueness/EndpointUniqueness.lean`](CriticalNS/Uniqueness/EndpointUniqueness.lean) | Every weak Navier–Stokes solution on $(0, T) \times \mathbb{T}^3$ belonging to $C([0, T]; L^{3,\infty}(\mathbb{T}^3))$ with $u(0) = 0$ a.e. vanishes a.e. on $[0, T]$, without assuming zero spatial mean or an energy inequality. |
+| **Critical $L^3$ & $W^{1,3/2}$ Corollaries** | `CriticalNS.unique_of_continuousLp_three`, `CriticalNS.unique_of_continuousW1p_three_halves` | [`CriticalNS/Uniqueness/EndpointUniqueness.lean`](CriticalNS/Uniqueness/EndpointUniqueness.lean) | Uniqueness from rest in $C(\mathbb{R}; L^3(\mathbb{T}^3))$ and $C(\mathbb{R}; W^{1,3/2}(\mathbb{T}^3))$, proving sharpness of $q < 3$ and $p < 3/2$. |
+| **Unconditional Localized Nonuniqueness (Thm. 1.2+)** | `CriticalNS.exists_localized_prescribed_energy` | [`CriticalNS/Results/Nonuniqueness.lean`](CriticalNS/Results/Nonuniqueness.lean) | For every nonnegative compactly supported Lipschitz profile $E$, center $x_0 \in \mathbb{T}^3$, and **arbitrary** $c > 0$, there exists a weak solution realizing `Profile E u` ($u \in \bigcap_{q < 3} C_t L^q \cap \bigcap_{p < 3/2} C_t W^{1,p}$, $\|u(t)\|_{L^2}^2 = E(t)$, $u(t) \notin L^{3,\infty}$ when $E(t) > 0$) with $\operatorname{supp}\operatorname{curl} u(t) \subseteq \overline{B(x_0, c\sqrt{E(t)})}$ for all $t \in \mathbb{R}$. |
+| **Smooth Prescribed Energy (Thm. 1.1)** | `CriticalNS.exists_prescribed_energy` | [`CriticalNS/Results/Nonuniqueness.lean`](CriticalNS/Results/Nonuniqueness.lean) | Smooth compactly supported nonnegative kinetic-energy realization in $\bigcap_{1 \le q < 3} C(\mathbb{R}; L^q(\mathbb{T}^3)) \cap \bigcap_{1 \le p < 3/2} C(\mathbb{R}; W^{1,p}(\mathbb{T}^3))$ blowing up in $L^{3,\infty}(\mathbb{T}^3)$ whenever $E(t) > 0$. |
+| **Parametric Critical Superlevel Rate** | `CriticalNS.exists_localized_superlevel_rate` | [`CriticalNS/Results/Nonuniqueness.lean`](CriticalNS/Results/Nonuniqueness.lean) | Every critical superlevel rate $a > 9\sqrt{30}$ ($= \inf 3\sqrt{K/\gamma_1}$ over the open symbolic cone `1/2 < α ≤ 2/3`, `0 < γ₁ < γ₂`, `3γ₂ < 1/5`, `γ₁ + 2γ₂ < 2α - 1`, `16 < r`, `r + 2 < K`) on $W(R) = \sqrt{\log R \log\log R}$ is realized jointly with $\forall c > 0$ vorticity localization. |
+| **Non-Equimeasurable Continuum** | `CriticalNS.uncountable_non_equimeasurable_solutions` | [`CriticalNS/Results/Nonuniqueness.lean`](CriticalNS/Results/Nonuniqueness.lean) | Continuum-many ($\ge \mathfrak{c} = |\mathbb{R}|$) vorticity-localized weak solutions sharing the same kinetic energy $E$ whose spatial velocity fields have pairwise distinct distribution functions at every positive-energy time (hence are mutually non-equimeasurable modulo all volume-preserving rearrangements of $\mathbb{T}^3$). |
+| **Quantitative Superlevel Bounds (Prop. 4.2)** | `CriticalNS.exists_quantitative_superlevel_bounds` | [`CriticalNS/Results/Nonuniqueness.lean`](CriticalNS/Results/Nonuniqueness.lean) | Uniform-in-time upper bound $\sup_t R^3 |\{|u(t)| > R\}| \le \exp(H\sqrt{\log R \log\log R})$ for large $R$ and positive-energy lower bound $\exp(c\sqrt{\log r_j \log\log r_j}) \le r_j^3 |\{|u(t)| > r_j\}|$ along $r_j \to \infty$. |
+| **Zero-Trace Nonuniqueness** | `CriticalNS.periodic_zero_trace_pair` | [`CriticalNS/Results/Nonuniqueness.lean`](CriticalNS/Results/Nonuniqueness.lean) | Distinct weak solutions on $(0, T) \times \mathbb{T}^3$ starting and ending at rest in $\bigcap_{1 \le q < 3} C([0, T]; L^q(\mathbb{T}^3))$ that violate the energy inequality from $t = 0$. |
 
 ---
 
-## Building and Independent Kernel Replay
+## 8-Layer Acyclic Monograph Architecture
+
+`scripts/check.py` enforces a strict forward-only 10-rank DAG (`Statement` $\to$ `Foundation` $\to$ `Uniqueness` $\perp$ `Scales` $\to$ `Transport` $\to$ `Vortex` $\to$ `Correction` $\to$ `Iteration` $\to$ `Results` $\to$ `Overview`), where `CriticalNS.Uniqueness` is physically decoupled from all convex-integration layers (`Scales`–`Iteration`):
+
+| Rank | Layer | Chapters | Scope |
+|---|---|---:|---|
+| 0 | [`CriticalNS/Statement.lean`](CriticalNS/Statement.lean) | 1 | Pure Mathlib-only PDE definitions, Lorentz/Sobolev predicates, and main specification types |
+| 1 | [`CriticalNS/Foundation/`](CriticalNS/Foundation/) | 5 | Space-time tests, scoped notation (`∫𝕋`, `‖·‖_{L[p]}`, `‖·‖_{L[3,∞]}`, `∂[j]`, `Δₓ`), torus Fourier analysis, Leray/Biot–Savart calculus, dyadic band multipliers, heat/Sobolev kernels |
+| 2 | [`CriticalNS/Uniqueness/`](CriticalNS/Uniqueness/) | 5 | Loomis–Whitney torus Sobolev embedding, Lorentz layer-cake interpolation, dyadic weak-product trilinear flux estimate, $\dot{H}^{-1}$ evolution, endpoint uniqueness from rest |
+| 3 | [`CriticalNS/Scales/`](CriticalNS/Scales/) | 3 | Symbolic step-exponent cone `Scale.Exponents` & LP entry points, logarithmic superlevel asymptotics, `Pace` (`cubic` vs. `logarithmic r K`) & `StepContext` |
+| 4 | [`CriticalNS/Transport/`](CriticalNS/Transport/) | 7 | Inter-pulse separation, `PDEAtlas` volume-preserving torus flows, positive band-limited envelopes, weighted damped-advection Lyapunov jet decay, Hill spherical vortex & Riesz dual measures |
+| 5 | [`CriticalNS/Vortex/`](CriticalNS/Vortex/) | 13 | Nonsingular 3D Bogovskii segment operator, transport commutators, 24-element octahedral $SO(3)$ stress frames & disjoint orbit placement, compact divergence inversion, Biot–Savart Green tails |
+| 6 | [`CriticalNS/Correction/`](CriticalNS/Correction/) | 15 | Adjoint curl ray kernels, Abel damped weights, harmonic annular decay, 4D dyadic grouped rounding, untruncated damped advection-diffusion temporal corrections, localized Lamb equation |
+| 7 | [`CriticalNS/Iteration/`](CriticalNS/Iteration/) | 19 | Multi-scale space-time grid assembly, prior-wave trajectory separation, defect & viscosity budgets, uniform-threshold inductive stage advance (`Stage`, `construct`), weak space-time limit closure |
+| 8 | [`CriticalNS/Results/`](CriticalNS/Results/) | 2 | Pressure recovery, exterior harmonicity, fractional $H^s$ regularity ($s < 1/2$), unconditional $\forall c > 0$ localization, $\forall a > 9\sqrt{30}$ superlevel continuum, zero-trace corollaries |
+| 9 | [`CriticalNS/Overview.lean`](CriticalNS/Overview.lean) | 1 | Two-act end-to-end proof spine synthesizing Act I (Uniqueness) and Act II (Convex Integration) |
+
+---
+
+## Reproducible Build & Independent Kernel Verification
 
 ### Prerequisites
 
-Install [`elan`](https://github.com/leanprover/elan) (the Lean version manager). The pinned toolchain (`leanprover/lean4:v4.36.0`) and locked Mathlib revision (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`) are configured automatically by [`lean-toolchain`](lean-toolchain) and [`lake-manifest.json`](lake-manifest.json).
+Install [`elan`](https://github.com/leanprover/elan). The pinned toolchain (`leanprover/lean4:v4.36.0`), Mathlib `v4.36.0` (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`), and `LeanArchitect` (`4b28c63de73395e13f36f4e4af598964c1d6eeae`) are locked in [`lean-toolchain`](lean-toolchain) and [`lake-manifest.json`](lake-manifest.json).
 
-### Reproducible Verification Commands
-
-```sh
-# 1. Download precompiled Mathlib cache for the imported Mathlib slice
-lake exe cache get $(awk '/^(public )?import Mathlib[.]/{print $NF}' Hexagon/*.lean $(find vendor -name '*.lean') | sort -u)
-
-# 2. Full project compilation (8,384 build jobs)
-lake build
-
-# 3. Axiom audit, vendored SHA-1 check, and shared-environment kernel replay
-lake env python3 scripts/check.py
-
-# 4. Dependency DAG and manuscript label index consistency check
-python3 scripts/graph.py
-```
-
-For exhaustive per-module cross-replay through the standalone `leanchecker` binary, run:
+### Verification Commands
 
 ```sh
-lake env python3 scripts/check.py --per-module
+# 1. Isolated build of the endpoint uniqueness branch (zero convex-integration dependencies)
+lake build CriticalNS.Uniqueness
+
+# 2. Full library + interactive Blueprint compilation
+lake build CriticalNS Blueprint
+
+# 3. Source hygiene (100% English, <= 2,500 lines/file), 10-rank acyclic DAG check,
+#    vendored PDEAtlas SHA-1 audit, standard-axiom whitelist, and fresh Lean kernel replay
+lake env python3 scripts/check.py --require-english
+
+# 4. Interactive Blueprint LaTeX JSON/TeX extraction (print PDF & clickable web DAG)
+lake build Blueprint:blueprint Blueprint:blueprintJson
 ```
 
-### What `scripts/check.py` Verifies
-
-* **Axiom Whitelist (`Audit.lean`)**: Evaluates `#print axioms` across **8,095** project declarations and verifies that no axioms outside `{propext, Classical.choice, Quot.sound}` appear.
-* **Root Module Completeness (`Hexagon.lean`)**: Confirms that `Hexagon.lean` imports every `.lean` module under `Hexagon/` without omission.
-* **Upstream Integrity (`vendor/PDEAtlas/UPSTREAM.json`)**: Verifies the exact Git blob SHA-1 digest of all **13** vendored `PDEAtlas` files.
-* **Fresh-Environment Kernel Replay (`scripts/Replay.lean`)**: Loads only external library `.olean` imports (`Init`, `Std`, `Lean`, `Mathlib`), rejects any preloaded `Hexagon.*` or `PDE.*` assumptions, and replays **15,788 constants** across **862 modules** (**80,294** transitive declarations) through `Lean.Environment.replay` in topological order. Only **11** compiler-generated `_unsafe_rec` structural recursion helpers are skipped and explicitly printed; none occur in the transitive dependency closure of any theorem.
+For additional module-by-module cross-replay via `leanchecker`, append `--per-module` to `scripts/check.py`.
 
 ---
 
-## Repository Guide
+## License & Attribution
 
-* [`Challenge.lean`](Challenge.lean), [`Solution.lean`](Solution.lean), [`comparator.json`](comparator.json), [`formalization.yaml`](formalization.yaml) — Palomar Registry / `lake comparator` challenge-solution pair and v0.4 project metadata.
-* [`Hexagon/Statement.lean`](Hexagon/Statement.lean) — Standalone Mathlib-only mathematical definitions and Section 1 theorem statements (`Theorem11`, `Theorem12`, `Proposition13`).
-* [`Hexagon/`](Hexagon/) — All 849 Lean 4 proof modules.
-* [`Audit.lean`](Audit.lean) — Automated `#print axioms` audit target covering 8,095 declarations.
-* [`REVIEW.md`](REVIEW.md) — Quantifier-by-quantifier and definition-by-definition audit guide comparing `Statement.lean` against pages 1–3 of `Hexagon 2612.03896v1`.
-* [`DEPENDENCIES.md`](DEPENDENCIES.md) — Complete 79-node, 135-edge mathematical dependency DAG and Lean module mapping.
-* [`INDEX.md`](INDEX.md) — Cross-reference index mapping all 16 numbered results and 204 numbered equations of `Hexagon 2612.03896v1` to dependency nodes.
-* [`SOURCES.md`](SOURCES.md) — Declaration-level provenance and attribution for vendored and adapted open-source code ([`vendor/PDEAtlas/`](vendor/PDEAtlas/) and [`LICENSES/`](LICENSES/)).
-* [`scripts/`](scripts/) — Kernel replay harness (`Replay.lean`), axiom/manifest audit runner (`check.py`), and dependency DAG verifier (`graph.py`).
-
----
-
-## License and Attribution
-
-Original code in this repository is Copyright 2026 Ruiyi Zhang and Xiaoxin Zheng, distributed under the **Apache License, Version 2.0** (see [`LICENSE`](LICENSE)). Third-party adapted and vendored Apache-2.0 components from `lean-dojo/PDEAtlas`, `openai/NavierStokesAndEuler`, `google-deepmind/formal-papers` (`PaperLib`), and `TauCetiProject/TauCeti` retain their upstream notices in [`SOURCES.md`](SOURCES.md), [`LICENSES/`](LICENSES/), and [`vendor/PDEAtlas/`](vendor/PDEAtlas/).
+Original code in this repository is Copyright 2026 Ruiyi Zhang and Xiaoxin Zheng, distributed under the **Apache License, Version 2.0** (see [`LICENSE`](LICENSE)). Adapted and vendored Apache-2.0 components from `lean-dojo/PDEAtlas`, `openai/NavierStokesAndEuler`, `google-deepmind/formal-papers` (`PaperLib`), and `TauCetiProject/TauCeti` retain their full upstream attribution notices in [`SOURCES.md`](SOURCES.md), [`LICENSES/`](LICENSES/), and [`vendor/PDEAtlas/`](vendor/PDEAtlas/).
