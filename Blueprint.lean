@@ -129,12 +129,16 @@ attribute [blueprint "cor:critical-w1p-uniqueness"
 attribute [blueprint "def:unified-pace"
   (title := "Unified Cubic and Logarithmic Pace Scale Hierarchy")
   (latexEnv := "definition")
-  (statement := /-- Over any admissible step-exponent triple $(\alpha, \gamma_1, \gamma_2)$ in the symbolic cone
-  $1/2 < \alpha \le 2/3$, $0 < \gamma_1 < \gamma_2$, $3\gamma_2 < 1/5$, $\gamma_1 + 2\gamma_2 < 2\alpha - 1$,
-  the unified scale parameter $\mathrm{Pace}$ switches between standard cubic growth
-  (\texttt{Pace.cubic}, $\log B_n = m_n^3$) and parametric logarithmic growth
-  (\texttt{Pace.logarithmic}, $B_n = m_n^{K m_n}$ for $16 < r$, $r + 2 < K \le N$), sharing a single
-  stage-iteration relation $L_n = \delta_n / B_n$ throughout all stages. -/)]
+  (statement := /-- Over any admissible 6-parameter step-exponent configuration
+  $(\alpha, \gamma_1, \gamma_2, \sigma, \rho_s, q_{\mathrm{shell}})$ in the symbolic cone
+  $1/2 < \alpha \le 2/3 + \gamma_2/3$, $0 < \gamma_1 < \gamma_2$, $3\gamma_2 < 2\sigma$,
+  $\gamma_1 + 2\gamma_2 < 2\alpha - 1$, $\sigma < 1/2$, $\gamma_2 + 3\sigma < 2\rho_s$,
+  $\gamma_1 + 2\rho_s < 1$, $1/4 < \rho_s$, $0 < q_{\mathrm{shell}} \le 1$ (with
+  $e_{\mathrm{shell}} = 1 + q_{\mathrm{shell}}$), the unified scale parameter $\mathrm{Pace}$ switches
+  between standard cubic growth (\texttt{Pace.cubic}, $\log B_n = m_n^3$) and parametric logarithmic growth
+  (\texttt{Pace.logarithmic}, $B_n = m_n^{K m_n}$ for $8 + 4 e_{\mathrm{shell}} < r$ and
+  $r + e_{\mathrm{shell}} < K \le N$), sharing a single stage-iteration relation $L_n = \delta_n / B_n$
+  throughout all stages. -/)]
   CriticalNS.Pace
 
 attribute [blueprint "thm:increment-limit-closure"
@@ -316,24 +320,25 @@ attribute [blueprint "thm:theorem-1-1"
   CriticalNS.exists_prescribed_energy
 
 attribute [blueprint "thm:localized-distribution"
-  (title := "Parametric Critical Superlevel Realization for All $a > 9\\sqrt{30}$")
+  (title := "Parametric Critical Superlevel Realization for All $a > 3\\sqrt{91}$")
   (latexEnv := "theorem")
   (statement := /-- For every nonnegative compactly supported Lipschitz profile $E$, center $x_0 \in \mathbb{T}^3$, arbitrary $c > 0$,
-  and every critical superlevel growth rate $a > 9\sqrt{30}$ ($= \inf 3\sqrt{K/\gamma_1}$ over the open symbolic exponent cone),
+  and every critical superlevel growth rate $a > 3\sqrt{91}$ ($= \inf 3\sqrt{K/\gamma_1}$ over the open symbolic exponent and radial-shell cone,
+  where $\gamma_1 \nearrow 1/7$ and $K \searrow 13$),
   there exists a weak Navier--Stokes solution $u$ satisfying $\mathrm{Profile}(E, u)$,
   $\operatorname{supp}\operatorname{curl} u(t) \subseteq \overline{B(x_0, c\sqrt{E(t)})}$ for all $t \in \mathbb{R}$, and the exact two-sided
   superlevel rate $\mathrm{SuperlevelRate}(E, u, a)$ on $W(R) = \sqrt{\log R \log\log R}$. -/)
-  (proof := /-- Selects $(\alpha, \gamma_1, \gamma_2, r, K)$ inside the symbolic exponent cone matching $3\sqrt{K/\gamma_1} = a$ and runs \texttt{Pace.logarithmic}. -/)]
+  (proof := /-- Selects $(\alpha, \gamma_1, \gamma_2, \sigma, \rho_s, q_{\mathrm{shell}}, r, K)$ inside the symbolic cone along $\alpha = 2/3 + \gamma_2/3$, $\sigma = 2/9$, $\rho_s = 53/126$ matching $3\sqrt{K/\gamma_1} = a$ and runs \texttt{Pace.logarithmic}. -/)]
   CriticalNS.exists_localized_superlevel_rate
 
 attribute [blueprint "thm:non-equimeasurable-continuum"
   (title := "Continuum of Mutually Non-Equimeasurable Vorticity-Localized Solutions")
   (latexEnv := "theorem")
   (statement := /-- For every nonnegative compactly supported Lipschitz profile $E$, center $x_0 \in \mathbb{T}^3$, and $c > 0$,
-  there exists a continuum-indexed family $\{u_a\}_{a > 9\sqrt{30}}$ of vorticity-localized weak solutions sharing kinetic energy $E$
+  there exists a continuum-indexed family $\{u_a\}_{a > 3\sqrt{91}}$ of vorticity-localized weak solutions sharing kinetic energy $E$
   whose spatial velocity distribution functions $r \mapsto |\{|u_a(t)| > r\}|$ at every positive-energy time $E(t) > 0$ are pairwise distinct
   (achieving cardinality at least $\mathfrak{c} = |\mathbb{R}|$ modulo all volume-preserving rearrangements of $\mathbb{T}^3$). -/)
-  (proof := /-- Separates distinct rates $a_1 < a_2$ at large thresholds via \texttt{SuperlevelRate.ne\_superlevel} and embeds $[10\sqrt{30}, 11\sqrt{30}]$ injectively. -/)]
+  (proof := /-- Separates distinct rates $a_1 < a_2$ at large thresholds via \texttt{SuperlevelRate.ne\_superlevel} and embeds $[4\sqrt{91}, 5\sqrt{91}]$ injectively. -/)]
   CriticalNS.uncountable_non_equimeasurable_solutions
 
 attribute [blueprint "thm:proposition-4-2"
@@ -343,7 +348,7 @@ attribute [blueprint "thm:proposition-4-2"
   and constants $0 < c < H$ such that $\sup_{t \in \mathbb{R}} R^3 |\{|u(t)| > R\}| \le \exp\bigl(H\sqrt{\log R \log\log R}\bigr)$ for all sufficiently large $R$,
   while at every time $t$ with $E(t) > 0$ there exists a sequence $r_j \to \infty$ (which may depend on $t$) with
   $r_j^3 |\{|u(t)| > r_j\}| \ge \exp\bigl(c\sqrt{\log r_j \log\log r_j}\bigr)$. -/)
-  (proof := /-- Specializes \texttt{localized\_with\_distribution} to smooth compactly supported $E$ with $c = a_*/2$ and $H = 2a_*$. -/)]
+  (proof := /-- Specializes \texttt{localized\_with\_superlevel\_rate} to smooth compactly supported $E$ with $c = a_*/2$ and $H = 2a_*$ ($a_* = 4\sqrt{91}$). -/)]
   CriticalNS.exists_quantitative_superlevel_bounds
 
 attribute [blueprint "cor:zero-trace-continuum"

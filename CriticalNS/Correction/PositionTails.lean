@@ -336,23 +336,26 @@ private theorem contact_integral (hu : SmoothScalar u) (hw : SmoothScalar w)
       (add_le_add (contact_mass hdu hw.continuous hJ hF h₂ h₃ hN hP)
         (contact_mass hu.continuous hdw hH hG h₁ h₄ hM hQ)))
 
+section
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def priorScale (b H J F G M N P Q : ℝ) :=
-  (H*P + F*M)*b^(-(8/5:ℝ)) +
-    ((J*P*b^(-(3/2:ℝ)) + F*N*b^(-(23/20:ℝ))) +
-    (H*Q*b^(-(3/5:ℝ)) + G*M*b^(-(3/2:ℝ))))
+  (H*P + F*M)*b^(-smallPriorVelDecay) +
+    ((J*P*b^(-smallPriorGradDecay) + F*N*b^(-smallPriorSlopeDecay)) +
+    (H*Q*b^(-smallPriorDecay) + G*M*b^(-smallPriorGradDecay)))
 
 theorem prior_integral (hu : SmoothScalar u) (hw : SmoothScalar w) (hb : 0 < b)
     (hH : 0 ≤ H) (hJ : 0 ≤ J) (hF : 0 ≤ F) (hG : 0 ≤ G)
-    (h₁ : NearBound u x l (separation b) (H*b^(-(1/10:ℝ))))
-    (h₂ : NearBound (spatialD l i u) x l (separation b) J)
+    (h₁ : NearBound u x l (separation b) (H*b^smallCoreExp))
+    (h₂ : NearBound (spatialD l i u) x l (separation b) (J*b^smallCoreGradExp))
     (h₃ : FarBound w x l (separation b) (F*(τ b / separation b^3)))
     (h₄ : FarBound (spatialD l i w) x l (separation b) (G*(τ b / separation b^4)))
-    (hM : mass μ u ≤ M*b^(-(2/5:ℝ))) (hN : mass μ (spatialD l i u) ≤ N*b^((1/20:ℝ)))
+    (hM : mass μ u ≤ M*b^(-smallMassDecay)) (hN : mass μ (spatialD l i u) ≤ N*b^smallSlopeExp)
     (hP : mass μ w ≤ P*τ b) (hQ : mass μ (spatialD l i w) ≤ Q*b^(-(1/2:ℝ))) :
     mass μ (u*w) + mass μ (spatialD l i (u*w)) ≤ priorScale b H J F G M N P Q := by
   have hd := separation_pos hb
   have ht := τ_pos hb
-  refine (contact_integral hu hw (by positivity) hJ (by positivity) (by positivity)
+  refine (contact_integral hu hw (by positivity) (by positivity) (by positivity) (by positivity)
     h₁ h₂ h₃ h₄ hM hN hP hQ).trans (le_of_eq ?_)
   have ⟨h₁',h₂',h₃',h₄',h₅',h₆'⟩ := prior_new_exponents hb
   unfold priorScale
@@ -365,19 +368,23 @@ theorem prior_integral (hu : SmoothScalar u) (hw : SmoothScalar w) (hb : 0 < b)
   · rw [← h₆']; ring
   · rw [← h₃']; ring
   · rw [← h₄']; ring
+
 theorem priorScale_le (hb : 1 ≤ b)
     (hH : 0 ≤ H) (hJ : 0 ≤ J) (hF : 0 ≤ F) (hG : 0 ≤ G)
     (hM : 0 ≤ M) (hN : 0 ≤ N) (hP : 0 ≤ P) :
     priorScale b H J F G M N P Q ≤
-      (H*P + F*M + ((J*P + F*N) + (H*Q + G*M))) * b^(-(3/5:ℝ)) := by
-  have aux {a v : ℝ} (ha : 0 ≤ a) (hv : 3/5 ≤ v) :
-      a * b^(-v) ≤ a * b^(-(3/5:ℝ)) :=
+      (H*P + F*M + ((J*P + F*N) + (H*Q + G*M))) * b^(-smallPriorDecay) := by
+  have aux {a v : ℝ} (ha : 0 ≤ a) (hv : smallPriorDecay ≤ v) :
+      a * b^(-v) ≤ a * b^(-smallPriorDecay) :=
     mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hb (neg_le_neg hv)) ha
   unfold priorScale
   rw [add_mul (H*P + F*M), add_mul (J*P + F*N), add_mul (J*P), add_mul (H*Q)]
-  exact add_le_add (aux (by positivity) (by norm_num))
-    (add_le_add (add_le_add (aux (by positivity) (by norm_num)) (aux (by positivity) (by norm_num)))
-      (add_le_add le_rfl (aux (by positivity) (by norm_num))))
+  exact add_le_add (aux (by positivity) Scale.smallPriorDecay_le_velDecay)
+    (add_le_add (add_le_add (aux (by positivity) Scale.smallPriorDecay_le_gradDecay)
+      (aux (by positivity) Scale.smallPriorDecay_le_slopeDecay))
+      (add_le_add le_rfl (aux (by positivity) Scale.smallPriorDecay_le_gradDecay)))
+
+end
 
 /-- Uses only the uniform bound 1 on the correction field; derivatives falling on the impulse carry no extra power margin. -/
 theorem correction_integral (hu : SmoothScalar u) (hw : SmoothScalar w) (hb : 1 ≤ b)
@@ -391,14 +398,14 @@ theorem correction_integral (hu : SmoothScalar u) (hw : SmoothScalar w) (hb : 1 
     exact Real.rpow_le_rpow_of_exponent_le hb (by norm_num)
   linarith [mul_le_mul_of_nonneg_left ht hP]
 
-theorem drift_exponents (hb : 0 < b) :
-    b^((19/20:ℝ))*τ b = b^(-(11/20:ℝ)) ∧
-    b^((7/5:ℝ))*τ b = b^(-(1/10:ℝ)) ∧
-    b^((19/20:ℝ))*τ b / separation b = b^(-(9/20:ℝ)) := by
+theorem drift_exponents [CriticalNS.Scale.Exponents] (hb : 0 < b) :
+    b^driftVelExp*τ b = b^(-driftEnergyDecay) ∧
+    b^driftGradExp*τ b = b^(-driftForceDecay) ∧
+    b^driftVelExp*τ b / separation b = b^(-driftSepDecay) := by
   rw [τ_rpow hb, separation, ← Real.rpow_add hb, ← Real.rpow_add hb, ← Real.rpow_sub hb]
-  norm_num
-
-private theorem drift_energy_margin : (11/20:ℝ) - 1/2 = 1/20 := by norm_num
+  refine ⟨?_, ?_, ?_⟩ <;>
+    (congr 1; dsimp only [driftVelExp, driftGradExp, driftEnergyDecay, driftForceDecay,
+      driftSepDecay, separationExp, timeStepExp]; ring)
 
 
 end CriticalNS.Pulse
@@ -680,7 +687,7 @@ private theorem exclusion_scales (hb : 0 < b) (hℓ : b ^ (-γ₂) ≤ ℓ) :
     separation b ^ 3 / ℓ ^ 3 ≤ b ^ (-tripleExclusionDecay) ∧
     separation b / ℓ ≤ b ^ (-placementStressDecay) ∧
     separation b / ℓ ^ 2 ≤ b ^ (-placementForceDecay) := by
-  have aux (j k : ℕ) : separation b ^ j / ℓ ^ k ≤ b ^ (-(1 / 10 : ℝ) * j + γ₂ * k) := by
+  have aux (j k : ℕ) : separation b ^ j / ℓ ^ k ≤ b ^ (-separationExp * j + γ₂ * k) := by
     rw [← placement_powers hb]
     exact div_le_div_of_nonneg_left (pow_nonneg (separation_pos hb).le _) (by positivity)
       (pow_le_pow_left₀ (by positivity) hℓ _)
@@ -738,8 +745,8 @@ private theorem placement_small (hH : 0 ≤ H) (hC : 0 ≤ C) (hP : 0 ≤ P) (hQ
 
 theorem drift_small (hC : 0 ≤ C) (k : ℝ) :
     ∀ᶠ N in atTop, ∀ n : ℕ,
-      C * m N n ^ k * (pace.B N n)^((19/20:ℝ)) * τ (pace.B N n) < separation (pace.B N n) := by
-  filter_upwards [pace.polynomial_rpow_lt (by norm_num : (0:ℝ) < 9/20) hC k zero_lt_one] with N hN
+      C * m N n ^ k * (pace.B N n)^driftVelExp * τ (pace.B N n) < separation (pace.B N n) := by
+  filter_upwards [pace.polynomial_rpow_lt Scale.driftSepDecay_pos hC k zero_lt_one] with N hN
   intro n
   rw [mul_assoc, ← div_lt_one (separation_pos (pace.B_pos N n)), mul_div_assoc,
     (drift_exponents (pace.B_pos N n)).2.2]
@@ -760,7 +767,7 @@ private theorem placement_parameters (hC : 0 ≤ C) (hH : 0 ≤ H) (hD : 0 ≤ D
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ ℓ : ℝ, (pace.B N n)^(-γ₂) ≤ ℓ →
       Rotations.uniformCost C 5 (6*n) (4*H/3) ℓ
         (3*separation (pace.B N n)) (3*separation (pace.B N n)) < 1 ∧
-      4 * τ (pace.B N n) / 3 * (D * m N n ^ k * (pace.B N n)^((19/20:ℝ))) < separation (pace.B N n) := by
+      4 * τ (pace.B N n) / 3 * (D * m N n ^ k * (pace.B N n)^driftVelExp) < separation (pace.B N n) := by
   filter_upwards [window_cost_small (pace := pace) hC hH, drift_small (pace := pace) (by positivity : 0 ≤ 4*D/3) k] with N hN hd
   exact fun n ℓ hℓ => ⟨hN n ℓ hℓ, by linarith [hd n]⟩
 
@@ -909,22 +916,43 @@ private theorem radius_window {w : ℝ} (hw : 0 < w) (he : ∀ t, 0 ≤ E t) (hK
   field_simp
 
 
-theorem zeta_small (n : ℕ) : zeta n ≤ 1/160 := by
-  rw [zeta,div_le_div_iff₀ (by positivity) (by norm_num)]
-  nlinarith [show (0:ℝ) ≤ n by positivity]
+theorem zeta_small (n : ℕ) : zeta n ≤ 1/160 := Radial.zeta_small_base n
 
-theorem inv_zeta_le {N : ℕ} (hN : 1 ≤ N) (n : ℕ) : (zeta n)⁻¹ ≤ 160 * m N n ^ 2 := by
-  rw [zeta_inv,m]
-  have h : (1:ℝ) ≤ N := by exact_mod_cast hN
-  calc
-    _ ≤ 80 * (N + (n:ℝ)) * (2*(N+(n:ℝ))) := by
-      gcongr 80 * ?_ * ?_ <;> linarith [show (0:ℝ) ≤ n by positivity]
-    _ = _ := by ring
+theorem inv_zeta_le_sharp {N : ℕ} (hN : 1 ≤ N) (n : ℕ) :
+    (zeta n)⁻¹ ≤ zetaInvScale * m N n ^ shellExp := by
+  have h₁ : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+  have hn₀ : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+  have hm : (1 : ℝ) ≤ m N n := by unfold m; linarith
+  have hn2 : (n + 2 : ℝ) ≤ 2 * m N n := by unfold m; linarith
+  have hpow : (n + 2 : ℝ) ^ shellExp ≤ (2 * m N n) ^ shellExp :=
+    Real.rpow_le_rpow (by positivity) hn2 shellExp_pos.le
+  have h2 : (2 : ℝ) ^ shellExp ≤ 4 := by
+    calc (2 : ℝ) ^ shellExp ≤ (2 : ℝ) ^ (2 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le (by norm_num) shellExp_le_two
+      _ = 4 := by norm_num
+  refine (Radial.inv_zeta_rpow n).trans ?_
+  rw [Real.mul_rpow (by norm_num) (by linarith)] at hpow
+  calc zetaFactor * (n + 2 : ℝ) ^ shellExp
+      ≤ zetaFactor * ((2 : ℝ) ^ shellExp * m N n ^ shellExp) :=
+        mul_le_mul_of_nonneg_left hpow zetaFactor_pos.le
+    _ ≤ zetaFactor * (4 * m N n ^ shellExp) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 (by positivity)) zetaFactor_pos.le
+    _ = zetaInvScale * m N n ^ shellExp := by unfold zetaFactor zetaInvScale; ring
+
+theorem inv_zeta_le {N : ℕ} (hN : 1 ≤ N) (n : ℕ) : (zeta n)⁻¹ ≤ zetaInvScale * m N n ^ 2 := by
+  have h₁ : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+  have hm : (1 : ℝ) ≤ m N n := by unfold m; linarith [Nat.cast_nonneg (α := ℝ) n]
+  refine (inv_zeta_le_sharp hN n).trans ?_
+  rw [← Real.rpow_natCast]
+  exact mul_le_mul_of_nonneg_left
+    (Real.rpow_le_rpow_of_exponent_le hm (by push_cast; exact shellExp_le_two))
+    zetaInvScale_pos.le
 
 private theorem eventually_shell_power {C p ε : ℝ} (hC : 0 ≤ C) (hp : 0 < p) (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n : ℕ, C * pace.B N n ^ (-p) < ε * zeta n := by
+  have hz := zetaInvScale_pos
   filter_upwards [eventually_ge_atTop 1,
-    pace.polynomial_rpow_lt hp (show 0 ≤ 160*C by positivity) 2 hε] with N hN h
+    pace.polynomial_rpow_lt hp (show 0 ≤ zetaInvScale*C by positivity) 2 hε] with N hN h
   intro n
   rw [← div_lt_iff₀ (zeta_pos n), div_eq_mul_inv]
   refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left (inv_zeta_le hN n)
@@ -981,9 +1009,9 @@ theorem eventually_radius_gain (he : ∀ t, 0 ≤ E t) (hc : 0 < c) (hd : 0 < d)
 theorem eventually_radius_min (he : ∀ t, 0 ≤ E t) (hc : 0 < c) (hd : 0 < d) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ t,
       2 * η (pace.B N n) γ₁ ≤ energyTime E (pace.B N n) (pace.δ d γ₁ N n) t →
-      pace.B N n ^ (19/20:ℝ) ≤ shellRadius E c (pace.B N n) (pace.δ d γ₁ N n) t := by
+      pace.B N n ^ driftVelExp ≤ shellRadius E c (pace.B N n) (pace.δ d γ₁ N n) t := by
   filter_upwards [eventually_radius_gain (pace := pace) he hc hd γ₁_pos.le
-    nineteen_twentieths_lt_radiusExp zero_le_one] with N hN
+    driftVelExp_lt_radiusExp zero_le_one] with N hN
   intro n t ht
   have h := hN n t ht
   rw [one_mul] at h

@@ -743,7 +743,7 @@ private theorem small_old_products (hl : 0 < l) (hb : 0 < b)
     (h₃ : ∀ i ∈ I, |A i| * r i ^ 3 ≤ P * τ b)
     (h₂ : ∀ i ∈ I, |A i| * r i ^ 2 ≤ Q * b^(-(1/2:ℝ)))
     (hL : 0 ≤ L) (hlog : ∀ i ∈ I, profileLog (l*r i) ≤ L)
-    (ht : ∀ j ∈ J, 0 < s j ∧ l*s j ≤ 1/100 ∧ s j ≤ b^(-(9/20:ℝ)))
+    (ht : ∀ j ∈ J, 0 < s j ∧ l*s j ≤ 1/100 ∧ s j ≤ b^(-ρ_s))
     (hK' : ∀ j ∈ J, (K' j).rOut ≤ 1) (hη : ∀ j ∈ J, ‖η j‖ = 1)
     (hB : ∀ j ∈ J, |B j| * s j ≤ S j * √b)
     (hL' : ∀ j ∈ J, 0 ≤ L' j ∧ profileLog (l*s j) ≤ L' j)
@@ -761,8 +761,8 @@ private theorem small_old_products (hl : 0 < l) (hb : 0 < b)
     (ht j hj).2.2 (hB j hj) hL (hlog i hi) (hL' j hj).1 (hL' j hj).2
 
 @[expose] def mixPulsePrice (n : ℕ) (b P Q L F G O a c : ℝ) :=
-  mixCost n a c (3*F * waveMassCost P L * b^(-(11/20:ℝ)))
-    (G * waveMassCost P L * b^(-(1/10:ℝ))) O
+  mixCost n a c (3*F * waveMassCost P L * b^(-driftEnergyDecay))
+    (G * waveMassCost P L * b^(-driftForceDecay)) O
     ((2 * (entryMassCost*L*P) + entrySlopeCost*Q) * b^(-(1/2:ℝ)))
     (newPairScale b (separation b) P Q L)
 
@@ -774,7 +774,7 @@ private theorem mix_pulse_price (hl : 0 < l) (hb : 1 ≤ b)
     (hL : 0 ≤ L) (hlog : ∀ i ∈ I, profileLog (l*r i) ≤ L)
     (hsep : ∀ i ∈ I, ∀ j ∈ I, j ≠ i → l * separation b ≤ flatDist (X i) (X j))
     (hu : SmoothSlice u) (hu₀ : divergenceX u = 0)
-    (hF : ∀ x, ‖u x‖ ≤ F * b^((19/20:ℝ))) (hG : ∀ x, ‖spatialGradient l⁻¹ u x‖ ≤ G * b^((7/5:ℝ)))
+    (hF : ∀ x, ‖u x‖ ≤ F * b^driftVelExp) (hG : ∀ x, ‖spatialGradient l⁻¹ u x‖ ≤ G * b^driftGradExp)
     (hz : SmoothSlice z) (hz₀ : ∀ x, ‖z x‖ ≤ 1) (hz₁ : ∀ x, ‖spatialGradient l⁻¹ z x‖ ≤ 1)
     (hv : SmoothSlice v)
     (hO : ∀ i ∈ I, EntryProducts l v (A i • profile l (r i) (K i) (ξ i) (X i)) O) :
@@ -809,7 +809,7 @@ private theorem mix_pulse_price (hl : 0 < l) (hb : 1 ≤ b)
 theorem prior_budget_sum (hb : 1 ≤ b) (hS : ∀ j ∈ J, 0 ≤ S j) (hJ : ∀ j ∈ J, 0 ≤ L' j)
     (hP : 0 ≤ P) (hL : 0 ≤ L) (Q : ℝ) :
     (∑ j ∈ J, priorPairScale b (S j) (L' j) P Q L) ≤
-      (∑ j ∈ J, priorPairCoefficient (S j) (L' j) P Q L) * b^(-(3/5:ℝ)) := by
+      (∑ j ∈ J, priorPairCoefficient (S j) (L' j) P Q L) * b^(-smallPriorDecay) := by
   rw [Finset.sum_mul]
   exact Finset.sum_le_sum fun j hj => priorPairScale_le hb (hS j hj) (hJ j hj) hP hL Q
 
@@ -818,13 +818,14 @@ theorem prior_budget_sum (hb : 1 ≤ b) (hS : ∀ j ∈ J, 0 ≤ S j) (hJ : ∀ 
     18*(2*(entryMassCost*L*P) + entrySlopeCost*Q) +
     ((n-1:ℕ):ℝ) * (9*newPairCoefficient P Q L))
 
-private theorem mixPulsePrice_le {T a c σ : ℝ} (n : ℕ) (hb : 1 ≤ b)
+private theorem mixPulsePrice_le {T a c σ₀ : ℝ} (n : ℕ) (hb : 1 ≤ b)
     (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hL : 0 ≤ L) (hT : 0 ≤ T)
-    (hO : O ≤ T * b^(-(3/5:ℝ))) (hσ : σ ≤ 1/2)
-    (hd : a * (3*F * waveMassCost P L * b^(-(11/20:ℝ))) +
-      c * (G * waveMassCost P L * b^(-(1/10:ℝ))) ≤
-        (a*(3*F)+c*G) * waveMassCost P L * b^(-σ)) :
-    mixPulsePrice n b P Q L F G O a c ≤ mixCoefficient n P Q L T (a*(3*F)+c*G) * b^(-σ) := by
+    (hO : O ≤ T * b^(-smallPriorDecay)) (hσ : σ₀ ≤ 1/2)
+    (hσ_prior : σ₀ ≤ smallPriorDecay) (hσ_pair : σ₀ ≤ pairDecay)
+    (hd : a * (3*F * waveMassCost P L * b^(-driftEnergyDecay)) +
+      c * (G * waveMassCost P L * b^(-driftForceDecay)) ≤
+        (a*(3*F)+c*G) * waveMassCost P L * b^(-σ₀)) :
+    mixPulsePrice n b P Q L F G O a c ≤ mixCoefficient n P Q L T (a*(3*F)+c*G) * b^(-σ₀) := by
   have hm := entryMassCost_pos
   have hn := entrySlopeCost_pos
   have hp : 0 ≤ newPairCoefficient P Q L := by
@@ -834,9 +835,9 @@ private theorem mixPulsePrice_le {T a c σ : ℝ} (n : ℕ) (hb : 1 ≤ b)
     positivity
   have hp₀ := (newPairScale_le hb hP hL Q).trans
     (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hb
-      (by linarith : -(17/10:ℝ) ≤ -σ)) hp)
+      (neg_le_neg hσ_pair)) hp)
   have ho := hO.trans (mul_le_mul_of_nonneg_left
-    (Real.rpow_le_rpow_of_exponent_le hb (by linarith : -(3/5:ℝ) ≤ -σ)) hT)
+    (Real.rpow_le_rpow_of_exponent_le hb (neg_le_neg hσ_prior)) hT)
   rw [mixPulsePrice, mixCost]
   conv_rhs =>
     rw [mixCoefficient, mul_assoc (n:ℝ), add_mul, add_mul, add_mul, mul_assoc 18 T,
@@ -849,36 +850,43 @@ private theorem mixPulsePrice_le {T a c σ : ℝ} (n : ℕ) (hb : 1 ≤ b)
 
 theorem mixPulsePrice_bounds {T : ℝ} (n : ℕ) (hb : 1 ≤ b)
     (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hL : 0 ≤ L) (hT : 0 ≤ T)
-    (hO : O ≤ T * b^(-(3/5:ℝ))) (hF : 0 ≤ F) (G : ℝ) :
-    mixPulsePrice n b P Q L F G O 1 0 ≤ mixCoefficient n P Q L T (3*F) * b^(-(1/2:ℝ)) ∧
-    mixPulsePrice n b P Q L F G O 0 1 ≤ mixCoefficient n P Q L T G * b^(-(1/10:ℝ)) := by
+    (hO : O ≤ T * b^(-smallPriorDecay)) (hF : 0 ≤ F) (hG : 0 ≤ G) :
+    mixPulsePrice n b P Q L F G O 1 0 ≤ mixCoefficient n P Q L T (3*F) * b^(-mixStressDecay) ∧
+    mixPulsePrice n b P Q L F G O 0 1 ≤ mixCoefficient n P Q L T G * b^(-mixForceDecay) := by
   have hm : 0 ≤ waveMassCost P L := by
     have := velocityCost_pos
     unfold waveMassCost
     positivity
   constructor
-  · have hd : 1 * (3*F * waveMassCost P L * b^(-(11/20:ℝ))) +
-        0 * (G * waveMassCost P L * b^(-(1/10:ℝ))) ≤
-        (1*(3*F)+0*G) * waveMassCost P L * b^(-(1/2:ℝ)) := by
+  · have hd : 1 * (3*F * waveMassCost P L * b^(-driftEnergyDecay)) +
+        0 * (G * waveMassCost P L * b^(-driftForceDecay)) ≤
+        (1*(3*F)+0*G) * waveMassCost P L * b^(-mixStressDecay) := by
       simp only [one_mul, zero_mul, add_zero]
       exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hb
-        (by norm_num : -(11/20:ℝ) ≤ -(1/2:ℝ))) (by positivity)
+        (neg_le_neg mixStressDecay_le_driftEnergyDecay)) (by positivity)
     simpa only [one_mul, zero_mul, add_zero] using
-      mixPulsePrice_le n hb hP hQ hL hT hO le_rfl hd
-  · simpa only [one_mul, zero_mul, zero_add] using
+      mixPulsePrice_le n hb hP hQ hL hT hO mixStressDecay_le_half
+        mixStressDecay_le_smallPriorDecay mixStressDecay_le_pairDecay hd
+  · have hd : 0 * (3*F * waveMassCost P L * b^(-driftEnergyDecay)) +
+        1 * (G * waveMassCost P L * b^(-driftForceDecay)) ≤
+        (0*(3*F)+1*G) * waveMassCost P L * b^(-mixForceDecay) := by
+      simp only [one_mul, zero_mul, zero_add]
+      exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hb
+        (neg_le_neg mixForceDecay_le_driftForceDecay)) (by positivity)
+    simpa only [one_mul, zero_mul, zero_add] using
       mixPulsePrice_le (F := F) (G := G) (a := 0) (c := 1) n hb hP hQ hL hT hO
-        (by norm_num : (1/10:ℝ) ≤ 1/2) (by simp)
+        mixForceDecay_le_half mixForceDecay_le_smallPriorDecay mixForceDecay_le_pairDecay hd
 
 private theorem mix_residual_bounds {T : ℝ} {R : TensorField} (hl : 0 < l) (hR : SmoothTensor R)
     (n : ℕ) (hb : 1 ≤ b) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hL : 0 ≤ L)
-    (hT : 0 ≤ T) (hO : O ≤ T * b^(-(3/5:ℝ))) (hF : 0 ≤ F)
+    (hT : 0 ≤ T) (hO : O ≤ T * b^(-smallPriorDecay)) (hF : 0 ≤ F) (hG : 0 ≤ G)
     (h : ∀ a ∈ Set.Icc (0:ℝ) 1, ∀ c ∈ Set.Icc (0:ℝ) 1,
       stressWeight l a c R ≤ mixPulsePrice n b P Q L F G O a c) :
     forceNorm (stressResidual l⁻¹ hR) ≤
-      ENNReal.ofReal (mixCoefficient n P Q L T G * b^(-(1/10:ℝ))) ∧
+      ENNReal.ofReal (mixCoefficient n P Q L T G * b^(-mixForceDecay)) ∧
     stressNorm l⁻¹ (stressResidual l⁻¹ hR) ≤
-      ENNReal.ofReal (mixCoefficient n P Q L T (3*F) * b^(-(1/2:ℝ))) := by
-  obtain ⟨hm,hd⟩ := mixPulsePrice_bounds n hb hP hQ hL hT hO hF G
+      ENNReal.ofReal (mixCoefficient n P Q L T (3*F) * b^(-mixStressDecay)) := by
+  obtain ⟨hm,hd⟩ := mixPulsePrice_bounds n hb hP hQ hL hT hO hF hG
   obtain ⟨h₀,h₁⟩ := weighted_residual hl hR h
   exact ⟨h₀.trans (ENNReal.ofReal_le_ofReal hd), h₁.trans (ENNReal.ofReal_le_ofReal hm)⟩
 
@@ -890,13 +898,13 @@ theorem actual_mix_price (hl : 0 < l) (hb : 1 ≤ b)
     (h₂ : ∀ i ∈ I, |A i| * r i ^ 2 ≤ Q * b^(-(1/2:ℝ)))
     (hL : 0 ≤ L) (hlog : ∀ i ∈ I, profileLog (l*r i) ≤ L)
     (hsep : ∀ i ∈ I, ∀ j ∈ I, j ≠ i → l * separation b ≤ flatDist (X i) (X j))
-    (ht : ∀ j ∈ J, 0 < s j ∧ l*s j ≤ 1/100 ∧ s j ≤ b^(-(9/20:ℝ)))
+    (ht : ∀ j ∈ J, 0 < s j ∧ l*s j ≤ 1/100 ∧ s j ≤ b^(-ρ_s))
     (hK' : ∀ j ∈ J, (K' j).rOut ≤ 1) (hη : ∀ j ∈ J, ‖η j‖ = 1)
     (hB : ∀ j ∈ J, |B j| * s j ≤ S j * √b)
     (hL' : ∀ j ∈ J, 0 ≤ L' j ∧ profileLog (l*s j) ≤ L' j)
     (hxy : ∀ i ∈ I, ∀ j ∈ J, l * separation b ≤ flatDist (X i) (Y j))
     (hu : SmoothSlice u) (hu₀ : divergenceX u = 0)
-    (hF : ∀ x, ‖u x‖ ≤ F * b^((19/20:ℝ))) (hG : ∀ x, ‖spatialGradient l⁻¹ u x‖ ≤ G * b^((7/5:ℝ)))
+    (hF : ∀ x, ‖u x‖ ≤ F * b^driftVelExp) (hG : ∀ x, ‖spatialGradient l⁻¹ u x‖ ≤ G * b^driftGradExp)
     (hz : SmoothSlice z) (hz₀ : ∀ x, ‖z x‖ ≤ 1) (hz₁ : ∀ x, ‖spatialGradient l⁻¹ z x‖ ≤ 1) :
     let w := fun i => A i • profile l (r i) (K i) (ξ i) (X i)
     let v := ∑ j ∈ J, B j • profile l (s j) (K' j) (η j) (Y j)
@@ -1261,43 +1269,49 @@ theorem waves_solenoidal (hl : 0 < l) (hr : ∀ i ∈ I, 0 < r i)
     (by nlinarith [mul_pos hl (hr i hi),hs i hi,hK i hi] : l*r i*(K i).rOut < 1/2) _ _ _
 
 private theorem broad_amplitude {a s : ℝ} (hb : 0 < b)
-    (hs : b^(-(9/20:ℝ)) ≤ s) (ha : |a| * s ≤ Z * √b) :
-    |a| ≤ Z * b^((19/20:ℝ)) ∧ |a| / s ≤ Z * b^((7/5:ℝ)) := by
-  have h := (Real.rpow_pos_of_pos hb (-(9/20:ℝ))).trans_le hs
+    (hs : b^(-ρ_s) ≤ s) (ha : |a| * s ≤ Z * √b) :
+    |a| ≤ Z * b^driftVelExp ∧ |a| / s ≤ Z * b^driftGradExp := by
+  have h := (Real.rpow_pos_of_pos hb (-ρ_s)).trans_le hs
   have hZ := nonneg_of_mul_nonneg_left ((mul_nonneg (abs_nonneg a) h.le).trans ha)
     (Real.sqrt_pos.mpr hb)
-  have h₁ : |a| ≤ Z * b^((19/20:ℝ)) := by
+  have h₁ : |a| ≤ Z * b^driftVelExp := by
     rw [← mul_le_mul_iff_left₀ h,mul_assoc]
     refine ha.trans (mul_le_mul_of_nonneg_left ?_ hZ)
     refine le_trans ?_ (mul_le_mul_of_nonneg_left hs (Real.rpow_pos_of_pos hb _).le)
     rw [← Real.rpow_add hb,Real.sqrt_eq_rpow]
-    norm_num
+    apply le_of_eq
+    congr 1
+    unfold driftVelExp
+    ring
   refine ⟨h₁,(div_le_iff₀ h).mpr ?_⟩
   rw [mul_assoc]
   refine h₁.trans (mul_le_mul_of_nonneg_left ?_ hZ)
   refine le_trans ?_ (mul_le_mul_of_nonneg_left hs (Real.rpow_pos_of_pos hb _).le)
   rw [← Real.rpow_add hb]
-  norm_num
+  apply le_of_eq
+  congr 1
+  unfold driftVelExp driftGradExp
+  ring
 
 private theorem broad_wave {s a : ℝ} {η : Vec} {k : Hill.Kernel}
-    (hl : 0 < l) (hb : 0 < b) (hs : b^(-(9/20:ℝ)) ≤ s) (hs' : l*s ≤ 1/100)
+    (hl : 0 < l) (hb : 0 < b) (hs : b^(-ρ_s) ≤ s) (hs' : l*s ≤ 1/100)
     (hk : k.rOut ≤ 1) (hη : ‖η‖ = 1) (ha : |a| * s ≤ Z * √b) (y x : Torus) :
     let u := a • profile l s k η y
-    ‖u x‖ ≤ valueTailCost greenCost * (Z * b^((19/20:ℝ))) ∧
-    ‖spatialGradient l⁻¹ u x‖ ≤ gradientTailCost greenCost * (Z * b^((7/5:ℝ))) := by
+    ‖u x‖ ≤ valueTailCost greenCost * (Z * b^driftVelExp) ∧
+    ‖spatialGradient l⁻¹ u x‖ ≤ gradientTailCost greenCost * (Z * b^driftGradExp) := by
   obtain ⟨h₁,h₂⟩ := wave_top hl ((Real.rpow_pos_of_pos hb _).trans_le hs) hs' hk hη y a x
   obtain ⟨ha₁,ha₂⟩ := broad_amplitude hb hs ha
   exact ⟨h₁.trans (mul_le_mul_of_nonneg_left ha₁ value_cost_pos.le),
     h₂.trans (mul_le_mul_of_nonneg_left ha₂ gradient_cost_pos.le)⟩
 
 theorem broad_sum (hl : 0 < l) (hb : 0 < b)
-    (hr : ∀ i ∈ I, b^(-(9/20:ℝ)) ≤ r i) (hs : ∀ i ∈ I, l*r i ≤ 1/100)
+    (hr : ∀ i ∈ I, b^(-ρ_s) ≤ r i) (hs : ∀ i ∈ I, l*r i ≤ 1/100)
     (hK : ∀ i ∈ I, (K i).rOut ≤ 1) (hξ : ∀ i ∈ I, ‖ξ i‖ = 1)
     (ha : ∀ i ∈ I, |A i| * r i ≤ S i * √b)
     (hz : ∑ i ∈ I, S i ≤ Z) (X : κ → Torus) (x : Torus) :
     let u := ∑ i ∈ I, A i • profile l (r i) (K i) (ξ i) (X i)
-    ‖u x‖ ≤ valueTailCost greenCost * Z * b^((19/20:ℝ)) ∧
-    ‖spatialGradient l⁻¹ u x‖ ≤ gradientTailCost greenCost * Z * b^((7/5:ℝ)) := by
+    ‖u x‖ ≤ valueTailCost greenCost * Z * b^driftVelExp ∧
+    ‖spatialGradient l⁻¹ u x‖ ≤ gradientTailCost greenCost * Z * b^driftGradExp := by
   have hu := smooth_wave_family (a := A) hl
     (fun i hi => (Real.rpow_pos_of_pos hb _).trans_le (hr i hi)) hs hK ξ X
   have h i hi := broad_wave hl hb (hr i hi) (hs i hi) (hK i hi) (hξ i hi) (ha i hi) (X i) x
@@ -1316,15 +1330,16 @@ theorem broad_sum (hl : 0 < l) (hb : 0 < b)
 
 private theorem small_wave_mass {s a L : ℝ} {η : Vec} {k : Hill.Kernel}
     (hl : 0 < l) (hb : 0 < b) (hs : 0 < s) (hs' : l*s ≤ 1/100)
-    (hk : k.rOut ≤ 1) (hη : ‖η‖ = 1) (hs₀ : s ≤ b^(-(9/20:ℝ)))
+    (hk : k.rOut ≤ 1) (hη : ‖η‖ = 1) (hs₀ : s ≤ b^(-ρ_s))
     (ha : |a| * s ≤ Z * √b) (hL : 0 ≤ L) (hj : profileLog (l*s) ≤ L) (y : Torus) :
     let u := a • profile l s k η y
-    (∫ x, ‖u x‖ ∂boxVolume l) ≤ 4*π * velocityCost * (Z * L) * b^(-(2/5:ℝ)) ∧
-    (∫ x, ‖spatialGradient l⁻¹ u x‖ ∂boxVolume l) ≤ profileSlopeCost * Z * b^((1/20:ℝ)) := by
+    (∫ x, ‖u x‖ ∂boxVolume l) ≤ 4*π * velocityCost * (Z * L) * b^(-smallMassDecay) ∧
+    (∫ x, ‖spatialGradient l⁻¹ u x‖ ∂boxVolume l) ≤ profileSlopeCost * Z * b^smallSlopeExp := by
   have hu := velocityCost_pos
   have hg := profileSlopeCost_pos
   obtain ⟨h₃,h₂⟩ := prior_moments hb hs hs₀ ha
-  rw [Real.sqrt_eq_rpow,← Real.rpow_add hb,show (1/2:ℝ) + -(18/20) = -(2/5) by norm_num] at h₃
+  rw [Real.sqrt_eq_rpow,← Real.rpow_add hb,
+    show (1/2:ℝ) + -(2 * ρ_s) = -smallMassDecay by unfold smallMassDecay; ring] at h₃
   intro u
   constructor
   · refine (le_add_of_nonneg_right (integral_nonneg (μ := boxVolume l) (fun x =>
@@ -1345,15 +1360,15 @@ private theorem small_wave_mass {s a L : ℝ} {η : Vec} {k : Hill.Kernel}
 private theorem small_sum (hl : 0 < l) (hb : 0 < b)
     (hr : ∀ i ∈ I, 0 < r i) (hs : ∀ i ∈ I, l*r i ≤ 1/100)
     (hK : ∀ i ∈ I, (K i).rOut ≤ 1) (hξ : ∀ i ∈ I, ‖ξ i‖ = 1)
-    (hs₀ : ∀ i ∈ I, r i ≤ b^(-(9/20:ℝ)))
+    (hs₀ : ∀ i ∈ I, r i ≤ b^(-ρ_s))
     (ha : ∀ i ∈ I, |A i| * r i ≤ S i * √b)
     (hj : ∀ i ∈ I, 0 ≤ J i ∧ profileLog (l*r i) ≤ J i)
     (X : κ → Torus) :
     let u := ∑ i ∈ I, A i • profile l (r i) (K i) (ξ i) (X i)
     (∫ x, ‖u x‖ ∂boxVolume l) ≤
-      4*π * velocityCost * (∑ i ∈ I, S i * J i) * b^(-(2/5:ℝ)) ∧
+      4*π * velocityCost * (∑ i ∈ I, S i * J i) * b^(-smallMassDecay) ∧
     (∫ x, ‖spatialGradient l⁻¹ u x‖ ∂boxVolume l) ≤
-      profileSlopeCost * (∑ i ∈ I, S i) * b^((1/20:ℝ)) := by
+      profileSlopeCost * (∑ i ∈ I, S i) * b^smallSlopeExp := by
   have hu := smooth_wave_family (a := A) hl hr hs hK ξ X
   have h i hi := small_wave_mass hl hb (hr i hi) (hs i hi) (hK i hi) (hξ i hi)
     (hs₀ i hi) (ha i hi) (hj i hi).1 (hj i hi).2 (X i)
@@ -1371,13 +1386,13 @@ private theorem small_sum (hl : 0 < l) (hb : 0 < b)
 theorem small_sum_uniform {L : ℝ} (hl : 0 < l) (hb : 0 < b)
     (hr : ∀ i ∈ I, 0 < r i) (hs : ∀ i ∈ I, l*r i ≤ 1/100)
     (hK : ∀ i ∈ I, (K i).rOut ≤ 1) (hξ : ∀ i ∈ I, ‖ξ i‖ = 1)
-    (hs₀ : ∀ i ∈ I, r i ≤ b^(-(9/20:ℝ)))
+    (hs₀ : ∀ i ∈ I, r i ≤ b^(-ρ_s))
     (ha : ∀ i ∈ I, |A i| * r i ≤ S i * √b)
     (hz : ∑ i ∈ I, S i ≤ Z) (hL : 0 ≤ L) (hj : ∀ i ∈ I, profileLog (l*r i) ≤ L)
     (X : κ → Torus) :
     let u := ∑ i ∈ I, A i • profile l (r i) (K i) (ξ i) (X i)
-    (∫ x, ‖u x‖ ∂boxVolume l) ≤ 4*π * velocityCost * (Z*L) * b^(-(2/5:ℝ)) ∧
-    (∫ x, ‖spatialGradient l⁻¹ u x‖ ∂boxVolume l) ≤ profileSlopeCost * Z * b^((1/20:ℝ)) := by
+    (∫ x, ‖u x‖ ∂boxVolume l) ≤ 4*π * velocityCost * (Z*L) * b^(-smallMassDecay) ∧
+    (∫ x, ‖spatialGradient l⁻¹ u x‖ ∂boxVolume l) ≤ profileSlopeCost * Z * b^smallSlopeExp := by
   obtain ⟨hm,hg⟩ := small_sum (J := fun _ => L) hl hb hr hs hK hξ hs₀ ha
     (fun i hi => ⟨hL,hj i hi⟩) X
   have hv := velocityCost_pos

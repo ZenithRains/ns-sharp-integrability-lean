@@ -203,7 +203,7 @@ variable [Scale.Exponents]
 @[expose] def coarseRadius (B d : ℝ) := B ^ (1 - Scale.α) * d
 
 theorem coarseRadius_ge (hB : 1 ≤ B) (hd : 0 < d) : d ≤ coarseRadius B d :=
-  le_mul_of_one_le_left hd.le (Real.one_le_rpow hB (by linarith [Scale.α_le_two_thirds]))
+  le_mul_of_one_le_left hd.le (Real.one_le_rpow hB (by linarith [Scale.α_lt_one]))
 
 variable {o q : ℤ} {X : ↥(Finset.Ico o q) → Type} [∀ j, Fintype (X j)]
   {P : ∀ j, X j → ℝ} {G : ∀ j, X j → Residual} {v : Velocity} {s : ℤ → ℝ}

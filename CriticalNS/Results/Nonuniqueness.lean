@@ -116,13 +116,13 @@ section Shard_Quantitative
 /-!
 # Parametric Critical Logarithmic Superlevel Rates and Non-Equimeasurable Continuum
 
-Proves that every critical superlevel growth rate `a > 9 √30` on the logarithmic scale
-`W(R) = √(log R · log log R)` is realized by a vorticity-localized weak Navier–Stokes solution
-with prescribed kinetic energy `E(t)` and arbitrary positive localization radius `c √E(t)`.
-Deduces the existence of continuum-many (`|ℝ|`) vorticity-localized weak solutions sharing the same
-kinetic energy whose spatial velocity fields have pairwise distinct distribution functions at every
-positive-energy time (hence are mutually non-equimeasurable under any volume-preserving
-rearrangement of `𝕋³`).
+Proves that every critical superlevel growth rate `a > 3 √91` (`≈ 28.6182`, improving on `9 √30 ≈ 49.295`)
+on the logarithmic scale `W(R) = √(log R · log log R)` is realized by a vorticity-localized weak
+Navier–Stokes solution with prescribed kinetic energy `E(t)` and arbitrary positive localization
+radius `c √E(t)`. Deduces the existence of continuum-many (`|ℝ|`) vorticity-localized weak solutions
+sharing the same kinetic energy whose spatial velocity fields have pairwise distinct distribution
+functions at every positive-energy time (hence are mutually non-equimeasurable under any
+volume-preserving rearrangement of `𝕋³`).
 -/
 
 namespace CriticalNS
@@ -151,7 +151,7 @@ theorem SuperlevelRate.bounds (h : SuperlevelRate E u a) (ha : 0 < a) :
   exact ciSup_le hR
 
 theorem Scheme.Iterates.superlevel_rate [Scale.Exponents] {w : ℕ → Velocity} {c r K : ℝ} {N : ℕ}
-    (hr : 16 < r) (hK : r + 2 < K)
+    (hr : 8 + 4 * Scale.shellExp < r) (hK : r + Scale.shellExp < K)
     (h : Scheme.Iterates (Pace.logarithmic r K hr hK) E c N w) (hN : K ≤ (N : ℝ))
     (hE : LipEnergy E) :
     SuperlevelRate E (limitField w) (Slow.tailCoefficient γ₁ K) := by
@@ -175,52 +175,71 @@ theorem Scheme.Iterates.superlevel_rate [Scale.Exponents] {w : ℕ → Velocity}
   exact ⟨fun _ hH => (hh ha hH).1, fun _ hc => (hh hc (lt_add_one _)).2⟩
 
 /-! **Parametric Critical Superlevel Realization Theorem**:
-every critical logarithmic superlevel rate `a > 9 √30` (`= inf 3 √(K / γ₁)` over the admissible
-exponent cone `1/2 < α ≤ 2/3`, `0 < γ₁ < γ₂`, `3 γ₂ < 1/5`, `γ₁ + 2 γ₂ < 2 α - 1`, `16 < r`,
-`r + 2 < K`) is realized by a vorticity-localized weak Navier–Stokes solution with prescribed
-kinetic energy `E` and localization radius `c √E(t)` around `x₀` for every `c > 0`. -/
+every critical logarithmic superlevel rate `a > 3 √91` (`= inf 3 √(K / γ₁)` over the 6-parameter
+Regime III exponent and radial-shell cone `(α, γ₁, γ₂, σ, ρ_s, shellDecay)` with `γ₁ < 1/7` and
+`K > 13`, attained along `α = 2/3 + γ₂/3`, `σ = 2/9`, `ρ_s = 53/126`, `shellDecay → 0⁺`) is realized
+by a vorticity-localized weak Navier–Stokes solution with prescribed kinetic energy `E` and
+localization radius `c √E(t)` around `x₀` for every `c > 0`. -/
 theorem exists_localized_superlevel_rate (hE : LipEnergy E) (x₀ : Torus)
-    {c : ℝ} (hc : 0 < c) {a : ℝ} (ha : 9 * √30 < a) :
+    {c : ℝ} (hc : 0 < c) {a : ℝ} (ha : 3 * √91 < a) :
     ∃ u : Velocity, Profile E u ∧
       (∀ t, curlSupport (u t) ⊆ closure {x | flatDist x x₀ < c * √(E t)}) ∧
       SuperlevelRate E u a := by
-  have h30_pos : (0 : ℝ) < √30 := Real.sqrt_pos.mpr (by norm_num)
+  have h91_pos : (0 : ℝ) < √91 := Real.sqrt_pos.mpr (by norm_num)
   have ha_pos : 0 < a := lt_trans (by positivity) ha
-  have hsq30 : (9 * √30) ^ 2 = 2430 := by
-    rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 30)]
+  have hsq91 : (3 * √91) ^ 2 = 819 := by
+    rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 91)]
     norm_num
-  have ha_sq : 270 < a ^ 2 / 9 := by
-    have h₁ : (9 * √30) ^ 2 < a ^ 2 := sq_lt_sq' (by linarith) ha
-    linarith [hsq30]
-  have h_lo : 18 / (a ^ 2 / 9) < 1 / 15 := by
+  have ha_sq : 91 < a ^ 2 / 9 := by
+    have h₁ : (3 * √91) ^ 2 < a ^ 2 := sq_lt_sq' (by linarith) ha
+    linarith [hsq91]
+  have h_lo : 13 / (a ^ 2 / 9) < 1 / 7 := by
     rw [div_lt_div_iff₀ (by linarith) (by norm_num)]
     linarith
-  let g₁ : ℝ := (18 / (a ^ 2 / 9) + 1 / 15) / 2
+  let g₁ : ℝ := (13 / (a ^ 2 / 9) + 1 / 7) / 2
   have hg₁_pos : 0 < g₁ := by
-    have : 0 < 18 / (a ^ 2 / 9) := div_pos (by norm_num) (by linarith)
+    have : 0 < 13 / (a ^ 2 / 9) := div_pos (by norm_num) (by linarith)
     unfold g₁; linarith
-  have hg₁_gt : 18 / (a ^ 2 / 9) < g₁ := by unfold g₁; linarith
-  have hg₁_lt : g₁ < 1 / 15 := by unfold g₁; linarith
-  let g₂ : ℝ := (g₁ + 1 / 15) / 2
-  let _ : Scale.Exponents := {
-    α := 2 / 3
-    γ₁ := g₁
-    γ₂ := g₂
-    half_lt_α := by norm_num
-    α_le_two_thirds := by norm_num
-    γ₁_pos := hg₁_pos
-    γ₁_lt_γ₂ := by unfold g₂; linarith
-    three_γ₂_lt := by unfold g₂; linarith
-    cone_lt := by unfold g₂; linarith
-  }
+  have hg₁_gt : 13 / (a ^ 2 / 9) < g₁ := by unfold g₁; linarith
+  have hg₁_lt : g₁ < 1 / 7 := by unfold g₁; linarith
+  let g₂ : ℝ := (g₁ + 1 / 7) / 2
+  have hg₂_gt : g₁ < g₂ := by unfold g₂; linarith
+  have hg₂_lt : g₂ < 1 / 7 := by unfold g₂; linarith
   let K : ℝ := g₁ * (a ^ 2 / 9)
-  have hK18 : 18 < K := by
+  have hK13 : 13 < K := by
     unfold K
     have := (div_lt_iff₀ (by linarith : (0 : ℝ) < a ^ 2 / 9)).mp hg₁_gt
     linarith
-  let r : ℝ := (16 + (K - 2)) / 2
-  have hr : 16 < r := by unfold r; linarith
-  have hK : r + 2 < K := by unfold r; linarith
+  let q : ℝ := min 1 ((K - 13) / 10)
+  have hq_pos : 0 < q := lt_min zero_lt_one (by linarith)
+  have hq_le : q ≤ 1 := min_le_left _ _
+  have hq_K : 13 + 5 * q < K := by
+    have hq' : q ≤ (K - 13) / 10 := min_le_right _ _
+    linarith
+  let _ : Scale.Exponents := {
+    α := 2 / 3 + g₂ / 3
+    γ₁ := g₁
+    γ₂ := g₂
+    σ := 2 / 9
+    ρ_s := 53 / 126
+    shellDecay := q
+    half_lt_α := by linarith
+    α_le_commutator := le_rfl
+    γ₁_pos := hg₁_pos
+    γ₁_lt_γ₂ := hg₂_gt
+    three_γ₂_lt_two_σ := by linarith
+    cone_lt := by linarith
+    σ_lt_half := by norm_num
+    γ₂_add_three_σ_lt := by linarith
+    γ₁_add_two_ρ_s_lt := by linarith
+    quarter_lt_ρ_s := by norm_num
+    shellDecay_pos := hq_pos
+    shellDecay_le_one := hq_le
+  }
+  have hse : Scale.shellExp = 1 + q := rfl
+  let r : ℝ := ((8 + 4 * Scale.shellExp) + (K - Scale.shellExp)) / 2
+  have hr : 8 + 4 * Scale.shellExp < r := by unfold r; rw [hse]; linarith
+  have hK : r + Scale.shellExp < K := by unfold r; rw [hse]; linarith
   have hcoeff : Slow.tailCoefficient γ₁ K = a := by
     change 3 * K / √(g₁ * K) = a
     have hprod : g₁ * K = (g₁ * (a / 3)) ^ 2 := by unfold K; ring
@@ -298,32 +317,32 @@ time are pairwise distinct (hence achieve cardinality at least `Cardinal.continu
 volume-preserving rearrangements of `𝕋³`). -/
 theorem uncountable_non_equimeasurable_solutions (hE : LipEnergy E) (x₀ : Torus)
     {c : ℝ} (hc : 0 < c) :
-    (∃ u : {a : ℝ // 9 * √30 < a} → Velocity,
+    (∃ u : {a : ℝ // 3 * √91 < a} → Velocity,
       (∀ a, Profile E (u a) ∧
         (∀ t, curlSupport (u a t) ⊆ closure {x | flatDist x x₀ < c * √(E t)}) ∧
         SuperlevelRate E (u a) a.1) ∧
       ∀ a₁ a₂, a₁ ≠ a₂ → ∀ t, 0 < E t → superlevel (u a₁ t) ≠ superlevel (u a₂ t)) ∧
     ∀ t, 0 < E t → Cardinal.continuum ≤ Cardinal.mk (localizedDistributions E x₀ c t) := by
-  have h30 : (0 : ℝ) < 9 * √30 := by
-    have : (0 : ℝ) < √30 := Real.sqrt_pos.mpr (by norm_num)
+  have h91 : (0 : ℝ) < 3 * √91 := by
+    have : (0 : ℝ) < √91 := Real.sqrt_pos.mpr (by norm_num)
     positivity
   choose u hu_prof hu_loc hu_rate using
-    fun (a : {a : ℝ // 9 * √30 < a}) => exists_localized_superlevel_rate hE x₀ hc a.2
-  have hne : ∀ a₁ a₂ : {a : ℝ // 9 * √30 < a}, a₁ ≠ a₂ → ∀ t, 0 < E t →
+    fun (a : {a : ℝ // 3 * √91 < a}) => exists_localized_superlevel_rate hE x₀ hc a.2
+  have hne : ∀ a₁ a₂ : {a : ℝ // 3 * √91 < a}, a₁ ≠ a₂ → ∀ t, 0 < E t →
       superlevel (u a₁ t) ≠ superlevel (u a₂ t) := by
     intro a₁ a₂ h12 t ht
     rcases lt_trichotomy a₁.1 a₂.1 with hlt | heq | hgt
-    · exact (hu_rate a₁).ne_superlevel (hu_rate a₂) hlt (le_trans h30.le a₁.2.le) ht
+    · exact (hu_rate a₁).ne_superlevel (hu_rate a₂) hlt (le_trans h91.le a₁.2.le) ht
     · exact (h12 (Subtype.ext heq)).elim
-    · exact ((hu_rate a₂).ne_superlevel (hu_rate a₁) hgt (le_trans h30.le a₂.2.le) ht).symm
+    · exact ((hu_rate a₂).ne_superlevel (hu_rate a₁) hgt (le_trans h91.le a₂.2.le) ht).symm
   refine ⟨⟨u, fun a => ⟨hu_prof a, hu_loc a, hu_rate a⟩, hne⟩, fun t ht => ?_⟩
-  let lo : ℝ := 10 * √30
-  let hi : ℝ := 11 * √30
-  have hlo_gt : 9 * √30 < lo := by
-    have : (0 : ℝ) < √30 := Real.sqrt_pos.mpr (by norm_num)
+  let lo : ℝ := 4 * √91
+  let hi : ℝ := 5 * √91
+  have hlo_gt : 3 * √91 < lo := by
+    have : (0 : ℝ) < √91 := Real.sqrt_pos.mpr (by norm_num)
     unfold lo; linarith
   have hlo_lt_hi : lo < hi := by
-    have : (0 : ℝ) < √30 := Real.sqrt_pos.mpr (by norm_num)
+    have : (0 : ℝ) < √91 := Real.sqrt_pos.mpr (by norm_num)
     unfold lo hi; linarith
   let emb : ↥(Icc lo hi) → ↥(localizedDistributions E x₀ c t) := fun x =>
     ⟨superlevel (u ⟨x.1, lt_of_lt_of_le hlo_gt x.2.1⟩ t),
@@ -332,7 +351,7 @@ theorem uncountable_non_equimeasurable_solutions (hE : LipEnergy E) (x₀ : Toru
   have hinj : Function.Injective emb := by
     intro x y hxy
     by_contra hxy_ne
-    have hsub : (⟨x.1, lt_of_lt_of_le hlo_gt x.2.1⟩ : {a : ℝ // 9 * √30 < a}) ≠
+    have hsub : (⟨x.1, lt_of_lt_of_le hlo_gt x.2.1⟩ : {a : ℝ // 3 * √91 < a}) ≠
         ⟨y.1, lt_of_lt_of_le hlo_gt y.2.1⟩ := fun h =>
       hxy_ne (Subtype.ext (show x.1 = y.1 from congrArg (·.1) h))
     exact hne _ _ hsub t ht (congrArg Subtype.val hxy)
@@ -343,8 +362,8 @@ theorem uncountable_non_equimeasurable_solutions (hE : LipEnergy E) (x₀ : Toru
 theorem localized_with_superlevel_rate (hE : LipEnergy E) (x₀ : Torus) {c : ℝ} (hc : 0 < c) :
     ∃ u : Velocity, Profile E u ∧
       (∀ t, curlSupport (u t) ⊆ closure {x | flatDist x x₀ < c * √(E t)}) ∧
-      SuperlevelRate E u (10 * √30) := by
-  have : (0 : ℝ) < √30 := Real.sqrt_pos.mpr (by norm_num)
+      SuperlevelRate E u (4 * √91) := by
+  have : (0 : ℝ) < √91 := Real.sqrt_pos.mpr (by norm_num)
   exact exists_localized_superlevel_rate hE x₀ hc (by linarith)
 
 /-- Quantitative near-weak-`L³` two-sided superlevel bounds for smooth prescribed energy. -/
@@ -356,10 +375,10 @@ theorem exists_quantitative_superlevel_bounds (E : ℝ → ℝ) (he : ∀ t, 0 �
       ∀ t, 0 < E t → ∃ r : ℕ → ℝ, Tendsto r atTop atTop ∧ ∀ j : ℕ, 0 < r j ∧
         Real.exp (c * logWeight (r j)) ≤ (r j) ^ 3 * superlevel (u t) (r j) := by
   obtain ⟨u, hu, _, hr⟩ := localized_with_superlevel_rate (.of_smooth he hs hc) 0 zero_lt_one
-  have h30 : (0 : ℝ) < 10 * √30 := by
-    have : (0 : ℝ) < √30 := Real.sqrt_pos.mpr (by norm_num)
+  have h91 : (0 : ℝ) < 4 * √91 := by
+    have : (0 : ℝ) < √91 := Real.sqrt_pos.mpr (by norm_num)
     positivity
-  exact ⟨u, hu, hr.bounds h30⟩
+  exact ⟨u, hu, hr.bounds h91⟩
 
 end CriticalNS
 

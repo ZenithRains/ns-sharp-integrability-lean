@@ -339,21 +339,24 @@ private theorem new_pair (hl : 0 < l) (hb : 0 < b) (hd : 0 < d) (hsep : l*d ≤ 
   exact pair_integral hf hg hl hb hd (mul_nonneg farValueCost_pos.le hP)
     (mul_nonneg farFirstCost_pos.le hP) hsep hf₀ hg₀ hf₁ hg₁ hfM hgM hfN hgN
 
+section
+variable [CriticalNS.Scale.Exponents]
+
 theorem newPairScale_le (hb : 1 ≤ b) (hP : 0 ≤ P) (hL : 0 ≤ L) (Q : ℝ) :
     newPairScale b (separation b) P Q L ≤
       (2*(farValueCost*P)*(entryMassCost*L*P) +
         2*(farFirstCost*P)*(entryMassCost*L*P) +
-        2*(farValueCost*P)*(entrySlopeCost*Q)) * b^(-(17/10:ℝ)) := by
+        2*(farValueCost*P)*(entrySlopeCost*Q)) * b^(-pairDecay) := by
   have hf := farValueCost_pos
   have hg := farFirstCost_pos
   have hm := entryMassCost_pos
   exact pairScale_le hb (by positivity) (by positivity)
 
 /-- Scale conversion of the prior pulse is already absorbed into the amplitude B and radius s. -/
-theorem prior_moments (hb : 0 < b) (hs : 0 < s) (hs₀ : s ≤ b^(-(9/20:ℝ)))
+theorem prior_moments (hb : 0 < b) (hs : 0 < s) (hs₀ : s ≤ b^(-ρ_s))
     (hB : |B| * s ≤ S * √b) :
-    |B| * s^3 ≤ S * (√b * b^(-(18/20:ℝ))) ∧
-    |B| * s^2 ≤ S * b^((1/20:ℝ)) := by
+    |B| * s^3 ≤ S * (√b * b^(-(2 * ρ_s))) ∧
+    |B| * s^2 ≤ S * b^smallSlopeExp := by
   have hS := nonneg_of_mul_nonneg_left ((mul_nonneg (abs_nonneg B) hs.le).trans hB)
     (Real.sqrt_pos.mpr hb)
   constructor
@@ -361,31 +364,35 @@ theorem prior_moments (hb : 0 < b) (hs : 0 < s) (hs₀ : s ≤ b^(-(9/20:ℝ)))
     refine mul_le_mul hB ?_ (sq_nonneg _) (by positivity)
     refine (pow_le_pow_left₀ hs.le hs₀ 2).trans_eq ?_
     rw [← Real.rpow_mul_natCast hb.le]
-    norm_num
+    congr 2
+    push_cast
+    ring
   · rw [pow_two, ← mul_assoc]
     refine (mul_le_mul hB hs₀ hs.le (by positivity)).trans_eq ?_
     rw [mul_assoc, Real.sqrt_eq_rpow, ← Real.rpow_add hb]
-    norm_num
+    unfold smallSlopeExp
+    ring
 
 private theorem prior_entry_bounds (hl : 0 < l) (hb : 0 < b)
     (hs : 0 < s) (hs' : l*s ≤ 1/100) (hK : K.rOut ≤ 1) (hη : ‖η‖ = 1)
-    (hs₀ : s ≤ b^(-(9/20:ℝ))) (hB : |B| * s ≤ S * √b)
+    (hs₀ : s ≤ b^(-ρ_s)) (hB : |B| * s ≤ S * √b)
     (hJ : 0 ≤ J) (hlog : profileLog (l*s) ≤ J)
     (hsep : l * separation b ≤ flatDist x y) (j i : Axis) :
     let u := entry l s K η y B i
     SmoothScalar u ∧
-    NearBound u x l (separation b) (farValueCost * S * b^(-(1/10:ℝ))) ∧
-    NearBound (spatialD l j u) x l (separation b) (farFirstCost * S) ∧
-    mass (boxVolume l) u ≤ entryMassCost * J * S * b^(-(2/5:ℝ)) ∧
-    mass (boxVolume l) (spatialD l j u) ≤ entrySlopeCost * S * b^((1/20:ℝ)) := by
+    NearBound u x l (separation b) (farValueCost * S * b^smallCoreExp) ∧
+    NearBound (spatialD l j u) x l (separation b) (farFirstCost * S * b^smallCoreGradExp) ∧
+    mass (boxVolume l) u ≤ entryMassCost * J * S * b^(-smallMassDecay) ∧
+    mass (boxVolume l) (spatialD l j u) ≤ entrySlopeCost * S * b^smallSlopeExp := by
   obtain ⟨h₃,h₂⟩ := prior_moments hb hs hs₀ hB
   obtain ⟨hu, hf, hg, hm, hn⟩ :=
     entry_bounds hl hs hs' hK hη (separation_pos hb) h₃ h₂ hJ hlog y j i
-  have hd : √b * b^(-(18/20:ℝ)) = b^(-(2/5:ℝ)) := by
+  have hd : √b * b^(-(2 * ρ_s)) = b^(-smallMassDecay) := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_add hb]
-    norm_num
+    unfold smallMassDecay
+    ring
   rw [← mul_assoc, mul_div_assoc, (prior_core_near hb).1] at hf
-  rw [← mul_assoc, mul_div_assoc, (prior_core_near hb).2, mul_one] at hg
+  rw [← mul_assoc, mul_div_assoc, (prior_core_near hb).2] at hg
   rw [hd, ← mul_assoc] at hm
   rw [← mul_assoc] at hn
   exact ⟨hu, near_of_separated hl hsep hf, near_of_separated hl hsep hg, hm, hn⟩
@@ -398,7 +405,7 @@ private theorem prior_pair (hl : 0 < l) (hb : 0 < b) (hsep : l * separation b �
     (hr : 0 < r) (hr' : l*r ≤ 1/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1)
     (hs : 0 < s) (hs' : l*s ≤ 1/100) (hK' : K'.rOut ≤ 1) (hη : ‖η‖ = 1)
     (hA₃ : |A| * r^3 ≤ P * τ b) (hA₂ : |A| * r^2 ≤ Q * b^(-(1/2:ℝ)))
-    (hs₀ : s ≤ b^(-(9/20:ℝ))) (hB : |B| * s ≤ S * √b)
+    (hs₀ : s ≤ b^(-ρ_s)) (hB : |B| * s ≤ S * √b)
     (hL : 0 ≤ L) (ha : profileLog (l*r) ≤ L) (hJ : 0 ≤ J) (hc : profileLog (l*s) ≤ J)
     (i k j : Axis) :
     let w := entry l r K ξ x A i
@@ -424,13 +431,15 @@ theorem priorPairScale_le (hb : 1 ≤ b) (hS : 0 ≤ S) (hJ : 0 ≤ J)
       (farValueCost*S*(entryMassCost*L*P) + farValueCost*P*(entryMassCost*J*S) +
         ((farFirstCost*S*(entryMassCost*L*P) + farValueCost*P*(entrySlopeCost*S)) +
         (farValueCost*S*(entrySlopeCost*Q) + farFirstCost*P*(entryMassCost*J*S)))) *
-        b^(-(3/5:ℝ)) := by
+        b^(-smallPriorDecay) := by
   have hf := farValueCost_pos
   have hg := farFirstCost_pos
   have hm := entryMassCost_pos
   have hn := entrySlopeCost_pos
   exact priorScale_le hb (by positivity) (by positivity) (by positivity)
     (by positivity) (by positivity) (by positivity) (by positivity)
+
+end
 
 private theorem correction_pair {u : Torus → ℝ} (hl : 0 < l) (hb : 1 ≤ b)
     (hr : 0 < r) (hr' : l*r ≤ 1/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1)
@@ -822,7 +831,7 @@ theorem prior_products (hl : 0 < l) (hb : 0 < b) (hsep : l * separation b ≤ fl
     (hr : 0 < r) (hr' : l*r ≤ 1/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1)
     (hs : 0 < s) (hs' : l*s ≤ 1/100) (hK' : K'.rOut ≤ 1) (hη : ‖η‖ = 1)
     (hA₃ : |A| * r^3 ≤ P * τ b) (hA₂ : |A| * r^2 ≤ Q * b^(-(1/2:ℝ)))
-    (hs₀ : s ≤ b^(-(9/20:ℝ))) (hB : |B| * s ≤ S * √b)
+    (hs₀ : s ≤ b^(-ρ_s)) (hB : |B| * s ≤ S * √b)
     (hL : 0 ≤ L) (ha : profileLog (l*r) ≤ L) (hJ : 0 ≤ J) (hc : profileLog (l*s) ≤ J) :
     EntryProducts l (B • profile l s K' η y) (A • profile l r K ξ x) (priorPairScale b S J P Q L) :=
   fun k i j => prior_pair hl hb hsep hr hr' hK hξ hs hs' hK' hη
@@ -1178,13 +1187,13 @@ theorem wave_drift {L : ℝ} (hl : 0 < l) (hr : 0 < r) (hr' : l*r ≤ 1/100)
     (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1) (hb : 0 < b) (h₃ : |A| * r^3 ≤ P * τ b)
     (hL : 0 ≤ L) (hlog : profileLog (l*r) ≤ L)
     (hu : SmoothSlice u) (hu₀ : divergenceX u = 0)
-    (hF : ∀ x, ‖u x‖ ≤ F * b^((19/20:ℝ)))
-    (hG : ∀ x, ‖spatialGradient l⁻¹ u x‖ ≤ G * b^((7/5:ℝ))) (y : Torus) :
+    (hF : ∀ x, ‖u x‖ ≤ F * b^driftVelExp)
+    (hG : ∀ x, ‖spatialGradient l⁻¹ u x‖ ≤ G * b^driftGradExp) (y : Torus) :
     let v := A • profile l r K ξ y
     let T := driftStress y u v
-    tensorMass (boxVolume l) T ≤ 3*F * waveMassCost P L * b^(-(11/20:ℝ)) ∧
-    physicalL1 l⁻¹ (physicalDiv l⁻¹ T) ≤ G * waveMassCost P L * b^(-(1/10:ℝ)) ∧
-    |∫ x, ⟪u x,v x⟫ ∂boxVolume l| ≤ F * waveMassCost P L * b^(-(11/20:ℝ)) := by
+    tensorMass (boxVolume l) T ≤ 3*F * waveMassCost P L * b^(-driftEnergyDecay) ∧
+    physicalL1 l⁻¹ (physicalDiv l⁻¹ T) ≤ G * waveMassCost P L * b^(-driftForceDecay) ∧
+    |∫ x, ⟪u x,v x⟫ ∂boxVolume l| ≤ F * waveMassCost P L * b^(-driftEnergyDecay) := by
   intro v T
   have ha := mul_pos hl hr
   have hk : l*r*K.rOut < 1/2 := by nlinarith
@@ -1350,7 +1359,7 @@ theorem new_pair_energy (hl : 0 < l) (hb : 0 < b) (hr : 0 < r)
     (hsep : l * separation b ≤ flatDist x y)
     (hA : |A| * r^3 ≤ P * τ b) (hB : |B| * s^3 ≤ Q * τ b) :
     |∫ t, ⟪(B • profile l s K' η y) t, (A • profile l r K ξ x) t⟫ ∂boxVolume l| ≤
-      crossValueCost * P * Q * b^(-(27/10:ℝ)) := by
+      crossValueCost * P * Q * b^(-pairValueDecay) := by
   have hd := separation_pos hb
   have hP := nonneg_of_mul_nonneg_left ((show 0 ≤ |A| * r^3 by positivity).trans hA) (τ_pos hb)
   have hc := crossValueCost_pos
@@ -1367,9 +1376,9 @@ private theorem prior_pair_energy (hl : 0 < l) (hb : 0 < b) (hr : 0 < r)
     (hs : 0 < s) (hs' : l*s ≤ 1/100) (hK' : K'.rOut ≤ 1) (hη : ‖η‖ = 1)
     (hcore : r*(1+K.rOut) ≤ separation b/2)
     (hsep : l * separation b ≤ flatDist x y)
-    (hA : |A| * r^3 ≤ P * τ b) (hs₀ : s ≤ b^(-(9/20:ℝ))) (hB : |B| * s ≤ Q * √b) :
+    (hA : |A| * r^3 ≤ P * τ b) (hs₀ : s ≤ b^(-ρ_s)) (hB : |B| * s ≤ Q * √b) :
     |∫ t, ⟪(B • profile l s K' η y) t, (A • profile l r K ξ x) t⟫ ∂boxVolume l| ≤
-      crossValueCost * P * Q * b^(-(8/5:ℝ)) := by
+      crossValueCost * P * Q * b^(-smallPriorVelDecay) := by
   have hd := separation_pos hb
   have hP := nonneg_of_mul_nonneg_left ((show 0 ≤ |A| * r^3 by positivity).trans hA) (τ_pos hb)
   have hc := crossValueCost_pos
@@ -1384,9 +1393,9 @@ private theorem prior_pair_energy (hl : 0 < l) (hb : 0 < b) (hr : 0 < r)
 private theorem broad_pair_energy (hl : 0 < l) (hb : 0 < b) (hr : 0 < r)
     (hk : l*r*(1+K.rOut) < 1/2) (hξ : ‖ξ‖ = 1)
     (hu : SmoothSlice u) (hum : (∫ t, u t ∂dx) = 0) (hud : divergenceX u = 0)
-    (hF : ∀ t, ‖u t‖ ≤ F * b^((19/20:ℝ))) (hA : |A| * r^3 ≤ P * τ b) (x : Torus) :
+    (hF : ∀ t, ‖u t‖ ≤ F * b^driftVelExp) (hA : |A| * r^3 ≤ P * τ b) (x : Torus) :
     |∫ t, ⟪u t, (A • profile l r K ξ x) t⟫ ∂boxVolume l| ≤
-      2*π * P * F * b^(-(11/20:ℝ)) := by
+      2*π * P * F * b^(-driftEnergyDecay) := by
   have hF₀ := (norm_nonneg _).trans (hF 0)
   refine (local_pair_bound hl hr hk hξ hu hum hud (fun t _ => hF t) A).trans ?_
   refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hA

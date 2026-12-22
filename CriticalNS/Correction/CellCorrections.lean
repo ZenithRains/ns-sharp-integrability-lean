@@ -537,7 +537,7 @@ private theorem shortTransportRate_public (hB : 1 ≤ B) (hU : 0 ≤ U) :
       shortConstant U * (16 * (3 / π) ^ 3 + 1) * B ^ (-(2 - Scale.α)) := by
   have hb := zero_lt_one.trans_le hB
   have h₁ := Real.rpow_le_one_of_one_le_of_nonpos hB
-    (by linarith [Scale.α_le_two_thirds] : -(1 - Scale.α) ≤ 0)
+    (by linarith [Scale.α_lt_one] : -(1 - Scale.α) ≤ 0)
   have h₂ : (B ^ 2)⁻¹ ≤ B ^ (-(2 - Scale.α)) := by
     rw [← Real.rpow_ofNat, ← Real.rpow_neg hb.le]
     exact Real.rpow_le_rpow_of_exponent_le hB (by push_cast; linarith [Scale.half_lt_α])
@@ -571,7 +571,7 @@ private theorem errorEnvelope_bound (hB : 1 ≤ B) (hU : 0 ≤ U) (hH : 0 ≤ H)
   rw [mul_assoc (shortConstant U * _), ← Real.rpow_add hB', ← Real.rpow_add hB',
     ← Real.rpow_add hB']
   exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hB
-    (by unfold Scale.commutatorDecay; linarith [Scale.α_le_two_thirds, Scale.γ₂_lt_one_fifteenth]))
+    (by unfold Scale.commutatorDecay; linarith [Scale.α_lt_one, Scale.γ₂_lt_quarter]))
     (by positivity)
 
 private theorem errorEnvelope_public (hB : 1 ≤ B) (hU : 0 ≤ U) (hH : 0 ≤ H)

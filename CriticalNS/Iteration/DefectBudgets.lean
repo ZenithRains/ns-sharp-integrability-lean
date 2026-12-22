@@ -833,7 +833,7 @@ private theorem bandStress_margin (hb : 1 ≤ b) (hρ : 0 ≤ ρ) (hp : 0 ≤ P)
   have hv := fineValue_nonneg
   have hs := fineSlope_nonneg
   have he : b ^ (-Scale.commutatorDecay) ≤ b ^ (-Scale.stressDecay) :=
-    Real.rpow_le_rpow_of_exponent_le hb (neg_le_neg Scale.stressDecay_lt_commutatorDecay.le)
+    Real.rpow_le_rpow_of_exponent_le hb (neg_le_neg Scale.stressDecay_le_commutatorDecay)
   have h : √2 * J + 2 * curlPrice ρ P Q + 2 * fineValue * P ≤ publicBandConstant ρ P Q J := by
     have heq : publicBandConstant ρ P Q J = (√2 * J + 2 * curlPrice ρ P Q + 2 * fineValue * P) +
         (J + (2+√2) * curlPrice ρ P Q + (2 * fineValue + fineSlope)*P) := by
@@ -1017,12 +1017,13 @@ private theorem gated_total_polynomial (hN : 2 ≤ N)
   exact ⟨add_le_add hf hF,add_le_add hs hS⟩
 
 @[expose] def projectedProduct (A X Y : ℝ) :=
-  (loczPeakBase * A * 20^3 * X) * (loczMassBase * A * 20^3 * Y)
+  (loczPeakBase * A * Scale.refLayerScale^3 * X) * (loczMassBase * A * Scale.refLayerScale^3 * Y)
 
 private theorem projectedProduct_nonneg (hA : 0 ≤ A) (hX : 0 ≤ X) (hY : 0 ≤ Y) :
     0 ≤ projectedProduct A X Y := by
   have ht := loczPeakBase_nonneg
   have hm := loczMassBase_nonneg
+  have hrs := Scale.refLayerScale_pos
   unfold projectedProduct
   positivity
 
@@ -1035,6 +1036,7 @@ private theorem projected_product_polynomial (hN : 2 ≤ N) (hℓ : 0 < ℓ) (h�
   have h₀ := layerCutCost_nonneg n (by norm_num : (13:ℝ) < 17)
   have ht := loczPeakBase_nonneg
   have hm := loczMassBase_nonneg
+  have hrs := Scale.refLayerScale_pos
   have hx := m_nonneg N n
   have hh := (loczPeakCost_scale hN hℓ hℓD hdepth hp).trans
     (mul_le_mul_of_nonneg_left hP (by positivity))

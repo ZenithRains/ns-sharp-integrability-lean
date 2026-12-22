@@ -26,7 +26,8 @@ section Shard_RateScale
 Defines the abstract `ScaleRegime N` structure encapsulating the 8 core algebraic, monotonic, and
 summability axioms shared by rapid cubic growth (`ScaleRegime.cubic`, `B_n = exp(m_n³)`) and
 parametric slow polynomial growth (`ScaleRegime.logarithmic`, `B_n = m_n^{K m_n}`, `ρ_n = m_n^{-r}`
-for `16 < r` and `r + 2 < K`). All regime-generic step calculus (`RateGrowth`, `RateUnits`,
+for `8 + 4 * shellExp < r` and `r + shellExp < K`, allowing `r → 12⁺` and `K → 13⁺` as
+`shellDecay → 0⁺`). All regime-generic step calculus (`RateGrowth`, `RateUnits`,
 `RatePeaks`, `RateSeries`) factors cleanly through `ScaleRegime`.
 -/
 
@@ -86,8 +87,8 @@ theorem B_mul_L (d g : ℝ) (n : ℕ) : R.B n * R.L d g n = R.δ d g n :=
   δ_succ := fun d g n => Scale.δ_succ d g N n
   log_domain_le := fun _ _ _ => le_rfl
 
-/-- Slow logarithmic regime `B_n = m_n^{K m_n}`, `ρ_n = m_n^{-r}` at `N ≥ K > 18`, `r > 0`. -/
-@[expose] def logarithmic {r K : ℝ} (hr : 0 < r) (hK : 18 < K) {N : ℕ} (hN : K ≤ (N : ℝ)) :
+/-- Slow logarithmic regime `B_n = m_n^{K m_n}`, `ρ_n = m_n^{-r}` at `N ≥ K > 13`, `r > 0`. -/
+@[expose] def logarithmic {r K : ℝ} (hr : 0 < r) (hK : 13 < K) {N : ℕ} (hN : K ≤ (N : ℝ)) :
     ScaleRegime N :=
   have hK₀ : 0 < K := lt_trans (by norm_num) hK
   have h₁ : 1 ≤ N := by
@@ -122,12 +123,15 @@ theorem B_mul_L (d g : ℝ) (n : ℕ) : R.B n * R.L d g n = R.δ d g n :=
 
 end ScaleRegime
 
-/-- Stage-frequency schedule selector: standard cubic growth or parametric logarithmic growth. -/
-inductive Pace where
+/-- Stage-frequency schedule selector: standard cubic growth or parametric logarithmic growth
+coupled to the active radial shell exponent `Scale.shellExp ∈ (1, 2]`. -/
+inductive Pace [Scale.Exponents] where
   | cubic : Pace
-  | logarithmic (r K : ℝ) (hr : 16 < r) (hK : r + 2 < K) : Pace
+  | logarithmic (r K : ℝ) (hr : 8 + 4 * Scale.shellExp < r) (hK : r + Scale.shellExp < K) : Pace
 
 namespace Pace
+
+variable [Scale.Exponents]
 
 @[expose, simp] def isLog : Pace → Bool
   | cubic => false
@@ -141,22 +145,25 @@ namespace Pace
   | cubic => 28
   | logarithmic _ K _ _ => K
 
-theorem r_gt (pace : Pace) : 16 < pace.r := by
+theorem r_gt (pace : Pace) : 8 + 4 * Scale.shellExp < pace.r := by
   cases pace with
-  | cubic => norm_num [r]
+  | cubic => simp only [r]; linarith [Scale.shellExp_le_two]
   | logarithmic _ _ hr _ => exact hr
 
-theorem K_gt (pace : Pace) : pace.r + 2 < pace.K := by
+theorem K_gt (pace : Pace) : pace.r + Scale.shellExp < pace.K := by
   cases pace with
-  | cubic => norm_num [r, K]
+  | cubic => simp only [r, K]; linarith [Scale.shellExp_le_two]
   | logarithmic _ _ _ hK => exact hK
 
-theorem r_pos (pace : Pace) : 0 < pace.r := lt_trans (by norm_num) pace.r_gt
+theorem r_gt_12 (pace : Pace) : 12 < pace.r := by
+  linarith [pace.r_gt, Scale.one_lt_shellExp]
 
-theorem K_gt_18 (pace : Pace) : 18 < pace.K := by
-  linarith [pace.r_gt, pace.K_gt]
+theorem r_pos (pace : Pace) : 0 < pace.r := lt_trans (by norm_num) pace.r_gt_12
 
-theorem K_pos (pace : Pace) : 0 < pace.K := lt_trans (by norm_num) pace.K_gt_18
+theorem K_gt_13 (pace : Pace) : 13 < pace.K := by
+  linarith [pace.r_gt_12, pace.K_gt, Scale.one_lt_shellExp]
+
+theorem K_pos (pace : Pace) : 0 < pace.K := lt_trans (by norm_num) pace.K_gt_13
 
 variable (pace : Pace) {N n : ℕ} {d g : ℝ}
 
@@ -166,12 +173,12 @@ open Classical in
 instance (N : ℕ) : Decidable (pace.slow N) := inferInstance
 
 theorem slow_start (h : pace.slow N) : 1 ≤ N := by
-  have h₁ : (1 : ℝ) < (N : ℝ) := lt_of_lt_of_le (lt_trans (by norm_num) pace.K_gt_18) h.2
+  have h₁ : (1 : ℝ) < (N : ℝ) := lt_of_lt_of_le (lt_trans (by norm_num) pace.K_gt_13) h.2
   exact_mod_cast h₁.le
 
 /-- Canonical `ScaleRegime N` realization associated to `pace` at base index `N`. -/
 @[expose] def regime (N : ℕ) : ScaleRegime N :=
-  if h : pace.slow N then ScaleRegime.logarithmic pace.r_pos pace.K_gt_18 h.2
+  if h : pace.slow N then ScaleRegime.logarithmic pace.r_pos pace.K_gt_13 h.2
   else ScaleRegime.cubic N
 
 @[expose] def B (N n : ℕ) := if pace.slow N then Slow.B pace.K N n else Scale.B N n
@@ -349,9 +356,9 @@ meta def evalScaleSpacing : PositivityExt where eval {u α} _zα pα? e :=
 meta def evalPaceB : PositivityExt where eval {u α} _zα pα? e :=
   match pα? with | none => pure .none | some _ => do
   match u, α, e with
-  | 0, ~q(ℝ), ~q(CriticalNS.Pace.B $p $N $n) =>
+  | 0, ~q(ℝ), ~q(@CriticalNS.Pace.B $inst $p $N $n) =>
     assertInstancesCommute
-    pure (.positive q(CriticalNS.Pace.B_pos $p $N $n))
+    pure (.positive q(@CriticalNS.Pace.B_pos $inst $p $N $n))
   | _, _, _ => throwError "not Pace.B"
 
 /-- `positivity` extension: `Pace.ρ pace N n > 0`. -/
@@ -359,9 +366,9 @@ meta def evalPaceB : PositivityExt where eval {u α} _zα pα? e :=
 meta def evalPaceRho : PositivityExt where eval {u α} _zα pα? e :=
   match pα? with | none => pure .none | some _ => do
   match u, α, e with
-  | 0, ~q(ℝ), ~q(CriticalNS.Pace.ρ $p $N $n) =>
+  | 0, ~q(ℝ), ~q(@CriticalNS.Pace.ρ $inst $p $N $n) =>
     assertInstancesCommute
-    pure (.positive q(CriticalNS.Pace.ρ_pos $p $N $n))
+    pure (.positive q(@CriticalNS.Pace.ρ_pos $inst $p $N $n))
   | _, _, _ => throwError "not Pace.ρ"
 
 /-- `positivity` extension: `Pace.δ pace d g N n > 0` when `d > 0`. -/
@@ -369,11 +376,11 @@ meta def evalPaceRho : PositivityExt where eval {u α} _zα pα? e :=
 meta def evalPaceDelta : PositivityExt where eval {u α} _zα pα? e :=
   match pα? with | none => pure .none | some _ => do
   match u, α, e with
-  | 0, ~q(ℝ), ~q(CriticalNS.Pace.δ $p $d $g $N $n) =>
+  | 0, ~q(ℝ), ~q(@CriticalNS.Pace.δ $inst $p $d $g $N $n) =>
     assertInstancesCommute
     let rd ← core q(inferInstance) (some q(inferInstance)) d
     match rd with
-    | .positive pd => pure (.positive q(CriticalNS.Pace.δ_pos $p $pd $g $N $n))
+    | .positive pd => pure (.positive q(@CriticalNS.Pace.δ_pos $inst $p $d $pd $g $N $n))
     | _ => failure
   | _, _, _ => throwError "not Pace.δ"
 
@@ -382,11 +389,11 @@ meta def evalPaceDelta : PositivityExt where eval {u α} _zα pα? e :=
 meta def evalPaceL : PositivityExt where eval {u α} _zα pα? e :=
   match pα? with | none => pure .none | some _ => do
   match u, α, e with
-  | 0, ~q(ℝ), ~q(CriticalNS.Pace.L $p $d $g $N $n) =>
+  | 0, ~q(ℝ), ~q(@CriticalNS.Pace.L $inst $p $d $g $N $n) =>
     assertInstancesCommute
     let rd ← core q(inferInstance) (some q(inferInstance)) d
     match rd with
-    | .positive pd => pure (.positive q(CriticalNS.Pace.L_pos $p $pd $g $N $n))
+    | .positive pd => pure (.positive q(@CriticalNS.Pace.L_pos $inst $p $d $pd $g $N $n))
     | _ => failure
   | _, _, _ => throwError "not Pace.L"
 
@@ -459,7 +466,7 @@ namespace CriticalNS.Pace
 open Scale Filter
 open scoped Real Topology
 
-variable (pace : Pace) {N n : ℕ} {d g : ℝ}
+variable [Scale.Exponents] (pace : Pace) {N n : ℕ} {d g : ℝ}
 
 theorem slow_large (h : pace.slow N) : pace.K ≤ (N : ℝ) := h.2
 
@@ -521,7 +528,7 @@ open Scale Filter
 open scoped Real Topology NNReal
 
 section
-variable (pace : Pace) {N n : ℕ} {d g : ℝ}
+variable [Scale.Exponents] (pace : Pace) {N n : ℕ} {d g : ℝ}
 
 theorem δ_le_start (hd : 0 < d) (hg : 0 ≤ g) (N n : ℕ) : pace.δ d g N n ≤ d := by
   induction n with
@@ -626,6 +633,8 @@ end
 
 section StepContext
 
+variable [Scale.Exponents]
+
 /-! Bundled single-step physical parameters `(b, a, l, D, q₁, q₂, ρ, m)` at stage `(N, n)`,
 eliminating repetitive multi-line scale-positivity preambles in inductive step proofs. -/
 structure StepContext (pace : Pace) (d g₁ g₂ : ℝ) (N n : ℕ) where
@@ -672,7 +681,7 @@ namespace CriticalNS.Pace
 open Scale Filter
 open scoped Real Topology
 
-variable (pace : Pace) {N n : ℕ} {d g : ℝ} {C : ℝ} {w : ℕ → Velocity}
+variable [Scale.Exponents] (pace : Pace) {N n : ℕ} {d g : ℝ} {C : ℝ} {w : ℕ → Velocity}
 
 open MeasureTheory
 

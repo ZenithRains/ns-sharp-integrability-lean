@@ -721,7 +721,7 @@ open Scale Filter
 open scoped Real Topology
 
 open CriticalNS.Fourier
-variable (pace : Pace) {N n : ℕ} {d g : ℝ} {q : ℝ} {k : ℕ}
+variable [Scale.Exponents] (pace : Pace) {N n : ℕ} {d g : ℝ} {q : ℝ} {k : ℕ}
 
 theorem log_spacing_lower (hd : 0 < d) (hg : 0 ≤ g) (N n : ℕ) :
     2 * Real.log d - 2*g*(P (m N n)-P N) - 4 * m N n ^ 3 ≤
@@ -766,7 +766,7 @@ Because the lower truncation does not affect the time switch, differentiation ex
 
 namespace CriticalNS.Scale
 
-variable (pace : Pace)
+variable [Scale.Exponents] (pace : Pace)
 
 open Set Filter
 open scoped Topology NNReal

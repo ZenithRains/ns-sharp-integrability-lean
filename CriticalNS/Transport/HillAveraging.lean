@@ -679,23 +679,33 @@ open scoped Topology ContDiff
 
 open Scale
 
+section
+variable [Scale.Exponents]
+
 @[expose] def separation (b : ℝ) := b ^ (-separationExp)
 
-variable {b a l r d C A : ℝ}
+variable {b : ℝ}
 
 theorem separation_pos (hb : 0 < b) : 0 < separation b := Real.rpow_pos_of_pos hb _
 
 theorem radius_small (hb : 1 ≤ b) : b⁻¹ ≤ separation b := by
   rw [← Real.rpow_neg_one]
-  exact Real.rpow_le_rpow_of_exponent_le hb (by norm_num)
+  exact Real.rpow_le_rpow_of_exponent_le hb (by unfold separationExp; linarith [Scale.σ_lt_half])
 
-theorem far_exponent (hb : 0 < b) : τ b / separation b ^ 3 = b ^ (-(6/5:ℝ)) := by
+theorem far_exponent (hb : 0 < b) : τ b / separation b ^ 3 = b ^ (-farDecay) := by
   rw [τ_rpow hb, separation, ← Real.rpow_mul_natCast hb.le, ← Real.rpow_sub hb]
-  norm_num
+  congr 1
+  unfold farDecay separationExp
+  push_cast
+  ring
 
 private theorem far_small (hb : 1 ≤ b) : τ b / separation b ^ 3 ≤ 1 := by
   rw [far_exponent (by linarith : 0 < b)]
-  exact η_le_one hb (by norm_num : (0:ℝ) ≤ 6/5)
+  exact η_le_one hb Scale.farDecay_pos.le
+
+end
+
+variable {b a l r d C A : ℝ}
 
 theorem far_of_separated (hl : 0 < l) {x y z : Torus}
     (hsep : l*d ≤ flatDist y z) (hx : flatDist x y ≤ l*d/2) :
@@ -729,7 +739,7 @@ private theorem single_far {s : ℝ} {W : Vec} (hr : 0 < r) (hd : 0 < d) (hc : 0
 variable {ι : Type*} [DecidableEq ι] {I : Finset ι} {i : ι}
     {amps rad : ι → ℝ} {center : ι → Torus} {W : ι → Slice} {x : Torus}
 
-private theorem sum_other (hb : 1 ≤ b) (hl : 0 < l) (hc : 0 ≤ C)
+private theorem sum_other [Scale.Exponents] (hb : 1 ≤ b) (hl : 0 < l) (hc : 0 ≤ C)
     (hcount : I.card ≤ 96) (hamp : ∀ j ∈ I, 0 ≤ amps j ∧ 0 < rad j ∧
       amps j * rad j ^ 3 ≤ C * τ b)
     (hsep : ∀ j ∈ I, j ≠ i → l * separation b ≤ flatDist (center i) (center j))
@@ -768,7 +778,7 @@ theorem inverse_τ_ge (hb : 1 ≤ b) : b ≤ (τ b)⁻¹ := by
   rw [τ, inv_inv]
   exact le_mul_of_one_le_right (by linarith) (Real.one_le_sqrt.mpr hb)
 
-private theorem absorb_others (hb : 1 ≤ b) (ha : 0 < a) (hsize : 2*loss C/a ≤ b)
+private theorem absorb_others [Scale.Exponents] (hb : 1 ≤ b) (ha : 0 < a) (hsize : 2*loss C/a ≤ b)
     (hA : a * (τ b)⁻¹ ≤ A) :
     768 * C^2 * (τ b / separation b ^ 3) + C ≤ A/2 := by
   have h := (div_le_iff₀ ha).mp (hsize.trans (inverse_τ_ge hb))
@@ -778,7 +788,7 @@ private theorem absorb_others (hb : 1 ≤ b) (ha : 0 < a) (hsize : 2*loss C/a �
 @[expose] def packet (b l : ℝ) (I : Finset ι) (amps : ι → ℝ) (W : ι → Slice) (z : Slice) : Slice :=
   fun x => U b l • ((∑ j ∈ I, amps j • W j x) + z x)
 
-theorem packet_lower (hb : 1 ≤ b) (hl : 0 < l) (hc : 0 ≤ C)
+theorem packet_lower [Scale.Exponents] (hb : 1 ≤ b) (hl : 0 < l) (hc : 0 ≤ C)
     (ha : 0 < a) (hsize : 2*loss C/a ≤ b)
     (hcount : I.card ≤ 96) (hamp : ∀ j ∈ I, 0 ≤ amps j ∧ 0 < rad j ∧
       amps j * rad j ^ 3 ≤ C * τ b)
@@ -1019,34 +1029,12 @@ open scoped Topology ContDiff
 
 open Scale
 
-variable {b h : ℝ}
-
 /-! Here β is the time exponent and h is the exponent of the minimal separation between centers. -/
-private theorem pulse_power (hb : 0 < b) (β h : ℝ) (k j : ℕ) :
+private theorem pulse_power {b : ℝ} (hb : 0 < b) (β h : ℝ) (k j : ℕ) :
     (b ^ (-β)) ^ k / (b ^ (-h)) ^ j = b ^ (-(k:ℝ)*β + j*h) := by
   rw [← Real.rpow_mul_natCast hb.le, ← Real.rpow_mul_natCast hb.le, ← Real.rpow_sub hb]
   congr 1
   ring
-
-private theorem far_gradient_exponent (hb : 0 < b) :
-    τ b / separation b ^ 4 = b ^ (-(11/10:ℝ)) := by
-  rw [τ_rpow hb, separation, ← Real.rpow_mul_natCast hb.le, ← Real.rpow_sub hb]
-  norm_num
-
-theorem pair_value_exponent (hb : 0 < b) :
-    τ b ^ 2 / separation b ^ 3 = b ^ (-(27/10:ℝ)) := by
-  rw [τ_rpow hb, separation, pulse_power hb]
-  norm_num
-
-private theorem pair_far_gradient_exponent (hb : 0 < b) :
-    τ b ^ 2 / separation b ^ 4 = b ^ (-(13/5:ℝ)) := by
-  rw [τ_rpow hb, separation, pulse_power hb]
-  norm_num
-
-private theorem pair_integrated_gradient_exponent (hb : 0 < b) :
-    τ b / separation b ^ 3 * b ^ (-(1/2:ℝ)) = b ^ (-(17/10:ℝ)) := by
-  rw [far_exponent hb, ← Real.rpow_add hb]
-  norm_num
 
 /-- Given β and h, necessary and sufficient conditions for all three exponents to
     achieve the target negative power −σ, where L is the L¹ decay exponent of the current step's gradient. -/
@@ -1055,62 +1043,96 @@ private theorem pair_constraints (β h L σ : ℝ) :
     (3*h + σ ≤ 2*β ∧ 4*h + σ ≤ 2*β ∧ 3*h + σ ≤ β + L) := by
   constructor <;> rintro ⟨h₁,h₂,h₃⟩ <;> exact ⟨by linarith, by linarith, by linarith⟩
 
-private theorem pair_margins :
-    (27/10:ℝ) - 1/2 = 11/5 ∧ (13/5:ℝ) - 1/2 = 21/10 ∧
-    (17/10:ℝ) - 1/2 = 6/5 := by norm_num
-
 /-- The three coefficients may separately incorporate powers of m or logarithmic losses. -/
 @[expose] def pairScale (b d X Y Z : ℝ) :=
   X * (τ b^2/d^3) + Y * (τ b^2/d^4) + Z * (τ b/d^3 * b^(-(1/2:ℝ)))
 
+section
+variable [Scale.Exponents] {b : ℝ}
+
+private theorem far_gradient_exponent (hb : 0 < b) :
+    τ b / separation b ^ 4 = b ^ (-farGradDecay) := by
+  rw [τ_rpow hb, separation, ← Real.rpow_mul_natCast hb.le, ← Real.rpow_sub hb]
+  congr 1
+  dsimp only [farGradDecay, separationExp, timeStepExp]
+  push_cast
+  ring
+
+theorem pair_value_exponent (hb : 0 < b) :
+    τ b ^ 2 / separation b ^ 3 = b ^ (-pairValueDecay) := by
+  rw [τ_rpow hb, separation, pulse_power hb]
+  congr 1
+  dsimp only [pairValueDecay, separationExp, timeStepExp]
+  push_cast
+  ring
+
+private theorem pair_far_gradient_exponent (hb : 0 < b) :
+    τ b ^ 2 / separation b ^ 4 = b ^ (-pairFarGradDecay) := by
+  rw [τ_rpow hb, separation, pulse_power hb]
+  congr 1
+  dsimp only [pairFarGradDecay, separationExp, timeStepExp]
+  push_cast
+  ring
+
+private theorem pair_integrated_gradient_exponent (hb : 0 < b) :
+    τ b / separation b ^ 3 * b ^ (-(1/2:ℝ)) = b ^ (-pairDecay) := by
+  rw [far_exponent hb, ← Real.rpow_add hb]
+  congr 1
+  dsimp only [farDecay, pairDecay]
+  ring
+
 private theorem pairScale_exact (hb : 0 < b) (X Y Z : ℝ) :
     pairScale b (separation b) X Y Z =
-      X*b^(-(27/10:ℝ)) + Y*b^(-(13/5:ℝ)) + Z*b^(-(17/10:ℝ)) := by
+      X*b^(-pairValueDecay) + Y*b^(-pairFarGradDecay) + Z*b^(-pairDecay) := by
   rw [pairScale, pair_value_exponent hb, pair_far_gradient_exponent hb,
     pair_integrated_gradient_exponent hb]
 
 theorem pairScale_le (hb : 1 ≤ b) {X Y Z : ℝ} (hx : 0 ≤ X) (hy : 0 ≤ Y) :
-    pairScale b (separation b) X Y Z ≤ (X + Y + Z) * b^(-(17/10:ℝ)) := by
+    pairScale b (separation b) X Y Z ≤ (X + Y + Z) * b^(-pairDecay) := by
   rw [pairScale_exact (by linarith : 0 < b), add_mul, add_mul]
   exact add_le_add (add_le_add
-    (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hb (by norm_num)) hx)
-    (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hb (by norm_num)) hy)) le_rfl
+    (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hb
+      (neg_le_neg Scale.pairDecay_le_pairValueDecay)) hx)
+    (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hb
+      (neg_le_neg Scale.pairDecay_le_pairFarGradDecay)) hy)) le_rfl
 
 private theorem pairScale_gain (hb : 1 ≤ b) {X Y Z : ℝ} (hx : 0 ≤ X) (hy : 0 ≤ Y) :
     pairScale b (separation b) X Y Z ≤
-      (X + Y + Z) * b^(-(1/2:ℝ)) * b^(-(6/5:ℝ)) := by
+      (X + Y + Z) * b^(-(1/2:ℝ)) * b^(-farDecay) := by
   rw [mul_assoc, ← Real.rpow_add (by linarith : 0 < b),
-    show -(1/2:ℝ) + -(6/5:ℝ) = -(17/10:ℝ) by norm_num]
+    show -(1/2:ℝ) + -farDecay = -pairDecay by dsimp only [farDecay, pairDecay]; ring]
   exact pairScale_le hb hx hy
 
 private theorem pair_uniform_loss (hb : 1 ≤ b) {m C k : ℝ} (hm : 0 ≤ m) (hC : 0 ≤ C) :
     C * m^k * (τ b^2/separation b^3 + τ b^2/separation b^4 +
       τ b/separation b^3 * b^(-(1/2:ℝ))) ≤
-    3*C * m^k * b^(-(17/10:ℝ)) := by
+    3*C * m^k * b^(-pairDecay) := by
   have h := pairScale_le (X := 1) (Y := 1) (Z := 1) hb (by norm_num) (by norm_num)
   simp only [pairScale, one_mul] at h
   exact (mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ C * m^k)).trans (le_of_eq (by ring))
 
-
 theorem prior_core_near (hb : 0 < b) :
-    √b * b^(-(18/20:ℝ)) / separation b^3 = b^(-(1/10:ℝ)) ∧
-    √b * b^(-(18/20:ℝ)) / separation b^4 = 1 := by
+    √b * b^(-(2 * ρ_s)) / separation b^3 = b^smallCoreExp ∧
+    √b * b^(-(2 * ρ_s)) / separation b^4 = b^smallCoreGradExp := by
   rw [Real.sqrt_eq_rpow, ← Real.rpow_add hb, separation, ← Real.rpow_mul_natCast hb.le,
     ← Real.rpow_mul_natCast hb.le, ← Real.rpow_sub hb, ← Real.rpow_sub hb]
-  norm_num
+  constructor <;> (congr 1; dsimp only [smallCoreExp, smallCoreGradExp, separationExp]; push_cast; ring)
 
 theorem prior_new_exponents (hb : 0 < b) :
-    b^(-(1/10:ℝ)) * τ b = b^(-(8/5:ℝ)) ∧
-    b^(-(2/5:ℝ)) * (τ b/separation b^3) = b^(-(8/5:ℝ)) ∧
-    b^(-(1/10:ℝ)) * b^(-(1/2:ℝ)) = b^(-(3/5:ℝ)) ∧
-    b^(-(2/5:ℝ)) * (τ b/separation b^4) = b^(-(3/2:ℝ)) ∧
-    1 * τ b = b^(-(3/2:ℝ)) ∧
-    b^((1/20:ℝ)) * (τ b/separation b^3) = b^(-(23/20:ℝ)) := by
+    b^smallCoreExp * τ b = b^(-smallPriorVelDecay) ∧
+    b^(-smallMassDecay) * (τ b/separation b^3) = b^(-smallPriorVelDecay) ∧
+    b^smallCoreExp * b^(-(1/2:ℝ)) = b^(-smallPriorDecay) ∧
+    b^(-smallMassDecay) * (τ b/separation b^4) = b^(-smallPriorGradDecay) ∧
+    b^smallCoreGradExp * τ b = b^(-smallPriorGradDecay) ∧
+    b^smallSlopeExp * (τ b/separation b^3) = b^(-smallPriorSlopeDecay) := by
   rw [far_exponent hb, far_gradient_exponent hb, τ_rpow hb]
-  simp only [← Real.rpow_add hb, one_mul]
-  norm_num
+  simp only [← Real.rpow_add hb]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    (congr 1; dsimp only [smallCoreExp, smallCoreGradExp, smallMassDecay, smallSlopeExp,
+      smallPriorVelDecay, smallPriorDecay, smallPriorGradDecay, smallPriorSlopeDecay,
+      farDecay, farGradDecay, timeStepExp]; ring)
 
-private theorem prior_new_margin : (3/5:ℝ) - 1/2 = 1/10 := by norm_num
+end
 
 
 end CriticalNS.Pulse
@@ -1240,7 +1262,7 @@ theorem farBound_of_decay {r A H : ℝ} {k : ℕ}
       div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hA hc) (by positivity)
     _ = _ := by rw [div_pow, div_div_eq_mul_div]; ring
 
-private theorem pair_integral_at_separation (hf : SmoothScalar f) (hg : SmoothScalar g) (hl : 0 < l)
+private theorem pair_integral_at_separation [Scale.Exponents] (hf : SmoothScalar f) (hg : SmoothScalar g) (hl : 0 < l)
     (hb : 1 ≤ b) (hF : 0 ≤ F) (hG : 0 ≤ G) (hM₀ : 0 ≤ M)
     (hxy : l * separation b ≤ flatDist x y)
     (h₁ : FarBound f x l (separation b) (F * τ b / separation b^3))
@@ -1251,7 +1273,7 @@ private theorem pair_integral_at_separation (hf : SmoothScalar f) (hg : SmoothSc
     (hN : mass μ (spatialD l i f) ≤ N * b^(-(1/2:ℝ)))
     (hN' : mass μ (spatialD l i g) ≤ N * b^(-(1/2:ℝ))) :
     mass μ (f*g) + mass μ (spatialD l i (f*g)) ≤
-      (2*F*M + 2*G*M + 2*F*N) * b^(-(17/10:ℝ)) := by
+      (2*F*M + 2*G*M + 2*F*N) * b^(-pairDecay) := by
   have hb' : 0 < b := by linarith
   exact (pair_integral hf hg hl hb' (separation_pos hb') hF hG hxy h₁ h₂ h₃ h₄
     hM hM' hN hN').trans (pairScale_le hb (by positivity) (by positivity))

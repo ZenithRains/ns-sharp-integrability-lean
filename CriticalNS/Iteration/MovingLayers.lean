@@ -237,7 +237,7 @@ theorem eventual_local_grid (hE : LipEnergy E) (hd : 0 < d) (hc : 0 < c)
           (amplitudePrice C) p hκ' ρ₀ α β v F := by
   obtain ⟨K,hK⟩ := hE.lipschitz
   filter_upwards [eventual_actual_cells (pace := pace) hE hd hc hsmall,pace.eventually_η_small γ₁_pos,
-    pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_fifteenth])] with N hall hs he
+    pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_seventh])] with N hall hs he
   intro n l D hD b a R
   obtain ⟨k,j,hjk,hk,hℓ,hℓ',h₀,h₂,hj,hlaw⟩ := hall n
   refine ⟨k,j,hjk,hk,hℓ,hℓ',h₀,h₂,hj,?_⟩
@@ -327,7 +327,7 @@ theorem pairPrice_public (hb : 1 ≤ b) (hρ : 0 ≤ ρ) (hP : 0 ≤ P)
   rw [bandPairPrice, fineMassPrice, mul_assoc 2 (_ + _), add_mul]
   exact mul_le_mul_of_nonneg_left (add_le_add
     (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hb
-      (neg_le_neg stressDecay_lt_commutatorDecay.le))
+      (neg_le_neg stressDecay_le_commutatorDecay))
       (mul_nonneg hn hc)) le_rfl) zero_le_two
 
 private theorem correctionEnergyPrice_public (hb : 1 ≤ b) (hℓ : b ^ (-γ₂) ≤ ℓ) (hρ : 0 ≤ ρ)
@@ -383,9 +383,9 @@ theorem eventual_grid_energy_budget {p q : ℝ} (hC : 0 ≤ C) (hF : 0 ≤ F)
 
 private theorem eventual_grid_energy_public (hC : 0 ≤ C) (hF : 0 ≤ F) (k k' : ℝ) :
     ∀ᶠ N in atTop, ∀ n : ℕ, C * m N n ^ k * pace.B N n ^ (-forceDecay) +
-      2 * (F * m N n ^ k' * pace.B N n ^ (-(11 / 20 : ℝ))) ≤ η (pace.B N n) γ₁ / 10 :=
+      2 * (F * m N n ^ k' * pace.B N n ^ (-driftEnergyDecay)) ≤ η (pace.B N n) γ₁ / 10 :=
   eventual_grid_energy_budget (pace := pace) hC hF γ₁_lt_forceDecay
-    (by linarith [γ₁_lt_one_fifteenth]) k k'
+    γ₁_lt_driftEnergyDecay k k'
 
 theorem restored_energy_slice (hb : 0 < b) (hl : 0 < l) (u : Slice) :
     (∫ x, ‖(Scale.U b l • u) x‖^2 ∂dx) / (b*l) = physicalEnergy l⁻¹ u := by
@@ -481,7 +481,7 @@ theorem SupportedOptions.gap_step
     (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b) (hK : K.rOut ≤ 1/b^4)
     (hd : ∀ i, b^(-γ₂) ≤ d i)
     (hs : 100*(D*gridRadiusUpper Q) ≤ b^(2-γ₂/3))
-    (hgap : 4*gridRadiusUpper Q ≤ b^(9/10-γ₂/3))
+    (hgap : 4*gridRadiusUpper Q ≤ b^(1-separationExp-γ₂/3))
     (hT : ∀ t, E t ≠ 0 → |t| ≤ T-1) (hη : η b γ₁ ≤ 1/16)
     (he : ∀ s t, |energyAt E b (b*l) s - energyAt E b (b*l) t| ≤ (1/4) * |s-t|)
     (hg : ∀ r, gap (E r) (b*l) (energy v r))
@@ -493,8 +493,8 @@ theorem SupportedOptions.gap_step
     (hsep : GridSeparated l b z X (τ b*s))
     (hF : 0 ≤ F) (hH : 0 ≤ H) (hR : 0 ≤ R)
     (hf : ∀ i ∈ openOrbits b z (τ b*s), ∀ x, flatDist x (scaledWrap l (X i (τ b*s))) ≤
-      l*separation b/2 → ‖(u+y) x‖ ≤ F * b^((19/20:ℝ)) + H * b^(-(1/10:ℝ)) + R)
-    (hbudget : C + 2*(gridEnergyConstant Q D F H R * b^(-(11/20:ℝ))) ≤ η b γ₁ / 10) :
+      l*separation b/2 → ‖(u+y) x‖ ≤ F * b^driftVelExp + H * b^smallCoreExp + R)
+    (hbudget : C + 2*(gridEnergyConstant Q D F H R * b^(-driftEnergyDecay)) ≤ η b γ₁ / 10) :
     let w := gridWave l Q d b (η b γ₁) (energyAt E b (b*l)) (gapAt E v b (b*l)) z K X (τ b*s)
     gap (E (spacing b (b*l)*s)) (b*l*η b γ₁)
       (∫ x, ‖(Scale.U b l • (u+y+w)) x‖^2 ∂dx) := by
@@ -516,7 +516,7 @@ theorem SupportedOptions.gap_step
   have hf' := gridWave_energy_rate (e := energyAt E b (b*l)) (G := gapAt E v b (b*l))
     hb hl hl' hK hg₂ hd hs hgap hp (fun x => (gapAt_mem ha hg x).2.1) hsep
     (hsu.add hsy) (gridEquivariant_add heu hey) (gridSolenoidal_add hsu hsy hdu hdy)
-    hF hH hR hf (by linarith [γ₂_pos, γ₂_lt_one_fifteenth])
+    hF hH hR hf driftEnergyDecay_le_six_sub_γ₂
   dsimp only at hf'
   rw [hn] at hf'
   refine energy_gap_physical hb' hl hp hη (hg (spacing b (b*l)*s)) ho ?_ hsu hsy hw hC hf' hbudget

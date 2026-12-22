@@ -33,20 +33,26 @@ theorem adv_m_ge_one (hN : 2 ≤ N) (n : ℕ) : 1 ≤ m N n := by
   have h : (2:ℝ) ≤ N := by exact_mod_cast hN
   exact le_add_of_le_of_nonneg (by linarith) (Nat.cast_nonneg n)
 
-private theorem inv_zeta_scale (hN : 2 ≤ N) (n : ℕ) : (zeta n)⁻¹ ≤ 80 * m N n ^ 2 := by
-  have h := layerFactor_ref_scale hN n
-  rw [layerFactor,mul_inv] at h
-  norm_num at h
-  linarith
+private theorem inv_zeta_scale (hN : 2 ≤ N) (n : ℕ) : (zeta n)⁻¹ ≤ zetaFactor * m N n ^ 2 := by
+  have h := mul_le_mul_of_nonneg_left (layerFactor_ref_scale hN n) (by norm_num : (0 : ℝ) ≤ 4)
+  rw [layerFactor, show (17 : ℝ) - 13 = 4 by norm_num, mul_inv, ← mul_assoc,
+    mul_inv_cancel₀ (by norm_num), one_mul] at h
+  exact h.trans_eq (by unfold refLayerScale zetaFactor; ring)
 
-@[expose] def advVelocityBase := innerVelocityFactor jetLeading * 80^3
-@[expose] def advGradientBase := innerGradientFactor jetLeading * 80^4
+@[expose] def advVelocityBase := innerVelocityFactor jetLeading * zetaFactor^3
+@[expose] def advGradientBase := innerGradientFactor jetLeading * zetaFactor^4
 
-private theorem advVelocityBase_nonneg : 0 ≤ advVelocityBase :=
-  mul_nonneg (innerVelocityFactor_nonneg jetLeading_nonneg) (by norm_num)
+private theorem advVelocityBase_nonneg : 0 ≤ advVelocityBase := by
+  have hi := innerVelocityFactor_nonneg jetLeading_nonneg
+  have hz := zetaFactor_pos
+  unfold advVelocityBase
+  positivity
 
-private theorem advGradientBase_nonneg : 0 ≤ advGradientBase :=
-  mul_nonneg (innerGradientFactor_nonneg jetLeading_nonneg) (by norm_num)
+private theorem advGradientBase_nonneg : 0 ≤ advGradientBase := by
+  have hi := innerGradientFactor_nonneg jetLeading_nonneg
+  have hz := zetaFactor_pos
+  unfold advGradientBase
+  positivity
 
 private theorem advVelocity_scale (hN : 2 ≤ N) (n : ℕ) :
     advVelocity n ≤ advVelocityBase * m N n ^ 6 := by
@@ -63,39 +69,42 @@ private theorem advGradient_scale (hN : 2 ≤ N) (n : ℕ) :
   ring
 
 @[expose] def advOutsideBase (C : ℝ) :=
-  (profileL2 weight * √80 ^ 3 + gradL2 weight * √80 ^ 5) * √C
+  (profileL2 weight * √zetaFactor ^ 3 + gradL2 weight * √zetaFactor ^ 5) * √C
 
 private theorem advOutsideBase_nonneg (C : ℝ) : 0 ≤ advOutsideBase C := by
   have ha := profileL2_nonneg weight
   have hb := gradL2_nonneg weight
+  have hz := zetaFactor_pos
   unfold advOutsideBase
   positivity
 
 private theorem outerConstant_scale (hN : 2 ≤ N) (n : ℕ) :
-    outerConstant n ≤ profileL2 weight * √80 ^ 3 * m N n ^ 3 +
-      gradL2 weight * √80 ^ 5 * m N n ^ 5 := by
+    outerConstant n ≤ profileL2 weight * √zetaFactor ^ 3 * m N n ^ 3 +
+      gradL2 weight * √zetaFactor ^ 5 * m N n ^ 5 := by
   have hm := m_nonneg N n
   have hz := zeta_pos n
+  have hzf := zetaFactor_pos
   have hc := profileL2_nonneg weight
   have hh := gradL2_nonneg weight
   have h := inv_zeta_scale hN n
-  have hs : (√((zeta n)^3))⁻¹ ≤ (√80 * m N n)^3 := by
+  have hs : (√((zeta n)^3))⁻¹ ≤ (√zetaFactor * m N n)^3 := by
     apply (pow_le_pow_iff_left₀ (by positivity) (by positivity) (by decide : 2 ≠ 0)).mp
     rw [inv_pow,Real.sq_sqrt (by positivity),← inv_pow,pow_right_comm,
-      mul_pow,Real.sq_sqrt (by norm_num)]
+      mul_pow,Real.sq_sqrt hzf.le]
     exact pow_le_pow_left₀ (by positivity) h 3
   rw [outerConstant,div_eq_mul_inv]
   refine (mul_le_mul (add_le_add le_rfl (mul_le_mul_of_nonneg_right h hh)) hs
     (by positivity) (by positivity)).trans_eq ?_
-  have he : √80 ^ 5 = 80 * √80 ^ 3 := by
-    rw [show (5:ℕ) = 2 + 3 by decide,pow_add,Real.sq_sqrt (by norm_num)]
+  have he : √zetaFactor ^ 5 = zetaFactor * √zetaFactor ^ 3 := by
+    rw [show (5:ℕ) = 2 + 3 by decide,pow_add,Real.sq_sqrt hzf.le]
   rw [he]
   ring
 
 private theorem outerOldCost_scale (hN : 2 ≤ N) (n : ℕ) (C : ℝ) :
     outerOldCost n C ≤ advOutsideBase C * m N n ^ 5 := by
+  have hzf := zetaFactor_pos
   have h := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (adv_m_ge_one hN n) (by decide : 3 ≤ 5))
-    (mul_nonneg (profileL2_nonneg weight) (by positivity : 0 ≤ √80 ^ 3))
+    (mul_nonneg (profileL2_nonneg weight) (by positivity : 0 ≤ √zetaFactor ^ 3))
   refine (mul_le_mul_of_nonneg_right ((outerConstant_scale hN n).trans
     (add_le_add h le_rfl)) (Real.sqrt_nonneg C)).trans_eq ?_
   unfold advOutsideBase
@@ -121,23 +130,34 @@ private theorem localVelocityCost_depth (hR : 0 < R) (hRD : R ≤ D) (hℓ : 0 <
     (mul_le_mul_of_nonneg_left hd (greenTaylorCost_nonneg _)))
     (le_mul_of_one_le_right velocityGradientCost_nonneg hl)
 
-@[expose] def activeForceBase := layerForceConstant * 20
-@[expose] def activeStressBase := layerStressConstant * 20^2
-@[expose] def activeCutBase := cost 1 * 20
+@[expose] def activeForceBase := layerForceConstant * refLayerScale
+@[expose] def activeStressBase := layerStressConstant * refLayerScale^2
+@[expose] def activeCutBase := cost 1 * refLayerScale
 
 theorem activeForceBase_nonneg : 0 ≤ activeForceBase := by
   have h := cost_nonneg 1
+  have hr := refLayerScale_pos
   unfold activeForceBase layerForceConstant
   positivity
 
 theorem activeStressBase_nonneg : 0 ≤ activeStressBase := by
   have h := cost_nonneg 1
   have h' := cost_nonneg 2
+  have hr := refLayerScale_pos
   unfold activeStressBase layerStressConstant
   positivity
 
 private theorem activeCutBase_nonneg : 0 ≤ activeCutBase :=
-  mul_nonneg (cost_nonneg 1) (by norm_num)
+  mul_nonneg (cost_nonneg 1) refLayerScale_pos.le
+
+theorem activeForce_scale_sharp (hN : 2 ≤ N) (n : ℕ) :
+    layerForceCost n 13 17 ≤ activeForceBase * m N n ^ shellExp := by
+  have h := cost_nonneg 1
+  have hc : 0 ≤ layerForceConstant := by unfold layerForceConstant; positivity
+  refine (layerForceCost_le n (by norm_num : (0:ℝ) ≤ 13) (by norm_num : (13:ℝ) < 17)
+    (by norm_num)).trans ?_
+  rw [activeForceBase,mul_assoc]
+  exact mul_le_mul_of_nonneg_left (layerFactor_ref_sharp hN n) hc
 
 theorem activeForce_scale (hN : 2 ≤ N) (n : ℕ) :
     layerForceCost n 13 17 ≤ activeForceBase * m N n ^ 2 := by
@@ -821,7 +841,7 @@ theorem gridRadius_small (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
     (gridRadius_upper hb hg hd hi) hs
 
 theorem gridRadius_core (hb : 1 ≤ b) (hK : K.rOut ≤ 1) (hg : 0 ≤ γ)
-    (hd : ∀ k, b^(-γ) ≤ d k) (hgap : 4*gridRadiusUpper Q ≤ b^(9/10-γ/3))
+    (hd : ∀ k, b^(-γ) ≤ d k) (hgap : 4*gridRadiusUpper Q ≤ b^(1-separationExp-γ/3))
     (hi : i ∈ selectedOrbits z) :
     gridRadius Q d b z i * (1+K.rOut) ≤ separation b/2 := by
   have hb' := zero_lt_one.trans_le hb
@@ -832,7 +852,7 @@ theorem gridRadius_core (hb : 1 ≤ b) (hK : K.rOut ≤ 1) (hg : 0 ≤ γ)
 private theorem gridWave_energy (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
     (hK : K.rOut ≤ 1/b^4) (hg : 0 ≤ γ) (hd : ∀ k, b^(-γ) ≤ d k)
     (hs : 100*(D*gridRadiusUpper Q) ≤ b^(2-γ/3))
-    (hgap : 4*gridRadiusUpper Q ≤ b^(9/10-γ/3))
+    (hgap : 4*gridRadiusUpper Q ≤ b^(1-separationExp-γ/3))
     (hm : 0 < m) (hG : ∀ s, G s ≤ 10) (hsep : GridSeparated l b z X t)
     (hu : SmoothSlice u) (he : Equivariant u) (hud : divergenceX u = 0)
     (hF : ∀ i ∈ openOrbits b z t, ∀ x,
@@ -880,18 +900,18 @@ private theorem gridEnergyConstant_bound (hD : 0 ≤ D) (hF : 0 ≤ F) (hH : 0 �
 theorem gridWave_energy_rate (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ D/b)
     (hK : K.rOut ≤ 1/b^4) (hg : 0 ≤ γ) (hd : ∀ k, b^(-γ) ≤ d k)
     (hs : 100*(D*gridRadiusUpper Q) ≤ b^(2-γ/3))
-    (hgap : 4*gridRadiusUpper Q ≤ b^(9/10-γ/3))
+    (hgap : 4*gridRadiusUpper Q ≤ b^(1-separationExp-γ/3))
     (hm : 0 < m) (hG : ∀ s, G s ≤ 10) (hsep : GridSeparated l b z X t)
     (hu : SmoothSlice u) (he : Equivariant u) (hud : divergenceX u = 0)
     (hF : 0 ≤ F) (hH : 0 ≤ H) (hR : 0 ≤ R)
     (hf : ∀ i ∈ openOrbits b z t, ∀ x, flatDist x (scaledWrap l (X i t)) ≤
-      l*separation b/2 → ‖u x‖ ≤ F * b^((19/20:ℝ)) + H * b^(-(1/10:ℝ)) + R)
-    (hγ : 11/20 ≤ 6-γ) :
+      l*separation b/2 → ‖u x‖ ≤ F * b^driftVelExp + H * b^smallCoreExp + R)
+    (hγ : driftEnergyDecay ≤ 6-γ) :
     let w := gridWave l Q d b m e G z K X t
     |energyPair l u w| +
       |(∫ x, ‖w x‖^2 ∂boxVolume l) - ∑ i ∈ openOrbits b z t, nominal orbitCount CV
         (gridRadius Q d b z i) (gridAmplitude Q d b m e G z i t)| ≤
-      gridEnergyConstant Q D F H R * b^(-(11/20:ℝ)) := by
+      gridEnergyConstant Q D F H R * b^(-driftEnergyDecay) := by
   have hb' := zero_lt_one.trans_le hb
   have hD : 0 < D := (mul_pos hl hb').trans_le ((le_div_iff₀ hb').mp hl')
   have hn := copies_count (openOrbits_card hb' z t)
@@ -976,21 +996,22 @@ open scoped Real
 variable {D R ℓ A C P Q : ℝ} {N n : ℕ}
 
 @[expose] def advOuterScale (A C : ℝ) :=
-  (2 * (loczMassBase * A * 20^3) + advOuterBase) * advOutsideBase C
+  (2 * (loczMassBase * A * refLayerScale^3) + advOuterBase) * advOutsideBase C
 
 @[expose] def advLargeScale (A : ℝ) :=
-  advGlobalBase * A * (2 * (loczPeakBase * A * 20^3) + advLargeBase)
+  advGlobalBase * A * (2 * (loczPeakBase * A * refLayerScale^3) + advLargeBase)
 
 @[expose] def energyShortScale (A C : ℝ) :=
-  innerOldCost C * advVelocityBase + (loczMassBase * A * 20^3 + 1) * advOutsideBase C
+  innerOldCost C * advVelocityBase + (loczMassBase * A * refLayerScale^3 + 1) * advOutsideBase C
 
 @[expose] def energyLongScale (A : ℝ) :=
-  advGlobalBase * A * (loczPeakBase * A * 20^3 + 1)
+  advGlobalBase * A * (loczPeakBase * A * refLayerScale^3 + 1)
 
 theorem advOuterScale_nonneg (hA : 0 ≤ A) (C : ℝ) : 0 ≤ advOuterScale A C := by
   have h₁ := loczMassBase_nonneg
   have h₂ := advOuterBase_nonneg
   have h₃ := advOutsideBase_nonneg C
+  have hr := refLayerScale_pos
   unfold advOuterScale
   positivity
 
@@ -998,6 +1019,7 @@ theorem advLargeScale_nonneg (hA : 0 ≤ A) : 0 ≤ advLargeScale A := by
   have h₁ := loczPeakBase_nonneg
   have h₂ := advLargeBase_nonneg
   have h₃ := advGlobalBase_nonneg
+  have hr := refLayerScale_pos
   unfold advLargeScale
   positivity
 
@@ -1006,12 +1028,14 @@ theorem energyShortScale_nonneg (hA : 0 ≤ A) (C : ℝ) : 0 ≤ energyShortScal
   have h₂ := innerOldCost_nonneg C
   have h₃ := advOutsideBase_nonneg C
   have h₄ := advVelocityBase_nonneg
+  have hr := refLayerScale_pos
   unfold energyShortScale
   positivity
 
 theorem energyLongScale_nonneg (hA : 0 ≤ A) : 0 ≤ energyLongScale A := by
   have h₁ := loczPeakBase_nonneg
   have h₂ := advGlobalBase_nonneg
+  have hr := refLayerScale_pos
   unfold energyLongScale
   positivity
 

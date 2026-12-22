@@ -404,67 +404,150 @@ namespace CriticalNS.Scale
 open Filter
 open scoped Topology
 
-/-! Admissible step-exponent triple `(α, γ₁, γ₂)` over the sharp damped-transport and
-convex-integration cone `1/2 < α ≤ 2/3`, `0 < γ₁ < γ₂`, `3 γ₂ < 1/5`, and
-`γ₁ + 2 γ₂ < 2 α - 1`. At the balanced coarse-cutoff exponent `α = 2/3`, `2 α - 1 = 1/3` and
-`γ₁` ranges over the full open interval `(0, 1/15)`. -/
+/-! Admissible 6-parameter convex-integration and radial-localization exponent regime
+`(α, γ₁, γ₂, σ, ρ_s, shellDecay)` over the sharp Regime III linear-programming cone:
+- `1/2 < α ≤ 2/3 + γ₂/3` (coarse/fine damped-advection split up to transport-commutator balance),
+- `0 < γ₁ < γ₂` and `γ₁ + 2 γ₂ < 2 α - 1` (yielding `3 γ₁ + 4 γ₂ < 1`, hence `γ₁ < 1/7`),
+- `3 γ₂ < 2 σ` and `σ < 1/2` (3D octahedral orbit exclusion and pulse-pair separation),
+- `γ₂ + 3 σ < 2 ρ_s`, `γ₁ + 2 ρ_s < 1`, `1/4 < ρ_s` (broad/small prior-wave split and shell floor),
+- `0 < shellDecay ≤ 1` (telescoping radial shell width `ζ_n asymp m_n^{-(1 + shellDecay)}`). -/
 class Exponents where
   α : ℝ
   γ₁ : ℝ
   γ₂ : ℝ
+  σ : ℝ
+  ρ_s : ℝ
+  shellDecay : ℝ
   half_lt_α : 1 / 2 < α
-  α_le_two_thirds : α ≤ 2 / 3
+  α_le_commutator : α ≤ 2 / 3 + γ₂ / 3
   γ₁_pos : 0 < γ₁
   γ₁_lt_γ₂ : γ₁ < γ₂
-  three_γ₂_lt : 3 * γ₂ < 1 / 5
+  three_γ₂_lt_two_σ : 3 * γ₂ < 2 * σ
   cone_lt : γ₁ + 2 * γ₂ < 2 * α - 1
+  σ_lt_half : σ < 1 / 2
+  γ₂_add_three_σ_lt : γ₂ + 3 * σ < 2 * ρ_s
+  γ₁_add_two_ρ_s_lt : γ₁ + 2 * ρ_s < 1
+  quarter_lt_ρ_s : 1 / 4 < ρ_s
+  shellDecay_pos : 0 < shellDecay
+  shellDecay_le_one : shellDecay ≤ 1
 
 @[expose] def α [e : Exponents] : ℝ := e.α
 @[expose] def γ₁ [e : Exponents] : ℝ := e.γ₁
 @[expose] def γ₂ [e : Exponents] : ℝ := e.γ₂
+@[expose] def σ [e : Exponents] : ℝ := e.σ
+@[expose] def ρ_s [e : Exponents] : ℝ := e.ρ_s
+@[expose] def shellDecay [e : Exponents] : ℝ := e.shellDecay
 
-/-- Canonical concrete witness `(α, γ₁, γ₂) = (2/3, 1/1000, 1/100)` inside the admissible cone. -/
+/-- Canonical concrete witness `(α, γ₁, γ₂, σ, ρ_s, shellDecay) = (2/3, 1/1000, 1/100, 1/10, 9/20, 1)`. -/
 @[expose, instance_reducible]
 def Exponents.canonical : Exponents where
   α := 2 / 3
   γ₁ := 1 / 1000
   γ₂ := 1 / 100
+  σ := 1 / 10
+  ρ_s := 9 / 20
+  shellDecay := 1
   half_lt_α := by norm_num
-  α_le_two_thirds := by norm_num
+  α_le_commutator := by norm_num
   γ₁_pos := by norm_num
   γ₁_lt_γ₂ := by norm_num
-  three_γ₂_lt := by norm_num
+  three_γ₂_lt_two_σ := by norm_num
   cone_lt := by norm_num
+  σ_lt_half := by norm_num
+  γ₂_add_three_σ_lt := by norm_num
+  γ₁_add_two_ρ_s_lt := by norm_num
+  quarter_lt_ρ_s := by norm_num
+  shellDecay_pos := by norm_num
+  shellDecay_le_one := by norm_num
 
-/-- Implicit linear-programming step exponents and polynomial-degree budgets centralized as
-reducible symbolic entry points for global LP sensitivity and dual shadow-price analysis. -/
-abbrev separationExp : ℝ := 1 / 10
-abbrev driftVelExp : ℝ := 19 / 20
+/-- Centralized linear-programming step exponents, radial shell growth exponents, and polynomial
+degree budgets derived from `[Exponents]`. -/
+abbrev separationExp [Exponents] : ℝ := σ
+@[expose] def driftVelExp [Exponents] : ℝ := 1 / 2 + ρ_s
+@[expose] def driftGradExp [Exponents] : ℝ := 1 / 2 + 2 * ρ_s
+@[expose] def driftEnergyDecay [Exponents] : ℝ := 1 - ρ_s
+@[expose] def driftForceDecay [Exponents] : ℝ := 1 - 2 * ρ_s
+@[expose] def driftSepDecay [Exponents] : ℝ := 1 - ρ_s - σ
+@[expose] def smallMassDecay [Exponents] : ℝ := 2 * ρ_s - 1 / 2
+@[expose] def smallSlopeExp [Exponents] : ℝ := 1 / 2 - ρ_s
+@[expose] def smallCoreExp [Exponents] : ℝ := 1 / 2 - 2 * ρ_s + 3 * σ
+@[expose] def smallCoreGradExp [Exponents] : ℝ := 1 / 2 - 2 * ρ_s + 4 * σ
+@[expose] def smallPriorDecay [Exponents] : ℝ := 2 * ρ_s - 3 * σ
+@[expose] def smallPriorVelDecay [Exponents] : ℝ := 1 + 2 * ρ_s - 3 * σ
+@[expose] def smallPriorGradDecay [Exponents] : ℝ := 1 + 2 * ρ_s - 4 * σ
+@[expose] def smallPriorSlopeDecay [Exponents] : ℝ := 1 + ρ_s - 3 * σ
+@[expose] def farDecay [Exponents] : ℝ := 3 / 2 - 3 * σ
+@[expose] def farGradDecay [Exponents] : ℝ := 3 / 2 - 4 * σ
+@[expose] def pairValueDecay [Exponents] : ℝ := 3 - 3 * σ
+@[expose] def pairFarGradDecay [Exponents] : ℝ := 3 - 4 * σ
+@[expose] def pairDecay [Exponents] : ℝ := 2 - 3 * σ
+@[expose] def coreGapExp [Exponents] : ℝ := 1 - σ - γ₂ / 3
+@[expose] def mixStressDecay [Exponents] : ℝ := min (1 / 2) smallPriorDecay
+@[expose] def mixForceDecay [Exponents] : ℝ := min driftForceDecay smallPriorDecay
+@[expose] def shellExp [Exponents] : ℝ := 1 + shellDecay
+@[expose] def zetaFactor [Exponents] : ℝ := 80 / shellDecay
+@[expose] def refLayerScale [Exponents] : ℝ := 20 / shellDecay
+@[expose] def cellLayerScale [Exponents] : ℝ := 160 / shellDecay
+@[expose] def zetaInvScale [Exponents] : ℝ := 320 / shellDecay
+@[expose] def patchWeightExp [Exponents] : ℝ := 6 + 4 * shellExp
+@[expose] def occupationExp [Exponents] : ℝ := 8 + 4 * shellExp
 abbrev timeStepExp : ℝ := 3 / 2
-abbrev patchWeightDeg : ℕ := 14
-abbrev forcePriceDeg : ℕ := 2
-abbrev laplacePriceMaxDeg : ℕ := 18
+abbrev laplacePriceMaxDeg : ℕ := 13
 
 section SymbolicExponents
 variable [Exponents]
 
 theorem half_lt_α : 1 / 2 < α := Exponents.half_lt_α
-theorem α_le_two_thirds : α ≤ 2 / 3 := Exponents.α_le_two_thirds
+theorem α_le_commutator : α ≤ 2 / 3 + γ₂ / 3 := Exponents.α_le_commutator
 theorem γ₁_pos : 0 < γ₁ := Exponents.γ₁_pos
 theorem γ₁_lt_γ₂ : γ₁ < γ₂ := Exponents.γ₁_lt_γ₂
-theorem three_γ₂_lt : 3 * γ₂ < 1 / 5 := Exponents.three_γ₂_lt
+theorem three_γ₂_lt_two_σ : 3 * γ₂ < 2 * σ := Exponents.three_γ₂_lt_two_σ
 theorem cone_lt : γ₁ + 2 * γ₂ < 2 * α - 1 := Exponents.cone_lt
+theorem σ_lt_half : σ < 1 / 2 := Exponents.σ_lt_half
+theorem γ₂_add_three_σ_lt : γ₂ + 3 * σ < 2 * ρ_s := Exponents.γ₂_add_three_σ_lt
+theorem γ₁_add_two_ρ_s_lt : γ₁ + 2 * ρ_s < 1 := Exponents.γ₁_add_two_ρ_s_lt
+theorem quarter_lt_ρ_s : 1 / 4 < ρ_s := Exponents.quarter_lt_ρ_s
+theorem shellDecay_pos : 0 < shellDecay := Exponents.shellDecay_pos
+theorem shellDecay_le_one : shellDecay ≤ 1 := Exponents.shellDecay_le_one
 theorem γ₂_pos : 0 < γ₂ := lt_trans γ₁_pos γ₁_lt_γ₂
 private theorem γ₁_nonneg : 0 ≤ γ₁ := γ₁_pos.le
 theorem γ₂_nonneg : 0 ≤ γ₂ := γ₂_pos.le
 
-theorem γ₁_lt_one_fifteenth : γ₁ < 1 / 15 := by
-  linarith [γ₁_lt_γ₂, three_γ₂_lt]
+theorem γ₁_lt_one_seventh : γ₁ < 1 / 7 := by
+  linarith [γ₁_lt_γ₂, cone_lt, α_le_commutator]
 
-theorem γ₂_lt_one_fifteenth : γ₂ < 1 / 15 := by
-  linarith [three_γ₂_lt]
+theorem four_γ₂_lt_one : 4 * γ₂ < 1 := by
+  linarith [γ₁_pos, cone_lt, α_le_commutator]
 
-/-- Symbolic decay rates derived linearly from `(α, γ₁, γ₂)` across the damped-transport and grid layers. -/
+theorem γ₂_lt_quarter : γ₂ < 1 / 4 := by
+  linarith [four_γ₂_lt_one]
+
+theorem α_lt_one : α < 1 := by
+  linarith [α_le_commutator, γ₂_lt_quarter]
+
+theorem σ_pos : 0 < σ := by
+  linarith [γ₂_pos, three_γ₂_lt_two_σ]
+
+theorem γ₂_lt_σ : γ₂ < σ := by
+  linarith [γ₂_pos, three_γ₂_lt_two_σ]
+
+theorem ρ_s_lt_half : ρ_s < 1 / 2 := by
+  linarith [γ₁_pos, γ₁_add_two_ρ_s_lt]
+
+theorem one_lt_shellExp : 1 < shellExp := by
+  unfold shellExp; linarith [shellDecay_pos]
+
+theorem shellExp_le_two : shellExp ≤ 2 := by
+  unfold shellExp; linarith [shellDecay_le_one]
+
+theorem shellExp_pos : 0 < shellExp := lt_trans zero_lt_one one_lt_shellExp
+
+theorem zetaFactor_pos : 0 < zetaFactor := div_pos (by norm_num) shellDecay_pos
+theorem refLayerScale_pos : 0 < refLayerScale := div_pos (by norm_num) shellDecay_pos
+theorem cellLayerScale_pos : 0 < cellLayerScale := div_pos (by norm_num) shellDecay_pos
+theorem zetaInvScale_pos : 0 < zetaInvScale := div_pos (by norm_num) shellDecay_pos
+
+/-- Symbolic decay rates derived linearly from `(α, γ₁, γ₂, σ, ρ_s)` across the damped-transport and grid layers. -/
 @[expose] def stressDecay : ℝ := (2 * α - 1) - γ₂
 @[expose] def forceDecay : ℝ := (2 * α - 1) - 2 * γ₂
 @[expose] def placementStressDecay : ℝ := separationExp - γ₂
@@ -492,8 +575,11 @@ theorem forceDecay_pos : 0 < forceDecay := by
 private theorem stressDecay_pos : 0 < stressDecay := by
   unfold stressDecay; linarith [γ₁_pos, γ₂_pos, cone_lt]
 
+theorem commutatorDecay_pos : 0 < commutatorDecay := by
+  unfold commutatorDecay; linarith [γ₂_lt_quarter]
+
 theorem placementStressDecay_pos : 0 < placementStressDecay := by
-  unfold placementStressDecay separationExp; linarith [three_γ₂_lt]
+  unfold placementStressDecay separationExp; linarith [γ₂_pos, three_γ₂_lt_two_σ]
 
 theorem publicErrorDecay_pos : 0 < publicErrorDecay := by
   unfold publicErrorDecay; linarith [forceDecay_pos]
@@ -507,65 +593,165 @@ theorem forceDecay_lt_stressDecay : forceDecay < stressDecay := by
 theorem γ₂_lt_stressDecay : γ₂ < stressDecay := by
   unfold stressDecay; linarith [γ₁_pos, cone_lt]
 
-theorem stressDecay_lt_commutatorDecay : stressDecay < commutatorDecay := by
-  unfold stressDecay commutatorDecay; linarith [α_le_two_thirds, γ₂_pos]
+theorem stressDecay_le_commutatorDecay : stressDecay ≤ commutatorDecay := by
+  unfold stressDecay commutatorDecay; linarith [α_le_commutator]
 
-theorem forceDecay_lt_commutatorForceDecay : forceDecay < commutatorForceDecay := by
-  unfold forceDecay commutatorForceDecay; linarith [α_le_two_thirds, γ₂_pos]
+theorem forceDecay_le_commutatorForceDecay : forceDecay ≤ commutatorForceDecay := by
+  unfold forceDecay commutatorForceDecay; linarith [α_le_commutator]
 
 theorem forceDecay_lt_commutatorDecay : forceDecay < commutatorDecay :=
-  lt_trans forceDecay_lt_stressDecay stressDecay_lt_commutatorDecay
+  lt_of_lt_of_le forceDecay_lt_stressDecay stressDecay_le_commutatorDecay
 
 theorem forceDecay_lt_fineSlopeDecay : forceDecay < fineSlopeDecay := by
-  unfold forceDecay fineSlopeDecay; linarith [α_le_two_thirds]
+  unfold forceDecay fineSlopeDecay; linarith [α_lt_one]
 
 theorem forceDecay_lt_squareForceDecay : forceDecay < squareForceDecay := by
-  unfold forceDecay squareForceDecay; linarith [α_le_two_thirds]
+  unfold forceDecay squareForceDecay; linarith [α_lt_one]
 
 theorem forceDecay_lt_squareMassDecay : forceDecay < squareMassDecay := by
-  unfold forceDecay squareMassDecay; linarith [α_le_two_thirds, γ₂_pos]
+  unfold forceDecay squareMassDecay; linarith [α_lt_one, γ₂_pos]
 
 theorem stressDecay_lt_squareMassDecay : stressDecay < squareMassDecay := by
-  unfold stressDecay squareMassDecay; linarith [α_le_two_thirds]
+  unfold stressDecay squareMassDecay; linarith [α_lt_one]
 
 theorem stressDecay_lt_half : stressDecay < 1 / 2 := by
-  unfold stressDecay; linarith [α_le_two_thirds, γ₂_pos]
+  unfold stressDecay; linarith [α_le_commutator, γ₂_pos]
 
 theorem squareMassDecay_pos : 0 < squareMassDecay := by
-  unfold squareMassDecay; linarith [γ₂_lt_one_fifteenth]
+  unfold squareMassDecay; linarith [γ₂_lt_quarter]
 
 theorem peakTopDecay_pos : 0 < peakTopDecay := by
-  unfold peakTopDecay; linarith [γ₂_lt_one_fifteenth]
+  unfold peakTopDecay; linarith [γ₂_lt_quarter]
 
 theorem peakGradDecay_pos : 0 < peakGradDecay := by
-  unfold peakGradDecay; linarith [γ₂_lt_one_fifteenth]
+  unfold peakGradDecay; linarith [four_γ₂_lt_one]
 
 theorem selfForceDecay_pos : 0 < selfForceDecay := by
-  unfold selfForceDecay; linarith [γ₂_lt_one_fifteenth]
+  unfold selfForceDecay; linarith [γ₂_lt_quarter]
 
 theorem γ₂_lt_selfStressDecay : γ₂ < selfStressDecay := by
-  unfold selfStressDecay; linarith [γ₂_lt_one_fifteenth]
+  unfold selfStressDecay; linarith [γ₂_lt_quarter]
 
 theorem selfStressDecay_le_eight : selfStressDecay ≤ 8 := by
   unfold selfStressDecay; linarith [γ₂_pos]
 
 theorem radiusExp_pos : 0 < radiusExp := by
-  unfold radiusExp; linarith [γ₁_lt_one_fifteenth]
+  unfold radiusExp; linarith [γ₁_lt_one_seventh]
 
-theorem nineteen_twentieths_lt_radiusExp : driftVelExp < radiusExp := by
-  unfold driftVelExp radiusExp; linarith [γ₁_lt_one_fifteenth]
+theorem driftVelExp_lt_radiusExp : driftVelExp < radiusExp := by
+  unfold driftVelExp radiusExp; linarith [γ₁_add_two_ρ_s_lt]
 
 theorem half_lt_radiusExp : 1 / 2 < radiusExp := by
-  unfold radiusExp; linarith [γ₁_lt_one_fifteenth]
+  unfold radiusExp; linarith [γ₁_lt_one_seventh]
 
 theorem half_lt_linearStressDecay : 1 / 2 < linearStressDecay := by
   unfold linearStressDecay; linarith [radiusExp_pos]
 
 theorem pairExclusionDecay_pos : 0 < pairExclusionDecay := by
-  unfold pairExclusionDecay separationExp; linarith [three_γ₂_lt]
+  unfold pairExclusionDecay separationExp; linarith [three_γ₂_lt_two_σ]
 
 theorem tripleExclusionDecay_pos : 0 < tripleExclusionDecay := by
-  unfold tripleExclusionDecay separationExp; linarith [three_γ₂_lt]
+  unfold tripleExclusionDecay separationExp; linarith [σ_pos, three_γ₂_lt_two_σ]
+
+theorem γ₁_lt_driftEnergyDecay : γ₁ < driftEnergyDecay := by
+  unfold driftEnergyDecay; linarith [γ₁_add_two_ρ_s_lt, quarter_lt_ρ_s]
+
+theorem half_lt_driftEnergyDecay : 1 / 2 < driftEnergyDecay := by
+  unfold driftEnergyDecay; linarith [ρ_s_lt_half]
+
+theorem driftEnergyDecay_pos : 0 < driftEnergyDecay :=
+  lt_trans (by norm_num) half_lt_driftEnergyDecay
+
+theorem driftEnergyDecay_le_eight : driftEnergyDecay ≤ 8 := by
+  unfold driftEnergyDecay; linarith [quarter_lt_ρ_s]
+
+theorem driftEnergyDecay_le_six_sub_γ₂ : driftEnergyDecay ≤ 6 - γ₂ := by
+  unfold driftEnergyDecay; linarith [quarter_lt_ρ_s, γ₂_lt_quarter]
+
+theorem driftEnergyDecay_le_three_halves : driftEnergyDecay ≤ 3 / 2 := by
+  unfold driftEnergyDecay; linarith [quarter_lt_ρ_s]
+
+theorem driftEnergyDecay_le_smallPriorVelDecay : driftEnergyDecay ≤ smallPriorVelDecay := by
+  unfold driftEnergyDecay smallPriorVelDecay
+  linarith [γ₂_pos, quarter_lt_ρ_s, γ₂_add_three_σ_lt]
+
+theorem driftEnergyDecay_le_pairValueDecay : driftEnergyDecay ≤ pairValueDecay := by
+  unfold driftEnergyDecay pairValueDecay; linarith [quarter_lt_ρ_s, σ_lt_half]
+
+theorem driftForceDecay_pos : 0 < driftForceDecay := by
+  unfold driftForceDecay; linarith [ρ_s_lt_half]
+
+theorem driftForceDecay_lt_half : driftForceDecay < 1 / 2 := by
+  unfold driftForceDecay; linarith [quarter_lt_ρ_s]
+
+theorem driftSepDecay_pos : 0 < driftSepDecay := by
+  unfold driftSepDecay; linarith [ρ_s_lt_half, σ_lt_half]
+
+theorem smallMassDecay_pos : 0 < smallMassDecay := by
+  unfold smallMassDecay; linarith [quarter_lt_ρ_s]
+
+theorem smallSlopeExp_pos : 0 < smallSlopeExp := by
+  unfold smallSlopeExp; linarith [ρ_s_lt_half]
+
+theorem γ₂_lt_smallPriorDecay : γ₂ < smallPriorDecay := by
+  unfold smallPriorDecay; linarith [γ₂_add_three_σ_lt]
+
+theorem smallPriorDecay_pos : 0 < smallPriorDecay :=
+  lt_trans γ₂_pos γ₂_lt_smallPriorDecay
+
+theorem smallPriorDecay_le_velDecay : smallPriorDecay ≤ smallPriorVelDecay := by
+  unfold smallPriorDecay smallPriorVelDecay; linarith
+
+theorem smallPriorDecay_le_gradDecay : smallPriorDecay ≤ smallPriorGradDecay := by
+  unfold smallPriorDecay smallPriorGradDecay; linarith [σ_lt_half]
+
+theorem smallPriorDecay_le_slopeDecay : smallPriorDecay ≤ smallPriorSlopeDecay := by
+  unfold smallPriorDecay smallPriorSlopeDecay; linarith [ρ_s_lt_half]
+
+theorem farDecay_pos : 0 < farDecay := by
+  unfold farDecay; linarith [σ_lt_half]
+
+theorem half_lt_pairDecay : 1 / 2 < pairDecay := by
+  unfold pairDecay; linarith [σ_lt_half]
+
+theorem pairDecay_le_pairFarGradDecay : pairDecay ≤ pairFarGradDecay := by
+  unfold pairDecay pairFarGradDecay; linarith [σ_lt_half]
+
+theorem pairDecay_le_pairValueDecay : pairDecay ≤ pairValueDecay := by
+  unfold pairDecay pairValueDecay; linarith
+
+theorem coreGapExp_pos : 0 < coreGapExp := by
+  unfold coreGapExp; linarith [σ_lt_half, γ₂_lt_quarter]
+
+theorem γ₂_lt_eleven_mul_driftVelExp : γ₂ < 11 * driftVelExp := by
+  unfold driftVelExp; linarith [γ₂_lt_quarter, quarter_lt_ρ_s]
+
+theorem γ₂_lt_twelve_mul_driftVelExp : γ₂ < 12 * driftVelExp := by
+  unfold driftVelExp; linarith [γ₂_lt_quarter, quarter_lt_ρ_s]
+
+theorem γ₂_lt_mixStressDecay : γ₂ < mixStressDecay :=
+  lt_min (by linarith [γ₂_lt_quarter]) γ₂_lt_smallPriorDecay
+
+theorem mixStressDecay_le_half : mixStressDecay ≤ 1 / 2 := min_le_left _ _
+theorem mixStressDecay_le_smallPriorDecay : mixStressDecay ≤ smallPriorDecay := min_le_right _ _
+
+theorem mixStressDecay_le_driftEnergyDecay : mixStressDecay ≤ driftEnergyDecay :=
+  le_trans mixStressDecay_le_half half_lt_driftEnergyDecay.le
+
+theorem mixStressDecay_le_pairDecay : mixStressDecay ≤ pairDecay :=
+  le_trans mixStressDecay_le_half half_lt_pairDecay.le
+
+theorem mixForceDecay_pos : 0 < mixForceDecay :=
+  lt_min driftForceDecay_pos smallPriorDecay_pos
+
+theorem mixForceDecay_le_driftForceDecay : mixForceDecay ≤ driftForceDecay := min_le_left _ _
+theorem mixForceDecay_le_smallPriorDecay : mixForceDecay ≤ smallPriorDecay := min_le_right _ _
+
+theorem mixForceDecay_le_half : mixForceDecay ≤ 1 / 2 :=
+  le_trans mixForceDecay_le_driftForceDecay driftForceDecay_lt_half.le
+
+theorem mixForceDecay_le_pairDecay : mixForceDecay ≤ pairDecay :=
+  le_trans mixForceDecay_le_half half_lt_pairDecay.le
 
 end SymbolicExponents
 

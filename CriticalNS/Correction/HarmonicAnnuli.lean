@@ -3,6 +3,7 @@ module
 public import CriticalNS.Correction.BogovskiiRays
 public import CriticalNS.Foundation.BandMultipliers
 public import CriticalNS.Foundation.TestSpace
+public import CriticalNS.Scales.Exponents
 public import CriticalNS.Transport.AnnularHeat
 public import CriticalNS.Transport.HillAveraging
 public import CriticalNS.Transport.PulseInteraction
@@ -1250,6 +1251,8 @@ private theorem harmonic_of_separation (hD : 0 < D) (hu : SmoothSlice u)
   rw [flatDist_comm,lt_div_iff₀' hD] at hz
   apply (mul_lt_mul_iff_right₀ hD).mp
   linarith [mul_le_mul_of_nonneg_left (flatDist_triangle x z 0) hD.le]
+
+variable [CriticalNS.Scale.Exponents]
 
 private theorem vouter (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (hu : SmoothSlice u)
     (hd : divergenceX u = 0)

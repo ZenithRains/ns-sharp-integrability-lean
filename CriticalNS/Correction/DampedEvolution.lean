@@ -1184,7 +1184,7 @@ private theorem fineRate_le (hB : 1 ≤ B) :
   change _ ≤ (fineValue + fineSlope) * _
   rw [add_mul]
   exact add_le_add le_rfl (mul_le_mul_of_nonneg_left
-    (Real.rpow_le_rpow_of_exponent_le hB (by linarith [Scale.α_le_two_thirds])) fineSlope_nonneg)
+    (Real.rpow_le_rpow_of_exponent_le hB (by linarith [Scale.α_lt_one])) fineSlope_nonneg)
 
 private theorem fine_directionalMass (hL : 0 < L) {r : ℝ} (hr : 0 < r) (hu : SmoothSlice u)
     (hz : (∫ x,u x ∂dx) = 0) (hΔ : L * (∫ x, ‖laplacianSlice u x‖ ∂dx) ≤ √B) :

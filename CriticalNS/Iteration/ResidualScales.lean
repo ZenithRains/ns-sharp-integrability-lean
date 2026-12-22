@@ -189,11 +189,11 @@ private theorem filterBase_nonneg {C K : ℝ} (hc : 0 ≤ C) (hK : 0 ≤ K)
 @[expose] def priorStressBase (A P M : ℝ) := filterBase activeStressBase lowMoment A P M
 
 private theorem filtered_scale (hN : 2 ≤ N) (n : ℕ) (hA : 0 ≤ A) (hP : 0 ≤ P) (hM : 0 ≤ M) :
-    filteredForce n A P M ≤ priorForceBase A P M * m N n ^ 2 ∧
+    filteredForce n A P M ≤ priorForceBase A P M * m N n ^ shellExp ∧
     filteredStress n A P M ≤ priorStressBase A P M * m N n ^ 4 := by
   have hm := adv_m_ge_one hN n
-  exact ⟨filterBase_scale (one_le_pow₀ hm)
-    (activeForce_scale hN n) (add_nonneg zero_le_one lowMass_pos.le) hA hP hM,
+  exact ⟨filterBase_scale (Real.one_le_rpow hm shellExp_pos.le)
+    (activeForce_scale_sharp hN n) (add_nonneg zero_le_one lowMass_pos.le) hA hP hM,
     filterBase_scale (one_le_pow₀ hm)
     (activeStress_scale hN n) lowMoment_pos.le hA hP hM⟩
 
@@ -212,7 +212,7 @@ private theorem switchStressBase_nonneg (hU : 0 ≤ U) : 0 ≤ switchStressBase 
 private theorem eventual_filtered_grid (d : ℝ) (hU : 0 ≤ U) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ {ℓ : ℝ}, 0 < ℓ → ℓ < 2*η (pace.B N n) γ₂ →
       filteredForce n (pace.ρ N n) (pace.cellPrice d N n) (switchBudget U) ≤
-        switchForceBase U * m N n ^ 2 ∧
+        switchForceBase U * m N n ^ shellExp ∧
       filteredStress n (pace.ρ N n) (pace.cellPrice d N n) (switchBudget U) * ℓ ≤
         switchStressBase U * m N n ^ 4 * η (pace.B N n) γ₂ := by
   filter_upwards [eventually_ge_atTop 2, pace.eventually_cellPrice_small d zero_lt_one] with N hN hP
@@ -511,7 +511,7 @@ private theorem eventual_source_prices (hE : LipEnergy E) (hc : 0 < c) (hK : 0 �
       let J := errorConstant Z 0 0 (longConstant b I A p hκ none ρ₀)
       η b γ₂ ≤ ℓ → ℓ < 2*η b γ₂ →
       filteredForce n r P (switchBudget U) + remainderForce n k E c b a D (η b γ₁) K ρ₀ P₀ Q₀ J t <
-        switchForceBase U * m N n ^ 2 + ε * b^(-θ) ∧
+        switchForceBase U * m N n ^ shellExp + ε * b^(-θ) ∧
       filteredStress n r P (switchBudget U) * ℓ +
           remainderStress n k E c b a D (η b γ₁) K ρ₀ P₀ Q₀ J t <
         switchStressBase U * m N n ^ 4 * η b γ₂ + ε * b^(-η₀) := by
@@ -546,7 +546,7 @@ private theorem eventual_step_prices (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤
       let J := errorConstant Z 0 0 (longConstant b I A p hκ none ρ₀)
       η b γ₂ ≤ ℓ → ℓ < 2*η b γ₂ →
       filteredForce n r P (switchBudget U) + remainderForce n k E c b a D (η b γ₁) K ρ₀ P₀ Q₀ J t ≤
-        (switchForceBase U + 1) * m N n ^ 2 ∧
+        (switchForceBase U + 1) * m N n ^ shellExp ∧
       filteredStress n r P (switchBudget U) * ℓ +
           remainderStress n k E c b a D (η b γ₁) K ρ₀ P₀ Q₀ J t ≤
         (switchStressBase U + 1) * m N n ^ 4 * η b γ₂ := by
@@ -558,7 +558,7 @@ private theorem eventual_step_prices (hE : LipEnergy E) (hc : 0 < c) (hK : 0 ≤
   obtain ⟨hf,hs⟩ := h n k t hℓ hℓ'
   refine ⟨hf.le.trans ?_,hs.le.trans ?_⟩
   · rw [add_mul,one_mul,neg_zero,Real.rpow_zero,one_mul]
-    exact add_le_add le_rfl (one_le_pow₀ hx)
+    exact add_le_add le_rfl (Real.one_le_rpow hx shellExp_pos.le)
   rw [add_mul,add_mul,one_mul,one_mul]
   exact add_le_add le_rfl (le_mul_of_one_le_left (η_pos (pace.B_pos N n) γ₂).le (one_le_pow₀ hx))
 
@@ -689,16 +689,16 @@ private theorem gridStepStress_nonneg (Q : ℝ) (hU : 0 ≤ U) : 0 ≤ gridStepS
   positivity
 
 private theorem gridForcePrice_scale {x : ℝ} (hx : 1 ≤ x) (hU : 0 ≤ U)
-    (h₀ : A₀ ≤ (switchForceBase U+1)*x^2) (h₁ : A₁ ≤ 1)
+    (h₀ : A₀ ≤ (switchForceBase U+1)*x^shellExp) (h₁ : A₁ ≤ 1)
     (hd : defectPrice (M/CV) a (gridRadiusUpper Q) (gridProfileLog l b Q) /
       gridRadiusLower Q * b ^ (-selfForceDecay) ≤ 1) :
-    gridForcePrice Q l b a M U A₀ A₁ ≤ gridStepForce Q U * x^2 := by
+    gridForcePrice Q l b a M U A₀ A₁ ≤ gridStepForce Q U * x^shellExp := by
   have hm := lowMass_pos
   have hv := gridLaplaceCost_pos Q
   have hw := switchBudget_nonneg hU
   have h := le_mul_of_one_le_right
     (by positivity : 0 ≤ 1 + (1+lowMass)*switchBudget U + 48*gridLaplaceCost Q + 1)
-    (one_le_pow₀ hx (n := 2))
+    (Real.one_le_rpow hx shellExp_pos.le)
   unfold gridForcePrice gridStepForce
   linarith
 
@@ -717,7 +717,7 @@ private theorem gridStressPrice_scale {x : ℝ} (hx : 1 ≤ x) (hU : 0 ≤ U) (h
     (one_le_pow₀ hx (n := 4))) he.le
   have hi : b⁻¹ ≤ η b γ₂ := by
     rw [← Real.rpow_neg_one b]
-    exact Real.rpow_le_rpow_of_exponent_le hb (by linarith [γ₂_lt_one_fifteenth])
+    exact Real.rpow_le_rpow_of_exponent_le hb (by linarith [γ₂_lt_quarter])
   have hi' := mul_le_mul_of_nonneg_left hi hv.le
   have hℓ' := mul_le_mul_of_nonneg_left hℓ (by positivity : 0 ≤ (5/2+lowMoment)*switchBudget U)
   unfold gridStressPrice gridStepStress
@@ -730,9 +730,9 @@ private theorem eventual_grid_residual_scale (hd : 0 < d) (Q : ℝ) (hU : 0 ≤ 
       let a := δ d γ₁ N n
       let x := m N n
       M ≤ 10 → ℓ ≤ 2*η b γ₂ →
-      A₀ ≤ (switchForceBase U+1)*x^2 → S₀ ≤ (switchStressBase U+1)*x^4*η b γ₂ →
+      A₀ ≤ (switchForceBase U+1)*x^shellExp → S₀ ≤ (switchStressBase U+1)*x^4*η b γ₂ →
       A₁ ≤ 1 → S₁ ≤ η b γ₂ →
-      gridForcePrice Q l b a M U A₀ A₁ ≤ gridStepForce Q U*x^2 ∧
+      gridForcePrice Q l b a M U A₀ A₁ ≤ gridStepForce Q U*x^shellExp ∧
       gridStressPrice Q l b a M U ℓ S₀ S₁ ≤ gridStepStress Q U*x^4*η b γ₂ := by
   filter_upwards [eventually_ge_atTop 2,eventual_grid_defect hd Q] with N hN h
   intro n M ℓ A₀ S₀ A₁ S₁ b l a x hM hℓ hA₀ hS₀ hA₁ hS₁
@@ -748,18 +748,21 @@ theorem eventual_grid_price_restore (hd : 0 < d) (Q : ℝ) (hU : 0 ≤ U) :
       let a := δ d γ₁ N n
       let x := m N n
       M ≤ 10 → ℓ ≤ 2*η b γ₂ →
-      A₀ ≤ (switchForceBase U+1)*x^2 → S₀ ≤ (switchStressBase U+1)*x^4*η b γ₂ →
+      A₀ ≤ (switchForceBase U+1)*x^shellExp → S₀ ≤ (switchStressBase U+1)*x^4*η b γ₂ →
       A₁ ≤ 1 → S₁ ≤ η b γ₂ →
       DualPrice l⁻¹ F (gridForcePrice Q l b a M U A₀ A₁) (gridStressPrice Q l b a M U ℓ S₀ S₁) →
       residualBudget (B N (n+1)) (δ d γ₁ N (n+1)) (b • F) ≤ ENNReal.ofReal (ρ N (n+1)) := by
-  filter_upwards [eventual_grid_residual_scale hd Q hU,
+  filter_upwards [eventually_ge_atTop 2, eventual_grid_residual_scale hd Q hU,
     eventual_price_restore (S := gridStepStress Q U) hd γ₁_lt_γ₂ (gridStepForce_nonneg Q hU) 2 4]
-    with N hs h
+    with N hN hs h
   intro n M ℓ A₀ S₀ A₁ S₁ F b l a x hM hℓ hA₀ hS₀ hA₁ hS₁ hF
   obtain ⟨hf,hσ⟩ := hs n M ℓ A₀ S₀ A₁ S₁ hM hℓ hA₀ hS₀ hA₁ hS₁
+  have hx : x ^ shellExp ≤ x ^ (2 : ℕ) :=
+    (Real.rpow_le_rpow_of_exponent_le (adv_m_ge_one hN n) shellExp_le_two).trans_eq
+      (Real.rpow_natCast x 2)
   apply h n F
   rw [one_div]
-  exact hF.mono hf hσ
+  exact hF.mono (hf.trans (mul_le_mul_of_nonneg_left hx (gridStepForce_nonneg Q hU))) hσ
 
 end CriticalNS.Scheme
 
@@ -833,11 +836,11 @@ theorem eventual_corrected_step (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
           let u' := totalVelocity D X
           ∀ᵐ t ∂volume.restrict (Icc α β),
             CorrectedStep D (√b)⁻¹ hh (v t) (M.projected u t) (v' t + M.projectedSlope u u' t)
-              (μ t) ((switchForceBase U+1)*m N n ^ 2) ((switchStressBase U+1)*m N n ^ 4*η b γ₂) := by
+              (μ t) ((switchForceBase U+1)*m N n ^ shellExp) ((switchStressBase U+1)*m N n ^ 4*η b γ₂) := by
   have hd := start_pos hE
   filter_upwards [eventual_step_prices (pace := pace) hE hc K.coe_nonneg hT hC hp hκ₀ hκ hρ,
     eventual_remainder_geometry (pace := pace) hE hc,pace.eventually_η_small γ₁_pos,
-    pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_fifteenth]),
+    pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_seventh]),
     travelBudget_eventual (pace := pace) hE.nonneg K hc hd 2] with N hpr hgeo hη he hw
   intro n k j d₀ α β d b a l D hD ℓ hh I S U r P A₀ R₀ P₀ Q₀ J M hℓ hℓ' hd₀ hab
     W H A F z v v' F₀ e gap₀ μ h g htop hz hbase heF hf hs V X Y Z hX heV heT u u'
@@ -960,31 +963,34 @@ private theorem budget_next (hN : 1 ≤ N) (hd : 0 < d) {F : Residual}
   field_simp [hδ.ne']
 
 private theorem eventual_price_restore (hr : 0 ≤ r) (hd : 0 < d) (hgh : g < h)
-    (hC : 0 ≤ C) (hS : 0 ≤ S₀) (i j : ℕ) (hK : (i : ℝ) + r < K) :
+    (hC : 0 ≤ C) (hS : 0 ≤ S₀) {i j : ℝ} (hi₀ : 0 ≤ i) (hK : i + r < K) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ F : Residual,
       DualPrice (1 / L d g K N n) F (C * m N n ^ i) (S₀ * m N n ^ j * η (B K N n) h) →
       residualBudget (B K N (n + 1)) (δ d g K N (n + 1)) (B K N n • F) ≤
         ENNReal.ofReal (ρ r N (n + 1)) := by
   filter_upwards [eventually_ge_atTop (1 : ℕ), price_factors hr
-    (lt_of_le_of_lt (add_nonneg (Nat.cast_nonneg i) hr) hK) hK (sub_pos.mpr hgh) hC hS j]
+    (lt_of_le_of_lt (add_nonneg hi₀ hr) hK) hK (sub_pos.mpr hgh) hC hS j]
     with N hN hp
   intro n F hf
-  exact budget_next hN hd hf (by simpa only [Real.rpow_natCast] using hp n)
+  exact budget_next hN hd hf (hp n)
 
-private theorem eventual_restore (hr : 16 < r) (hd : 0 < d) (Q : ℝ) {U : ℝ}
-    (hU : 0 ≤ U) (hX : 0 ≤ X) (hK : r + 2 < K) :
+private theorem eventual_restore (hr : occupationExp < r) (hd : 0 < d) (Q : ℝ) {U : ℝ}
+    (hU : 0 ≤ U) (hX : 0 ≤ X) (hK : r + shellExp < K) :
     ∀ᶠ N in atTop, ∀ n : ℕ,
       (1 + X * m N n ^ 9 + 48 * gridLaplaceCost Q) * B K N n ≤ B K N (n + 1) ∧
       ∀ F : Residual,
-        DualPrice (1 / L d γ₁ K N n) F (gridStepForce Q U * m N n ^ 2)
+        DualPrice (1 / L d γ₁ K N n) F (gridStepForce Q U * m N n ^ shellExp)
           (gridStepStress Q U * m N n ^ 4 * η (B K N n) γ₂) →
         residualBudget (B K N (n + 1)) (δ d γ₁ K N (n + 1)) (B K N n • F) ≤
           ENNReal.ofReal (ρ r N (n + 1)) := by
-  filter_upwards [eventual_laplace_factor Q hX 9 (by push_cast; linarith),
-    eventual_price_restore (r := r) (by linarith) hd γ₁_lt_γ₂ (gridStepForce_nonneg Q hU)
-      (gridStepStress_nonneg Q hU) 2 4 (by push_cast; linarith)]
+  have hr₀ : 12 < r := by unfold occupationExp at hr; linarith [one_lt_shellExp]
+  filter_upwards [eventual_laplace_factor Q hX 9 (by push_cast; linarith [one_lt_shellExp]),
+    eventual_price_restore (r := r) (j := 4) (by linarith) hd γ₁_lt_γ₂ (gridStepForce_nonneg Q hU)
+      (gridStepStress_nonneg Q hU) shellExp_pos.le (by linarith)]
     with N hl hf
-  exact fun n => ⟨hl n, hf n⟩
+  intro n
+  refine ⟨hl n, fun F hF => hf n F ?_⟩
+  simpa only [show (4 : ℝ) = (↑(4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast] using hF
 
 end CriticalNS.Slow
 
@@ -1101,9 +1107,9 @@ private theorem eventual_grid_residual_scale (hK : 0 < K) (hd : 0 < d) (Q : ℝ)
       let a := δ d γ₁ K N n
       let x := m N n
       M ≤ 10 → ℓ ≤ 2*η b γ₂ →
-      A₀ ≤ (switchForceBase U+1)*x^2 → S₀ ≤ (switchStressBase U+1)*x^4*η b γ₂ →
+      A₀ ≤ (switchForceBase U+1)*x^shellExp → S₀ ≤ (switchStressBase U+1)*x^4*η b γ₂ →
       A₁ ≤ 1 → S₁ ≤ η b γ₂ →
-      gridForcePrice Q l b a M U A₀ A₁ ≤ gridStepForce Q U*x^2 ∧
+      gridForcePrice Q l b a M U A₀ A₁ ≤ gridStepForce Q U*x^shellExp ∧
       gridStressPrice Q l b a M U ℓ S₀ S₁ ≤ gridStepStress Q U*x^4*η b γ₂ := by
   filter_upwards [eventually_ge_atTop 2,eventual_grid_defect hK hd Q] with N hN h
   intro n M ℓ A₀ S₀ A₁ S₁ b l a x hM hℓ hA₀ hS₀ hA₁ hS₁
@@ -1112,7 +1118,7 @@ private theorem eventual_grid_residual_scale (hK : 0 < K) (hd : 0 < d) (Q : ℝ)
   exact ⟨gridForcePrice_scale hx hU hA₀ hA₁ hf,
     gridStressPrice_scale hx hU (B_ge_one (by omega) hK.le n) hℓ hS₀ hS₁ hs⟩
 
-theorem eventual_grid_price_restore {r : ℝ} (hr : 0 ≤ r) (hK : r + 2 < K)
+theorem eventual_grid_price_restore {r : ℝ} (hr : 0 ≤ r) (hK : r + shellExp < K)
     (hd : 0 < d) (Q : ℝ) (hU : 0 ≤ U) :
     ∀ᶠ N in atTop, ∀ n : ℕ, ∀ M ℓ A₀ S₀ A₁ S₁ : ℝ, ∀ F : Residual,
       let b := B K N n
@@ -1120,19 +1126,19 @@ theorem eventual_grid_price_restore {r : ℝ} (hr : 0 ≤ r) (hK : r + 2 < K)
       let a := δ d γ₁ K N n
       let x := m N n
       M ≤ 10 → ℓ ≤ 2*η b γ₂ →
-      A₀ ≤ (switchForceBase U+1)*x^2 → S₀ ≤ (switchStressBase U+1)*x^4*η b γ₂ →
+      A₀ ≤ (switchForceBase U+1)*x^shellExp → S₀ ≤ (switchStressBase U+1)*x^4*η b γ₂ →
       A₁ ≤ 1 → S₁ ≤ η b γ₂ →
       DualPrice l⁻¹ F (gridForcePrice Q l b a M U A₀ A₁) (gridStressPrice Q l b a M U ℓ S₀ S₁) →
       residualBudget (B K N (n+1)) (δ d γ₁ K N (n+1)) (b • F) ≤ ENNReal.ofReal (ρ r N (n+1)) := by
-  filter_upwards [eventual_grid_residual_scale (by linarith : 0 < K) hd Q hU,
-    eventual_price_restore (K := K) hr hd γ₁_lt_γ₂ (gridStepForce_nonneg Q hU)
-      (gridStepStress_nonneg Q hU) 2 4 (by push_cast; linarith)]
+  filter_upwards [eventual_grid_residual_scale (by linarith [shellExp_pos] : 0 < K) hd Q hU,
+    eventual_price_restore (K := K) (j := 4) hr hd γ₁_lt_γ₂ (gridStepForce_nonneg Q hU)
+      (gridStepStress_nonneg Q hU) shellExp_pos.le (by linarith)]
     with N hs h
   intro n M ℓ A₀ S₀ A₁ S₁ F b l a x hM hℓ hA₀ hS₀ hA₁ hS₁ hF
   obtain ⟨hf,hσ⟩ := hs n M ℓ A₀ S₀ A₁ S₁ hM hℓ hA₀ hS₀ hA₁ hS₁
   apply h n F
   rw [one_div]
-  exact hF.mono hf hσ
+  simpa only [show (4 : ℝ) = (↑(4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast] using hF.mono hf hσ
 
 
 end CriticalNS.Slow
@@ -1167,7 +1173,7 @@ theorem eventual_grid_price_restore (hd : 0 < d) (Q : ℝ) (hU : 0 ≤ U) :
       let a := pace.δ d γ₁ N n
       let x := m N n
       M ≤ 10 → ℓ ≤ 2 * η b γ₂ →
-      A₀ ≤ (switchForceBase U + 1) * x ^ 2 → S₀ ≤ (switchStressBase U + 1) * x ^ 4 * η b γ₂ →
+      A₀ ≤ (switchForceBase U + 1) * x ^ shellExp → S₀ ≤ (switchStressBase U + 1) * x ^ 4 * η b γ₂ →
       A₁ ≤ 1 → S₁ ≤ η b γ₂ →
       DualPrice l⁻¹ F (gridForcePrice Q l b a M U A₀ A₁) (gridStressPrice Q l b a M U ℓ S₀ S₁) →
       residualBudget (pace.B N (n + 1)) (pace.δ d γ₁ N (n + 1)) (b • F) ≤
@@ -1186,9 +1192,9 @@ private theorem eventual_grid_residual_scale (hd : 0 < d) (Q : ℝ) (hU : 0 ≤ 
       let a := pace.δ d γ₁ N n
       let x := m N n
       M ≤ 10 → ℓ ≤ 2 * η b γ₂ →
-      A₀ ≤ (switchForceBase U + 1) * x ^ 2 → S₀ ≤ (switchStressBase U + 1) * x ^ 4 * η b γ₂ →
+      A₀ ≤ (switchForceBase U + 1) * x ^ shellExp → S₀ ≤ (switchStressBase U + 1) * x ^ 4 * η b γ₂ →
       A₁ ≤ 1 → S₁ ≤ η b γ₂ →
-      gridForcePrice Q l b a M U A₀ A₁ ≤ gridStepForce Q U * x ^ 2 ∧
+      gridForcePrice Q l b a M U A₀ A₁ ≤ gridStepForce Q U * x ^ shellExp ∧
       gridStressPrice Q l b a M U ℓ S₀ S₁ ≤ gridStepStress Q U * x ^ 4 * η b γ₂ := by
   filter_upwards [Scheme.eventual_grid_residual_scale hd Q hU,
     Slow.eventual_grid_residual_scale pace.K_pos hd Q hU] with N hc hl
@@ -1197,11 +1203,11 @@ private theorem eventual_grid_residual_scale (hd : 0 < d) (Q : ℝ) (hU : 0 ≤ 
   · simpa only [B, δ, pace.L_slow hs, ite_eq_left hs] using hl n
   · simpa only [B, δ, pace.L_cubic hs, ite_eq_right hs] using hc n
 
-theorem eventual_laplace_factor (Q : ℝ) (hX : 0 ≤ X) (j : ℕ) (hj : (j : ℝ) ≤ 18) :
+theorem eventual_laplace_factor (Q : ℝ) (hX : 0 ≤ X) (j : ℕ) (hj : (j : ℝ) ≤ 13) :
     ∀ᶠ N in atTop, ∀ n : ℕ,
       (1 + X * m N n ^ j + 48 * gridLaplaceCost Q) * pace.B N n ≤ pace.B N (n + 1) := by
   filter_upwards [Scheme.eventual_laplace_factor Q hX j,
-    Slow.eventual_laplace_factor Q hX j (lt_of_le_of_lt hj pace.K_gt_18)] with N hc hl
+    Slow.eventual_laplace_factor Q hX j (lt_of_le_of_lt hj pace.K_gt_13)] with N hc hl
   intro n
   by_cases hs : pace.slow N
   · simpa only [B, ite_eq_left hs] using hl n
@@ -1322,13 +1328,13 @@ theorem eventual_grid_mix (hd : 0 < d) (Q : ℝ)
       let T := ∑ j ∈ I, priorPairCoefficient (S j) (J' j) P C J
       (∀ j ∈ I, 0 ≤ S j) → (∑ j ∈ I, S j ≤ Z) →
       (∀ j ∈ I, 0 ≤ J' j ∧ J' j ≤ gridProfileLogBase d γ₁ Q * m N n ^ 4) →
-      mixCoefficient 48 P C J T H * b^(-(1/10:ℝ)) ≤ 1 ∧
-      mixCoefficient 48 P C J T (3*F) * b^(-(1/2:ℝ)) ≤ η b γ₂ := by
+      mixCoefficient 48 P C J T H * b^(-mixForceDecay) ≤ 1 ∧
+      mixCoefficient 48 P C J T (3*F) * b^(-mixStressDecay) ≤ η b γ₂ := by
   have hF' : 0 ≤ 3*F := by positivity
   filter_upwards [eventually_ge_atTop 2,
-    eventually_polynomial_decay (pace := pace) (by norm_num : (0:ℝ) < 1/10)
+    eventually_polynomial_decay (pace := pace) mixForceDecay_pos
       (gridMixBase_nonneg d Q hZ hH) zero_lt_one 4,
-    eventually_polynomial_decay (pace := pace) (by linarith [γ₂_lt_one_fifteenth] : γ₂ < 1 / 2)
+    eventually_polynomial_decay (pace := pace) γ₂_lt_mixStressDecay
       (gridMixBase_nonneg d Q hZ hF') zero_lt_one 4] with N hN hf hs
   intro n κ I S J' b P C J T hS hz hK
   constructor

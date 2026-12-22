@@ -36,7 +36,7 @@ open Radial ChoiceSpace Directions
 open scoped ENNReal
 variable {D d₀ γ R M : ℝ} {n k : ℕ} {F : TensorField}
 
-private theorem cell_position_law (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
+private theorem cell_position_law [CriticalNS.Scale.Exponents] (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     (h₀ : 1 ≤ d₀) (h₂ : d₀ < 2) (hg : 0 < γ) (hF : SmoothTensor F)
     (hsym : ∀ x i j, F i j x = F j i x) (hm : tensorW11 D F ≤ M)
     (hout : ∀ x, layer n R 4 / D < flatDist x 0 → tensorValue F x = 0)
@@ -189,7 +189,7 @@ private theorem lossRate_nonneg {ρ : ℝ} (h₀ : 0 ≤ d₀) (hρ : 0 < ρ) :
 
 open Radial
 /-! Primary probability law for full options constructed from the fourth-layer stress; the two budgets P, S enter only the local patch term. -/
-private theorem cell_misfit (n : ℕ) {R M P S : ℝ} (hR : 0 < R) (hD : R ≤ D/40)
+private theorem cell_misfit [CriticalNS.Scale.Exponents] (n : ℕ) {R M P S : ℝ} (hR : 0 < R) (hD : R ≤ D/40)
     (h₀ : 1 ≤ d₀) (h₂ : d₀ < 2) (hg : 0 < γ) (hF : SmoothTensor F)
     (hsym : ∀ x i j, F i j x = F j i x) (hm : tensorW11 D F ≤ M)
     (hout : ∀ x, layer n R 4 / D < flatDist x 0 → tensorValue F x = 0)
@@ -673,11 +673,11 @@ variable {D d d₀ R γ ρ s M : ℝ} {k : ℕ} {G : Residual} {F : TensorField}
   G + τ⁻¹ • residualAverage (meanResidual μ (primarySource D γ 2 τ (gridBand d₀ k))
     (primarySource_continuous D γ 2 τ (gridBand d₀ k)))
 
-@[expose] def cellForceBound (n : ℕ) (R d₀ ρ M : ℝ) : ℝ :=
+@[expose] def cellForceBound [CriticalNS.Scale.Exponents] (n : ℕ) (R d₀ ρ M : ℝ) : ℝ :=
   layerForceLoss n 2 4 * ρ +
     max (Real.sqrt 3 * (1 + lowMass)) (variationRate 2 * lossRate d₀ (zeta n*R)) * M
 
-@[expose] def cellStressBound (n : ℕ) (R d₀ d ρ M : ℝ) : ℝ :=
+@[expose] def cellStressBound [CriticalNS.Scale.Exponents] (n : ℕ) (R d₀ d ρ M : ℝ) : ℝ :=
   layerStressLoss n 2 4 * d * ρ +
     max (lowMoment * d) (lossRate d₀ (zeta n*R)) * M
 
@@ -688,6 +688,9 @@ private theorem tensorW11_weighted {a b : ℝ} (ha : 0 ≤ a) (hm : tensorW11 D 
       (tensorMass_nonneg _ _))).trans ?_
   rw [← mul_add, add_comm (tensorGradientMass D F)]
   exact mul_le_mul_of_nonneg_left hm (ha.trans (le_max_left _ _))
+
+section
+variable [CriticalNS.Scale.Exponents]
 
 private theorem layer_cell_misfit (n N : ℕ) (hR : 1 ≤ R) (hD : R ≤ D/40)
     (h₀ : 1 ≤ d₀) (h₂ : d₀ < 2) (hg : 0 < γ)
@@ -770,6 +773,8 @@ private theorem cellStressBound_nonneg (n : ℕ) (R d₀ : ℝ) (hd : 0 ≤ d) (
   unfold cellStressBound
   positivity
 
+end
+
 end CriticalNS.Fourier
 
 end Shard_CellMisfit
@@ -836,8 +841,9 @@ private theorem lossRate_eq (d R : ℝ) :
 
 private theorem tail_power (hb : 0 < b) (hc : 0 < c) (hd : 0 ≤ d) (hd' : d ≤ 2)
     (hr : c * b ^ p ≤ R) (hl : b ^ (-q) ≤ ℓ) (hN : 1 ≤ N) (n k : ℕ) :
-    (d / (zeta n * R))^k / ℓ ≤ (320/c)^k * m N n ^ (2*k) * b ^ (-(p*k-q)) := by
+    (d / (zeta n * R))^k / ℓ ≤ (2 * zetaInvScale / c)^k * m N n ^ (2*k) * b ^ (-(p*k-q)) := by
   have hz := zeta_pos n
+  have hzi := zetaInvScale_pos
   have hs := Real.rpow_pos_of_pos hb (-(p*k-q))
   refine (position_gain hb hc hz hd hr hl k).trans ?_
   rw [pow_mul,← mul_pow]
@@ -850,8 +856,8 @@ private theorem tail_power (hb : 0 < b) (hc : 0 < c) (hd : 0 ≤ d) (hd' : d ≤
 theorem lossRate_scale (hb : 0 < b) (hc : 0 < c) (hd : 0 ≤ d) (hd' : d ≤ 2)
     (hr : c * b ^ p ≤ R) (hl : b ^ (-q) ≤ ℓ) (hN : 1 ≤ N) (n : ℕ) :
     lossRate d (zeta n * R) / ℓ ≤
-      tailEleven * (320/c)^11 * m N n ^ 22 * b ^ (-(11*p-q)) +
-      tailTwelve * (320/c)^12 * m N n ^ 24 * b ^ (-(12*p-q)) := by
+      tailEleven * (2 * zetaInvScale / c)^11 * m N n ^ 22 * b ^ (-(11*p-q)) +
+      tailTwelve * (2 * zetaInvScale / c)^12 * m N n ^ 24 * b ^ (-(12*p-q)) := by
   rw [lossRate_eq,add_div,mul_div_assoc,mul_div_assoc tailTwelve]
   refine (add_le_add (mul_le_mul_of_nonneg_left
     (tail_power hb hc hd hd' hr hl hN n 11) tailEleven_nonneg)
@@ -867,11 +873,12 @@ theorem eventual_lossRate (hc : 0 < c) (h₁ : q < 11*p) (h₂ : q < 12*p) :
       lossRate d (zeta n * R) ≤ B N n ^ (-q) := by
   have he := tailEleven_nonneg
   have ht := tailTwelve_nonneg
+  have hzi := zetaInvScale_pos
   filter_upwards [eventually_ge_atTop 1,
     Pulse.polynomial_rpow_lt (sub_pos.mpr h₁)
-      (show 0 ≤ tailEleven*(320/c)^11 by positivity) 22 (by norm_num : (0:ℝ) < 1/2),
+      (show 0 ≤ tailEleven*(2 * zetaInvScale / c)^11 by positivity) 22 (by norm_num : (0:ℝ) < 1/2),
     Pulse.polynomial_rpow_lt (sub_pos.mpr h₂)
-      (show 0 ≤ tailTwelve*(320/c)^12 by positivity) 24 (by norm_num : (0:ℝ) < 1/2)]
+      (show 0 ≤ tailTwelve*(2 * zetaInvScale / c)^12 by positivity) 24 (by norm_num : (0:ℝ) < 1/2)]
     with N hN hA hB
   intro n d R hd hd' hr
   have hb := B_pos N n
@@ -884,11 +891,10 @@ theorem eventual_lossRate (hc : 0 < c) (h₁ : q < 11*p) (h₂ : q < 12*p) :
     (by linarith only [hA',hB'])
 
 private theorem eventual_lossRate_cell :
-    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ d R : ℝ, 0 ≤ d → d ≤ 2 → B N n ^ (19/20:ℝ) ≤ R →
+    ∀ᶠ N in atTop, ∀ n : ℕ, ∀ d R : ℝ, 0 ≤ d → d ≤ 2 → B N n ^ driftVelExp ≤ R →
       lossRate d (zeta n * R) ≤ η (B N n) γ₂ := by
   simpa only [one_mul, η] using eventual_lossRate zero_lt_one
-    (by linarith [γ₂_lt_one_fifteenth] : γ₂ < 11 * (19 / 20 : ℝ))
-    (by linarith [γ₂_lt_one_fifteenth])
+    γ₂_lt_eleven_mul_driftVelExp γ₂_lt_twelve_mul_driftVelExp
 
 
 end CriticalNS.Scheme
@@ -1066,8 +1072,8 @@ open scoped Real ENNReal
 
 variable {N n : ℕ} {R d d₀ A ρ M : ℝ}
 
-@[expose] def layerForceScale : ℝ := layerForceConstant * 80 * (1+lowMass)
-@[expose] def layerStressScale : ℝ := layerStressConstant * 80^2 * lowMoment
+@[expose] def layerForceScale : ℝ := layerForceConstant * Scale.cellLayerScale * (1+lowMass)
+@[expose] def layerStressScale : ℝ := layerStressConstant * Scale.cellLayerScale^2 * lowMoment
 
 @[expose] def cellForceScale (A : ℝ) : ℝ :=
   layerForceScale + max (Real.sqrt 3 * (1+lowMass)) (variationRate 2) * patchScale A
@@ -1089,15 +1095,16 @@ private theorem layerStressConstant_pos : 0 < layerStressConstant := by
   positivity
 
 theorem layerForceScale_pos : 0 < layerForceScale :=
-  mul_pos (mul_pos layerForceConstant_pos (by norm_num)) (add_pos zero_lt_one lowMass_pos)
+  mul_pos (mul_pos layerForceConstant_pos Scale.cellLayerScale_pos) (add_pos zero_lt_one lowMass_pos)
 
 theorem layerStressScale_pos : 0 < layerStressScale :=
-  mul_pos (mul_pos layerStressConstant_pos (by norm_num)) lowMoment_pos
+  mul_pos (mul_pos layerStressConstant_pos (sq_pos_of_pos Scale.cellLayerScale_pos)) lowMoment_pos
 
 theorem cellScale_pos (hA : 0 ≤ A) : 0 < cellScale A := by
   have hp := patchPolynomial_nonneg
   have hf := layerForceScale_pos
   have hl := lowMass_pos
+  have hcs := Scale.cellLayerScale_pos
   refine lt_of_lt_of_le ?_ (le_max_left _ _)
   unfold cellForceScale patchScale
   positivity
@@ -1272,7 +1279,7 @@ theorem eventual_cell_misfit (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 < γ) :
         a ≤ wavelength D k ∧ wavelength D k < 2*a ∧
         1 ≤ wavelength D j ∧ wavelength D j < 2 ∧
         wavelength (wavelength D j) (k-j) = wavelength D k ∧
-        ∀ R : ℝ, Scale.B N n ^ (19/20:ℝ) ≤ R → R ≤ D/40 →
+        ∀ R : ℝ, Scale.B N n ^ Scale.driftVelExp ≤ R → R ≤ D/40 →
         ∀ G : Residual, EquivariantResidual G → forceNorm G ≤ ENNReal.ofReal r →
           stressNorm D G ≤ ENNReal.ofReal r →
         ∀ s ≤ layer n R 2 / D,
@@ -1280,7 +1287,7 @@ theorem eventual_cell_misfit (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 < γ) :
           CellLaw n (k-j) D γ (wavelength D j) R G C (C * wavelength D k) := by
   have hq := Scale.γ₁_pos.trans Scale.γ₁_lt_γ₂
   filter_upwards [eventual_cell_misfit_uniform hd hg hγ hq
-    (by linarith [Scale.γ₂_lt_one_fifteenth] : Scale.γ₂ < 11 * (19 / 20 : ℝ)),
+    Scale.γ₂_lt_eleven_mul_driftVelExp,
     Scale.eventual_depth hd hg hq.le, Scale.eventually_η_small hq,
     Scale.eventually_B (eventually_ge_atTop d)] with N he hdepth hη hB
   intro n
@@ -1303,7 +1310,7 @@ private theorem eventual_cell_misfit_small (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 
         a ≤ wavelength D k ∧ wavelength D k < 2*a ∧
         1 ≤ wavelength D j ∧ wavelength D j < 2 ∧
         wavelength (wavelength D j) (k-j) = wavelength D k ∧
-        ∀ R : ℝ, Scale.B N n ^ (19/20:ℝ) ≤ R → R ≤ D/40 →
+        ∀ R : ℝ, Scale.B N n ^ Scale.driftVelExp ≤ R → R ≤ D/40 →
         ∀ G : Residual, EquivariantResidual G → forceNorm G ≤ ENNReal.ofReal r →
           stressNorm D G ≤ ENNReal.ofReal r →
         ∀ s ≤ layer n R 2 / D,

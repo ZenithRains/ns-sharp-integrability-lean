@@ -113,19 +113,26 @@ open scoped Real Topology
 
 variable {r A γ R : ℝ} {N n k l : ℕ}
 
-@[expose] def patchWeight (x : ℝ) := x ^ 14 * logFactor x ^ 3
+@[expose] def patchWeight (x : ℝ) := x ^ patchWeightExp * logFactor x ^ 3
 
 @[expose] def patchGain (r x : ℝ) := patchWeight x * (x ^ r)⁻¹
 
-@[expose] def occupationGain (r x : ℝ) := x ^ 16 * logFactor x ^ 4 * (x ^ r)⁻¹
+@[expose] def occupationGain (r x : ℝ) := x ^ occupationExp * logFactor x ^ 4 * (x ^ r)⁻¹
 
 theorem ρ_pos (hN : 1 ≤ N) (r : ℝ) (n : ℕ) : 0 < ρ r N n :=
   Real.rpow_pos_of_pos (m_pos hN n) (-r)
 
-private theorem patchWeight_le (hN : 1 ≤ N) {j : ℕ} (hj : j ≤ 14) :
-    m N n ^ j ≤ patchWeight (m N n) :=
-  (pow_le_pow_right₀ (Tail.m_ge_one hN n) hj).trans
-    (le_mul_of_one_le_right (pow_nonneg (m_nonneg N n) _) (one_le_pow₀ (logFactor_ge hN n)))
+private theorem patchWeight_le (hN : 1 ≤ N) {j : ℕ} (hj : j ≤ 10) :
+    m N n ^ j ≤ patchWeight (m N n) := by
+  have hm := Tail.m_ge_one hN n
+  have hj' : (j : ℝ) ≤ patchWeightExp := by
+    have : (j : ℝ) ≤ 10 := by exact_mod_cast hj
+    unfold patchWeightExp
+    linarith [one_lt_shellExp]
+  refine ((Real.rpow_natCast (m N n) j).symm.trans_le
+    (Real.rpow_le_rpow_of_exponent_le hm hj')).trans ?_
+  exact le_mul_of_one_le_right (Real.rpow_nonneg (m_nonneg N n) _)
+    (one_le_pow₀ (logFactor_ge hN n))
 
 private theorem logFactor_div_rpow {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun x : ℝ => logFactor x / x ^ ε) atTop (𝓝 0) := by
@@ -135,21 +142,22 @@ private theorem logFactor_div_rpow {ε : ℝ} (hε : 0 < ε) :
     (isLittleO_log_rpow_atTop hε).tendsto_div_nhds_zero
   simpa only [logFactor, add_div, zero_add] using h₁.add h₂
 
-private theorem occupationGain_tendsto (hr : 16 < r) : Tendsto (occupationGain r) atTop (𝓝 0) := by
-  let ε : ℝ := (r - 16) / 4
+private theorem occupationGain_tendsto (hr : occupationExp < r) : Tendsto (occupationGain r) atTop (𝓝 0) := by
+  let ε : ℝ := (r - occupationExp) / 4
   have hε : 0 < ε := by unfold ε; linarith
   have ht : Tendsto (fun x : ℝ => (logFactor x / x ^ ε) ^ 4) atTop (𝓝 0) := by
     simpa using (logFactor_div_rpow hε).pow 4
   refine ht.congr' ?_
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
   rw [div_pow, ← Real.rpow_natCast (x ^ ε) 4, ← Real.rpow_mul hx.le,
-    show ε * (↑(4 : ℕ) : ℝ) = r - 16 by unfold ε; push_cast; ring,
-    div_eq_mul_inv, ← Real.rpow_neg hx.le, show -(r - 16) = (16 : ℝ) + -r by ring,
-    Real.rpow_add hx, show x ^ (16 : ℝ) = x ^ (16 : ℕ) by norm_num, Real.rpow_neg hx.le]
+    show ε * (↑(4 : ℕ) : ℝ) = r - occupationExp by unfold ε; push_cast; ring,
+    div_eq_mul_inv, ← Real.rpow_neg hx.le,
+    show -(r - occupationExp) = occupationExp + -r by ring,
+    Real.rpow_add hx, Real.rpow_neg hx.le]
   unfold occupationGain
   ring
 
-private theorem patchGain_tendsto (hr : 16 < r) : Tendsto (patchGain r) atTop (𝓝 0) := by
+private theorem patchGain_tendsto (hr : occupationExp < r) : Tendsto (patchGain r) atTop (𝓝 0) := by
   refine squeeze_zero' ?_ ?_ (occupationGain_tendsto hr)
   · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
     have hlog : 0 ≤ logFactor x := by
@@ -163,24 +171,35 @@ private theorem patchGain_tendsto (hr : 16 < r) : Tendsto (patchGain r) atTop (�
       unfold logFactor
       linarith [Real.log_nonneg hx]
     have hx₀ : 0 ≤ x := zero_le_one.trans hx
+    have he : patchWeightExp ≤ occupationExp := by unfold patchWeightExp occupationExp; linarith
     unfold patchGain patchWeight occupationGain
     refine mul_le_mul_of_nonneg_right ?_ (inv_nonneg.mpr (Real.rpow_nonneg hx₀ r))
-    exact mul_le_mul (pow_le_pow_right₀ hx (by decide : 14 ≤ 16))
+    exact mul_le_mul (Real.rpow_le_rpow_of_exponent_le hx he)
       (pow_le_pow_right₀ hlog (by decide : 3 ≤ 4))
-      (pow_nonneg (zero_le_one.trans hlog) 3) (pow_nonneg hx₀ 16)
+      (pow_nonneg (zero_le_one.trans hlog) 3) (Real.rpow_nonneg hx₀ _)
 
 private theorem layerPatchCost_scale (hN : 1 ≤ N) (hR : 1 ≤ R)
     (hk : (k : ℝ) + 1 ≤ A * m N n ^ 2 * logFactor (m N n)) :
     layerPatchCost n k R 2 4 ≤ patchScale A * patchWeight (m N n) := by
   have hp := patchPolynomial_nonneg
   have hz := layerFactor_pos n (by norm_num : (2 : ℝ) < 4)
+  have hcs := cellLayerScale_pos
+  have hm := m_pos hN n
   refine (layerPatchCost_polynomial n k hR (by norm_num : (0 : ℝ) ≤ 2)
     (by norm_num : (2 : ℝ) < 4) (by norm_num)).trans ?_
   calc
-    _ ≤ patchPolynomial * (80 * Scale.m N n ^ 2) ^ 4 * (A * m N n ^ 2 * logFactor (m N n)) ^ 3 := by
-      have hf := layerFactor_cell_le hN n
+    _ ≤ patchPolynomial * (cellLayerScale * Scale.m N n ^ shellExp) ^ 4 *
+        (A * m N n ^ 2 * logFactor (m N n)) ^ 3 := by
+      have hf := layerFactor_cell_sharp hN n
       gcongr
-    _ = _ := by unfold patchScale patchWeight; ring
+    _ = patchScale A * ((m N n ^ shellExp) ^ (4 : ℕ) * m N n ^ (6 : ℕ)) * logFactor (m N n) ^ 3 := by
+      unfold patchScale
+      ring
+    _ = patchScale A * patchWeight (m N n) := by
+      rw [← Real.rpow_mul_natCast hm.le, ← Real.rpow_natCast (m N n) 6, ← Real.rpow_add hm]
+      unfold patchWeight patchWeightExp
+      push_cast
+      ring
 
 private theorem layerOccupation_scale (hN : 1 ≤ N) (hR : 1 ≤ R) (hγ : 0 < γ) (r : ℝ)
     (hk : (k : ℝ) + 1 ≤ A * m N n ^ 2 * logFactor (m N n)) (hl : l ≤ k) :
@@ -191,6 +210,7 @@ private theorem layerOccupation_scale (hN : 1 ≤ N) (hR : 1 ≤ R) (hγ : 0 < �
   have hw := layerPatchCost_nonneg n k (zero_lt_one.trans_le hR) (by norm_num : (2 : ℝ) < 4)
   have ht := layerPatchCost_scale hN hR hk
   have hρ := ρ_pos hN r n
+  have hm' := m_pos hN n
   have hh : (l : ℝ) + 1 ≤ A * m N n ^ 2 * logFactor (m N n) :=
     le_trans (add_le_add_left (Nat.cast_le.mpr hl) 1) hk
   have ha : 0 ≤ A * m N n ^ 2 * logFactor (m N n) := (by positivity : 0 ≤ (l : ℝ) + 1).trans hh
@@ -201,9 +221,16 @@ private theorem layerOccupation_scale (hN : 1 ≤ N) (hR : 1 ≤ R) (hγ : 0 < �
       exact mul_le_mul hh (mul_le_mul_of_nonneg_left
         (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ht hρ.le) hm) hb)
         (by positivity) ha
-    _ = _ := by rw [ρ_eq_inv]; unfold layerOccupationCost patchWeight occupationGain; ring
+    _ = layerOccupationCost A γ * (m N n ^ (2 : ℕ) * m N n ^ patchWeightExp) *
+        logFactor (m N n) ^ 4 * (m N n ^ r)⁻¹ := by
+      rw [ρ_eq_inv]; unfold layerOccupationCost patchWeight; ring
+    _ = _ := by
+      rw [← Real.rpow_natCast (m N n) 2, ← Real.rpow_add hm']
+      unfold occupationGain occupationExp patchWeightExp
+      push_cast
+      ring
 
-private theorem eventual_layer_budget (hr : 16 < r) (A : ℝ) (hγ : 0 < γ)
+private theorem eventual_layer_budget (hr : occupationExp < r) (A : ℝ) (hγ : 0 < γ)
     {εH εP : ℝ} (hH : 0 < εH) (hP : 0 < εP) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, (k : ℝ) + 1 ≤ A * m N n ^ 2 * logFactor (m N n) →
       ∀ R : ℝ, 1 ≤ R → layerPatchCost n k R 2 4 * ρ r N n < εH ∧
@@ -263,7 +290,7 @@ private theorem grid_selection_le (hb : 1 ≤ b) (hl : 0 < l) (hl₁ : l ≤ 1) 
   have h₂ := (le_mul_of_one_le_right hb'.le hD).trans h₁
   have h₃ := (le_mul_of_one_le_left (zero_le_one.trans hD) hb).trans h₁
   have h₄ : ℓ⁻¹ ≤ b := (inv_le_of_cutoff hb' hℓ).trans
-    ((Real.rpow_le_rpow_of_exponent_le hb (by linarith [γ₂_lt_one_fifteenth] : γ₂ ≤ 1)).trans_eq (Real.rpow_one b))
+    ((Real.rpow_le_rpow_of_exponent_le hb (by linarith [γ₂_lt_quarter] : γ₂ ≤ 1)).trans_eq (Real.rpow_one b))
   have hc := timeCells_card (div_nonneg hT ha.le)
   rw [selectionP,add_div,mul_div_assoc,div_eq_mul_inv 20]
   linarith
@@ -336,12 +363,12 @@ private theorem cellBounds_polynomial {ρ : ℝ} (hN : 1 ≤ N) (hρ : 0 ≤ ρ)
     cellForceBound n R d₀ ρ M ≤ cellScale A * patchWeight (m N n) * ρ ∧
     cellStressBound n R d₀ d ρ M ≤ cellScale A * patchWeight (m N n) * ρ * d := by
   have hw : 0 ≤ patchWeight (m N n) := (m_nonneg N n).trans (by
-    simpa using patchWeight_le (n := n) hN (by decide : 1 ≤ 14))
+    simpa using patchWeight_le (n := n) hN (by decide : 1 ≤ 10))
   have hf := layerForceScale_pos
   have hs := layerStressScale_pos
   have hc := lowMass_pos
-  have h₀ := patchWeight_le (n := n) hN (by decide : 2 ≤ 14)
-  have h₁ := patchWeight_le (n := n) hN (by decide : 4 ≤ 14)
+  have h₀ := patchWeight_le (n := n) hN (by decide : 2 ≤ 10)
+  have h₁ := patchWeight_le (n := n) hN (by decide : 4 ≤ 10)
   constructor
   · refine (cellForceBound_scale hN hρ hm (hl.trans hd₁)).trans ?_
     refine le_trans ?_ (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
@@ -390,11 +417,12 @@ private theorem eventual_lossRate (hK : 0 < K) (hc : 0 < c) (h₁ : q < 11 * p) 
       lossRate d (zeta n * R) ≤ B K N n ^ (-q) := by
   have he := tailEleven_nonneg
   have ht := tailTwelve_nonneg
+  have hz := zetaInvScale_pos
   filter_upwards [eventually_ge_atTop 1,
     polynomial_rpow_lt hK (sub_pos.mpr h₁)
-      (show 0 ≤ tailEleven * (320 / c) ^ 11 by positivity) 22 (by norm_num : (0 : ℝ) < 1 / 2),
+      (show 0 ≤ tailEleven * (2 * zetaInvScale / c) ^ 11 by positivity) 22 (by norm_num : (0 : ℝ) < 1 / 2),
     polynomial_rpow_lt hK (sub_pos.mpr h₂)
-      (show 0 ≤ tailTwelve * (320 / c) ^ 12 by positivity) 24 (by norm_num : (0 : ℝ) < 1 / 2)]
+      (show 0 ≤ tailTwelve * (2 * zetaInvScale / c) ^ 12 by positivity) 24 (by norm_num : (0 : ℝ) < 1 / 2)]
     with N hN hA hB
   intro n d R hd hd' hr
   have hb := B_pos hN K n
@@ -409,13 +437,13 @@ private theorem eventual_lossRate (hK : 0 < K) (hc : 0 < c) (h₁ : q < 11 * p) 
 @[expose] def cellPrice (r d g q K : ℝ) (N n : ℕ) :=
   cellScale (depthScale d g q K) * patchGain r (m N n)
 
-private theorem eventual_cellPrice_small (hr : 16 < r) (d g q K : ℝ) {ε : ℝ} (hε : 0 < ε) :
+private theorem eventual_cellPrice_small (hr : occupationExp < r) (d g q K : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ n : ℕ, cellPrice r d g q K N n < ε := by
   have h : Tendsto (fun x => cellScale (depthScale d g q K) * patchGain r x) atTop (𝓝 0) := by
     simpa using (patchGain_tendsto hr).const_mul (cellScale (depthScale d g q K))
   exact Scale.eventually_m (h.eventually (gt_mem_nhds hε))
 
-private theorem eventual_cell_misfit_uniform (hr : 16 < r) (hK : 0 < K) (hd : 0 < d) (hg : 0 ≤ g)
+private theorem eventual_cell_misfit_uniform (hr : occupationExp < r) (hK : 0 < K) (hd : 0 < d) (hg : 0 ≤ g)
     (hγ : 0 < γ) (hq : 0 < q) (hp : q < 11 * p) :
     ∀ᶠ N in atTop, ∀ n k : ℕ,
       let D := 1 / L d g K N n
@@ -524,7 +552,7 @@ private theorem eventual_cell_misfit (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 < γ) 
         a ≤ wavelength D k ∧ wavelength D k < 2*a ∧
         1 ≤ wavelength D j ∧ wavelength D j < 2 ∧
         wavelength (wavelength D j) (k-j) = wavelength D k ∧
-        ∀ R : ℝ, pace.B N n ^ (19/20:ℝ) ≤ R → R ≤ D/40 →
+        ∀ R : ℝ, pace.B N n ^ Scale.driftVelExp ≤ R → R ≤ D/40 →
         ∀ G : Residual, EquivariantResidual G → forceNorm G ≤ ENNReal.ofReal r →
           stressNorm D G ≤ ENNReal.ofReal r →
         ∀ s ≤ layer n R 2 / D,
@@ -532,7 +560,7 @@ private theorem eventual_cell_misfit (hd : 0 < d) (hg : 0 ≤ g) (hγ : 0 < γ) 
           CellLaw n (k-j) D γ (wavelength D j) R G C (C * wavelength D k) := by
   have hq := Scale.γ₁_pos.trans Scale.γ₁_lt_γ₂
   filter_upwards [pace.eventual_cell_misfit_uniform hd hg hγ hq
-    (by linarith [Scale.γ₂_lt_one_fifteenth] : Scale.γ₂ < 11 * (19 / 20 : ℝ)),
+    Scale.γ₂_lt_eleven_mul_driftVelExp,
     pace.eventual_depth hd hg hq.le, pace.eventually_η_small hq,
     pace.eventually_B (eventually_ge_atTop d)] with N he hdepth hη hB
   intro n
@@ -735,7 +763,7 @@ theorem eventual_actual_cells (hE : LipEnergy E) (hd : 0 < d) (hc : 0 < c)
             (pace.cellPrice d N n) (pace.cellPrice d N n * wavelength D k) := by
   obtain ⟨K,hK⟩ := hE.lipschitz
   filter_upwards [pace.eventual_cell_misfit hd γ₁_pos.le amplitudeFactor_pos,
-    eventually_window_rate (pace := pace) K hd γ₁_pos.le (by linarith [γ₁_lt_one_fifteenth]),
+    eventually_window_rate (pace := pace) K hd γ₁_pos.le (by linarith [γ₁_lt_one_seventh]),
     pace.eventually_η_small γ₁_pos,eventually_radius_min (pace := pace) hE.nonneg hc hd] with N hpos hw hη hr
   intro n
   obtain ⟨k,j,hj,hk,hl,hu,h₀,h₂,heq,hp⟩ := hpos n

@@ -313,14 +313,14 @@ private theorem gridMixStress_weight (hl : 0 < l) (hb : 1 ≤ b) (hd : ∀ k, 0 
     (hm : 0 < m) (hG : ∀ s, G s ≤ 10) (hK : K.rOut ≤ 1)
     (hr : ∀ i ∈ activeOrbits Q d b m e G z t, l*gridRadius Q d b z i ≤ 1/100)
     (hsep : GridSeparated l b z X t)
-    (ht : ∀ j ∈ I, 0 < r j ∧ l*r j ≤ 1/100 ∧ r j ≤ b^(-(9/20:ℝ)))
+    (ht : ∀ j ∈ I, 0 < r j ∧ l*r j ≤ 1/100 ∧ r j ≤ b^(-ρ_s))
     (hK' : ∀ j ∈ I, (K' j).rOut ≤ 1) (hξ : ∀ j ∈ I, ‖ξ j‖ = 1)
     (hA : ∀ j ∈ I, |A j| * r j ≤ S j * √b)
     (hL' : ∀ j ∈ I, 0 ≤ L' j ∧ profileLog (l*r j) ≤ L' j)
     (hxy : ∀ p ∈ copies (activeOrbits Q d b m e G z t), ∀ j ∈ I,
       l * separation b ≤ flatDist (gridCopyPos l X t p) (Y j))
     (hu : SmoothSlice u) (hu₀ : divergenceX u = 0)
-    (hF : ∀ x, ‖u x‖ ≤ F * b^((19/20:ℝ))) (hH : ∀ x, ‖spatialGradient l⁻¹ u x‖ ≤ H * b^((7/5:ℝ)))
+    (hF : ∀ x, ‖u x‖ ≤ F * b^driftVelExp) (hH : ∀ x, ‖spatialGradient l⁻¹ u x‖ ≤ H * b^driftGradExp)
     (hy : SmoothSlice y) (hy₀ : ∀ x, ‖y x‖ ≤ 1) (hy₁ : ∀ x, ‖spatialGradient l⁻¹ y x‖ ≤ 1) :
     let v := ∑ j ∈ I, A j • profile l (r j) (K' j) (ξ j) (Y j)
     let P := gridMass
@@ -385,16 +385,16 @@ private theorem mixCoefficient_mono (hP : 0 ≤ P) (hC : 0 ≤ C) (hL : 0 ≤ L)
 
 private theorem mixStress_price {M : TensorField} {n N : ℕ}
     (hb : 1 ≤ b) (hP : 0 ≤ P) (hC : 0 ≤ C) (hL : 0 ≤ L) (hT : 0 ≤ B₀)
-    (hO : O ≤ B₀ * b^(-(3/5:ℝ))) (hF : 0 ≤ F) (hH : 0 ≤ H) (hn : n ≤ N)
+    (hO : O ≤ B₀ * b^(-smallPriorDecay)) (hF : 0 ≤ F) (hH : 0 ≤ H) (hn : n ≤ N)
     (hM : SmoothTensor M)
     (h : ∀ a ∈ Icc (0:ℝ) 1, ∀ c ∈ Icc (0:ℝ) 1,
       stressWeight l a c M ≤ mixPulsePrice n b P C L F H O a c) :
-    StressPrice l⁻¹ M (mixCoefficient N P C L B₀ (3*F) * b^(-(1/2:ℝ)))
-      (mixCoefficient N P C L B₀ H * b^(-(1/10:ℝ))) := by
+    StressPrice l⁻¹ M (mixCoefficient N P C L B₀ (3*F) * b^(-mixStressDecay))
+      (mixCoefficient N P C L B₀ H * b^(-mixForceDecay)) := by
   have h₀ : (0:ℝ) ∈ Icc (0:ℝ) 1 := left_mem_Icc.mpr zero_le_one
   have h₁ : (1:ℝ) ∈ Icc (0:ℝ) 1 := right_mem_Icc.mpr zero_le_one
   have hb' := zero_lt_one.trans_le hb
-  obtain ⟨hm,hd⟩ := mixPulsePrice_bounds n hb hP hC hL hT hO hF H
+  obtain ⟨hm,hd⟩ := mixPulsePrice_bounds n hb hP hC hL hT hO hF hH
   refine ⟨hM,?_,?_⟩
   · rw [inv_inv]
     have hh := (h 1 h₁ 0 h₀).trans hm
@@ -419,8 +419,8 @@ private theorem gridMixStress_price {M : TensorField} {n : ℕ} (hb : 1 ≤ b)
     let C := gridMass / gridRadiusLower Q
     let L := gridProfileLog l b Q
     let T := ∑ j ∈ I, priorPairCoefficient (S j) (L' j) P C L
-    StressPrice l⁻¹ M (mixCoefficient 48 P C L T (3*F) * b^(-(1/2:ℝ)))
-      (mixCoefficient 48 P C L T H * b^(-(1/10:ℝ))) := by
+    StressPrice l⁻¹ M (mixCoefficient 48 P C L T (3*F) * b^(-mixStressDecay))
+      (mixCoefficient 48 P C L T H * b^(-mixForceDecay)) := by
   intro P C L T
   have hP : 0 ≤ P := gridMass_pos.le
   have hC : 0 ≤ C := div_nonneg hP (gridRadiusLower_pos Q).le
@@ -433,14 +433,14 @@ theorem gridMixStress_actual (hl : 0 < l) (hb : 1 ≤ b) (hd : ∀ k, 0 < d k)
     (hm : 0 < m) (hG : ∀ s, G s ≤ 10) (hK : K.rOut ≤ 1)
     (hr : ∀ i ∈ activeOrbits Q d b m e G z t, l*gridRadius Q d b z i ≤ 1/100)
     (hsep : GridSeparated l b z X t)
-    (ht : ∀ j ∈ I, 0 < r j ∧ l*r j ≤ 1/100 ∧ r j ≤ b^(-(9/20:ℝ)))
+    (ht : ∀ j ∈ I, 0 < r j ∧ l*r j ≤ 1/100 ∧ r j ≤ b^(-ρ_s))
     (hK' : ∀ j ∈ I, (K' j).rOut ≤ 1) (hξ : ∀ j ∈ I, ‖ξ j‖ = 1)
     (hA : ∀ j ∈ I, |A j| * r j ≤ S j * √b)
     (hL' : ∀ j ∈ I, 0 ≤ L' j ∧ profileLog (l*r j) ≤ L' j)
     (hxy : ∀ p ∈ copies (activeOrbits Q d b m e G z t), ∀ j ∈ I,
       l * separation b ≤ flatDist (gridCopyPos l X t p) (Y j))
     (hu : SmoothSlice u) (hu₀ : divergenceX u = 0)
-    (hF : ∀ x, ‖u x‖ ≤ F * b^((19/20:ℝ))) (hH : ∀ x, ‖spatialGradient l⁻¹ u x‖ ≤ H * b^((7/5:ℝ)))
+    (hF : ∀ x, ‖u x‖ ≤ F * b^driftVelExp) (hH : ∀ x, ‖spatialGradient l⁻¹ u x‖ ≤ H * b^driftGradExp)
     (hy : SmoothSlice y) (hy₀ : ∀ x, ‖y x‖ ≤ 1) (hy₁ : ∀ x, ‖spatialGradient l⁻¹ y x‖ ≤ 1) :
     let v := ∑ j ∈ I, A j • profile l (r j) (K' j) (ξ j) (Y j)
     let P := gridMass
@@ -448,8 +448,8 @@ theorem gridMixStress_actual (hl : 0 < l) (hb : 1 ≤ b) (hd : ∀ k, 0 < d k)
     let L := gridProfileLog l b Q
     let T := ∑ j ∈ I, priorPairCoefficient (S j) (L' j) P C L
     StressPrice l⁻¹ (gridMixStress l Q d b m e G z K X t u v y)
-      (mixCoefficient 48 P C L T (3*F) * b^(-(1/2:ℝ)))
-      (mixCoefficient 48 P C L T H * b^(-(1/10:ℝ))) := by
+      (mixCoefficient 48 P C L T (3*F) * b^(-mixStressDecay))
+      (mixCoefficient 48 P C L T H * b^(-mixForceDecay)) := by
   intro v P C L T
   have hb' := zero_lt_one.trans_le hb
   have hS (j) (hj : j ∈ I) : 0 ≤ S j := nonneg_of_mul_nonneg_left
@@ -776,7 +776,7 @@ private theorem gridCopy_far (hb : 1 ≤ b) (hl : 0 < l) (hd : ∀ k, 0 < d k)
     (hp : p ∈ copies (activeOrbits Q d b m e G z t))
     (hr : l * gridRadius Q d b z p.1 ≤ 1/100)
     (hx : 3/4 * separation b ≤ flatDist x (gridCopyPos l X t p)/l) :
-    ‖gridCopyWave l Q d b m e G z K X t p x‖ ≤ gridOtherCost * b^(-(6/5:ℝ)) := by
+    ‖gridCopyWave l Q d b m e G z K X t p x‖ ≤ gridOtherCost * b^(-farDecay) := by
   have hb' := zero_lt_one.trans_le hb
   have hi := gridCopy_active_mem hp
   have hs := gridRadius_pos hb' hd Q hi
@@ -801,7 +801,7 @@ private theorem grid_interference (hb : 1 ≤ b) (hl : 0 < l) (hd : ∀ k, 0 < d
     (hp : p ∈ copies (activeOrbits Q d b m e G z t))
     (hx : flatDist x (gridCopyPos l X t p) ≤ l/b/4) :
     ‖gridWave l Q d b m e G z K X t x - gridCopyWave l Q d b m e G z K X t p x‖ ≤
-      47 * gridOtherCost * b^(-(6/5:ℝ)) := by
+      47 * gridOtherCost * b^(-farDecay) := by
   classical
   let I := copies (activeOrbits Q d b m e G z t)
   let W (i : GridCopy J) := gridCopyWave l Q d b m e G z K X t i x
@@ -817,7 +817,7 @@ private theorem grid_interference (hb : 1 ≤ b) (hl : 0 < l) (hd : ∀ k, 0 < d
   rw [← Finset.sum_erase_eq_sub hp]
   have hmem {i} (hi : i ∈ I) : i ∈ copies (openOrbits b z t) :=
     copies_mem.mpr (activeOrbits_subset (copies_mem.mp hi))
-  have hother (i) (hi : i ∈ I.erase p) : ‖W i‖ ≤ gridOtherCost * b^(-(6/5:ℝ)) := by
+  have hother (i) (hi : i ∈ I.erase p) : ‖W i‖ ≤ gridOtherCost * b^(-farDecay) := by
     obtain ⟨hne,hi⟩ := Finset.mem_erase.mp hi
     exact gridCopy_far hb hl hd hm hG hK hi (hr i.1 (copies_mem.mp hi))
       (grid_far_radius hb hl (hsep p (hmem hp) i (hmem hi) hne) hx)
@@ -833,7 +833,7 @@ private theorem grid_dominant_core {u : Slice} (hb : 1 ≤ b) (hl : 0 < l) (hd :
     (hsep : GridSeparated l b z X t)
     (hp : p ∈ copies (activeOrbits Q d b m e G z t)) (hs : gridRadius Q d b z p.1 = b⁻¹)
     (hx : flatDist x (gridCopyPos l X t p) ≤ l/b/4) :
-    3/2 * |gridAmplitude Q d b m e G z p.1 t| - 47 * gridOtherCost * b^(-(6/5:ℝ)) - ‖u x‖ ≤
+    3/2 * |gridAmplitude Q d b m e G z p.1 t| - 47 * gridOtherCost * b^(-farDecay) - ‖u x‖ ≤
       ‖(u + gridWave l Q d b m e G z K X t) x‖ := by
   have hr' : l/b ≤ 1/100 := by
     rw [div_eq_mul_inv,← hs]
@@ -864,9 +864,9 @@ theorem grid_peak_copy {u : Slice}
   obtain ⟨j,hj,hA,hs⟩ := active_compensation hb' hd hη he hg hj Q z
   let p : GridCopy J := ((j,true),1)
   have hp : p ∈ copies (activeOrbits Q d b (η b γ) e G z (τ b*s)) := copies_mem.mpr hj
-  have hfine : 47 * gridOtherCost * b^(-(6/5:ℝ)) ≤ 47 * gridOtherCost :=
+  have hfine : 47 * gridOtherCost * b^(-farDecay) ≤ 47 * gridOtherCost :=
     mul_le_of_le_one_right (mul_nonneg (by norm_num) gridOtherCost_pos.le)
-      (Real.rpow_le_one_of_one_le_of_nonpos hb (by norm_num))
+      (Real.rpow_le_one_of_one_le_of_nonpos hb (neg_nonpos.mpr farDecay_pos.le))
   have hc := (div_le_iff₀' coreFactor_pos).mp (hsize.trans (inverse_τ_ge hb))
   intro w
   refine ⟨j,hj,hA,fun x hx => ?_⟩
@@ -971,7 +971,7 @@ theorem gridWave_step {N c : ℝ}
     (hb : 1 ≤ b) (hl : 0 < l) (hl' : l ≤ a/b)
     (hd : ∀ k, b^(-γ₂) ≤ d k) (hK : K.rOut ≤ 1/b^4)
     (hs : 100*(a*gridRadiusUpper Q) ≤ b^(2-γ₂/3))
-    (hgap : 4*gridRadiusUpper Q ≤ b^(9/10-γ₂/3))
+    (hgap : 4*gridRadiusUpper Q ≤ b^(1-separationExp-γ₂/3))
     (hℓ : b^(-γ₂) ≤ ℓ) (hh : 0 < ℓ/l⁻¹)
     (hm : 0 < m) (hG : ∀ s, G s ≤ 10)
     (hc : 0 ≤ c) (hL : ∀ j : ↥J, LipschitzWith (c / τ b ^ 2).toNNReal
@@ -1158,14 +1158,15 @@ private theorem travelBudget_bound {y : Vec} {M ℓ : ℝ} (hb : 1 ≤ b)
   have hd₀ : ∀ k, 0 < d k := fun k => (Real.rpow_pos_of_pos hb₀ _).trans_le (hd k)
   have h₁ : gridRadius Q d b z i ≤ gridRadiusUpper Q :=
     (gridRadius_upper hb hγ hd hi).trans (mul_le_of_le_one_right (gridRadiusUpper_pos _).le
-      (Real.rpow_le_one_of_one_le_of_nonpos hb (by linarith [γ₂_lt_one_fifteenth])))
+      (Real.rpow_le_one_of_one_le_of_nonpos hb (by linarith [γ₂_lt_quarter])))
   have h₂ := mul_le_mul_of_nonneg_left (show 1 + K.rOut ≤ 2 by linarith)
     (gridRadius_pos hb₀ hd₀ Q hi).le
   have h₃ : M * (t - gridStart b i) ≤ separation b := by
     rw [mul_comm]
     exact (mul_le_mul_of_nonneg_right ((le_abs_self _).trans
       (wide_diam _ _ ht _ (left_mem_Icc.mpr (gridEdge_order hb₀ i)))) hm).trans hM
-  have h₄ : separation b ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hb (by norm_num)
+  have h₄ : separation b ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hb
+    (by unfold separationExp; linarith [σ_pos])
   unfold travelBudget
   linarith only [h₁,h₂,h₃,h₄,hy,hℓ,η_le_one hb hγ]
 
@@ -1177,7 +1178,7 @@ theorem travelBudget_eventual {d₀ : ℝ} (he : ∀ t, 0 ≤ E t) (H : ℝ≥0)
       windowRate H b a γ₁ < zeta n/20 ∧
       ∀ t, 2 * η b γ₁ ≤ energyTime E b a t →
         travelBudget Q ≤ 117/40 * (zeta n * shellRadius E c b a t) := by
-  filter_upwards [eventually_window_rate (pace := pace) H hd γ₁_pos.le (by linarith [γ₁_lt_one_fifteenth]),
+  filter_upwards [eventually_window_rate (pace := pace) H hd γ₁_pos.le (by linarith [γ₁_lt_one_seventh]),
     eventually_radius_gain (pace := pace) he hc hd γ₁_pos.le radiusExp_pos
       (travelBudget_pos Q).le] with N hw hr
   intro n b a

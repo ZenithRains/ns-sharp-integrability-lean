@@ -7,6 +7,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import CriticalNS.Foundation.BandMultipliers
 public import CriticalNS.Foundation.TestSpace
 public import CriticalNS.Foundation.VectorCalculus
+public import CriticalNS.Scales.Exponents
 public import CriticalNS.Transport.DampedJets
 public import CriticalNS.Transport.PulseInteraction
 public import CriticalNS.Vortex.BogovskiiOperator
@@ -15,6 +16,8 @@ public import CriticalNS.Vortex.DirectionEnvelope
 public import CriticalNS.Vortex.HillCommutators
 public import CriticalNS.Vortex.ResidualRotation
 public import CriticalNS.Vortex.TransportCommutator
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Tactic.FieldSimp
@@ -1198,10 +1201,11 @@ namespace CriticalNS.Radial
 open MeasureTheory Set Filter Metric
 open scoped Real Topology ContDiff
 
+variable [CriticalNS.Scale.Exponents]
 
-@[expose] def beta (n : ℕ) : ℝ := 3/4 - 1/(4*(n+1:ℝ))
+@[expose] def beta (n : ℕ) : ℝ := 3 / 4 - 1 / (4 * (n + 1 : ℝ) ^ Scale.shellDecay)
 
-@[expose] def zeta (n : ℕ) : ℝ := 1/(80*(n+1:ℝ)*(n+2:ℝ))
+@[expose] def zeta (n : ℕ) : ℝ := (beta (n + 1) - beta n) / 20
 
 @[expose] def layer (n : ℕ) (R i : ℝ) : ℝ := (beta n + i*zeta n) * R
 
@@ -1209,23 +1213,102 @@ open scoped Real Topology ContDiff
   cutoff D (layer n R i) ((j-i)*zeta n*R)
 
 theorem beta_mem (n : ℕ) : beta n ∈ Ico (1/2:ℝ) (3/4) := by
+  have hn₁ : (1 : ℝ) ≤ (n + 1 : ℝ) := by linarith [Nat.cast_nonneg (α := ℝ) n]
+  have hrp : (1 : ℝ) ≤ (n + 1 : ℝ) ^ Scale.shellDecay :=
+    Real.one_le_rpow hn₁ Scale.shellDecay_pos.le
   unfold beta
   constructor
   · rw [le_sub_comm, div_le_iff₀ (by positivity)]
-    linarith [Nat.cast_nonneg (α := ℝ) n]
+    linarith
   · exact sub_lt_self _ (by positivity)
 
-theorem zeta_pos (n : ℕ) : 0 < zeta n := by unfold zeta; positivity
-
-theorem zeta_inv (n : ℕ) : (zeta n)⁻¹ = 80*(n+1:ℝ)*(n+2:ℝ) := by
-  simp [zeta]
-
-private theorem zeta_eq (n : ℕ) : zeta n = (beta (n+1)-beta n)/20 := by
+theorem zeta_pos (n : ℕ) : 0 < zeta n := by
+  have hlt : (n + 1 : ℝ) ^ Scale.shellDecay < (n + 1 + 1 : ℝ) ^ Scale.shellDecay :=
+    Real.rpow_lt_rpow (by positivity) (by linarith) Scale.shellDecay_pos
+  have hdiv : 1 / (4 * (n + 1 + 1 : ℝ) ^ Scale.shellDecay) <
+      1 / (4 * (n + 1 : ℝ) ^ Scale.shellDecay) :=
+    one_div_lt_one_div_of_lt (by positivity) (by linarith)
   unfold zeta beta
   push_cast
-  rw [show (n:ℝ)+1+1 = n+2 by ring]
-  field_simp
+  linarith
+
+private theorem zeta_eq (n : ℕ) : zeta n = (beta (n+1)-beta n)/20 := rfl
+
+private theorem zeta_mvt (n : ℕ) :
+    ∃ c ∈ Ioo (n + 1 : ℝ) (n + 2 : ℝ),
+      zeta n = Scale.shellDecay / (80 * c ^ Scale.shellExp) := by
+  let q := Scale.shellDecay
+  let f : ℝ → ℝ := fun x => x ^ (-q)
+  let f' : ℝ → ℝ := fun x => -q * x ^ (-q - 1)
+  have hab : (n + 1 : ℝ) < (n + 2 : ℝ) := by linarith
+  have hderiv : ∀ x ∈ Icc (n + 1 : ℝ) (n + 2 : ℝ), HasDerivAt f (f' x) x := by
+    intro x hx
+    have hx₀ : 0 < x := lt_of_lt_of_le (by positivity) hx.1
+    exact Real.hasDerivAt_rpow_const (Or.inl hx₀.ne')
+  have hcont : ContinuousOn f (Icc (n + 1 : ℝ) (n + 2 : ℝ)) :=
+    fun x hx => (hderiv x hx).continuousAt.continuousWithinAt
+  obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope f f' hab hcont
+    (fun x hx => hderiv x (Ioo_subset_Icc_self hx))
+  refine ⟨c, hc, ?_⟩
+  have hc₀ : 0 < c := lt_trans (by positivity) hc.1
+  have hn1 : 0 ≤ (n + 1 : ℝ) := by positivity
+  have hn2 : 0 ≤ (n + 2 : ℝ) := by positivity
+  have hsub : (n + 2 : ℝ) - (n + 1 : ℝ) = 1 := by ring
+  rw [hsub, div_one] at hslope
+  have hbeta : beta (n + 1) - beta n = (f (n + 1) - f (n + 2)) / 4 := by
+    unfold beta f
+    push_cast
+    rw [show (n : ℝ) + 1 + 1 = n + 2 by ring, Real.rpow_neg hn1, Real.rpow_neg hn2]
+    ring
+  have hf' : f' c = -(q / c ^ Scale.shellExp) := by
+    unfold f'
+    rw [show -q - 1 = -Scale.shellExp by unfold Scale.shellExp; ring, Real.rpow_neg hc₀.le]
+    ring
+  rw [zeta, hbeta, show f (n + 1 : ℝ) - f (n + 2 : ℝ) = -(f (n + 2 : ℝ) - f (n + 1 : ℝ)) by ring,
+    ← hslope, hf', neg_neg]
   ring
+
+theorem zeta_small_base (n : ℕ) : zeta n ≤ 1 / 160 := by
+  cases n with
+  | zero =>
+    have h2 : (2 : ℝ) ^ Scale.shellDecay ≤ (2 : ℝ) := by
+      simpa using Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2)
+        Scale.shellDecay_le_one
+    have hpos : 0 < (2 : ℝ) ^ Scale.shellDecay := by positivity
+    have hinv : (1 / 2 : ℝ) ≤ 1 / (2 : ℝ) ^ Scale.shellDecay :=
+      one_div_le_one_div_of_le hpos h2
+    unfold zeta beta
+    push_cast
+    rw [show (1 : ℝ) + 1 = 2 by norm_num, show (0 : ℝ) + 1 = 1 by norm_num, Real.one_rpow]
+    have hdiv : 1 / (8 : ℝ) ≤ 1 / (4 * (2 : ℝ) ^ Scale.shellDecay) := by
+      rw [one_div_le_one_div (by positivity) (by positivity)]
+      linarith
+    linarith
+  | succ k =>
+    obtain ⟨c, hc, hzeta⟩ := zeta_mvt (k + 1)
+    have hc2 : (2 : ℝ) ≤ c := by
+      have hk : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
+      push_cast at hc
+      linarith [hc.1]
+    have hpow : (2 : ℝ) ≤ c ^ Scale.shellExp := by
+      calc
+        (2 : ℝ) = (2 : ℝ) ^ (1 : ℝ) := (Real.rpow_one 2).symm
+        _ ≤ (2 : ℝ) ^ Scale.shellExp :=
+          Real.rpow_le_rpow_of_exponent_le (by norm_num) Scale.one_lt_shellExp.le
+        _ ≤ c ^ Scale.shellExp :=
+          Real.rpow_le_rpow (by norm_num) hc2 Scale.shellExp_pos.le
+    rw [hzeta, div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith [Scale.shellDecay_le_one]
+
+theorem inv_zeta_rpow (n : ℕ) :
+    (zeta n)⁻¹ ≤ Scale.zetaFactor * (n + 2 : ℝ) ^ Scale.shellExp := by
+  obtain ⟨c, hc, hzeta⟩ := zeta_mvt n
+  have hc₀ : 0 < c := lt_trans (by positivity) hc.1
+  have hpow : c ^ Scale.shellExp ≤ (n + 2 : ℝ) ^ Scale.shellExp :=
+    Real.rpow_le_rpow hc₀.le hc.2.le Scale.shellExp_pos.le
+  rw [hzeta, inv_div, show 80 * c ^ Scale.shellExp / Scale.shellDecay =
+      Scale.zetaFactor * c ^ Scale.shellExp by unfold Scale.zetaFactor; ring]
+  exact mul_le_mul_of_nonneg_left hpow Scale.zetaFactor_pos.le
 
 theorem layer_zero (n : ℕ) (R : ℝ) : layer n R 0 = beta n * R := by simp [layer]
 

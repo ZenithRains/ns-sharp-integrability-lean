@@ -33,16 +33,28 @@ open scoped Real
 
 variable {D ℓ i j P Q : ℝ} {N n : ℕ}
 
-private theorem layerFactor_ref (n : ℕ) :
-    layerFactor n 13 17 = 20 * (n+1:ℝ) * (n+2:ℝ) := by
-  rw [layerFactor,mul_inv,zeta_inv]
+theorem layerFactor_ref_sharp (hN : 2 ≤ N) (n : ℕ) :
+    layerFactor n 13 17 ≤ refLayerScale * m N n ^ shellExp := by
+  have h₂ : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+  have hn2 : (n + 2 : ℝ) ≤ m N n := by unfold m; linarith
+  have hpow : (n + 2 : ℝ) ^ shellExp ≤ m N n ^ shellExp :=
+    Real.rpow_le_rpow (by positivity) hn2 shellExp_pos.le
+  have hz := (Radial.inv_zeta_rpow n).trans
+    (mul_le_mul_of_nonneg_left hpow zetaFactor_pos.le)
+  rw [layerFactor, mul_inv, show ((17 : ℝ) - 13)⁻¹ = 1 / 4 by norm_num]
+  refine (mul_le_mul_of_nonneg_left hz (by norm_num)).trans_eq ?_
+  unfold zetaFactor refLayerScale
   ring
 
 theorem layerFactor_ref_scale (hN : 2 ≤ N) (n : ℕ) :
-    layerFactor n 13 17 ≤ 20 * m N n ^ 2 := by
-  have h : (2:ℝ) ≤ N := by exact_mod_cast hN
-  rw [layerFactor_ref,m,sq,← mul_assoc]
-  gcongr 20 * ?_ * ?_ <;> linarith
+    layerFactor n 13 17 ≤ refLayerScale * m N n ^ 2 := by
+  have h₂ : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+  have hm : (1 : ℝ) ≤ m N n := by unfold m; linarith [Nat.cast_nonneg (α := ℝ) n]
+  refine (layerFactor_ref_sharp hN n).trans ?_
+  rw [← Real.rpow_natCast]
+  exact mul_le_mul_of_nonneg_left
+    (Real.rpow_le_rpow_of_exponent_le hm (by push_cast; exact shellExp_le_two))
+    refLayerScale_pos.le
 
 @[expose] def lerayDepth (D ℓ : ℝ) := 1 + Real.log (D/ℓ) / Real.log 2
 
@@ -123,7 +135,7 @@ theorem lerayDepth_step {d g q : ℝ} {k : ℕ} (hd : 0 < d) (hg : 0 ≤ g) (hq 
 
 theorem loczPeakCost_scale {A : ℝ} (hN : 2 ≤ N) (hℓ : 0 < ℓ) (hℓD : ℓ ≤ D)
     (hA : lerayDepth D ℓ ≤ A * m N n ^ 4) (hP : 0 ≤ P) :
-    loczPeakCost D ℓ P (layerCutCost n 13 17) ≤ loczPeakBase * A * 20^3 * m N n ^ 10 * P := by
+    loczPeakCost D ℓ P (layerCutCost n 13 17) ≤ loczPeakBase * A * refLayerScale^3 * m N n ^ 10 * P := by
   have hm := (zero_le_one.trans (lerayDepth_ge_one hℓ hℓD)).trans hA
   have hf := layerFactor_pos n (by norm_num : (13:ℝ) < 17)
   have hb := loczPeakBase_nonneg
@@ -131,13 +143,13 @@ theorem loczPeakCost_scale {A : ℝ} (hN : 2 ≤ N) (hℓ : 0 < ℓ) (hℓD : �
   refine (loczPeakCost_layer n (by norm_num : (0:ℝ) ≤ 13)
     (by norm_num : (13:ℝ) < 17) (by norm_num) hℓ hℓD hP).trans ?_
   calc
-    _ ≤ loczPeakBase * (A * m N n ^ 4) * (20 * m N n ^ 2)^3 * P := by gcongr
+    _ ≤ loczPeakBase * (A * m N n ^ 4) * (refLayerScale * m N n ^ 2)^3 * P := by gcongr
     _ = _ := by ring
 
 theorem loczMassCost_scale {A : ℝ} (hN : 2 ≤ N) (hℓ : 0 < ℓ) (hℓD : ℓ ≤ D)
     (hA : lerayDepth D ℓ ≤ A * m N n ^ 4) (P : ℝ) (hQ : 0 ≤ Q) :
     loczMassCost D ℓ P Q (layerCutCost n 13 17) ≤
-      loczMassBase * A * 20^3 * m N n ^ 10 * max Q (π*4/3*P) := by
+      loczMassBase * A * refLayerScale^3 * m N n ^ 10 * max Q (π*4/3*P) := by
   have hm := (zero_le_one.trans (lerayDepth_ge_one hℓ hℓD)).trans hA
   have hf := layerFactor_pos n (by norm_num : (13:ℝ) < 17)
   have hb := loczMassBase_nonneg
@@ -146,7 +158,7 @@ theorem loczMassCost_scale {A : ℝ} (hN : 2 ≤ N) (hℓ : 0 < ℓ) (hℓD : �
   refine (loczMassCost_layer n (by norm_num : (0:ℝ) ≤ 13)
     (by norm_num : (13:ℝ) < 17) (by norm_num) hℓ hℓD P hQ).trans ?_
   calc
-    _ ≤ loczMassBase * (A * m N n ^ 4) * (20 * m N n ^ 2)^3 * max Q (π*4/3*P) := by gcongr
+    _ ≤ loczMassBase * (A * m N n ^ 4) * (refLayerScale * m N n ^ 2)^3 * max Q (π*4/3*P) := by gcongr
     _ = _ := by ring
 
 end CriticalNS.Fourier
@@ -169,7 +181,7 @@ variable {l r s b d A B P Q S F G M γ C D : ℝ} {K : Hill.Kernel}
   {ξ : Vec} {u v z : Slice} {x y : Torus}
 
 theorem core_gap_of_radius (hb : 0 < b) (hr : 0 < r) (hK : K.rOut ≤ 1)
-    (hr' : r ≤ C*b^(-1+γ/3)) (hg : 4*C ≤ b^(9/10-γ/3)) :
+    (hr' : r ≤ C*b^(-1+γ/3)) (hg : 4*C ≤ b^(1-separationExp-γ/3)) :
     r*(1+K.rOut) ≤ separation b/2 := by
   have h : 4*r ≤ separation b := by
     refine (mul_le_mul_of_nonneg_left hr' (by norm_num : (0:ℝ) ≤ 4)).trans ?_
@@ -197,11 +209,11 @@ theorem small_profile_of_radius (hl : 0 < l) (hr : 0 < r) (hb : 0 < b)
 
 private theorem prior_on_core (hl : 0 < l) (hb : 0 < b)
     (hs : 0 < s) (hs' : l*s ≤ 1/100) (hK : K.rOut ≤ 1) (hξ : ‖ξ‖ = 1)
-    (hs₀ : s ≤ b^(-(9/20:ℝ))) (hB : |B| * s ≤ S * √b)
+    (hs₀ : s ≤ b^(-ρ_s)) (hB : |B| * s ≤ S * √b)
     (hsep : l * separation b ≤ flatDist x y) {t : Torus}
     (ht : flatDist t x ≤ l * separation b/2) :
     ‖(B • profile l s K ξ y) t‖ ≤
-      2^3 * valueTailCost greenCost * S * b^(-(1/10:ℝ)) := by
+      2^3 * valueTailCost greenCost * S * b^smallCoreExp := by
   have hd := separation_pos hb
   have hc := value_cost_pos
   have hty := far_of_separated hl hsep ht
@@ -222,24 +234,24 @@ variable {ι κ : Type*} {I : Finset ι} {J : Finset κ}
 theorem prior_family_on_core {s B S : κ → ℝ} {K : κ → Hill.Kernel}
     {η : κ → Vec} {Y : κ → Torus}
     (hl : 0 < l) (hb : 0 < b)
-    (hs : ∀ j ∈ J, 0 < s j ∧ l*s j ≤ 1/100 ∧ s j ≤ b^(-(9/20:ℝ)))
+    (hs : ∀ j ∈ J, 0 < s j ∧ l*s j ≤ 1/100 ∧ s j ≤ b^(-ρ_s))
     (hK : ∀ j ∈ J, (K j).rOut ≤ 1) (hη : ∀ j ∈ J, ‖η j‖ = 1)
     (hB : ∀ j ∈ J, |B j| * s j ≤ S j * √b)
     (hsep : ∀ j ∈ J, l * separation b ≤ flatDist x (Y j)) {t : Torus}
     (ht : flatDist t x ≤ l * separation b/2) :
     ‖(∑ j ∈ J, B j • profile l (s j) (K j) (η j) (Y j)) t‖ ≤
-      2^3 * valueTailCost greenCost * (∑ j ∈ J, S j) * b^(-(1/10:ℝ)) := by
+      2^3 * valueTailCost greenCost * (∑ j ∈ J, S j) * b^smallCoreExp := by
   rw [Finset.sum_apply, Finset.mul_sum, Finset.sum_mul]
   exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun j hj =>
     prior_on_core hl hb (hs j hj).1 (hs j hj).2.1 (hK j hj) (hη j hj)
       (hs j hj).2.2 (hB j hj) (hsep j hj) ht)
 
 private theorem local_drift_bound (hl : 0 < l)
-    (hu : ∀ t, ‖u t‖ ≤ F * b^((19/20:ℝ)))
-    (hv : ∀ t, flatDist t x ≤ l * separation b/2 → ‖v t‖ ≤ G * b^(-(1/10:ℝ)))
+    (hu : ∀ t, ‖u t‖ ≤ F * b^driftVelExp)
+    (hv : ∀ t, flatDist t x ≤ l * separation b/2 → ‖v t‖ ≤ G * b^smallCoreExp)
     (hz : ∀ t, ‖z t‖ ≤ Q) (hcore : r*(1+K.rOut) ≤ separation b/2)
     (t : Torus) (ht : flatDist t x < l*r*(1+K.rOut)) :
-    ‖(u+v+z) t‖ ≤ F * b^((19/20:ℝ)) + G * b^(-(1/10:ℝ)) + Q := by
+    ‖(u+v+z) t‖ ≤ F * b^driftVelExp + G * b^smallCoreExp + Q := by
   have hlt : flatDist t x ≤ l * separation b/2 := by
     linarith [mul_le_mul_of_nonneg_left hcore hl.le]
   rw [Pi.add_apply, Pi.add_apply]
@@ -252,7 +264,7 @@ private theorem local_drift_bound (hl : 0 < l)
 
 @[expose] def familyEnergyCost (n : ℕ) (b P F E : ℝ) :=
   (n:ℝ) * (2*π * (P * τ b) * F +
-    (E + ((n-1 : ℕ) : ℝ) * (crossValueCost * P * P * b^(-(27/10:ℝ)))))
+    (E + ((n-1 : ℕ) : ℝ) * (crossValueCost * P * P * b^(-pairValueDecay))))
 
 private theorem family_energy_cross {A r : ι → ℝ} {ξ : ι → Vec} {X : ι → Torus}
     (hl : 0 < l) (hb : 1 ≤ b) (hl' : l ≤ D/b) (hK : K.rOut ≤ 1/b^4)
@@ -276,7 +288,7 @@ private theorem family_energy_cross {A r : ι → ℝ} {ξ : ι → Vec} {X : ι
       l*r i*K.rOut < 1/2) (ξ i) (X i)).smul (A i)
   refine energy_cross_uniform (m := fun i => CV * r i ^ 3 * A i ^ 2)
     (U := 2*π * (P * τ b) * F) (E := selfEnergyCost b γ C D M)
-    (D := crossValueCost * P * P * b^(-(27/10:ℝ))) hu hw ?_ ?_ ?_
+    (D := crossValueCost * P * P * b^(-pairValueDecay)) hu hw ?_ ?_ ?_
   · intro i hi
     have hk₀ := K.rOut_pos
     have hp := mul_pos hl (hr i hi)
@@ -291,9 +303,9 @@ private theorem family_energy_cross {A r : ι → ℝ} {ξ : ι → Vec} {X : ι
       (hr j hj) (hs j hj) hk (hξ j hj) (hcore i hi) (hsep i hi j hj hji) (hA i hi) (hA j hj)
 
 private theorem familyEnergyCost_exact (hb : 0 < b) (n : ℕ) (P F G Q E : ℝ) :
-    familyEnergyCost n b P (F * b^((19/20:ℝ)) + G * b^(-(1/10:ℝ)) + Q) E =
-      (n:ℝ) * (2*π * P * (F * b^(-(11/20:ℝ)) + G * b^(-(8/5:ℝ)) + Q * b^(-(3/2:ℝ))) +
-        (E + ((n-1 : ℕ) : ℝ) * (crossValueCost * P * P * b^(-(27/10:ℝ))))) := by
+    familyEnergyCost n b P (F * b^driftVelExp + G * b^smallCoreExp + Q) E =
+      (n:ℝ) * (2*π * P * (F * b^(-driftEnergyDecay) + G * b^(-smallPriorVelDecay) + Q * b^(-(3/2:ℝ))) +
+        (E + ((n-1 : ℕ) : ℝ) * (crossValueCost * P * P * b^(-pairValueDecay)))) := by
   rw [familyEnergyCost, ← (drift_exponents hb).1, ← (prior_new_exponents hb).1, ← τ_rpow hb]
   ring
 
@@ -303,50 +315,51 @@ private theorem familyEnergyCost_exact (hb : 0 < b) (n : ℕ) (P F G Q E : ℝ) 
       ((n-1 : ℕ) : ℝ) * (crossValueCost * P * P)))
 
 theorem familyEnergyCost_le (hb : 1 ≤ b) (hP : 0 ≤ P) (hG : 0 ≤ G)
-    (hQ : 0 ≤ Q) (hM : 0 ≤ M) (hCD : 0 ≤ D*C) (hγ : 11/20 ≤ 6-γ) (n : ℕ) :
-    familyEnergyCost n b P (F * b^((19/20:ℝ)) + G * b^(-(1/10:ℝ)) + Q)
-      (selfEnergyCost b γ C D M) ≤ familyConstant n P F G Q C D M * b^(-(11/20:ℝ)) := by
+    (hQ : 0 ≤ Q) (hM : 0 ≤ M) (hCD : 0 ≤ D*C) (hγ : driftEnergyDecay ≤ 6-γ) (n : ℕ) :
+    familyEnergyCost n b P (F * b^driftVelExp + G * b^smallCoreExp + Q)
+      (selfEnergyCost b γ C D M) ≤ familyConstant n P F G Q C D M * b^(-driftEnergyDecay) := by
   have hc := crossValueCost_pos
   have hp : 0 ≤ periodicEnergyCost greenCost := by
     have h := greenCost_nonneg 0
     unfold periodicEnergyCost
     positivity
   have he : selfEnergyCost b γ C D M ≤
-      M * (smoothingEnergyCost + periodicEnergyCost greenCost * (D*C)^3) * b^(-(11/20:ℝ)) := by
+      M * (smoothingEnergyCost + periodicEnergyCost greenCost * (D*C)^3) * b^(-driftEnergyDecay) := by
     rw [selfEnergyCost, mul_assoc M]
     apply mul_le_mul_of_nonneg_left _ hM
     simpa only [mul_one] using defect_rate_le hb smoothingEnergyCost_nonneg hp
-      (show 0 ≤ (D*C)^3 by positivity) zero_le_one (by norm_num : (11/20:ℝ) ≤ 8) hγ
-  have hpow {p : ℝ} (h : 11/20 ≤ p) : b^(-p) ≤ b^(-(11/20:ℝ)) :=
+      (show 0 ≤ (D*C)^3 by positivity) zero_le_one Scale.driftEnergyDecay_le_eight hγ
+  have hpow {p : ℝ} (h : driftEnergyDecay ≤ p) : b^(-p) ≤ b^(-driftEnergyDecay) :=
     Real.rpow_le_rpow_of_exponent_le hb (neg_le_neg h)
   rw [familyEnergyCost_exact (by linarith : 0 < b), familyConstant, mul_assoc (n:ℝ), add_mul,
     mul_assoc (2*π*P), add_mul, add_mul, add_mul]
   refine mul_le_mul_of_nonneg_left (add_le_add
     (mul_le_mul_of_nonneg_left (add_le_add (add_le_add le_rfl
-      (mul_le_mul_of_nonneg_left (hpow (p := 8/5) (by norm_num)) hG))
-      (mul_le_mul_of_nonneg_left (hpow (p := 3/2) (by norm_num)) hQ)) (by positivity))
+      (mul_le_mul_of_nonneg_left (hpow Scale.driftEnergyDecay_le_smallPriorVelDecay) hG))
+      (mul_le_mul_of_nonneg_left (hpow Scale.driftEnergyDecay_le_three_halves) hQ)) (by positivity))
     (add_le_add he ?_)) (by positivity)
   rw [mul_assoc ((n-1:ℕ):ℝ)]
-  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hpow (p := 27/10) (by norm_num))
+  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+    (hpow Scale.driftEnergyDecay_le_pairValueDecay)
     (by positivity : 0 ≤ crossValueCost*P*P)) (by positivity : 0 ≤ ((n-1:ℕ):ℝ))
 
 /-! No global tail logarithm is introduced; the prior field is used only on the support ball of each new input. -/
 private theorem family_energy_rate {A r : ι → ℝ} {ξ : ι → Vec} {X : ι → Torus}
     (hl : 0 < l) (hb : 1 ≤ b) (hl' : l ≤ D/b) (hK : K.rOut ≤ 1/b^4)
     (hr : ∀ i ∈ I, 0 < r i) (hr' : ∀ i ∈ I, r i ≤ C*b^(-1+γ/3))
-    (hs : 100*(D*C) ≤ b^(2-γ/3)) (hgap : 4*C ≤ b^(9/10-γ/3))
+    (hs : 100*(D*C) ≤ b^(2-γ/3)) (hgap : 4*C ≤ b^(1-separationExp-γ/3))
     (hξ : ∀ i ∈ I, ‖ξ i‖ = 1) (hA : ∀ i ∈ I, |A i| * r i ^ 3 ≤ P * τ b)
     (hM : ∀ i ∈ I, A i ^ 2 * r i ^ 3 ≤ M)
     (hsep : ∀ i ∈ I, ∀ j ∈ I, j ≠ i → l * separation b ≤ flatDist (X i) (X j))
     (hu : SmoothSlice (u+v+z)) (hum : (∫ t, (u+v+z) t ∂dx) = 0)
     (hud : divergenceX (u+v+z) = 0)
-    (hF : ∀ t, ‖u t‖ ≤ F * b^((19/20:ℝ)))
-    (hG : ∀ i ∈ I, ∀ t, flatDist t (X i) ≤ l * separation b/2 → ‖v t‖ ≤ G * b^(-(1/10:ℝ)))
-    (hz : ∀ t, ‖z t‖ ≤ Q) (hγ : 11/20 ≤ 6-γ) :
+    (hF : ∀ t, ‖u t‖ ≤ F * b^driftVelExp)
+    (hG : ∀ i ∈ I, ∀ t, flatDist t (X i) ≤ l * separation b/2 → ‖v t‖ ≤ G * b^smallCoreExp)
+    (hz : ∀ t, ‖z t‖ ≤ Q) (hγ : driftEnergyDecay ≤ 6-γ) :
     let w := ∑ i ∈ I, A i • profile l (r i) K (ξ i) (X i)
     |energyPair l (u+v+z) w| +
       |(∫ t, ‖w t‖^2 ∂boxVolume l) - ∑ i ∈ I, CV * r i ^ 3 * A i ^ 2| ≤
-      familyConstant I.card P F G Q C D M * b^(-(11/20:ℝ)) := by
+      familyConstant I.card P F G Q C D M * b^(-driftEnergyDecay) := by
   have hb' : 0 < b := by linarith
   have hk := kernel_radius_le_one hb hK
   have hsmall := fun i hi => small_profile_of_radius hl (hr i hi) hb' hl' (hr' i hi) hs

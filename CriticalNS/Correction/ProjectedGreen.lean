@@ -1386,7 +1386,7 @@ theorem profile_packet_upper (hb : 1 ≤ b) (hl : 0 < l) (hK : K.rOut ≤ 1)
   refine packet_upper hb hl (value_cost_pos.le.trans hc) hcount hamp ?_ hz
   exact fun j hj => (profile_top hl (hr j hj).1 (hr j hj).2 hK (hξ j hj) (center j) x).trans hc
 
-theorem profile_compensation_core [DecidableEq ι] {s e d η p : ℝ} {J : Finset ℤ}
+theorem profile_compensation_core [Scale.Exponents] [DecidableEq ι] {s e d η p : ℝ} {J : Finset ℤ}
     (hb : 1 ≤ b) (hl : 0 < l) (hK : K.rOut ≤ 1/4)
     (hc : valueTailCost greenCost ≤ C) (hsize : 2*loss C/coreFactor ≤ b)
     (hfine : √3 * greenCost 0 * (l/b)^3 ≤ 1/4)

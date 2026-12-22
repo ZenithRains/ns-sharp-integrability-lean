@@ -128,7 +128,7 @@ private theorem cutMotionCost_layer (n : ℕ) :
     _ = _ := by ring
 
 private theorem cutSingleCost_scale (hN : 2 ≤ N) (n : ℕ) :
-    cutSingleCost (layerCutCost n 13 17) ≤ cutSingleCost cost * 20^2 * m N n ^ 4 := by
+    cutSingleCost (layerCutCost n 13 17) ≤ cutSingleCost cost * refLayerScale^2 * m N n ^ 4 := by
   refine (cutSingleCost_layer n (by norm_num : (0:ℝ) ≤ 13)
     (by norm_num : (13:ℝ) < 17) (by norm_num)).trans ?_
   exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀
@@ -136,7 +136,7 @@ private theorem cutSingleCost_scale (hN : 2 ≤ N) (n : ℕ) :
       (cutSingleCost_nonneg cost_nonneg)).trans_eq (by ring)
 
 private theorem cutDoubleCost_scale (hN : 2 ≤ N) (n : ℕ) :
-    cutDoubleCost (layerCutCost n 13 17) ≤ cutDoubleCost cost * 20^3 * m N n ^ 6 := by
+    cutDoubleCost (layerCutCost n 13 17) ≤ cutDoubleCost cost * refLayerScale^3 * m N n ^ 6 := by
   refine (cutDoubleCost_layer n (by norm_num : (0:ℝ) ≤ 13)
     (by norm_num : (13:ℝ) < 17) (by norm_num)).trans ?_
   exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀
@@ -144,7 +144,7 @@ private theorem cutDoubleCost_scale (hN : 2 ≤ N) (n : ℕ) :
       (cutDoubleCost_nonneg cost_nonneg)).trans_eq (by ring)
 
 private theorem cutMotionCost_scale (hN : 2 ≤ N) (n : ℕ) :
-    cutMotionCost n ≤ cutMotionBase * 20^2 * m N n ^ 4 :=
+    cutMotionCost n ≤ cutMotionBase * refLayerScale^2 * m N n ^ 4 :=
   (cutMotionCost_layer n).trans ((mul_le_mul_of_nonneg_left (pow_le_pow_left₀
     (layerFactor_pos n (by norm_num : (13:ℝ) < 17)).le (layerFactor_ref_scale hN n) 2)
       cutMotionBase_nonneg).trans_eq (by ring))
@@ -577,7 +577,7 @@ theorem gridCenter_displacement {V : Velocity} {w : Vec} {M : ℝ}
 
 theorem gridModulation_placement {ℓ : ℝ} (hb : 1 ≤ b) (hl : 0 < l)
     (hd : ∀ k, b^(-γ₂) ≤ d k) (hK : K.rOut ≤ 1)
-    (hgap : 4*gridRadiusUpper Q ≤ b^(9/10-γ₂/3))
+    (hgap : 4*gridRadiusUpper Q ≤ b^(1-separationExp-γ₂/3))
     (hk : ∀ i ∈ openOrbits b z t, l*gridRadius Q d b z i*(1+K.rOut) < 1/2)
     (hℓ : b^(-γ₂) ≤ ℓ) (hh : 0 < ℓ/l⁻¹)
     (hS : ∀ p ∈ copies (openOrbits b z t),
@@ -612,7 +612,8 @@ theorem gridModulation_price {ℓ : ℝ} (hb : 1 ≤ b) (hℓ : b^(-γ₂) ≤ �
     ((1+lowMoment)*ℓ + 3/2*separation b)*switchBudget U ≤
       (5/2+lowMoment)*switchBudget U * ℓ := by
   have hs : separation b ≤ ℓ :=
-    (Real.rpow_le_rpow_of_exponent_le hb (by linarith [γ₂_lt_one_fifteenth] : -(1 / 10 : ℝ) ≤ -γ₂)).trans hℓ
+    (Real.rpow_le_rpow_of_exponent_le hb
+      (by unfold separationExp; linarith [γ₂_lt_σ] : -separationExp ≤ -γ₂)).trans hℓ
   rw [mul_right_comm (5/2+_)]
   exact mul_le_mul_of_nonneg_right (by linarith) (switchBudget_nonneg hU)
 
@@ -872,13 +873,14 @@ private theorem linearForceSeries_count (hb : 1 ≤ b) (hc : 0 < C) (hp : 0 ≤ 
 variable {K V W A : ℝ} {j : ℕ}
 
 @[expose] def linearBudget (c K A : ℝ) :=
-  (cutMotionBase * 20^2 * (c^2*K) +
-    3 * (2*(cutSingleCost cost * 20^2) + cutDoubleCost cost * 20^3)) * A
+  (cutMotionBase * refLayerScale^2 * (c^2*K) +
+    3 * (2*(cutSingleCost cost * refLayerScale^2) + cutDoubleCost cost * refLayerScale^3)) * A
 
 private theorem linearBudget_nonneg (c : ℝ) (hK : 0 ≤ K) (hA : 0 ≤ A) : 0 ≤ linearBudget c K A := by
   have ha := cutMotionBase_nonneg
   have hb := cutSingleCost_nonneg cost_nonneg
   have hd := cutDoubleCost_nonneg cost_nonneg
+  have hr := refLayerScale_pos
   unfold linearBudget
   positivity
 
@@ -893,6 +895,7 @@ private theorem linearFactor_polynomial (hN : 2 ≤ N) (hm : 1 ≤ m N n) (c : �
   have h₃ := cutMotionBase_nonneg
   have h₄ := cutSingleCost_nonneg cost_nonneg
   have h₅ := cutDoubleCost_nonneg cost_nonneg
+  have hr := refLayerScale_pos
   have h₆ : m N n ^ 4 ≤ m N n ^ 6 := pow_le_pow_right₀ hm (by decide)
   have hm' := zero_le_one.trans hm
   have hi := (cutMotionCost_scale hN n).trans

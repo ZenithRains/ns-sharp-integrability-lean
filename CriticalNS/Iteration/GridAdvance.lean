@@ -288,13 +288,13 @@ variable {d Q F H C b l a t T : ℝ}
 private theorem eventual_grid_geometry (d Q : ℝ) :
     ∀ᶠ N in atTop, ∀ n : ℕ,
       100*(d * gridRadiusUpper Q) ≤ pace.B N n^(2-γ₂/3) ∧
-      4*gridRadiusUpper Q ≤ pace.B N n^(9/10-γ₂/3) := by
+      4*gridRadiusUpper Q ≤ pace.B N n^(1-separationExp-γ₂/3) := by
   have h : ∀ᶠ b : ℝ in atTop,
       100*(d * gridRadiusUpper Q) ≤ b^(2-γ₂/3) ∧
-      4*gridRadiusUpper Q ≤ b^(9/10-γ₂/3) :=
-    ((tendsto_rpow_atTop (by linarith [γ₂_lt_one_fifteenth] : 0 < 2 - γ₂ / 3)).eventually
+      4*gridRadiusUpper Q ≤ b^(1-separationExp-γ₂/3) :=
+    ((tendsto_rpow_atTop (by linarith [γ₂_lt_quarter] : 0 < 2 - γ₂ / 3)).eventually
       (eventually_ge_atTop _)).and
-      ((tendsto_rpow_atTop (by linarith [γ₂_lt_one_fifteenth] : 0 < 9 / 10 - γ₂ / 3)).eventually
+      ((tendsto_rpow_atTop (by simpa only [coreGapExp] using coreGapExp_pos)).eventually
         (eventually_ge_atTop _))
   exact pace.eventually_B h
 
@@ -350,12 +350,12 @@ private theorem eventual_grid_equation (hd : 0 < d) (Q : ℝ) (hC : 0 ≤ C) (hF
       (∑ i ∈ openOrbits b z t, nominal orbitCount CV (gridRadius Q w b z i)
         (gridAmplitude Q w b M e G z i t)) ≤ 10 →
       SmoothSlice (V t) → divergenceX (V t) = 0 →
-      (∀ x, ‖V t x‖ ≤ F * b^((19/20:ℝ))) →
-      (∀ x, ‖spatialGradient D (V t) x‖ ≤ H * b^((7/5:ℝ))) →
+      (∀ x, ‖V t x‖ ≤ F * b^driftVelExp) →
+      (∀ x, ‖spatialGradient D (V t) x‖ ≤ H * b^driftGradExp) →
       (∀ x, ‖y x‖ ≤ 1) → (∀ x, ‖spatialGradient D y x‖ ≤ 1) →
       CorrectedStep D (√b)⁻¹
         (div_pos ((η_pos (pace.B_pos N n) γ₂).trans_le hℓ) (one_div_pos.mpr (pace.L_pos hd γ₁ N n)))
-        u y U μ ((switchForceBase C+1)*m N n ^ 2) ((switchStressBase C+1)*m N n ^ 4*η b γ₂) →
+        u y U μ ((switchForceBase C+1)*m N n ^ shellExp) ((switchStressBase C+1)*m N n ^ 4*η b γ₂) →
       ∃ R, StepEquation D (√b)⁻¹ (u+y+projectVelocity W t) (U+projectVelocity W' t) R ∧
         residualBudget (pace.B N (n+1)) (a*η b γ₁) (b • R) ≤ ENNReal.ofReal (pace.ρ N (n+1)) := by
   filter_upwards [eventual_grid_geometry (pace := pace) d Q, eventual_gridMixStress (pace := pace) hd Q hF hH,
@@ -432,10 +432,10 @@ private theorem eventual_gap_budget (Q : ℝ) (hd : 0 ≤ d) (hF : 0 ≤ F)
     (hC : 0 ≤ C) (hθ : γ₁ < θ) :
     ∀ᶠ N in atTop, ∀ n : ℕ,
       C * pace.B N n^(-θ) + 2*(gridEnergyConstant Q d F (priorCoreCost Q) 1 *
-        pace.B N n^(-(11/20:ℝ))) ≤ η (pace.B N n) γ₁ / 10 := by
+        pace.B N n^(-driftEnergyDecay)) ≤ η (pace.B N n) γ₁ / 10 := by
   have hc := gridEnergyConstant_nonneg Q hd hF (priorCoreCost_pos Q).le zero_le_one
   simpa using eventual_grid_energy_budget (pace := pace) hC hc hθ
-    (by linarith [γ₁_lt_one_fifteenth] : γ₁ < 11 / 20) 0 0
+    γ₁_lt_driftEnergyDecay 0 0
 
 private theorem SupportedOptions.gap_at
     {z : ↥(timeCells (T/spacing b a)) → OptionSpace (Fin (k+1))}
@@ -444,7 +444,7 @@ private theorem SupportedOptions.gap_at
     (hb : 1 ≤ b) (hl : 0 < l) (heq : b*l = a) (hl' : l ≤ d/b) (hK : K.rOut ≤ 1/b^4)
     (hw : ∀ i, η b γ₂ ≤ w i)
     (hs : 100*(d*gridRadiusUpper Q) ≤ b^(2-γ₂/3))
-    (hgap : 4*gridRadiusUpper Q ≤ b^(9/10-γ₂/3))
+    (hgap : 4*gridRadiusUpper Q ≤ b^(1-separationExp-γ₂/3))
     (hT : ∀ t, E t ≠ 0 → |t| ≤ T-1) (hη : η b γ₁ ≤ 1/16)
     (he : ∀ s t, |energyAt E b a s - energyAt E b a t| ≤ (1/4) * |s-t|)
     (hg : ∀ r, gap (E r) a (energy v r))
@@ -456,8 +456,8 @@ private theorem SupportedOptions.gap_at
     (hsep : GridSeparated l b z X t)
     (hF : 0 ≤ F) (hH : 0 ≤ H) (hR : 0 ≤ R)
     (hf : ∀ i ∈ openOrbits b z t, ∀ x, flatDist x (scaledWrap l (X i t)) ≤
-      l*separation b/2 → ‖(u+y) x‖ ≤ F * b^((19/20:ℝ)) + H * b^(-(1/10:ℝ)) + R)
-    (hbudget : C + 2*(gridEnergyConstant Q d F H R * b^(-(11/20:ℝ))) ≤ η b γ₁ / 10) :
+      l*separation b/2 → ‖(u+y) x‖ ≤ F * b^driftVelExp + H * b^smallCoreExp + R)
+    (hbudget : C + 2*(gridEnergyConstant Q d F H R * b^(-driftEnergyDecay)) ≤ η b γ₁ / 10) :
     let M := gridWaveInput l Q w b (η b γ₁) (energyAt E b a) (gapAt E v b a) z K X
     gap (E (timeUnit b l*t)) (a*η b γ₁)
       (∫ x, ‖(Scale.U b l • (u+y+projectVelocity M t)) x‖^2 ∂dx) := by
@@ -484,7 +484,7 @@ private theorem SupportedOptions.gap_at
 
 private theorem eventual_grid_gap {P : ℝ} {A : ℝ≥0}
     (hd : 0 < d) (Q : ℝ) (hE : LipschitzWith A E) (hT : ∀ t, E t ≠ 0 → |t| ≤ T-1)
-    (hF : 0 ≤ F) (hP : 0 ≤ P) (j : ℕ) (hj : (j : ℝ) ≤ 18) (hC : 0 ≤ C) (hθ : γ₁ < θ) :
+    (hF : 0 ≤ F) (hP : 0 ≤ P) (j : ℕ) (hj : (j : ℝ) ≤ 13) (hC : 0 ≤ C) (hθ : γ₁ < θ) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ {κ : Type} {I : Finset κ} {level : κ → Fin n}
       {A r : κ → ℝ} {K : κ → Hill.Kernel} {ξ : κ → Vec} {Y : κ → Torus}
       {c t r₀ : ℝ} {W H Z H₀ : Velocity} {V : Slice} {G : ℝ → Residual}
@@ -509,7 +509,7 @@ private theorem eventual_grid_gap {P : ℝ} {A : ℝ≥0}
       GridSeparated l b z X t →
       (∀ p ∈ copies (openOrbits b z t), ∀ i ∈ I,
         l * separation b ≤ flatDist (gridCopyPos l X t p) (Y i)) →
-      (∀ x, ‖V x‖ ≤ F * b^((19/20:ℝ))) → (∀ x, ‖y x‖ ≤ 1) →
+      (∀ x, ‖V x‖ ≤ F * b^driftVelExp) → (∀ x, ‖y x‖ ≤ 1) →
       physicalL1 D (physicalLaplace D y) ≤ P*m N n^j*√b →
       2*|energyPair l u y| + physicalEnergy l⁻¹ y ≤ C * b^(-θ) →
       let u' := u + y + projectVelocity M t
@@ -517,7 +517,7 @@ private theorem eventual_grid_gap {P : ℝ} {A : ℝ≥0}
       gap (E (timeUnit b l * t)) (a*q) (∫ x, ‖(U b l • u') x‖^2 ∂dx) := by
   filter_upwards [eventual_grid_geometry (pace := pace) d Q, eventual_gap_budget (pace := pace) Q hd.le hF hC hθ,
     pace.eventual_laplace_factor Q hP j hj, pace.eventually_η_small γ₁_pos,
-    pace.eventually_scaled_lip hE hd γ₁_pos.le (by linarith [γ₁_lt_one_fifteenth])] with N hgeo hbudget hLap hη he
+    pace.eventually_scaled_lip hE hd γ₁_pos.le (by linarith [γ₁_lt_one_seventh])] with N hgeo hbudget hLap hη he
   intro n k κ I level A r K ξ Y c t r₀ W H Z H₀ V G w k₀ l a b D J q v u y z X M
     h g hz hZ ho hsplit hw hk hsep hxy hV hy h₁ h₂
   let ctx : Pace.StepContext pace d γ₁ γ₂ N n := ⟨hd⟩
@@ -587,7 +587,7 @@ variable {d Q F H P C C₀ T θ : ℝ} {E : ℝ → ℝ}
 
 theorem eventual_grid_drift (hF : 0 ≤ F) :
     ∀ᶠ N in atTop, ∀ n : ℕ,
-      4*τ (pace.B N n)/3*(F * pace.B N n^((19/20:ℝ))) ≤ separation (pace.B N n) := by
+      4*τ (pace.B N n)/3*(F * pace.B N n^driftVelExp) ≤ separation (pace.B N n) := by
   filter_upwards [drift_small (pace := pace) (by positivity : 0 ≤ 4*F/3) 0] with N h
   intro n
   refine le_trans (le_of_eq ?_) (h n).le
@@ -597,7 +597,7 @@ theorem eventual_grid_drift (hF : 0 ≤ F) :
 private theorem eventual_grid_advance {A : ℝ≥0} {c : ℝ}
     (hd : 0 < d) (Q : ℝ) (hE : LipschitzWith A E) (hT : ∀ t, E t ≠ 0 → |t| ≤ T-1)
     (hc : 0 ≤ c) (hC : 0 ≤ C) (hF : 0 ≤ F) (hH : 0 ≤ H)
-    (hP : 0 ≤ P) (j : ℕ) (hj : (j : ℝ) ≤ 18) (hC₀ : 0 ≤ C₀) (hθ : γ₁ < θ) :
+    (hP : 0 ≤ P) (j : ℕ) (hj : (j : ℝ) ≤ 13) (hC₀ : 0 ≤ C₀) (hθ : γ₁ < θ) :
     ∀ᶠ N in atTop, ∀ n k : ℕ, ∀ α β ℓ : ℝ, ∀ {W Y Z H₀ V : Velocity}
       {G : ℝ → Residual} {w : Fin (k+1) → ℝ} {K : Hill.Kernel},
       let l := pace.L d γ₁ N n
@@ -624,12 +624,12 @@ private theorem eventual_grid_advance {A : ℝ≥0} {c : ℝ}
       Icc (-gridEnd b (T/spacing b a)) (gridEnd b (T/spacing b a)) ⊆ Icc α β →
       LayerTrace n E c b a D 17 (2*q) Z H₀ → LayerTrace n E c b a D 10 (6*q) M M' →
       (∀ t ∈ Icc α β, SmoothSlice (V t) ∧ divergenceX (V t) = 0) →
-      (∀ t ∈ Icc α β, ∀ x, ‖V t x‖ ≤ F * b^((19/20:ℝ))) →
-      (∀ t ∈ Icc α β, ∀ x, ‖spatialGradient D (V t) x‖ ≤ H * b^((7/5:ℝ))) →
+      (∀ t ∈ Icc α β, ∀ x, ‖V t x‖ ≤ F * b^driftVelExp) →
+      (∀ t ∈ Icc α β, ∀ x, ‖spatialGradient D (V t) x‖ ≤ H * b^driftGradExp) →
       (∀ t ∈ Icc α β, GridSeparated l b z X t) →
       (∀ t ∈ Icc α β, PriorSeparatedAt pace d Q N n z X t (u t) (V t)) →
       (∀ t ∈ Icc α β, ∀ i ∈ openOrbits b z t,
-        dist (gridCenter D Q w b q e g z i t) (X i t) ≤ ℓ + 4*τ b/3*(F * b^((19/20:ℝ)))) →
+        dist (gridCenter D Q w b q e g z i t) (X i t) ≤ ℓ + 4*τ b/3*(F * b^driftVelExp)) →
       (∀ t ∈ Icc α β, ∀ x, ‖y t x‖ + ‖spatialGradient D (y t) x‖ ≤ 1) →
       (∀ t ∈ Icc α β, physicalL1 D (physicalLaplace D (y t)) ≤ P*m N n^j*√b) →
       (∀ t ∈ Icc α β, 2*|energyPair l (u t) (y t)| + physicalEnergy l⁻¹ (y t) ≤ C₀*b^(-θ)) →
@@ -637,7 +637,7 @@ private theorem eventual_grid_advance {A : ℝ≥0} {c : ℝ}
         CorrectedStep D (√b)⁻¹
           (div_pos ((η_pos (pace.B_pos N n) γ₂).trans_le hℓ) (one_div_pos.mpr (pace.L_pos hd γ₁ N n)))
           (u t) (y t) (u' t + projectVelocity H₀ t) (μ t)
-          ((switchForceBase U+1)*m N n^2) ((switchStressBase U+1)*m N n^4*η b γ₂)) →
+          ((switchForceBase U+1)*m N n^shellExp) ((switchStressBase U+1)*m N n^4*η b γ₂)) →
       let I := rescaledVelocity b l W + Z + M
       let J' := rescaledSlope b l Y + H₀ + M'
       let W' := restoreVelocity b l I
@@ -649,7 +649,7 @@ private theorem eventual_grid_advance {A : ℝ≥0} {c : ℝ}
         projectVelocity W' = projectVelocity W + restoreVelocity b l (y + projectVelocity M) := by
   filter_upwards [eventual_grid_equation (pace := pace) hd Q (amplitudePrice_nonneg hC) hF hH,
     eventual_grid_gap (pace := pace) hd Q hE hT hF hP j hj hC₀ hθ, eventual_grid_drift (pace := pace) hF,
-    pace.eventually_η_small γ₁_pos, pace.eventually_scaled_lip hE hd γ₁_pos.le (by linarith [γ₁_lt_one_fifteenth])]
+    pace.eventually_η_small γ₁_pos, pace.eventually_scaled_lip hE hd γ₁_pos.le (by linarith [γ₁_lt_one_seventh])]
     with N heq hgap hdrift hη he
   intro n k α β ℓ W Y Z H₀ V G w K l a b D J q e g u u' y U z X μ M M'
     h hphys hpeak hz hw hk hℓ hℓ' hwin hZ hM hV h₀ h₁ hsep ho hmove hy hyLap hyEnergy hstep
@@ -767,7 +767,8 @@ private theorem grid_drift_speed (hb : 1 ≤ b) (h : 4 * τ b/3 * F ≤ separati
     F ≤ b^(3/2:ℝ) := by
   have hb₀ := zero_lt_one.trans_le hb
   have hh : τ b * F ≤ 1 := by
-    have hs : separation b ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hb (by norm_num)
+    have hs : separation b ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hb
+      (by unfold separationExp; linarith [σ_pos])
     linarith
   rw [τ_rpow hb₀, Real.rpow_neg hb₀.le,← div_eq_inv_mul,div_le_iff₀
     (Real.rpow_pos_of_pos hb₀ _),one_mul] at hh
@@ -796,14 +797,14 @@ private theorem eventual_grid_layer (hE : LipEnergy E) (hK : LipschitzWith K E) 
       SupportedOptions e z → (∀ i, η b γ₂ ≤ w i) → K₀.rOut ≤ 1 →
       (∀ g y, K₀.normed volume (rotate g y) = K₀.normed volume y) →
       (∀ i, D * flatDist (anchor (z i).1) 0 ≤ layer n (shellRadius E c b a (midpoint b i)) 7) →
-      (∀ t, Equivariant (V t)) → (∀ t x, ‖V t x‖ ≤ F * b^((19/20:ℝ))) →
+      (∀ t, Equivariant (V t)) → (∀ t x, ‖V t x‖ ≤ F * b^driftVelExp) →
       ℓ ≤ 2*η b γ₂ → Prior.Motion pace old d γ₁ N Q w q e g z V ℓ X →
       LayerTrace n E c b a D 10 (6*q) M M' ∧ wave.Valid Q b l ∧
       ∀ t, ∀ i ∈ openOrbits b z t,
-        dist (gridCenter D Q w b q e g z i t) (X i t) ≤ ℓ + 4*τ b/3*(F * b^((19/20:ℝ))) := by
+        dist (gridCenter D Q w b q e g z i t) (X i t) ≤ ℓ + 4*τ b/3*(F * b^driftVelExp) := by
   filter_upwards [eventual_grid_geometry (pace := pace) d Q, eventual_grid_drift (pace := pace) hF,
     travelBudget_eventual (pace := pace) hE.nonneg K hc hd Q, pace.eventually_η_small γ₁_pos,
-    pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_fifteenth])]
+    pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_seventh])]
     with N hgeo hdrift ht hη he
   intro n k ℓ W Y V G old w K₀ l a b D J q e g z X M M' wave
     h hphys hpeak hz hw hk hrot hbase heV hV hℓ hmotion
@@ -836,7 +837,7 @@ private theorem eventual_grid_layer (hE : LipEnergy E) (hK : LipschitzWith K E) 
       X i (gridStart b i) = gridCenter D Q w b q e g z i (gridStart b i) + y i ∧
       CenterMotion D⁻¹ (gridWindow b i) V (gridAmplitude Q w b q e g z i) (gridDir z i) (X i) := by
     simpa only [D,one_div,inv_inv] using hx i hi
-  have hm : 0 ≤ F * b^((19/20:ℝ)) := mul_nonneg hF (Real.rpow_pos_of_pos hb _).le
+  have hm : 0 ≤ F * b^driftVelExp := mul_nonneg hF (Real.rpow_pos_of_pos hb _).le
   have hh := grid_input_local hE.nonneg hK hc hb' ha (one_div_pos.mpr hl) (ht n).1 hw hg hA
     hlow hbase ((ht n).2 t) hk hrot hℓ hy hm (hdrift n) hX (fun _ _ s _ => hV s _)
   simpa only [M,D,one_div,inv_inv] using hh
@@ -1055,8 +1056,8 @@ theorem eventual_grid_corrected (hE : LipEnergy E) (hK : LipschitzWith K E) (hc 
         (∀ᵐ t, stressNorm D (F₀ t - F' t) ≤ ENNReal.ofReal (P*ℓ)) →
         K₀.rOut ≤ 1/b^4 → (∀ g y, K₀.normed volume (rotate g y) = K₀.normed volume y) →
         (∀ t, SmoothSlice (V t) ∧ divergenceX (V t) = 0) → (∀ t, Equivariant (V t)) →
-        (∀ t x, ‖V t x‖ ≤ F * b^((19/20:ℝ))) →
-        (∀ t x, ‖spatialGradient D (V t) x‖ ≤ H * b^((7/5:ℝ))) →
+        (∀ t x, ‖V t x‖ ≤ F * b^driftVelExp) →
+        (∀ t x, ‖spatialGradient D (V t) x‖ ≤ H * b^driftGradExp) →
         Prior.Valid pace old 2 d γ₁ N →
         (∀ t, v t = V t + Prior.smallField pace old 2 d γ₁ N t) →
         Prior.Motion pace old d γ₁ N 2 w q e g z V ℓ X →
@@ -1325,9 +1326,9 @@ theorem drift_good (hw : Valid pace w Q d g N)
     let v := drift pace w Z Q d g N
     (∀ p, Continuous (fun t => v t p)) ∧ (∀ t, SmoothSlice (v t) ∧ divergenceX (v t) = 0) ∧
     (∀ t, Equivariant (v t)) ∧
-    (∀ t x, ‖v t x‖ ≤ (1 + wideValue Q) * pace.B N n^((19/20:ℝ))) ∧
+    (∀ t x, ‖v t x‖ ≤ (1 + wideValue Q) * pace.B N n^driftVelExp) ∧
     (∀ t x, ‖spatialGradient (1/pace.L d g N n) (v t) x‖ ≤
-      (1 + wideGradient Q) * pace.B N n^((7/5:ℝ))) := by
+      (1 + wideGradient Q) * pace.B N n^driftGradExp) := by
   have h := corrections_good (pace := pace) hz hd hg
   refine ⟨fun x => (h.continuous x).add (hw.broad_continuous hd x),?_,
     fun t => gridEquivariant_add (h.equivariant t) (hw.broad_equivariant hd t),?_,?_⟩
@@ -1337,12 +1338,14 @@ theorem drift_good (hw : Valid pace w Q d g N)
   · intro t x
     rw [drift,Pi.add_apply,add_mul,one_mul]
     exact (norm_add_le _ _).trans (add_le_add
-      ((h.top t x).trans (Real.one_le_rpow (pace.B_ge_one _ _) (by norm_num)))
+      ((h.top t x).trans (Real.one_le_rpow (pace.B_ge_one _ _)
+        (by unfold driftVelExp; linarith [quarter_lt_ρ_s])))
       ((hw.broad hd t).2.2 x).1)
   · intro t x
     rw [drift,grad_add (h.smooth t) (hw.broad hd t).1,add_mul,one_mul]
     exact (norm_add_le _ _).trans (add_le_add
-      ((h.grad t x).trans (Real.one_le_rpow (pace.B_ge_one _ _) (by norm_num)))
+      ((h.grad t x).trans (Real.one_le_rpow (pace.B_ge_one _ _)
+        (by unfold driftGradExp; linarith [quarter_lt_ρ_s])))
       ((hw.broad hd t).2.2 x).2)
 
 end Prior

@@ -453,28 +453,28 @@ theorem vradius {A : ℝ} (hD : 0 < D) (hR : 0 < R) (hs : R/D < 1/2)
 
 open HarmonicMean Radial
 
-private theorem harmonic_weight_loss {m z C H : ℝ} (hm : 0 ≤ m) (hz : 0 < z)
-    (hc : 0 ≤ C) (hh : 0 ≤ H) (h : z⁻¹ ≤ 160 * m^2) :
+private theorem harmonic_weight_loss {m z C H Z : ℝ} (hm : 0 ≤ m) (hz : 0 < z)
+    (hc : 0 ≤ C) (hh : 0 ≤ H) (hZ : 0 ≤ Z) (h : z⁻¹ ≤ Z * m^2) :
     (C + z⁻¹ * H) / √(z ^ 3) ≤
-      C * √160 ^ 3 * m^3 + H * √160 ^ 5 * m^5 := by
-  have hs : (√(z^3))⁻¹ ≤ (√160 * m)^3 := by
+      C * √Z ^ 3 * m^3 + H * √Z ^ 5 * m^5 := by
+  have hs : (√(z^3))⁻¹ ≤ (√Z * m)^3 := by
     apply (pow_le_pow_iff_left₀ (by positivity) (by positivity) (by decide : 2 ≠ 0)).mp
     rw [inv_pow,Real.sq_sqrt (by positivity),← inv_pow,pow_right_comm,
-      mul_pow,Real.sq_sqrt (by norm_num)]
+      mul_pow,Real.sq_sqrt hZ]
     exact pow_le_pow_left₀ (by positivity) h 3
   rw [div_eq_mul_inv]
   refine (mul_le_mul (add_le_add le_rfl (mul_le_mul_of_nonneg_right h hh))
     hs (by positivity) (by positivity)).trans_eq ?_
-  have he : √160 ^ 5 = 160 * √160 ^ 3 := by
-    rw [show (5:ℕ) = 2 + 3 by decide,pow_add,Real.sq_sqrt (by norm_num)]
+  have he : √Z ^ 5 = Z * √Z ^ 3 := by
+    rw [show (5:ℕ) = 2 + 3 by decide,pow_add,Real.sq_sqrt hZ]
   rw [he]
   ring
 
 private theorem outerConstant_le {N : ℕ} (hN : 1 ≤ N) (n : ℕ) :
-    outerConstant n ≤ profileL2 weight * √160 ^ 3 * m N n ^ 3 +
-      gradL2 weight * √160 ^ 5 * m N n ^ 5 :=
+    outerConstant n ≤ profileL2 weight * √zetaInvScale ^ 3 * m N n ^ 3 +
+      gradL2 weight * √zetaInvScale ^ 5 * m N n ^ 5 :=
   harmonic_weight_loss (m_nonneg N n) (zeta_pos n) (profileL2_nonneg _)
-    (gradL2_nonneg _) (inv_zeta_le hN n)
+    (gradL2_nonneg _) zetaInvScale_pos.le (inv_zeta_le hN n)
 
 private theorem radius_both (n : ℕ) (hE : LipEnergy E) (hc : 0 < c) (hb : 0 < b)
     (hD : 0 < D) (hR : 0 < R) (hs : R ≤ D/40)

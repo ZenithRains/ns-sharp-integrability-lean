@@ -546,7 +546,7 @@ namespace CriticalNS.Fourier
 open MeasureTheory Chart Rotations Damped Radial
 open scoped Real ENNReal
 
-variable {D R i j ρ : ℝ} {G : Residual}
+variable [CriticalNS.Scale.Exponents] {D R i j ρ : ℝ} {G : Residual}
 
 @[expose] def layerFactor (n : ℕ) (i j : ℝ) : ℝ := ((j-i) * zeta n)⁻¹
 
@@ -733,14 +733,21 @@ theorem layerPatchCost_polynomial (n k : ℕ) (hR : 1 ≤ R)
   have hp := patchCost_polynomial (by simp : 1 ≤ (k:ℝ)+1) hf hl ht
   exact (mul_le_mul_of_nonneg_left hp (by positivity : 0 ≤ (k:ℝ)+1)).trans_eq (by ring)
 
-theorem layerFactor_cell_le (hN : 1 ≤ N) (n : ℕ) :
-    layerFactor n 2 4 ≤ 80 * Scale.m N n ^ 2 := by
-  have h := Scale.inv_zeta_le hN n
-  rw [layerFactor, mul_inv]
-  norm_num
-  linarith
+theorem layerFactor_cell_sharp (hN : 1 ≤ N) (n : ℕ) :
+    layerFactor n 2 4 ≤ Scale.cellLayerScale * Scale.m N n ^ Scale.shellExp := by
+  rw [layerFactor, mul_inv, show ((4 : ℝ) - 2)⁻¹ = 1 / 2 by norm_num]
+  refine (mul_le_mul_of_nonneg_left (Scale.inv_zeta_le_sharp hN n) (by norm_num)).trans_eq ?_
+  unfold Scale.zetaInvScale Scale.cellLayerScale
+  ring
 
-@[expose] def patchScale (A : ℝ) : ℝ := patchPolynomial * 80^4 * A^3
+theorem layerFactor_cell_le (hN : 1 ≤ N) (n : ℕ) :
+    layerFactor n 2 4 ≤ Scale.cellLayerScale * Scale.m N n ^ 2 := by
+  rw [layerFactor, mul_inv, show ((4 : ℝ) - 2)⁻¹ = 1 / 2 by norm_num]
+  refine (mul_le_mul_of_nonneg_left (Scale.inv_zeta_le hN n) (by norm_num)).trans_eq ?_
+  unfold Scale.zetaInvScale Scale.cellLayerScale
+  ring
+
+@[expose] def patchScale (A : ℝ) : ℝ := patchPolynomial * Scale.cellLayerScale^4 * A^3
 
 @[expose] def layerOccupationCost (A γ : ℝ) : ℝ :=
   A * (bandCost 2 γ * (max lowMass bandMoment * patchScale A))
@@ -753,7 +760,7 @@ theorem layerPatchCost_scale (hN : 1 ≤ N) (hR : 1 ≤ R)
   refine (layerPatchCost_polynomial n k hR (by norm_num : (0:ℝ) ≤ 2)
     (by norm_num : (2:ℝ) < 4) (by norm_num)).trans ?_
   calc
-    _ ≤ patchPolynomial * (80 * Scale.m N n ^ 2)^4 * (A * Scale.m N n ^ 4)^3 := by
+    _ ≤ patchPolynomial * (Scale.cellLayerScale * Scale.m N n ^ 2)^4 * (A * Scale.m N n ^ 4)^3 := by
       have hf := layerFactor_cell_le hN n
       gcongr
     _ = _ := by unfold patchScale; ring
@@ -859,7 +866,7 @@ structure CutJet (r : ℝ) (K : ℕ → ℝ) (χ : Torus → ℝ) : Prop where
   value : ∀ l : List Axis, ∀ x, |partials l χ x| ≤ K l.length / r^l.length
   grad : ∀ l : List Axis, ∀ x, ‖gradientX (partials l χ) x‖ ≤ K (l.length+1) / r^(l.length+1)
 
-theorem layerCut_jet (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
+theorem layerCut_jet [CriticalNS.Scale.Exponents] (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40)
     (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) :
     CutJet (R/D) (layerCutCost n i j) (layerCut n D R i j) := by
   have hd : 0 < D := by linarith
@@ -891,7 +898,7 @@ namespace CriticalNS.Fourier
 open MeasureTheory Set Rotations Radial
 open scoped ENNReal
 
-variable {D R i j M N : ℝ} {F : Residual}
+variable [CriticalNS.Scale.Exponents] {D R i j M N : ℝ} {F : Residual}
 
 @[expose] def layerRatio (n : ℕ) (j : ℝ) := beta n + j*zeta n
 
@@ -1094,13 +1101,13 @@ open Radial
 
 variable {i j : ℝ}
 
-private theorem layerForceCost_split (n : ℕ) (i j : ℝ) :
+private theorem layerForceCost_split [CriticalNS.Scale.Exponents] (n : ℕ) (i j : ℝ) :
     layerForceCost n i j =
       1 + ((layerRatio n j+1/16)/2 * Radial.cost 1) * layerFactor n i j := by
   unfold layerForceCost localForceCost layerCutCost
   ring
 
-private theorem layerStressCost_split (n : ℕ) (i j : ℝ) :
+private theorem layerStressCost_split [CriticalNS.Scale.Exponents] (n : ℕ) (i j : ℝ) :
     layerStressCost n i j =
       1 + ((layerRatio n j + Real.sqrt 3 * (layerRatio n j/2 + (layerRatio n j+1/16)/3)) *
         Radial.cost 1) * layerFactor n i j +
@@ -1115,7 +1122,7 @@ private theorem layerStressCost_split (n : ℕ) (i j : ℝ) :
   1 + (3/4 + Real.sqrt 3 * (31/48)) * Radial.cost 1 +
     (39/128) * Real.sqrt 3 * Radial.cost 2
 
-theorem layerForceCost_le (n : ℕ) (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) :
+theorem layerForceCost_le [CriticalNS.Scale.Exponents] (n : ℕ) (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) :
     layerForceCost n i j ≤ layerForceConstant * layerFactor n i j := by
   have hu := (layerRatio_mem n (hi.trans hij.le) hj).2
   have h := layerFactor_ge_one n hi hij hj
@@ -1124,7 +1131,7 @@ theorem layerForceCost_le (n : ℕ) (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20)
   rw [layerForceCost_split,layerForceConstant,add_mul,one_mul]
   exact add_le_add h (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) hc) hp.le)
 
-theorem layerStressCost_le (n : ℕ) (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) :
+theorem layerStressCost_le [CriticalNS.Scale.Exponents] (n : ℕ) (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20) :
     layerStressCost n i j ≤ layerStressConstant * layerFactor n i j ^ 2 := by
   obtain ⟨hl,hu⟩ := layerRatio_mem n (hi.trans hij.le) hj
   have h := layerFactor_ge_one n hi hij hj
@@ -1160,7 +1167,7 @@ namespace CriticalNS.Fourier
 open MeasureTheory Chart Damped Radial
 open scoped Real ENNReal
 
-variable {D R d i j s ρ : ℝ} {G J : Residual}
+variable [CriticalNS.Scale.Exponents] {D R d i j s ρ : ℝ} {G J : Residual}
 
 @[expose] def layerForceLoss (n : ℕ) (i j : ℝ) : ℝ := layerForceCost n i j * (1+lowMass)
 @[expose] def layerStressLoss (n : ℕ) (i j : ℝ) : ℝ := layerStressCost n i j * lowMoment
@@ -1353,7 +1360,7 @@ private theorem rawJetMax_compare (hK : ∀ k, 0 ≤ K k) (hC : ∀ k, 0 ≤ C k
         (mul_le_mul_of_nonneg_right (rawJetFactor_le_max _ _ hn) hM)
   exact max_le (he 0 (by decide)) (max_le (he 1 (by decide)) (he 2 le_rfl))
 
-theorem rawJetMax_layer (n : ℕ) {i j : ℝ} (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20)
+theorem rawJetMax_layer [CriticalNS.Scale.Exponents] (n : ℕ) {i j : ℝ} (hi : 0 ≤ i) (hij : i < j) (hj : j ≤ 20)
     (hC : ∀ k, 0 ≤ C k) :
     rawJetMax (layerCutCost n i j) C ≤ rawJetMax Radial.cost C * layerFactor n i j ^ 3 := by
   refine rawJetMax_compare (layerCutCost_nonneg n hij) hC

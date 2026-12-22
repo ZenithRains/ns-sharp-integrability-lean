@@ -23,11 +23,11 @@ this module presents a top-to-bottom mathematical tour of the complete formaliza
   `⋂_{1 ≤ q < 3} C(ℝ; L^q(𝕋³)) ∩ ⋂_{1 ≤ p < 3/2} C(ℝ; W^{1,p}(𝕋³))`,
   with distributional spatial vorticity confined to `closure B(x₀, c √E(t))` for **arbitrary**
   `c > 0` and `x₀ ∈ 𝕋³`, while blowing up in `L^{3,∞}(𝕋³)` at every positive-energy time.
-  Varying `(α, γ₁, γ₂, r, K)` across the open symbolic exponent cone under logarithmic scales
-  `Pace.logarithmic r K` realizes every critical superlevel rate `a > 9 √30` on the scale
-  `W(R) = √(log R · log log R)`, producing a continuum (`|ℝ|`) of vorticity-localized weak
-  solutions sharing the same kinetic energy whose spatial velocity fields are mutually
-  non-equimeasurable at every positive-energy time.
+  Varying `(α, γ₁, γ₂, σ, ρ_s, shellDecay, r, K)` across the open 8-parameter symbolic exponent and
+  radial-shell cone under logarithmic scales `Pace.logarithmic r K` realizes every critical
+  superlevel rate `a > 3 √91` (`≈ 28.6182`) on the scale `W(R) = √(log R · log log R)`, producing a
+  continuum (`|ℝ|`) of vorticity-localized weak solutions sharing the same kinetic energy whose
+  spatial velocity fields are mutually non-equimeasurable at every positive-energy time.
 -/
 
 public section
@@ -122,8 +122,9 @@ theorem unique_of_continuousL3_and_W1_threeHalves {T : ℝ} (hT : 0 < T) :
 
 Below the critical endpoints (`1 ≤ q < 3` and `1 ≤ p < 3/2`), a single `Pace`-parameterized
 inductive engine constructs smooth solenoidal approximations `u_n = ∑_{k < n} w_k` over any
-admissible symbolic step-exponent triple `[Scale.Exponents]` (`1/2 < α ≤ 2/3`, `0 < γ₁ < γ₂`,
-`3 γ₂ < 1/5`, `γ₁ + 2 γ₂ < 2 α - 1`):
+admissible symbolic step-exponent configuration `[Scale.Exponents]` (`(α, γ₁, γ₂, σ, ρ_s, shellDecay)`
+with `1/2 < α ≤ 2/3 + γ₂/3`, `0 < γ₁ < γ₂`, `3 γ₂ < 2 σ`, `γ₁ + 2 γ₂ < 2 α - 1`, `σ < 1/2`,
+`γ₂ + 3 σ < 2 ρ_s`, `γ₁ + 2 ρ_s < 1`, `1/4 < ρ_s`, `0 < shellDecay ≤ 1`):
 
 1. **Initial Rest Stage**: `Stage.initial` starts from zero velocity and residual gap `E(t)`.
 2. **Inductive Stage Step**: `Scheme.eventual_stage_step` selects a uniform base threshold `N₀`,
@@ -136,9 +137,10 @@ admissible symbolic step-exponent triple `[Scale.Exponents]` (`1/2 < α ≤ 2/3`
    `u = ∑_{n ≥ 0} w_n`.
 4. **Cubic Regime (`Pace.cubic`)**: proves unconditional `∀ c > 0` vorticity-localized and smooth
    prescribed-energy nonuniqueness and zero-initial-trace energy-inequality failure.
-5. **Logarithmic Regime (`Pace.logarithmic r K`)**: sweeping `(γ₁, γ₂, r, K)` across the open
-   symbolic cone realizes every critical logarithmic superlevel rate `a > 9 √30` and yields a
-   continuum (`|ℝ|`) of mutually non-equimeasurable vorticity-localized weak solutions.
+5. **Logarithmic Regime (`Pace.logarithmic r K`)**: sweeping `(α, γ₁, γ₂, σ, ρ_s, shellDecay, r, K)`
+   across the open symbolic cone (`γ₁ ↗ 1/7`, `K ↘ 13`) realizes every critical logarithmic
+   superlevel rate `a > 3 √91` and yields a continuum (`|ℝ|`) of mutually non-equimeasurable
+   vorticity-localized weak solutions.
 -/
 
 /-- **Step II.1 (Initial Rest Stage)**: at generation `n = 0`, the inductive stage state carries
@@ -192,23 +194,24 @@ theorem smooth_prescribed_energy_and_zero_trace :
     obtain ⟨u, v, hu, hv, h0u, h0v, hTu, hTv, _, hne, _⟩ := CriticalNS.periodic_zero_trace_pair hT
     exact ⟨u, v, hu, hv, h0u, h0v, hTu, hTv, hne⟩⟩
 
-/-- **Step II.5a (Parametric Critical Logarithmic Superlevel Realization for `∀ a > 9 √30`)**:
-instantiating `Pace.logarithmic r K` across the open symbolic exponent cone realizes every critical
-superlevel rate `a > 9 √30` on `W(R) = √(log R · log log R)` jointly with `∀ c > 0` localization. -/
+/-- **Step II.5a (Parametric Critical Logarithmic Superlevel Realization for `∀ a > 3 √91`)**:
+instantiating `Pace.logarithmic r K` across the open symbolic exponent and radial-shell cone realizes
+every critical superlevel rate `a > 3 √91` on `W(R) = √(log R · log log R)` jointly with `∀ c > 0`
+localization. -/
 theorem parametric_superlevel_realization {E : ℝ → ℝ} (hE : LipEnergy E) (x₀ : Torus)
-    {c : ℝ} (hc : 0 < c) {a : ℝ} (ha : 9 * √30 < a) :
+    {c : ℝ} (hc : 0 < c) {a : ℝ} (ha : 3 * √91 < a) :
     ∃ u : Velocity, Profile E u ∧
       (∀ t, curlSupport (u t) ⊆ closure {x | flatDist x x₀ < c * √(E t)}) ∧
       SuperlevelRate E u a :=
   CriticalNS.exists_localized_superlevel_rate hE x₀ hc ha
 
 /-- **Step II.5b (Continuum of Mutually Non-Equimeasurable Vorticity-Localized Solutions)**:
-distinct superlevel rates `a₁ ≠ a₂` in `(9 √30, ∞)` force distinct spatial velocity distribution
+distinct superlevel rates `a₁ ≠ a₂` in `(3 √91, ∞)` force distinct spatial velocity distribution
 functions `r ↦ |{|u(t)| > r}|` at every positive-energy time `E(t) > 0`, yielding at least
 `Cardinal.continuum` (`|ℝ|`) weak solutions modulo all volume-preserving rearrangements of `𝕋³`. -/
 theorem continuum_non_equimeasurable_family {E : ℝ → ℝ} (hE : LipEnergy E) (x₀ : Torus)
     {c : ℝ} (hc : 0 < c) :
-    (∃ u : {a : ℝ // 9 * √30 < a} → Velocity,
+    (∃ u : {a : ℝ // 3 * √91 < a} → Velocity,
       (∀ a, Profile E (u a) ∧
         (∀ t, curlSupport (u a t) ⊆ closure {x | flatDist x x₀ < c * √(E t)}) ∧
         SuperlevelRate E (u a) a.1) ∧

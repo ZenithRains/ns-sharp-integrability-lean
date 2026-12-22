@@ -558,8 +558,6 @@ section Shard_CompensationCore
 
 namespace CriticalNS.Pulse
 
-variable (pace : Pace)
-
 open Set Filter
 open scoped Topology ContDiff
 
@@ -613,7 +611,7 @@ private theorem core_from_comparison {ξ y : Vec} {K : Hill.Kernel} {x z : Torus
   · rw [hy, div_le_iff₀ (by positivity : 0 < l/b)]
     linarith
 
-theorem core_parameters {d g : ℝ} (hd : 0 < d) (hg : 0 ≤ g) (C : ℝ) :
+theorem core_parameters [Scale.Exponents] (pace : Pace) {d g : ℝ} (hd : 0 < d) (hg : 0 ≤ g) (C : ℝ) :
     ∀ᶠ N in atTop, ∀ n : ℕ,
       4 ≤ pace.B N n ∧ pace.L d g N n ≤ 1 ∧ 4*C ≤ pace.B N n ∧ 2*loss C/coreFactor ≤ pace.B N n := by
   have h : ∀ᶠ b : ℝ in atTop, 4 ≤ b ∧ d ≤ b ∧ 4*C ≤ b ∧ 2*loss C/coreFactor ≤ b :=
@@ -625,7 +623,7 @@ theorem core_parameters {d g : ℝ} (hd : 0 < d) (hg : 0 ≤ g) (C : ℝ) :
   exact ⟨h₁, (div_le_one (pace.B_pos _ _)).mpr ((pace.δ_le_start hd hg _ _).trans h₂), h₃, h₄⟩
 
 /-! In each nonzero compensating window, an arbitrary rotated copy suffices, while the remaining copies still enter the separation estimates. -/
-theorem compensation_core {ι : Type*} [DecidableEq ι] {I : Finset ι}
+theorem compensation_core [Scale.Exponents] {ι : Type*} [DecidableEq ι] {I : Finset ι}
     {A r : ι → ℝ} {X : ι → Torus} {W : ι → Slice} {z : Slice}
     {s e d η p : ℝ} {J : Finset ℤ}
     (hb : 1 ≤ b) (hl : 0 < l) (hc : 0 ≤ C) (hsize : 2*loss C/coreFactor ≤ b)

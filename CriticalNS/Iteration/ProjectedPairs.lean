@@ -546,16 +546,18 @@ variable {N n k : ℕ} {T d U p κ ℓ b P A X Y : ℝ}
   potentialOne (pace.B N n) γ₂ (2*orbitBudget U) hκ
     (pace.ρ N n + pace.cellPrice d N n + rawBudget U)
 
-@[expose] def projectedPeakScale (A X : ℝ) := loczPeakBase*A*20^3*X
-@[expose] def projectedMassScale (A Y : ℝ) := loczMassBase*A*20^3*Y
+@[expose] def projectedPeakScale (A X : ℝ) := loczPeakBase*A*refLayerScale^3*X
+@[expose] def projectedMassScale (A Y : ℝ) := loczMassBase*A*refLayerScale^3*Y
 
 private theorem projectedPeakScale_nonneg (ha : 0 ≤ A) (hx : 0 ≤ X) : 0 ≤ projectedPeakScale A X := by
   have h := loczPeakBase_nonneg
+  have hrs := refLayerScale_pos
   unfold projectedPeakScale
   positivity
 
 private theorem projectedMassScale_nonneg (ha : 0 ≤ A) (hy : 0 ≤ Y) : 0 ≤ projectedMassScale A Y := by
   have h := loczMassBase_nonneg
+  have hrs := refLayerScale_pos
   unfold projectedMassScale
   positivity
 
@@ -591,18 +593,18 @@ private theorem eventual_projected_prices (hT : 0 ≤ T) (hd : 0 < d) (hU : 0 �
   have ha := depthCost_pos d γ₁_pos.le hγ
   have hdepth := lerayDepth_step (pace := pace) hd γ₁_pos.le hγ (adv_m_ge_one hN n) hℓ
   obtain ⟨hp₀,hq₀,hY,hX,hQ,_⟩ := hi
+  simp only [Nat.max_self, zero_add] at hX hY
   have hf := loczPeakBase_nonneg
   have hg := loczMassBase_nonneg
+  have hrs := refLayerScale_pos
   refine ⟨hp₀,hq₀,hX,by simp only [Nat.max_self,pow_zero,mul_one] at hQ; exact hQ,hY,?_,?_⟩
   · refine ((loczPeakCost_scale hN h₀ h₁ hdepth hp₀).trans
       (mul_le_mul_of_nonneg_left hX (by positivity))).trans_eq ?_
     unfold projectedPeakScale X A W
-    norm_num
     ring
   refine ((loczMassCost_scale hN h₀ h₁ hdepth P₀ hq₀).trans
     (mul_le_mul_of_nonneg_left hY (by positivity))).trans_eq ?_
   unfold projectedMassScale Y A W
-  norm_num
   ring
 
 private theorem projected_peak_power (hb : 0 < b) (hℓ : η b γ₂ ≤ ℓ)
@@ -891,10 +893,10 @@ open scoped Real
 
 variable {N n : ℕ} {D ℓ R P Q A X Y : ℝ}
 
-@[expose] def massJetBase := rawJetMax Radial.cost curlMassFactor * 20^3
+@[expose] def massJetBase := rawJetMax Radial.cost curlMassFactor * refLayerScale^3
 
 theorem massJetBase_nonneg : 0 ≤ massJetBase :=
-  mul_nonneg (rawJetMax_nonneg cost_nonneg curlMassFactor_nonneg) (by norm_num)
+  mul_nonneg (rawJetMax_nonneg cost_nonneg curlMassFactor_nonneg) (pow_nonneg refLayerScale_pos.le 3)
 
 private theorem activeJet_scale (hN : 2 ≤ N) (n : ℕ) :
     activeJet n ≤ massJetBase * m N n^6 := by
@@ -908,7 +910,7 @@ private theorem activeJet_scale (hN : 2 ≤ N) (n : ℕ) :
 
 private theorem activeJet_depth (hN : 2 ≤ N) (hℓ : 0 < ℓ) (hD : ℓ ≤ D)
     (ha : lerayDepth D ℓ ≤ A * m N n ^ 4) :
-    rawMassCost D ℓ * activeJet n ≤ loczMassBase * A * 20^3 * m N n^10 := by
+    rawMassCost D ℓ * activeJet n ≤ loczMassBase * A * refLayerScale^3 * m N n^10 := by
   simpa only [loczMassCost,mul_zero,max_eq_left zero_le_one,mul_one,activeJet]
     using loczMassCost_scale hN hℓ hD ha 0 zero_le_one
 
@@ -974,8 +976,8 @@ private theorem clipSeries_scale (hm : 1 ≤ m N n)
     (add_le_add ?_ (div_le_div_of_nonneg_right hv (sq_nonneg _)))
   exact (mul_le_mul hg (laplace_count (pace := pace) hm) (by positivity) (by positivity)).trans_eq (by ring)
 
-@[expose] def gradientMain (A Y : ℝ) := loczMassBase * A * 20^3 * (Y * (2+A))
-@[expose] def gradientTail (A X : ℝ) := loczMassBase * A * 20^3 * volumeTail X
+@[expose] def gradientMain (A Y : ℝ) := loczMassBase * A * refLayerScale^3 * (Y * (2+A))
+@[expose] def gradientTail (A X : ℝ) := loczMassBase * A * refLayerScale^3 * volumeTail X
 @[expose] def laplaceMain (Y : ℝ) := 9 * massJetBase * (Y * (3+γ₂/Real.log 2))
 @[expose] def laplaceTail (X : ℝ) := 9 * massJetBase * volumeTail X
 
@@ -1000,6 +1002,7 @@ private theorem projected_derivatives_scale (hN : 2 ≤ N)
   have hv := activeJet_depth hN (hmin.trans_le hℓ) (hℓR.trans hr) hd
   have hj := activeJet_scale hN n
   have hg := loczMassBase_nonneg
+  have hrs := refLayerScale_pos
   have hl := massJetBase_nonneg
   obtain ⟨h₁,h₂⟩ := clipSeries_scale (pace := pace) hm hR hr hℓ hℓR ha hp hq hX hY
   constructor
@@ -1108,7 +1111,8 @@ theorem eventual_projected_derivatives (hE : LipEnergy E) (hc : 0 < c)
   have hZ : 0 ≤ Z := mul_nonneg (mul_nonneg (topFactor_nonneg p hκ)
     (timeInputCost_nonneg hU zero_le_two)) (pow_nonneg (selectionScale_pos T d γ₁_pos.le).le 11)
   have hg : 0 ≤ gradientTail A Z :=
-    mul_nonneg (mul_nonneg (mul_nonneg loczMassBase_nonneg hA) (by norm_num)) (volumeTail_nonneg hZ)
+    mul_nonneg (mul_nonneg (mul_nonneg loczMassBase_nonneg hA) (pow_nonneg refLayerScale_pos.le 3))
+      (volumeTail_nonneg hZ)
   have hl : 0 ≤ laplaceTail Z :=
     mul_nonneg (mul_nonneg (by norm_num) massJetBase_nonneg) (volumeTail_nonneg hZ)
   filter_upwards [eventual_projected_prices (pace := pace) hT hd hU hp hκ₀ hκ,eventual_remainder_geometry (pace := pace) hE hc,

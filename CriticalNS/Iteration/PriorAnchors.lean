@@ -875,7 +875,7 @@ variable {N n : ℕ} {d Q F H R : ℝ} {κ : Type} {I : Finset κ}
 structure PriorSmallAt (d Q : ℝ) (N n : ℕ) (I : Finset κ) (level : κ → Fin n)
     (r A : κ → ℝ) (K : κ → Hill.Kernel) (ξ : κ → Vec) : Prop where
   count : ∀ i : Fin n, (I.filter (fun j => level j = i)).card ≤ 48
-  radius : ∀ j ∈ I, 0 < r j ∧ pace.L d γ₁ N n*r j ≤ 1/100 ∧ r j ≤ pace.B N n^(-(9/20:ℝ))
+  radius : ∀ j ∈ I, 0 < r j ∧ pace.L d γ₁ N n*r j ≤ 1/100 ∧ r j ≤ pace.B N n^(-ρ_s)
   kernel : ∀ j ∈ I, (K j).rOut ≤ 1
   direction : ∀ j ∈ I, ‖ξ j‖ = 1
   amplitude : ∀ j ∈ I, |A j| * r j ≤ priorPulseFactor Q * (pace.B N (level j)/pace.B N n) * √(pace.B N n)
@@ -888,7 +888,7 @@ private theorem PriorSmallAt.of_rescaled {pace : Pace} {s a : κ → ℝ} (hd : 
     (hr : ∀ j ∈ I, gridRadiusLower Q ≤ pace.B N (level j)*s j)
     (he : ∀ j ∈ I, a j^2*s j^3 ≤ gridEnergy Q)
     (hk : ∀ j ∈ I, (K j).rOut ≤ 1) (hξ : ∀ j ∈ I, ‖ξ j‖ = 1)
-    (ht : ∀ j ∈ I, pace.L d γ₁ N (level j)/pace.L d γ₁ N n*s j ≤ pace.B N n^(-(9/20:ℝ))) :
+    (ht : ∀ j ∈ I, pace.L d γ₁ N (level j)/pace.L d γ₁ N n*s j ≤ pace.B N n^(-ρ_s)) :
     PriorSmallAt pace d Q N n I level (fun j => pace.L d γ₁ N (level j)/pace.L d γ₁ N n*s j)
       (fun j => U (pace.B N (level j)) (pace.L d γ₁ N (level j)) /
         U (pace.B N n) (pace.L d γ₁ N n) * a j) K ξ := by
@@ -921,8 +921,8 @@ theorem PriorSmallAt.mass {pace : Pace} (h : PriorSmallAt pace d Q N n I level r
     let Z := 48 * priorPulseFactor Q
     let J := gridProfileLogBase d γ₁ Q * m N n ^ 4
     let v := ∑ j ∈ I, A j • profile l (r j) (K j) (ξ j) (Y j)
-    (∫ x, ‖v x‖ ∂boxVolume l) ≤ 4*π * velocityCost * (Z*J) * b^(-(2/5:ℝ)) ∧
-    (∫ x, ‖spatialGradient l⁻¹ v x‖ ∂boxVolume l) ≤ profileSlopeCost * Z * b^((1/20:ℝ)) :=
+    (∫ x, ‖v x‖ ∂boxVolume l) ≤ 4*π * velocityCost * (Z*J) * b^(-smallMassDecay) ∧
+    (∫ x, ‖spatialGradient l⁻¹ v x‖ ∂boxVolume l) ≤ profileSlopeCost * Z * b^smallSlopeExp :=
   small_sum_uniform (pace.L_pos hd γ₁ N n) (pace.B_pos N n) (fun j hj => (h.radius j hj).1)
     (fun j hj => (h.radius j hj).2.1) h.kernel h.direction (fun j hj => (h.radius j hj).2.2)
     h.amplitude (prior_grid_weight (pace := pace) h.count Q N)
@@ -941,7 +941,7 @@ private theorem PriorSmallAt.on_core {pace : Pace} {x t : Torus} (h : PriorSmall
     (hd : 0 < d) (hsep : ∀ j ∈ I, pace.L d γ₁ N n * separation (pace.B N n) ≤ flatDist x (Y j))
     (ht : flatDist t x ≤ pace.L d γ₁ N n * separation (pace.B N n)/2) :
     ‖(∑ j ∈ I, A j • profile (pace.L d γ₁ N n) (r j) (K j) (ξ j) (Y j)) t‖ ≤
-      priorCoreCost Q * pace.B N n^(-(1/10:ℝ)) := by
+      priorCoreCost Q * pace.B N n^smallCoreExp := by
   have hv := value_cost_pos
   exact (prior_family_on_core (pace.L_pos hd γ₁ N n) (pace.B_pos N n) h.radius h.kernel
     h.direction h.amplitude hsep ht).trans (mul_le_mul_of_nonneg_right
@@ -954,12 +954,12 @@ variable {ι : Type} {J : Finset ℤ} {z : ↥J → OptionSpace ι}
 theorem PriorSmallAt.open_core {pace : Pace} (h : PriorSmallAt pace d Q N n I level r A K ξ) (hd : 0 < d)
     (hsep : ∀ p ∈ copies (openOrbits (pace.B N n) z t), ∀ j ∈ I,
       pace.L d γ₁ N n * separation (pace.B N n) ≤ flatDist (gridCopyPos (pace.L d γ₁ N n) X t p) (Y j))
-    (hu : ∀ x, ‖u x‖ ≤ F * pace.B N n^((19/20:ℝ))) (hy : ∀ x, ‖y x‖ ≤ R) :
+    (hu : ∀ x, ‖u x‖ ≤ F * pace.B N n^driftVelExp) (hy : ∀ x, ‖y x‖ ≤ R) :
     let l := pace.L d γ₁ N n
     let b := pace.B N n
     let v := ∑ j ∈ I, A j • profile l (r j) (K j) (ξ j) (Y j)
     ∀ i ∈ openOrbits b z t, ∀ x, flatDist x (scaledWrap l (X i t)) ≤ l * separation b/2 →
-      ‖(u+v+y) x‖ ≤ F * b^((19/20:ℝ)) + priorCoreCost Q * b^(-(1/10:ℝ)) + R := by
+      ‖(u+v+y) x‖ ≤ F * b^driftVelExp + priorCoreCost Q * b^smallCoreExp + R := by
   intro l b v i hi x hx
   have hs := hsep (i,1) (copies_mem.mpr hi)
   simp only [gridCopyPos,act_one] at hs
@@ -982,8 +982,8 @@ theorem eventual_gridMixStress (hd : 0 < d) (Q : ℝ) (hF : 0 ≤ F) (hH : 0 ≤
       (∀ p ∈ copies (openOrbits b z t), ∀ j ∈ I,
         l * separation b ≤ flatDist (gridCopyPos l X t p) (Y j)) →
       SmoothSlice u → divergenceX u = 0 →
-      (∀ x, ‖u x‖ ≤ F * b^((19/20:ℝ))) →
-      (∀ x, ‖spatialGradient l⁻¹ u x‖ ≤ H * b^((7/5:ℝ))) →
+      (∀ x, ‖u x‖ ≤ F * b^driftVelExp) →
+      (∀ x, ‖spatialGradient l⁻¹ u x‖ ≤ H * b^driftGradExp) →
       SmoothSlice y → (∀ x, ‖y x‖ ≤ 1) → (∀ x, ‖spatialGradient l⁻¹ y x‖ ≤ 1) →
       StressPrice l⁻¹ (gridMixStress l Q w b M e G z k X t u v y) (η b γ₂) 1 := by
   have hZ : 0 ≤ 48 * priorPulseFactor Q := mul_nonneg (by norm_num) (priorPulseFactor_pos Q).le
@@ -1061,10 +1061,10 @@ variable {w : Fin n → SavedWave} {p : Copy w}
   Finset.univ.sigma (live pace w Q d g N t)
 
 @[expose] def narrow (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) :=
-  (active pace w Q d g N t).filter (fun p => currentRadius pace w Q d g N p < pace.B N n ^ (-(9/20:ℝ)))
+  (active pace w Q d g N t).filter (fun p => currentRadius pace w Q d g N p < pace.B N n ^ (-ρ_s))
 
 @[expose] def wide (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) :=
-  (active pace w Q d g N t).filter (fun p => pace.B N n ^ (-(9/20:ℝ)) ≤ currentRadius pace w Q d g N p)
+  (active pace w Q d g N t).filter (fun p => pace.B N n ^ (-ρ_s) ≤ currentRadius pace w Q d g N p)
 
 @[expose] def smallField (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) : Slice :=
   ∑ p ∈ narrow pace w Q d g N t, contribution pace w Q d g N t p
@@ -1101,7 +1101,7 @@ theorem wave_split (w : Fin n → SavedWave) (Q : ℝ) (hd : 0 < d) (g : ℝ) (N
   have hs : (∑ p ∈ active pace w Q d g N t, contribution pace w Q d g N t p) =
       broadField pace w Q d g N t + smallField pace w Q d g N t := by
     rw [broadField,smallField,wide,narrow,← Finset.sum_filter_add_sum_filter_not
-      (active pace w Q d g N t) (fun p => pace.B N n ^ (-(9/20:ℝ)) ≤ currentRadius pace w Q d g N p)
+      (active pace w Q d g N t) (fun p => pace.B N n ^ (-ρ_s) ≤ currentRadius pace w Q d g N p)
       (contribution pace w Q d g N t)]
     simp only [not_le]
   rw [← hs,active,Finset.sum_sigma]
@@ -1167,8 +1167,8 @@ theorem wideGradient_pos (Q : ℝ) : 0 < wideGradient Q :=
 theorem Valid.broad {pace : Pace} (h : Valid pace w Q d g N) (hd : 0 < d) (t : ℝ) :
     let v := broadField pace w Q d g N t
     SmoothSlice v ∧ divergenceX v = 0 ∧
-    ∀ x, ‖v x‖ ≤ wideValue Q * pace.B N n^((19/20:ℝ)) ∧
-      ‖spatialGradient (1/pace.L d g N n) v x‖ ≤ wideGradient Q * pace.B N n^((7/5:ℝ)) := by
+    ∀ x, ‖v x‖ ≤ wideValue Q * pace.B N n^driftVelExp ∧
+      ‖spatialGradient (1/pace.L d g N n) v x‖ ≤ wideGradient Q * pace.B N n^driftGradExp := by
   have hi : wide pace w Q d g N t ⊆ active pace w Q d g N t := Finset.filter_subset _ _
   have hl := pace.L_pos hd g N n
   have hpkt := fun (p : Copy w) (hp : p ∈ wide pace w Q d g N t) => h.packet hd (hi hp)
@@ -1281,7 +1281,7 @@ namespace Prior
 variable {w : Fin n → SavedWave} {p : Copy w}
 
 @[expose] def broadReps (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) :=
-  (all w).filter (fun j => pace.B N n ^ (-(9/20:ℝ)) ≤
+  (all w).filter (fun j => pace.B N n ^ (-ρ_s) ≤
     pace.L d g N j.1 / pace.L d g N n * (w j.1).radius Q (pace.B N j.1) j.2)
 
 @[expose] def orbitValue (w : Fin n → SavedWave) (Q d g : ℝ) (N : ℕ) (t : ℝ) (j : Rep w) :=
@@ -1304,7 +1304,7 @@ private theorem broad_eq (w : Fin n → SavedWave) (Q : ℝ) (hd : 0 < d) (g : �
     all,Finset.sum_sigma]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [live,copies,Finset.sum_product]
-  let S := fun i : GridIndex (w j).cells => pace.B N n ^ (-(9/20:ℝ)) ≤
+  let S := fun i : GridIndex (w j).cells => pace.B N n ^ (-ρ_s) ≤
     pace.L d g N j / pace.L d g N n * (w j).radius Q (pace.B N j) i
   let I := activeOrbits Q (w j).d (pace.B N j) (w j).m₀ (w j).e (w j).G (w j).z (ratio pace d g N n j*t)
   have hI : I ⊆ (w j).reps := fun i hi => (mem_openOrbits.mp (activeOrbits_subset hi)).1
@@ -1312,10 +1312,10 @@ private theorem broad_eq (w : Fin n → SavedWave) (Q : ℝ) (hd : 0 < d) (g : �
     (fun i _ hi => by simp [orbitValue,SavedWave.stroke_inactive (pace.B_pos N j) hi])]
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases h : S i
-  · have hh (a : Gamma) : pace.B N n ^ (-(9/20:ℝ)) ≤ currentRadius pace w Q d g N ⟨j,i,a⟩ := h
+  · have hh (a : Gamma) : pace.B N n ^ (-ρ_s) ≤ currentRadius pace w Q d g N ⟨j,i,a⟩ := h
     simp only [hh,ite_true,ite_eq_left h]
     exact orbit_expand (pace := pace) w Q hd g N t j i
-  have hh (a : Gamma) : ¬pace.B N n ^ (-(9/20:ℝ)) ≤ currentRadius pace w Q d g N ⟨j,i,a⟩ := h
+  have hh (a : Gamma) : ¬pace.B N n ^ (-ρ_s) ≤ currentRadius pace w Q d g N ⟨j,i,a⟩ := h
   simp only [hh,ite_false,ite_eq_right h,Finset.sum_const_zero]
 
 end Prior

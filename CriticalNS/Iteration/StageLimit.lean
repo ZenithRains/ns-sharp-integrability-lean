@@ -179,7 +179,7 @@ private theorem eventual_motion {K : ℝ≥0} (hE : LipEnergy E) (hK : Lipschitz
         (gapAt E (projectVelocity W) b a) z (drift pace w Z Q d γ₁ N) ℓ X := by
   have hF := (add_pos one_pos (wideValue_pos Q)).le
   filter_upwards [eventual_ideal_grid (pace := pace) hd γ₁_pos.le Q,eventual_grid_drift (pace := pace) hF,
-    pace.eventually_η_small γ₁_pos, pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_fifteenth])]
+    pace.eventually_η_small γ₁_pos, pace.eventually_scaled_lip hK hd γ₁_pos.le (by linarith [γ₁_lt_one_seventh])]
     with N hplace hmove hη he
   intro n ι J z u ℓ W Y A w Z b l a h hp history hu hbase hℓ hℓ'
   have hb := pace.B_pos N n
@@ -402,15 +402,13 @@ to absolutely continuous time pairings, allowing `K` to be empty.
 
 namespace CriticalNS.Scheme
 
-variable (pace : Pace)
-
 open CriticalNS.Fourier Damped MeasureTheory Set Filter
 open scoped Topology ContDiff
 
 variable {E : ℝ → ℝ} {c : ℝ} {N n : ℕ} {K : Set ℝ} {f g : ℝ → ℝ} {D : ℝ}
 
 section StageTests
-variable [CriticalNS.Scale.Exponents]
+variable [CriticalNS.Scale.Exponents] (pace : Pace)
 
 private theorem Stage.localL2 {pace : Pace} (s : Stage pace E c N n) : LocalL2 univ s.velocity := by
   have hc : Continuous (Function.uncurry s.velocity) := s.located.trace.leray.continuous

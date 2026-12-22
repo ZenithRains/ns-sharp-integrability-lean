@@ -274,6 +274,8 @@ private theorem unitCurlAdj_mass (hr : 0 < r) (h₀ : r/16 ≤ b) (hb : b < 1/2)
   rw [integral_weight_id, ← Finset.mul_sum]
   exact mul_le_mul_of_nonneg_left (integral_norm_components hu) (by linarith)
 
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def innerInput (n : ℕ) (hR : 0 < R) (hD : R ≤ D/40) (z : Slice) : Slice :=
   unitLocal (div_pos hR (by linarith : 0 < D)) (layerCut n D R 13 17) z - z
 
@@ -721,7 +723,7 @@ namespace CriticalNS.Fourier
 open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
 open scoped ContDiff Real
 
-variable {D R a : ℝ} {z : Slice} {x : Torus}
+variable [CriticalNS.Scale.Exponents] {D R a : ℝ} {z : Slice} {x : Torus}
 
 @[expose] def innerGap (n : ℕ) (a : ℝ) := (13-a)*zeta n / (1/16 + layerRatio n 17)
 
@@ -1100,7 +1102,7 @@ namespace CriticalNS.Fourier
 open Set Metric MeasureTheory Hill Bogovskii Chart Radial HarmonicMean
 open scoped ContDiff Real
 
-variable {D R a : ℝ} {z : Slice} {x : Torus}
+variable [CriticalNS.Scale.Exponents] {D R a : ℝ} {z : Slice} {x : Torus}
 
 @[expose] def innerWidth (n : ℕ) (a : ℝ) := (a-8)*zeta n
 
@@ -1414,13 +1416,15 @@ variable {D R a : ℝ} {z : Slice} {x : Torus}
 
 @[expose] def innerSlope (a : ℝ) := (a-8) * Radial.cost 1 / 4
 
+private theorem innerSlope_nonneg (ha : 8 < a) : 0 ≤ innerSlope a :=
+  div_nonneg (mul_nonneg (sub_nonneg.mpr ha.le) (Radial.cost_nonneg _)) (by norm_num)
+
+variable [CriticalNS.Scale.Exponents]
+
 @[expose] def innerRayCost (n : ℕ) (a : ℝ) :=
   meanScale (rayCost (innerSlope a)) (innerWidth n a)⁻¹ / (innerWidth n a)^3
 
 @[expose] def innerDecayCost (n : ℕ) (a : ℝ) := innerRayCost n a + innerNearCost n a
-
-private theorem innerSlope_nonneg (ha : 8 < a) : 0 ≤ innerSlope a :=
-  div_nonneg (mul_nonneg (sub_nonneg.mpr ha.le) (Radial.cost_nonneg _)) (by norm_num)
 
 private theorem innerRayCost_nonneg (n : ℕ) (ha : 8 < a) : 0 ≤ innerRayCost n a := by
   have hw := innerWidth_pos n ha
@@ -1651,7 +1655,7 @@ private theorem innerDecayCost_le (n : ℕ) : innerDecayCost n 11 ≤ innerDecay
   exact innerDecay_scaled_le n
 
 private theorem innerDecayCost_le_m {N : ℕ} (hN : 1 ≤ N) (n : ℕ) :
-    innerDecayCost n 11 ≤ innerDecayLeading * 160^4 * Scale.m N n ^ 8 := by
+    innerDecayCost n 11 ≤ innerDecayLeading * Scale.zetaInvScale^4 * Scale.m N n ^ 8 := by
   have hz := zeta_pos n
   refine ((innerDecayCost_le n).trans (mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (by positivity) (Scale.inv_zeta_le hN n) 4) innerDecayLeading_nonneg)).trans_eq ?_
@@ -1759,11 +1763,12 @@ private theorem innerComponents_m {N : ℕ} (hN : 1 ≤ N) (n : ℕ) (hR : 0 < R
     (hz : SmoothSlice z) (hp : leray z = z) (hx : D * flatDist x 0 ≤ layer n R 8)
     {M : ℝ} (hM : physicalL1 D z ≤ M) :
     let d := leray (unitLocal (div_pos hR (by linarith : 0 < D)) (layerCut n D R 13 17) z) - z
-    ‖d x‖ ≤ innerVelocityFactor jetLeading * 160^3 * Scale.m N n ^ 6 * (M / R^3) ∧
+    ‖d x‖ ≤ innerVelocityFactor jetLeading * Scale.zetaInvScale^3 * Scale.m N n ^ 6 * (M / R^3) ∧
     R * ‖spatialGradient D d x‖ ≤
-      innerGradientFactor jetLeading * 160^4 * Scale.m N n ^ 8 * (M / R^3) := by
+      innerGradientFactor jetLeading * Scale.zetaInvScale^4 * Scale.m N n ^ 8 * (M / R^3) := by
   have hd : 0 < D := by linarith
   have hs := zeta_pos n
+  have hzi := Scale.zetaInvScale_pos
   have hZ : 0 ≤ physicalL1 D z / R^3 :=
     div_nonneg (mul_nonneg (by positivity) (integral_nonneg fun _ => norm_nonneg _)) (by positivity)
   have hm := div_le_div_of_nonneg_right hM (by positivity : 0 ≤ R^3)
@@ -1783,8 +1788,9 @@ private theorem innerdiff_m {N : ℕ} (hN : 1 ≤ N) (n : ℕ) (hR : 0 < R) (hD 
     {M : ℝ} (hM : physicalL1 D z ≤ M) :
     let d := leray (unitLocal (div_pos hR (by linarith : 0 < D)) (layerCut n D R 13 17) z) - z
     ‖d x‖ + R * ‖spatialGradient D d x‖ ≤
-      innerDecayLeading * 160^4 * Scale.m N n ^ 8 * (M / R^3) := by
+      innerDecayLeading * Scale.zetaInvScale^4 * Scale.m N n ^ 8 * (M / R^3) := by
   have hd : 0 < D := by linarith
+  have hzi := Scale.zetaInvScale_pos
   have hZ : 0 ≤ physicalL1 D z / R^3 :=
     div_nonneg (mul_nonneg (by positivity) (integral_nonneg fun _ => norm_nonneg _)) (by positivity)
   have hl := innerDecayLeading_nonneg
