@@ -21,7 +21,7 @@ LAYERS = [
     "Correction",
     "Iteration",
     "Results",
-    "Spine",
+    "Overview",
 ]
 LAYER_RANK = {name: idx for idx, name in enumerate(LAYERS)}
 
@@ -66,11 +66,11 @@ import_graph: dict[str, list[str]] = {}
 for path in lean_files:
     text = path.read_text(encoding="utf-8")
     lines = text.splitlines()
-    stripped = re.sub(r"^\s*(?:/-[\s\S]*?-/|--[^\n]*\n)\s*", "", text)
+    stripped = re.sub(r"^\s*(?:(?:/-[\s\S]*?-/|--[^\n]*\n)\s*)*", "", text)
     if not re.match(r"^module\b", stripped):
         raise SystemExit(f"{path.relative_to(ROOT)} must begin with `module` (after optional license comment).")
-    if len(lines) > 10000:
-        raise SystemExit(f"{path.relative_to(ROOT)} exceeds 10,000 lines ({len(lines)}).")
+    if len(lines) > 2500:
+        raise SystemExit(f"{path.relative_to(ROOT)} exceeds 2,500 lines ({len(lines)}).")
     if "/Users/" in text or "/home/" in text:
         raise SystemExit(f"{path.relative_to(ROOT)} contains a hardcoded local machine path.")
     if args.require_english and re.search(r"[\u4e00-\u9fff]", text):
@@ -78,7 +78,7 @@ for path in lean_files:
 
     src_mod = ".".join(path.relative_to(ROOT).with_suffix("").parts)
     src_layer = classify_module(src_mod)
-    is_barrel = path.parent == (ROOT / "CriticalNS") and src_layer not in {"Statement", "Spine"}
+    is_barrel = path.parent == (ROOT / "CriticalNS") and src_layer not in {"Statement", "Overview"}
     imps = re.findall(r"^(?:public\s+)?import\s+(CriticalNS\.[A-Za-z0-9_.]+)", text, flags=re.M)
     import_graph[src_mod] = imps
 

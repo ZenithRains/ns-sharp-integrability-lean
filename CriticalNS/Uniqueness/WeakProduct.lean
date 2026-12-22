@@ -1,30 +1,38 @@
 module
 
-public import CriticalNS.Foundation.Notation
-public import CriticalNS.Uniqueness.WeakSize
-public import CriticalNS.Uniqueness.SobolevTorus
-public import CriticalNS.Uniqueness.RegularityFlux
+public import CriticalNS.Foundation.TestSpace
+public import CriticalNS.Uniqueness.LorentzSobolev
+public import CriticalNS.Uniqueness.WeakRegularity
 import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# Endpoint Lorentz-Sobolev Product Estimate via Dyadic Level Decomposition
+
+Monograph chapter `CriticalNS.Uniqueness.WeakProduct` consolidating 1 topological layer section.
+-/
+
+public section
+noncomputable section
+
+section Shard_WeakProduct
 
 /-! Endpoint Lorentz–Sobolev product estimate `L^{3,∞}(𝕋³) · H¹(𝕋³) → L²(𝕋³)` and trilinear
 convective flux pairing bound. Smooth vector families are decomposed into dyadic level shells
 whose spatial gradients have pairwise disjoint supports, then extended to general `H¹` families
 via uniform low-pass approximation and Fatou's lemma. -/
 
-@[expose] public section
-noncomputable section
 namespace CriticalNS.Distribution
 
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology Real RealInnerProductSpace
 
 /-- Local `L²` energy bound `∫_A ‖f‖² ≤ 3 ‖f‖_{3,∞}² |A|^{1/3}` for a weak-`L³` slice on `A ⊆ 𝕋³`. -/
-theorem setIntegral_norm_sq_le {f : Slice} {C : ℝ}
+private theorem setIntegral_norm_sq_le {f : Slice} {C : ℝ}
     (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C) (A : Set Torus) :
     IntegrableOn (fun x => ‖f x‖ ^ 2) A dx ∧
       (∫ x in A, ‖f x‖ ^ 2 ∂dx) ≤ 3 * C ^ (2 / 3 : ℝ) * (dx.real A) ^ (1 / 3 : ℝ) := by
@@ -163,10 +171,10 @@ private theorem scalar_two_to_six_sq {ψ : Torus → ℝ} (hψ : SmoothScalar ψ
     sq_nonneg (b0 - b1), sq_nonneg (b0 - b2), sq_nonneg (b1 - b2)]
 
 /-- Global upper bound on the derivative of `Real.smoothTransition`. -/
-def transitionSlope : ℝ :=
+@[expose] def transitionSlope : ℝ :=
   max (sSup ((fun t : ℝ => |deriv Real.smoothTransition t|) '' Icc 0 1)) 1
 
-theorem one_le_transitionSlope : 1 ≤ transitionSlope := le_max_right _ _
+private theorem one_le_transitionSlope : 1 ≤ transitionSlope := le_max_right _ _
 
 private theorem continuous_deriv_smoothTransition : Continuous (deriv Real.smoothTransition) :=
   (Real.smoothTransition.contDiff (n := (1 : ℕ))).continuous_deriv le_rfl
@@ -219,7 +227,7 @@ private theorem abs_deriv_smoothTransition_le (t : ℝ) :
   exact (le_csSup hbdd ⟨t, ⟨h0.le, h1.le⟩, rfl⟩).trans (le_max_left _ _)
 
 /-- Universal constant in the endpoint `L^{3,∞} · H¹ → L²` product inequality. -/
-def productConst : ℝ := 40 * transitionSlope
+@[expose] def productConst : ℝ := 40 * transitionSlope
 
 theorem productConst_pos : 0 < productConst := by
   have := one_le_transitionSlope
@@ -855,7 +863,7 @@ private theorem coeFn_familySq_toLp_ae {ι : Type*} [Fintype ι] [Fact (1 ≤ (1
   exact Finset.sum_congr rfl fun a _ => hx a
 
 /-- Endpoint `L²` product bound between a weak-`L³` field and a finite family of `H¹` slices. -/
-theorem weak_product_family {ι : Type*} [Fintype ι] {f : Slice} {C : ℝ}
+private theorem weak_product_family {ι : Type*} [Fintype ι] {f : Slice} {C : ℝ}
     (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C)
     {g : ι → Slice} (hg : ∀ a : ι, MemLp (g a) 2 dx)
     {dg : Axis → ι → Slice} (hdg : ∀ l : Axis, ∀ a : ι, MemLp (dg l a) 2 dx)
@@ -991,7 +999,7 @@ theorem weak_product_family {ι : Type*} [Fintype ι] {f : Slice} {C : ℝ}
   exact (pow_le_pow_iff_left₀ ENNReal.toReal_nonneg ht_nonneg (by norm_num : 2 ≠ 0)).mp hsq_le
 
 /-- Endpoint `L²` product bound between a single `H¹` slice and a weak-`L³` field. -/
-theorem weak_product_slice {f g : Slice} {dg : Axis → Slice} {C : ℝ}
+private theorem weak_product_slice {f g : Slice} {dg : Axis → Slice} {C : ℝ}
     (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C)
     (hg : MemLp g 2 dx) (hdg : ∀ l : Axis, MemLp (dg l) 2 dx)
     (hw : ∀ l : Axis, WeakPartial l g (dg l)) :
@@ -1010,7 +1018,7 @@ theorem weak_product_slice {f g : Slice} {dg : Axis → Slice} {C : ℝ}
   simpa only [Finset.univ_unique, Finset.sum_singleton] using h
 
 /-- Endpoint `L²` product bound for scalar `H¹` multiplication of a weak-`L³` vector field. -/
-theorem weak_product_scalar {f : Slice} {w : Torus → ℝ} {dw : Axis → Torus → ℝ} {C : ℝ}
+private theorem weak_product_scalar {f : Slice} {w : Torus → ℝ} {dw : Axis → Torus → ℝ} {C : ℝ}
     (hf : AEStronglyMeasurable f dx) (hc : WeakThreeBound f C)
     (hw : MemLp w 2 dx) (hdw : ∀ l : Axis, MemLp (dw l) 2 dx)
     (hweak : ∀ l : Axis, ScalarWeakPartial l w (dw l)) :
@@ -1038,7 +1046,7 @@ theorem weak_product_scalar {f : Slice} {w : Torus → ℝ} {dw : Axis → Torus
   exact ⟨heq_norm.trans_lt hmem_norm.eLpNorm_lt_top, hle⟩
 
 /-- Scalar-valued `L^{3,∞}(𝕋³) · H¹(𝕋³) → L²(𝕋³)` endpoint product bound. -/
-theorem weak_product_scalar_real {f w : Torus → ℝ} {dw : Axis → Torus → ℝ} {C : ℝ}
+private theorem weak_product_scalar_real {f w : Torus → ℝ} {dw : Axis → Torus → ℝ} {C : ℝ}
     (hf : AEStronglyMeasurable f dx) (hc : Cubic dx f C)
     (hw : MemLp w 2 dx) (hdw : ∀ l : Axis, MemLp (dw l) 2 dx)
     (hweak : ∀ l : Axis, ScalarWeakPartial l w (dw l)) :
@@ -1147,3 +1155,5 @@ theorem flux_pairing_le {u : Slice} {C : ℝ}
             ∑ l : Axis, ∑ j : Axis, (eLpNorm (dg l j) 2 dx).toReal ^ 2) := by ring
 
 end CriticalNS.Distribution
+
+end Shard_WeakProduct

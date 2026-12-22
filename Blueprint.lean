@@ -12,7 +12,7 @@ onto their kernel-verified Lean 4 declarations across the 8 acyclic library laye
 irreflexive transitive dependency DAG and sorry-free `\leanok` verification status.
 -/
 
-@[expose] public section
+public section
 
 -- ============================================================================
 -- Chapter 1 (L1 Foundation): Weak Solutions, Profiles & Torus Fourier Analysis

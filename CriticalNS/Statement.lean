@@ -25,7 +25,7 @@ This specification module imports only `Mathlib` and defines:
   scale `W(R) = √(log R · log log R)`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace CriticalNS
 
@@ -48,24 +48,24 @@ abbrev Slice := Torus → Vec
 abbrev Velocity := ℝ → Slice
 
 /-- Normalized Haar probability measure on `𝕋³`. -/
-def dx : Measure Torus := Measure.pi fun _ : Axis => AddCircle.haarAddCircle
+@[expose] def dx : Measure Torus := Measure.pi fun _ : Axis => AddCircle.haarAddCircle
 
 /-- Flat Riemannian quotient distance on `𝕋³`. -/
-def flatDist (x y : Torus) : ℝ := Real.sqrt (∑ j, dist (x j) (y j) ^ 2)
+@[expose] def flatDist (x y : Torus) : ℝ := Real.sqrt (∑ j, dist (x j) (y j) ^ 2)
 
 /-- Quotient projection `ℝ³ → 𝕋³`. -/
-def project (y : Axis → ℝ) : Torus := fun j => (y j : UnitAddCircle)
+@[expose] def project (y : Axis → ℝ) : Torus := fun j => (y j : UnitAddCircle)
 
 /-- Directional derivative along the `j`-th coordinate circle on `𝕋³`. -/
-def partialX (j : Axis) (f : Torus → ℝ) (x : Torus) : ℝ :=
+@[expose] def partialX (j : Axis) (f : Torus → ℝ) (x : Torus) : ℝ :=
   deriv (fun h : ℝ => f (x + project (Pi.single j h))) 0
 
 /-- Spatial Laplacian `Δ = ∑_{j=1}^3 ∂_j²` on `𝕋³`. -/
-def laplacianX (f : Torus → ℝ) (x : Torus) : ℝ :=
+@[expose] def laplacianX (f : Torus → ℝ) (x : Torus) : ℝ :=
   ∑ j, partialX j (partialX j f) x
 
 /-- Spatially smooth (`C^∞`) scalar function on `𝕋³`. -/
-def SmoothScalar (ψ : Torus → ℝ) : Prop :=
+@[expose] def SmoothScalar (ψ : Torus → ℝ) : Prop :=
   ContDiff ℝ ∞ (fun y => ψ (project y))
 
 /-- Smooth space-time test field compactly supported in time inside `I ⊆ ℝ`. -/
@@ -75,11 +75,11 @@ structure Test {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
   compact_time : ∃ K : Set ℝ, IsCompact K ∧ K ⊆ I ∧ ∀ t ∉ K, ∀ x, φ t x = 0
 
 /-- Pointwise divergence-free space-time test vector field (`div φ = 0`). -/
-def SolenoidalTest (φ : Velocity) : Prop :=
+@[expose] def SolenoidalTest (φ : Velocity) : Prop :=
   ∀ t x, ∑ i, partialX i (fun y => φ t y i) x = 0
 
 /-- Product space-time measure `(dt|_I) ⊗ dx` on `ℝ × 𝕋³`. -/
-def timeSpace (I : Set ℝ) : Measure (ℝ × Torus) :=
+@[expose] def timeSpace (I : Set ℝ) : Measure (ℝ × Torus) :=
   (volume.restrict I).prod dx
 
 /-- Jointly measurable velocity field belonging to `L²(K × 𝕋³)` on every compact `K ⊆ I`. -/
@@ -88,11 +88,11 @@ structure LocalL2 (I : Set ℝ) (u : Velocity) : Prop where
   memLp_compact : ∀ K : Set ℝ, IsCompact K → K ⊆ I → MemLp (Function.uncurry u) 2 (timeSpace K)
 
 /-- Distributional divergence pairing integrand `u · ∇ψ`. -/
-def divPair (u : Velocity) (ψ : ℝ → Torus → ℝ) (z : ℝ × Torus) : ℝ :=
+@[expose] def divPair (u : Velocity) (ψ : ℝ → Torus → ℝ) (z : ℝ × Torus) : ℝ :=
   ∑ i, u z.1 z.2 i * partialX i (ψ z.1) z.2
 
 /-- Weak Navier–Stokes momentum pairing integrand `u · (∂_t φ + Δφ) + (u ⊗ u) : ∇φ`. -/
-def momentumPair (u φ : Velocity) (z : ℝ × Torus) : ℝ :=
+@[expose] def momentumPair (u φ : Velocity) (z : ℝ × Torus) : ℝ :=
   ∑ i, (u z.1 z.2 i * (deriv (fun t => φ t z.2 i) z.1 +
     laplacianX (fun x => φ z.1 x i) z.2) +
     ∑ j, u z.1 z.2 i * u z.1 z.2 j * partialX j (fun x => φ z.1 x i) z.2)
@@ -109,16 +109,16 @@ structure SolvesOn (I : Set ℝ) (u : Velocity) : Prop where
     (∫ z, momentumPair u φ z ∂timeSpace I) = 0
 
 /-- Zero spatial mean at every time `t ∈ ℝ`. -/
-def MeanZero (u : Velocity) : Prop := ∀ t, (∫ x, u t x ∂dx) = 0
+@[expose] def MeanZero (u : Velocity) : Prop := ∀ t, (∫ x, u t x ∂dx) = 0
 
 /-- Spatial kinetic energy `‖u(t)‖_{L²(𝕋³)}² = ∫_{𝕋³} |u(t, x)|² dx` (twice physical kinetic energy). -/
-def energy (u : Velocity) (t : ℝ) : ℝ := ∫ x, ‖u t x‖ ^ 2 ∂dx
+@[expose] def energy (u : Velocity) (t : ℝ) : ℝ := ∫ x, ‖u t x‖ ^ 2 ∂dx
 
 /-- Spatial slice vanishing almost everywhere with respect to `dx`. -/
-def AtRest (f : Slice) : Prop := f =ᵐ[dx] 0
+@[expose] def AtRest (f : Slice) : Prop := f =ᵐ[dx] 0
 
 /-- Essential temporal support `closure {t ∈ ℝ | ¬(u(t) = 0 a.e.)}`. -/
-def timeSupport (u : Velocity) : Set ℝ := closure {t | ¬ AtRest (u t)}
+@[expose] def timeSupport (u : Velocity) : Set ℝ := closure {t | ¬ AtRest (u t)}
 
 /-- Strong continuity of `t ↦ u(t)` into `L^p(𝕋³; ℝ³)`. -/
 structure ContinuousLp (p : ℝ) (u : Velocity) : Prop where
@@ -126,7 +126,7 @@ structure ContinuousLp (p : ℝ) (u : Velocity) : Prop where
   tendsto : ∀ t, Tendsto (fun s => eLpNorm (u s - u t) (ENNReal.ofReal p) dx) (𝓝 t) (𝓝 0)
 
 /-- Spatial distributional partial derivative `g = ∂_j f` on `𝕋³`. -/
-def WeakPartial (j : Axis) (f g : Slice) : Prop :=
+@[expose] def WeakPartial (j : Axis) (f g : Slice) : Prop :=
   ∀ i : Axis, ∀ ψ : Torus → ℝ, SmoothScalar ψ →
     (∫ x, g x i * ψ x ∂dx) = -(∫ x, f x i * partialX j ψ x ∂dx)
 
@@ -136,16 +136,16 @@ structure ContinuousW1p (p : ℝ) (u : Velocity) : Prop where
   weak_partials : ∀ j : Axis, ∃ g : Velocity, ContinuousLp p g ∧ ∀ t, WeakPartial j (u t) (g t)
 
 /-- Spatial distributional vorticity support `supp(curl f) ⊆ 𝕋³`. -/
-def curlSupport (f : Slice) : Set Torus :=
+@[expose] def curlSupport (f : Slice) : Set Torus :=
   {x | ¬ ∃ U : Set Torus, IsOpen U ∧ x ∈ U ∧
     ∀ ψ : Torus → ℝ, SmoothScalar ψ → tsupport ψ ⊆ U → ∀ i j : Axis,
       (∫ y, f y j * partialX i ψ y ∂dx) = (∫ y, f y i * partialX j ψ y ∂dx)}
 
 /-- Strict superlevel measure `|{x ∈ 𝕋³ : |f(x)| > r}|`. -/
-def superlevel (f : Slice) (r : ℝ) : ℝ := dx.real {x | r < ‖f x‖}
+@[expose] def superlevel (f : Slice) (r : ℝ) : ℝ := dx.real {x | r < ‖f x‖}
 
 /-- Quantitative weak-`L³` (`L^{3,∞}(𝕋³)`) quasi-norm cube bound `sup_{r > 0} r³ |{|f| > r}| ≤ C`. -/
-def WeakThreeBound (f : Slice) (C : ℝ) : Prop :=
+@[expose] def WeakThreeBound (f : Slice) (C : ℝ) : Prop :=
   ∀ r : ℝ, 0 < r → r ^ 3 * superlevel f r ≤ C
 
 /-- Membership in the scale-critical Lorentz endpoint space `L^{3,∞}(𝕋³; ℝ³)`. -/
@@ -155,7 +155,7 @@ structure WeakThree (f : Slice) : Prop where
 
 /-- Canonical `ℝ≥0∞`-valued weak-`L^p` (`L^{p,∞}(μ)`) quasi-seminorm
 `‖f‖_{L^{p,∞}(μ)} = sup_{t ≥ 0} t · μ({x : t < ‖f x‖ₑ})^{1 / p.toReal}`. -/
-def eWeakLpNorm {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
+@[expose] def eWeakLpNorm {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
     (f : α → E) (p : ℝ≥0∞) (μ : Measure α) : ℝ≥0∞ :=
   ⨆ t : ℝ≥0, (t : ℝ≥0∞) * μ {x | (t : ℝ≥0∞) < ‖f x‖ₑ} ^ (1 / p.toReal)
 
@@ -277,10 +277,10 @@ structure LipEnergy (E : ℝ → ℝ) : Prop where
   lipschitz : ∃ L : ℝ≥0, LipschitzWith L E
 
 /-- Supremum norm `sup_{t ∈ ℝ} |E(t)|` of an energy profile. -/
-def supEnergy (E : ℝ → ℝ) : ℝ := ⨆ t : ℝ, |E t|
+@[expose] def supEnergy (E : ℝ → ℝ) : ℝ := ⨆ t : ℝ, |E t|
 
 /-- Critical logarithmic superlevel weight `W(R) = √(log R · log log R)`. -/
-def logWeight (R : ℝ) : ℝ := Real.sqrt (Real.log R * Real.log (Real.log R))
+@[expose] def logWeight (R : ℝ) : ℝ := Real.sqrt (Real.log R * Real.log (Real.log R))
 
 /-- Exact two-sided critical logarithmic superlevel rate `a` on the weight `logWeight`:
 an upper bound uniform in time for all sufficiently large thresholds `R` whenever `H > a`,
