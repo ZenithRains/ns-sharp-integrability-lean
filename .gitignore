@@ -1,3 +1,12 @@
 .lake/
 *.log
 .DS_Store
+blueprint/web/
+blueprint/print/
+blueprint/src/*.aux
+blueprint/src/*.fls
+blueprint/src/*.fdb_latexmk
+blueprint/src/*.out
+blueprint/src/*.toc
+blueprint/src/*.paux
+blueprint/src/*.pdf

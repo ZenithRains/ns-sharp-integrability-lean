@@ -1,0 +1,91 @@
+% Automatically generated node macros from LeanArchitect (`lake build Blueprint:blueprint`)
+\input{../../.lake/build/blueprint/library/Blueprint}
+
+\chapter{Foundation: Weak Solutions, Profiles \& Torus Fourier Operators}
+
+This chapter establishes the shared geometric and functional-analytic foundation (\texttt{Hexagon/Foundation})
+underlying both the endpoint uniqueness theorem and the unified localized convex-integration construction on
+$\mathbb{T}^3 = (\mathbb{R}/\mathbb{Z})^3$.
+
+\inputleannode{def:weak-solution}
+\inputleannode{def:energy-profile}
+\inputleannode{thm:biot-savart-leray}
+\inputleannode{thm:lowpass-mollification}
+
+\chapter{Endpoint Uniqueness from Rest (Proposition 1.3)}
+
+This chapter corresponds to the physically isolated module layer \texttt{Hexagon/Uniqueness}, which imports
+only \texttt{Hexagon/Foundation} and proves forward uniqueness from rest at the critical weak-$L^3$ and
+$W^{1,3/2}$ endpoints without assuming an energy inequality or zero spatial mean.
+
+\inputleannode{thm:critical-sobolev-torus}
+\inputleannode{thm:weak-l3-h1-pairing}
+\inputleannode{thm:h-minus-one-balance}
+\inputleannode{thm:proposition-1-3}
+\inputleannode{cor:critical-w1p-uniqueness}
+
+\chapter{Unified Scale Hierarchy, Peak Blowup \& Limit Closure}
+
+This chapter (\texttt{Hexagon/Scales}) introduces the unified $\mathrm{Pace}$ switch unifying standard cubic
+frequency growth (\texttt{Pace.cubic}) and slow logarithmic growth (\texttt{Pace.logarithmic}), together with
+the abstract series closure and core peak blowup excluding $L^{3,\infty}(\mathbb{T}^3)$.
+
+\inputleannode{def:unified-pace}
+\inputleannode{thm:increment-limit-closure}
+\inputleannode{thm:pace-core-peaks}
+
+\chapter{Characteristic Flows, Damped Advection \& Dual Residual Measures}
+
+This chapter (\texttt{Hexagon/Transport}) bridges nonautonomous characteristic flows from \texttt{PDEAtlas} to
+Haar-measure-preserving diffeomorphisms on $\mathbb{T}^3$, constructs the strictly positive band-limited slow
+envelope kernel, establishes weighted jet decay under damped transport, and represents solenoidal residuals by
+Radon measures via Hahn--Banach and Riesz representation.
+
+\inputleannode{thm:torus-characteristic-flow}
+\inputleannode{thm:positive-band-envelope}
+\inputleannode{thm:damped-advection-decay}
+\inputleannode{thm:dual-residual-bands}
+
+\chapter{Hill Spherical Vortices, Octahedral Orbits \& Bogovskii Localization}
+
+This chapter (\texttt{Hexagon/Vortex}) constructs the traveling Hill spherical vortex rings on $\mathbb{T}^3$,
+cancels net linear impulse across the 24-element orientation-preserving octahedral group $\Gamma \subset SO(3)$,
+and localizes solenoidal potentials via nonsingular three-dimensional Bogovskii segment operators inside dynamic
+radial shells tracking $c\sqrt{E(t)}$.
+
+\inputleannode{thm:periodic-hill-ring}
+\inputleannode{thm:octahedral-orbit-cancellation}
+\inputleannode{thm:bogovskii-segment-inverse}
+\inputleannode{thm:dynamic-shell-radius}
+
+\chapter{4D Dyadic Rounding, Temporal Drift Correction \& Localized Lamb Equation}
+
+This chapter (\texttt{Hexagon/Correction}) combines deterministic 4D dyadic grouped rounding with untruncated
+damped advection-diffusion temporal corrections on the compact stage window and assembles the localized
+Lamb-form stage momentum equation.
+
+\inputleannode{thm:untruncated-temporal-correction}
+\inputleannode{thm:localized-lamb-equation}
+
+\chapter{Multi-Scale Space-Time Grid Assembly \& Inductive Stage Advance}
+
+This chapter (\texttt{Hexagon/Iteration}) defines the $\mathrm{Pace}$-parameterized inductive stage state,
+proves the uniform threshold $N_0$ and single-step inductive advance with prior-wave trajectory collision
+avoidance, and derives the two-sided critical logarithmic superlevel rate $a_* = 3K/\sqrt{\gamma_1 K}$.
+
+\inputleannode{def:inductive-stage}
+\inputleannode{thm:inductive-stage-step}
+\inputleannode{thm:slow-tail-asymptotics}
+
+\chapter{Main Theorems \& Sharp Nonuniqueness Corollaries}
+
+This final chapter (\texttt{Hexagon/Results}) instantiates the unified localized iteration under
+\texttt{Pace.cubic} and \texttt{Pace.logarithmic} to deduce Theorem~1.2, Theorem~1.1, the joint localization
+and tail-rate theorem, Proposition~4.2, and the zero-initial-trace nonuniqueness and continuum translation-orbit
+corollaries.
+
+\inputleannode{thm:theorem-1-2}
+\inputleannode{thm:theorem-1-1}
+\inputleannode{thm:localized-distribution}
+\inputleannode{thm:proposition-4-2}
+\inputleannode{cor:zero-trace-continuum}
