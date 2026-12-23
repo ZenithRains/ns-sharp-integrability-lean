@@ -1,6 +1,7 @@
 # Sharp Spatial Integrability for Navier-Stokes Nonuniqueness (Lean 4 Formalization)
 
 [![Lean 4 Kernel Verification](https://github.com/ZenithRains/ns-sharp-integrability-lean/actions/workflows/verify.yml/badge.svg)](https://github.com/ZenithRains/ns-sharp-integrability-lean/actions/workflows/verify.yml)
+[![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-12-22-000075.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000075)
 
 This repository contains the complete Lean 4 formalization of the paper:
 
